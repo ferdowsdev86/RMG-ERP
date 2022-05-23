@@ -1271,8 +1271,12 @@ Route::get('hr/reports/payslip_buyer', 'Hr\BuyerMode\BmodePaySlipController@show
 Route::get('hr/reports/floor_ass_by_unit', 'Hr\Reports\IncrementReportController@floorAssByUnit');
 
 Route::get('hr/reports/attendance_summary_report', 'Hr\Reports\AttendanceReportController@showForm')->middleware(['permission:Attendance Summary Report']);
+Route::get('hr/reports/attendance-summary-head-report', 'Hr\Reports\AttendanceReportController@customForm')->middleware(['permission:Attendance Summary Report']);
 
 Route::get('hr/reports/get_att_summary_report', 'Hr\Reports\AttendanceReportController@summaryReport')->middleware(['permission:Attendance Summary Report']);
+
+Route::get('hr/reports/get_att_summary_customize_report', 'Hr\Reports\AttendanceReportController@summaryCustomReport')->middleware(['permission:Attendance Summary Report']);
+
 Route::get('hr/reports/get-att-emp', 'Hr\Reports\AttendanceReportController@getAttEmployee')->middleware(['permission:Attendance Summary Report']);
 
 Route::get('hr/reports/get-daily-att-excel', 'Hr\Reports\AttendanceReportController@getAttEmployee');

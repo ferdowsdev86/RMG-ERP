@@ -11,6 +11,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PoBOM;
+use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use DB;
 use Illuminate\Support\Collection;
@@ -47,6 +48,7 @@ class PoRepository implements PoInterface
             $params['summery']['mr_order_entry_order_id'] = $orderId;
             $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
             $params['summery']['po_qty'] = 0;
+            $params['summery']['created_by'] = auth()->user()->id;
             $poId = PurchaseOrder::create($params['summery'])->po_id;
 
             // purchase file
@@ -71,7 +73,12 @@ class PoRepository implements PoInterface
 
                 $sizeId = $getSize[$key]??'';
                 $value = (float) str_replace(',', '', $value);
-                if($sizeId != '' && $value > 0){
+                if($value > 0){
+                    if($sizeId == ''){
+                        // insert create
+                        $sizeId = $this->insertProductSize(0, $key);
+                        $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
+                    }
                     $sizeData[] = [
                         'po_id' => $poId,
                         'mr_product_size_id' => $sizeId,
@@ -79,9 +86,6 @@ class PoRepository implements PoInterface
                     ];
 
                     $totalPoQty += $value;
-                }else{
-                    $sizeIssue[] = $key.'-'.$value.' Not Store, because this '.$key.' not found in ERP library!';
-
                 }
             }
 
@@ -171,6 +175,15 @@ class PoRepository implements PoInterface
         $id = MaterialColor::create(['clr_name'=>$name])->clr_id;
         if (Cache::has('material_color_by_id')){
             Cache::forget('material_color_by_id');
+        }
+        return $id;
+    }
+
+    public function insertProductSize($group, $key)
+    {
+        $id = ProductSize::create(['mr_product_size_group_id'=>$group, 'mr_product_pallete_name'=>$key])->id;
+        if (Cache::has('size_by_id')){
+            Cache::forget('size_by_id');
         }
         return $id;
     }

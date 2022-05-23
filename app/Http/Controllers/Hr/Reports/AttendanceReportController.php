@@ -20,6 +20,7 @@ class AttendanceReportController extends Controller
 
 	public function __construct(AttendanceRepository $attendanceRepository)
 	{
+		ini_set('zlib.output_compression', 1);
 		$this->attendanceRepository = $attendanceRepository;
 	}
 
@@ -32,6 +33,14 @@ class AttendanceReportController extends Controller
         return view('hr.reports.attendance.index', compact('data','shifts'));
     }
 
+    public function customForm(Request $request)
+    {
+    	$data = [];
+    	
+    	$shifts = $this->attendanceRepository->getCurrentShiftForSelect();
+
+        return view('hr.reports.attendance.index-customize', compact('data','shifts'));
+    }
 
     public function fetchShiftListCheckbox(Request $request)
     {
@@ -39,12 +48,10 @@ class AttendanceReportController extends Controller
     	return view('hr.reports.attendance.shift_checkbox', compact('shifts'));
     }
 
-
-
-
     public function summaryReport(Request $request)
     {
-    	ini_set('zlib.output_compression', 1);
+    	$input = $request->all();
+    	
     	if(isset($request->absentism)){
     		return $this->attendanceRepository->getAbsentismSummer($request->all());
     	}
@@ -53,6 +60,20 @@ class AttendanceReportController extends Controller
     	}
     	
     	return $this->attendanceRepository->getSummary($request->all());
+    }
+
+    public function summaryCustomReport(Request $request)
+    {
+    	$input = $request->all();
+    	
+    	if(isset($request->absentism)){
+    		return $this->attendanceRepository->getAbsentismSummer($request->all());
+    	}
+    	if(isset($request->floor)){
+    		return $this->attendanceRepository->getFloorWiseSummary($request->all());
+    	}
+    	
+    	return $this->attendanceRepository->getCustomizeSummary($request->all());
     }
 
 
@@ -533,10 +554,6 @@ class AttendanceReportController extends Controller
     	return view('hr.reports.att_summary_report_render', compact('area','ot','nonot','unit','date', 'input'))->render();
     }
 
-
-
-
-
     public function getAttEmployee(Request $request)
     {
 
@@ -799,19 +816,12 @@ class AttendanceReportController extends Controller
     			})
     }*/
 
-
-
     // get att table
     public function getAttTable($unit)
     {
     	return ($unit == 100 || $unit == 103 ||$unit == 101 || $unit == 102)?'hr_attendance_mbm AS a':(get_att_table($unit).' AS a');
     }
 
-
-
-
-
-    
     public function otEmpAttendance($unit = null, $date = null, $ot= null)
     {
 

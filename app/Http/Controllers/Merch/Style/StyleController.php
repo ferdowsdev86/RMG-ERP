@@ -2495,7 +2495,7 @@ $stl_type = 'B';
             return $q;
 
         });
-        return view('merch/style/style_profile_new', compact(
+        return view('merch.style.style_profile_new', compact(
             "style",
             "samples",
             "operations",

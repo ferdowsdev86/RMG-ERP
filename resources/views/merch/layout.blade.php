@@ -88,7 +88,7 @@
                          </div>
                       </div>
                       <nav class="navbar navbar-expand-lg navbar-light p-0">
-                        @include('merch.common.top_search')
+                        @include('common.top_search_merch')
                          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                          <i class="las la-ellipsis-h"></i>
                          </button>

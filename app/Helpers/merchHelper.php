@@ -450,27 +450,19 @@ if(!function_exists('convert_number_to_words')){
     }
 }
 
-// if(!function_exists('typewise_approval_count')){
-//     function typewise_approval_count()
-//     {
-//         // return  Cache::remember('typewise_approval_count', Carbon::now()->addHour(12), function () {
-//             $benefits = HrAllGivenBenefits::with('process')->select('id', 'status', 'benefit_on')->where('status', 0)->get();
-//             $assessUnitData = collect($benefits)->map(function($q){
-//                 if(count($q->process) > 0){
-//                     foreach($q->process as $pp){
-//                         if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
-//                             return json_decode(json_encode((object) $q), FALSE);
-//                         }
-//                     }
-//                 }
-//                 return null;
-//             });
-//             $assessUnitData = array_filter($assessUnitData->toArray());
-//             return collect($assessUnitData)
-//                 ->groupBy('benefit_on', true)
-//                 ->map(function($q){
-//                     return $q->count();
-//                 });
-//         // });
-//     }
-// }
+if(!function_exists('style_picture')){
+    function style_picture($style)
+    {
+        if($style == null){
+            return '/assets/files/style/placeholder.png';
+        }
+        $default = '/assets/files/style/placeholder.png';
+
+        if($style->stl_img_link != null && file_exists(public_path($style->stl_img_link))){
+            $image = $style->stl_img_link;
+        }else{
+            $image = $default;
+        }
+        return $image;
+    }
+}

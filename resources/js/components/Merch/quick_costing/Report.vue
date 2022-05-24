@@ -220,18 +220,22 @@
                     		<div class="action_but_section">
                     			<div class="row">
                     				<div class="col-sm-6">
-                    					<div class="form-group has-float-label has-required mb-0">
-		                                    <input type="text" class="form-control" id="template-name" placeholder="Template Name" v-model="fields.template_name" required>
+                    					<div class="form-group has-float-label has-required">
+		                                    <input type="text" class="form-control" id="template-name" placeholder="Template Name" v-model="fields.name" required>
 		                                    <label for="template-name">Template Name</label>
 		                                </div>
-		                                <br>
-		                    			<div class="form-group has-float-label has-required mb-0">
+		                    			<div class="form-group has-float-label has-required">
 		                                    <input type="date" class="form-control" id="confirm-date" placeholder="Issue Date" v-model="fields.confirm_date" required>
 		                                    <label for="confirm-date">Confirm Date</label>
 		                                </div>
-		                                <br>
+		                                
                     				</div>
-                    				<div class="col-sm-6"></div>
+                    				<div class="col-sm-6">
+                    					<div class="form-group has-float-label">
+		                                    <textarea id="remarks" v-model="fields.remarks" rows="2" class="form-control" placeholder="Type remarks... "></textarea>
+		                                    <label for="remarks">Remarks </label>
+		                                </div>
+                    				</div>
                     			</div>
                     			<div class="submit-invoice invoice-save-btn">
                                     <button type="button" class="btn btn-outline-success" @click="saveTemplate"> <i class="fa fa-save"></i> Save</button> 
@@ -257,8 +261,9 @@
 		                            <tr class="text-center active">
 		                                <th rowspan="2" width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
 		                                <th rowspan="2" width="15" class="vertical-align">SL</th>
-		                                <th rowspan="2" width="220" class="vertical-align">Item </th>
-		                                <th rowspan="2" width="130" class="vertical-align">UOM</th>
+		                                <th rowspan="2" width="150" class="vertical-align">Item </th>
+		                                <th rowspan="2" width="100" class="vertical-align">Description </th>
+		                                <th rowspan="2" width="120" class="vertical-align">UOM</th>
 		                                <th rowspan="2" width="80" class="vertical-align">Consumption</th>
 		                                <th rowspan="2" width="100" class="vertical-align">Extra (%)</th>
 		                                <th rowspan="2" width="80" class="vertical-align">Price</th>
@@ -287,7 +292,9 @@
 		                                    </vue-autosuggest>
 		                                    <input type="hidden" v-model="item.item_name">
 		                                </td>
-		                                
+		                                <td>
+		                                	<input type="text" class="form-control" v-model="item.item_description">
+		                                </td>
 		                                <td>
 		                                    <v-select v-model="item.uom" :options="datas.uom" label="measurement_name" :reduce="measurement_name=>measurement_name.id" placeholder="Choose..." >
 		                                        <template slot="option.id" slot-scope="option">
@@ -399,7 +406,9 @@
           return {
           	url: window.location.origin,
             fields: {
-            	template_name:'',
+            	name:'',
+            	remarks:'',
+            	stl_id:'',
             	total_fob: 0,
             	total_confirm_fob: 0,
             	total_deviation: 0,
@@ -407,21 +416,13 @@
             	trims_bom: [],
             	embel_item: []
             },
-            summary: {
-            	fabric_cost: 0,
-            	trims_cost: 0
-            },
-            actSummary: {
-            	fabric_cost: 0,
-            	trims_cost: 0
-            },
-            deviSummary: {
-            	fabric_cost: 0,
-            	trims_cost: 0
-            },
+            summary: {},
+            actSummary: {},
+            deviSummary: {},
             bom_title: '',
             items: {
                 item_name: '',
+                item_description: '',
                 mcat_id: '',
                 mr_cat_item_id: '',
                 uom: "",
@@ -453,13 +454,14 @@
 	    },
         methods:{
             styleCostingPreview(){
-              let data = this.params;
-              axios.get(this.url+'/merch/style/costing-by-single-style', {
+        		let data = this.params;
+              	this.fields.stl_id = this.params.style.stl_id??'';
+              	axios.get(this.url+'/merch/style/costing-by-single-style', {
                   params: {
-                    stl_id:this.params.style.stl_id
+                    stl_id: this.fields.stl_id
                   }
-              })
-              .then(response => {
+              	})
+              	.then(response => {
                   	if(response.data.type === 'success'){
                   		this.datas = response.data.value;
                   		this.fields.fabric_bom = this.datas.fabrics;
@@ -473,18 +475,19 @@
                   		this.caculateTotalFob();
                   	}
                   	setTimeout(() => this.loader = false, 200);
-                  	setTimeout(function(){
-                  		this.loader = false;
-                  		$('html, body').animate({
-		                    scrollTop: $("#price-quotation").offset().top
-		                }, 2000);
-                  	}, 400);
-                  	
-              })
-              .catch(error => {
-                  console.log(error)
-                  this.errors = true;
-              })
+                  	if(this.fields.stl_id !== ''){
+                  		setTimeout(function(){
+	                  		$('html, body').animate({
+			                    scrollTop: $("#price-quotation").offset().top
+			                }, 2000);
+	                  	}, 400);
+                  	}
+              	})
+              	.catch(error => {
+                  	console.log(error)
+                  	this.errors = true;
+              	})
+	            
             },
             catetgoryAction(type){
             	if(type === 'fabric'){
@@ -671,16 +674,15 @@
 	            this.fields.confirm_summary = this.actSummary;
 	            axios.post(this.url+'/merch/quick-costing', this.fields)
 	            .then(response => {
-	            	console.log(response.data)
+	            	// console.log(response.data)
 	                $('.app-loader').hide();
-	                // $.map(response.data.message, function(value, index) { 
-	                //     $.notify(value, response.data.type);
-	                // });
+	                $.map(response.data.message, function(value, index) { 
+	                    $.notify(value, response.data.type);
+	                });
 	                
-	                // if(response.data.type === 'success'){
-	                //     window.location.href = response.data.url;
-	                // }
-	                
+	                if(response.data.type === 'success'){
+	                    window.location.href = response.data.url;
+	                }
 	                
 	            })
 	            .catch(error => {
@@ -692,10 +694,26 @@
             
         },
         mounted(){
-          this.loader = true;
-          this.styleCostingPreview();
-          $('[data-toggle="tooltip"]').tooltip();
-          this.fields.confirm_date = new Date().toISOString().substr(0, 10);
+        	this.loader = true;
+          	this.styleCostingPreview();
+        	// let self = this;
+        	// if(this.params.style !== ''){
+        		
+        	// }else{
+         //    	self.fields.fabric_bom.push(self.items);
+         //  		self.fields.trims_bom.push(self.items);
+         //    	this.dates.uom = this.params.uom;
+
+         //    	this.summary = self.params.summary;
+         //  		self.actSummary = self.params.summary;
+         //  		self.deviSummary = self.params.summary;
+         //  		self.fields.embel_item = self.params.operation;
+          		
+         //  		this.loader = false;
+        	// }
+          	
+          	$('[data-toggle="tooltip"]').tooltip();
+          	this.fields.confirm_date = new Date().toISOString().substr(0, 10);
 
         }
     }

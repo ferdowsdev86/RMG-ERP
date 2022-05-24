@@ -510,18 +510,18 @@
                                         >
                                             <i class="las la-print"></i>
                                         </button>
-
-                                        <a
-                                            :href="urldata"
-                                            target="_blank"
+                                        <button
+                                            type="button"
                                             class="btn btn-sm btn-info hidden-print"
-                                            id="excel"
+                                            @click="excelDownload()"
                                             data-toggle="tooltip"
                                             data-placement="top"
                                             title=""
                                             data-original-title="Excel Download"
-                                            ><i class="fa fa-file-excel-o"></i
-                                        ></a>
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
                                     </div>
                                     <div
                                         class="col-sm-6"
@@ -734,6 +734,350 @@
                 </div>
             </div>
         </div>
+        <div v-else-if="fields.report_type === 'load_vs_capacity'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" id="printarea">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            @click="excelDownload()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="col-sm-6"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 4px 10px;
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="report-section-fixed"
+                                v-on:scroll="onScroll"
+                            >
+                                <table
+                                    class="table table-bordered table-hover table-head"
+                                    style="
+                                        width: 100%;
+                                        border: 1px solid #fff !important;
+                                        margin-bottom: 0;
+                                        font-size: 14px;
+                                        text-align: center !important;
+                                    "
+                                    border="1"
+                                    cellpadding="5"
+                                >
+                                    <template
+                                        v-if="
+                                            Object.keys(resultData.buyers)
+                                                .length > 0
+                                        "
+                                    >
+                                        <tr
+                                            style="
+                                                border: 1px solid white !important;
+                                            "
+                                        >
+                                            <td
+                                                :colspan="
+                                                    Object.keys(
+                                                        resultData.buyers
+                                                    ).length + 3
+                                                "
+                                                style="border: 0 !important"
+                                            ></td>
+                                            <td
+                                                style="
+                                                    border: 0 !important;
+                                                    background: #e3342f !important;
+                                                "
+                                            ></td>
+                                            <td
+                                                colspan="2"
+                                                style="
+                                                    border: 0 !important;
+                                                    padding: 2px !important;
+                                                "
+                                            >
+                                                <b>Over Placed</b>
+                                            </td>
+                                        </tr>
+                                        <tr
+                                            style="
+                                                border: 1px solid white !important;
+                                            "
+                                        >
+                                            <td
+                                                :colspan="
+                                                    Object.keys(
+                                                        resultData.buyers
+                                                    ).length + 5
+                                                "
+                                                style="border: 0 !important"
+                                            ></td>
+                                        </tr>
+                                    </template>
+                                    <tr>
+                                        <th
+                                            width="40"
+                                            style="
+                                                font-weight: bold;
+                                                background: #c7eed8;
+                                            "
+                                        >
+                                            Month-Year
+                                        </th>
+                                        <th
+                                            width="30"
+                                            style="background: #c7eed8"
+                                        >
+                                            Reserv-Planed
+                                        </th>
+                                        <!-- dynamic buyers -->
+                                        <th
+                                            v-for="(
+                                                buyer, k
+                                            ) in resultData.buyers"
+                                            :key="k"
+                                            style="
+                                                font-weight: bold;
+                                                background: #c7eed8;
+                                                width: 64px;
+                                                text-align: center;
+                                            "
+                                        >
+                                            {{ buyer }}
+                                        </th>
+                                        <th
+                                            style="
+                                                background: #c7eed8;
+                                                text-align: center;
+                                                width: 75px;
+                                            "
+                                        >
+                                            G.Total <br />Quantity
+                                        </th>
+                                        <th
+                                            style="
+                                                background: #c7eed8;
+                                                text-align: center;
+                                                width: 75px;
+                                            "
+                                        >
+                                            Total <br />Capacity
+                                        </th>
+                                        <th
+                                            style="
+                                                background: #c7eed8;
+                                                text-align: center;
+                                                width: 75px;
+                                            "
+                                        >
+                                            Capacity <br />Utilised
+                                        </th>
+                                        <th
+                                            style="
+                                                background: #c7eed8;
+                                                text-align: center;
+                                                width: 75px;
+                                                text-align: center;
+                                            "
+                                        >
+                                            Total <br />SAH
+                                        </th>
+                                    </tr>
+
+                                    <!-- now show monthly amount  -->
+                                    <template
+                                        v-for="(
+                                            reservation, yearmonth
+                                        ) in resultData.data"
+                                    >
+
+                                        <tr>
+                                            <td
+                                                v-html="yearMonth(yearmonth)"
+                                                rowspan="3"
+                                                style="font-weight: bold"
+                                            ></td>
+                                            <td style="font-weight: bold">
+                                                Reserve&nbsp;:
+                                            </td>
+                                            <td
+                                                v-for="(
+                                                    buyer, byr
+                                                ) in resultData.buyers"
+                                                :key="byr"
+                                                style="text-align: center"
+                                            >
+                                                <div
+                                                    v-if="
+                                                        reservation[buyer]
+                                                    "
+                                                >
+                                                    {{
+                                                        reservation[buyer].total_res_qty
+
+                                                    }}
+                                                </div>
+                                                <div v-else>0</div>
+                                            </td>
+                                            <td
+                                                style="
+                                                    font-weight: bold;
+                                                    color: red;
+                                                    text-align: center;
+                                                "
+                                            >
+                                                <div v-if="resultData.totalRes[yearmonth]">
+                                                    {{resultData.totalRes[yearmonth].totalQty}}
+                                                </div>
+                                                <div v-else>0</div>
+                                            </td>
+                                            <td
+                                                rowspan="3"
+                                                style="
+                                                    text-align: center;
+                                                    font-weight: bold;
+                                                "
+                                            >
+                                                <div v-if="resultData.total_capacity.quantity">
+                                                    {{resultData.total_capacity.quantity}}
+                                                </div>
+                                                <div v-else>0</div>
+                                            </td>
+                                            <td v-html="capacityUtilised(yearmonth)"
+                                                rowspan="3"
+                                                style="
+                                                    text-align: center;
+                                                    font-weight: bold;
+                                                "
+                                            >
+                                            </td>
+                                            <td
+                                                style="
+                                                    font-weight: bold;
+                                                    color: red;
+                                                    text-align: center;
+                                                "
+                                            >
+                                                <div v-if="resultData.totalRes[yearmonth]">
+                                                    {{resultData.totalRes[yearmonth].totalsah}}
+                                                </div>
+                                                <div v-else>
+                                                    0
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-weight: bold;"> Placed&nbsp;:</td>
+                                            <td v-for="(
+                                                    buyer, byr
+                                                ) in resultData.buyers"
+                                                :key="byr" style="text-align:center;">
+                                                <div v-html="buyOrder(buyer,yearmonth)">
+                                                </div>
+                                            </td>
+                                            <td style="font-weight: bold;color: red; text-align:center;">
+                                                <div v-if="resultData.totalRes[yearmonth]">
+                                                    <div v-html="totalBuyOrder(yearmonth)"></div>
+                                                </div>
+
+                                            </td>
+
+                                            <td style="font-weight: bold;color: red; text-align:center;">
+                                                <div v-html="totalOrderSah(yearmonth)">
+
+                                                </div>
+                                            </td>
+                                        </tr>
+
+
+                                        <tr style="background-color: #dedede; ">
+                                            <td style="font-weight: bold;color: black; border: 1px solid #ccc;">Balance&nbsp;:</td>
+                                            <template v-for="(buyer, byr) in resultData.buyers">
+                                                <td v-if="reservation[buyer]" :style="balanceStyleCSS(reservation,buyer,yearmonth)" v-html="balanceData(reservation,buyer,yearmonth)">
+
+                                                </td>
+                                                <td v-else style="text-align:center;color: black;font-weight: bold;"></td>
+                                            </template>
+
+                                            <td v-if="resultData.totalRes[yearmonth]" :style="balanceCSS(yearmonth)" v-html="xbalanceData(yearmonth)">
+
+                                            </td>
+                                            <td v-else style="font-weight: bold;color: black; text-align:center; "> </td>
+
+
+
+                                            <td v-if="resultData.totalRes[yearmonth]" :style="SahBalanceCSS(yearmonth)" v-html="SahBalanceData(yearmonth)">
+
+                                            </td>
+                                            <td v-else style="font-weight: bold;color: black; text-align:center; "> </td>
+                                        </tr>
+                                    </template>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div v-else>
             <div class="row" v-if="loader">
                 <div class="col">
@@ -862,14 +1206,63 @@
                                     >
                                         <div class="row">
                                             <div class="col-md-4 text-left">
-                                                <b>Unit: </b>{{ getData.unit }}
+                                                <b>Unit: </b>
+                                                <b v-if="getData.unit">{{
+                                                    getData.unit
+                                                }}</b>
+                                                <b v-else>ALL Unit</b>
                                             </div>
-                                            <div class="col-md-4 text-center">
+                                            <div
+                                                v-if="
+                                                    getData.input.date_type ===
+                                                    'month'
+                                                "
+                                                class="col-md-4 text-center"
+                                            >
                                                 <b>Month: </b
-                                                >{{ getData.month }}
+                                                ><b v-if="getData.month">{{
+                                                    getData.month
+                                                }}</b
+                                                ><b v-else>ALL Month</b>
                                             </div>
-                                            <div class="col-md-4 text-right">
-                                                <b>Year: </b>{{ getData.year }}
+                                            <div
+                                                v-else
+                                                class="col-md-4 text-center"
+                                            >
+                                                <b>From: </b
+                                                ><b
+                                                    v-if="
+                                                        getData.input.from_date
+                                                    "
+                                                    >{{
+                                                        getData.input.from_date
+                                                    }}
+                                                    , </b
+                                                ><b v-else>
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;,
+                                                </b>
+                                                <b>To: </b
+                                                ><b
+                                                    v-if="getData.input.to_date"
+                                                    >{{
+                                                        getData.input.to_date
+                                                    }}</b
+                                                ><b v-else
+                                                    >&nbsp;&nbsp;&nbsp;&nbsp;</b
+                                                >
+                                            </div>
+                                            <div
+                                                v-if="
+                                                    getData.input.date_type ===
+                                                    'month'
+                                                "
+                                                class="col-md-4 text-right"
+                                            >
+                                                <b>Year: </b
+                                                ><b v-if="getData.year">{{
+                                                    getData.year
+                                                }}</b
+                                                ><b v-else>ALL</b>
                                             </div>
                                         </div>
                                     </div>
@@ -1049,8 +1442,6 @@ export default {
                 })
                 .then((response) => {
                     self.resultData = [];
-                    // $('.app-loader').hide();
-                    // console.log(response.data)
                     if (response.data.type === "success") {
                         setTimeout(function () {
                             self.getData = response.data;
@@ -1063,7 +1454,9 @@ export default {
                                 self.getData.input.report_type ===
                                     "po_cutting_sheet" ||
                                 self.getData.input.report_type ===
-                                    "capacity_utilization"
+                                    "capacity_utilization" ||
+                                self.getData.input.report_type ===
+                                    "load_vs_capacity"
                             ) {
                                 $(".app-loader").hide();
                             }
@@ -1235,7 +1628,6 @@ export default {
                     });
                 });
             });
-
             return grandTotal;
         },
         //end po cutting sheet
@@ -1276,6 +1668,149 @@ export default {
             return totalUtlpercentage;
         },
         //end Capacity Utilization
+        //start Load Vs Capacity
+        yearMonth(yearmonth) {
+            var ym;
+            var year = yearmonth.slice(0, 4);
+            var month = yearmonth.slice(4) - 1;
+
+            const format = new Intl.DateTimeFormat("en", { month: "short" });
+            const month1 = format.format(new Date(year, month, 1));
+            ym = month1 + "-" + year;
+            return ym;
+        },
+        yrmn(yearmonth){
+            var year = yearmonth.slice(0, 4);
+            var month =parseInt(yearmonth.slice(4));
+            return year+month;
+        },
+        capacityUtilised(yearmonth){
+
+            var capacity_utilised=0;
+
+            var total_capacity=this.resultData.total_capacity.quantity??0;
+            if (total_capacity != 0) {
+                var yermon = this.yrmn(yearmonth);
+                var total_buy_order_placed = 0;
+                Object.values(this.resultData.buyers).forEach((val) => {
+                    if(this.resultData.order[yermon][val]){
+                        var buy_order=this.resultData.order[yermon][val].order_qty??0;
+                        total_buy_order_placed += parseInt(buy_order);
+
+                    }
+                });
+                capacity_utilised = ((total_buy_order_placed/total_capacity)*100).toFixed(2);
+
+            }
+            return capacity_utilised+' %';
+        },
+        buyOrder(buyer,yearmonth){
+            var yermon = this.yrmn(yearmonth);
+            var buy_order=0;
+            if(this.resultData.order[yermon][buyer]){
+                buy_order=this.resultData.order[yermon][buyer].order_qty??0;
+            }
+            return buy_order;
+
+        },
+        totalBuyOrder(yearmonth){
+            var yermon = this.yrmn(yearmonth);
+
+            var total_buy_order=0;
+            Object.values(this.resultData.buyers).forEach((val) => {
+                if(this.resultData.order[yermon][val]){
+                    var buy_order=this.resultData.order[yermon][val].order_qty??0;
+                    total_buy_order += parseInt(buy_order);
+
+                }
+            });
+            return total_buy_order;
+        },
+        totalOrderSah(yearmonth){
+            var yermon = this.yrmn(yearmonth);
+
+            var total_order_sah='';
+            if(this.resultData.totalOrder[yermon]){
+                total_order_sah=this.resultData.totalOrder[yermon].totalOrderSah??'';
+            }
+            return total_order_sah;
+        },
+        cssgenerator(balance){
+            var css='text-align:center;';
+            css+='font-weight: bold;';
+            if(balance>=0){
+                css+='color: black;';
+            }else{
+                css+='background: #e3342f;';
+                css+='color: white;';
+            }
+            return css;
+        },
+        balanceReplace(balance){
+            var bal=balance.toString();
+            bal=bal.replace('-', '');
+            return bal;
+        },
+        balanceCalculation(reservation,buyer,yearmonth){
+            var total_res_qty=0;
+            var buy_order=0;
+            var balance=0;
+            if(reservation[buyer]){
+                total_res_qty=reservation[buyer].total_res_qty??0;
+
+            }
+            var yermon = this.yrmn(yearmonth);
+            if(this.resultData.order[yermon][buyer]){
+                buy_order=this.resultData.order[yermon][buyer].order_qty??0;
+            }
+            balance=total_res_qty-buy_order;
+            return balance;
+        },
+        balanceStyleCSS(reservation,buyer,yearmonth){
+            var balance=this.balanceCalculation(reservation,buyer,yearmonth);
+            return this.cssgenerator(balance);
+        },
+        balanceData(reservation,buyer,yearmonth){
+            var balance=this.balanceCalculation(reservation,buyer,yearmonth);
+            return this.balanceReplace(balance);
+        },
+        xbalanceCalculation(yearmonth){
+            var balance=0;
+            var totalQty=0;
+            if(this.resultData.totalRes[yearmonth]){
+                totalQty=this.resultData.totalRes[yearmonth].totalQty??0;
+            }
+            var total_buy_order=this.totalBuyOrder(yearmonth);
+            balance=totalQty-total_buy_order;
+            return balance;
+        },
+        balanceCSS(yearmonth){
+            var balance=this.xbalanceCalculation(yearmonth);
+            return this.cssgenerator(balance);
+        },
+        xbalanceData(yearmonth){
+            var balance=this.xbalanceCalculation(yearmonth);
+            return this.balanceReplace(balance);
+        },
+        SahBalanceCalculation(yearmonth){
+            var balance=0;
+            var totalsah=0;
+            if(this.resultData.totalRes[yearmonth]){
+                totalsah=this.resultData.totalRes[yearmonth].totalsah??0;
+            }
+            var totalOrderSah=this.totalOrderSah(yearmonth);
+            balance=totalsah-totalOrderSah;
+            return balance;
+        },
+        SahBalanceCSS(yearmonth){
+            var balance=this.SahBalanceCalculation(yearmonth);
+            return this.cssgenerator(balance);
+        },
+        SahBalanceData(yearmonth){
+            var balance=this.SahBalanceCalculation(yearmonth).toFixed(2);
+            return this.balanceReplace(balance);
+        },
+        //end Load Vs Capacity
         printFunction() {
             let printWindow = window.open("", "PRINT", "height=600,width=800");
 
@@ -1297,6 +1832,13 @@ export default {
             printWindow.close();
 
             return true;
+        },
+        excelDownload() {
+            var url =
+                "data:application/vnd.ms-excel," +
+                encodeURIComponent($("#printarea").html());
+            location.href = url;
+            return false;
         },
     },
     mounted() {

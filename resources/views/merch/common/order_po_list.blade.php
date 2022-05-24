@@ -60,7 +60,7 @@
                         </td>
                         <td>
                             <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
-                            @if(auth()->user()->hasRole('Super Admin'))
+                            @if(auth()->user()->canany(['PO Delete']))
                             <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
                                if(confirm('Are you really want to delete?')){
                                document.getElementById('form-delete-{{$po->id}}')

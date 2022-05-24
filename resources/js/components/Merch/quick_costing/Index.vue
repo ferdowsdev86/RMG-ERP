@@ -1,0 +1,184 @@
+<template>
+    <div>
+        <div class="iq-accordion career-style mat-style  ">
+            <div class="overlay"></div>
+            <div class="iq-card iq-accordion-block mb-3 accordion-active job-card-accordion">
+                <div class="active-mat clearfix">
+                  <div class="container-fluid">
+                     <div class="row">
+                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;"> Quick Costing </span> </a></div>
+                     </div>
+                  </div>
+                </div>
+                <div class="accordion-details pt-4 pl-4 pr-4" style="margin-left: 20%;">
+                    <form>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group has-float-label has-required select-search-group">
+                                    <v-select v-model="fields.style" label="stl_no" :filterable="false" :options="styles" @search="onSearch" id="style" placeholder="type to search style ...">
+                                        <template slot="no-options">
+                                          type to search style ...
+                                        </template>
+                                        <template slot="option" slot-scope="option">
+                                            <div class="d-center">
+                                            {{ option.stl_no }}
+                                            </div>
+                                        </template>
+                                        <template slot="selected-option" slot-scope="option">
+                                            <div class="selected d-center">
+                                            {{ option.stl_no }}
+                                            </div>
+                                        </template>
+                                    </v-select>
+                                    <label for="style"> Style No </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-6">
+                                <button type="button" class="btn btn-outline-success btn-md" @click="generate()"><i class="fa fa-search"></i> Search</button>
+                                
+                            </div>
+                        </div>
+                    </form>
+               </div>
+            </div>
+        </div>
+
+        <div class="page-content content-show">
+            <router-view :key="$route.path" :params="fields" ></router-view>
+        </div>
+    </div>
+</template>
+<script>
+    import moment from 'moment'
+    import Report from './Report';
+    import VueRouter from 'vue-router';
+    const router = new VueRouter({
+        mode: 'history',
+        routes: [
+            {
+              path: '/merch/quick-costing/create?stl_id=:id',
+              name: 'quickcosting',
+              component: Report,
+              props: true
+            },
+            
+        ],
+        linkActiveClass:'active'
+    });
+    const originalPush = VueRouter.prototype.push
+    // Rewrite the push method on the prototype and handle the error message uniformly
+    VueRouter.prototype.push = function push(location) {
+      return originalPush.call(this, location).catch(err => err)
+    }
+    export default {
+        name: "Quick-Costing",
+        data() {
+
+            return {
+                fields: {
+                    style:'',
+                },
+                styles:[],
+                errors: {},
+            }
+        },
+        props:['attributes', 'allstyles'],
+        router,
+        methods:{
+            onSearch(search, loading){
+                if(search.length) {
+                    loading(true);
+                    axios.get('/merch/search/ajax-style-search', {
+                        params: {
+                          keyword: search
+                        }
+                    })
+                    .then(response => {
+                        this.styles = response.data
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    })
+                    .finally(() => {
+                        loading(false);
+                    })
+                }
+            },
+            setStyle(){
+                // let value = this.attributes.stl_id;
+                // let style = this.allstyles.filter( client => {
+                //             return client.stl_id === value;
+                //         });
+
+                // if(style.length > 0){
+                //     this.fields.style = style[0];
+                //     this.generate();
+                // }else{
+                //     //$.notify('No Style Found!', 'error');
+                // }
+                axios.get('/merch/search/single-style-search', {
+                    params: {
+                      keyword: this.attributes.stl_id
+                    }
+                })
+                .then(response => {
+                    this.fields.style = response.data
+                    if(response.data.stl_id !== undefined){
+                        this.generate();
+                    }
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+            },
+            generate(){
+                if(this.fields.style !== undefined && this.fields.style !== null){
+                    this.$router.push({ name: 'quickcosting', params: { id: this.fields.style.stl_id } });
+                }else if(this.fields.style == undefined){
+                    $('#style').notify('Style No required', 'error');
+                }
+            },
+        },
+        mounted(){
+            if(this.attributes.stl_id !== undefined && this.attributes.stl_id !== ''){
+                this.setStyle();
+            }
+        }
+    }
+</script>
+<style>
+    .vs__dropdown-toggle {
+        padding: 3px 0 6px;
+        border-radius: 6px;
+    }
+    .form-control {border-radius: 6px;  }
+    .career-style{
+        position: relative;
+    }
+    .overlay{
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: .5;
+        background: #ffffffe8;
+        border-radius: 8px;
+    }
+    .select-search-group.has-float-label label, .select-search-group.has-float-label label, .has-float-label label::after, .has-float-label>span::after {
+        background: #F6FBFB;
+    }
+    .job-card-accordion {
+        backdrop-filter: blur(20.5px);
+        -webkit-backdrop-filter: blur(20.5px);
+        border-radius: 8px;
+        transition: .2s background ease;
+        animation: .4s _slideUp_1c07o_1;
+        animation-timing-function: cubic-bezier(.3,.5,0,1);
+        display: flex;
+        flex-direction: column;
+        
+    }
+    
+</style>

@@ -167,6 +167,7 @@ $(document).on('click', '.add-new', function() {
     }
     $.ajax({
         type: "GET",
+        data: { view_type: type },
         url: "{{ url('/')}}"+url,
         success: function(response)
         {

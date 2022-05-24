@@ -428,8 +428,8 @@ class PoService
 	                    }
 	                    $sizeQtyInfo = array();
 	                    // check exists item description
-	                    // dd($reFirstS[1], $itemDes);
-	                    if(strpos($reFirstS[1], $itemDes) !== false){
+	                    // dd($reFirstS, $itemDes);
+	                    if(count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false){
 	                    	foreach ($reFirstS as $k => $value) {
 		                    	$valueExp = explode(' ', $value);
 								$keyValue = array_filter(array_splice($valueExp,0, -3));

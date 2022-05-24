@@ -17,6 +17,7 @@ use App\Models\Merch\SampleStyle;
 use App\Models\Merch\Season;
 use App\Models\Merch\Style;
 use App\Models\Merch\StyleSpecialMachine;
+use App\Models\Merch\OrderTNAction;
 use App\Packages\QueryExtra\QueryExtra;
 use DB;
 use Illuminate\Http\Request;
@@ -222,12 +223,16 @@ class CostingController extends Controller
     {
 
     	$input = $request->all();
+		// dd($input);
     	$data['type'] = 'error';
     	 // return $input;
     	// dd($input);
     	DB::beginTransaction();
     	try {
     		// BOM costing update
+			date_default_timezone_set('Asia/Dhaka');
+
+			$currentDate = date("Y-m-d");
     		$updateCosting = [];
     		for ($i=0; $i < sizeof($input['itemid']); $i++){
     			$itemId = $input['itemid'][$i];
@@ -325,6 +330,29 @@ class CostingController extends Controller
 			$order = OrderEntry::findOrFail($input['order_id']);
             $order->costing_status = 1;
             $order->save();
+
+			$tna_status = 0;
+			$tna_late_status=1;
+			$tna_action_date = OrderTNAction::select('action_date')
+			->where([
+				'mr_order_entry_order_id' => $input['order_id'],
+				'mr_tna_library_id' => 4
+				])->first();
+			if($currentDate < $tna_action_date){
+				$tna_status = 1;
+				$tna_late_status=2;
+			}else{
+				$tna_status = 1;
+				$tna_late_status=1;
+			}
+			OrderTNAction::where([
+				'mr_order_entry_order_id' => $input['order_id'],
+				'mr_tna_library_id' => 4
+				])->update([
+					'status' => $tna_status,
+					'late_status' => $tna_late_status,
+
+			]);
             //log_file_write("Costing Successfully Save", $input['stl_id']);
             DB::commit();
 	        $data['type'] = 'success';

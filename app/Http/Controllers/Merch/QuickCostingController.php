@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Merch;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
+use App\Models\Merch\CostTemplate;
+use Yajra\DataTables\DataTables;
 use Validator, DB;
 
 class QuickCostingController extends Controller
@@ -16,7 +18,48 @@ class QuickCostingController extends Controller
      */
     public function index()
     {
-        //
+        return view("merch.quick_costing.list");
+    }
+
+    public function list()
+    {
+        try {
+            $data = CostTemplate::get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) {
+
+                    $action_buttons = "<center><div class=\"btn-group\">
+
+                <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
+                <i class=\"las la-cog\"></i>
+                </a>
+                <div class=\"dropdown-menu\">
+
+
+                <a href='" . url("merch/quick-costing/$data->id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View Quick Costing\">
+                <center>
+                <i class=\"las la-eye icon-action\"></i>
+                </center>
+                </a>
+                <a href='" . url("merch/quick-costing/destroy/$data->id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Delete Quick Costing\">
+                <center>
+                <i class=\"las la-trash\"></i>
+                </center>
+                </a>
+                    </div>
+                </div>
+                </center>";
+
+                    return $action_buttons;
+                })
+                ->rawColumns(['name', 'total_fob', 'total_confirm_fob', 'confirm_date', 'remarks', 'action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
     /**
@@ -46,8 +89,8 @@ class QuickCostingController extends Controller
             'confirm_date' => 'required',
         ]);
 
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
                 $result['message'][] = $message;
             }
             return $result;
@@ -58,7 +101,7 @@ class QuickCostingController extends Controller
         try {
             // cost template master
             // $id = DB::table('')
-            
+
             DB::commit();
             $result['type'] = 'success';
             // $result['url'] = url("");
@@ -79,7 +122,14 @@ class QuickCostingController extends Controller
      */
     public function show($id)
     {
-        //
+        try {
+            $data = CostTemplate::with(['costTemplateCosting', 'costTemplateOpr', 'costTemplateSummary'])->where('id', $id)->first();
+            return view('merch.quick_costing.show', compact('data'));
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
     /**

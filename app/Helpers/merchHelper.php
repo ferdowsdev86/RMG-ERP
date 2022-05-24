@@ -44,6 +44,16 @@ if(!function_exists('port_by_id')){
     }
 }
 
+if(!function_exists('wash_type_by_id')){
+    function wash_type_by_id()
+    {
+       return  Cache::remember('wash_type_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_wash_type')->get()->keyBy('id')->toArray();
+        });      
+
+    }
+}
+
 if(!function_exists('product_type_by_id')){
     function product_type_by_id()
     {

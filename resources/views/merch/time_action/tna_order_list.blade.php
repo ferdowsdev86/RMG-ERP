@@ -81,7 +81,7 @@
                                     <th width="15%">TNA Type </th>
                                     <th width="15%">OK to Begin</th>
                                     <th width="15%">Rev OK to Begin </th>
-                                    <th width="15%">Action</th>
+                                    {{-- <th width="15%">Action</th> --}}
                             </thead>
                         </table>
                     </div><!-- /.col -->
@@ -132,7 +132,7 @@ $(document).ready(function(){
 	        {data: 'tna_temp_name', name: 'tna_temp_name'},
             {data: 'begin_date', name: 'begin_date'},
             {data: 'revise_begin_date', name: 'revise_begin_date'},
-	        {data: 'action', name: 'action', orderable: false, searchable: false}
+	        // {data: 'action', name: 'action', orderable: false, searchable: false}
 	    ],
 
         buttons: [

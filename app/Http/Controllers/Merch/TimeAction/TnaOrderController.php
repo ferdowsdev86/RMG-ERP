@@ -446,7 +446,7 @@ class TnaOrderController extends Controller
                     for($i=0; $i<sizeof($request->lib_id); $i++)
                     {
                         OrderTNAction::insert([
-                            'mr_order_entry_order_id'  => $last_id,
+                            'mr_order_entry_order_id'  => $request->mbm_order,
                             'mr_tna_template_id'       => $request->tna_templatetype,
                             'mr_tna_library_id'        => $request->lib_id[$i],
                             'actual_date'              => $request->actualdate[$i],

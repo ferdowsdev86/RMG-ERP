@@ -15,6 +15,7 @@ use PDF,File;
 
 class TnaReportCOntroller extends Controller
 {
+    
     public function index()
     {
         $data['orders'] = DB::table('mr_order_entry')

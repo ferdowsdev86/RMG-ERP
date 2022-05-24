@@ -38,27 +38,35 @@ class TnaStatusController  extends Controller
 			 $team =[];
 			}
 
-			if(!empty($team)){
-				$order_tna=OrderTNA::join('mr_order_entry AS a', 'mr_order_tna.order_id', '=', 'a.order_id')
+			// if(!empty($team)){
+			// 	$order_tna=OrderTNA::join('mr_order_entry AS a', 'mr_order_tna.order_id', '=', 'a.order_id')
+			// 						    		->select(
+			// 											'a.order_delivery_date',
+			// 											DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as start_date"),
+			// 											'a.order_code',
+			// 											'mr_order_tna.*'
+			// 										)
+			// 										->whereIn('a.created_by',$team)
+			// 										->get();
+			// }else{
+			// 	$order_tna=OrderTNA::join('mr_order_entry AS a', 'mr_order_tna.order_id', '=', 'a.order_id')
+			// 						    		->select(
+			// 											'a.order_delivery_date',
+			// 											DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as start_date"),
+			// 											'a.order_code',
+			// 											'mr_order_tna.*'
+			// 										)
+			// 										->get();
+			// }
+			$order_tna=OrderTNA::join('mr_order_entry AS a', 'mr_order_tna.order_id', '=', 'a.order_id')
 									    		->select(
 														'a.order_delivery_date',
 														DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as start_date"),
 														'a.order_code',
 														'mr_order_tna.*'
 													)
-													->whereIn('a.created_by',$team)
+													->where('id',22)
 													->get();
-			}else{
-				$order_tna=OrderTNA::join('mr_order_entry AS a', 'mr_order_tna.order_id', '=', 'a.order_id')
-									    		->select(
-														'a.order_delivery_date',
-														DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as start_date"),
-														'a.order_code',
-														'mr_order_tna.*'
-													)
-													->get();
-			}
-
 
 	    if(count($order_tna)){
 	    	$tnatable=$this->tnaTableHead();
@@ -86,27 +94,27 @@ class TnaStatusController  extends Controller
 	                       $join->on('ta.mr_tna_template_id', '=', 'l.mr_tna_template_id');
 
 	                     })
-	                    ->where('ta.mr_order_entry_order_id', $tna->id)
+	                    ->where('ta.mr_order_entry_order_id', 22)
 	                    ->orderBy('tl.id','ASC')
 	                    ->get();
-
+			
 	        if(!empty($library) && count($library)>0){
 
 
 	            $GDD=date('Y-m-d', strtotime($tna->order_delivery_date));
 	            $deldate=date_create($GDD);
-
+				
 	            $totaldays =$library->sum('offset_day');
 	            $dcdbegin = date('Y-m-d', strtotime('-'.$totaldays.' day', strtotime($GDD)));
-
+				
 	            //dd($GDD);
 	            //dd($otbbegin);
 
 
-
 	            $lead_tole= $tna->lead_days+$tna->tolerance_days ;
 	            $yy=date('Y-m-d', strtotime('-'.$lead_tole.' day', strtotime($GDD)));
-
+				// dd($GDD,$yy);
+				// dd($library,$deldate,$totaldays,$dcdbegin,$lead_tole,$yy);
 	            //dd($totaldays);
 	            $tnaitems= new stdClass;
 	            $tnaitems->delivery_date=$GDD;
@@ -124,7 +132,7 @@ class TnaStatusController  extends Controller
 		            $tnaitems->data=[];
 		            $offset_minus=0;
 		            $overtime=0; $fastdone=0;$isDue=0;$isFast=0; $sumOffset=0; $offset_prev=$library->first()->offset_day;
-		            foreach($library AS $lib){
+		            foreach($library AS $key => $lib){
 		                $offset_this=$lib->offset_day;
 		                $offset2=$offset2+$lib->offset_day;
 
@@ -136,8 +144,10 @@ class TnaStatusController  extends Controller
 				            $end_date_lib=date('Y-m-d', strtotime('+'.($offset2-$offset_this).' day', strtotime($dcdbegin)));
 				       /* }*/
 				        $start_date_lib=date('Y-m-d', strtotime("-".($offset_prev-1)." day", strtotime($end_date_lib)));
-
-
+						if($key == 1){
+							dd($start_date_lib,$end_date_lib);
+						}
+							
 			     		if($start_date_lib>=$tnatable['start_date']){
 					        $libitems= new stdClass;
 			            	$libitems->start_date=$start_date_lib;

@@ -2,7 +2,6 @@
 @section('title', 'Approval Process')
 @push('css')
 <style type="text/css">
-     <style type="text/css">
         input[type=date]{
             position: relative;
         }

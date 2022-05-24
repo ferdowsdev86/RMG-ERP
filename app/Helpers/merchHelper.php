@@ -460,6 +460,42 @@ if(!function_exists('convert_number_to_words')){
     }
 }
 
+define('MR_TNA_LIBRARY_TYPE',[
+    '0'=>'Nothing', 
+    '1'=>'BOM', 
+    '2'=>'Costing', 
+    '3'=>'Fabric Booking', 
+    '4'=>'Fabric LC',
+    '5'=>'Fabric Ship', 
+    '6'=>'Fabric Inhouse', 
+    '7'=>'Sample Tracking',
+    '8'=>'Sales Contract'
+]);
+
+// if(!function_exists('typewise_approval_count')){
+//     function typewise_approval_count()
+//     {
+//         // return  Cache::remember('typewise_approval_count', Carbon::now()->addHour(12), function () {
+//             $benefits = HrAllGivenBenefits::with('process')->select('id', 'status', 'benefit_on')->where('status', 0)->get();
+//             $assessUnitData = collect($benefits)->map(function($q){
+//                 if(count($q->process) > 0){
+//                     foreach($q->process as $pp){
+//                         if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
+//                             return json_decode(json_encode((object) $q), FALSE);
+//                         }
+//                     }
+//                 }
+//                 return null;
+//             });
+//             $assessUnitData = array_filter($assessUnitData->toArray());
+//             return collect($assessUnitData)
+//                 ->groupBy('benefit_on', true)
+//                 ->map(function($q){
+//                     return $q->count();
+//                 });
+//         // });
+//     }
+// }
 if(!function_exists('style_picture')){
     function style_picture($style)
     {

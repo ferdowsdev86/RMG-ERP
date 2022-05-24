@@ -56,8 +56,9 @@ class QuickCostingController extends Controller
         dd($input);
         DB::beginTransaction();
         try {
+            // cost template master
+            // $id = DB::table('')
             
-
             DB::commit();
             $result['type'] = 'success';
             // $result['url'] = url("");

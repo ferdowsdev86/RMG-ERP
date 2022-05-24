@@ -92,26 +92,26 @@ class TnaOrderController extends Controller
 
         return DataTables::of($data)
 
-            ->editColumn('action', function ($data) {
+            // ->editColumn('action', function ($data) {
 
-                $return = "<div class=\"btn-group\">";
+            //     $return = "<div class=\"btn-group\">";
 
-                    $return .= "<a href=".url('merch/time_action/tna_order_edit/'.$data->id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Edit Bulk\">
-                        <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-                    </a>";
+            //         $return .= "<a href=".url('merch/time_action/tna_order_edit/'.$data->id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Edit Bulk\">
+            //             <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
+            //         </a>";
 
-                $return .= "<a href=".url('merch/time_action/tna_order_delete/'.$data->id)." class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" onClick=\"return window.confirm('Are you sure?')\" title=\"Delete\">
-                        <i class=\"ace-icon fa fa-trash bigger-120\"></i>
-                    </a>";
+            //     $return .= "<a href=".url('merch/time_action/tna_order_delete/'.$data->id)." class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" onClick=\"return window.confirm('Are you sure?')\" title=\"Delete\">
+            //             <i class=\"ace-icon fa fa-trash bigger-120\"></i>
+            //         </a>";
 
-                $return .= "</div>";
+            //     $return .= "</div>";
 
-                return $return;
-            })
-            ->rawColumns([
-                'serial_no',
-                'action'
-            ])
+            //     return $return;
+            // })
+            // ->rawColumns([
+            //     'serial_no',
+            //     'action'
+            // ])
             ->toJson();
     }
 
@@ -209,6 +209,7 @@ class TnaOrderController extends Controller
 
 
                  // List return
+                 
                   $list= " <span style='color: green; margin-bottom: 10px'>Time & Action</span>
 
                                 <table class=\"table responsive \" style=\"width:100%;border:1px solid #ccc;font-size:12px;\"  cellpadding=\"2\" cellspacing=\"0\" border=\"1\" align=\"center\">
@@ -270,11 +271,12 @@ class TnaOrderController extends Controller
                                                 </td>
                                                 <td>$lib->tna_lib_action </td>
                                                 <td>$sg_date
-                                                <input type='hidden' name='actualdate[]' value=''> <input type='hidden' name='remark[]' value=''></td>
+                                                <input type='hidden' name='actualdate[]' value=''> <input type='hidden' name='actiondate[]' value='$sg_date'><input type='hidden' name='remark[]' value=''></td>
                                             </tr>";
 
                             }
                             // dd($list);
+                    // $list = view('merch.time_action.tna_generate', compact('library'))->render();
 
                     return $list;
 
@@ -444,19 +446,20 @@ class TnaOrderController extends Controller
                     for($i=0; $i<sizeof($request->lib_id); $i++)
                     {
                         OrderTNAction::insert([
-                            'mr_order_entry_order_id'  => $last_id,
+                            'mr_order_entry_order_id'  => $request->mbm_order,
                             'mr_tna_template_id'       => $request->tna_templatetype,
                             'mr_tna_library_id'        => $request->lib_id[$i],
                             'actual_date'              => $request->actualdate[$i],
+                            'action_date'              => $request->actiondate[$i],
                             'remarks'                  => $request->remark[$i],
                         ]);
                     }
 
                   // Log File
                   $this->logFileWrite("TNA Order Stored", $last_id);
-
-                  return back()
-                      ->with('success', "Saved Successfully!!");
+                  toastr()->success('Saved successfully.');
+                  return back();
+                      
                 }
 
                 else{

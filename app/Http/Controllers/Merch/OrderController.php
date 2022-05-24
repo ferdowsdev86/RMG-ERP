@@ -244,9 +244,12 @@ class OrderController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request,$id)
     {
+
+        
         try {
+            $view_type = $request->view_type;
             $order = OrderEntry::orderInfoWithStyle($id);
             $pagesize = '';
 
@@ -312,17 +315,30 @@ class OrderController extends Controller
             $other_cost =  DB::table("mr_order_bom_other_costing")
                 ->where('mr_order_entry_order_id', $id)
                 ->first();
-
-            return view('merch.order.show', compact(
-                'order',
-                'pagesize',
-
-                'poCatMcatFabs',
-                'poCatMcatSwings',
-                'poCatMcatFinishing',
-                'special_operations',
-                'other_cost'
-            ));
+            if($view_type == 'search'){
+                return view('merch.order.order_profile_search', compact(
+                    'order',
+                    'pagesize',
+    
+                    'poCatMcatFabs',
+                    'poCatMcatSwings',
+                    'poCatMcatFinishing',
+                    'special_operations',
+                    'other_cost'
+                ));
+            }else{
+                return view('merch.order.show', compact(
+                    'order',
+                    'pagesize',
+    
+                    'poCatMcatFabs',
+                    'poCatMcatSwings',
+                    'poCatMcatFinishing',
+                    'special_operations',
+                    'other_cost'
+                ));
+            }
+            
         } catch (\Exception $e) {
 
             $data['type'] = 'error';
@@ -858,9 +874,10 @@ class OrderController extends Controller
 
             ])->first();
            
-
+            
 
             if(!empty($reservation)){
+                // $changedQty = OrderEntry::getQuantityOfApprovalOrder($res_id); // quantiy of those order what is waitng for approval
                 $res_id = $reservation['id'];
                 // $getRes = Reservation::getReservationIdWiseReservation($res_id);
                 $getOrd = OrderEntry::getResIdWiseOrder($res_id);

@@ -11,25 +11,25 @@ class ReservationSummaryController extends Controller
      public function buyerReservation(Request $request)
     {
 
-    	 // dd($request->all()) ;
+    	//  dd($request->all()) ;
 
   //   	$monthlyOrder=DB::table('mr_order_entry as a')
 		// ->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no', 'c.stl_smv',DB::raw('0 as styleCM '),
 		// 	'a.pcd','a.order_year',
-		// \DB::raw('(CASE 
-  //           WHEN a.order_month = "1" THEN "Jan" 
-  //           WHEN a.order_month = "2" THEN "Feb" 
-  //           WHEN a.order_month = "3" THEN "Mar" 
-  //           WHEN a.order_month = "4" THEN "Apr" 
-  //           WHEN a.order_month = "5" THEN "May" 
-  //           WHEN a.order_month = "6" THEN "Jun" 
-  //           WHEN a.order_month = "7" THEN "Jul" 
-  //           WHEN a.order_month = "8" THEN "Aug" 
-  //           WHEN a.order_month = "9" THEN "Sep" 
-  //           WHEN a.order_month = "10" THEN "Oct" 
-  //           WHEN a.order_month = "11" THEN "Nov" 
-  //           WHEN a.order_month = "12" THEN "Dec" 
-  //           ELSE 0 
+		// \DB::raw('(CASE
+  //           WHEN a.order_month = "1" THEN "Jan"
+  //           WHEN a.order_month = "2" THEN "Feb"
+  //           WHEN a.order_month = "3" THEN "Mar"
+  //           WHEN a.order_month = "4" THEN "Apr"
+  //           WHEN a.order_month = "5" THEN "May"
+  //           WHEN a.order_month = "6" THEN "Jun"
+  //           WHEN a.order_month = "7" THEN "Jul"
+  //           WHEN a.order_month = "8" THEN "Aug"
+  //           WHEN a.order_month = "9" THEN "Sep"
+  //           WHEN a.order_month = "10" THEN "Oct"
+  //           WHEN a.order_month = "11" THEN "Nov"
+  //           WHEN a.order_month = "12" THEN "Dec"
+  //           ELSE 0
   //           END) AS order_mon'),'d.b_name','a.order_id','c.stl_id',
 	 //    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'))
 		// ->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
@@ -49,26 +49,26 @@ class ReservationSummaryController extends Controller
 		// ->where('e.hr_unit_short_name','=',$request->unit)
 		// ->get();
 
-		
-		
+
+
 
  		$toDate = date('Y-m-t', strtotime('+3 months'));
  		$fromDate = date('Y-m-01');
 
  		$mornthYear=DB::table('mr_order_entry as a')
- 		->select(DB::raw('(CASE 
-            WHEN a.order_month = "1" THEN "Jan" 
-            WHEN a.order_month = "2" THEN "Feb" 
-            WHEN a.order_month = "3" THEN "Mar" 
-            WHEN a.order_month = "4" THEN "Apr" 
-            WHEN a.order_month = "5" THEN "May" 
-            WHEN a.order_month = "6" THEN "Jun" 
-            WHEN a.order_month = "7" THEN "Jul" 
-            WHEN a.order_month = "8" THEN "Aug" 
-            WHEN a.order_month = "9" THEN "Sep" 
-            WHEN a.order_month = "10" THEN "Oct" 
-            WHEN a.order_month = "11" THEN "Nov" 
-            WHEN a.order_month = "12" THEN "Dec" 
+ 		->select(DB::raw('(CASE
+            WHEN a.order_month = "1" THEN "Jan"
+            WHEN a.order_month = "2" THEN "Feb"
+            WHEN a.order_month = "3" THEN "Mar"
+            WHEN a.order_month = "4" THEN "Apr"
+            WHEN a.order_month = "5" THEN "May"
+            WHEN a.order_month = "6" THEN "Jun"
+            WHEN a.order_month = "7" THEN "Jul"
+            WHEN a.order_month = "8" THEN "Aug"
+            WHEN a.order_month = "9" THEN "Sep"
+            WHEN a.order_month = "10" THEN "Oct"
+            WHEN a.order_month = "11" THEN "Nov"
+            WHEN a.order_month = "12" THEN "Dec"
             ELSE 0
             END) AS order_mon'), 'a.order_year','e.hr_unit_short_name','a.order_qty','f.b_name')
  		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
@@ -114,12 +114,12 @@ class ReservationSummaryController extends Controller
  						'o_qty' => collect($q)->where('monthyear', $x)->sum('order_qty')??0,
  						'month' => $x
  					];
- 					
+
  				});
- 				
+
  		    });
  	    });
-      
+
       // dd($mornthbyr);
 
         $byr =collect($mornthYear)->groupBy('hr_unit_short_name',true)
@@ -138,7 +138,7 @@ class ReservationSummaryController extends Controller
  					// ->map(function($t){
  					// 	dd($t);
  					// });
- 				
+
  		    });
  	    });
 
@@ -223,7 +223,7 @@ class ReservationSummaryController extends Controller
 									'capUtz' => 0
 								];
 							}
-							
+
                     		$x = $x+1;
                     		return $mb;
                     	});
@@ -244,9 +244,9 @@ class ReservationSummaryController extends Controller
 
                     	// 	$x++;
                     	// }
-                    	
-                    	
-                    });    
+
+
+                    });
 
     //    dd( $byrmnthtot,$capacityReserv1,$capUtilize);
 

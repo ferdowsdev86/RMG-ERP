@@ -831,10 +831,22 @@ class BuyerModeController extends Controller
                 $query->where('hr_shift_unit_id',$this->buyer->hr_unit_id);
             }
             
-        return $query->orderBy('hr_shift_id','DESC')
+        $shift = $query->orderBy('hr_shift_id','DESC')
             ->get()
             ->keyBy('hr_shift_code')
             ->toArray();
+        
+        $shiftIds = array_column($shift, 'hr_shift_id');
+        $shiftBreak = DB::table('hr_shift_extra_break')
+            ->select('hr_shift_break_time', 'hr_shift_id', 'hr_break_start_time', 'start_date', 'end_date')
+            ->whereIn('hr_shift_id', $shiftIds)
+            ->get()
+            ->groupBy('hr_shift_id', true);
+
+        return collect($shift)->map(function($q)use($shiftBreak){
+            $q->breaks = $shiftBreak[$q->hr_shift_id]??[];
+            return $q;
+        });
     }
 
     protected function setInlimit($time)
@@ -880,7 +892,7 @@ class BuyerModeController extends Controller
 
     }
 
-    protected function mapShiftData($designation, $shift, $date, $max, $outpunch)
+    protected function mapShiftData($designation, $shift, $date, $max, $outpunch, $sfBreak)
     {
         $shift_in_time  = $this->setShiftTime($shift['hr_shift_start_time']);
         $shift_out_time = $this->setShiftTime($shift['hr_shift_end_time']);
@@ -893,6 +905,33 @@ class BuyerModeController extends Controller
         $sf['in_limit']  = $this->setInlimit($shift_in_time);
         $sf['hr_shift_break_time'] = $this->setBreakTime($sf['in_limit'], $sf['hr_shift_break_time'], $outpunch, $designation, $shift_out_time);
 
+        // extra break
+        if($sfBreak != null){
+            $break = 0;
+            $breakRule = collect($sfBreak)
+                ->filter(function($q) use ($date){
+                    if($q->start_date != null && $q->end_date == null){
+                        return $q;
+                    }elseif($date >= $q->start_date && $date <= $q->end_date){
+                        return $q;
+                    }else{
+                        return [];
+                    }
+                })->sortByDesc('id')->first();
+            
+            if($breakRule != ''){
+                if(isset($shift['hr_shift_night_flag']) && $shift['hr_shift_night_flag'] == 1){
+                    $date = Carbon::parse($date)->addDay()->toDateString();
+                }
+                $shiftBreakStart = Carbon::parse($date.' '.$breakRule->hr_break_start_time)->format('Y-m-d H:i:s');
+                $shiftBreakEnd = Carbon::parse($shiftBreakStart)->addMinutes($breakRule->hr_shift_break_time)->format('Y-m-d H:i:s');
+                if($outpunch > $shiftBreakStart){
+                    $break = $outpunch > $shiftBreakEnd ? $breakRule->hr_shift_break_time: $this->overtimeRepository->toOtMinutes($outpunch, $shiftBreakStart);
+                }
+            }
+
+            $sf['hr_shift_break_time'] = $sf['hr_shift_break_time'] + $break;
+        }
 
         $sf['out_limit'] = $this->setOutLimit($shift_out_time, $max, $sf['hr_shift_break_time'], $sf['in_limit']);
         
@@ -905,7 +944,7 @@ class BuyerModeController extends Controller
         $ignore_subsec = explode(',', $buyer->ignore_subsec);
 
         $this->shift = $this->getShift();
-
+        
         $toDayEmps = $this->getTodayEmployeeByA($date, $buyer);
 
         // check diff as id record remove 
@@ -1115,9 +1154,11 @@ class BuyerModeController extends Controller
                 $emp = $emplist[$w];
                 if(isset($this->shift[$attendance[$w]->hr_shift_code])){
                     $sftdata = (array) $this->shift[$attendance[$w]->hr_shift_code];
+                    $sfBreak = $sftdata['breaks']??[];
                 }else{
                     $shiftByCode = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($attendance[$w]->hr_shift_code, $attendance[$w]->in_date);
                     $sftdata = $shiftByCode->time;
+                    $sfBreak = $shiftByCode->breaks??[];
                 }
                 
                 $ins[$w]['att_status']      = 'p';
@@ -1134,7 +1175,7 @@ class BuyerModeController extends Controller
                 }else{
                     
                     // get shift information
-                    $getshift = $this->mapShiftData($emp->as_designation_id, $sftdata, $date, $buyer->base_ot,  $attendance[$w]->out_time);
+                    $getshift = $this->mapShiftData($emp->as_designation_id, $sftdata, $date, $buyer->base_ot,  $attendance[$w]->out_time, $sfBreak);
                     $shiftData = (object) $getshift;
                     $shift_in_limit  = $shiftData->in_limit;
                     $shift_out_limit = $shiftData->out_limit;

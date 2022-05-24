@@ -206,16 +206,20 @@
                                   $delv_date2=$order_a->order_delivery_date;            
                                   $date2=date_create($delv_date2);
                                   $GDD2=date_format($date2,"Y-m-d");
+                                  
                                   //$GDD2=date('Y/m/d', strtotime('+1 day', strtotime($GDD2)));
                                   $lead_tole2= $tna->lead_days+$tna->tolerance_days; 
+                                  
                                   $yy2=date('Y-m-d', strtotime('-'.$lead_tole2.' day', strtotime($GDD2)));
+                                  //dd($delv_date2, $date2, $GDD2, $lead_tole2, $yy2);
+                                  
                               ?>
                               @foreach($tnaction AS $taction)
           
                                 <?php 
           
                                       // Offset day 
-          
+                                        //dd($taction);
                                           $libray2=DB::table('mr_tna_template_to_library AS l')
                                             ->select([
                                                       'l.id',
@@ -224,27 +228,23 @@
                                           
                                           ->where('l.mr_tna_template_id', $taction->tmid)
                                           ->where('l.id','>', $taction->lib_id)
-                                          ->get();  
-                                                          
+                                          ->get();            
           
                                           $offset2=$taction->offset_day;
-          
                                            foreach($libray2 AS $lib2){
                                              $offset2+=$lib2->offset_day;
-                                           }
-                                      //
-          
+                                           }                                           
                                       if($taction->tna_temp_logic=="OK to Begin"){                                 
                                           $offset1=$taction->offset_day;
                                           $sg_date1=date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($yy2)));                             
                                       }
-          
+                                      //dd($offset2);
                                       if($taction->tna_temp_logic=="DCD or FOB"){
           
                                           $offset1=$taction->offset_day;
                                           $sg_date1=date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($GDD2))); 
                                       }
-          
+                                      //dd($taction);
                                   ?>
                                
                                 <tr style="text-align:center">

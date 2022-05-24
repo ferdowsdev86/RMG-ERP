@@ -151,4 +151,12 @@ class OrderEntry extends Model
         ->orderBy('mca.id','asc')
         ->get();
     }
+    // public static function getQuantityOfApprovalOrder($rId)
+    // {
+    // 	return OrderEntry::where([
+    //         'res_id' => $rId,
+            
+    
+    //     ])->select(DB::raw("SUM(order_qty) AS sum"))->first();
+    // }
 }

@@ -190,7 +190,7 @@ class CostingController extends Controller
     		for ($i=0; $i < sizeof($input['itemid']); $i++){
     			$itemId = $input['itemid'][$i];
             	if($itemId != null){
-/*            		$term = "C&F";
+            		/*$term = "C&F";
         			if($input['precost_fob'][$i] > 0 || $input['precost_lc'][$i] > 0 || $input['precost_freight'][$i] > 0){
         				$term = "FOB";
         			}*/
@@ -272,11 +272,19 @@ class CostingController extends Controller
 
             // style update
             $getStyle = Style::where('stl_id',$input['stl_id'])->first();
-            // dd($getStyle);
+            $getBuyer = buyer_by_id();
+            if(isset($getStyle->mr_buyer_b_id)){
+                $buyer=$getBuyer[$getStyle->mr_buyer_b_id];
+                if(isset($buyer->b_name) && $buyer->b_name == 'H&M'){
+                    $otherCosting->tc_cost=$request->tc_cost;
+                    $otherCosting->save();
+
+                }
+            }
             if($input['costing_status'] == 2 && $getStyle->costing_status == 0 ){
                 Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 2]);
                 $getProcess = Style::getProcess();
-                $getBuyer = buyer_by_id();
+                $getBuyer = $getBuyer;
                 if($getProcess != null && count($getProcess->active_process) > 0){
                     $firstStage = $getProcess->active_process[0];
                     $approval = [
@@ -314,7 +322,7 @@ class CostingController extends Controller
                     }
 					$approval['notified_id'] = implode(",",$notified_users);
 					MrCommonApproval::insertOrIgnore($approval);
-					
+
 
 					$data['type'] = 'success';
 					$data['message'] = "Costing Send for Approval.";
@@ -337,5 +345,49 @@ class CostingController extends Controller
 	        $data['message'] = $bug;
 	        return response()->json($data);
     	}
+    }
+
+    public function costingByStl(Request $request)
+    {
+    	$data['type'] = 'error';
+    	try {
+    		$id = $request->stl_id;
+    		$value['style'] = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'stl_no']);
+
+			if($value['style'] == null){
+				$data['message'] = 'Style Not Found!';
+				return $data;
+			}
+			$items = item_by_id();
+			$getStyleBom = BomCosting::getStyleIdWiseStyleBOM($id);
+			$getStyleBom = collect($getStyleBom)->map(function($q)use($items){
+				$q->item_name = $items[$q->mr_cat_item_id]->item_name;
+				$extraConsum = (($q->consumption * $q->extra_percent)/100) + $q->consumption;
+				$q->total = $extraConsum * $q->precost_unit_price;
+				return $q;
+			});
+			
+			$value['fabrics'] = collect($getStyleBom)->where('mcat_id', 1);
+			$value['fabrics_cost'] = number_format((float)collect($value['fabrics'])->sum('total')??0, 4, '.', '');
+			$value['trims'] = collect($getStyleBom)->whereNotIn('mcat_id', [1]);
+			$value['trims_cost'] = number_format((float)collect($value['trims'])->sum('total')??0, 4, '.', '');
+			
+			// $groupStyleBom = collect($getStyleBom->toArray())->groupBy('mcat_id',true);
+			$value['sp_operations'] = OperationCost::getStyleIdWiseOperationInfo($id, 2);
+			$value['other_costing'] = BomOtherCosting::getStyleIdWiseStyleOtherCosting($id);
+		    $value['operations'] = OperationCost::getStyleIdWiseOperationCostName($id);
+
+		    // $machines = StyleSpecialMachine::getStyleIdWiseSpMachineName($id);
+
+		    // cache data
+		    $value['wash_types'] = wash_type_by_id();
+			$value['uom'] = collect(uom_by_id())->values();
+			$data['type'] = 'success';
+			$data['value'] = $value;
+			return response()->json($data);
+		} catch (\Exception $e) {
+			$data['message'] = $e->getMessage();
+			return $data;
+		}
     }
 }

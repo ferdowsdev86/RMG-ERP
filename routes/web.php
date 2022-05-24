@@ -55,6 +55,10 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::post('/search/suggestion', 'SearchController@suggestion');
 	Route::get('/employee-basic-info', 'UserDashboardController@getEmployee');
 
+	//merchandising serarch
+	Route::get('/search-merchandisisng', 'MerchandisingSearchController@search');
+	Route::post('/search-merchandisisng/suggestion','MerchandisingSearchController@suggestion');
+
 });
 
 Route::group(['middleware' => 'auth'], function(){

@@ -44,6 +44,16 @@ if(!function_exists('port_by_id')){
     }
 }
 
+if(!function_exists('wash_type_by_id')){
+    function wash_type_by_id()
+    {
+       return  Cache::remember('wash_type_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_wash_type')->get()->keyBy('id')->toArray();
+        });      
+
+    }
+}
+
 if(!function_exists('product_type_by_id')){
     function product_type_by_id()
     {
@@ -486,3 +496,19 @@ define('MR_TNA_LIBRARY_TYPE',[
 //         // });
 //     }
 // }
+if(!function_exists('style_picture')){
+    function style_picture($style)
+    {
+        if($style == null){
+            return '/assets/files/style/placeholder.png';
+        }
+        $default = '/assets/files/style/placeholder.png';
+
+        if($style->stl_img_link != null && file_exists(public_path($style->stl_img_link))){
+            $image = $style->stl_img_link;
+        }else{
+            $image = $default;
+        }
+        return $image;
+    }
+}

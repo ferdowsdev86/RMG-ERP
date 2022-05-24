@@ -73,6 +73,35 @@ class AjaxSearchController extends Controller
         return $data;
     }
 
+    public function quickItemSearch(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $input = $request->all();
+            $input['category'] = explode(',', $input['category']);
+            $getItems = array();
+            if (count($input['category']) > 0) {
+                $queryData = DB::table('mr_cat_item')
+                    ->select('id as mr_cat_item_id', 'mcat_id', 'item_name')
+                    ->addSelect(DB::raw("'' as uom"), DB::raw("'0' as consumption"), DB::raw("'5' as extra_percent"), DB::raw("'0' as precost_unit_price"), DB::raw("'0' as total"))
+                    ->whereIn('mcat_id', $input['category'])
+                    ->when(!empty($input['keyvalue']), function ($query) use ($input) {
+                        return $query->where('item_name', 'LIKE', $input['keyvalue'] . '%')->orWhere('item_code', 'LIKE', $input['keyvalue'] . '%');
+                    });
+
+
+                $getItems = $queryData->limit(10)->get();
+            }
+            
+            $data['type'] = 'success';
+            $data['value'] = $getItems;
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
     public function article(Request $request)
     {
         $input = $request->all();
@@ -144,6 +173,32 @@ class AjaxSearchController extends Controller
                 ->take(10)
                 ->get();
         }
+        return response()->json($data);
+    }
+
+    public function styleSearch(Request $request)
+    {
+        $data = [];
+        if ($request->has('keyword')) {
+
+            $search = $request->keyword;
+            $data = DB::table('mr_style')
+                ->select('stl_id', 'stl_no')
+                ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->where('costing_status', 1)
+                ->where(function ($q) use ($search) {
+                    $q->orWhere("stl_no", "LIKE", "%{$search}%");
+                })
+                ->take(10)
+                ->get();
+        }
+        return response()->json($data);
+    }
+
+    public function singleStlSearch(Request $request)
+    {
+        $id = $request->keyword;
+        $data = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'stl_no']);
         return response()->json($data);
     }
 

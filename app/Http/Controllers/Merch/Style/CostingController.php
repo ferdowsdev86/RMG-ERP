@@ -367,23 +367,55 @@ class CostingController extends Controller
 				return $q;
 			});
 			
-			$value['fabrics'] = collect($getStyleBom)->where('mcat_id', 1);
-			$value['fabrics_cost'] = number_format((float)collect($value['fabrics'])->sum('total')??0, 4, '.', '');
-			$value['trims'] = collect($getStyleBom)->whereNotIn('mcat_id', [1]);
-			$value['trims_cost'] = number_format((float)collect($value['trims'])->sum('total')??0, 4, '.', '');
-			
+			$value['fabrics'] = collect($getStyleBom)->where('mcat_id', 1)->values();
+			$value['trims'] = collect($getStyleBom)->whereNotIn('mcat_id', [1])->values();
 			// $groupStyleBom = collect($getStyleBom->toArray())->groupBy('mcat_id',true);
-			$value['sp_operations'] = OperationCost::getStyleIdWiseOperationInfo($id, 2);
-			$value['other_costing'] = BomOtherCosting::getStyleIdWiseStyleOtherCosting($id);
-		    $value['operations'] = OperationCost::getStyleIdWiseOperationCostName($id);
+			$spOperations = OperationCost::getStyleIdWiseOperationInfo($id, 2);
+			
+			$otherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting($id);
+			
+		    // $value['operations'] = OperationCost::getStyleIdWiseOperationCostName($id);
 
 		    // $machines = StyleSpecialMachine::getStyleIdWiseSpMachineName($id);
-
+		    
+		    // summary costing
+		    $summary['fabric_cost'] = number_format((float)collect($value['fabrics'])->sum('total')??0, 4, '.', '');
+		    $summary['trims_cost'] = number_format((float)collect($value['trims'])->sum('total')??0, 4, '.', '');
+		    $embelCost = collect($spOperations)->where('opr_name', '!=', 'Wash')->keyBy('mr_operation_opr_id');
+		    
+		    $summary['embel_cost'] = number_format((float)$embelCost->sum('unit_price')??0, 4, '.', '');
+		    $summary['testing_cost'] = number_format((float)$otherCosting->testing_cost??0, 4, '.', '');
+		    $summary['cm'] = number_format((float)$otherCosting->cm??0, 4, '.', '');
+		    $summary['commercial_cost'] = number_format((float)$otherCosting->commercial_cost??0, 4, '.', '');
+		    $summary['inspection_cost'] = number_format((float)($otherCosting->inspection_cost??0), 4, '.', '');
+		    $summary['freight_cost'] = number_format((float)($otherCosting->freight_cost??0), 4, '.', '');
+		    $summary['courier_cost'] = number_format((float)($otherCosting->courier_cost??0), 4, '.', '');
+		    $summary['certificate_cost'] = number_format((float)($otherCosting->certificate_cost??0), 4, '.', '');
+		    $summary['common_ho_cost'] = number_format((float)($otherCosting->common_ho_cost??0), 4, '.', '');
+		    $summary['tc_cost'] = number_format((float)($otherCosting->tc_cost??0), 4, '.', '');
+		    $washCost = collect($spOperations)->where('opr_name', 'Wash')->sum('unit_price')??0;
+		    $summary['wash_cost'] = number_format((float)$washCost, 4, '.', '');
+		    
+		    $summary['buyer_comission_percent'] = number_format((float)($otherCosting->net_fob * $otherCosting->buyer_comission_percent)/100, 2, '.', '');
+		    $summary['agent_comission_percent'] = number_format((float)($otherCosting->buyer_fob * $otherCosting->agent_comission_percent)/100, 2, '.', '');
+		    $actSummary = $summary;
+		    $deviSummary = collect($summary)->map(function($q){
+		    	return $q = 0;
+		    });
 		    // cache data
 		    $value['wash_types'] = wash_type_by_id();
 			$value['uom'] = collect(uom_by_id())->values();
+			$libOperation = collect(operation_by_id())->where('opr_type', 2)->where('opr_name', '!=', 'Wash')->values();
+			$value['operation'] = collect($libOperation)->map(function($q)use($embelCost){
+				$q->unit_price = $embelCost[$q->opr_id]->unit_price??0;
+				return $q;
+			});
+			
 			$data['type'] = 'success';
 			$data['value'] = $value;
+			$data['summary'] = $summary;
+			$data['act_summary'] = $actSummary;
+			$data['devi_summary'] = $deviSummary;
 			return response()->json($data);
 		} catch (\Exception $e) {
 			$data['message'] = $e->getMessage();

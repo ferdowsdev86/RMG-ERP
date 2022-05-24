@@ -16354,6 +16354,11 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_2__["default"]({
     name: 'quickcosting',
     component: _Report__WEBPACK_IMPORTED_MODULE_1__["default"],
     props: true
+  }, {
+    path: '/merch/quick-costing/create',
+    name: 'emptystyle',
+    component: _Report__WEBPACK_IMPORTED_MODULE_1__["default"],
+    props: true
   }],
   linkActiveClass: 'active'
 });
@@ -16401,16 +16406,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_2__["default"].prototype.push = function pus
     setStyle: function setStyle() {
       var _this2 = this;
 
-      // let value = this.attributes.stl_id;
-      // let style = this.allstyles.filter( client => {
-      //             return client.stl_id === value;
-      //         });
-      // if(style.length > 0){
-      //     this.fields.style = style[0];
-      //     this.generate();
-      // }else{
-      //     //$.notify('No Style Found!', 'error');
-      // }
       axios.get('/merch/search/single-style-search', {
         params: {
           keyword: this.attributes.stl_id
@@ -16427,22 +16422,25 @@ vue_router__WEBPACK_IMPORTED_MODULE_2__["default"].prototype.push = function pus
       });
     },
     generate: function generate() {
-      if (this.fields.style !== undefined && this.fields.style !== null) {
+      if (this.fields.style !== undefined && this.fields.style !== '') {
         this.$router.push({
           name: 'quickcosting',
           params: {
             id: this.fields.style.stl_id
           }
         });
-      } else if (this.fields.style == undefined) {
-        $('#style').notify('Style No required', 'error');
+      } else {
+        // $('#style').notify('Style No required', 'error');
+        this.$router.push({
+          name: 'emptystyle'
+        });
       }
     }
   },
   mounted: function mounted() {
     if (this.attributes.stl_id !== undefined && this.attributes.stl_id !== '') {
       this.setStyle();
-    }
+    } else {}
   }
 });
 
@@ -16851,6 +16849,13 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Quick-Costing-Report",
@@ -16858,7 +16863,9 @@ __webpack_require__.r(__webpack_exports__);
     return {
       url: window.location.origin,
       fields: {
-        template_name: '',
+        name: '',
+        remarks: '',
+        stl_id: '',
         total_fob: 0,
         total_confirm_fob: 0,
         total_deviation: 0,
@@ -16866,21 +16873,13 @@ __webpack_require__.r(__webpack_exports__);
         trims_bom: [],
         embel_item: []
       },
-      summary: {
-        fabric_cost: 0,
-        trims_cost: 0
-      },
-      actSummary: {
-        fabric_cost: 0,
-        trims_cost: 0
-      },
-      deviSummary: {
-        fabric_cost: 0,
-        trims_cost: 0
-      },
+      summary: {},
+      actSummary: {},
+      deviSummary: {},
       bom_title: '',
       items: {
         item_name: '',
+        item_description: '',
         mcat_id: '',
         mr_cat_item_id: '',
         uom: "",
@@ -16909,12 +16908,14 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     styleCostingPreview: function styleCostingPreview() {
-      var _this = this;
+      var _this$params$style$st,
+          _this = this;
 
       var data = this.params;
+      this.fields.stl_id = (_this$params$style$st = this.params.style.stl_id) !== null && _this$params$style$st !== void 0 ? _this$params$style$st : '';
       axios.get(this.url + '/merch/style/costing-by-single-style', {
         params: {
-          stl_id: this.params.style.stl_id
+          stl_id: this.fields.stl_id
         }
       }).then(function (response) {
         if (response.data.type === 'success') {
@@ -16938,12 +16939,14 @@ __webpack_require__.r(__webpack_exports__);
         setTimeout(function () {
           return _this.loader = false;
         }, 200);
-        setTimeout(function () {
-          this.loader = false;
-          $('html, body').animate({
-            scrollTop: $("#price-quotation").offset().top
-          }, 2000);
-        }, 400);
+
+        if (_this.fields.stl_id !== '') {
+          setTimeout(function () {
+            $('html, body').animate({
+              scrollTop: $("#price-quotation").offset().top
+            }, 2000);
+          }, 400);
+        }
       })["catch"](function (error) {
         console.log(error);
         _this.errors = true;
@@ -17140,13 +17143,15 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.summary = this.summary;
       this.fields.confirm_summary = this.actSummary;
       axios.post(this.url + '/merch/quick-costing', this.fields).then(function (response) {
-        console.log(response.data);
-        $('.app-loader').hide(); // $.map(response.data.message, function(value, index) { 
-        //     $.notify(value, response.data.type);
-        // });
-        // if(response.data.type === 'success'){
-        //     window.location.href = response.data.url;
-        // }
+        // console.log(response.data)
+        $('.app-loader').hide();
+        $.map(response.data.message, function (value, index) {
+          $.notify(value, response.data.type);
+        });
+
+        if (response.data.type === 'success') {
+          window.location.href = response.data.url;
+        }
       })["catch"](function (error) {
         $('.app-loader').hide();
         $.notify("Something wrong, please try again!", 'error');
@@ -17156,7 +17161,19 @@ __webpack_require__.r(__webpack_exports__);
   },
   mounted: function mounted() {
     this.loader = true;
-    this.styleCostingPreview();
+    this.styleCostingPreview(); // let self = this;
+    // if(this.params.style !== ''){
+    // }else{
+    //    	self.fields.fabric_bom.push(self.items);
+    //  		self.fields.trims_bom.push(self.items);
+    //    	this.dates.uom = this.params.uom;
+    //    	this.summary = self.params.summary;
+    //  		self.actSummary = self.params.summary;
+    //  		self.deviSummary = self.params.summary;
+    //  		self.fields.embel_item = self.params.operation;
+    //  		this.loader = false;
+    // }
+
     $('[data-toggle="tooltip"]').tooltip();
     this.fields.confirm_date = new Date().toISOString().substr(0, 10);
   }
@@ -122028,7 +122045,7 @@ var render = function () {
                         },
                       },
                       [
-                        _c("i", { staticClass: "fa fa-search" }),
+                        _c("i", { staticClass: "fa fa-refresh" }),
                         _vm._v(" Search"),
                       ]
                     ),
@@ -123599,7 +123616,7 @@ var render = function () {
                               "div",
                               {
                                 staticClass:
-                                  "form-group has-float-label has-required mb-0",
+                                  "form-group has-float-label has-required",
                               },
                               [
                                 _c("input", {
@@ -123607,8 +123624,8 @@ var render = function () {
                                     {
                                       name: "model",
                                       rawName: "v-model",
-                                      value: _vm.fields.template_name,
-                                      expression: "fields.template_name",
+                                      value: _vm.fields.name,
+                                      expression: "fields.name",
                                     },
                                   ],
                                   staticClass: "form-control",
@@ -123618,7 +123635,7 @@ var render = function () {
                                     placeholder: "Template Name",
                                     required: "",
                                   },
-                                  domProps: { value: _vm.fields.template_name },
+                                  domProps: { value: _vm.fields.name },
                                   on: {
                                     input: function ($event) {
                                       if ($event.target.composing) {
@@ -123626,7 +123643,7 @@ var render = function () {
                                       }
                                       _vm.$set(
                                         _vm.fields,
-                                        "template_name",
+                                        "name",
                                         $event.target.value
                                       )
                                     },
@@ -123641,13 +123658,11 @@ var render = function () {
                               ]
                             ),
                             _vm._v(" "),
-                            _c("br"),
-                            _vm._v(" "),
                             _c(
                               "div",
                               {
                                 staticClass:
-                                  "form-group has-float-label has-required mb-0",
+                                  "form-group has-float-label has-required",
                               },
                               [
                                 _c("input", {
@@ -123688,11 +123703,49 @@ var render = function () {
                                 ),
                               ]
                             ),
-                            _vm._v(" "),
-                            _c("br"),
                           ]),
                           _vm._v(" "),
-                          _c("div", { staticClass: "col-sm-6" }),
+                          _c("div", { staticClass: "col-sm-6" }, [
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("textarea", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.remarks,
+                                      expression: "fields.remarks",
+                                    },
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: {
+                                    id: "remarks",
+                                    rows: "2",
+                                    placeholder: "Type remarks... ",
+                                  },
+                                  domProps: { value: _vm.fields.remarks },
+                                  on: {
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "remarks",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "remarks" } }, [
+                                  _vm._v("Remarks "),
+                                ]),
+                              ]
+                            ),
+                          ]),
                         ]),
                         _vm._v(" "),
                         _c(
@@ -123807,7 +123860,7 @@ var render = function () {
                               "th",
                               {
                                 staticClass: "vertical-align",
-                                attrs: { rowspan: "2", width: "220" },
+                                attrs: { rowspan: "2", width: "150" },
                               },
                               [_vm._v("Item ")]
                             ),
@@ -123816,7 +123869,16 @@ var render = function () {
                               "th",
                               {
                                 staticClass: "vertical-align",
-                                attrs: { rowspan: "2", width: "130" },
+                                attrs: { rowspan: "2", width: "100" },
+                              },
+                              [_vm._v("Description ")]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "th",
+                              {
+                                staticClass: "vertical-align",
+                                attrs: { rowspan: "2", width: "120" },
                               },
                               [_vm._v("UOM")]
                             ),
@@ -123987,6 +124049,34 @@ var render = function () {
                                   ],
                                   1
                                 ),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: item.item_description,
+                                        expression: "item.item_description",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: { type: "text" },
+                                    domProps: { value: item.item_description },
+                                    on: {
+                                      input: function ($event) {
+                                        if ($event.target.composing) {
+                                          return
+                                        }
+                                        _vm.$set(
+                                          item,
+                                          "item_description",
+                                          $event.target.value
+                                        )
+                                      },
+                                    },
+                                  }),
+                                ]),
                                 _vm._v(" "),
                                 _c(
                                   "td",

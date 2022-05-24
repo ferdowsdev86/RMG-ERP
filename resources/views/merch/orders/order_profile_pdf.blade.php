@@ -48,7 +48,7 @@
            <div class="page-content">
  
                <div class="row">
-                   <div class="col-xs-12">
+                    <div class="col-xs-12">
                        <div id="user-profile-1" class="user-profile row">
                            <div class="col-sm-3 center">
                                <div>

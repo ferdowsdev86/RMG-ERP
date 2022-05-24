@@ -302,10 +302,7 @@
                                                     @endif
                                                     @foreach($tnainf->data as $key1 => $lib)
                                                         @if($lib->status=='Completed')
-                                                            <td class="lib lib-complete" title="
-                                        {{$key1}} completed timely.
-System Start: {{ $lib->start_date }}
-                                                                System End : {{ $lib->end_date }}"
+                                                            <td class="lib lib-complete" title="{{$key1}} completed timely. System Start: {{ $lib->start_date }} System End : {{ $lib->end_date }}"
                                                                 colspan="{{$lib->column}}">
                                                                 {{$key1}}
 

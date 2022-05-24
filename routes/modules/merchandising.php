@@ -545,6 +545,12 @@ Route::get('merch/time_action/tna_order_delete/{id}',
 	'Merch\TimeAction\TnaOrderController@tnaOrderDelete');
 //TNA Status
 Route::get('merch/time_action/tna_status', 'Merch\TimeAction\TnaStatusController@tnaShowStatus');
+Route::get('merch/time_action/report_one', 'Merch\TimeAction\TnaReportController@index');
+Route::post('merch/time_action/report_one_data', 'Merch\TimeAction\TnaReportController@report_one_data');
+Route::get('merch/time_action/report_two', 'Merch\TimeAction\TnaReportController@report_two');
+Route::post('merch/time_action/report_two_data', 'Merch\TimeAction\TnaReportController@report_two_data');
+Route::post('merch/time_action/update_tna_action_data', 'Merch\TimeAction\TnaReportController@update_tna_action_data');
+Route::get('merch/time_action/stage_history/{id}', 'Merch\TimeAction\TnaReportController@tnaActionHistory');
 //
 // Route::post('merch/orders/purchase_order_update', 'Merch\Orders\OrderController@poUpdate');
 Route::get('merch/time_action/tna_generate1', 'Merch\TimeAction\TnaOrderController@tnaGenerate1');

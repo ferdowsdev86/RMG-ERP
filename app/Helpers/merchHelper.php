@@ -450,6 +450,18 @@ if(!function_exists('convert_number_to_words')){
     }
 }
 
+define('MR_TNA_LIBRARY_TYPE',[
+    '0'=>'Nothing', 
+    '1'=>'BOM', 
+    '2'=>'Costing', 
+    '3'=>'Fabric Booking', 
+    '4'=>'Fabric LC',
+    '5'=>'Fabric Ship', 
+    '6'=>'Fabric Inhouse', 
+    '7'=>'Sample Tracking',
+    '8'=>'Sales Contract'
+]);
+
 // if(!function_exists('typewise_approval_count')){
 //     function typewise_approval_count()
 //     {

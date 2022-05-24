@@ -136,6 +136,18 @@
                                     class="las la-clipboard-list"></i>TNA Status</a>
                         </li>
                     @endif
+                    @if($user->can('TNA Report') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'time_action' && $segment3=='report_one') active @endif">
+                            <a href="{{url('merch/time_action/report_one')}}" class="iq-waves-effect"><i
+                                    class="las la-clipboard-list"></i>TNA Report One</a>
+                        </li>
+                    @endif
+                    @if($user->can('TNA Report') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'time_action' && $segment3=='report_two') active @endif">
+                            <a href="{{url('merch/time_action/report_two')}}" class="iq-waves-effect"><i
+                                    class="las la-clipboard-list"></i>TNA Report Two</a>
+                        </li>
+                    @endif
 
                 </ul>
             </li>

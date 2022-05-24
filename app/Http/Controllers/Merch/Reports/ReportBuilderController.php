@@ -584,31 +584,31 @@ class ReportBuilderController extends Controller
 
     public function shipmentScheduleReport()
     {
-        $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
-            ->select(
-                'a.company as unit',
-                'a.mbm_order as order_no',
-                'a.qty as order_qty',
-                'a.gdd as ex_factory_date',
-                DB::raw('null as season'),
-                'a.br1 as style',
-                'a.br2 as style_ref_2',
-                'a.smv',
-                DB::raw('null as pcd_date'),
-                'a.yr as year',
-                'a.mon as month',
-                'a.byr as buyer',
-                'a.cm',
-                'a.fno as file_no',
-                DB::raw('null as order_id'),
-                DB::raw('null as stl_id'),
-                DB::raw('null as brand'),
-                DB::raw('round((a.qty*a.smv)/60) as sah')
-            )
-            ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
-            ->orderBy('a.yr', 'desc')
-            ->orderBy('a.mon', 'desc')
-            ->get();
+        // $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
+        //     ->select(
+        //         'a.company as unit',
+        //         'a.mbm_order as order_no',
+        //         'a.qty as order_qty',
+        //         'a.gdd as ex_factory_date',
+        //         DB::raw('null as season'),
+        //         'a.br1 as style',
+        //         'a.br2 as style_ref_2',
+        //         'a.smv',
+        //         DB::raw('null as pcd_date'),
+        //         'a.yr as year',
+        //         'a.mon as month',
+        //         'a.byr as buyer',
+        //         'a.cm',
+        //         'a.fno as file_no',
+        //         DB::raw('null as order_id'),
+        //         DB::raw('null as stl_id'),
+        //         DB::raw('null as brand'),
+        //         DB::raw('round((a.qty*a.smv)/60) as sah')
+        //     )
+        //     ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
+        //     ->orderBy('a.yr', 'desc')
+        //     ->orderBy('a.mon', 'desc')
+        //     ->get();
 
 
         $orderList = DB::table('mr_purchase_order as a')

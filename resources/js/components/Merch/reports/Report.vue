@@ -270,7 +270,6 @@
                                                                     index2
                                                                 ]["clr_name"]
                                                             }}
-
                                                         </div>
                                                     </td>
                                                     <td class="p-0">
@@ -463,6 +462,273 @@
                                     </tbody>
                                 </table>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-else-if="fields.report_type === 'capacity_utilization'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" id="printarea">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+
+                                        <a
+                                            :href="urldata"
+                                            target="_blank"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            id="excel"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            ><i class="fa fa-file-excel-o"></i
+                                        ></a>
+                                    </div>
+                                    <div
+                                        class="col-sm-6"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 4px 10px;
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                                <h6
+                                    style="
+                                        font-weight: bold;
+                                        text-align: center;
+                                        text-transform: capitalize;
+                                    "
+                                >
+                                    ( Next 4 months )
+                                </h6>
+                            </div>
+
+                            <table
+                                class="table table-bordered table-hover table-head"
+                                style="
+                                    width: 100%;
+                                    border: 1px solid #fff !important;
+                                    margin-bottom: 0;
+                                    font-size: 14px;
+                                    text-align: center !important;
+                                "
+                                cellpadding="5"
+                            >
+                                <template
+                                    v-for="(
+                                        unitData, u
+                                    ) in resultData.mornthbyr"
+                                >
+                                    <tr class="text-center">
+                                        <th
+                                            class="table-success text-left"
+                                            width="15%"
+                                        >
+                                            {{ u }}
+                                        </th>
+                                        <th class="empty-cell" width="1%"></th>
+
+                                        <th
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                            class="table-success"
+                                        >
+                                            {{ m }}
+                                        </th>
+
+                                        <th class="empty-cell" width="1%"></th>
+                                        <th class="table-success" width="15%">
+                                            Total / 4 Months
+                                        </th>
+                                    </tr>
+                                    <tr
+                                        v-for="(d, b) in unitData"
+                                        :key="b"
+                                        class="text-center"
+                                    >
+                                        <td class="text-left">{{ b }}</td>
+                                        <td class="empty-cell"></td>
+
+                                        <td
+                                            v-for="(bm, bmkey) in d"
+                                            :key="bmkey"
+                                        >
+                                            {{ bm.o_qty }}
+                                        </td>
+
+                                        <td class="empty-cell"></td>
+                                        <td>
+                                            {{
+                                                resultData.byrTotal[u][b].bTotal
+                                            }}
+                                        </td>
+                                    </tr>
+                                    <tr class="table-warning text-center">
+                                        <td class="text-left">TOTAL PLACED</td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                        >
+                                            {{
+                                                resultData.byrmnthtot[u][m]
+                                                    .o_qty
+                                            }}
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-html="
+                                                combainTotal(
+                                                    resultData.byrTotal[u]
+                                                )
+                                            "
+                                        ></td>
+                                    </tr>
+                                    <tr class="text-center table-info">
+                                        <td class="text-left">
+                                            TOTAL CAPACITY
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-if="
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty
+                                            "
+                                        >
+                                            {{
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty
+                                            }}
+                                        </td>
+                                        <td v-else>0</td>
+                                        <td
+                                            v-if="
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty1
+                                            "
+                                        >
+                                            {{
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty1
+                                            }}
+                                        </td>
+                                        <td v-else>0</td>
+                                        <td
+                                            v-if="
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty2
+                                            "
+                                        >
+                                            {{
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty2
+                                            }}
+                                        </td>
+                                        <td v-else>0</td>
+                                        <td
+                                            v-if="
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty3
+                                            "
+                                        >
+                                            {{
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty3
+                                            }}
+                                        </td>
+                                        <td v-else>0</td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-html="
+                                                totalCapacity(
+                                                    resultData.capacityReserv1[
+                                                        u
+                                                    ]
+                                                )
+                                            "
+                                        ></td>
+                                    </tr>
+                                    <tr
+                                        class="text-center text-dark table-yellow bg-warning"
+                                    >
+                                        <td class="text-left">
+                                            CAPACITY UTILISED
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                        >
+                                            {{
+                                                resultData.capUtilize[u][m][
+                                                    "capUtz"
+                                                ]
+                                            }}
+                                            %
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td v-html="totalUtlpercentage(u)"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="empty-cell">
+                                            <br />
+                                        </td>
+                                    </tr>
+                                </template>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -795,7 +1061,9 @@ export default {
                             self.availableColumnChagne();
                             if (
                                 self.getData.input.report_type ===
-                                "po_cutting_sheet"
+                                    "po_cutting_sheet" ||
+                                self.getData.input.report_type ===
+                                    "capacity_utilization"
                             ) {
                                 $(".app-loader").hide();
                             }
@@ -918,6 +1186,8 @@ export default {
         //         console.log('No data found!')
         //     }
         // },
+
+        //start po cutting sheet
         sizeWiseQty(item, size) {
             var total = 0;
 
@@ -968,6 +1238,44 @@ export default {
 
             return grandTotal;
         },
+        //end po cutting sheet
+        //start Capacity Utilization
+        combainTotal(item) {
+            var combainTotal = 0;
+
+            Object.values(item).forEach((val) => {
+                combainTotal += parseInt(val.bTotal);
+            });
+
+            return combainTotal;
+        },
+        totalCapacity(item) {
+            var totalCapacity = 0;
+            Object.values(item).forEach((val) => {
+                totalCapacity += parseInt(val);
+            });
+
+            return totalCapacity;
+        },
+        totalUtlpercentage(item) {
+            var totalUtlpercentage = 0;
+
+            var combainTotal = this.combainTotal(
+                this.resultData.byrTotal[item]
+            );
+            var totalCapacity = this.totalCapacity(
+                this.resultData.capacityReserv1[item]
+            );
+
+            if (totalCapacity != 0) {
+                totalUtlpercentage = (
+                    (combainTotal / totalCapacity) *
+                    100
+                ).toFixed(2);
+            }
+            return totalUtlpercentage;
+        },
+        //end Capacity Utilization
         printFunction() {
             let printWindow = window.open("", "PRINT", "height=600,width=800");
 
@@ -998,6 +1306,10 @@ export default {
 };
 </script>
 <style scoped>
+.empty-cell {
+    border: none;
+    background: white;
+}
 .total {
     background: yellow;
 }
@@ -1043,6 +1355,9 @@ export default {
     }
     .delivery_date {
         width: 100px !important;
+    }
+    .empty-cell {
+        border: none;
     }
 }
 .text-block {

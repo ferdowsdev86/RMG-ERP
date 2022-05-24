@@ -182,7 +182,7 @@ class TnaOrderController extends Controller
         $now = date("d-m-Y");
         $order_en=OrderEntry::where('order_id', $request->order_id)
                   ->first(['order_delivery_date']);
-
+                  
 
         $library=DB::table('mr_tna_template_to_library AS l')
                     ->select([
@@ -196,7 +196,7 @@ class TnaOrderController extends Controller
                     ->leftJoin('mr_tna_library AS tl', 'tl.id', '=', 'l.mr_tna_library_id')
                     ->where('mr_tna_template_id', $request->tna_type)
                     ->get();
-
+                    // dd($library);
                     $i= 0; // SL value
 
                     // SyS Gen. Date
@@ -238,13 +238,13 @@ class TnaOrderController extends Controller
                                       ->where('l.mr_tna_template_id', $request->tna_type)
                                       ->where('l.id','>', $lib->id)
                                       ->get();
-
+                                      
                                       $offset2=$lib->offset_day;
-
+                                      
                                        foreach($libray2 AS $lib2){
                                          $offset2+=$lib2->offset_day;
                                        }
-                                ///
+                                
 
 
                                  if($lib->tna_temp_logic=="OK to Begin"){
@@ -252,7 +252,7 @@ class TnaOrderController extends Controller
                                       $offset=$lib->offset_day;
 
                                       $sg_date=date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($yy)));
-
+                                      
 
                                   }
 
@@ -261,6 +261,7 @@ class TnaOrderController extends Controller
                                     $offset=$lib->offset_day;
 
                                       $sg_date=date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($GDD)));
+                                      
                                     }
 
                                   $list.="<tr style=\"text-align:center\">
@@ -273,6 +274,7 @@ class TnaOrderController extends Controller
                                             </tr>";
 
                             }
+                            // dd($list);
 
                     return $list;
 

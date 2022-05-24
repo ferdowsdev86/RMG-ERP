@@ -17438,7 +17438,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -17612,6 +17611,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "PO Cutting Sheet",
         value: "po_cutting_sheet"
+      }, {
+        key: "Capacity Utilization",
+        value: "capacity_utilization"
       }]
     };
   },
@@ -17675,6 +17677,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.styleSection = false;
       this.brandSection = false;
       this.exFactoryDateSection = false;
+      this.poSection = false;
 
       if (type === "load_vs_capacity") {
         this.yearSection = true;
@@ -18738,6 +18741,272 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterReport",
@@ -18834,7 +19103,7 @@ __webpack_require__.r(__webpack_exports__);
             self.dataCount = self.dataLimit;
             self.availableColumnChagne();
 
-            if (self.getData.input.report_type === "po_cutting_sheet") {
+            if (self.getData.input.report_type === "po_cutting_sheet" || self.getData.input.report_type === "capacity_utilization") {
               $(".app-loader").hide();
             }
           }, 1000);
@@ -18920,6 +19189,7 @@ __webpack_require__.r(__webpack_exports__);
     //         console.log('No data found!')
     //     }
     // },
+    //start po cutting sheet
     sizeWiseQty: function sizeWiseQty(item, size) {
       var total = 0;
       Object.values(item).forEach(function (val) {
@@ -18964,6 +19234,34 @@ __webpack_require__.r(__webpack_exports__);
       });
       return grandTotal;
     },
+    //end po cutting sheet
+    //start Capacity Utilization
+    combainTotal: function combainTotal(item) {
+      var combainTotal = 0;
+      Object.values(item).forEach(function (val) {
+        combainTotal += parseInt(val.bTotal);
+      });
+      return combainTotal;
+    },
+    totalCapacity: function totalCapacity(item) {
+      var totalCapacity = 0;
+      Object.values(item).forEach(function (val) {
+        totalCapacity += parseInt(val);
+      });
+      return totalCapacity;
+    },
+    totalUtlpercentage: function totalUtlpercentage(item) {
+      var totalUtlpercentage = 0;
+      var combainTotal = this.combainTotal(this.resultData.byrTotal[item]);
+      var totalCapacity = this.totalCapacity(this.resultData.capacityReserv1[item]);
+
+      if (totalCapacity != 0) {
+        totalUtlpercentage = (combainTotal / totalCapacity * 100).toFixed(2);
+      }
+
+      return totalUtlpercentage;
+    },
+    //end Capacity Utilization
     printFunction: function printFunction() {
       var printWindow = window.open("", "PRINT", "height=600,width=800");
       printWindow.document.write("<html><head><title>" + document.title + "</title>");
@@ -46585,7 +46883,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n", ""]);
 
 // exports
 
@@ -122342,7 +122640,8 @@ var render = function () {
       _c("div", { staticClass: "panel-body pb-0" }, [
         _c("div", { staticClass: "row" }, [
           _c("div", { staticClass: "col-sm-9 report-top-section" }, [
-            _vm.fields.report_type !== "po_cutting_sheet"
+            _vm.fields.report_type !== "po_cutting_sheet" &&
+            _vm.fields.report_type !== "capacity_utilization"
               ? _c("div", { staticClass: "row" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -122521,82 +122820,84 @@ var render = function () {
                 ])
               : _vm._e(),
             _vm._v(" "),
-            _c("div", { staticClass: "row pt-4" }, [
-              _c("div", { staticClass: "col-sm-3" }, [
-                _c(
-                  "button",
-                  {
-                    staticClass: "btn btn-sm w-100p btn-outline-primary",
-                    on: {
-                      click: function ($event) {
-                        return _vm.openNav("buyer", "click")
-                      },
-                      mouseover: function ($event) {
-                        return _vm.openNav("buyer", "mouseover")
-                      },
-                      mouseleave: function ($event) {
-                        return _vm.openNav("buyer", "mouseleave")
-                      },
-                    },
-                  },
-                  [
-                    _vm._v(
-                      "\n                                Buyer\n                            "
-                    ),
-                  ]
-                ),
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col-sm-9" }, [
-                _c("div", { staticClass: "row w-100" }, [
-                  _c("div", { staticClass: "col-sm-12" }, [
-                    _vm.showAttributes.buyer.show
-                      ? _c(
-                          "div",
-                          {
-                            staticClass: "sidepanel z-index-3 w-100",
-                            attrs: { id: "departShow" },
+            _vm.fields.report_type !== "capacity_utilization"
+              ? _c("div", { staticClass: "row pt-4" }, [
+                  _c("div", { staticClass: "col-sm-3" }, [
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-sm w-100p btn-outline-primary",
+                        on: {
+                          click: function ($event) {
+                            return _vm.openNav("buyer", "click")
                           },
-                          [
-                            _c(
+                          mouseover: function ($event) {
+                            return _vm.openNav("buyer", "mouseover")
+                          },
+                          mouseleave: function ($event) {
+                            return _vm.openNav("buyer", "mouseleave")
+                          },
+                        },
+                      },
+                      [
+                        _vm._v(
+                          "\n                                Buyer\n                            "
+                        ),
+                      ]
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "col-sm-9" }, [
+                    _c("div", { staticClass: "row w-100" }, [
+                      _c("div", { staticClass: "col-sm-12" }, [
+                        _vm.showAttributes.buyer.show
+                          ? _c(
                               "div",
                               {
-                                staticClass:
-                                  "form-group has-float-label select-search-group",
+                                staticClass: "sidepanel z-index-3 w-100",
+                                attrs: { id: "departShow" },
                               },
                               [
-                                _c("v-select", {
-                                  attrs: {
-                                    multiple: "",
-                                    options: _vm.attributes.buyers,
-                                    label: "b_name",
-                                    reduce: function (buyer) {
-                                      return buyer.b_id
-                                    },
-                                    placeholder: "Choose Buyer...",
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "form-group has-float-label select-search-group",
                                   },
-                                  model: {
-                                    value: _vm.fields.buyer,
-                                    callback: function ($$v) {
-                                      _vm.$set(_vm.fields, "buyer", $$v)
-                                    },
-                                    expression: "fields.buyer",
-                                  },
-                                }),
-                                _vm._v(" "),
-                                _c("label", { attrs: { for: "buyer" } }, [
-                                  _vm._v("Buyer"),
-                                ]),
-                              ],
-                              1
-                            ),
-                          ]
-                        )
-                      : _vm._e(),
+                                  [
+                                    _c("v-select", {
+                                      attrs: {
+                                        multiple: "",
+                                        options: _vm.attributes.buyers,
+                                        label: "b_name",
+                                        reduce: function (buyer) {
+                                          return buyer.b_id
+                                        },
+                                        placeholder: "Choose Buyer...",
+                                      },
+                                      model: {
+                                        value: _vm.fields.buyer,
+                                        callback: function ($$v) {
+                                          _vm.$set(_vm.fields, "buyer", $$v)
+                                        },
+                                        expression: "fields.buyer",
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "buyer" } }, [
+                                      _vm._v("Buyer"),
+                                    ]),
+                                  ],
+                                  1
+                                ),
+                              ]
+                            )
+                          : _vm._e(),
+                      ]),
+                    ]),
                   ]),
-                ]),
-              ]),
-            ]),
+                ])
+              : _vm._e(),
           ]),
           _vm._v(" "),
           _c("div", { staticClass: "col-sm-3" }, [
@@ -123021,7 +123322,6 @@ var render = function () {
                               attrs: {
                                 type: "month",
                                 id: "month",
-                                max: _vm.attributes.yearMonth,
                                 required: "required",
                                 autocomplete: "off",
                               },
@@ -123234,7 +123534,9 @@ var render = function () {
                   )
                 : _vm._e(),
               _vm._v(" "),
-              _vm.columnSection && _vm.fields.report_type !== "po_cutting_sheet"
+              _vm.columnSection &&
+              _vm.fields.report_type !== "po_cutting_sheet" &&
+              _vm.fields.report_type !== "capacity_utilization"
                 ? _c(
                     "div",
                     { staticClass: "column_section" },
@@ -123855,7 +124157,7 @@ var render = function () {
                                                                         "clr_name"
                                                                       ]
                                                                     ) +
-                                                                    "\n\n                                                    "
+                                                                    "\n                                                    "
                                                                 ),
                                                               ]
                                                             )
@@ -124218,9 +124520,448 @@ var render = function () {
                 ),
               ]),
         ])
-      : _c("div", [
+      : _vm.fields.report_type === "capacity_utilization"
+      ? _c("div", [
           _vm.loader
             ? _c("div", { staticClass: "row" }, [_vm._m(3)])
+            : _c("div", { staticClass: "row" }, [
+                _c(
+                  "div",
+                  { staticClass: "col-sm-12", attrs: { id: "printarea" } },
+                  [
+                    _c("div", { staticClass: "panel" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "panel-body",
+                          attrs: { id: "report-section" },
+                        },
+                        [
+                          _c("div", { staticClass: "headline" }, [
+                            _c("div", { staticClass: "row" }, [
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-3",
+                                  staticStyle: { width: "25%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-sm btn-primary hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        type: "button",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Print Report",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.printFunction()
+                                        },
+                                      },
+                                    },
+                                    [_c("i", { staticClass: "las la-print" })]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "a",
+                                    {
+                                      staticClass:
+                                        "btn btn-sm btn-info hidden-print",
+                                      attrs: {
+                                        href: _vm.urldata,
+                                        target: "_blank",
+                                        id: "excel",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Excel Download",
+                                      },
+                                    },
+                                    [
+                                      _c("i", {
+                                        staticClass: "fa fa-file-excel-o",
+                                      }),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-6",
+                                  staticStyle: { width: "50%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "h4",
+                                    {
+                                      staticStyle: {
+                                        margin: "4px 10px",
+                                        "font-weight": "bold",
+                                        "text-align": "center",
+                                        "text-transform": "capitalize",
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                        " +
+                                          _vm._s(_vm.reportName) +
+                                          " Report\n                                    "
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c(
+                              "h6",
+                              {
+                                staticStyle: {
+                                  "font-weight": "bold",
+                                  "text-align": "center",
+                                  "text-transform": "capitalize",
+                                },
+                              },
+                              [
+                                _vm._v(
+                                  "\n                                ( Next 4 months )\n                            "
+                                ),
+                              ]
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c(
+                            "table",
+                            {
+                              staticClass:
+                                "table table-bordered table-hover table-head",
+                              staticStyle: {
+                                width: "100%",
+                                border: "1px solid #fff !important",
+                                "margin-bottom": "0",
+                                "font-size": "14px",
+                                "text-align": "center !important",
+                              },
+                              attrs: { cellpadding: "5" },
+                            },
+                            [
+                              _vm._l(
+                                _vm.resultData.mornthbyr,
+                                function (unitData, u) {
+                                  return [
+                                    _c(
+                                      "tr",
+                                      { staticClass: "text-center" },
+                                      [
+                                        _c(
+                                          "th",
+                                          {
+                                            staticClass:
+                                              "table-success text-left",
+                                            attrs: { width: "15%" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              "\n                                        " +
+                                                _vm._s(u) +
+                                                "\n                                    "
+                                            ),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c("th", {
+                                          staticClass: "empty-cell",
+                                          attrs: { width: "1%" },
+                                        }),
+                                        _vm._v(" "),
+                                        _vm._l(
+                                          _vm.resultData.months,
+                                          function (m, mkey) {
+                                            return _c(
+                                              "th",
+                                              {
+                                                key: mkey,
+                                                staticClass: "table-success",
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                        " +
+                                                    _vm._s(m) +
+                                                    "\n                                    "
+                                                ),
+                                              ]
+                                            )
+                                          }
+                                        ),
+                                        _vm._v(" "),
+                                        _c("th", {
+                                          staticClass: "empty-cell",
+                                          attrs: { width: "1%" },
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "th",
+                                          {
+                                            staticClass: "table-success",
+                                            attrs: { width: "15%" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              "\n                                        Total / 4 Months\n                                    "
+                                            ),
+                                          ]
+                                        ),
+                                      ],
+                                      2
+                                    ),
+                                    _vm._v(" "),
+                                    _vm._l(unitData, function (d, b) {
+                                      return _c(
+                                        "tr",
+                                        { key: b, staticClass: "text-center" },
+                                        [
+                                          _c(
+                                            "td",
+                                            { staticClass: "text-left" },
+                                            [_vm._v(_vm._s(b))]
+                                          ),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticClass: "empty-cell",
+                                          }),
+                                          _vm._v(" "),
+                                          _vm._l(d, function (bm, bmkey) {
+                                            return _c("td", { key: bmkey }, [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(bm.o_qty) +
+                                                  "\n                                    "
+                                              ),
+                                            ])
+                                          }),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticClass: "empty-cell",
+                                          }),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _vm._v(
+                                              "\n                                        " +
+                                                _vm._s(
+                                                  _vm.resultData.byrTotal[u][b]
+                                                    .bTotal
+                                                ) +
+                                                "\n                                    "
+                                            ),
+                                          ]),
+                                        ],
+                                        2
+                                      )
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "tr",
+                                      {
+                                        staticClass:
+                                          "table-warning text-center",
+                                      },
+                                      [
+                                        _c("td", { staticClass: "text-left" }, [
+                                          _vm._v("TOTAL PLACED"),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "empty-cell" }),
+                                        _vm._v(" "),
+                                        _vm._l(
+                                          _vm.resultData.months,
+                                          function (m, mkey) {
+                                            return _c("td", { key: mkey }, [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(
+                                                    _vm.resultData.byrmnthtot[
+                                                      u
+                                                    ][m].o_qty
+                                                  ) +
+                                                  "\n                                    "
+                                              ),
+                                            ])
+                                          }
+                                        ),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "empty-cell" }),
+                                        _vm._v(" "),
+                                        _c("td", {
+                                          domProps: {
+                                            innerHTML: _vm._s(
+                                              _vm.combainTotal(
+                                                _vm.resultData.byrTotal[u]
+                                              )
+                                            ),
+                                          },
+                                        }),
+                                      ],
+                                      2
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "tr",
+                                      { staticClass: "text-center table-info" },
+                                      [
+                                        _c("td", { staticClass: "text-left" }, [
+                                          _vm._v(
+                                            "\n                                        TOTAL CAPACITY\n                                    "
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "empty-cell" }),
+                                        _vm._v(" "),
+                                        _vm.resultData.capacityReserv1[u]
+                                          .capacityQty
+                                          ? _c("td", [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(
+                                                    _vm.resultData
+                                                      .capacityReserv1[u]
+                                                      .capacityQty
+                                                  ) +
+                                                  "\n                                    "
+                                              ),
+                                            ])
+                                          : _c("td", [_vm._v("0")]),
+                                        _vm._v(" "),
+                                        _vm.resultData.capacityReserv1[u]
+                                          .capacityQty1
+                                          ? _c("td", [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(
+                                                    _vm.resultData
+                                                      .capacityReserv1[u]
+                                                      .capacityQty1
+                                                  ) +
+                                                  "\n                                    "
+                                              ),
+                                            ])
+                                          : _c("td", [_vm._v("0")]),
+                                        _vm._v(" "),
+                                        _vm.resultData.capacityReserv1[u]
+                                          .capacityQty2
+                                          ? _c("td", [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(
+                                                    _vm.resultData
+                                                      .capacityReserv1[u]
+                                                      .capacityQty2
+                                                  ) +
+                                                  "\n                                    "
+                                              ),
+                                            ])
+                                          : _c("td", [_vm._v("0")]),
+                                        _vm._v(" "),
+                                        _vm.resultData.capacityReserv1[u]
+                                          .capacityQty3
+                                          ? _c("td", [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(
+                                                    _vm.resultData
+                                                      .capacityReserv1[u]
+                                                      .capacityQty3
+                                                  ) +
+                                                  "\n                                    "
+                                              ),
+                                            ])
+                                          : _c("td", [_vm._v("0")]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "empty-cell" }),
+                                        _vm._v(" "),
+                                        _c("td", {
+                                          domProps: {
+                                            innerHTML: _vm._s(
+                                              _vm.totalCapacity(
+                                                _vm.resultData.capacityReserv1[
+                                                  u
+                                                ]
+                                              )
+                                            ),
+                                          },
+                                        }),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "tr",
+                                      {
+                                        staticClass:
+                                          "text-center text-dark table-yellow bg-warning",
+                                      },
+                                      [
+                                        _c("td", { staticClass: "text-left" }, [
+                                          _vm._v(
+                                            "\n                                        CAPACITY UTILISED\n                                    "
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "empty-cell" }),
+                                        _vm._v(" "),
+                                        _vm._l(
+                                          _vm.resultData.months,
+                                          function (m, mkey) {
+                                            return _c("td", { key: mkey }, [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(
+                                                    _vm.resultData.capUtilize[
+                                                      u
+                                                    ][m]["capUtz"]
+                                                  ) +
+                                                  "\n                                        %\n                                    "
+                                              ),
+                                            ])
+                                          }
+                                        ),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "empty-cell" }),
+                                        _vm._v(" "),
+                                        _c("td", {
+                                          domProps: {
+                                            innerHTML: _vm._s(
+                                              _vm.totalUtlpercentage(u)
+                                            ),
+                                          },
+                                        }),
+                                      ],
+                                      2
+                                    ),
+                                    _vm._v(" "),
+                                    _c("tr", [_vm._m(4, true)]),
+                                  ]
+                                }
+                              ),
+                            ],
+                            2
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]
+                ),
+              ]),
+        ])
+      : _c("div", [
+          _vm.loader
+            ? _c("div", { staticClass: "row" }, [_vm._m(5)])
             : _c("div", { staticClass: "row" }, [
                 _c("div", { staticClass: "col-sm-2 pr-0" }, [
                   _c(
@@ -124234,7 +124975,7 @@ var render = function () {
                             staticClass: "form-group mb-2 report-section-fixed",
                           },
                           [
-                            _vm._m(4),
+                            _vm._m(6),
                             _vm._v(" "),
                             _c("hr", { staticClass: "mt-2" }),
                             _vm._v(" "),
@@ -124342,7 +125083,7 @@ var render = function () {
                                 staticStyle: { width: "25%", float: "left" },
                               },
                               [
-                                _vm._m(5),
+                                _vm._m(7),
                                 _vm._v(" "),
                                 _c(
                                   "a",
@@ -124654,6 +125395,42 @@ var staticRenderFns = [
           "\n                                                                    k-00099\n                                                                "
         ),
       ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "empty-cell", attrs: { colspan: "4" } }, [
+      _c("br"),
     ])
   },
   function () {

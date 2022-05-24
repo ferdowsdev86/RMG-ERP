@@ -59,20 +59,32 @@ class StyleApprovalController extends Controller
         ->get();
         // dd($styles);
         $stlIds = collect($styles)->pluck('stl_id');
-        $styleFOB = DB::table('mr_stl_bom_other_costing')
+        $styleOtherCost = DB::table('mr_stl_bom_other_costing')
+            ->select('agent_fob','cm','mr_style_stl_id')
             ->whereIn('mr_style_stl_id', $stlIds)
-            ->pluck('agent_fob', 'mr_style_stl_id');
+            ->get();
+        $styleOtherCost = $styleOtherCost->keyBy('mr_style_stl_id');  
+
+        $specialOperations = DB::table("mr_style_operation_n_cost AS oc")
+            ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
+            ->whereIn("oc.mr_style_stl_id", $stlIds)
+            ->where("oc.opr_type", 2)
+            ->where("o.opr_id", 9)
+            ->get();
+        $specialOperations = $specialOperations->keyBy('mr_style_stl_id');
+        
         $styleOrder = DB::table('mr_order_entry')
             ->whereIn('mr_style_stl_id', $stlIds)
             ->pluck('order_id', 'mr_style_stl_id');
-
-        $styles = collect($styles)->map(function($q) use ($getBuyer,$getBrand,$getProductType,$getSeason,$styleFOB,$getAgents,$benefitApproval){
-
+        $styles = collect($styles)->map(function($q) use ($getBuyer,$getBrand,$getProductType,$getSeason,$getAgents,$benefitApproval,$styleOtherCost,$specialOperations){
+            
             $q->b_name = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
             $q->br_name = isset($getBrand[$q->mr_brand_br_id]) ?  $getBrand[$q->mr_brand_br_id]->br_name : '';
             $q->prd_type_name = isset($getProductType[$q->prd_type_id]) ?  $getProductType[$q->prd_type_id]->prd_type_name : '';
             $q->se_name = isset($getSeason[$q->mr_season_se_id]) ?  $getSeason[$q->mr_season_se_id]->se_name . '-' . $q->stl_year : '';
-            $q->agent_fob = isset($styleFOB[$q->stl_id]) ? $styleFOB[$q->stl_id] : 0;
+            $q->agent_fob = isset($styleOtherCost[$q->stl_id]->agent_fob) ? $styleOtherCost[$q->stl_id]->agent_fob : 0;
+            $q->cm = isset($styleOtherCost[$q->stl_id]->cm) ? $styleOtherCost[$q->stl_id]->cm : 0;
+            $q->wash_cm = isset($specialOperations[$q->stl_id]->unit_price) ? $specialOperations[$q->stl_id]->unit_price : 0;
             $q->agent_name = isset($getAgents[$q->local_agent]) ?  $getAgents[$q->local_agent]->agent_name : '';
             if(isset($benefitApproval[$q->stl_id])){
                 $q->process = $benefitApproval[$q->stl_id]??[];
@@ -86,6 +98,7 @@ class StyleApprovalController extends Controller
             }
             return $q;
         })->all();
+
         $styles = collect($styles)->map(function($q){
             if(count($q->process) > 0){
                 foreach($q->process as $pp){

@@ -44,8 +44,13 @@
                 </ul>
             </li>
         @endif
+        @if(auth()->user()->canany(['Quick Costing']))
 
-     {{-- Sample start --}}
+            <li class="{{ $segment2 == 'quick-costing'?'active':'' }}">
+             <a href="{{ url('merch/quick-costing/create')}}" class="iq-waves-effect"><i class="las la-fighter-jet"></i><span>Quick Costing</span></a>
+            </li>
+        @endif
+        {{-- Sample start --}}
         @if(auth()->user()->canany(['Manage Sample', 'Create Sample', 'Update Sample', 'View Sample', 'Sample List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'sample') active @endif">

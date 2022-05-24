@@ -8,7 +8,11 @@
                         <!-- Start :: Unit Select Box -->
                         <div
                             class="row"
-                            v-if="fields.report_type !== 'po_cutting_sheet' && fields.report_type !== 'capacity_utilization'"
+                            v-if="
+                                fields.report_type !== 'po_cutting_sheet' &&
+                                fields.report_type !== 'capacity_utilization' &&
+                                fields.report_type !== 'load_vs_capacity'
+                            "
                         >
                             <div class="col-sm-3">
                                 <button
@@ -76,7 +80,13 @@
                         <!-- End :: Unit Select Box -->
 
                         <!-- Start :: Buyer Select Box -->
-                        <div class="row pt-4" v-if="fields.report_type !== 'capacity_utilization'">
+                        <div
+                            class="row pt-4"
+                            v-if="
+                                fields.report_type !== 'capacity_utilization' &&
+                                fields.report_type !== 'load_vs_capacity'
+                            "
+                        >
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -143,6 +153,31 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
+
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'load_vs_capacity'"
+                            >
+                                <v-select
+                                    v-model="fields.LvCunit"
+                                    :options="['MBM', 'CEIL', 'AQL']"
+                                    placeholder="Choose Unit..."
+                                ></v-select>
+                                <!-- <select
+                                    name="unit"
+                                    id="unit"
+                                    class="form-control"
+                                >
+                                    <option disabled="" selected="" value="">
+                                        Select Unit
+                                    </option>
+                                    <option value="MBM">MBM</option>
+                                    <option value="CEIL">CEIL</option>
+                                    <option value="AQL">AQL</option>
+                                </select> -->
+                                <label for="unit"> Unit </label>
+                            </div>
+
                             <!-- Start :: Style Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -160,7 +195,8 @@
                             <!-- End :: Style Select Box -->
 
                             <!-- Start :: Order Delivery Date -->
-                            <div v-if="fields.report_type === 'po_cutting_sheet'"
+                            <div
+                                v-if="fields.report_type === 'po_cutting_sheet'"
                                 class="form-group has-float-label"
                             >
                                 <input
@@ -383,7 +419,10 @@
                                 class="column_section"
                                 v-if="
                                     columnSection &&
-                                    fields.report_type !== 'po_cutting_sheet' && fields.report_type !== 'capacity_utilization'
+                                    fields.report_type !== 'po_cutting_sheet' &&
+                                    fields.report_type !==
+                                        'capacity_utilization' &&
+                                    fields.report_type !== 'load_vs_capacity'
                                 "
                             >
                                 <hr class="mt-2" />
@@ -507,7 +546,7 @@ export default {
                 brand: [],
                 ex_factory_date: "",
                 from_date: "",
-                delivery_date:"",
+                delivery_date: "",
                 to_date: "",
                 po_no: "",
                 date_type: "year",
@@ -575,8 +614,6 @@ export default {
             ],
             reportWiseColumn: [],
             getType: [
-                // {'key':'Load VS Capacity','value':'load_vs_capacity'},
-                // {'key':'Capacity Utilization','value':'capacity_utilization'},
                 { key: "Style Details", value: "style_details" },
                 { key: "Production Status", value: "production_status" },
                 { key: "Order Details", value: "order_details" },
@@ -584,6 +621,7 @@ export default {
                 { key: "Shipment Schedule", value: "shipment_schedule" },
                 { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
                 { key: "Capacity Utilization", value: "capacity_utilization" },
+                { key: "Load Vs Capacity", value: "load_vs_capacity" },
             ],
         };
     },
@@ -653,14 +691,6 @@ export default {
             this.poSection = false;
             if (type === "load_vs_capacity") {
                 this.yearSection = true;
-                this.fields.columns = [
-                    { sl: 1, name: "month_year" },
-                    { sl: 2, name: "reserve_planed" },
-                    { sl: 3, name: "grand_total_qty" },
-                    { sl: 4, name: "total_capacity" },
-                    { sl: 5, name: "total_utilised" },
-                    { sl: 6, name: "total_sah" },
-                ];
             } else if (type === "capacity_utilization") {
                 this.fields.columns = [];
             } else if (type === "style_details") {

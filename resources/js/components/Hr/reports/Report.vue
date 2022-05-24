@@ -331,12 +331,4 @@
     .text-block-extra {
       width: 200px;
     }
-    .table-head thead tr th {
-        background: #f4e7d6;
-        position: sticky;
-        top: 0;
-        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
-        color: #000;
-        z-index: 1;
-    }
 </style>

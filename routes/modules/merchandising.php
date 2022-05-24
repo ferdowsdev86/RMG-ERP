@@ -12,6 +12,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 
 Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-tna-email-url','Merch\TimeAction\TnaReportCOntroller@verify_approval_url')->withoutMiddleware(['auth']);
 
 /*
 *--------------------------------------------------------------
@@ -551,7 +552,8 @@ Route::get('merch/time_action/report_two', 'Merch\TimeAction\TnaReportController
 Route::post('merch/time_action/report_two_data', 'Merch\TimeAction\TnaReportController@report_two_data');
 Route::post('merch/time_action/update_tna_action_data', 'Merch\TimeAction\TnaReportController@update_tna_action_data');
 Route::get('merch/time_action/stage_history/{id}', 'Merch\TimeAction\TnaReportController@tnaActionHistory');
-//
+// Route::get('merch/time_action/send_email', 'Merch\TimeAction\TnaReportController@sendmail');
+
 // Route::post('merch/orders/purchase_order_update', 'Merch\Orders\OrderController@poUpdate');
 Route::get('merch/time_action/tna_generate1', 'Merch\TimeAction\TnaOrderController@tnaGenerate1');
 Route::get('merch/time_action/tna_generate', 'Merch\TimeAction\TnaOrderController@tnaGenerate');

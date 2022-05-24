@@ -85,7 +85,7 @@
                 <li>
                     <a href="#">Reports</a>
                 </li>
-                <li class="active">Load VS Capacity</li>
+                <li class="active">Dynamic Reports</li>
             </ul>
         </div>
 

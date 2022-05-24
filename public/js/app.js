@@ -17637,6 +17637,45 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -17790,9 +17829,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       // {'sl':39,'name':'total_ship'}
       ],
       reportWiseColumn: [],
-      getType: [// {'key':'Load VS Capacity','value':'load_vs_capacity'},
-      // {'key':'Capacity Utilization','value':'capacity_utilization'},
-      {
+      getType: [{
         key: "Style Details",
         value: "style_details"
       }, {
@@ -17813,6 +17850,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Capacity Utilization",
         value: "capacity_utilization"
+      }, {
+        key: "Load Vs Capacity",
+        value: "load_vs_capacity"
       }]
     };
   },
@@ -17880,25 +17920,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
       if (type === "load_vs_capacity") {
         this.yearSection = true;
-        this.fields.columns = [{
-          sl: 1,
-          name: "month_year"
-        }, {
-          sl: 2,
-          name: "reserve_planed"
-        }, {
-          sl: 3,
-          name: "grand_total_qty"
-        }, {
-          sl: 4,
-          name: "total_capacity"
-        }, {
-          sl: 5,
-          name: "total_utilised"
-        }, {
-          sl: 6,
-          name: "total_sah"
-        }];
       } else if (type === "capacity_utilization") {
         this.fields.columns = [];
       } else if (type === "style_details") {
@@ -19206,6 +19227,399 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterReport",
@@ -19290,8 +19704,7 @@ __webpack_require__.r(__webpack_exports__);
       axios.get("/merch/reports/builder/data", {
         params: self.fields
       }).then(function (response) {
-        self.resultData = []; // $('.app-loader').hide();
-        // console.log(response.data)
+        self.resultData = [];
 
         if (response.data.type === "success") {
           setTimeout(function () {
@@ -19302,7 +19715,7 @@ __webpack_require__.r(__webpack_exports__);
             self.dataCount = self.dataLimit;
             self.availableColumnChagne();
 
-            if (self.getData.input.report_type === "po_cutting_sheet" || self.getData.input.report_type === "capacity_utilization") {
+            if (self.getData.input.report_type === "po_cutting_sheet" || self.getData.input.report_type === "capacity_utilization" || self.getData.input.report_type === "load_vs_capacity") {
               $(".app-loader").hide();
             }
           }, 1000);
@@ -19461,6 +19874,178 @@ __webpack_require__.r(__webpack_exports__);
       return totalUtlpercentage;
     },
     //end Capacity Utilization
+    //start Load Vs Capacity
+    yearMonth: function yearMonth(yearmonth) {
+      var ym;
+      var year = yearmonth.slice(0, 4);
+      var month = yearmonth.slice(4) - 1;
+      var format = new Intl.DateTimeFormat("en", {
+        month: "short"
+      });
+      var month1 = format.format(new Date(year, month, 1));
+      ym = month1 + "-" + year;
+      return ym;
+    },
+    yrmn: function yrmn(yearmonth) {
+      var year = yearmonth.slice(0, 4);
+      var month = parseInt(yearmonth.slice(4));
+      return year + month;
+    },
+    capacityUtilised: function capacityUtilised(yearmonth) {
+      var _this$resultData$tota,
+          _this = this;
+
+      var capacity_utilised = 0;
+      var total_capacity = (_this$resultData$tota = this.resultData.total_capacity.quantity) !== null && _this$resultData$tota !== void 0 ? _this$resultData$tota : 0;
+
+      if (total_capacity != 0) {
+        var yermon = this.yrmn(yearmonth);
+        var total_buy_order_placed = 0;
+        Object.values(this.resultData.buyers).forEach(function (val) {
+          if (_this.resultData.order[yermon][val]) {
+            var _this$resultData$orde;
+
+            var buy_order = (_this$resultData$orde = _this.resultData.order[yermon][val].order_qty) !== null && _this$resultData$orde !== void 0 ? _this$resultData$orde : 0;
+            total_buy_order_placed += parseInt(buy_order);
+          }
+        });
+        capacity_utilised = (total_buy_order_placed / total_capacity * 100).toFixed(2);
+      }
+
+      return capacity_utilised + ' %';
+    },
+    buyOrder: function buyOrder(buyer, yearmonth) {
+      var yermon = this.yrmn(yearmonth);
+      var buy_order = 0;
+
+      if (this.resultData.order[yermon][buyer]) {
+        var _this$resultData$orde2;
+
+        buy_order = (_this$resultData$orde2 = this.resultData.order[yermon][buyer].order_qty) !== null && _this$resultData$orde2 !== void 0 ? _this$resultData$orde2 : 0;
+      }
+
+      return buy_order;
+    },
+    totalBuyOrder: function totalBuyOrder(yearmonth) {
+      var _this2 = this;
+
+      var yermon = this.yrmn(yearmonth);
+      var total_buy_order = 0;
+      Object.values(this.resultData.buyers).forEach(function (val) {
+        if (_this2.resultData.order[yermon][val]) {
+          var _this2$resultData$ord;
+
+          var buy_order = (_this2$resultData$ord = _this2.resultData.order[yermon][val].order_qty) !== null && _this2$resultData$ord !== void 0 ? _this2$resultData$ord : 0;
+          total_buy_order += parseInt(buy_order);
+        }
+      });
+      return total_buy_order;
+    },
+    totalOrderSah: function totalOrderSah(yearmonth) {
+      var yermon = this.yrmn(yearmonth);
+      var total_order_sah = '';
+
+      if (this.resultData.totalOrder[yermon]) {
+        var _this$resultData$tota2;
+
+        total_order_sah = (_this$resultData$tota2 = this.resultData.totalOrder[yermon].totalOrderSah) !== null && _this$resultData$tota2 !== void 0 ? _this$resultData$tota2 : '';
+      }
+
+      return total_order_sah;
+    },
+    cssgenerator: function cssgenerator(balance) {
+      var css = 'text-align:center;';
+      css += 'font-weight: bold;';
+
+      if (balance >= 0) {
+        css += 'color: black;';
+      } else {
+        css += 'background: #e3342f;';
+        css += 'color: white;';
+      }
+
+      return css;
+    },
+    balanceReplace: function balanceReplace(balance) {
+      var bal = balance.toString();
+      bal = bal.replace('-', '');
+      return bal;
+    },
+    balanceCalculation: function balanceCalculation(reservation, buyer, yearmonth) {
+      var total_res_qty = 0;
+      var buy_order = 0;
+      var balance = 0;
+
+      if (reservation[buyer]) {
+        var _reservation$buyer$to;
+
+        total_res_qty = (_reservation$buyer$to = reservation[buyer].total_res_qty) !== null && _reservation$buyer$to !== void 0 ? _reservation$buyer$to : 0;
+      }
+
+      var yermon = this.yrmn(yearmonth);
+
+      if (this.resultData.order[yermon][buyer]) {
+        var _this$resultData$orde3;
+
+        buy_order = (_this$resultData$orde3 = this.resultData.order[yermon][buyer].order_qty) !== null && _this$resultData$orde3 !== void 0 ? _this$resultData$orde3 : 0;
+      }
+
+      balance = total_res_qty - buy_order;
+      return balance;
+    },
+    balanceStyleCSS: function balanceStyleCSS(reservation, buyer, yearmonth) {
+      var balance = this.balanceCalculation(reservation, buyer, yearmonth);
+      return this.cssgenerator(balance);
+    },
+    balanceData: function balanceData(reservation, buyer, yearmonth) {
+      var balance = this.balanceCalculation(reservation, buyer, yearmonth);
+      return this.balanceReplace(balance);
+    },
+    xbalanceCalculation: function xbalanceCalculation(yearmonth) {
+      var balance = 0;
+      var totalQty = 0;
+
+      if (this.resultData.totalRes[yearmonth]) {
+        var _this$resultData$tota3;
+
+        totalQty = (_this$resultData$tota3 = this.resultData.totalRes[yearmonth].totalQty) !== null && _this$resultData$tota3 !== void 0 ? _this$resultData$tota3 : 0;
+      }
+
+      var total_buy_order = this.totalBuyOrder(yearmonth);
+      balance = totalQty - total_buy_order;
+      return balance;
+    },
+    balanceCSS: function balanceCSS(yearmonth) {
+      var balance = this.xbalanceCalculation(yearmonth);
+      return this.cssgenerator(balance);
+    },
+    xbalanceData: function xbalanceData(yearmonth) {
+      var balance = this.xbalanceCalculation(yearmonth);
+      return this.balanceReplace(balance);
+    },
+    SahBalanceCalculation: function SahBalanceCalculation(yearmonth) {
+      var balance = 0;
+      var totalsah = 0;
+
+      if (this.resultData.totalRes[yearmonth]) {
+        var _this$resultData$tota4;
+
+        totalsah = (_this$resultData$tota4 = this.resultData.totalRes[yearmonth].totalsah) !== null && _this$resultData$tota4 !== void 0 ? _this$resultData$tota4 : 0;
+      }
+
+      var totalOrderSah = this.totalOrderSah(yearmonth);
+      balance = totalsah - totalOrderSah;
+      return balance;
+    },
+    SahBalanceCSS: function SahBalanceCSS(yearmonth) {
+      var balance = this.SahBalanceCalculation(yearmonth);
+      return this.cssgenerator(balance);
+    },
+    SahBalanceData: function SahBalanceData(yearmonth) {
+      var balance = this.SahBalanceCalculation(yearmonth).toFixed(2);
+      return this.balanceReplace(balance);
+    },
+    //end Load Vs Capacity
     printFunction: function printFunction() {
       var printWindow = window.open("", "PRINT", "height=600,width=800");
       printWindow.document.write("<html><head><title>" + document.title + "</title>");
@@ -19476,6 +20061,11 @@ __webpack_require__.r(__webpack_exports__);
       printWindow.print();
       printWindow.close();
       return true;
+    },
+    excelDownload: function excelDownload() {
+      var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printarea").html());
+      location.href = url;
+      return false;
     }
   },
   mounted: function mounted() {
@@ -124011,7 +124601,8 @@ var render = function () {
         _c("div", { staticClass: "row" }, [
           _c("div", { staticClass: "col-sm-9 report-top-section" }, [
             _vm.fields.report_type !== "po_cutting_sheet" &&
-            _vm.fields.report_type !== "capacity_utilization"
+            _vm.fields.report_type !== "capacity_utilization" &&
+            _vm.fields.report_type !== "load_vs_capacity"
               ? _c("div", { staticClass: "row" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -124190,7 +124781,8 @@ var render = function () {
                 ])
               : _vm._e(),
             _vm._v(" "),
-            _vm.fields.report_type !== "capacity_utilization"
+            _vm.fields.report_type !== "capacity_utilization" &&
+            _vm.fields.report_type !== "load_vs_capacity"
               ? _c("div", { staticClass: "row pt-4" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -124308,6 +124900,36 @@ var render = function () {
             _vm._v(" "),
             _c("div", { staticClass: "report_format_section" }, [
               _c("hr"),
+              _vm._v(" "),
+              _vm.fields.report_type === "load_vs_capacity"
+                ? _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          options: ["MBM", "CEIL", "AQL"],
+                          placeholder: "Choose Unit...",
+                        },
+                        model: {
+                          value: _vm.fields.LvCunit,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.fields, "LvCunit", $$v)
+                          },
+                          expression: "fields.LvCunit",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "unit" } }, [
+                        _vm._v(" Unit "),
+                      ]),
+                    ],
+                    1
+                  )
+                : _vm._e(),
               _vm._v(" "),
               _vm.styleSection
                 ? _c(
@@ -124906,7 +125528,8 @@ var render = function () {
               _vm._v(" "),
               _vm.columnSection &&
               _vm.fields.report_type !== "po_cutting_sheet" &&
-              _vm.fields.report_type !== "capacity_utilization"
+              _vm.fields.report_type !== "capacity_utilization" &&
+              _vm.fields.report_type !== "load_vs_capacity"
                 ? _c(
                     "div",
                     { staticClass: "column_section" },
@@ -125939,18 +126562,22 @@ var render = function () {
                                   ),
                                   _vm._v(" "),
                                   _c(
-                                    "a",
+                                    "button",
                                     {
                                       staticClass:
                                         "btn btn-sm btn-info hidden-print",
+                                      staticStyle: { "font-size": "14px" },
                                       attrs: {
-                                        href: _vm.urldata,
-                                        target: "_blank",
-                                        id: "excel",
+                                        type: "button",
                                         "data-toggle": "tooltip",
                                         "data-placement": "top",
                                         title: "",
                                         "data-original-title": "Excel Download",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.excelDownload()
+                                        },
                                       },
                                     },
                                     [
@@ -126329,9 +126956,645 @@ var render = function () {
                 ),
               ]),
         ])
-      : _c("div", [
+      : _vm.fields.report_type === "load_vs_capacity"
+      ? _c("div", [
           _vm.loader
             ? _c("div", { staticClass: "row" }, [_vm._m(5)])
+            : _c("div", { staticClass: "row" }, [
+                _c(
+                  "div",
+                  { staticClass: "col-sm-12", attrs: { id: "printarea" } },
+                  [
+                    _c("div", { staticClass: "panel" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "panel-body",
+                          attrs: { id: "report-section" },
+                        },
+                        [
+                          _c("div", { staticClass: "headline" }, [
+                            _c("div", { staticClass: "row" }, [
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-3",
+                                  staticStyle: { width: "25%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-sm btn-primary hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        type: "button",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Print Report",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.printFunction()
+                                        },
+                                      },
+                                    },
+                                    [_c("i", { staticClass: "las la-print" })]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-sm btn-info hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        type: "button",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Excel Download",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.excelDownload()
+                                        },
+                                      },
+                                    },
+                                    [
+                                      _c("i", {
+                                        staticClass: "fa fa-file-excel-o",
+                                      }),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-6",
+                                  staticStyle: { width: "50%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "h4",
+                                    {
+                                      staticStyle: {
+                                        margin: "4px 10px",
+                                        "font-weight": "bold",
+                                        "text-align": "center",
+                                        "text-transform": "capitalize",
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                        " +
+                                          _vm._s(_vm.reportName) +
+                                          " Report\n                                    "
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass: "report-section-fixed",
+                              on: { scroll: _vm.onScroll },
+                            },
+                            [
+                              _c(
+                                "table",
+                                {
+                                  staticClass:
+                                    "table table-bordered table-hover table-head",
+                                  staticStyle: {
+                                    width: "100%",
+                                    border: "1px solid #fff !important",
+                                    "margin-bottom": "0",
+                                    "font-size": "14px",
+                                    "text-align": "center !important",
+                                  },
+                                  attrs: { border: "1", cellpadding: "5" },
+                                },
+                                [
+                                  Object.keys(_vm.resultData.buyers).length > 0
+                                    ? [
+                                        _c(
+                                          "tr",
+                                          {
+                                            staticStyle: {
+                                              border:
+                                                "1px solid white !important",
+                                            },
+                                          },
+                                          [
+                                            _c("td", {
+                                              staticStyle: {
+                                                border: "0 !important",
+                                              },
+                                              attrs: {
+                                                colspan:
+                                                  Object.keys(
+                                                    _vm.resultData.buyers
+                                                  ).length + 3,
+                                              },
+                                            }),
+                                            _vm._v(" "),
+                                            _c("td", {
+                                              staticStyle: {
+                                                border: "0 !important",
+                                                background:
+                                                  "#e3342f !important",
+                                              },
+                                            }),
+                                            _vm._v(" "),
+                                            _vm._m(6),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "tr",
+                                          {
+                                            staticStyle: {
+                                              border:
+                                                "1px solid white !important",
+                                            },
+                                          },
+                                          [
+                                            _c("td", {
+                                              staticStyle: {
+                                                border: "0 !important",
+                                              },
+                                              attrs: {
+                                                colspan:
+                                                  Object.keys(
+                                                    _vm.resultData.buyers
+                                                  ).length + 5,
+                                              },
+                                            }),
+                                          ]
+                                        ),
+                                      ]
+                                    : _vm._e(),
+                                  _vm._v(" "),
+                                  _c(
+                                    "tr",
+                                    [
+                                      _c(
+                                        "th",
+                                        {
+                                          staticStyle: {
+                                            "font-weight": "bold",
+                                            background: "#c7eed8",
+                                          },
+                                          attrs: { width: "40" },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                        Month-Year\n                                    "
+                                          ),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "th",
+                                        {
+                                          staticStyle: {
+                                            background: "#c7eed8",
+                                          },
+                                          attrs: { width: "30" },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                        Reserv-Planed\n                                    "
+                                          ),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        _vm.resultData.buyers,
+                                        function (buyer, k) {
+                                          return _c(
+                                            "th",
+                                            {
+                                              key: k,
+                                              staticStyle: {
+                                                "font-weight": "bold",
+                                                background: "#c7eed8",
+                                                width: "64px",
+                                                "text-align": "center",
+                                              },
+                                            },
+                                            [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(buyer) +
+                                                  "\n                                    "
+                                              ),
+                                            ]
+                                          )
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      _vm._m(7),
+                                      _vm._v(" "),
+                                      _vm._m(8),
+                                      _vm._v(" "),
+                                      _vm._m(9),
+                                      _vm._v(" "),
+                                      _vm._m(10),
+                                    ],
+                                    2
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._l(
+                                    _vm.resultData.data,
+                                    function (reservation, yearmonth) {
+                                      return [
+                                        _c(
+                                          "tr",
+                                          [
+                                            _c("td", {
+                                              staticStyle: {
+                                                "font-weight": "bold",
+                                              },
+                                              attrs: { rowspan: "3" },
+                                              domProps: {
+                                                innerHTML: _vm._s(
+                                                  _vm.yearMonth(yearmonth)
+                                                ),
+                                              },
+                                            }),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                            Reserve :\n                                        "
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _vm._l(
+                                              _vm.resultData.buyers,
+                                              function (buyer, byr) {
+                                                return _c(
+                                                  "td",
+                                                  {
+                                                    key: byr,
+                                                    staticStyle: {
+                                                      "text-align": "center",
+                                                    },
+                                                  },
+                                                  [
+                                                    reservation[buyer]
+                                                      ? _c("div", [
+                                                          _vm._v(
+                                                            "\n                                                " +
+                                                              _vm._s(
+                                                                reservation[
+                                                                  buyer
+                                                                ].total_res_qty
+                                                              ) +
+                                                              "\n                                            "
+                                                          ),
+                                                        ])
+                                                      : _c("div", [
+                                                          _vm._v("0"),
+                                                        ]),
+                                                  ]
+                                                )
+                                              }
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "red",
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm.resultData.totalRes[
+                                                  yearmonth
+                                                ]
+                                                  ? _c("div", [
+                                                      _vm._v(
+                                                        "\n                                                " +
+                                                          _vm._s(
+                                                            _vm.resultData
+                                                              .totalRes[
+                                                              yearmonth
+                                                            ].totalQty
+                                                          ) +
+                                                          "\n                                            "
+                                                      ),
+                                                    ])
+                                                  : _c("div", [_vm._v("0")]),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                  "font-weight": "bold",
+                                                },
+                                                attrs: { rowspan: "3" },
+                                              },
+                                              [
+                                                _vm.resultData.total_capacity
+                                                  .quantity
+                                                  ? _c("div", [
+                                                      _vm._v(
+                                                        "\n                                                " +
+                                                          _vm._s(
+                                                            _vm.resultData
+                                                              .total_capacity
+                                                              .quantity
+                                                          ) +
+                                                          "\n                                            "
+                                                      ),
+                                                    ])
+                                                  : _c("div", [_vm._v("0")]),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c("td", {
+                                              staticStyle: {
+                                                "text-align": "center",
+                                                "font-weight": "bold",
+                                              },
+                                              attrs: { rowspan: "3" },
+                                              domProps: {
+                                                innerHTML: _vm._s(
+                                                  _vm.capacityUtilised(
+                                                    yearmonth
+                                                  )
+                                                ),
+                                              },
+                                            }),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "red",
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm.resultData.totalRes[
+                                                  yearmonth
+                                                ]
+                                                  ? _c("div", [
+                                                      _vm._v(
+                                                        "\n                                                " +
+                                                          _vm._s(
+                                                            _vm.resultData
+                                                              .totalRes[
+                                                              yearmonth
+                                                            ].totalsah
+                                                          ) +
+                                                          "\n                                            "
+                                                      ),
+                                                    ])
+                                                  : _c("div", [
+                                                      _vm._v(
+                                                        "\n                                                0\n                                            "
+                                                      ),
+                                                    ]),
+                                              ]
+                                            ),
+                                          ],
+                                          2
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "tr",
+                                          [
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                },
+                                              },
+                                              [_vm._v(" Placed :")]
+                                            ),
+                                            _vm._v(" "),
+                                            _vm._l(
+                                              _vm.resultData.buyers,
+                                              function (buyer, byr) {
+                                                return _c(
+                                                  "td",
+                                                  {
+                                                    key: byr,
+                                                    staticStyle: {
+                                                      "text-align": "center",
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("div", {
+                                                      domProps: {
+                                                        innerHTML: _vm._s(
+                                                          _vm.buyOrder(
+                                                            buyer,
+                                                            yearmonth
+                                                          )
+                                                        ),
+                                                      },
+                                                    }),
+                                                  ]
+                                                )
+                                              }
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "red",
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm.resultData.totalRes[
+                                                  yearmonth
+                                                ]
+                                                  ? _c("div", [
+                                                      _c("div", {
+                                                        domProps: {
+                                                          innerHTML: _vm._s(
+                                                            _vm.totalBuyOrder(
+                                                              yearmonth
+                                                            )
+                                                          ),
+                                                        },
+                                                      }),
+                                                    ])
+                                                  : _vm._e(),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "red",
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _c("div", {
+                                                  domProps: {
+                                                    innerHTML: _vm._s(
+                                                      _vm.totalOrderSah(
+                                                        yearmonth
+                                                      )
+                                                    ),
+                                                  },
+                                                }),
+                                              ]
+                                            ),
+                                          ],
+                                          2
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "tr",
+                                          {
+                                            staticStyle: {
+                                              "background-color": "#dedede",
+                                            },
+                                          },
+                                          [
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "black",
+                                                  border: "1px solid #ccc",
+                                                },
+                                              },
+                                              [_vm._v("Balance :")]
+                                            ),
+                                            _vm._v(" "),
+                                            _vm._l(
+                                              _vm.resultData.buyers,
+                                              function (buyer, byr) {
+                                                return [
+                                                  reservation[buyer]
+                                                    ? _c("td", {
+                                                        style:
+                                                          _vm.balanceStyleCSS(
+                                                            reservation,
+                                                            buyer,
+                                                            yearmonth
+                                                          ),
+                                                        domProps: {
+                                                          innerHTML: _vm._s(
+                                                            _vm.balanceData(
+                                                              reservation,
+                                                              buyer,
+                                                              yearmonth
+                                                            )
+                                                          ),
+                                                        },
+                                                      })
+                                                    : _c("td", {
+                                                        staticStyle: {
+                                                          "text-align":
+                                                            "center",
+                                                          color: "black",
+                                                          "font-weight": "bold",
+                                                        },
+                                                      }),
+                                                ]
+                                              }
+                                            ),
+                                            _vm._v(" "),
+                                            _vm.resultData.totalRes[yearmonth]
+                                              ? _c("td", {
+                                                  style:
+                                                    _vm.balanceCSS(yearmonth),
+                                                  domProps: {
+                                                    innerHTML: _vm._s(
+                                                      _vm.xbalanceData(
+                                                        yearmonth
+                                                      )
+                                                    ),
+                                                  },
+                                                })
+                                              : _c("td", {
+                                                  staticStyle: {
+                                                    "font-weight": "bold",
+                                                    color: "black",
+                                                    "text-align": "center",
+                                                  },
+                                                }),
+                                            _vm._v(" "),
+                                            _vm.resultData.totalRes[yearmonth]
+                                              ? _c("td", {
+                                                  style:
+                                                    _vm.SahBalanceCSS(
+                                                      yearmonth
+                                                    ),
+                                                  domProps: {
+                                                    innerHTML: _vm._s(
+                                                      _vm.SahBalanceData(
+                                                        yearmonth
+                                                      )
+                                                    ),
+                                                  },
+                                                })
+                                              : _c("td", {
+                                                  staticStyle: {
+                                                    "font-weight": "bold",
+                                                    color: "black",
+                                                    "text-align": "center",
+                                                  },
+                                                }),
+                                          ],
+                                          2
+                                        ),
+                                      ]
+                                    }
+                                  ),
+                                ],
+                                2
+                              ),
+                            ]
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]
+                ),
+              ]),
+        ])
+      : _c("div", [
+          _vm.loader
+            ? _c("div", { staticClass: "row" }, [_vm._m(11)])
             : _c("div", { staticClass: "row" }, [
                 _c("div", { staticClass: "col-sm-2 pr-0" }, [
                   _c(
@@ -126345,7 +127608,7 @@ var render = function () {
                             staticClass: "form-group mb-2 report-section-fixed",
                           },
                           [
-                            _vm._m(6),
+                            _vm._m(12),
                             _vm._v(" "),
                             _c("hr", { staticClass: "mt-2" }),
                             _vm._v(" "),
@@ -126453,7 +127716,7 @@ var render = function () {
                                 staticStyle: { width: "25%", float: "left" },
                               },
                               [
-                                _vm._m(7),
+                                _vm._m(13),
                                 _vm._v(" "),
                                 _c(
                                   "a",
@@ -126541,36 +127804,86 @@ var render = function () {
                                       { staticClass: "col-md-4 text-left" },
                                       [
                                         _c("b", [_vm._v("Unit: ")]),
-                                        _vm._v(
-                                          _vm._s(_vm.getData.unit) +
-                                            "\n                                        "
-                                        ),
+                                        _vm._v(" "),
+                                        _vm.getData.unit
+                                          ? _c("b", [
+                                              _vm._v(_vm._s(_vm.getData.unit)),
+                                            ])
+                                          : _c("b", [_vm._v("ALL Unit")]),
                                       ]
                                     ),
                                     _vm._v(" "),
-                                    _c(
-                                      "div",
-                                      { staticClass: "col-md-4 text-center" },
-                                      [
-                                        _c("b", [_vm._v("Month: ")]),
-                                        _vm._v(
-                                          _vm._s(_vm.getData.month) +
-                                            "\n                                        "
+                                    _vm.getData.input.date_type === "month"
+                                      ? _c(
+                                          "div",
+                                          {
+                                            staticClass: "col-md-4 text-center",
+                                          },
+                                          [
+                                            _c("b", [_vm._v("Month: ")]),
+                                            _vm.getData.month
+                                              ? _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.getData.month)
+                                                  ),
+                                                ])
+                                              : _c("b", [_vm._v("ALL Month")]),
+                                          ]
+                                        )
+                                      : _c(
+                                          "div",
+                                          {
+                                            staticClass: "col-md-4 text-center",
+                                          },
+                                          [
+                                            _c("b", [_vm._v("From: ")]),
+                                            _vm.getData.input.from_date
+                                              ? _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.getData.input
+                                                        .from_date
+                                                    ) +
+                                                      "\n                                                , "
+                                                  ),
+                                                ])
+                                              : _c("b", [
+                                                  _vm._v(
+                                                    "\n                                                    ,\n                                            "
+                                                  ),
+                                                ]),
+                                            _vm._v(" "),
+                                            _c("b", [_vm._v("To: ")]),
+                                            _vm.getData.input.to_date
+                                              ? _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.getData.input.to_date
+                                                    )
+                                                  ),
+                                                ])
+                                              : _c("b", [_vm._v("    ")]),
+                                          ]
                                         ),
-                                      ]
-                                    ),
                                     _vm._v(" "),
-                                    _c(
-                                      "div",
-                                      { staticClass: "col-md-4 text-right" },
-                                      [
-                                        _c("b", [_vm._v("Year: ")]),
-                                        _vm._v(
-                                          _vm._s(_vm.getData.year) +
-                                            "\n                                        "
-                                        ),
-                                      ]
-                                    ),
+                                    _vm.getData.input.date_type === "month"
+                                      ? _c(
+                                          "div",
+                                          {
+                                            staticClass: "col-md-4 text-right",
+                                          },
+                                          [
+                                            _c("b", [_vm._v("Year: ")]),
+                                            _vm.getData.year
+                                              ? _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.getData.year)
+                                                  ),
+                                                ])
+                                              : _c("b", [_vm._v("ALL")]),
+                                          ]
+                                        )
+                                      : _vm._e(),
                                   ]),
                                 ])
                               : _vm._e(),
@@ -126802,6 +128115,127 @@ var staticRenderFns = [
     return _c("td", { staticClass: "empty-cell", attrs: { colspan: "4" } }, [
       _c("br"),
     ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: { border: "0 !important", padding: "2px !important" },
+        attrs: { colspan: "2" },
+      },
+      [_c("b", [_vm._v("Over Placed")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "th",
+      {
+        staticStyle: {
+          background: "#c7eed8",
+          "text-align": "center",
+          width: "75px",
+        },
+      },
+      [
+        _vm._v("\n                                        G.Total "),
+        _c("br"),
+        _vm._v("Quantity\n                                    "),
+      ]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "th",
+      {
+        staticStyle: {
+          background: "#c7eed8",
+          "text-align": "center",
+          width: "75px",
+        },
+      },
+      [
+        _vm._v("\n                                        Total "),
+        _c("br"),
+        _vm._v("Capacity\n                                    "),
+      ]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "th",
+      {
+        staticStyle: {
+          background: "#c7eed8",
+          "text-align": "center",
+          width: "75px",
+        },
+      },
+      [
+        _vm._v("\n                                        Capacity "),
+        _c("br"),
+        _vm._v("Utilised\n                                    "),
+      ]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "th",
+      {
+        staticStyle: {
+          background: "#c7eed8",
+          "text-align": "center",
+          width: "75px",
+        },
+      },
+      [
+        _vm._v("\n                                        Total "),
+        _c("br"),
+        _vm._v("SAH\n                                    "),
+      ]
+    )
   },
   function () {
     var _vm = this

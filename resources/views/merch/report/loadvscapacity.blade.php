@@ -203,6 +203,7 @@
 
                         @php
                             $ym              = date('M-Y', strtotime($yearmonth.'01')) ;  //date($yearmonth); //date('Y-m-01')
+                            // dd($ym,$yearmonth);
                             $yearSp          = substr($yearmonth, 0,4);
                             $monthSp         = substr($yearmonth, 4);
                             $monthSingle     = (int)$monthSp;

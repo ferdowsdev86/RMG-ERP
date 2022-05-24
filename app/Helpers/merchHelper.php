@@ -460,6 +460,18 @@ if(!function_exists('convert_number_to_words')){
     }
 }
 
+define('MR_TNA_LIBRARY_TYPE',[
+    '0'=>'Nothing', 
+    '1'=>'BOM', 
+    '2'=>'Costing', 
+    '3'=>'Fabric Booking', 
+    '4'=>'Fabric LC',
+    '5'=>'Fabric Ship', 
+    '6'=>'Fabric Inhouse', 
+    '7'=>'Sample Tracking',
+    '8'=>'Sales Contract'
+]);
+
 // if(!function_exists('typewise_approval_count')){
 //     function typewise_approval_count()
 //     {
@@ -484,3 +496,19 @@ if(!function_exists('convert_number_to_words')){
 //         // });
 //     }
 // }
+if(!function_exists('style_picture')){
+    function style_picture($style)
+    {
+        if($style == null){
+            return '/assets/files/style/placeholder.png';
+        }
+        $default = '/assets/files/style/placeholder.png';
+
+        if($style->stl_img_link != null && file_exists(public_path($style->stl_img_link))){
+            $image = $style->stl_img_link;
+        }else{
+            $image = $default;
+        }
+        return $image;
+    }
+}

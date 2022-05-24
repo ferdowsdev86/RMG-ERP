@@ -11,9 +11,9 @@
 @endif
 
 <div class="iq-search-bar">
-    <form action="{{ url('/search') }}" method="get" class="searchbox" id="form-seach">
+    <form action="{{ url('/search-merchandisisng') }}" method="get" class="searchbox" id="form-seach">
        <input type="text" name="search" class="text search-input typeahead seach-merchandising" placeholder="Type here to search..." value="{{ $value }}" id="nav-search-input1" autocomplete="off" required data-type="employee">
-       <a class="search-link" href="#"><i class="las la-user-circle"></i></a>
+       <a class="search-link" href="#"><i class="las la-search"></i></a>
     </form>
     <div id="search-suggestion" style="position: relative">
     	
@@ -31,7 +31,7 @@
 				    	return false; 
 				}else{
 					$.ajax({
-			            url: '{{ url("search/suggestion") }}',
+			            url: '{{ url("search-merchandisisng/suggestion") }}',
 			            data: {
 			                keyword: keyword,
 			                _token : "{{ csrf_token() }}",

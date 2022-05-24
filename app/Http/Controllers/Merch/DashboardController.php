@@ -30,18 +30,50 @@ class DashboardController extends Controller
         
        // $permitted_associate = auth()->user()->permitted_associate()->toArray();
        // $permitted_asid      = auth()->user()->permitted_asid()->toArray();
+       $currentDay = date("24");
+       $erp_month = date("m");
+       $oracle_month = date("M");
+       if($currentDay<=10){
+        $starDate = date('Y-m-10', strtotime('-30 days'));
+        $endDate = date("Y-m-10");
+       }else{
+        $starDate = date("Y-m-11");
+        $endDate = date('Y-m-9', strtotime('+30 days'));
+       }
+       
        $monthly_order =DB::table("mr_order_entry as a")
-      ->select('b.b_name as buyer', DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty "))
+      ->select('b.b_name as buyer', DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty"))
       ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
-      ->where('a.order_year','=',date('Y'))
-      ->where('a.order_month', '=', date('m'))
-      // ->orderBy("created_at")
+      ->whereBetween('a.order_delivery_date',[$starDate, $endDate])
       ->groupBy(DB::raw("a.mr_buyer_b_id"))
       ->get();
 
+      // $monthly_order_oracle =DB::table("mbm_order_fileupload")
+      // ->select('BYR as buyer',
+      //     DB::raw("round(SUM(ORDER_QTY)/1000,2) as order_qty "))
+      //     ->whereBetween('GDD',[$starDate, $endDate])
+      // ->groupBy('BYR')
+      // ->get();
+      
       // return Responce::jasn($arr['monthly_order']);
 
       // dd($monthly_order);
+
+      // \DB::raw('(CASE 
+      //     WHEN a.order_month = "1" THEN "Jan" 
+      //     WHEN a.order_month = "2" THEN "Feb" 
+      //     WHEN a.order_month = "3" THEN "Mar" 
+      //     WHEN a.order_month = "4" THEN "Apr" 
+      //     WHEN a.order_month = "5" THEN "May" 
+      //     WHEN a.order_month = "6" THEN "Jun" 
+      //     WHEN a.order_month = "7" THEN "Jul" 
+      //     WHEN a.order_month = "8" THEN "Aug" 
+      //     WHEN a.order_month = "9" THEN "Sep" 
+      //     WHEN a.order_month = "10" THEN "Oct" 
+      //     WHEN a.order_month = "11" THEN "Nov" 
+      //     WHEN a.order_month = "12" THEN "Dec" 
+      //     ELSE 0 
+      //     END) AS order_mon'), 
 
       $chartData="";
       foreach ($monthly_order as $list ){

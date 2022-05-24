@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Merch;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
+use Validator, DB;
 
 class QuickCostingController extends Controller
 {
@@ -39,7 +40,35 @@ class QuickCostingController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $result['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'template_name' => 'required',
+            'confirm_date' => 'required',
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+        $input = $request->all();
+        dd($input);
+        DB::beginTransaction();
+        try {
+            // cost template master
+            // $id = DB::table('')
+            
+            DB::commit();
+            $result['type'] = 'success';
+            // $result['url'] = url("");
+            $result['message'][] = 'Successfully Quick Costing Create';
+            return $result;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'][] = $e->getMessage();
+            return $result;
+        }
     }
 
     /**

@@ -16769,6 +16769,88 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Quick-Costing-Report",
@@ -16776,14 +16858,26 @@ __webpack_require__.r(__webpack_exports__);
     return {
       url: window.location.origin,
       fields: {
+        template_name: '',
+        total_fob: 0,
+        total_confirm_fob: 0,
+        total_deviation: 0,
         fabric_bom: [],
-        trims_bom: []
+        trims_bom: [],
+        embel_item: []
       },
       summary: {
         fabric_cost: 0,
         trims_cost: 0
       },
-      total_fob: 0,
+      actSummary: {
+        fabric_cost: 0,
+        trims_cost: 0
+      },
+      deviSummary: {
+        fabric_cost: 0,
+        trims_cost: 0
+      },
       bom_title: '',
       items: {
         item_name: '',
@@ -16796,7 +16890,7 @@ __webpack_require__.r(__webpack_exports__);
         total: "0"
       },
       datas: [],
-      getFabrictems: [],
+      getCategorytems: [],
       getTypeItems: [],
       categtoryType: {},
       loader: true
@@ -16830,8 +16924,13 @@ __webpack_require__.r(__webpack_exports__);
           _this.fields.fabric_bom.push(_this.items);
 
           _this.fields.trims_bom = _this.datas.trims;
-          _this.summary.fabric_cost = _this.datas.fabrics_cost;
-          _this.summary.trims_cost = _this.datas.trims_cost;
+
+          _this.fields.trims_bom.push(_this.items);
+
+          _this.summary = response.data.summary;
+          _this.actSummary = response.data.act_summary;
+          _this.deviSummary = response.data.devi_summary;
+          _this.fields.embel_item = _this.datas.operation;
 
           _this.caculateTotalFob();
         }
@@ -16850,31 +16949,48 @@ __webpack_require__.r(__webpack_exports__);
         _this.errors = true;
       });
     },
-    fabricAction: function fabricAction() {
-      this.bom_title = "Fabric Costing"; // this.calculateTotal();
-      // check bom exists
-
-      $("#bomModal").modal('show');
-    },
-    addRow: function addRow() {
-      var k = this.fields.fabric_bom.length - 1;
-      var itemLength = this.fields.fabric_bom.length;
-
-      if (this.fields.fabric_bom[k].mr_cat_item_id === '') {
-        itemLength = 0;
-        this.removeRow(k, this.fields.fabric_bom[k]);
+    catetgoryAction: function catetgoryAction(type) {
+      if (type === 'fabric') {
+        this.bom_title = "Fabric Costing";
+        this.categtoryType.bom = 'fabric_bom';
+        this.categtoryType.cost = 'fabric_cost';
+        this.categtoryType.category = '1';
+        this.getCategorytems = this.fields.fabric_bom;
+      } else if (type === 'trims') {
+        this.bom_title = "Trims Costing";
+        this.categtoryType.bom = 'trims_bom';
+        this.categtoryType.cost = 'trims_cost';
+        this.categtoryType.category = '2,3';
+        this.getCategorytems = this.fields.trims_bom;
       }
 
-      if (itemLength === 0 || this.fields.fabric_bom[k] && this.fields.fabric_bom[k].mr_cat_item_id !== '') {
+      this.categtoryType.name = type;
+      this.getTypeItems = [];
+      $("#bomModal").modal('show');
+    },
+    oprAction: function oprAction() {
+      $("#operationModal").modal('show');
+    },
+    addRow: function addRow() {
+      var k = this.fields[this.categtoryType.bom].length - 1;
+      var itemLength = this.fields[this.categtoryType.bom].length;
+
+      if (this.fields[this.categtoryType.bom][k].mr_cat_item_id === '') {
+        itemLength = 0;
+        this.removeRow(k, this.fields[this.categtoryType.bom][k]);
+      }
+
+      if (itemLength === 0 || this.fields[this.categtoryType.bom][k] && this.fields[this.categtoryType.bom][k].mr_cat_item_id !== '') {
         this.items.item_name = '';
-        this.fields.fabric_bom.push(this.items);
+        this.fields[this.categtoryType.bom].push(this.items);
       }
     },
     removeRow: function removeRow(index, bom) {
-      var idx = this.fields.fabric_bom.indexOf(bom);
+      var itemBom = this.categtoryType.bom;
+      var idx = this.fields[itemBom].indexOf(bom);
 
       if (idx > -1) {
-        this.fields.fabric_bom.splice(idx, 1);
+        this.fields[itemBom].splice(idx, 1);
       }
 
       this.calculateTotal();
@@ -16886,7 +17002,7 @@ __webpack_require__.r(__webpack_exports__);
         axios.get(this.url + '/merch/search/quick-item-search', {
           params: {
             keyvalue: item.item_name,
-            category: '1'
+            category: this.categtoryType.category
           }
         }).then(function (response) {
           if (response.data.type === 'success') {
@@ -16905,7 +17021,8 @@ __webpack_require__.r(__webpack_exports__);
     },
     getItemValue: function getItemValue(suggestion) {
       var k = this.selectedKey;
-      this.fields.fabric_bom[k] = suggestion.item;
+      var itemBom = this.categtoryType.bom;
+      this.fields[itemBom][k] = suggestion.item;
       this.addRow();
       this.calculateTotal();
       return suggestion.item.item_name;
@@ -16913,53 +17030,135 @@ __webpack_require__.r(__webpack_exports__);
     itemFocus: function itemFocus(k) {
       this.selectedKey = k;
     },
+    calPerOpr: function calPerOpr(k) {
+      var price = this.fields.embel_item[k].unit_price;
+
+      if (price < 0) {
+        $.notify('Unit Price not less then 0', 'error');
+        price = 0;
+        this.fields.embel_item[k].unit_price = price;
+      }
+
+      this.calculateTotalOpr();
+    },
+    calculateTotalOpr: function calculateTotalOpr() {
+      var subOprTotal = 0;
+      $.each(this.fields.embel_item, function (index, val) {
+        if (val.unit_price !== '') {
+          subOprTotal += parseFloat(val.unit_price);
+        }
+      });
+      subOprTotal = parseFloat(subOprTotal).toFixed(4);
+      this.summary.embel_cost = subOprTotal;
+      this.actSummary.embel_cost = subOprTotal;
+      this.calculateTotal();
+    },
     calPerValue: function calPerValue(k) {
-      var consumption = this.fields.fabric_bom[k].consumption;
+      var itemBom = this.categtoryType.bom;
+      var consumption = this.fields[itemBom][k].consumption;
 
       if (consumption < 0) {
         $.notify('Consumption not less then 0', 'error');
         consumption = 0;
-        this.fields.fabric_bom[k].consumption = consumption;
+        this.fields[itemBom][k].consumption = consumption;
       }
 
-      var price = this.fields.fabric_bom[k].precost_unit_price;
+      var price = this.fields[itemBom][k].precost_unit_price;
 
       if (price < 0) {
         $.notify('Price not less then 0', 'error');
         price = 0;
-        this.fields.fabric_bom[k].precost_unit_price = price;
+        this.fields[itemBom][k].precost_unit_price = price;
       }
 
-      var extraPercent = this.fields.fabric_bom[k].extra_percent;
+      var extraPercent = this.fields[itemBom][k].extra_percent;
       var extraConsum = consumption * extraPercent / 100;
-      this.fields.fabric_bom[k].total = (parseFloat(extraConsum) + parseFloat(consumption)) * price;
+      this.fields[itemBom][k].total = (parseFloat(extraConsum) + parseFloat(consumption)) * price;
       this.calculateTotal();
     },
     calculateTotal: function calculateTotal() {
+      var itemBom = this.categtoryType.bom;
+      var itemCost = this.categtoryType.cost;
       var subTotal = 0;
-      $.each(this.fields.fabric_bom, function (index, val) {
+      $.each(this.fields[itemBom], function (index, val) {
         if (val.total !== '') {
           subTotal += val.total;
         }
       });
       subTotal = parseFloat(subTotal).toFixed(4);
-      this.summary.fabric_cost = subTotal;
+      this.summary[itemCost] = subTotal;
+      this.actSummary[itemCost] = subTotal;
       this.caculateTotalFob();
     },
     closeModal: function closeModal() {
       $('.close').click();
     },
+    singleFob: function singleFob(type, cat) {
+      var costfob = this.summary[cat] !== '' ? this.summary[cat] : 0;
+      ;
+      var costActfob = this.actSummary[cat] !== '' ? this.actSummary[cat] : 0;
+      ;
+
+      if (type === 'summary') {
+        this.actSummary[cat] = this.summary[cat];
+        costActfob = this.summary[cat];
+      }
+
+      var devifob = parseFloat(costfob) - parseFloat(costActfob);
+      this.deviSummary[cat] = parseFloat(devifob).toFixed(4);
+
+      if (devifob > 0) {
+        $("." + cat).addClass('bg-warning');
+      } else {
+        $("." + cat).addClass('bg-default');
+      }
+
+      this.caculateTotalFob();
+    },
     caculateTotalFob: function caculateTotalFob() {
       var fob = 0;
+      var actfob = 0;
       var totalFob = $.map(this.summary, function (value) {
-        fob += parseFloat(value);
+        fob += value !== '' ? parseFloat(value) : 0;
       });
-      this.total_fob = fob;
+      var totalActFob = $.map(this.actSummary, function (value) {
+        actfob += value !== '' ? parseFloat(value) : 0;
+      });
+      this.fields.total_fob = parseFloat(fob).toFixed(2);
+      this.fields.total_confirm_fob = parseFloat(actfob).toFixed(2);
+      this.fields.total_deviation = parseFloat(fob - actfob).toFixed(2);
+    },
+    subTotalCost: function subTotalCost() {
+      if (this.categtoryType.name == 'fabric') {
+        return this.summary.fabric_cost;
+      } else if (this.categtoryType.name == 'trims') {
+        return this.summary.trims_cost;
+      }
+    },
+    saveTemplate: function saveTemplate() {
+      $('.app-loader').show();
+      this.fields.summary = this.summary;
+      this.fields.confirm_summary = this.actSummary;
+      axios.post(this.url + '/merch/quick-costing', this.fields).then(function (response) {
+        console.log(response.data);
+        $('.app-loader').hide(); // $.map(response.data.message, function(value, index) { 
+        //     $.notify(value, response.data.type);
+        // });
+        // if(response.data.type === 'success'){
+        //     window.location.href = response.data.url;
+        // }
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
     }
   },
   mounted: function mounted() {
     this.loader = true;
     this.styleCostingPreview();
+    $('[data-toggle="tooltip"]').tooltip();
+    this.fields.confirm_date = new Date().toISOString().substr(0, 10);
   }
 });
 
@@ -16976,6 +17175,45 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.esm.js");
 /* harmony import */ var _Report__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Report */ "./resources/js/components/Merch/reports/Report.vue");
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -17591,9 +17829,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       // {'sl':39,'name':'total_ship'}
       ],
       reportWiseColumn: [],
-      getType: [// {'key':'Load VS Capacity','value':'load_vs_capacity'},
-      // {'key':'Capacity Utilization','value':'capacity_utilization'},
-      {
+      getType: [{
         key: "Style Details",
         value: "style_details"
       }, {
@@ -17614,6 +17850,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Capacity Utilization",
         value: "capacity_utilization"
+      }, {
+        key: "Load Vs Capacity",
+        value: "load_vs_capacity"
       }]
     };
   },
@@ -17681,25 +17920,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
       if (type === "load_vs_capacity") {
         this.yearSection = true;
-        this.fields.columns = [{
-          sl: 1,
-          name: "month_year"
-        }, {
-          sl: 2,
-          name: "reserve_planed"
-        }, {
-          sl: 3,
-          name: "grand_total_qty"
-        }, {
-          sl: 4,
-          name: "total_capacity"
-        }, {
-          sl: 5,
-          name: "total_utilised"
-        }, {
-          sl: 6,
-          name: "total_sah"
-        }];
       } else if (type === "capacity_utilization") {
         this.fields.columns = [];
       } else if (type === "style_details") {
@@ -19007,6 +19227,399 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterReport",
@@ -19091,8 +19704,7 @@ __webpack_require__.r(__webpack_exports__);
       axios.get("/merch/reports/builder/data", {
         params: self.fields
       }).then(function (response) {
-        self.resultData = []; // $('.app-loader').hide();
-        // console.log(response.data)
+        self.resultData = [];
 
         if (response.data.type === "success") {
           setTimeout(function () {
@@ -19103,7 +19715,7 @@ __webpack_require__.r(__webpack_exports__);
             self.dataCount = self.dataLimit;
             self.availableColumnChagne();
 
-            if (self.getData.input.report_type === "po_cutting_sheet" || self.getData.input.report_type === "capacity_utilization") {
+            if (self.getData.input.report_type === "po_cutting_sheet" || self.getData.input.report_type === "capacity_utilization" || self.getData.input.report_type === "load_vs_capacity") {
               $(".app-loader").hide();
             }
           }, 1000);
@@ -19262,6 +19874,178 @@ __webpack_require__.r(__webpack_exports__);
       return totalUtlpercentage;
     },
     //end Capacity Utilization
+    //start Load Vs Capacity
+    yearMonth: function yearMonth(yearmonth) {
+      var ym;
+      var year = yearmonth.slice(0, 4);
+      var month = yearmonth.slice(4) - 1;
+      var format = new Intl.DateTimeFormat("en", {
+        month: "short"
+      });
+      var month1 = format.format(new Date(year, month, 1));
+      ym = month1 + "-" + year;
+      return ym;
+    },
+    yrmn: function yrmn(yearmonth) {
+      var year = yearmonth.slice(0, 4);
+      var month = parseInt(yearmonth.slice(4));
+      return year + month;
+    },
+    capacityUtilised: function capacityUtilised(yearmonth) {
+      var _this$resultData$tota,
+          _this = this;
+
+      var capacity_utilised = 0;
+      var total_capacity = (_this$resultData$tota = this.resultData.total_capacity.quantity) !== null && _this$resultData$tota !== void 0 ? _this$resultData$tota : 0;
+
+      if (total_capacity != 0) {
+        var yermon = this.yrmn(yearmonth);
+        var total_buy_order_placed = 0;
+        Object.values(this.resultData.buyers).forEach(function (val) {
+          if (_this.resultData.order[yermon][val]) {
+            var _this$resultData$orde;
+
+            var buy_order = (_this$resultData$orde = _this.resultData.order[yermon][val].order_qty) !== null && _this$resultData$orde !== void 0 ? _this$resultData$orde : 0;
+            total_buy_order_placed += parseInt(buy_order);
+          }
+        });
+        capacity_utilised = (total_buy_order_placed / total_capacity * 100).toFixed(2);
+      }
+
+      return capacity_utilised + ' %';
+    },
+    buyOrder: function buyOrder(buyer, yearmonth) {
+      var yermon = this.yrmn(yearmonth);
+      var buy_order = 0;
+
+      if (this.resultData.order[yermon][buyer]) {
+        var _this$resultData$orde2;
+
+        buy_order = (_this$resultData$orde2 = this.resultData.order[yermon][buyer].order_qty) !== null && _this$resultData$orde2 !== void 0 ? _this$resultData$orde2 : 0;
+      }
+
+      return buy_order;
+    },
+    totalBuyOrder: function totalBuyOrder(yearmonth) {
+      var _this2 = this;
+
+      var yermon = this.yrmn(yearmonth);
+      var total_buy_order = 0;
+      Object.values(this.resultData.buyers).forEach(function (val) {
+        if (_this2.resultData.order[yermon][val]) {
+          var _this2$resultData$ord;
+
+          var buy_order = (_this2$resultData$ord = _this2.resultData.order[yermon][val].order_qty) !== null && _this2$resultData$ord !== void 0 ? _this2$resultData$ord : 0;
+          total_buy_order += parseInt(buy_order);
+        }
+      });
+      return total_buy_order;
+    },
+    totalOrderSah: function totalOrderSah(yearmonth) {
+      var yermon = this.yrmn(yearmonth);
+      var total_order_sah = '';
+
+      if (this.resultData.totalOrder[yermon]) {
+        var _this$resultData$tota2;
+
+        total_order_sah = (_this$resultData$tota2 = this.resultData.totalOrder[yermon].totalOrderSah) !== null && _this$resultData$tota2 !== void 0 ? _this$resultData$tota2 : '';
+      }
+
+      return total_order_sah;
+    },
+    cssgenerator: function cssgenerator(balance) {
+      var css = 'text-align:center;';
+      css += 'font-weight: bold;';
+
+      if (balance >= 0) {
+        css += 'color: black;';
+      } else {
+        css += 'background: #e3342f;';
+        css += 'color: white;';
+      }
+
+      return css;
+    },
+    balanceReplace: function balanceReplace(balance) {
+      var bal = balance.toString();
+      bal = bal.replace('-', '');
+      return bal;
+    },
+    balanceCalculation: function balanceCalculation(reservation, buyer, yearmonth) {
+      var total_res_qty = 0;
+      var buy_order = 0;
+      var balance = 0;
+
+      if (reservation[buyer]) {
+        var _reservation$buyer$to;
+
+        total_res_qty = (_reservation$buyer$to = reservation[buyer].total_res_qty) !== null && _reservation$buyer$to !== void 0 ? _reservation$buyer$to : 0;
+      }
+
+      var yermon = this.yrmn(yearmonth);
+
+      if (this.resultData.order[yermon][buyer]) {
+        var _this$resultData$orde3;
+
+        buy_order = (_this$resultData$orde3 = this.resultData.order[yermon][buyer].order_qty) !== null && _this$resultData$orde3 !== void 0 ? _this$resultData$orde3 : 0;
+      }
+
+      balance = total_res_qty - buy_order;
+      return balance;
+    },
+    balanceStyleCSS: function balanceStyleCSS(reservation, buyer, yearmonth) {
+      var balance = this.balanceCalculation(reservation, buyer, yearmonth);
+      return this.cssgenerator(balance);
+    },
+    balanceData: function balanceData(reservation, buyer, yearmonth) {
+      var balance = this.balanceCalculation(reservation, buyer, yearmonth);
+      return this.balanceReplace(balance);
+    },
+    xbalanceCalculation: function xbalanceCalculation(yearmonth) {
+      var balance = 0;
+      var totalQty = 0;
+
+      if (this.resultData.totalRes[yearmonth]) {
+        var _this$resultData$tota3;
+
+        totalQty = (_this$resultData$tota3 = this.resultData.totalRes[yearmonth].totalQty) !== null && _this$resultData$tota3 !== void 0 ? _this$resultData$tota3 : 0;
+      }
+
+      var total_buy_order = this.totalBuyOrder(yearmonth);
+      balance = totalQty - total_buy_order;
+      return balance;
+    },
+    balanceCSS: function balanceCSS(yearmonth) {
+      var balance = this.xbalanceCalculation(yearmonth);
+      return this.cssgenerator(balance);
+    },
+    xbalanceData: function xbalanceData(yearmonth) {
+      var balance = this.xbalanceCalculation(yearmonth);
+      return this.balanceReplace(balance);
+    },
+    SahBalanceCalculation: function SahBalanceCalculation(yearmonth) {
+      var balance = 0;
+      var totalsah = 0;
+
+      if (this.resultData.totalRes[yearmonth]) {
+        var _this$resultData$tota4;
+
+        totalsah = (_this$resultData$tota4 = this.resultData.totalRes[yearmonth].totalsah) !== null && _this$resultData$tota4 !== void 0 ? _this$resultData$tota4 : 0;
+      }
+
+      var totalOrderSah = this.totalOrderSah(yearmonth);
+      balance = totalsah - totalOrderSah;
+      return balance;
+    },
+    SahBalanceCSS: function SahBalanceCSS(yearmonth) {
+      var balance = this.SahBalanceCalculation(yearmonth);
+      return this.cssgenerator(balance);
+    },
+    SahBalanceData: function SahBalanceData(yearmonth) {
+      var balance = this.SahBalanceCalculation(yearmonth).toFixed(2);
+      return this.balanceReplace(balance);
+    },
+    //end Load Vs Capacity
     printFunction: function printFunction() {
       var printWindow = window.open("", "PRINT", "height=600,width=800");
       printWindow.document.write("<html><head><title>" + document.title + "</title>");
@@ -19277,6 +20061,11 @@ __webpack_require__.r(__webpack_exports__);
       printWindow.print();
       printWindow.close();
       return true;
+    },
+    excelDownload: function excelDownload() {
+      var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printarea").html());
+      location.href = url;
+      return false;
     }
   },
   mounted: function mounted() {
@@ -46807,7 +47596,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-48ceabee]{\n    min-width: 45px;\n}\n.report-section-fixed[data-v-48ceabee]{\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-48ceabee]{\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom:1px solid #ccc;\n}\n.custom-control[data-v-48ceabee] {\n    padding-top: 4px;\n}\n.table-warning[data-v-48ceabee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-48ceabee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-48ceabee] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-48ceabee] {\n      white-space: nowrap !important;\n      width: 80px !important;\n}\n}\n.text-block[data-v-48ceabee] {\n  white-space: nowrap;\n  width: 80px;\n}\n.text-block-extra[data-v-48ceabee] {\n  width: 200px;\n}\n.table-head thead tr th[data-v-48ceabee] {\n    background: #f4e7d6;\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 1;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-48ceabee]{\n    min-width: 45px;\n}\n.report-section-fixed[data-v-48ceabee]{\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-48ceabee]{\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom:1px solid #ccc;\n}\n.custom-control[data-v-48ceabee] {\n    padding-top: 4px;\n}\n.table-warning[data-v-48ceabee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-48ceabee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-48ceabee] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-48ceabee] {\n      white-space: nowrap !important;\n      width: 80px !important;\n}\n}\n.text-block[data-v-48ceabee] {\n  white-space: nowrap;\n  width: 80px;\n}\n.text-block-extra[data-v-48ceabee] {\n  width: 200px;\n}\n", ""]);
 
 // exports
 
@@ -46845,7 +47634,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.info-box{\n    width: 120px;\n    border: 1px solid #d1d1d1;\n    border-radius: 5px;\n    padding: 10px;\n    text-align: center;\n    margin: 5px;\n}\n.info-box span{display: block;}\n.info-box span.number{\n    display: block;\n    font-size: 24px;\n    font-weight: 500;\n    color: #089eaf;\n}\n", ""]);
+exports.push([module.i, "\n.info-box{\n\t    width: 120px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 10px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box span{display: block;}\n.info-box span.number{\n\t    display: block;\n\t    font-size: 24px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.info-box1{\n\t    width: 100px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 5px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box1 span{display: block;}\n.info-box1 span.number{\n\t    display: block;\n\t    font-size: 16px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.autosuggest__results-item{\n\t\ttext-align: left;\n}\n.table-head thead tr th {\n        background: #ceebee;\n        position: -webkit-sticky;\n        position: sticky;\n        top: 0;\n        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n        color: #000;\n        z-index: 1;\n}\n", ""]);
 
 // exports
 
@@ -121363,7 +122152,9 @@ var render = function () {
                                       value: _vm.summary.fabric_cost,
                                     },
                                     on: {
-                                      click: _vm.fabricAction,
+                                      click: function ($event) {
+                                        return _vm.catetgoryAction("fabric")
+                                      },
                                       input: function ($event) {
                                         if ($event.target.composing) {
                                           return
@@ -121378,9 +122169,51 @@ var render = function () {
                                   }),
                                 ]),
                                 _vm._v(" "),
-                                _vm._m(3),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.fabric_cost,
+                                        expression: "actSummary.fabric_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "fabric cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.fabric_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "fabric_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "fabric_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
                                 _vm._v(" "),
-                                _c("td", [_vm._v("0")]),
+                                _c("td", { staticClass: "fabric_cost" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.fabric_cost)),
+                                ]),
                               ]),
                               _vm._v(" "),
                               _c("tr", [
@@ -121405,6 +122238,9 @@ var render = function () {
                                     },
                                     domProps: { value: _vm.summary.trims_cost },
                                     on: {
+                                      click: function ($event) {
+                                        return _vm.catetgoryAction("trims")
+                                      },
                                       input: function ($event) {
                                         if ($event.target.composing) {
                                           return
@@ -121419,36 +122255,1270 @@ var render = function () {
                                   }),
                                 ]),
                                 _vm._v(" "),
-                                _vm._m(4),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.trims_cost,
+                                        expression: "actSummary.trims_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "trims cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.trims_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "trims_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "trims_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
                                 _vm._v(" "),
-                                _c("td", [_vm._v("0")]),
+                                _c("td", { staticClass: "trims_cost" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.trims_cost)),
+                                ]),
                               ]),
                               _vm._v(" "),
-                              _vm._m(5),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Embel. Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.embel_cost,
+                                        expression: "summary.embel_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control cursor-pointer",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Embel cost",
+                                      autocomplete: "off",
+                                      readonly: "",
+                                    },
+                                    domProps: { value: _vm.summary.embel_cost },
+                                    on: {
+                                      click: function ($event) {
+                                        return _vm.oprAction()
+                                      },
+                                      input: function ($event) {
+                                        if ($event.target.composing) {
+                                          return
+                                        }
+                                        _vm.$set(
+                                          _vm.summary,
+                                          "embel_cost",
+                                          $event.target.value
+                                        )
+                                      },
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.embel_cost,
+                                        expression: "actSummary.embel_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "fabric cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.embel_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "embel_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "embel_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "embel_cost" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.embel_cost)),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(6),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Gmts. Wash Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.wash_cost,
+                                        expression: "summary.wash_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " Gmts. Wash Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: { value: _vm.summary.wash_cost },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "wash_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "wash_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.wash_cost,
+                                        expression: "actSummary.wash_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "fabric cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.wash_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "wash_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "wash_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "wash_cost" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.wash_cost)),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(7),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Commercial Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.commercial_cost,
+                                        expression: "summary.commercial_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " Commercial Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.summary.commercial_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "commercial_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "commercial_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.commercial_cost,
+                                        expression:
+                                          "actSummary.commercial_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Commercial cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.commercial_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "commercial_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "commercial_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "commercial_cost" }, [
+                                  _vm._v(
+                                    _vm._s(_vm.deviSummary.commercial_cost)
+                                  ),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(8),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Lab Test Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.testing_cost,
+                                        expression: "summary.testing_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " Lab Test Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.summary.testing_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "testing_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "testing_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.testing_cost,
+                                        expression: "actSummary.testing_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Lab Test cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.testing_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "testing_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "testing_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "testing_cost" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.testing_cost)),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(9),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Inspection Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.inspection_cost,
+                                        expression: "summary.inspection_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " Inspection Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.summary.inspection_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "inspection_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "inspection_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.inspection_cost,
+                                        expression:
+                                          "actSummary.inspection_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Inspection cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.inspection_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "inspection_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "inspection_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "inspection_cost" }, [
+                                  _vm._v(
+                                    _vm._s(_vm.deviSummary.inspection_cost)
+                                  ),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(10),
+                              _c("tr", [
+                                _c("td", [_vm._v(" CM Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.cm,
+                                        expression: "summary.cm",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " CM Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: { value: _vm.summary.cm },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "cm",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob("summary", "cm")
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.cm,
+                                        expression: "actSummary.cm",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "CM cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: { value: _vm.actSummary.cm },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "cm",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "cm"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "cm" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.cm)),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(11),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Freight Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.freight_cost,
+                                        expression: "summary.freight_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " Freight Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.summary.freight_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "freight_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "freight_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.freight_cost,
+                                        expression: "actSummary.freight_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Freight cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.freight_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "freight_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "freight_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "freight_cost" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.freight_cost)),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(12),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Courier Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.courier_cost,
+                                        expression: "summary.courier_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " Courier Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.summary.courier_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "courier_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "courier_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.courier_cost,
+                                        expression: "actSummary.courier_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Courier cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.courier_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "courier_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "courier_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "courier_cost" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.courier_cost)),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(13),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Certificate Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.certificate_cost,
+                                        expression: "summary.certificate_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " Certificate Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.summary.certificate_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "certificate_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "certificate_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.certificate_cost,
+                                        expression:
+                                          "actSummary.certificate_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Certificate cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.certificate_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "certificate_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "certificate_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "certificate_cost" }, [
+                                  _vm._v(
+                                    _vm._s(_vm.deviSummary.certificate_cost)
+                                  ),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(14),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Common HO Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.common_ho_cost,
+                                        expression: "summary.common_ho_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " Common HO Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.summary.common_ho_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "common_ho_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "common_ho_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.common_ho_cost,
+                                        expression: "actSummary.common_ho_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Common HO cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value: _vm.actSummary.common_ho_cost,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "common_ho_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "common_ho_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "common_ho_cost" }, [
+                                  _vm._v(
+                                    _vm._s(_vm.deviSummary.common_ho_cost)
+                                  ),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(15),
+                              _c("tr", [
+                                _c("td", [_vm._v(" TC Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.summary.tc_cost,
+                                        expression: "summary.tc_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: " TC Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: { value: _vm.summary.tc_cost },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "tc_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "tc_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.actSummary.tc_cost,
+                                        expression: "actSummary.tc_cost",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "TC cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: { value: _vm.actSummary.tc_cost },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "tc_cost",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "tc_cost"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "tc_cost" }, [
+                                  _vm._v(_vm._s(_vm.deviSummary.tc_cost)),
+                                ]),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(16),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Buyer FOB Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value:
+                                          _vm.summary.buyer_comission_percent,
+                                        expression:
+                                          "summary.buyer_comission_percent",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Buyer FOB Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value:
+                                        _vm.summary.buyer_comission_percent,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "buyer_comission_percent",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "buyer_comission_percent"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value:
+                                          _vm.actSummary
+                                            .buyer_comission_percent,
+                                        expression:
+                                          "actSummary.buyer_comission_percent",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Buyer FOB cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value:
+                                        _vm.actSummary.buyer_comission_percent,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "buyer_comission_percent",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "buyer_comission_percent"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c(
+                                  "td",
+                                  { staticClass: "buyer_comission_percent" },
+                                  [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.deviSummary.buyer_comission_percent
+                                      )
+                                    ),
+                                  ]
+                                ),
+                              ]),
                               _vm._v(" "),
-                              _vm._m(17),
+                              _c("tr", [
+                                _c("td", [_vm._v(" Agent FOB Cost ")]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value:
+                                          _vm.summary.agent_comission_percent,
+                                        expression:
+                                          "summary.agent_comission_percent",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Agent FOB Cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value:
+                                        _vm.summary.agent_comission_percent,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.summary,
+                                            "agent_comission_percent",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "summary",
+                                            "agent_comission_percent"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value:
+                                          _vm.actSummary
+                                            .agent_comission_percent,
+                                        expression:
+                                          "actSummary.agent_comission_percent",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      placeholder: "Agent FOB cost",
+                                      autocomplete: "off",
+                                    },
+                                    domProps: {
+                                      value:
+                                        _vm.actSummary.agent_comission_percent,
+                                    },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.actSummary,
+                                            "agent_comission_percent",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.singleFob(
+                                            "actSummary",
+                                            "agent_comission_percent"
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                                _vm._v(" "),
+                                _c(
+                                  "td",
+                                  { staticClass: "agent_comission_percent" },
+                                  [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.deviSummary.agent_comission_percent
+                                      )
+                                    ),
+                                  ]
+                                ),
+                              ]),
                             ]),
                           ]
                         ),
@@ -121456,7 +123526,44 @@ var render = function () {
                     ]),
                     _vm._v(" "),
                     _c("div", { staticClass: "col" }, [
-                      _vm._m(18),
+                      _c("div", { staticClass: "particular_section" }, [
+                        _c(
+                          "table",
+                          {
+                            staticClass:
+                              "table table-bordered table-hover table-head",
+                          },
+                          [
+                            _vm._m(3),
+                            _vm._v(" "),
+                            _c("tbody", [
+                              _c("tr", [
+                                _vm._m(4),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("h4", [
+                                    _vm._v(_vm._s(_vm.fields.total_fob)),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("h4", [
+                                    _vm._v(
+                                      _vm._s(_vm.fields.total_confirm_fob)
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("h4", [
+                                    _vm._v(_vm._s(_vm.fields.total_deviation)),
+                                  ]),
+                                ]),
+                              ]),
+                            ]),
+                          ]
+                        ),
+                      ]),
                       _vm._v(" "),
                       _c("div", { staticClass: "action_section" }, [
                         _c(
@@ -121474,11 +123581,136 @@ var render = function () {
                               _c("span", { staticClass: "number" }, [
                                 _vm._v(
                                   "\n\t\t\t\t\t\t\t\t\t\t\t" +
-                                    _vm._s(_vm.total_fob) +
+                                    _vm._s(_vm.fields.total_confirm_fob) +
                                     "\n\t\t\t\t\t\t\t\t\t\t"
                                 ),
                               ]),
                             ]),
+                          ]
+                        ),
+                      ]),
+                      _vm._v(" "),
+                      _c("hr"),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "action_but_section" }, [
+                        _c("div", { staticClass: "row" }, [
+                          _c("div", { staticClass: "col-sm-6" }, [
+                            _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "form-group has-float-label has-required mb-0",
+                              },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.template_name,
+                                      expression: "fields.template_name",
+                                    },
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: {
+                                    type: "text",
+                                    id: "template-name",
+                                    placeholder: "Template Name",
+                                    required: "",
+                                  },
+                                  domProps: { value: _vm.fields.template_name },
+                                  on: {
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "template_name",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c(
+                                  "label",
+                                  { attrs: { for: "template-name" } },
+                                  [_vm._v("Template Name")]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c("br"),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "form-group has-float-label has-required mb-0",
+                              },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.confirm_date,
+                                      expression: "fields.confirm_date",
+                                    },
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: {
+                                    type: "date",
+                                    id: "confirm-date",
+                                    placeholder: "Issue Date",
+                                    required: "",
+                                  },
+                                  domProps: { value: _vm.fields.confirm_date },
+                                  on: {
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "confirm_date",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c(
+                                  "label",
+                                  { attrs: { for: "confirm-date" } },
+                                  [_vm._v("Confirm Date")]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c("br"),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-sm-6" }),
+                        ]),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "submit-invoice invoice-save-btn" },
+                          [
+                            _c(
+                              "button",
+                              {
+                                staticClass: "btn btn-outline-success",
+                                attrs: { type: "button" },
+                                on: { click: _vm.saveTemplate },
+                              },
+                              [
+                                _c("i", { staticClass: "fa fa-save" }),
+                                _vm._v(" Save"),
+                              ]
+                            ),
                           ]
                         ),
                       ]),
@@ -121527,7 +123759,7 @@ var render = function () {
                 },
               },
               [
-                _vm._m(19),
+                _vm._m(5),
                 _vm._v(" "),
                 _c("div", { staticClass: "content-area p-4" }, [
                   _c("h4", { staticClass: "font-weight-bold text-center" }, [
@@ -121630,7 +123862,7 @@ var render = function () {
                         _c(
                           "tbody",
                           { staticClass: "xyz-body" },
-                          _vm._l(_vm.fields.fabric_bom, function (item, k) {
+                          _vm._l(_vm.getCategorytems, function (item, k) {
                             return _c(
                               "tr",
                               { key: k, staticClass: "text-center active" },
@@ -121959,47 +124191,211 @@ var render = function () {
                     _c("div", { staticClass: "col-sm-2" }, [
                       _c(
                         "div",
-                        { staticClass: "form-group has-float-label mb-0" },
+                        {
+                          staticStyle: {
+                            display: "flex",
+                            "justify-content": "center",
+                          },
+                        },
                         [
-                          _c("input", {
-                            directives: [
-                              {
-                                name: "model",
-                                rawName: "v-model",
-                                value: _vm.summary.fabric_cost,
-                                expression: "summary.fabric_cost",
+                          _c("div", { staticClass: "info-box1" }, [
+                            _c("a", {
+                              staticClass: "number",
+                              attrs: {
+                                "data-toggle": "tooltip",
+                                "data-placement": "top",
+                                title: "",
+                                "data-original-title": "Total Price",
                               },
-                            ],
-                            staticClass: "form-control",
-                            attrs: {
-                              type: "text",
-                              id: "total-price",
-                              step: "0.4",
-                              readonly: "",
-                            },
-                            domProps: { value: _vm.summary.fabric_cost },
-                            on: {
-                              input: function ($event) {
-                                if ($event.target.composing) {
-                                  return
-                                }
-                                _vm.$set(
-                                  _vm.summary,
-                                  "fabric_cost",
-                                  $event.target.value
-                                )
+                              domProps: {
+                                innerHTML: _vm._s(_vm.subTotalCost()),
                               },
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("label", { attrs: { for: "total-price" } }, [
-                            _vm._v("Total Price  "),
+                            }),
                           ]),
                         ]
                       ),
                     ]),
                     _vm._v(" "),
                     _c("div", { staticClass: "col-sm-2" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass:
+                            "submit-invoice invoice-save-btn pull-right",
+                        },
+                        [
+                          _c(
+                            "button",
+                            {
+                              staticClass: "btn btn-outline-success",
+                              attrs: { type: "button" },
+                              on: { click: _vm.closeModal },
+                            },
+                            [
+                              _c("i", { staticClass: "fa fa-check" }),
+                              _vm._v(" OK   "),
+                            ]
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]),
+                ]),
+              ]
+            ),
+          ]
+        ),
+      ]
+    ),
+    _vm._v(" "),
+    _c(
+      "div",
+      {
+        staticClass: "modal fade apps-modal",
+        attrs: {
+          id: "operationModal",
+          tabindex: "-1",
+          role: "dialog",
+          "aria-labelledby": "appsModalLabel",
+          "aria-hidden": "true",
+          "data-backdrop": "false",
+        },
+      },
+      [
+        _c(
+          "div",
+          {
+            staticClass: "modal-dialog modal-dialog-centered",
+            attrs: { role: "document" },
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-content",
+                staticStyle: {
+                  height: "auto",
+                  width: "35%",
+                  left: "15%",
+                  background: "#fff",
+                  "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                  "border-radius": "10px",
+                  "min-height": "100px",
+                },
+              },
+              [
+                _vm._m(6),
+                _vm._v(" "),
+                _c("div", { staticClass: "content-area p-4" }, [
+                  _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                    _vm._v(" Embellishment Costing"),
+                  ]),
+                  _vm._v(" "),
+                  _c("hr"),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "item_section" }, [
+                    _c(
+                      "table",
+                      {
+                        staticClass:
+                          "table table-bordered table-hover table-fixed table-head",
+                        attrs: { id: "embellItemList" },
+                      },
+                      [
+                        _vm._m(7),
+                        _vm._v(" "),
+                        _c(
+                          "tbody",
+                          { staticClass: "xyz-body" },
+                          _vm._l(_vm.fields.embel_item, function (opr, k) {
+                            return _c(
+                              "tr",
+                              { key: k, staticClass: "text-center active" },
+                              [
+                                _c("td", [_vm._v(_vm._s(k + 1))]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _vm._v(
+                                    "\n\t\t                                    " +
+                                      _vm._s(opr.opr_name) +
+                                      "\n\t\t                                "
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: opr.unit_price,
+                                        expression: "opr.unit_price",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: { type: "number" },
+                                    domProps: { value: opr.unit_price },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            opr,
+                                            "unit_price",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.calPerOpr(k)
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]),
+                              ]
+                            )
+                          }),
+                          0
+                        ),
+                      ]
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "row" }, [
+                    _c("div", { staticClass: "col-sm-6" }),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "col-sm-3" }, [
+                      _c(
+                        "div",
+                        {
+                          staticStyle: {
+                            display: "flex",
+                            "justify-content": "center",
+                          },
+                        },
+                        [
+                          _c("div", { staticClass: "info-box1" }, [
+                            _c(
+                              "a",
+                              {
+                                staticClass: "number",
+                                attrs: {
+                                  "data-toggle": "tooltip",
+                                  "data-placement": "top",
+                                  title: "",
+                                  "data-original-title": "Total Price",
+                                },
+                              },
+                              [_vm._v(_vm._s(_vm.summary.embel_cost))]
+                            ),
+                          ]),
+                        ]
+                      ),
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "col-sm-3" }, [
                       _c(
                         "div",
                         {
@@ -122090,511 +124486,23 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", {
-        staticClass: "form-control",
-        attrs: {
-          type: "text",
-          placeholder: "fabric cost",
-          autocomplete: "off",
-          value: "0",
-        },
-      }),
+    return _c("thead", [
+      _c("tr", [
+        _c("th", { attrs: { width: "20%" } }, [_vm._v("Particulars")]),
+        _vm._v(" "),
+        _c("th", { attrs: { width: "10%" } }, [_vm._v("Asking")]),
+        _vm._v(" "),
+        _c("th", { attrs: { width: "10%" } }, [_vm._v("Confirmed")]),
+        _vm._v(" "),
+        _c("th", { attrs: { width: "10%" } }, [_vm._v("Deviation")]),
+      ]),
     ])
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", {
-        staticClass: "form-control",
-        attrs: {
-          type: "text",
-          placeholder: "trims cost",
-          autocomplete: "off",
-          value: "0",
-        },
-      }),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Embel. Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "Embel. cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Gmts. Wash Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Commercial Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Lab Test Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Inspection Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" CM Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Freight Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Courier Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Certificate Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Common HO Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" TC Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Buyer FOB Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", [_vm._v(" Agent FOB Cost ")]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: " Gmts. Wash Cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            placeholder: "fabric cost",
-            autocomplete: "off",
-            value: "0",
-          },
-        }),
-      ]),
-      _vm._v(" "),
-      _c("td", [_vm._v("0")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "particular_section" }, [
-      _c(
-        "table",
-        { staticClass: "table table-bordered table-hover table-head" },
-        [
-          _c("thead", [
-            _c("tr", [
-              _c("th", { attrs: { width: "20%" } }, [_vm._v("Particulars")]),
-              _vm._v(" "),
-              _c("th", { attrs: { width: "10%" } }, [_vm._v("Asking")]),
-              _vm._v(" "),
-              _c("th", { attrs: { width: "10%" } }, [_vm._v("Confirmed")]),
-              _vm._v(" "),
-              _c("th", { attrs: { width: "10%" } }, [_vm._v("Deviation")]),
-            ]),
-          ]),
-          _vm._v(" "),
-          _c("tbody", [
-            _c("tr", [
-              _c("td", [_vm._v(" Price Pcs ")]),
-              _vm._v(" "),
-              _c("td", [_vm._v("0")]),
-              _vm._v(" "),
-              _c("td", [_vm._v("0")]),
-              _vm._v(" "),
-              _c("td", [_vm._v("0")]),
-            ]),
-          ]),
-        ]
-      ),
-    ])
+    return _c("td", [_c("h4", [_vm._v("Price Pcs")])])
   },
   function () {
     var _vm = this
@@ -122612,6 +124520,58 @@ var staticRenderFns = [
       },
       [_c("i", { staticClass: "fa fa-times" })]
     )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close",
+        },
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", { staticClass: "text-center active" }, [
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "15" },
+          },
+          [_vm._v("SL")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "220" },
+          },
+          [_vm._v("Operation Name ")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "80" },
+          },
+          [_vm._v("Price")]
+        ),
+      ]),
+    ])
   },
 ]
 render._withStripped = true
@@ -122641,7 +124601,8 @@ var render = function () {
         _c("div", { staticClass: "row" }, [
           _c("div", { staticClass: "col-sm-9 report-top-section" }, [
             _vm.fields.report_type !== "po_cutting_sheet" &&
-            _vm.fields.report_type !== "capacity_utilization"
+            _vm.fields.report_type !== "capacity_utilization" &&
+            _vm.fields.report_type !== "load_vs_capacity"
               ? _c("div", { staticClass: "row" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -122820,7 +124781,8 @@ var render = function () {
                 ])
               : _vm._e(),
             _vm._v(" "),
-            _vm.fields.report_type !== "capacity_utilization"
+            _vm.fields.report_type !== "capacity_utilization" &&
+            _vm.fields.report_type !== "load_vs_capacity"
               ? _c("div", { staticClass: "row pt-4" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -122938,6 +124900,36 @@ var render = function () {
             _vm._v(" "),
             _c("div", { staticClass: "report_format_section" }, [
               _c("hr"),
+              _vm._v(" "),
+              _vm.fields.report_type === "load_vs_capacity"
+                ? _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          options: ["MBM", "CEIL", "AQL"],
+                          placeholder: "Choose Unit...",
+                        },
+                        model: {
+                          value: _vm.fields.LvCunit,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.fields, "LvCunit", $$v)
+                          },
+                          expression: "fields.LvCunit",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "unit" } }, [
+                        _vm._v(" Unit "),
+                      ]),
+                    ],
+                    1
+                  )
+                : _vm._e(),
               _vm._v(" "),
               _vm.styleSection
                 ? _c(
@@ -123536,7 +125528,8 @@ var render = function () {
               _vm._v(" "),
               _vm.columnSection &&
               _vm.fields.report_type !== "po_cutting_sheet" &&
-              _vm.fields.report_type !== "capacity_utilization"
+              _vm.fields.report_type !== "capacity_utilization" &&
+              _vm.fields.report_type !== "load_vs_capacity"
                 ? _c(
                     "div",
                     { staticClass: "column_section" },
@@ -124569,18 +126562,22 @@ var render = function () {
                                   ),
                                   _vm._v(" "),
                                   _c(
-                                    "a",
+                                    "button",
                                     {
                                       staticClass:
                                         "btn btn-sm btn-info hidden-print",
+                                      staticStyle: { "font-size": "14px" },
                                       attrs: {
-                                        href: _vm.urldata,
-                                        target: "_blank",
-                                        id: "excel",
+                                        type: "button",
                                         "data-toggle": "tooltip",
                                         "data-placement": "top",
                                         title: "",
                                         "data-original-title": "Excel Download",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.excelDownload()
+                                        },
                                       },
                                     },
                                     [
@@ -124959,9 +126956,645 @@ var render = function () {
                 ),
               ]),
         ])
-      : _c("div", [
+      : _vm.fields.report_type === "load_vs_capacity"
+      ? _c("div", [
           _vm.loader
             ? _c("div", { staticClass: "row" }, [_vm._m(5)])
+            : _c("div", { staticClass: "row" }, [
+                _c(
+                  "div",
+                  { staticClass: "col-sm-12", attrs: { id: "printarea" } },
+                  [
+                    _c("div", { staticClass: "panel" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "panel-body",
+                          attrs: { id: "report-section" },
+                        },
+                        [
+                          _c("div", { staticClass: "headline" }, [
+                            _c("div", { staticClass: "row" }, [
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-3",
+                                  staticStyle: { width: "25%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-sm btn-primary hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        type: "button",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Print Report",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.printFunction()
+                                        },
+                                      },
+                                    },
+                                    [_c("i", { staticClass: "las la-print" })]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-sm btn-info hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        type: "button",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Excel Download",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.excelDownload()
+                                        },
+                                      },
+                                    },
+                                    [
+                                      _c("i", {
+                                        staticClass: "fa fa-file-excel-o",
+                                      }),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-6",
+                                  staticStyle: { width: "50%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "h4",
+                                    {
+                                      staticStyle: {
+                                        margin: "4px 10px",
+                                        "font-weight": "bold",
+                                        "text-align": "center",
+                                        "text-transform": "capitalize",
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                        " +
+                                          _vm._s(_vm.reportName) +
+                                          " Report\n                                    "
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass: "report-section-fixed",
+                              on: { scroll: _vm.onScroll },
+                            },
+                            [
+                              _c(
+                                "table",
+                                {
+                                  staticClass:
+                                    "table table-bordered table-hover table-head",
+                                  staticStyle: {
+                                    width: "100%",
+                                    border: "1px solid #fff !important",
+                                    "margin-bottom": "0",
+                                    "font-size": "14px",
+                                    "text-align": "center !important",
+                                  },
+                                  attrs: { border: "1", cellpadding: "5" },
+                                },
+                                [
+                                  Object.keys(_vm.resultData.buyers).length > 0
+                                    ? [
+                                        _c(
+                                          "tr",
+                                          {
+                                            staticStyle: {
+                                              border:
+                                                "1px solid white !important",
+                                            },
+                                          },
+                                          [
+                                            _c("td", {
+                                              staticStyle: {
+                                                border: "0 !important",
+                                              },
+                                              attrs: {
+                                                colspan:
+                                                  Object.keys(
+                                                    _vm.resultData.buyers
+                                                  ).length + 3,
+                                              },
+                                            }),
+                                            _vm._v(" "),
+                                            _c("td", {
+                                              staticStyle: {
+                                                border: "0 !important",
+                                                background:
+                                                  "#e3342f !important",
+                                              },
+                                            }),
+                                            _vm._v(" "),
+                                            _vm._m(6),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "tr",
+                                          {
+                                            staticStyle: {
+                                              border:
+                                                "1px solid white !important",
+                                            },
+                                          },
+                                          [
+                                            _c("td", {
+                                              staticStyle: {
+                                                border: "0 !important",
+                                              },
+                                              attrs: {
+                                                colspan:
+                                                  Object.keys(
+                                                    _vm.resultData.buyers
+                                                  ).length + 5,
+                                              },
+                                            }),
+                                          ]
+                                        ),
+                                      ]
+                                    : _vm._e(),
+                                  _vm._v(" "),
+                                  _c(
+                                    "tr",
+                                    [
+                                      _c(
+                                        "th",
+                                        {
+                                          staticStyle: {
+                                            "font-weight": "bold",
+                                            background: "#c7eed8",
+                                          },
+                                          attrs: { width: "40" },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                        Month-Year\n                                    "
+                                          ),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "th",
+                                        {
+                                          staticStyle: {
+                                            background: "#c7eed8",
+                                          },
+                                          attrs: { width: "30" },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                        Reserv-Planed\n                                    "
+                                          ),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        _vm.resultData.buyers,
+                                        function (buyer, k) {
+                                          return _c(
+                                            "th",
+                                            {
+                                              key: k,
+                                              staticStyle: {
+                                                "font-weight": "bold",
+                                                background: "#c7eed8",
+                                                width: "64px",
+                                                "text-align": "center",
+                                              },
+                                            },
+                                            [
+                                              _vm._v(
+                                                "\n                                        " +
+                                                  _vm._s(buyer) +
+                                                  "\n                                    "
+                                              ),
+                                            ]
+                                          )
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      _vm._m(7),
+                                      _vm._v(" "),
+                                      _vm._m(8),
+                                      _vm._v(" "),
+                                      _vm._m(9),
+                                      _vm._v(" "),
+                                      _vm._m(10),
+                                    ],
+                                    2
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._l(
+                                    _vm.resultData.data,
+                                    function (reservation, yearmonth) {
+                                      return [
+                                        _c(
+                                          "tr",
+                                          [
+                                            _c("td", {
+                                              staticStyle: {
+                                                "font-weight": "bold",
+                                              },
+                                              attrs: { rowspan: "3" },
+                                              domProps: {
+                                                innerHTML: _vm._s(
+                                                  _vm.yearMonth(yearmonth)
+                                                ),
+                                              },
+                                            }),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                            Reserve :\n                                        "
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _vm._l(
+                                              _vm.resultData.buyers,
+                                              function (buyer, byr) {
+                                                return _c(
+                                                  "td",
+                                                  {
+                                                    key: byr,
+                                                    staticStyle: {
+                                                      "text-align": "center",
+                                                    },
+                                                  },
+                                                  [
+                                                    reservation[buyer]
+                                                      ? _c("div", [
+                                                          _vm._v(
+                                                            "\n                                                " +
+                                                              _vm._s(
+                                                                reservation[
+                                                                  buyer
+                                                                ].total_res_qty
+                                                              ) +
+                                                              "\n                                            "
+                                                          ),
+                                                        ])
+                                                      : _c("div", [
+                                                          _vm._v("0"),
+                                                        ]),
+                                                  ]
+                                                )
+                                              }
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "red",
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm.resultData.totalRes[
+                                                  yearmonth
+                                                ]
+                                                  ? _c("div", [
+                                                      _vm._v(
+                                                        "\n                                                " +
+                                                          _vm._s(
+                                                            _vm.resultData
+                                                              .totalRes[
+                                                              yearmonth
+                                                            ].totalQty
+                                                          ) +
+                                                          "\n                                            "
+                                                      ),
+                                                    ])
+                                                  : _c("div", [_vm._v("0")]),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                  "font-weight": "bold",
+                                                },
+                                                attrs: { rowspan: "3" },
+                                              },
+                                              [
+                                                _vm.resultData.total_capacity
+                                                  .quantity
+                                                  ? _c("div", [
+                                                      _vm._v(
+                                                        "\n                                                " +
+                                                          _vm._s(
+                                                            _vm.resultData
+                                                              .total_capacity
+                                                              .quantity
+                                                          ) +
+                                                          "\n                                            "
+                                                      ),
+                                                    ])
+                                                  : _c("div", [_vm._v("0")]),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c("td", {
+                                              staticStyle: {
+                                                "text-align": "center",
+                                                "font-weight": "bold",
+                                              },
+                                              attrs: { rowspan: "3" },
+                                              domProps: {
+                                                innerHTML: _vm._s(
+                                                  _vm.capacityUtilised(
+                                                    yearmonth
+                                                  )
+                                                ),
+                                              },
+                                            }),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "red",
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm.resultData.totalRes[
+                                                  yearmonth
+                                                ]
+                                                  ? _c("div", [
+                                                      _vm._v(
+                                                        "\n                                                " +
+                                                          _vm._s(
+                                                            _vm.resultData
+                                                              .totalRes[
+                                                              yearmonth
+                                                            ].totalsah
+                                                          ) +
+                                                          "\n                                            "
+                                                      ),
+                                                    ])
+                                                  : _c("div", [
+                                                      _vm._v(
+                                                        "\n                                                0\n                                            "
+                                                      ),
+                                                    ]),
+                                              ]
+                                            ),
+                                          ],
+                                          2
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "tr",
+                                          [
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                },
+                                              },
+                                              [_vm._v(" Placed :")]
+                                            ),
+                                            _vm._v(" "),
+                                            _vm._l(
+                                              _vm.resultData.buyers,
+                                              function (buyer, byr) {
+                                                return _c(
+                                                  "td",
+                                                  {
+                                                    key: byr,
+                                                    staticStyle: {
+                                                      "text-align": "center",
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("div", {
+                                                      domProps: {
+                                                        innerHTML: _vm._s(
+                                                          _vm.buyOrder(
+                                                            buyer,
+                                                            yearmonth
+                                                          )
+                                                        ),
+                                                      },
+                                                    }),
+                                                  ]
+                                                )
+                                              }
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "red",
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm.resultData.totalRes[
+                                                  yearmonth
+                                                ]
+                                                  ? _c("div", [
+                                                      _c("div", {
+                                                        domProps: {
+                                                          innerHTML: _vm._s(
+                                                            _vm.totalBuyOrder(
+                                                              yearmonth
+                                                            )
+                                                          ),
+                                                        },
+                                                      }),
+                                                    ])
+                                                  : _vm._e(),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "red",
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _c("div", {
+                                                  domProps: {
+                                                    innerHTML: _vm._s(
+                                                      _vm.totalOrderSah(
+                                                        yearmonth
+                                                      )
+                                                    ),
+                                                  },
+                                                }),
+                                              ]
+                                            ),
+                                          ],
+                                          2
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "tr",
+                                          {
+                                            staticStyle: {
+                                              "background-color": "#dedede",
+                                            },
+                                          },
+                                          [
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "font-weight": "bold",
+                                                  color: "black",
+                                                  border: "1px solid #ccc",
+                                                },
+                                              },
+                                              [_vm._v("Balance :")]
+                                            ),
+                                            _vm._v(" "),
+                                            _vm._l(
+                                              _vm.resultData.buyers,
+                                              function (buyer, byr) {
+                                                return [
+                                                  reservation[buyer]
+                                                    ? _c("td", {
+                                                        style:
+                                                          _vm.balanceStyleCSS(
+                                                            reservation,
+                                                            buyer,
+                                                            yearmonth
+                                                          ),
+                                                        domProps: {
+                                                          innerHTML: _vm._s(
+                                                            _vm.balanceData(
+                                                              reservation,
+                                                              buyer,
+                                                              yearmonth
+                                                            )
+                                                          ),
+                                                        },
+                                                      })
+                                                    : _c("td", {
+                                                        staticStyle: {
+                                                          "text-align":
+                                                            "center",
+                                                          color: "black",
+                                                          "font-weight": "bold",
+                                                        },
+                                                      }),
+                                                ]
+                                              }
+                                            ),
+                                            _vm._v(" "),
+                                            _vm.resultData.totalRes[yearmonth]
+                                              ? _c("td", {
+                                                  style:
+                                                    _vm.balanceCSS(yearmonth),
+                                                  domProps: {
+                                                    innerHTML: _vm._s(
+                                                      _vm.xbalanceData(
+                                                        yearmonth
+                                                      )
+                                                    ),
+                                                  },
+                                                })
+                                              : _c("td", {
+                                                  staticStyle: {
+                                                    "font-weight": "bold",
+                                                    color: "black",
+                                                    "text-align": "center",
+                                                  },
+                                                }),
+                                            _vm._v(" "),
+                                            _vm.resultData.totalRes[yearmonth]
+                                              ? _c("td", {
+                                                  style:
+                                                    _vm.SahBalanceCSS(
+                                                      yearmonth
+                                                    ),
+                                                  domProps: {
+                                                    innerHTML: _vm._s(
+                                                      _vm.SahBalanceData(
+                                                        yearmonth
+                                                      )
+                                                    ),
+                                                  },
+                                                })
+                                              : _c("td", {
+                                                  staticStyle: {
+                                                    "font-weight": "bold",
+                                                    color: "black",
+                                                    "text-align": "center",
+                                                  },
+                                                }),
+                                          ],
+                                          2
+                                        ),
+                                      ]
+                                    }
+                                  ),
+                                ],
+                                2
+                              ),
+                            ]
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]
+                ),
+              ]),
+        ])
+      : _c("div", [
+          _vm.loader
+            ? _c("div", { staticClass: "row" }, [_vm._m(11)])
             : _c("div", { staticClass: "row" }, [
                 _c("div", { staticClass: "col-sm-2 pr-0" }, [
                   _c(
@@ -124975,7 +127608,7 @@ var render = function () {
                             staticClass: "form-group mb-2 report-section-fixed",
                           },
                           [
-                            _vm._m(6),
+                            _vm._m(12),
                             _vm._v(" "),
                             _c("hr", { staticClass: "mt-2" }),
                             _vm._v(" "),
@@ -125083,7 +127716,7 @@ var render = function () {
                                 staticStyle: { width: "25%", float: "left" },
                               },
                               [
-                                _vm._m(7),
+                                _vm._m(13),
                                 _vm._v(" "),
                                 _c(
                                   "a",
@@ -125171,36 +127804,86 @@ var render = function () {
                                       { staticClass: "col-md-4 text-left" },
                                       [
                                         _c("b", [_vm._v("Unit: ")]),
-                                        _vm._v(
-                                          _vm._s(_vm.getData.unit) +
-                                            "\n                                        "
-                                        ),
+                                        _vm._v(" "),
+                                        _vm.getData.unit
+                                          ? _c("b", [
+                                              _vm._v(_vm._s(_vm.getData.unit)),
+                                            ])
+                                          : _c("b", [_vm._v("ALL Unit")]),
                                       ]
                                     ),
                                     _vm._v(" "),
-                                    _c(
-                                      "div",
-                                      { staticClass: "col-md-4 text-center" },
-                                      [
-                                        _c("b", [_vm._v("Month: ")]),
-                                        _vm._v(
-                                          _vm._s(_vm.getData.month) +
-                                            "\n                                        "
+                                    _vm.getData.input.date_type === "month"
+                                      ? _c(
+                                          "div",
+                                          {
+                                            staticClass: "col-md-4 text-center",
+                                          },
+                                          [
+                                            _c("b", [_vm._v("Month: ")]),
+                                            _vm.getData.month
+                                              ? _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.getData.month)
+                                                  ),
+                                                ])
+                                              : _c("b", [_vm._v("ALL Month")]),
+                                          ]
+                                        )
+                                      : _c(
+                                          "div",
+                                          {
+                                            staticClass: "col-md-4 text-center",
+                                          },
+                                          [
+                                            _c("b", [_vm._v("From: ")]),
+                                            _vm.getData.input.from_date
+                                              ? _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.getData.input
+                                                        .from_date
+                                                    ) +
+                                                      "\n                                                , "
+                                                  ),
+                                                ])
+                                              : _c("b", [
+                                                  _vm._v(
+                                                    "\n                                                    ,\n                                            "
+                                                  ),
+                                                ]),
+                                            _vm._v(" "),
+                                            _c("b", [_vm._v("To: ")]),
+                                            _vm.getData.input.to_date
+                                              ? _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.getData.input.to_date
+                                                    )
+                                                  ),
+                                                ])
+                                              : _c("b", [_vm._v("    ")]),
+                                          ]
                                         ),
-                                      ]
-                                    ),
                                     _vm._v(" "),
-                                    _c(
-                                      "div",
-                                      { staticClass: "col-md-4 text-right" },
-                                      [
-                                        _c("b", [_vm._v("Year: ")]),
-                                        _vm._v(
-                                          _vm._s(_vm.getData.year) +
-                                            "\n                                        "
-                                        ),
-                                      ]
-                                    ),
+                                    _vm.getData.input.date_type === "month"
+                                      ? _c(
+                                          "div",
+                                          {
+                                            staticClass: "col-md-4 text-right",
+                                          },
+                                          [
+                                            _c("b", [_vm._v("Year: ")]),
+                                            _vm.getData.year
+                                              ? _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.getData.year)
+                                                  ),
+                                                ])
+                                              : _c("b", [_vm._v("ALL")]),
+                                          ]
+                                        )
+                                      : _vm._e(),
                                   ]),
                                 ])
                               : _vm._e(),
@@ -125432,6 +128115,127 @@ var staticRenderFns = [
     return _c("td", { staticClass: "empty-cell", attrs: { colspan: "4" } }, [
       _c("br"),
     ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: { border: "0 !important", padding: "2px !important" },
+        attrs: { colspan: "2" },
+      },
+      [_c("b", [_vm._v("Over Placed")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "th",
+      {
+        staticStyle: {
+          background: "#c7eed8",
+          "text-align": "center",
+          width: "75px",
+        },
+      },
+      [
+        _vm._v("\n                                        G.Total "),
+        _c("br"),
+        _vm._v("Quantity\n                                    "),
+      ]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "th",
+      {
+        staticStyle: {
+          background: "#c7eed8",
+          "text-align": "center",
+          width: "75px",
+        },
+      },
+      [
+        _vm._v("\n                                        Total "),
+        _c("br"),
+        _vm._v("Capacity\n                                    "),
+      ]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "th",
+      {
+        staticStyle: {
+          background: "#c7eed8",
+          "text-align": "center",
+          width: "75px",
+        },
+      },
+      [
+        _vm._v("\n                                        Capacity "),
+        _c("br"),
+        _vm._v("Utilised\n                                    "),
+      ]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "th",
+      {
+        staticStyle: {
+          background: "#c7eed8",
+          "text-align": "center",
+          width: "75px",
+        },
+      },
+      [
+        _vm._v("\n                                        Total "),
+        _c("br"),
+        _vm._v("SAH\n                                    "),
+      ]
+    )
   },
   function () {
     var _vm = this

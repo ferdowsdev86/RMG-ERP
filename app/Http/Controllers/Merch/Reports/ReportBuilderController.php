@@ -79,6 +79,8 @@ class ReportBuilderController extends Controller
                 $data = $this->poCuttingSheetReport($input);
             } elseif ($input['report_type'] == 'capacity_utilization') {
                 $data = $this->capacityUtilizationReport();
+            } elseif ($input['report_type'] == 'load_vs_capacity') {
+                $data = $this->loadVsCapacityReport($input);
             }
 
             if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
@@ -606,31 +608,31 @@ class ReportBuilderController extends Controller
 
     public function shipmentScheduleReport()
     {
-        $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
-            ->select(
-                'a.company as unit',
-                'a.mbm_order as order_no',
-                'a.qty as order_qty',
-                'a.gdd as ex_factory_date',
-                DB::raw('null as season'),
-                'a.br1 as style',
-                'a.br2 as style_ref_2',
-                'a.smv',
-                DB::raw('null as pcd_date'),
-                'a.yr as year',
-                'a.mon as month',
-                'a.byr as buyer',
-                'a.cm',
-                'a.fno as file_no',
-                DB::raw('null as order_id'),
-                DB::raw('null as stl_id'),
-                DB::raw('null as brand'),
-                DB::raw('round((a.qty*a.smv)/60) as sah')
-            )
-            ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
-            ->orderBy('a.yr', 'desc')
-            ->orderBy('a.mon', 'desc')
-            ->get();
+        // $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
+        //     ->select(
+        //         'a.company as unit',
+        //         'a.mbm_order as order_no',
+        //         'a.qty as order_qty',
+        //         'a.gdd as ex_factory_date',
+        //         DB::raw('null as season'),
+        //         'a.br1 as style',
+        //         'a.br2 as style_ref_2',
+        //         'a.smv',
+        //         DB::raw('null as pcd_date'),
+        //         'a.yr as year',
+        //         'a.mon as month',
+        //         'a.byr as buyer',
+        //         'a.cm',
+        //         'a.fno as file_no',
+        //         DB::raw('null as order_id'),
+        //         DB::raw('null as stl_id'),
+        //         DB::raw('null as brand'),
+        //         DB::raw('round((a.qty*a.smv)/60) as sah')
+        //     )
+        //     ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
+        //     ->orderBy('a.yr', 'desc')
+        //     ->orderBy('a.mon', 'desc')
+        //     ->get();
 
 
         $orderList = DB::table('mr_purchase_order as a')
@@ -915,6 +917,111 @@ class ReportBuilderController extends Controller
         $data['capacityReserv1'] = $capacityReserv1;
         $data['capUtilize'] = $capUtilize;
         // dd($data);
+        return $data;
+    }
+    public function loadVsCapacityReport($input)
+    {
+        if (!isset($input['LvCunit'])) {
+            $input['LvCunit'] = null;
+        }
+        $data = [];
+        $getResvation = DB::table('mr_capacity_reservation as a')
+            ->select(
+                'c.hr_unit_short_name',
+                'b.b_name',
+                'd.prd_type_name',
+                'a.res_month',
+                'a.res_year',
+                DB::raw('concat(a.res_year,a.res_month) as month_yr'),
+                'a.res_quantity',
+                'a.res_sah',
+                'a.res_sewing_smv'
+            )
+            ->join('mr_buyer as b', 'a.b_id', '=', 'b.b_id')
+            ->join('hr_unit as c', 'a.hr_unit_id', '=', 'c.hr_unit_id')
+            ->join('mr_product_type as d', 'a.prd_type_id', '=', 'd.prd_type_id')
+            ->where('a.res_year', '=', $input['year'])
+            ->where('c.hr_unit_short_name', '=', $input['LvCunit'])
+            ->orderBy('a.res_month', 'asc')
+            ->get();
+
+        $buyers = collect($getResvation)->pluck('b_name')->unique();
+
+        $getOrder = DB::table('mr_order_entry as a')
+            ->select(
+                'c.hr_unit_short_name',
+                'b.b_name',
+                'd.prd_type_name',
+                'a.order_month',
+                'a.order_year',
+                DB::raw('concat(a.order_year,a.order_month) as month_yr'),
+                'a.order_qty'
+            )
+            ->selectRaw('CAST(x.stl_smv AS int) AS stl_smv')
+            ->join('mr_style as x', 'a.mr_style_stl_id', '=', 'x.stl_id')
+            ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
+            ->join('hr_unit as c', 'a.unit_id', '=', 'c.hr_unit_id')
+            ->join('mr_product_type as d', 'x.prd_type_id', '=', 'd.prd_type_id')
+            ->where('a.order_year', '=', $input['year'])
+            ->where('c.hr_unit_short_name', '=', $input['LvCunit'])
+            ->orderBy('a.order_month', 'asc')
+            ->get();
+
+
+
+
+        $order = collect($getOrder)->groupBy('month_yr', true)
+            ->map(function ($q) {
+                return $q->groupBy('b_name', true)
+                    ->map(function ($buyer) {
+                        return (object)[
+                            'order_qty' => round(collect($buyer)->sum('order_qty'))
+                        ];
+                    });
+            });
+
+        $result = collect($getResvation)->groupBy('month_yr', true)
+            ->map(function ($q) {
+                return $q->groupBy('b_name', true)
+                    ->map(function ($buyer) {
+                        return (object)[
+                            'total_res_qty' => round(collect($buyer)->sum('res_quantity')),
+                            'res_sah' => round(collect($buyer)->sum('res_sah'))
+                        ];
+                    });
+            });
+        $totalRes = collect($getResvation)->groupBy('month_yr')
+            ->map(function ($q) {
+                return (object)[
+                    'totalQty' => collect($q)->sum('res_quantity'),
+                    'totalsah' => collect($q)->sum('res_sah')
+                ];
+            });
+
+        $totalOrder = collect($getOrder)->groupBy('month_yr')
+            ->map(function ($q) {
+                $totalOrderSah = $q->sum(function ($s) {
+                    return (($s->order_qty * $s->stl_smv) / 60);
+                });
+
+                return (object)[
+                    'totalOrderQty' => collect($q)->sum('order_qty'),
+                    'totalOrderSah' => round($totalOrderSah, 2)
+                ];
+            });
+
+        $total_capacity = DB::table('fac_caticity as a')
+            ->select('b.hr_unit_short_name', 'a.quantity')
+            ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
+            ->where('b.hr_unit_short_name', '=', $input['LvCunit'])
+            ->first();
+
+        $data['buyers'] = $buyers;
+        $data['data'] = $result;
+        $data['order'] = $order;
+        $data['totalRes'] = $totalRes;
+        $data['totalOrder'] = $totalOrder;
+        $data['total_capacity'] = $total_capacity;
         return $data;
     }
 }

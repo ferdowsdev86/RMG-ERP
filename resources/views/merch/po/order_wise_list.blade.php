@@ -99,7 +99,7 @@
         @endforeach
         <div class="iq-card">
           <div class="iq-card-heading">
-            <h4 class="text-center">Total Size Breakdown Summery</h4>
+            <h4 class="text-center">Total Size Breakdown Summary</h4>
           </div>    
           <div class="iq-card-body p-2">
              

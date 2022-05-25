@@ -37,7 +37,8 @@ class OrderUnitApprovalController extends Controller
         $orders = DB::table('mr_common_approval as mca')
         ->leftJoin('mr_order_entry as mo','mca.subject_id','=','mo.order_id')
         ->leftJoin("mr_style AS ms", "mo.mr_style_stl_id", "=", "ms.stl_id")
-        ->select('mca.id as mca_id','mo.*','ms.mr_brand_br_id as brand_id','ms.mr_season_se_id as season_id','ms.stl_year','ms.stl_no')
+        ->leftJoin("approval_process_details AS pd", "mca.process_id", "=", "pd.id")
+        ->select('mca.id as mca_id','pd.label_name','mo.*','ms.mr_brand_br_id as brand_id','ms.mr_season_se_id as season_id','ms.stl_year','ms.stl_no')
         ->where([['mca.status',0],['mca.approval_name','order_unit']])
         ->whereIn('mo.mr_buyer_b_id', auth()->user()->buyer_permissions())
         ->when($request->buyer != '',function($q) use($request){
@@ -45,11 +46,8 @@ class OrderUnitApprovalController extends Controller
         })
         ->orderBy('mca.id','desc')
         ->get();
-        // dd($orders);
-
 
         $orders = collect($orders)->map(function($q) use ($getBuyer,$getBrand,$getSeason,$getUnit,$benefitApproval){
-
             $q->old_unit = isset($getUnit[$q->unit_id]) ? $getUnit[$q->unit_id]['hr_unit_name'] : '';            
             $q->new_unit = isset($getUnit[$q->changed_unit_id]) ? $getUnit[$q->changed_unit_id]['hr_unit_name'] : '';
             $q->b_name = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';

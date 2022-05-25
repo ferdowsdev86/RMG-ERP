@@ -12,7 +12,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 
 Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
-Route::get('verify-tna-email-url','Merch\TimeAction\TnaReportCOntroller@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-tna-email-url','Merch\TimeAction\TnaReportController@verify_approval_url')->withoutMiddleware(['auth']);
 
 /*
 *--------------------------------------------------------------

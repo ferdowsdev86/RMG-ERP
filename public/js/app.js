@@ -47651,7 +47651,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.info-box{\n\t    width: 120px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 10px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box span{display: block;}\n.info-box span.number{\n\t    display: block;\n\t    font-size: 24px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.info-box1{\n\t    width: 100px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 5px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box1 span{display: block;}\n.info-box1 span.number{\n\t    display: block;\n\t    font-size: 16px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.autosuggest__results-item{\n\t\ttext-align: left;\n}\n.table-head thead tr th {\n        background: #ceebee;\n        position: -webkit-sticky;\n        position: sticky;\n        top: 0;\n        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n        color: #000;\n        z-index: 1;\n}\n", ""]);
+exports.push([module.i, "\n.info-box{\n\t    width: 120px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 10px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box span{display: block;}\n.info-box span.number{\n\t    display: block;\n\t    font-size: 24px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.info-box1{\n\t    width: 100px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 5px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box1 span{display: block;}\n.info-box1 span.number{\n\t    display: block;\n\t    font-size: 16px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.autosuggest__results-item{\n\t\ttext-align: left;\n}\n.table-quick thead tr th {\n        background: #ceebee;\n        position: -webkit-sticky;\n        position: sticky;\n        top: 0;\n        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n        color: #000;\n}\n", ""]);
 
 // exports
 
@@ -122139,7 +122139,7 @@ var render = function () {
                           "table",
                           {
                             staticClass:
-                              "table table-bordered table-hover table-head",
+                              "table table-bordered table-hover table-head table-quick",
                           },
                           [
                             _vm._m(2),
@@ -123548,7 +123548,7 @@ var render = function () {
                           "table",
                           {
                             staticClass:
-                              "table table-bordered table-hover table-head",
+                              "table table-bordered table-hover table-head table-quick",
                           },
                           [
                             _vm._m(3),
@@ -123826,7 +123826,7 @@ var render = function () {
                       "table",
                       {
                         staticClass:
-                          "table table-bordered table-hover table-fixed table-head",
+                          "table table-bordered table-hover table-fixed table-head table-quick",
                         attrs: { id: "itemList" },
                       },
                       [
@@ -124388,7 +124388,7 @@ var render = function () {
                       "table",
                       {
                         staticClass:
-                          "table table-bordered table-hover table-fixed table-head",
+                          "table table-bordered table-hover table-fixed table-head table-quick",
                         attrs: { id: "embellItemList" },
                       },
                       [

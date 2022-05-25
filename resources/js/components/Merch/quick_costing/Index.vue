@@ -35,7 +35,7 @@
                             </div>
                             
                             <div class="col-6">
-                                <button type="button" class="btn btn-outline-success btn-md" @click="generate()"><i class="fa fa-search"></i> Search</button>
+                                <button type="button" class="btn btn-outline-success btn-md" @click="generate()"><i class="fa fa-refresh"></i> Search</button>
                                 
                             </div>
                         </div>
@@ -59,6 +59,12 @@
             {
               path: '/merch/quick-costing/create?stl_id=:id',
               name: 'quickcosting',
+              component: Report,
+              props: true
+            },
+            {
+              path: '/merch/quick-costing/create',
+              name: 'emptystyle',
               component: Report,
               props: true
             },
@@ -107,17 +113,6 @@
                 }
             },
             setStyle(){
-                // let value = this.attributes.stl_id;
-                // let style = this.allstyles.filter( client => {
-                //             return client.stl_id === value;
-                //         });
-
-                // if(style.length > 0){
-                //     this.fields.style = style[0];
-                //     this.generate();
-                // }else{
-                //     //$.notify('No Style Found!', 'error');
-                // }
                 axios.get('/merch/search/single-style-search', {
                     params: {
                       keyword: this.attributes.stl_id
@@ -135,16 +130,20 @@
                 })
             },
             generate(){
-                if(this.fields.style !== undefined && this.fields.style !== null){
+                
+                if(this.fields.style !== undefined && this.fields.style !== ''){
                     this.$router.push({ name: 'quickcosting', params: { id: this.fields.style.stl_id } });
-                }else if(this.fields.style == undefined){
-                    $('#style').notify('Style No required', 'error');
+                }else {
+                    // $('#style').notify('Style No required', 'error');
+                    this.$router.push({ name: 'emptystyle'});
                 }
             },
         },
         mounted(){
             if(this.attributes.stl_id !== undefined && this.attributes.stl_id !== ''){
                 this.setStyle();
+            }else{
+                
             }
         }
     }

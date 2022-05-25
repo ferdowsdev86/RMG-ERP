@@ -2,6 +2,7 @@
 
 namespace App\Models\Merch;
 
+use App\Models\Merch\CostTemplate;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Merch\CostTemplateCosting;
 use App\Models\Merch\CostTemplateOpr;
@@ -17,6 +18,7 @@ class CostTemplate extends Model
         'created_at', 'updated_at'
     ];
 
+
     public function costTemplateCosting()
     {
         return $this->hasMany(CostTemplateCosting::class, 'cost_tem_id', 'id');
@@ -30,5 +32,18 @@ class CostTemplate extends Model
     public function costTemplateSummary()
     {
         return $this->hasMany(CostTemplateSummary::class, 'cost_tem_id', 'id');
+    }
+
+    public static function createCostTemplate($value)
+    {
+        return CostTemplate::create([
+            'name' => $value['name'],
+            'total_fob' => $value['total_fob'],
+            'total_confirm_fob' => $value['total_confirm_fob'],
+            'confirm_date' => $value['confirm_date'],
+            'remarks' => $value['remarks'],
+            'stl_id' => $value['stl_id'],
+            'created_by' => auth()->user()->id,
+        ])->id;
     }
 }

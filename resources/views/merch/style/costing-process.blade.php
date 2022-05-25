@@ -18,11 +18,11 @@
                         <th>Season</th>
                         <th>Buyer</th>
                         <th>Brand</th>
-                        <th>Style Reference 2</th>
                         <th class="text-center">SMV</th>
                         <th class="text-center">FOB</th>
                         <th class="text-center">CM</th>
                         <th class="text-center">Wash CM</th>
+                        <th class="text-center">Approval Level</th>
                         <th>&nbsp;</th>
                         <th class="text-center"><input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupRecurit(this)" id="check-all" /></th>
                     </tr>
@@ -49,18 +49,18 @@
                             <td>{{ $style->se_name }}</td>
                             <td>{{ $style->b_name }}</td>
                             <td>{{ $style->br_name }}</td>
-                            <td>{{ $style->stl_product_name }}</td>
                             <td class="text-center">{{ $style->stl_smv }}</td>
                             <td class="text-center">{{ $style->agent_fob }}</td>
                             <td class="text-center">{{ $style->cm }}</td>
                             <td class="text-center">{{ $style->wash_cm }}</td>
+                            <td class="text-center">{{ $style->label_name }}</td>
                             <td class="text-center">
                                 <div class="action-section" style="position: relative">
                                     <input type="hidden" id="assess_process_id_{{$style->mca_id}}" value="{{ $style->process_id }}">
                                     <input type="hidden" id="approval_id_{{$style->mca_id}}" value="{{ $style->approval_id }}">
                                     <input type="hidden" id="process_name_{{$style->mca_id}}" value="{{ $style->process_name }}">
-                                    <button type="button" class="btn btn-primary btn-sm audit-pass" onClick="changeApproveStatus(1,'{{$style->mca_id}}',1)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='Approve' style="font-size: 5px;"><i class="las la-check"></i></button>
-                                    <button type="button" class="btn btn-danger btn-sm audit-fail-btn" onClick="changeApproveStatus(2,'{{$style->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='Reject' style="font-size: 5px;"><i class="las la-times"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm audit-pass mr-3" onClick="changeApproveStatus(1,'{{$style->mca_id}}',1)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='Approve' style="font-size: 5px;"><i class="las la-check"></i></button>
+                                    <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="changeApproveStatus(2,'{{$style->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='Reject' style="font-size: 5px;"><i class="las la-times"></i></button>
                                     <button type="button" class="btn btn-primary btn-xs costing_card"  data-id="{{ $style->mca_id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
                                     <div class="popover bs-popover-left cancleAuditPopover popover-right" role="tooltip" id="popover-{{$style->mca_id}}" x-placement="left" style="display:none;position:absolute;z-index:5;">
                                         <div class="arrow" style="top: 37px;"></div>
@@ -71,7 +71,6 @@
                                         <div class="popover-footer text-right">
                                             <button type="button" class="btn btn-danger btn-sm mr-2" style="margin-bottom: 4px; font-size: 12px;" onClick="$('.cancleAuditPopover').hide();">Close</button>
                                             <button type="button" class="btn btn-success btn-sm audit-fail" data-type="reject" onClick="rejectStyleApprove(1,{{ $style->mca_id }})" style="margin-right: 10px; margin-bottom: 4px; font-size: 12px;">Save</button>
-                                            
                                         </div>
                                     </div>
                                 </div>

@@ -21,7 +21,7 @@
                 	<div class="row" >
                     	<div class="col">
                     		<div class="cost_making">
-                    			<table class="table table-bordered table-hover table-head">
+                    			<table class="table table-bordered table-hover table-head table-quick">
                             		<thead>
 	                                    <tr>
 	                                        <th width="30%">Types</th>
@@ -187,7 +187,7 @@
                     	</div>
                     	<div class="col">
                     		<div class="particular_section">
-                    			<table class="table table-bordered table-hover table-head">
+                    			<table class="table table-bordered table-hover table-head table-quick">
                             		<thead>
 	                                    <tr>
 	                                        <th width="20%">Particulars</th>
@@ -256,7 +256,7 @@
                         <h4 class="font-weight-bold text-center"> {{ bom_title }}</h4>
                         <hr>
                         <div class="item_section">
-		                    <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
+		                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
 		                        <thead>
 		                            <tr class="text-center active">
 		                                <th rowspan="2" width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
@@ -347,7 +347,7 @@
                         <h4 class="font-weight-bold text-center"> Embellishment Costing</h4>
                         <hr>
                         <div class="item_section">
-		                    <table class="table table-bordered table-hover table-fixed table-head" id="embellItemList">
+		                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="embellItemList">
 		                        <thead>
 		                            <tr class="text-center active">
 		                                <th rowspan="2" width="15" class="vertical-align">SL</th>
@@ -753,12 +753,11 @@
 	.autosuggest__results-item{
 		text-align: left;
 	}
-	.table-head thead tr th {
+	.table-quick thead tr th {
         background: #ceebee;
         position: sticky;
         top: 0;
         box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
         color: #000;
-        z-index: 1;
     }
 </style>

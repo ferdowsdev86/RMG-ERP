@@ -41,12 +41,12 @@ class StyleApprovalController extends Controller
         $getProductType = product_type_by_id();
         $getAgents = agents_by_id();
         $benefitApproval = MrCommonApproval::where('approval_name', 'style_costing')->get()->groupBy('subject_id', true);
-        // dd($benefitApproval);
         $styles = DB::table('mr_common_approval as mca')
         ->leftJoin('mr_style as ms','mca.subject_id','=','ms.stl_id')
         ->leftJoin("mr_buyer AS b", "b.b_id", "=", "ms.mr_buyer_b_id")
         ->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "ms.prd_type_id")
-        ->select('mca.id as mca_id','ms.*')
+        ->leftJoin("approval_process_details AS pd", "mca.process_id", "=", "pd.id")
+        ->select('mca.id as mca_id','pd.label_name','ms.*')
         ->where([['mca.status',0],['mca.approval_name','style_costing']])
         ->whereIn('ms.mr_buyer_b_id', auth()->user()->buyer_permissions())
         ->when($request->buyer != '',function($q) use($request){
@@ -57,7 +57,6 @@ class StyleApprovalController extends Controller
         })
         ->orderBy('mca.id','desc')
         ->get();
-        // dd($styles);
         $stlIds = collect($styles)->pluck('stl_id');
         $styleOtherCost = DB::table('mr_stl_bom_other_costing')
             ->select('agent_fob','cm','mr_style_stl_id')

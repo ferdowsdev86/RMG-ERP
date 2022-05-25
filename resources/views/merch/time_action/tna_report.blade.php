@@ -465,6 +465,20 @@ function showTnaActionModal(tna_data,template_data)
                 <tr><td><b>Delivery Date</b></td><td><b>: ${tna.order_delivery_date}</b></td></tr>    
             </tbody>
         </table>`;
+    if(template.type == 3)
+    {
+        html += '<p class="text-center font-weight-bolder">Booking No: #202244</p>';
+    }else if(template.type == 4)
+    {
+        html += '<p class="text-center font-weight-bolder">LC No: I3984893883</p>';
+    }else if(template.type == 5)
+    {
+        html += '<p class="text-center font-weight-bolder">Shipment No: #984893883</p>';
+    }else if(template.type == 7)
+    {
+        html += '<p class="text-center font-weight-bolder">Tracking No: #984893883</p>';
+    }
+
     $('#tna_action_update_form #information-section').empty().html(html);
 
     if(template.type == 2)

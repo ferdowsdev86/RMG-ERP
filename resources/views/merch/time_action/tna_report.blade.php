@@ -337,7 +337,7 @@ span.color-label {
         </div>
     </div>
 </div>
-<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
     <div class="modal-dialog modal-lg navbar-modal" role="document" >
         <div class="modal-content">
             <div class="modal-header fixed-head">

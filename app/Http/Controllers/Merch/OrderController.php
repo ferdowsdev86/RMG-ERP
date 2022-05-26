@@ -247,7 +247,7 @@ class OrderController extends Controller
     public function show(Request $request,$id)
     {
 
-        
+
         try {
             $view_type = $request->view_type;
             $order = OrderEntry::orderInfoWithStyle($id);
@@ -319,7 +319,7 @@ class OrderController extends Controller
                 return view('merch.order.order_profile_search', compact(
                     'order',
                     'pagesize',
-    
+
                     'poCatMcatFabs',
                     'poCatMcatSwings',
                     'poCatMcatFinishing',
@@ -330,7 +330,7 @@ class OrderController extends Controller
                 return view('merch.order.show', compact(
                     'order',
                     'pagesize',
-    
+
                     'poCatMcatFabs',
                     'poCatMcatSwings',
                     'poCatMcatFinishing',
@@ -338,7 +338,7 @@ class OrderController extends Controller
                     'other_cost'
                 ));
             }
-            
+
         } catch (\Exception $e) {
 
             $data['type'] = 'error';
@@ -398,7 +398,7 @@ class OrderController extends Controller
 
             // update order
             $ordId = OrderEntry::where('order_id', $id)->first();
-            
+
             $ordId->update([
                 'order_month'         => $input['order_month'],
                 'order_year'          => $input['order_year'],
@@ -457,8 +457,8 @@ class OrderController extends Controller
 
                     $planner_mail_data = [
                     'mail_subject' => 'Buyer '.$mail_notification_data['buyer'].' Order Unit Change Approval Notification - '.$mail_notification_data['order_code'],
-                    'mail_body' => 'This is to inform you that Order No. <b>"'.$mail_notification_data['order_code'].'"</b> of the buyer 
-                    <b>'.$mail_notification_data['buyer'].'</b> requested to change the unit from <b>'.$mail_notification_data['from_unit'].'</b> to 
+                    'mail_body' => 'This is to inform you that Order No. <b>"'.$mail_notification_data['order_code'].'"</b> of the buyer
+                    <b>'.$mail_notification_data['buyer'].'</b> requested to change the unit from <b>'.$mail_notification_data['from_unit'].'</b> to
                     <b>'.$mail_notification_data['to_unit'].'</b>.'
                     ];
 
@@ -475,7 +475,7 @@ class OrderController extends Controller
                 $data['message'] = "Order Updated Successfully!";
             }
             $data['url'] = url()->previous();
-            
+
 
             DB::commit();
             $data['type'] = 'success';
@@ -509,7 +509,7 @@ class OrderController extends Controller
         // return $getUnit;
 
         $data = OrderEntry::getOrderListWithStyleResIdWise();
-        
+
         $orderIds = collect($data)->pluck('order_id');
         $orderFOB = DB::table('mr_order_bom_other_costing')
             ->whereIn('mr_order_entry_order_id', $orderIds)
@@ -555,7 +555,7 @@ class OrderController extends Controller
                 }
                 return $backgroundColor;
             })
-            
+
             ->editColumn('status', function ($data){
                 $changeStatus= 'No Change';
                 if($data->unit_change_status ==1){
@@ -568,7 +568,7 @@ class OrderController extends Controller
                     $changeStatus = 'No Change';
                 }
                 return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showChangeApprovalHistory('.$data->order_id.')">'.$changeStatus.'</a>';
-                
+
             })
             ->addColumn('action', function ($data) {
 
@@ -588,10 +588,10 @@ class OrderController extends Controller
                         <center>
                         <i class=\"las ace-icon fa fa-pencil icon-color-edit \"></i>
                         </center>
-                    </a>"; 
+                    </a>";
                 }
-                
-                
+
+
 
                 $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
                 $bomClass = ($data->bom_status == 1) ? 'btn-primary' : 'btn-warning';
@@ -652,7 +652,7 @@ class OrderController extends Controller
 
     public function unitChangeHistory(int $order_id)
     {
-        
+
         $approval_history = OrderEntry::unitChangeHistory($order_id);
         $data['approval_history'] = collect($approval_history)->map(function($q){
             $q->notified_users = '';
@@ -663,13 +663,13 @@ class OrderController extends Controller
                 $users = collect($users)->pluck('name')->all();
                 $q->notified_users = implode(', ',$users);
             }
-            
+
             return $q;
 
         });
         return view('merch/orders/approval_history',$data)->render();
-        
-        
+
+
     }
 
     public function monthReservatiionCheck(Request $request)
@@ -759,8 +759,9 @@ class OrderController extends Controller
                 return response()->json($data);
             } else {
                 $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
-                if ($styleSizeGroup) {
+                if (!$styleSizeGroup) {
                     DB::rollback();
+                    $data['stl_size_group'] = 'not found';
                     $data['message'] = "Size Group Not Found!";
                     return response()->json($data);
                 }
@@ -869,12 +870,12 @@ class OrderController extends Controller
                 'hr_unit_id' => $request->unit_id,
                 'b_id' => $request->buyer_id,
                 'prd_type_id' => $product_type_id->prd_type_id,
-                'res_month' => date("m",strtotime($request->year.'-'.$request->month)), 
-                'res_year' => $request->year 
+                'res_month' => date("m",strtotime($request->year.'-'.$request->month)),
+                'res_year' => $request->year
 
             ])->first();
-           
-            
+
+
 
             if(!empty($reservation)){
                 // $changedQty = OrderEntry::getQuantityOfApprovalOrder($res_id); // quantiy of those order what is waitng for approval
@@ -888,7 +889,7 @@ class OrderController extends Controller
             return Response::json($resQty);
 
         }
-        
+
     }
 
 }

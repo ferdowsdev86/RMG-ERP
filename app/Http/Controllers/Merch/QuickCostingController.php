@@ -44,7 +44,7 @@ class QuickCostingController extends Controller
                 <i class=\"las la-eye icon-action\"></i>
                 </center>
                 </a>
-                <a href='" . url("merch/quick-costing-delete/$data->id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Delete Quick Costing\">
+                <a href='" . url("merch/quick-costing-delete/$data->id") . "' onclick=\"return confirm(`Are you Sure`)\" class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Delete Quick Costing\">
                 <center>
                 <i class=\"las la-trash\"></i>
                 </center>
@@ -192,7 +192,9 @@ class QuickCostingController extends Controller
     {
         try {
             $data = CostTemplate::with(['costTemplateCosting', 'costTemplateOpr', 'costTemplateSummary'])->where('id', $id)->first();
-            return view('merch.quick_costing.show', compact('data'));
+            $items = item_by_id();
+            // dd($items[23]);
+            return view('merch.quick_costing.show', compact('data','items'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             toastr()->error($bug);

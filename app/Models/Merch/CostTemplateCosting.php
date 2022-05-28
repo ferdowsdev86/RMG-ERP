@@ -2,6 +2,7 @@
 
 namespace App\Models\Merch;
 
+use App\Models\Merch\CostTemplateCosting;
 use Illuminate\Database\Eloquent\Model;
 
 class CostTemplateCosting extends Model
@@ -13,4 +14,9 @@ class CostTemplateCosting extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public static function deleteCostTemplateCostingByTemId($temId)
+    {
+        return CostTemplateCosting::where('cost_tem_id', $temId)->delete();
+    }
 }

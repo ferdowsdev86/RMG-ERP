@@ -546,6 +546,7 @@ export default {
 
 
 <style>
+    .v-tag-custom-style {
     width: 102% !important;
     border-radius: 6px;
     height: 33px;

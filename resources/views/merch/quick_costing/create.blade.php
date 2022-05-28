@@ -3,9 +3,9 @@
 @section('main-content')
 @push('css')
     <style>
-        
-        
-    </style>
+
+
+            <        /style>
 @endpush
 <div class="main-content">
     <div class="main-content-inner">
@@ -22,7 +22,7 @@
                 <li class="top-nav-btn">
                     <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Style List" class="btn btn-sm btn-success text-white" href="{{ url('merch/style/style_list') }}"><i class="las la-list"></i> Style List</a>
                      &nbsp;
-                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Quick Costing List"  class="btn btn-sm btn-primary text-white" href="{{ url('merch/po') }}"><i class="las la-list"></i> Quick Costing List</a>
+                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Quick Costing List"  class="btn btn-sm btn-primary text-white" href="{{ url('merch/quick-costing') }}"><i class="las la-list"></i> Quick Costing List</a>
                     
                 </li>
             </ul><!-- /.breadcrumb -->
@@ -32,14 +32,14 @@
         <div class="page-content">
             <div class="row">
                 <div class="col">
-                  <quick-costing :attributes="{{ json_encode($input) }}" :allstyles="{{ json_encode($styles) }}"></quick-costing>  
+                  <quick-costing :attributes="{{ json_encode($input) }}" :allstyles="{{ json_encode($styles) }}"></quick-costing>
                 </div>
-              </div>
+                </div>
         </div><!-- /.page-content -->
     </div>
 </div>
 @push('js')
 
-    
+
 @endpush
 @endsection

@@ -17614,6 +17614,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Load Vs Capacity",
         value: "load_vs_capacity"
+      }, {
+        key: "TNA",
+        value: "tna"
       }]
     };
   },
@@ -212034,13 +212037,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-<<<<<<< HEAD
 __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
 module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
-=======
-__webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-22-2022\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-22-2022\resources\sass\app.scss */"./resources/sass/app.scss");
->>>>>>> c2bc695f908632b01b0beed7bb4a394477d7c263
 
 
 /***/ })

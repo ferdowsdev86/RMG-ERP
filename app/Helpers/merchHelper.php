@@ -500,3 +500,6 @@ if(!function_exists('style_picture')){
         return $image;
     }
 }
+
+
+define('TNA_TEMPLATE_TYPE',['1'=>'Style','2'=>'Order']);

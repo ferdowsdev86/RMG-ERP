@@ -23046,7 +23046,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Item",
@@ -23063,7 +23062,8 @@ __webpack_require__.r(__webpack_exports__);
         name: "",
         sub_category: "",
         description: "",
-        item_code: ""
+        item_code: "",
+        alternative_name: {}
       },
       fieldsEdit: {
         id: "",
@@ -23187,6 +23187,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
+        this.fields.alternative_name = this.tags;
         axios.post('/store/setup/item', this.fields).then(function (response) {
           if (response.data.type === 'success') {
             _this.filteredData.unshift(response.data.value);
@@ -23195,7 +23196,8 @@ __webpack_require__.r(__webpack_exports__);
               name: "",
               sub_category: "",
               description: "",
-              item_code: ""
+              item_code: "",
+              alternative_name: {}
             };
           }
 
@@ -47362,7 +47364,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style {\n    width: 102% !important;\n    border-radius: 6px;\n    height: 33px;\n}\n\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: 33px !important;\n}\n\n", ""]);
 
 // exports
 
@@ -134695,10 +134697,12 @@ var render = function () {
                 _vm._v(" "),
                 _c(
                   "div",
-                  { staticClass: "form-group has-float-label" },
+                  {
+                    staticClass:
+                      "form-group has-float-label v-tag-custom-style",
+                  },
                   [
                     _c("vue-tags-input", {
-                      staticClass: "custom-style-v-tags",
                       attrs: {
                         tags: _vm.tags,
                         placeholder: "Add Alternative Name",

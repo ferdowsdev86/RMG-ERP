@@ -41,6 +41,7 @@ class ItemController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
+        dd($input);
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[

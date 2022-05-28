@@ -27,13 +27,12 @@
                                   <input type="text" id="item_code" placeholder="Enter Item Code" class="form-control" v-model="fields.item_code" autocomplete="off" required/>
                                   <label for="item_code" > Item Code </label>
                                 </div> -->
-                                <div class="form-group has-float-label">
+                                <div class="form-group has-float-label v-tag-custom-style">
                                     <vue-tags-input
                                       v-model="fields.alternative_name"
                                       :tags="tags"
                                       @tags-changed="newTags => tags = newTags"
                                       placeholder="Add Alternative Name"
-                                      class="custom-style-v-tags"
                                     />
                                     <label for="alternative-name">Alternative Name (Multiple) </label>
                                 </div>
@@ -362,7 +361,8 @@ export default {
                 name:"",
                 sub_category:"",
                 description:"",
-                item_code:""
+                item_code:"",
+                alternative_name:{}
             },
             fieldsEdit:{
                 id: "",
@@ -407,6 +407,7 @@ export default {
     created() {
         // console.log(sub_category);
         this.tableData = this.item;
+        
     },
     computed: {
         filteredData() {
@@ -442,7 +443,6 @@ export default {
 
     methods: {
         filterSubCategory(item) {
-
             return item.sub_category.name?.toLowerCase().includes(this.filterSubCategoryInput.toLowerCase());
         },
         filterItemName(item) {
@@ -457,6 +457,7 @@ export default {
         save(){
 
             try{
+                this.fields.alternative_name = this.tags
                 axios.post('/store/setup/item', this.fields)
 
                 .then(response => {
@@ -467,7 +468,8 @@ export default {
                                 name:"",
                                 sub_category:"",
                                 description:"",
-                                item_code:""
+                                item_code:"",
+                                alternative_name:{}
                             };
 
                         }
@@ -546,10 +548,10 @@ export default {
 
 
 <style>
-    .v-tag-custom-style {
+    .v-tag-custom-style .vue-tags-input .ti-input {
     width: 102% !important;
-    border-radius: 6px;
-    height: 33px;
+    border-radius: 6px !important;
+    height: 33px !important;
 }
 
 </style>

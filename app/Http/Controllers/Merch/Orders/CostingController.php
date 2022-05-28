@@ -2,31 +2,32 @@
 
 namespace App\Http\Controllers\Merch\Orders;
 
-use App\Http\Controllers\Controller;
+use DB;
 use App\Models\Hr\Unit;
-use App\Models\Merch\BomCosting;
-use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
-use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\OrderOperationNCost;
-use App\Models\Merch\SampleStyle;
-use App\Models\Merch\Season;
 use App\Models\Merch\Style;
-use App\Models\Merch\StyleSpecialMachine;
-use App\Models\Merch\OrderTNA;
-use App\Models\Merch\TnaLibrary;
-use App\Models\Merch\OrderTNAction;
-use App\Packages\QueryExtra\QueryExtra;
-use DB;
+use App\Models\Merch\Season;
 use Illuminate\Http\Request;
+use App\Models\Merch\OrderTNA;
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\TnaLibrary;
 use Yajra\DataTables\DataTables;
-
-use App\Exports\Merch\OrderCostingExport;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\SampleStyle;
+use App\Models\Merch\OperationCost;
+use App\Models\Merch\OrderTNAction;
+use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Merch\BomOtherCosting;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Exports\Merch\OrderCostingExport;
+use App\Models\Merch\OrderOperationNCost;
+
+use App\Models\Merch\StyleSpecialMachine;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Merch\OrderBomCostingBooking;
 
 class CostingController extends Controller
 {
@@ -332,7 +333,15 @@ class CostingController extends Controller
 			$order = OrderEntry::findOrFail($input['order_id']);
             $order->costing_status = 1;
             $order->save();
-
+			if($order->costing_status == 1)
+			{
+				MrTnaAction::where([
+					'tna_action_id'=>$input['order_id'],'tna_action_type'=>2,'mr_tna_library_id'=>3 //'tna_action_type'=>2 means order tna,'mr_tna_library_id'=>3 means order costing tna library
+				])->update([
+					'tna_action_date' => date('Y-m-d'),
+					'updated_by' => auth()->user()->id,
+				]);
+			}
 			// $tna_id = OrderTNA::select('id')->where('order_id' , $input['order_id'])->first();
 			// $tna_lib_id = TnaLibrary::select('id')->where('type' ,2)->first();
 			

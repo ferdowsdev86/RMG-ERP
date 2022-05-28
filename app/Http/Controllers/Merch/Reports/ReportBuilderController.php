@@ -40,10 +40,11 @@ class ReportBuilderController extends Controller
             return collect($buyer)->only(['b_id', 'b_name']);
         })->values();
 
-        // $data['buyers']    = DB::table('mr_buyer')->select('b_id', 'b_name')->get();
         $data['styles']    = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
         $data['brands']    = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        // dd($data);
+        $data['orders']    =DB::table('mr_order_entry')
+        ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+        ->pluck('order_code','order_id');
         return view('merch.reports.index', compact('data'));
     }
 
@@ -746,6 +747,7 @@ class ReportBuilderController extends Controller
         $orderListData = collect(array_merge($orderList->toArray(), $oracleOrderList))->sortBy('year');
         return $orderListData->all();
     }
+
     public function poCuttingSheetReport($input)
     {
         $buyerName = [];
@@ -814,6 +816,7 @@ class ReportBuilderController extends Controller
         $data['style'] = $style;
         return $data;
     }
+
     public function capacityUtilizationReport()
     {
         $data = [];
@@ -950,6 +953,7 @@ class ReportBuilderController extends Controller
         // dd($data);
         return $data;
     }
+
     public function loadVsCapacityReport($input)
     {
        

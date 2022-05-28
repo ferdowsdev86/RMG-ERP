@@ -65,14 +65,16 @@
                                 <th style=" font-weight: bold; font-size:13px;">Sl</th>
                                 <th style=" font-weight: bold; font-size:13px;">ID</th>
                                 <th style=" font-weight: bold; font-size:13px;">Name</th>
+                                <th style=" font-weight: bold; font-size:13px;">OT/Non-OT</th>
+                                <th style=" font-weight: bold; font-size:13px;">Unit</th>
                                 <th style=" font-weight: bold; font-size:13px;">Designation</th>
                                 <th style=" font-weight: bold; font-size:13px;">Department</th>
                                 <th style=" font-weight: bold; font-size:13px;">Section</th>
                                 <th style=" font-weight: bold; font-size:13px;">Sub Section</th>
                                 <th style=" font-weight: bold; font-size:13px;">Floor</th>
                                 <th style=" font-weight: bold; font-size:13px;">Line</th>
-                                {{-- <th style=" font-weight: bold; font-size:13px;">Payment Method</th> --}}
-                                {{-- <th style=" font-weight: bold; font-size:13px;">Account Number</th> --}}
+                                <th style=" font-weight: bold; font-size:13px;">Payment Method</th>
+                                <th style=" font-weight: bold; font-size:13px;">Account Number</th>
                                 <th style=" font-weight: bold; font-size:13px;">Amount</th>
                                 <th style=" font-weight: bold; font-size:13px;">Days</th>
                             </tr>
@@ -88,6 +90,8 @@
                                     <td>{{ ++$i }}</td>
                                     <td>{{ $employee->associate_id }}</td>
                                     <td>{{ $employee->as_name }}</td>
+                                    <td>{{ $employee->ot_status == 1?'OT':'Non-OT' }}</td>
+                                    <td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
                                     <td>{{ $designationName }}</td>
                                     <td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
                                     <td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
@@ -95,7 +99,7 @@
                                     <td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
                                     <td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
                                     
-                                    {{-- <td>
+                                    <td>
                                         @if($employee->bank_payable == 0 && $employee->cash_payable > 0)
                                             Cash
                                         @elseif($employee->bank_payable > 0)
@@ -106,7 +110,7 @@
                                         @if($employee->bank_payable > 0)
                                         <b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
                                         @endif
-                                    </td> --}}
+                                    </td>
                                     <td>
                                         {{ ($employee->amount) }}
                                     </td>

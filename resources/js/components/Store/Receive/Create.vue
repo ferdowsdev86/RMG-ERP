@@ -90,7 +90,7 @@
                                         v-model="item.item_name"
                                         :suggestions="filteredOptionsItem"
                                         @focus="itemFocus(k)"
-                                        @input="onItemChange(item, k)"
+                                        @keypress="onItemChange(item, k)"
                                         @selected="getItemSelected"
                                         :get-suggestion-value="getItemValue"
                                         :input-props="{id:'autosuggest__input', placeholder:'Item Name', class:'form-control', autofocus:'autofocus'}">
@@ -358,23 +358,29 @@ export default {
             this.calculateTotal()
         },
         onItemChange(item, k){
-            if(item.item_name.length > 0 && item.item_name !== ' '){
-                axios.get(this.url+'/store/item-autocomplete', {
-                    params: {name: item.item_name}
-                })
-                .then(response => {
-                    // console.log(response.data)
-                    if(response.data.type === 'success'){
-                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-                        this.getItems = resultArray;
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                        this.getItems = [];
-                    }
-                })
-            }else{
-                this.getItems = [];
-            }
+            // this.$nextTick(() => {
+            //     console.log(item);
+            // });
+            this.$nextTick(() => {
+                if(item.item_name.length > 0 && item.item_name !== ' '){
+                    axios.get(this.url+'/store/item-autocomplete', {
+                        params: {name: item.item_name}
+                    })
+                    .then(response => {
+                        // console.log(response.data)
+                        if(response.data.type === 'success'){
+                            let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
+                            this.getItems = resultArray;
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                            this.getItems = [];
+                        }
+                    })
+                }else{
+                    this.getItems = [];
+                }
+            })
+            
         }
     },
     mounted() {

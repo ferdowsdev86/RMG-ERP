@@ -33,6 +33,7 @@
                                       :tags="tags"
                                       @tags-changed="newTags => tags = newTags"
                                       placeholder="Add Alternative Name"
+                                      class="custom-style-v-tags"
                                     />
                                     <label for="alternative-name">Alternative Name (Multiple) </label>
                                 </div>
@@ -545,6 +546,9 @@ export default {
 
 
 <style>
-
+    width: 102% !important;
+    border-radius: 6px;
+    height: 33px;
+}
 
 </style>

@@ -97,6 +97,8 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['permission:Quick Costing']], function(){
 	Route::resource('/quick-costing', 'QuickCostingController');
+    Route::get('quick-costing-delete/{id}', 'QuickCostingController@destroy');
+	Route::get('quick-costing-list', 'QuickCostingController@list');
 });
 
 

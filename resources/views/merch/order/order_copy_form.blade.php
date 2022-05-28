@@ -64,9 +64,9 @@
 
 
                                                         @if (isset($order) && $order != null)
-                                                            {{ Form::select('order_no', [$order->order_id => $order->order_code], $order->order_id, ['placeholder' => 'Select Order No','id' => 'order_id','class' => 'mbm-order-no no-select ','style','required' => 'required']) }}
+                                                            {{ Form::select('order_no', [$order->order_id => $order->order_code], $order->order_id, ['placeholder' => 'Select Order No', 'id' => 'order_id', 'class' => 'mbm-order-no no-select ', 'style', 'required' => 'required']) }}
                                                         @else
-                                                            {{ Form::select('order_no', [Request::get('order_no') => Request::get('order_no')], Request::get('order_no'), ['placeholder' => 'Select Order No','id' => 'order_id','class' => 'mbm-order-no no-select ','style','required' => 'required']) }}
+                                                            {{ Form::select('order_no', [Request::get('order_no') => Request::get('order_no')], Request::get('order_no'), ['placeholder' => 'Select Order No', 'id' => 'order_id', 'class' => 'mbm-order-no no-select ', 'style', 'required' => 'required']) }}
                                                         @endif
                                                         <label for="order_id"> Order No </label>
                                                     </div>
@@ -111,11 +111,13 @@
                                     <form class="form-horizontal" id="orderForm" role="form" method="post">
                                         <input type="hidden" name="_token" value="{{ csrf_token() }}" />
                                         <input type="hidden" id="page-type" value="reservation-store" />
-                                        <input type="hidden" name="mr_style_stl_id" value="{{ $style->stl_id }}">
+                                        <input type="hidden" name="mr_style_stl_id" id="mr_style_stl_id" value="{{ $style->stl_id }}">
                                         <input type="hidden" name="mr_season_se_id" value="{{ $style->mr_season_se_id }}">
                                         <input type="hidden" name="order_no" value="{{ $order->order_id }}">
-                                        <input type="hidden" name="mr_buyer_b_id" value="{{ $style->mr_buyer_b_id }}">
-                                        <input type="hidden" name="prd_type_id" value="{{ $style->prd_type_id }}">
+                                        <input type="hidden" name="mr_buyer_b_id" id="buyer_id"
+                                            value="{{ $style->mr_buyer_b_id }}">
+                                        <input type="hidden" name="prd_type_id" id="product-type-id"
+                                            value="{{ $style->prd_type_id }}">
                                         <input type="hidden" id="res_id" name="res_id"
                                             value="{{ $reservation->id ?? 0 }}">
                                         <input type="hidden" name="mr_brand_br_id"
@@ -124,7 +126,7 @@
                                         <div class="row">
                                             <div class="col-sm-4">
                                                 <div class="form-group has-required has-float-label select-search-group">
-                                                    {{ Form::select('hr_unit_id', $unitList, $unitId, ['id' => 'unit','placeholder' => 'Select unit','required' => 'required']) }}
+                                                    {{ Form::select('hr_unit_id', $unitList, $unitId, ['id' => 'unit', 'placeholder' => 'Select unit', 'required' => 'required']) }}
                                                     <label for="unit"> Unit Name </label>
                                                 </div>
                                             </div>
@@ -325,6 +327,37 @@
                 </div>
 
             </div><!-- /.page-content -->
+            {{-- Start Size group add modal --}}
+            <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
+                aria-labelledby="right_modal_item">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            @hasanyrole('Super Admin|Merch Admin')
+                                <div class="col-md-12  text-right">
+                                    <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=') }}"
+                                        target="_blank" class="addart btn btn-sm btn-info " data-toggle="tooltip"
+                                        data-placement="top" title="" data-original-title="Add Size Group"><i
+                                            class="fa fa-plus"></i></a>
+                                </div>
+                            @endhasanyrole
+                            <div class="modal-content-result" id="content-result"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {{-- End Size group add modal --}}
 
         </div>
     </div>
@@ -427,6 +460,37 @@
                                 setTimeout(function() {
                                     window.location.href = response.url;
                                 }, 1000);
+                            }
+
+                            if (response.type === 'error' && response.stl_size_group === 'not found') {
+                                var buyer = $("#buyer_id").val();
+                                if (buyer == "") {
+                                    $(this).notify("Buyer Not found!", 'error');
+                                } else {
+                                    var prd_type_id = $("#product-type-id").val();
+                                    if (prd_type_id == "") {
+                                        $(this).notify("Please select Product Type first!", 'error');
+                                    } else {
+                                        $(".preview-small").addClass('right-modal-width');
+                                        $('#right_modal_item').modal('show');
+                                        $('#modal-title-right').html('Size Group');
+                                        $("#content-result").html(loaderContent);
+                                        $.ajax({
+                                            url: "{{ url('merch/style/fetchsizegroup') }}" +
+                                                "/" + buyer + "/" +
+                                                prd_type_id,
+                                            type: 'get',
+                                            dataType: 'json',
+                                            success: function(data) {
+                                                $('#content-result').html(data);
+                                            },
+                                            error: function() {
+                                                alert('failed...');
+                                            }
+                                        });
+                                    }
+                                }
+
                             }
                         },
                         error: function(reject) {
@@ -534,6 +598,43 @@
                         console.log(response);
                     });
             }
+
+            var sgmodal = $("#right_modal_item");
+            $("body").on("click", "#sizeGroupModalDone", function(e) {
+                //-------- modal actions ------------------
+
+                var s = sgmodal.find('.modal-body input[type=radio]:checked').val();
+                // if (sgmodal.find('.modal-body input[type=radio]').prop("checked") == true) {
+                if (typeof s !== "undefined") {
+                    var mr_style_stl_id = $("#mr_style_stl_id").val();
+                    var selected_sizes = sgmodal.find('.modal-body input[type=radio]:checked').val();
+                    var selected_size_names = sgmodal.find('.modal-body input[type=radio]:checked').next().text();
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '{{ url('merch/orders/sizeGroupAdd') }}',
+                        data: {
+                            'mr_product_size_group_id': selected_sizes,
+                            'mr_style_stl_id': mr_style_stl_id
+                        },
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        success: function(response) {
+                            $.notify(response.message, response.type);
+                            if (response.type === 'success') {
+                                sgmodal.modal('hide');
+                            }
+
+                        },
+                        error: function(reject) {
+                            alert('failed...');
+                        }
+                    });
+                } else {
+                    $.notify('Please select size group', 'error');
+                }
+            });
         </script>
     @endpush
 @endsection

@@ -104,7 +104,7 @@
 		      		<div class="offset-1 col-10">
 						<form class="form-horizontal" id="orderForm" role="form" method="post" >
 						    <input type="hidden" name="_token" value="{{ csrf_token() }}" />
-							
+
 						    <input type="hidden" id="page-type" value="reservation-store" />
 						    <input type="hidden" name="mr_style_stl_id" id="mr_style_stl_id" value="{{ $style->stl_id}}">
 						    <input type="hidden" name="mr_season_se_id" value="{{ $style->mr_season_se_id}}">
@@ -114,7 +114,7 @@
 						    <input type="hidden" id="res_id" name="res_id" value="{{ $reservation->id??0}}">
 						    <input type="hidden" name="mr_brand_br_id" value="{{ $style->mr_brand_br_id??0}}">
 						    <input type="hidden" name="stl_order_type" value="B">
-							
+
 						    <div class="row">
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label select-search-group">
@@ -481,7 +481,9 @@
     $("body").on("click", "#sizeGroupModalDone", function(e) {
         //-------- modal actions ------------------
 
-        if (sgmodal.find('.modal-body input[type=radio]').prop("checked") == true) {
+        var s = sgmodal.find('.modal-body input[type=radio]:checked').val();
+        // if (sgmodal.find('.modal-body input[type=radio]').prop("checked") == true) {
+        if(typeof s !== "undefined"){
             var mr_style_stl_id=$("#mr_style_stl_id").val();
             var selected_sizes = sgmodal.find('.modal-body input[type=radio]:checked').val();
             var selected_size_names = sgmodal.find('.modal-body input[type=radio]:checked').next().text();

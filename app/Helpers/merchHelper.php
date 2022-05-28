@@ -502,4 +502,4 @@ if(!function_exists('style_picture')){
 }
 
 
-define('TNA_TEMPLATE_TYPE',['1'=>'Style','2'=>'Order']);
+define('TNA_TEMPLATE_TYPE',['1'=>'Style','2'=>'Order','3'=>'Style & Order']);

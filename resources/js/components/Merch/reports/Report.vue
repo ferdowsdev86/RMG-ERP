@@ -1,5 +1,6 @@
 <template>
   <div>
+    <!-- Start :: Po Cutting Sheet Report (Fuad)-->
     <div v-if="fields.report_type === 'po_cutting_sheet'">
       <div class="row" v-if="loader">
         <div class="col">
@@ -300,6 +301,9 @@
         </div>
       </div>
     </div>
+    <!-- End :: Po Cutting Sheet Report -->
+
+    <!-- Start :: Capacity Utilization Report (Fuad)-->
     <div v-else-if="fields.report_type === 'capacity_utilization'">
       <div class="row" v-if="loader">
         <div class="col">
@@ -474,6 +478,9 @@
         </div>
       </div>
     </div>
+    <!-- End :: Capacity Utilization Report -->
+
+    <!-- Start :: Load VS Capacity Report (Fuad)-->
     <div v-else-if="fields.report_type === 'load_vs_capacity'">
       <div class="row" v-if="loader">
         <div class="col">
@@ -805,7 +812,7 @@
         </div>
       </div>
     </div>
-
+    <!-- End :: Load VS Capacity Report -->
 
     <!-- Start :: Order PO Details Report (Arman)-->
     <div v-else-if="fields.report_type === 'order_po_details'">
@@ -972,7 +979,6 @@
       </div>
     </div>
     <!-- End :: Order Po Details Report -->
-
 
     <!-- Start :: Dynamic Report Builder (Arman)-->
     <div v-else>

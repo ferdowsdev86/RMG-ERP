@@ -7,8 +7,8 @@ use App\Models\Merch\CostTemplate;
 use App\Models\Merch\CostTemplateCosting;
 use App\Models\Merch\CostTemplateOpr;
 use App\Models\Merch\CostTemplateSummary;
-use App\Models\Merch\Style;
 use Illuminate\Http\Request;
+use Yajra\DataTables\DataTables;
 use Validator, DB;
 
 class QuickCostingController extends Controller
@@ -20,7 +20,48 @@ class QuickCostingController extends Controller
      */
     public function index()
     {
-        //
+        return view("merch.quick_costing.list");
+    }
+
+    public function list()
+    {
+        try {
+            $data = CostTemplate::get();
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) {
+
+                    $action_buttons = "<center><div class=\"btn-group\">
+
+                <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
+                <i class=\"las la-cog\"></i>
+                </a>
+                <div class=\"dropdown-menu\">
+
+
+                <a href='" . url("merch/quick-costing/$data->id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View Quick Costing\">
+                <center>
+                <i class=\"las la-eye icon-action\"></i>
+                </center>
+                </a>
+                <a href='" . url("merch/quick-costing-delete/$data->id") . "' onclick=\"return confirm(`Are you Sure`)\" class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Delete Quick Costing\">
+                <center>
+                <i class=\"las la-trash\"></i>
+                </center>
+                </a>
+                    </div>
+                </div>
+                </center>";
+
+                    return $action_buttons;
+                })
+                ->rawColumns(['name', 'total_fob', 'total_confirm_fob', 'confirm_date', 'remarks', 'action'])
+                ->make(true);
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
     /**
@@ -50,14 +91,14 @@ class QuickCostingController extends Controller
             'confirm_date' => 'required',
         ]);
 
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
                 $result['message'][] = $message;
             }
             return $result;
         }
         $input = $request->all();
-        
+
         DB::beginTransaction();
         try {
             // cost template master
@@ -93,7 +134,7 @@ class QuickCostingController extends Controller
                 }
                 if(count($bomItem) > 0){
                     $chunk = collect($bomItem)->chunk(10);
-                    foreach ($chunk as $key => $n) {        
+                    foreach ($chunk as $key => $n) {
                         DB::table('mr_cost_template_costing')->insertOrIgnore(collect($n)->toArray());
                     }
                 }
@@ -115,7 +156,7 @@ class QuickCostingController extends Controller
                 }
                 if(count($oprItem) > 0){
                     $chunk = collect($oprItem)->chunk(5);
-                    foreach ($chunk as $key => $n) {        
+                    foreach ($chunk as $key => $n) {
                         DB::table('mr_cost_template_opr')->insertOrIgnore(collect($n)->toArray());
                     }
                 }
@@ -129,7 +170,6 @@ class QuickCostingController extends Controller
             $input['confirm_summary']['cost_tem_id'] = $id;
             $input['confirm_summary']['status'] = 1;
             CostTemplateSummary::create($input['confirm_summary']);
-
             DB::commit();
             $result['type'] = 'success';
             $result['url'] = url("/merch/quick-costing/$id");
@@ -150,7 +190,16 @@ class QuickCostingController extends Controller
      */
     public function show($id)
     {
-        //
+        try {
+            $data = CostTemplate::with(['costTemplateCosting', 'costTemplateOpr', 'costTemplateSummary'])->where('id', $id)->first();
+            $items = item_by_id();
+            // dd($items[23]);
+            return view('merch.quick_costing.show', compact('data','items'));
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
     /**

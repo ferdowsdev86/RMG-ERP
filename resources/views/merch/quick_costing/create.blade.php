@@ -3,9 +3,9 @@
 @section('main-content')
 @push('css')
     <style>
-        
-        
-    </style>
+
+
+            <        /style>
 @endpush
 <div class="main-content">
     <div class="main-content-inner">
@@ -32,14 +32,14 @@
         <div class="page-content">
             <div class="row">
                 <div class="col">
-                  <quick-costing :attributes="{{ json_encode($input) }}" :allstyles="{{ json_encode($styles) }}"></quick-costing>  
+                  <quick-costing :attributes="{{ json_encode($input) }}" :allstyles="{{ json_encode($styles) }}"></quick-costing>
                 </div>
-              </div>
+                </div>
         </div><!-- /.page-content -->
     </div>
 </div>
 @push('js')
 
-    
+
 @endpush
 @endsection

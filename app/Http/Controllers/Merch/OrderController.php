@@ -8,7 +8,9 @@ use App\Models\Merch\Style;
 use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\OrderEntry;
+use App\Models\Merch\TnaLibrary;
 use Yajra\DataTables\DataTables;
+use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\Reservation;
 use App\Models\Merch\OperationCost;
 use App\Models\Merch\PurchaseOrder;
@@ -85,7 +87,7 @@ class OrderController extends Controller
 
             return view('merch.order.create', compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList', 'reservation'));
         }
-
+       
 
         return view('merch.order.create');
     }
@@ -98,6 +100,7 @@ class OrderController extends Controller
      */
     public function store(Request $request)
     {
+
         $input = $request->all();
         //    dd($input);
         $data['type'] = 'error';
@@ -184,6 +187,23 @@ class OrderController extends Controller
             }
 
             $orderId = OrderEntry::create($input)->order_id;
+
+            $tna_libraries = TnaLibrary::whereBetween('id',[2,11])->get();
+            $order_tna_actions = [];
+            if (!$tna_libraries->isEmpty() && $orderId) {
+                foreach ($tna_libraries as $value) {
+                    $order_tna_actions[] = [
+                        'tna_action_id'     => $orderId,
+                        'tna_action_type'   => 2,
+                        'mr_tna_library_id' => $value->id,
+                        'created_by'        => auth()->user()->id,
+                        'created_at'        => date('Y-m-d H:i:s')
+                    ];
+                }
+                if(count($order_tna_actions) > 0){
+                    MrTnaAction::insert($order_tna_actions);
+                }
+            }
             $this->logFileWrite("Order Data Saved", $orderId);
             // style BOM & Costing
             $stlBomCosting = BomCosting::getStyleWiseItem($input['mr_style_stl_id'], 'all');
@@ -247,7 +267,6 @@ class OrderController extends Controller
     public function show(Request $request,$id)
     {
 
-        
         try {
             $view_type = $request->view_type;
             $order = OrderEntry::orderInfoWithStyle($id);
@@ -319,7 +338,7 @@ class OrderController extends Controller
                 return view('merch.order.order_profile_search', compact(
                     'order',
                     'pagesize',
-    
+
                     'poCatMcatFabs',
                     'poCatMcatSwings',
                     'poCatMcatFinishing',
@@ -330,7 +349,7 @@ class OrderController extends Controller
                 return view('merch.order.show', compact(
                     'order',
                     'pagesize',
-    
+
                     'poCatMcatFabs',
                     'poCatMcatSwings',
                     'poCatMcatFinishing',
@@ -338,7 +357,7 @@ class OrderController extends Controller
                     'other_cost'
                 ));
             }
-            
+
         } catch (\Exception $e) {
 
             $data['type'] = 'error';
@@ -398,7 +417,7 @@ class OrderController extends Controller
 
             // update order
             $ordId = OrderEntry::where('order_id', $id)->first();
-            
+
             $ordId->update([
                 'order_month'         => $input['order_month'],
                 'order_year'          => $input['order_year'],
@@ -411,71 +430,74 @@ class OrderController extends Controller
                 'updated_by'          => auth()->user()->id
             ]);
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
-            if($ordId->unit_change_status == 1){
-                $getProcess = OrderEntry::getProcess();
-                $getBuyer = buyer_by_id();
-                if($getProcess != null && count($getProcess->active_process) > 0){
-                    $firstStage = $getProcess->active_process[0];
-                    // dd($firstStage);
-                    $approval = [
-                        'process_id' => $firstStage->id,
-                        'approval_name' => 'order_unit',
-                        'description' => 'Order Unit Change Approval',
-                        'subject_type' => 'App\Models\Merch\OrderEntry',
-                        'subject_id' => $ordId->order_id,
-                        'causer_type' => 'App\User',
-                        'position' => 1,
-                        'stage_status' => $firstStage->serial,
-                        'permission' => $firstStage->permission,
-                        'created_by' => auth()->user()->id,
-                        'created_at' => date('Y-m-d H:i:s')
-                    ];
-                    $mail_notification_data = $approval;
 
-                    $mail_notification_data['notifiable_type'] = 'order_unit';
-                    $mail_notification_data['order_code'] = $ordId->order_code;
-                    $mail_notification_data['from_unit'] = $ordId->unit->hr_unit_name;
-                    $mail_notification_data['to_unit'] = $ordId->changed_unit->hr_unit_name;
-                    $mail_notification_data['buyer'] = isset($getBuyer[$ordId->style->mr_buyer_b_id]) ? $getBuyer[$ordId->style->mr_buyer_b_id]->b_name : '';
-                    $notified_users = [];
+            // if($ordId->unit_change_status == 1){
+            //     $getProcess = OrderEntry::getProcess();
+            //     $getBuyer = buyer_by_id();
+            //     if($getProcess != null && count($getProcess->active_process) > 0){
+            //         $firstStage = $getProcess->active_process[0];
+            //         // dd($firstStage);
+            //         $approval = [
+            //             'process_id' => $firstStage->id,
+            //             'approval_name' => 'order_unit',
+            //             'description' => 'Order Unit Change Approval',
+            //             'subject_type' => 'App\Models\Merch\OrderEntry',
+            //             'subject_id' => $ordId->order_id,
+            //             'causer_type' => 'App\User',
+            //             'position' => 1,
+            //             'stage_status' => $firstStage->serial,
+            //             'permission' => $firstStage->permission,
+            //             'created_by' => auth()->user()->id,
+            //             'created_at' => date('Y-m-d H:i:s')
+            //         ];
+            //         $mail_notification_data = $approval;
 
-                    $users = User::permission($firstStage->permission)->get();
-                    if(!$users->isEmpty())
-                    {
-                        foreach ($users as $user) {
-                            $buyer_permissions = explode(",", $user->buyer_permissions);
-							if(in_array($ordId->mr_buyer_b_id,$buyer_permissions))
-							{
-								array_push($notified_users,$user->id);
-                                $mail_notification_data['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
-                                $user->notify((new OrderUnitApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                            }
-                        }
-                    }
-                    $approval['notified_id'] = implode(",",$notified_users);
-                    MrCommonApproval::insertOrIgnore($approval);
+            //         $mail_notification_data['notifiable_type'] = 'order_unit';
+            //         $mail_notification_data['order_code'] = $ordId->order_code;
+            //         $mail_notification_data['from_unit'] = $ordId->unit->hr_unit_name;
+            //         $mail_notification_data['to_unit'] = $ordId->changed_unit->hr_unit_name;
+            //         $mail_notification_data['buyer'] = isset($getBuyer[$ordId->style->mr_buyer_b_id]) ? $getBuyer[$ordId->style->mr_buyer_b_id]->b_name : '';
+            //         $notified_users = [];
 
-                    $planner_mail_data = [
-                    'mail_subject' => 'Buyer '.$mail_notification_data['buyer'].' Order Unit Change Approval Notification - '.$mail_notification_data['order_code'],
-                    'mail_body' => 'This is to inform you that Order No. <b>"'.$mail_notification_data['order_code'].'"</b> of the buyer 
-                    <b>'.$mail_notification_data['buyer'].'</b> requested to change the unit from <b>'.$mail_notification_data['from_unit'].'</b> to 
-                    <b>'.$mail_notification_data['to_unit'].'</b>.'
-                    ];
+            //         $users = User::permission($firstStage->permission)->get();
+            //         if(!$users->isEmpty())
+            //         {
+            //             foreach ($users as $user) {
+            //                 $buyer_permissions = explode(",", $user->buyer_permissions);
+			// 				if(in_array($ordId->mr_buyer_b_id,$buyer_permissions))
+			// 				{
+			// 					array_push($notified_users,$user->id);
+            //                     $mail_notification_data['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
+            //                     $user->notify((new OrderUnitApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+            //                 }
+            //             }
+            //         }
+            //         $approval['notified_id'] = implode(",",$notified_users);
+            //         MrCommonApproval::insertOrIgnore($approval);
 
-                    $planning_users = User::whereIn('email',['noor.plan@aql-bd.com','sium@cuttingedgebd.com'])->get();
-                    // $planning_users = User::whereIn('email',['mohammadarman.iiuc.cse@gmail.com','arman.ctgbd1394@gmail.com'])->get();
-                    foreach ($planning_users as $user) {
-                        $user->notify((new PlannerNotification($planner_mail_data))->delay(now()->addSeconds(2)));
-                    }
-					$data['type'] = 'success';
-					$data['message'] = "Order Unit Change Request Send for Approval.";
-                    Cache::forget('typewise_approval_count');
-                }
-            }else{
-                $data['message'] = "Order Updated Successfully!";
-            }
+            //         $planner_mail_data = [
+            //         'mail_subject' => 'Buyer '.$mail_notification_data['buyer'].' Order Unit Change Approval Notification - '.$mail_notification_data['order_code'],
+            //         'mail_body' => 'This is to inform you that Order No. <b>"'.$mail_notification_data['order_code'].'"</b> of the buyer 
+            //         <b>'.$mail_notification_data['buyer'].'</b> requested to change the unit from <b>'.$mail_notification_data['from_unit'].'</b> to 
+            //         <b>'.$mail_notification_data['to_unit'].'</b>.'
+            //         ];
+
+            //         $planning_users = User::whereIn('email',['noor.plan@aql-bd.com','sium@cuttingedgebd.com'])->get();
+            //         // $planning_users = User::whereIn('email',['mohammadarman.iiuc.cse@gmail.com','arman.ctgbd1394@gmail.com'])->get();
+            //         foreach ($planning_users as $user) {
+            //             $user->notify((new PlannerNotification($planner_mail_data))->delay(now()->addSeconds(2)));
+            //         }
+			// 		$data['type'] = 'success';
+			// 		$data['message'] = "Order Unit Change Request Send for Approval.";
+            //         Cache::forget('typewise_approval_count');
+            //     }
+            // }else{
+            //     $data['message'] = "Order Updated Successfully!";
+            // }
+            $data['message'] = "Order Updated Successfully!";
+
             $data['url'] = url()->previous();
-            
+
 
             DB::commit();
             $data['type'] = 'success';
@@ -509,7 +531,7 @@ class OrderController extends Controller
         // return $getUnit;
 
         $data = OrderEntry::getOrderListWithStyleResIdWise();
-        
+
         $orderIds = collect($data)->pluck('order_id');
         $orderFOB = DB::table('mr_order_bom_other_costing')
             ->whereIn('mr_order_entry_order_id', $orderIds)
@@ -555,7 +577,7 @@ class OrderController extends Controller
                 }
                 return $backgroundColor;
             })
-            
+
             ->editColumn('status', function ($data){
                 $changeStatus= 'No Change';
                 if($data->unit_change_status ==1){
@@ -568,7 +590,7 @@ class OrderController extends Controller
                     $changeStatus = 'No Change';
                 }
                 return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showChangeApprovalHistory('.$data->order_id.')">'.$changeStatus.'</a>';
-                
+
             })
             ->addColumn('action', function ($data) {
 
@@ -588,10 +610,10 @@ class OrderController extends Controller
                         <center>
                         <i class=\"las ace-icon fa fa-pencil icon-color-edit \"></i>
                         </center>
-                    </a>"; 
+                    </a>";
                 }
-                
-                
+
+
 
                 $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
                 $bomClass = ($data->bom_status == 1) ? 'btn-primary' : 'btn-warning';
@@ -652,7 +674,7 @@ class OrderController extends Controller
 
     public function unitChangeHistory(int $order_id)
     {
-        
+
         $approval_history = OrderEntry::unitChangeHistory($order_id);
         $data['approval_history'] = collect($approval_history)->map(function($q){
             $q->notified_users = '';
@@ -663,13 +685,13 @@ class OrderController extends Controller
                 $users = collect($users)->pluck('name')->all();
                 $q->notified_users = implode(', ',$users);
             }
-            
+
             return $q;
 
         });
         return view('merch/orders/approval_history',$data)->render();
-        
-        
+
+
     }
 
     public function monthReservatiionCheck(Request $request)
@@ -759,8 +781,9 @@ class OrderController extends Controller
                 return response()->json($data);
             } else {
                 $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
-                if ($styleSizeGroup) {
+                if (!$styleSizeGroup) {
                     DB::rollback();
+                    $data['stl_size_group'] = 'not found';
                     $data['message'] = "Size Group Not Found!";
                     return response()->json($data);
                 }
@@ -869,12 +892,12 @@ class OrderController extends Controller
                 'hr_unit_id' => $request->unit_id,
                 'b_id' => $request->buyer_id,
                 'prd_type_id' => $product_type_id->prd_type_id,
-                'res_month' => date("m",strtotime($request->year.'-'.$request->month)), 
-                'res_year' => $request->year 
+                'res_month' => date("m",strtotime($request->year.'-'.$request->month)),
+                'res_year' => $request->year
 
             ])->first();
-           
-            
+
+
 
             if(!empty($reservation)){
                 // $changedQty = OrderEntry::getQuantityOfApprovalOrder($res_id); // quantiy of those order what is waitng for approval
@@ -888,7 +911,7 @@ class OrderController extends Controller
             return Response::json($resQty);
 
         }
-        
+
     }
 
 }

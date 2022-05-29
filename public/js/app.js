@@ -17707,6 +17707,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.tna_styles = [];
       this.tna_orders = [];
       this.tna_templates = [];
+      this.fields.tna_style = "";
+      this.fields.tna_order = "";
+      this.fields.tna_template = "";
       axios.get('/merch/reports/builder/tna_style_order_templates_data', {
         params: {
           buyer: this.fields.tna_buyer,

@@ -456,7 +456,9 @@ export default {
       this.tna_styles = [];
       this.tna_orders = [];
       this.tna_templates = [];
-      
+      this.fields.tna_style ="";
+      this.fields.tna_order ="";
+      this.fields.tna_template ="";
       axios.get('/merch/reports/builder/tna_style_order_templates_data', {
             params: {
               buyer: this.fields.tna_buyer,

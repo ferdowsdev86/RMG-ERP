@@ -1144,7 +1144,7 @@ class ReportBuilderController extends Controller
 
     public function tnaReport($input)
     {
-        $data = [];
+        // dd($input);
         if(!isset($input['tna_buyer']))
         {
             $input['tna_buyer'] = '';
@@ -1240,7 +1240,7 @@ class ReportBuilderController extends Controller
                         foreach($libray2 AS $lib2){
                             $offset2+=$lib2->offset_day;
                         }
-                        dd($begin_date,$offset2,date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($order->order_delivery_date))));
+                        // dd($begin_date,$offset2,date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date))));
                         
                         // if($q->tna_temp_logic=="OK to Begin"){     
                         //     $q->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date)));                             
@@ -1261,10 +1261,43 @@ class ReportBuilderController extends Controller
                                                 'mta.mr_tna_library_id'=>$value->mr_tna_library_id
                                             ])
                                             ->first();
+                        if($order_tna_action->tna_action_date)
+                        {
+                            if(($order_action->stage_date > $order_tna_action->tna_action_date)){
+                                $order_action->btn_type = 'btn-success';
+                                $order_action->bg_color = 'bg-success';
+                                $order_action->status = 'Done';
+                            }else{
+                                $order_action->btn_type = 'btn-danger';
+                                $order_action->bg_color = 'bg-danger';
+                                $order_action->status = 'Late';
+                            }
+                            $order_action->action_date = $order_tna_action->tna_action_date;
+                        }else{
+                            if(($order_action->stage_date > date('Y-m-d'))){
+                                $date1=date_create($order_action->stage_date);
+                                $date2=date_create(date('Y-m-d'));
+                                $diff=date_diff($date1,$date2);
+                                
+                                if($diff->days < 3)
+                                {
+                                    $order_action->btn_type = 'btn-warning';
+                                    $order_action->bg_color = 'bg-warning';
+                                    $order_action->status = '';
+                                }else{
+                                    $order_action->btn_type = 'btn-secondary';
+                                    $order_action->bg_color = 'bg-secondary';
+                                    $order_action->status = '';
+                                }
+                            }else{
+                                $order_action->btn_type = 'btn-danger';
+                                $order_action->bg_color = 'bg-danger';
+                                $order_action->status = 'Late';
+                            }
+                            $order_action->action_date = '';
+                        }
                         $order_action->tna_library_name = $value->library->tna_lib_action;
-                        $order_action->action_date = $order_tna_action ? ($order_tna_action->tna_action_date ?? '') : '';
-                        $order_action->btn_type = $order_tna_action ? ($order_tna_action->tna_action_date ? 'btn-success' : 'btn-danger') : 'btn-danger';
-                        $order_action->bg_color = $order_tna_action ? ($order_tna_action->tna_action_date ? 'bg-success' : 'bg-danger') : 'bg-danger';
+                        
                         $order->order_tna_actions[] = $order_action;
                     }
                 }
@@ -1272,7 +1305,7 @@ class ReportBuilderController extends Controller
             });
            
         }
-        dd($tna_data);
+        // dd($tna_data);
         return $tna_data;
                 
         

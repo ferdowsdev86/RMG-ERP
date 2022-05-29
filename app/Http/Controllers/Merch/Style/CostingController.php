@@ -287,15 +287,15 @@ class CostingController extends Controller
 			{
 				
 				$styleData->update(['costing_status' => 1]);
-				// if($styleData->costing_status != 0)
-				// {
-				// 	MrTnaAction::where([
-				// 		'tna_action_id'=>$styleData->stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3
-				// 	])->update([
-				// 		'tna_action_date' => date('Y-m-d'),
-				// 		'updated_by' => auth()->user()->id,
-				// 	]);
-				// }
+				if($styleData->costing_status != 0)
+				{
+					MrTnaAction::where([
+						'tna_action_id'=>$styleData->stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3
+					])->update([
+						'tna_action_date' => date('Y-m-d'),
+						'updated_by' => auth()->user()->id,
+					]);
+				}
 			}
             // if($input['costing_status'] == 2 && $getStyle->costing_status == 0 ){
             //     Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 2]);

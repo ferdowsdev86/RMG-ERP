@@ -17503,6 +17503,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -18158,8 +18160,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
-//
-//
 //
 //
 //
@@ -124927,6 +124927,7 @@ var render = function () {
                           },
                           placeholder: "Choose Buyer...",
                         },
+                        on: { input: _vm.getStyleOrderTemplateData },
                         model: {
                           value: _vm.fields.tna_buyer,
                           callback: function ($$v) {
@@ -128757,6 +128758,14 @@ var render = function () {
                                                                         "btn mr-3 my-3",
                                                                       class:
                                                                         style_action.btn_type,
+                                                                      attrs: {
+                                                                        "data-toggle":
+                                                                          "tooltip",
+                                                                        "data-placement":
+                                                                          "top",
+                                                                        title:
+                                                                          style_action.status,
+                                                                      },
                                                                     },
                                                                     [
                                                                       _vm._v(
@@ -128879,6 +128888,11 @@ var render = function () {
                                                                             "btn mr-3 my-3",
                                                                           class:
                                                                             order_action.btn_type,
+                                                                          attrs:
+                                                                            {
+                                                                              title:
+                                                                                order_action.status,
+                                                                            },
                                                                         },
                                                                         [
                                                                           _vm._v(
@@ -129672,7 +129686,9 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
-      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
+      _c("p", { staticClass: "text-center text-danger" }, [
+        _vm._v("No Data Found!"),
+      ]),
     ])
   },
   function () {
@@ -129696,7 +129712,9 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
-      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
+      _c("p", { staticClass: "text-center text-danger" }, [
+        _vm._v("No Data Found!"),
+      ]),
     ])
   },
   function () {

@@ -1200,6 +1200,7 @@ class ReportBuilderController extends Controller
                         $style_action->action_date = $style_tna_action ? ($style_tna_action->tna_action_date ?? '') : '';
                         $style_action->btn_type = $style_tna_action ? ($style_tna_action->tna_action_date ? 'btn-success' : 'btn-danger') : 'btn-danger';
                         $style_action->bg_color = $style_tna_action ? ($style_tna_action->tna_action_date ? 'bg-success' : 'bg-danger') : 'bg-danger';
+                        $style_action->status = $style_tna_action ? ($style_tna_action->tna_action_date ? 'Done' : 'Not Done Yet') : 'Not Done Yet';
                         $style->style_tna_actions[] = $style_action;
                     }
                 }
@@ -1224,7 +1225,7 @@ class ReportBuilderController extends Controller
                 if(!$template->libraries->isEmpty())
                 {
                     foreach ($template->libraries as $value) {
-                        // dd($value);
+
                         $libray2=DB::table('mr_tna_template_to_library')
                                                 ->select(['id','offset_day'])
                                                 ->where('mr_tna_template_id', $template->id)
@@ -1232,7 +1233,7 @@ class ReportBuilderController extends Controller
                                                 ->get();  
 
                         $total_lead_days = $template->lead_days;
-                        // dd($total_lead_days);
+
                         $begin_date = date('Y-m-d', strtotime('-'.$total_lead_days.' day', strtotime($order->order_delivery_date)));
                         
                         $offset2=$value->offset_day;
@@ -1240,15 +1241,7 @@ class ReportBuilderController extends Controller
                         foreach($libray2 AS $lib2){
                             $offset2+=$lib2->offset_day;
                         }
-                        // dd($begin_date,$offset2,date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date))));
-                        
-                        // if($q->tna_temp_logic=="OK to Begin"){     
-                        //     $q->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date)));                             
-                        // }
 
-                        // if($q->tna_temp_logic=="DCD or FOB"){
-                            // $q->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($order_tna->order_delivery_date))); 
-                        // }
                         $order_action = new stdClass;
                         $order_action->offset2 = $offset2;
                         $order_action->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date))); 

@@ -9,7 +9,9 @@
                         <div class="row" v-if="
                                 fields.report_type !== 'po_cutting_sheet' &&
                                 fields.report_type !== 'capacity_utilization' &&
-                                fields.report_type !== 'load_vs_capacity'">
+                                fields.report_type !== 'load_vs_capacity' &&
+                                fields.report_type !== 'tna'
+                                ">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" :class="
                                     fields.unit.length > 0
@@ -31,7 +33,7 @@
                                                     fields.report_type == 'production_status' ||
                                                     fields.report_type == 'order_details' ||
                                                     fields.report_type == 'order_po_details' ||
-                                                    fields.report_type == 'shipment_schedule'
+                                                    fields.report_type == 'shipment_schedule' 
                                                     ? unit
                                                     : key
                                                 " />
@@ -49,7 +51,7 @@
                         <!-- Start :: Buyer Select Box -->
                         <div class="row pt-4" v-if="
                                 fields.report_type !== 'capacity_utilization' &&
-                                fields.report_type !== 'load_vs_capacity'
+                                fields.report_type !== 'load_vs_capacity' && fields.report_type !== 'tna'
                             ">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('buyer', 'click')"
@@ -81,9 +83,11 @@
 
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
                     <div class="col-sm-3">
+                        
+
                         <!-- Start :: Report Type Select Box -->
                         <div v-if="attributes.lastSegment === 'builder'"
-                            class="form-group has-float-label select-search-group capitalize">
+                            class="form-group has-float-label select-search-group capitalize" >
                             <v-select v-model="fields.report_type" :options="getType" label="key"
                                 :reduce="(report_type) => report_type.value" placeholder="Choose report type..."
                                 @input="reportChange">
@@ -103,14 +107,40 @@
                                 <label for="unit"> Unit </label>
                             </div>
 
-                            <!-- Start :: Style Select Box -->
-                            <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'tna'">
-                                <v-select v-model="fields.tnaType" :options="['style', 'order']"
-                                    placeholder="Choose Type..."></v-select>
-                                <label for="type"> Type </label>
+
+                            <!-- Start :: TNA Buyer Select Box -->
+                            <div class="form-group has-float-label select-search-group capitalize required" v-if="fields.report_type === 'tna'">
+                                <v-select v-model="fields.tna_buyer" :options="attributes.buyers"
+                                    label="b_name" :reduce="(buyer) => buyer.b_id"
+                                    placeholder="Choose Buyer..."></v-select>
+                                <label for="buyer">Buyer</label>
                             </div>
-                            <!-- End :: Style Select Box -->
+                            <div class="form-group has-float-label select-search-group required"
+                                v-if="fields.tna_buyer">
+                                <v-select v-model="fields.tna_type" :options="['Style', 'Order','Style & Order']"
+                                    placeholder="Choose Type..." @input="getStyleOrderTemplateData"></v-select>
+                                <label for="type">TNA Type</label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group capitalize" v-if="fields.tna_type == 'Style' || fields.tna_type == 'Style & Order'">
+                                <v-select v-model="fields.tna_style" :options="tna_styles"
+                                    label="stl_no" :reduce="(style) => style.stl_id"
+                                    placeholder="Choose Style..." @input="getStyleWiseOrderData"></v-select>
+                                <label for="tna_stl_id">Style</label>
+                            </div>
+                            
+                            <div class="form-group has-float-label select-search-group capitalize" v-if="fields.tna_type == 'Order' || fields.tna_type == 'Style & Order'">
+                                <v-select v-model="fields.tna_order" :options="tna_orders"
+                                    label="order_code" :reduce="(order) => order.order_id"
+                                    placeholder="Choose Order..."></v-select>
+                                <label for="tna_order_id">Order</label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group capitalize required" v-if="fields.tna_type == 'Order' || fields.tna_type == 'Style' || fields.tna_type == 'Style & Order'">
+                                <v-select v-model="fields.tna_template" :options="tna_templates"
+                                    label="tna_temp_name" :reduce="(template) => template.id"
+                                    placeholder="Choose Template..."></v-select>
+                                <label for="tna_template_id">Template</label>
+                            </div>
+                            <!-- End :: TNA Buyer Select Box -->
 
                             <!-- Start :: Style Select Box -->
                             <div class="form-group has-float-label select-search-group" v-if="styleSection">
@@ -233,7 +263,7 @@
                                 columnSection &&
                                 fields.report_type !== 'po_cutting_sheet' &&
                                 fields.report_type !== 'capacity_utilization' &&
-                                fields.report_type !== 'load_vs_capacity'
+                                fields.report_type !== 'load_vs_capacity' && fields.report_type !== 'tna' && fields.report_type !== 'order_po_details'
                                 ">
                                 <hr class="mt-2" />
                                 <v-expansion-panels>
@@ -307,6 +337,7 @@ export default {
       reportShow: false,
       monthSection: false,
       yearSection: true,
+      buyerSection: false,
       styleSection: false,
       orderSection: false,
       brandSection: false,
@@ -317,6 +348,9 @@ export default {
         unit: { show: false },
         buyer: { show: false },
       },
+      tna_styles:[],
+      tna_orders:[],
+      tna_templates:[],
       fields: {
         report_type: "style_details",
         unit: [],
@@ -332,7 +366,11 @@ export default {
         to_date: "",
         po_no: "",
         date_type: "year",
-        tnaType:"",
+        tna_type:"",
+        tna_buyer:"",
+        tna_style:"",
+        tna_order:"",
+        tna_template:"",
         columns: [
           { sl: 1, name: "buyer" },
           { sl: 2, name: "style" },
@@ -366,6 +404,7 @@ export default {
         { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
         { key: "Capacity Utilization", value: "capacity_utilization" },
         { key: "Load Vs Capacity", value: "load_vs_capacity" },
+        { key: "TNA", value: "tna" },
       ],
     };
   },
@@ -413,13 +452,90 @@ export default {
     columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
-
+    getStyleOrderTemplateData(){
+      this.tna_styles = [];
+      this.tna_orders = [];
+      this.tna_templates = [];
+      this.fields.tna_style ="";
+      this.fields.tna_order ="";
+      this.fields.tna_template ="";
+      axios.get('/merch/reports/builder/tna_style_order_templates_data', {
+            params: {
+              buyer: this.fields.tna_buyer,
+              type: this.fields.tna_type
+            }
+        })
+        .then(response => {
+            this.tna_templates = response.data.templates;
+            if(this.fields.tna_type === 'Order')
+            {
+              this.tna_orders = response.data.orders;
+            }else if(this.fields.tna_type === 'Style'){
+              this.tna_styles = response.data.styles;
+            }else{
+              this.tna_styles = response.data.styles;
+              this.tna_orders = response.data.orders;
+            }
+            if(this.fields.tna_template)
+            {
+              this.filter();
+            }
+            
+        })
+        .catch(error => {
+            console.log(error);
+            this.errors = true;
+        });
+    },
+    getStyleWiseOrderData(){
+      if(this.fields.tna_type == 'Style & Order'){
+        this.tna_orders = [];
+        axios.get('/merch/reports/builder/style_wise_order_list', {
+              params: {
+                buyer: this.fields.tna_buyer,
+                style: this.fields.tna_style
+              }
+        })
+        .then(response => {
+              this.tna_orders = response.data.orders;
+        })
+        .catch(error => {
+            console.log(error);
+            this.errors = true;
+        });
+      }
+    },
     filter() {
-      let data = $.param(this.fields);
-      this.$router.push({
-        name: "filterReport",
-        params: { report_type: data },
-      });
+      if(this.fields.report_type === 'tna')
+      {
+          if(this.fields.tna_buyer)
+          {
+            if(this.fields.tna_type)
+            {
+              if(this.fields.tna_template)
+              {
+                let data = $.param(this.fields);
+                this.$router.push({
+                  name: "filterReport",
+                  params: { report_type: data },
+                });
+              }else{
+                $.notify('TNA template field value is required', 'error');
+              }
+            }else{
+                $.notify('TNA type field value is required', 'error');
+              }
+          }else{
+                $.notify('Buyer field value is required', 'error');
+          }
+      }else{
+        let data = $.param(this.fields);
+        this.$router.push({
+          name: "filterReport",
+          params: { report_type: data },
+        });
+      }
+      
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange() {
@@ -580,7 +696,8 @@ export default {
       if (type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;
       }
-    },
+    }
+    
   },
   mounted() {
     // this.fields.year = this.attributes.year;
@@ -650,5 +767,9 @@ export default {
   justify-content: space-between;
   padding: 10px;
   margin-bottom: 20px;
+}
+.form-group.required label::after {
+  content: "*";
+  color: red;
 }
 </style>

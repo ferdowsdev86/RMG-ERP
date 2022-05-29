@@ -2,10 +2,7 @@
 @section('title', 'Quick Costing')
 @section('main-content')
 @push('css')
-    <style>
 
-
-            <        /style>
 @endpush
 <div class="main-content">
     <div class="main-content-inner">

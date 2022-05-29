@@ -8,4 +8,6 @@ class TnaLibrary extends Model
 {
     protected $table= 'mr_tna_library';
     public $timestamps= false;
+
+    protected $guarded = [];
 }

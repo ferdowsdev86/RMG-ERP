@@ -21,6 +21,7 @@ use App\Models\Merch\Spmachine;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\SampleType;
 use App\Models\Merch\StyleImage;
+use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\ProductType;
 use App\Models\Merch\SampleStyle;
@@ -761,7 +762,14 @@ $stl_type = 'B';
 
             if ($data->save()) {
                 $stl_id = $data->id;
+                // dd($data);
                 $this->logFileWrite("New Style Saved", $stl_id);
+
+                //Store Style TNA Library
+                // MrTnaAction::insert([
+                //     ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
+                //     ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
+                // ]);
 
                 // Store Style Operation
                 if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {

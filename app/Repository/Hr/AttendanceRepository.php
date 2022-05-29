@@ -213,7 +213,7 @@ class AttendanceRepository
 			 $runningShift = $allShift;
 		}		
 
-		$att = $this->getEmployeeAttendanceStatus($untraced);
+		$att = $this->getEmployeeCustomizeAttendanceStatus($untraced);
 
 		// get operator
 
@@ -237,13 +237,16 @@ class AttendanceRepository
 			}
 			return view('hr.reports.attendance.employee_view',compact('att','date','request'))->render();
 		}
+		// 126 = sewing, 127 = finishing, 99 = admin/HRD&M
+		$secGroupKey = [126, 127, 99];
+		$sectionWise = collect($att)->where('as_ot', 1)->whereIn('as_section_id', $secGroupKey);
 
-		$sewingFinishing = collect($att)->where('as_ot', 1)->whereIn('as_section_id', [126, 127]);
-		$attCusSubDetails = $this->makeGroupedAttendanceByCustomSubsection($sewingFinishing);
+		$attCusSubDetails = $this->makeGroupedAttendanceByCustomSubsection($sectionWise);
 		
 		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
 
 		$attSummary = $this->makeAttSummary($att);
+
 		$attDetails = $this->makeGroupedAttendanceBySection($att);
 		
 		if(isset($request['export'])){
@@ -252,7 +255,7 @@ class AttendanceRepository
 		}
 
 
-		return view('hr.reports.attendance.customize-summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'attCusSubDetails'))->render();
+		return view('hr.reports.attendance.customize-summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'attCusSubDetails', 'secGroupKey'))->render();
 		
 		return $response;
 
@@ -571,6 +574,52 @@ class AttendanceRepository
 			});
 	}
 
+	protected function getEmployeeCustomizeAttendanceStatus($untraced = [])
+	{
+		$this->associate = collect($this->employees)->pluck('associate_id', 'as_id')->toArray();
+
+		$present = $this->getPresentAllEmp($this->date, $this->unit); 	// get present by as_id
+
+		//dd($present);
+		$present = collect($present)->map(function($q, $i) {
+			return $this->associate[$q];
+		})->toArray();
+		// get absent by associate_id
+		$absent = $this->getAbsent($this->date)->toArray();
+		// get holiday by associate_id	
+		$holidayOT = $this->getHoliday($this->date);	
+		// get leave by associate_id
+		$leave = $this->getLeave($this->date)->toArray();	
+		$otButHoliday = collect($holidayOT['ot'])->diff($present);
+		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
+
+
+		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
+				// update area
+				if($q->as_area_id == 1){
+					$q->as_area_id = 'Office';
+				}else if($q->as_area_id == 2){
+					$q->as_area_id = 'Factory';
+				}else if($q->as_area_id == 3){
+					$q->as_area_id = 'General Utilities';
+				}
+
+				// make present
+				if(in_array($q->associate_id, $present)){
+					$q->status = 'P';
+				}else if(in_array($q->associate_id, $holiday)){
+					$q->status = 'H';
+				}else if(in_array($q->associate_id, $leave)){
+					$q->status = 'L';
+				}else if(in_array($q->as_shift_id, $untraced)){
+					$q->status = 'U';
+				}else{
+					$q->status = 'A';
+				}
+				return $q;
+			});
+	}
+
 
 	protected function makeAttSummary($att)
 	{
@@ -589,31 +638,55 @@ class AttendanceRepository
 	protected function makeGroupedAttendanceBySection($att)
 	{
 		return collect($att)->map(function($ot){
-				return collect($ot)->sortBy('as_area_id')->groupBy('as_area_id', true)
-					->map(function($area){
-						// group by department
-						return collect($area)->sortBy('as_department_id')
-							->groupBy('as_department_id', true)
-							->map(function($department){
-								// group by section
-								return collect($department)->sortBy('as_section_id')
-								->groupBy('as_section_id', true)
-								->map(function($section){
-									// group by section
-									return (object)[
-										't' => collect($section)->count(),
-										'p' => collect($section)->where('status', 'P')->count(),
-										'a' => collect($section)->where('status', 'A')->count(),
-										'h' => collect($section)->where('status', 'H')->count(),
-										'l' => collect($section)->where('status', 'L')->count(),
-										'u' => collect($section)->where('status', 'U')->count(),
-									];
-								});
-
-							});
+			// group by department
+			return collect($ot)->sortBy('as_department_id')
+				->groupBy('as_department_id', true)
+				->map(function($department){
+					// group by section
+					return collect($department)->sortBy('as_section_id')
+					->groupBy('as_section_id', true)
+					->map(function($section){
+						// group by section
+						return (object)[
+							't' => collect($section)->count(),
+							'p' => collect($section)->where('status', 'P')->count(),
+							'a' => collect($section)->where('status', 'A')->count(),
+							'h' => collect($section)->where('status', 'H')->count(),
+							'l' => collect($section)->where('status', 'L')->count(),
+							'u' => collect($section)->where('status', 'U')->count()
+						];
 					});
 
-			});
+				});
+
+		});
+
+		// return collect($att)->map(function($ot){
+		// 	return collect($ot)->sortBy('as_area_id')->groupBy('as_area_id', true)
+		// 		->map(function($area){
+		// 			// group by department
+		// 			return collect($area)->sortBy('as_department_id')
+		// 				->groupBy('as_department_id', true)
+		// 				->map(function($department){
+		// 					// group by section
+		// 					return collect($department)->sortBy('as_section_id')
+		// 					->groupBy('as_section_id', true)
+		// 					->map(function($section){
+		// 						// group by section
+		// 						return (object)[
+		// 							't' => collect($section)->count(),
+		// 							'p' => collect($section)->where('status', 'P')->count(),
+		// 							'a' => collect($section)->where('status', 'A')->count(),
+		// 							'h' => collect($section)->where('status', 'H')->count(),
+		// 							'l' => collect($section)->where('status', 'L')->count(),
+		// 							'u' => collect($section)->where('status', 'U')->count(),
+		// 						];
+		// 					});
+
+		// 				});
+		// 		});
+
+		// });
 	}
 
 	protected function makeGroupedAttendanceBySubsection($att)
@@ -670,17 +743,35 @@ class AttendanceRepository
 					$d[0] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [138, 306, 139, 304, 137], 'n');
 					
 				}else if($k == 127){
-					// finishing assistant 142, 354
+					// finishing operator 219, 214, 216, 353, 375, 376, 377, 378, 
+					$d[219] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [219, 214, 216, 353, 375, 376, 377, 378], 'y');
+					// finishing assistant 142, 354, 
 					$d[142] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [142, 354], 'y');
 					// iron man 190
 					$d[190] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [190], 'y');
 					// packing 213
 					$d[213] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [213], 'y');
 					// not in 142, 354, 190, 213
-					$d[0] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [142, 354, 190, 213], 'n');
+					$d[0] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [142, 354, 190, 213, 219, 214, 216, 353, 375, 376, 377, 378], 'n');
 					
+				}else{
+					$d = collect($q)->sortBy('as_subsection_id')
+						->groupBy('as_subsection_id', true)
+						->map(function($subsection){
+							// group by status present, absent, leave, holiday
+							return (object)[
+								't' => collect($subsection)->count(),
+								'p' => collect($subsection)->where('status', 'P')->count(),
+								'a' => collect($subsection)->where('status', 'A')->count(),
+								'h' => collect($subsection)->where('status', 'H')->count(),
+								'l' => collect($subsection)->where('status', 'L')->count(),
+								'u' => collect($subsection)->where('status', 'U')->count(),
+							];
+						})->all();
 				}
-				$d = array_filter($d);
+				if(is_array($d)){
+					$d = array_filter($d);
+				}
 				return $d;
 			});
 	}
@@ -725,6 +816,35 @@ class AttendanceRepository
 					->select('as_id')
 					->where('in_date', $date)
 					->whereIn('as_id', collect($this->associate)->keys());
+				$query->union($q);
+			}
+		}
+
+		// fetch and return employees from query
+		return $query->pluck('as_id');
+	}
+
+	public function getPresentAllEmp($date, $unit)
+	{
+		$attTable = collect(attendance_table())
+			->filter(function($q, $i) use ($unit){
+				return in_array($i, $unit);
+			})->unique();
+
+		
+		$query = DB::table(collect($attTable)->first())
+			->select('as_id')
+			->where('in_date', $date);
+			// ->whereIn('as_id', collect($this->associate)->keys());
+
+
+		// union all atttendance table
+		foreach($attTable as $key => $table){
+			if(collect($attTable)->first() != $table){
+				$q = DB::table($table)
+					->select('as_id')
+					->where('in_date', $date);
+					// ->whereIn('as_id', collect($this->associate)->keys());
 				$query->union($q);
 			}
 		}

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use DB, Validator;
 use App\User;
+use DB, Validator;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
 use App\Models\Merch\Season;
@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
 use Yajra\DataTables\DataTables;
 use App\Jobs\SendApprovalMailJob;
+use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\SampleStyle;
 use App\Models\Hr\EmployeeApproval;
 use App\Models\Merch\OperationCost;
@@ -281,7 +282,21 @@ class CostingController extends Controller
 
                 }
             }
-			Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 1]);
+			$styleData = Style::where('stl_id', $input['stl_id'])->first();
+			if($styleData)
+			{
+				
+				$styleData->update(['costing_status' => 1]);
+				// if($styleData->costing_status != 0)
+				// {
+				// 	MrTnaAction::where([
+				// 		'tna_action_id'=>$styleData->stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3
+				// 	])->update([
+				// 		'tna_action_date' => date('Y-m-d'),
+				// 		'updated_by' => auth()->user()->id,
+				// 	]);
+				// }
+			}
             // if($input['costing_status'] == 2 && $getStyle->costing_status == 0 ){
             //     Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 2]);
             //     $getProcess = Style::getProcess();

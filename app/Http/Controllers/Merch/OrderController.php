@@ -8,7 +8,9 @@ use App\Models\Merch\Style;
 use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\OrderEntry;
+use App\Models\Merch\TnaLibrary;
 use Yajra\DataTables\DataTables;
+use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\Reservation;
 use App\Models\Merch\OperationCost;
 use App\Models\Merch\PurchaseOrder;
@@ -85,7 +87,7 @@ class OrderController extends Controller
 
             return view('merch.order.create', compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList', 'reservation'));
         }
-
+       
 
         return view('merch.order.create');
     }
@@ -98,6 +100,7 @@ class OrderController extends Controller
      */
     public function store(Request $request)
     {
+
         $input = $request->all();
         //    dd($input);
         $data['type'] = 'error';
@@ -184,6 +187,23 @@ class OrderController extends Controller
             }
 
             $orderId = OrderEntry::create($input)->order_id;
+
+            // $tna_libraries = TnaLibrary::whereBetween('id',[2,11])->get();
+            // $order_tna_actions = [];
+            // if (!$tna_libraries->isEmpty() && $orderId) {
+            //     foreach ($tna_libraries as $value) {
+            //         $order_tna_actions[] = [
+            //             'tna_action_id'     => $orderId,
+            //             'tna_action_type'   => 2,
+            //             'mr_tna_library_id' => $value->id,
+            //             'created_by'        => auth()->user()->id,
+            //             'created_at'        => date('Y-m-d H:i:s')
+            //         ];
+            //     }
+            //     if(count($order_tna_actions) > 0){
+            //         MrTnaAction::insert($order_tna_actions);
+            //     }
+            // }
             $this->logFileWrite("Order Data Saved", $orderId);
             // style BOM & Costing
             $stlBomCosting = BomCosting::getStyleWiseItem($input['mr_style_stl_id'], 'all');
@@ -246,7 +266,6 @@ class OrderController extends Controller
      */
     public function show(Request $request,$id)
     {
-
 
         try {
             $view_type = $request->view_type;

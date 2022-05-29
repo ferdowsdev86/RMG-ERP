@@ -275,12 +275,12 @@ class BOMController extends Controller
             if($input['bom_status'] == 1 && $getStyle->bom_status == 0 ){
             	Style::where('stl_id', $input['stl_id'])->update(['bom_status' => 1]);
 
-				MrTnaAction::where([
-					'tna_action_id'=>$input['stl_id'],'tna_action_type'=>1,'mr_tna_library_id'=>2
-				])->update([
-					'tna_action_date' => date('Y-m-d'),
-					'updated_by' => auth()->user()->id,
-				]);
+				// MrTnaAction::where([
+				// 	'tna_action_id'=>$input['stl_id'],'tna_action_type'=>1,'mr_tna_library_id'=>2
+				// ])->update([
+				// 	'tna_action_date' => date('Y-m-d'),
+				// 	'updated_by' => auth()->user()->id,
+				// ]);
             }
             //log_file_write("BOM Successfully Save", $input['stl_id']);
             DB::commit();

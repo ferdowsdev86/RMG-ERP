@@ -2,7 +2,10 @@
 
 namespace App\Models\Merch;
 
+use App\Models\Merch\Buyer;
+use App\Models\Merch\TnaLibrary;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Merch\TnaTemplatetoLibrary;
 
 class TnaTemplate extends Model
 {
@@ -25,5 +28,11 @@ class TnaTemplate extends Model
         return $this->belongsToMany(TnaLibrary::class,'mr_tna_template_to_library','mr_tna_template_id','mr_tna_library_id','id','id')
         ->withPivot('id','offset_day')
         ->withTimestamps(); 
+    }
+
+    public function libraries()
+    {
+        return $this->hasMany(TnaTemplatetoLibrary::class,'mr_tna_template_id','id')
+        ->orderBy('serial','asc');
     }
 }

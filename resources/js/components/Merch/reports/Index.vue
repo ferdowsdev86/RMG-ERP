@@ -366,6 +366,7 @@ export default {
         { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
         { key: "Capacity Utilization", value: "capacity_utilization" },
         { key: "Load Vs Capacity", value: "load_vs_capacity" },
+        { key: "TNA", value: "tna" },
       ],
     };
   },

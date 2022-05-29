@@ -5809,10 +5809,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _shasum, _spec, _where, author, browser, bugs, bundleDependencies, bundlesize, dependencies, deprecated, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\",\"#USER\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_shasum\":\"c67b90dc0568e5c1cf2b0b858c43ba28e2eda575\",\"_spec\":\"axios@0.21.4\",\"_where\":\"/home/mahfuz/project/office/github/commercial_erp\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundleDependencies\":false,\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"deprecated\":false,\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -17614,6 +17614,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Load Vs Capacity",
         value: "load_vs_capacity"
+      }, {
+        key: "TNA",
+        value: "tna"
       }]
     };
   },
@@ -47210,7 +47213,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__dropdown-toggle {\n    padding: 3px 0 6px;\n    border-radius: 6px;\n}\n.form-control {border-radius: 6px;\n}\n.career-style{\n    position: relative;\n}\n.overlay{\n    position: absolute;\n    width: 100%;\n    height: 100%;\n    opacity: .5;\n    background: #ffffffe8;\n    border-radius: 8px;\n}\n.select-search-group.has-float-label label, .select-search-group.has-float-label label, .has-float-label label::after, .has-float-label>span::after {\n    background: #F6FBFB;\n}\n.job-card-accordion {\n    backdrop-filter: blur(20.5px);\n    -webkit-backdrop-filter: blur(20.5px);\n    border-radius: 8px;\n    transition: .2s background ease;\n    -webkit-animation: .4s _slideUp_1c07o_1;\n            animation: .4s _slideUp_1c07o_1;\n    -webkit-animation-timing-function: cubic-bezier(.3,.5,0,1);\n            animation-timing-function: cubic-bezier(.3,.5,0,1);\n    display: flex;\n    flex-direction: column;\n}\n\n", ""]);
+exports.push([module.i, "\n.vs__dropdown-toggle {\n    padding: 3px 0 6px;\n    border-radius: 6px;\n}\n.form-control {border-radius: 6px;\n}\n.career-style{\n    position: relative;\n}\n.overlay{\n    position: absolute;\n    width: 100%;\n    height: 100%;\n    opacity: .5;\n    background: #ffffffe8;\n    border-radius: 8px;\n}\n.select-search-group.has-float-label label, .select-search-group.has-float-label label, .has-float-label label::after, .has-float-label>span::after {\n    background: #F6FBFB;\n}\n.job-card-accordion {\n    backdrop-filter: blur(20.5px);\n    -webkit-backdrop-filter: blur(20.5px);\n    border-radius: 8px;\n    transition: .2s background ease;\n    -webkit-animation: .4s _slideUp_1c07o_1;\n            animation: .4s _slideUp_1c07o_1;\n    -webkit-animation-timing-function: cubic-bezier(.3,.5,0,1);\n            animation-timing-function: cubic-bezier(.3,.5,0,1);\n    display: flex;\n    flex-direction: column;\n}\n.dropdown-menu-select{\n    position: relative;\n    z-index: 1;\n}\n.table-section-content{\n    position: relative;\n    z-index: 0\n}\n", ""]);
 
 // exports
 
@@ -121559,135 +121562,142 @@ var render = function () {
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
   return _c("div", [
-    _c("div", { staticClass: "iq-accordion career-style mat-style  " }, [
-      _c("div", { staticClass: "overlay" }),
-      _vm._v(" "),
-      _c(
-        "div",
-        {
-          staticClass:
-            "iq-card iq-accordion-block mb-3 accordion-active job-card-accordion",
-        },
-        [
-          _vm._m(0),
-          _vm._v(" "),
-          _c(
-            "div",
-            {
-              staticClass: "accordion-details pt-4 pl-4 pr-4",
-              staticStyle: { "margin-left": "20%" },
-            },
-            [
-              _c("form", [
-                _c("div", { staticClass: "row" }, [
-                  _c("div", { staticClass: "col-6" }, [
-                    _c(
-                      "div",
-                      {
-                        staticClass:
-                          "form-group has-float-label has-required select-search-group",
-                      },
-                      [
-                        _c(
-                          "v-select",
-                          {
-                            attrs: {
-                              label: "stl_no",
-                              filterable: false,
-                              options: _vm.styles,
-                              id: "style",
-                              placeholder: "type to search style ...",
-                            },
-                            on: { search: _vm.onSearch },
-                            scopedSlots: _vm._u([
-                              {
-                                key: "option",
-                                fn: function (option) {
-                                  return [
-                                    _c("div", { staticClass: "d-center" }, [
-                                      _vm._v(
-                                        "\n                                        " +
-                                          _vm._s(option.stl_no) +
-                                          "\n                                        "
-                                      ),
-                                    ]),
-                                  ]
-                                },
+    _c(
+      "div",
+      {
+        staticClass:
+          "iq-accordion career-style mat-style dropdown-menu-select ",
+      },
+      [
+        _c("div", { staticClass: "overlay" }),
+        _vm._v(" "),
+        _c(
+          "div",
+          {
+            staticClass:
+              "iq-card iq-accordion-block mb-3 accordion-active job-card-accordion",
+          },
+          [
+            _vm._m(0),
+            _vm._v(" "),
+            _c(
+              "div",
+              {
+                staticClass: "accordion-details pt-4 pl-4 pr-4",
+                staticStyle: { "margin-left": "20%" },
+              },
+              [
+                _c("form", [
+                  _c("div", { staticClass: "row" }, [
+                    _c("div", { staticClass: "col-6" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass:
+                            "form-group has-float-label has-required select-search-group",
+                        },
+                        [
+                          _c(
+                            "v-select",
+                            {
+                              attrs: {
+                                label: "stl_no",
+                                filterable: false,
+                                options: _vm.styles,
+                                id: "style",
+                                placeholder: "type to search style ...",
                               },
-                              {
-                                key: "selected-option",
-                                fn: function (option) {
-                                  return [
-                                    _c(
-                                      "div",
-                                      { staticClass: "selected d-center" },
-                                      [
+                              on: { search: _vm.onSearch },
+                              scopedSlots: _vm._u([
+                                {
+                                  key: "option",
+                                  fn: function (option) {
+                                    return [
+                                      _c("div", { staticClass: "d-center" }, [
                                         _vm._v(
                                           "\n                                        " +
                                             _vm._s(option.stl_no) +
                                             "\n                                        "
                                         ),
-                                      ]
-                                    ),
-                                  ]
+                                      ]),
+                                    ]
+                                  },
                                 },
+                                {
+                                  key: "selected-option",
+                                  fn: function (option) {
+                                    return [
+                                      _c(
+                                        "div",
+                                        { staticClass: "selected d-center" },
+                                        [
+                                          _vm._v(
+                                            "\n                                        " +
+                                              _vm._s(option.stl_no) +
+                                              "\n                                        "
+                                          ),
+                                        ]
+                                      ),
+                                    ]
+                                  },
+                                },
+                              ]),
+                              model: {
+                                value: _vm.fields.style,
+                                callback: function ($$v) {
+                                  _vm.$set(_vm.fields, "style", $$v)
+                                },
+                                expression: "fields.style",
                               },
-                            ]),
-                            model: {
-                              value: _vm.fields.style,
-                              callback: function ($$v) {
-                                _vm.$set(_vm.fields, "style", $$v)
-                              },
-                              expression: "fields.style",
+                            },
+                            [
+                              _c("template", { slot: "no-options" }, [
+                                _vm._v(
+                                  "\n                                      type to search style ...\n                                    "
+                                ),
+                              ]),
+                            ],
+                            2
+                          ),
+                          _vm._v(" "),
+                          _c("label", { attrs: { for: "style" } }, [
+                            _vm._v(" Style No "),
+                          ]),
+                        ],
+                        1
+                      ),
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "col-6" }, [
+                      _c(
+                        "button",
+                        {
+                          staticClass: "btn btn-outline-success btn-md",
+                          attrs: { type: "button" },
+                          on: {
+                            click: function ($event) {
+                              return _vm.generate()
                             },
                           },
-                          [
-                            _c("template", { slot: "no-options" }, [
-                              _vm._v(
-                                "\n                                      type to search style ...\n                                    "
-                              ),
-                            ]),
-                          ],
-                          2
-                        ),
-                        _vm._v(" "),
-                        _c("label", { attrs: { for: "style" } }, [
-                          _vm._v(" Style No "),
-                        ]),
-                      ],
-                      1
-                    ),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col-6" }, [
-                    _c(
-                      "button",
-                      {
-                        staticClass: "btn btn-outline-success btn-md",
-                        attrs: { type: "button" },
-                        on: {
-                          click: function ($event) {
-                            return _vm.generate()
-                          },
                         },
-                      },
-                      [
-                        _c("i", { staticClass: "fa fa-refresh" }),
-                        _vm._v(" Search"),
-                      ]
-                    ),
+                        [
+                          _c("i", { staticClass: "fa fa-refresh" }),
+                          _vm._v(" Search"),
+                        ]
+                      ),
+                    ]),
                   ]),
                 ]),
-              ]),
-            ]
-          ),
-        ]
-      ),
-    ]),
+              ]
+            ),
+          ]
+        ),
+      ]
+    ),
     _vm._v(" "),
     _c(
       "div",
-      { staticClass: "page-content content-show" },
+      { staticClass: "page-content content-show table-section-content" },
       [
         _c("router-view", {
           key: _vm.$route.path,
@@ -123435,7 +123445,6 @@ var render = function () {
                   "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
                   "border-radius": "10px",
                   "min-height": "400px",
-                  "margin-bottom": "50px",
                 },
               },
               [
@@ -212108,8 +212117,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /home/mahfuz/project/office/github/commercial_erp/resources/js/app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! /home/mahfuz/project/office/github/commercial_erp/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/js/app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/sass/app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

@@ -22074,9 +22074,11 @@ __webpack_require__.r(__webpack_exports__);
       var k = this.items.length - 1;
       var itemLength = this.items.length;
 
-      if (this.items[k].item_id === '') {
-        itemLength = 0;
-        this.removeRow(k, this.items[k]);
+      if (typeof this.items[k] !== 'undefined') {
+        if (this.items[k].item_id === '') {
+          itemLength = 0;
+          this.removeRow(k, this.items[k]);
+        }
       }
 
       if (itemLength === 0 || this.items[k] && this.items[k].item_id !== '') {
@@ -22098,6 +22100,8 @@ __webpack_require__.r(__webpack_exports__);
     },
     onItemChange: function onItemChange(item, k) {
       var _this = this;
+
+      console.log(item, k);
 
       if (item.item_name.length > 0 && item.item_name !== ' ') {
         axios.get(this.url + '/store/item-autocomplete', {
@@ -23062,8 +23066,7 @@ __webpack_require__.r(__webpack_exports__);
         name: "",
         sub_category: "",
         description: "",
-        item_code: "",
-        alternative_name: {}
+        item_code: ""
       },
       fieldsEdit: {
         id: "",
@@ -23072,6 +23075,7 @@ __webpack_require__.r(__webpack_exports__);
         description: "",
         item_code: ""
       },
+      input_tags: "",
       search: "",
       headers: [{
         text: 'SL',
@@ -23186,6 +23190,7 @@ __webpack_require__.r(__webpack_exports__);
     save: function save() {
       var _this = this;
 
+      // this.fields.alternative_name = this.tags
       try {
         this.fields.alternative_name = this.tags;
         axios.post('/store/setup/item', this.fields).then(function (response) {
@@ -23196,9 +23201,9 @@ __webpack_require__.r(__webpack_exports__);
               name: "",
               sub_category: "",
               description: "",
-              item_code: "",
-              alternative_name: {}
+              item_code: ""
             };
+            _this.tags = [];
           }
 
           $.notify(response.data.message, response.data.type);
@@ -134713,11 +134718,11 @@ var render = function () {
                         },
                       },
                       model: {
-                        value: _vm.fields.alternative_name,
+                        value: _vm.input_tags,
                         callback: function ($$v) {
-                          _vm.$set(_vm.fields, "alternative_name", $$v)
+                          _vm.input_tags = $$v
                         },
-                        expression: "fields.alternative_name",
+                        expression: "input_tags",
                       },
                     }),
                     _vm._v(" "),

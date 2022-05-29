@@ -29,7 +29,7 @@
                                 </div> -->
                                 <div class="form-group has-float-label v-tag-custom-style">
                                     <vue-tags-input
-                                      v-model="fields.alternative_name"
+                                    v-model="input_tags"
                                       :tags="tags"
                                       @tags-changed="newTags => tags = newTags"
                                       placeholder="Add Alternative Name"
@@ -361,8 +361,7 @@ export default {
                 name:"",
                 sub_category:"",
                 description:"",
-                item_code:"",
-                alternative_name:{}
+                item_code:""
             },
             fieldsEdit:{
                 id: "",
@@ -371,6 +370,7 @@ export default {
                 description:"",
                 item_code:""
             },
+            input_tags: "",
             search:"",
             headers: [
                 {
@@ -455,9 +455,9 @@ export default {
             return item.description?.toLowerCase().includes(this.filterDescriptionInput.toLowerCase());
         },
         save(){
-
+                // this.fields.alternative_name = this.tags
             try{
-                this.fields.alternative_name = this.tags
+                this.fields.alternative_name = this.tags;
                 axios.post('/store/setup/item', this.fields)
 
                 .then(response => {
@@ -468,9 +468,10 @@ export default {
                                 name:"",
                                 sub_category:"",
                                 description:"",
-                                item_code:"",
-                                alternative_name:{}
+                                item_code:""
+                                
                             };
+                            this.tags = [];
 
                         }
                         $.notify(response.data.message, response.data.type);

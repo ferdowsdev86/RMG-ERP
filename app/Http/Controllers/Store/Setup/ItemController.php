@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Store\Setup;
 
 use App\Models\Store\Setup\Item;
+use App\Models\Store\Setup\ItemGenericName;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB, Cache,Validator;
@@ -41,7 +42,7 @@ class ItemController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        dd($input);
+        // dd($input);
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[
@@ -57,7 +58,7 @@ class ItemController extends Controller
             return $data;
         }
 
-        $data['type'] = 'error';
+        $totalAlternateName = count($input['alternative_name']);
         try {
 
             $check = Item::checkUniqueItem($input);
@@ -65,6 +66,7 @@ class ItemController extends Controller
                 $data['message'] = "Item Already Exists";
                 return $data;
             }
+
             $sub_cat_list = store_sub_category_by_id();
             $sub_cat_name = substr(collect($sub_cat_list)->where('id',$request->sub_category)->pluck('name')->toArray()[0], 0, 2);
             $item_name = substr($request->name, 0, 2);
@@ -78,6 +80,14 @@ class ItemController extends Controller
             $item->created_by = auth()->user()->id;
             $item->save();
             $last_id = $item->id;
+            $alternative_name[] = $request->alternative_name;
+            for($i=0;$i<$totalAlternateName;$i++){
+                ItemGenericName::create([
+                    'item_id' => $last_id,
+                    'generic_name' => $input['alternative_name'][$i]['text']
+                ]);
+            }
+            
             $this->logFileWrite("Item Saved", $last_id);
             Cache::forget('store_item_by_id');
             $data['type'] = 'success';

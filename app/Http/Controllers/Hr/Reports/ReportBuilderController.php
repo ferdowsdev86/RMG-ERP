@@ -287,7 +287,7 @@ class ReportBuilderController extends Controller
             $result['area']        = $getArea;
             
             // $result['columns'] = json_decode($input['columns']);
-            if($input['report_type'] == 'attendance'){
+            if(in_array($input['report_type'], ['attendance', 'absenteeism'])){
                 return $this->getAttendanceReport($result);
             }
 
@@ -391,7 +391,11 @@ class ReportBuilderController extends Controller
             // $additionColumn['summary'] = ['total present', 'total absent', 'total late'];
             
             $params['addColumnInfo'] = $additionColumn;
-            $params['addColumnSummary'] = ['total present', 'total absent', 'total late'];
+            if($input['report_type'] == 'attendance'){
+                $params['addColumnSummary'] = ['total present', 'total absent', 'total late'];
+            }else{
+                $params['addColumnSummary'] = ['total absent'];
+            }
             if(isset($input['export']) && $input['export'] == 'excel'){
                 
                 $filename = $input['report_type'].' Report - ';

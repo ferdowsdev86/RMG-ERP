@@ -15791,7 +15791,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         'label': '-',
         'name': 'To'
       }],
-      getType: ['employee', 'attendance']
+      getType: ['employee', 'attendance', 'absenteeism']
     };
   },
   props: ['attributes'],
@@ -15937,7 +15937,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           'sl': 10,
           'name': 'section'
         }]; // this.columnSection = true;
-      } else if (type === 'attendance') {
+      } else if (type === 'attendance' || type === 'absenteeism') {
         this.monthSection = true;
         this.fields.columns = [{
           'sl': 3,
@@ -15971,8 +15971,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== '') {
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange(); // this.filter();
-
-      console.log(this.fields);
+      // console.log(this.fields);
     }
   }
 });
@@ -15990,6 +15989,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -121372,7 +121378,8 @@ var render = function () {
                                   _vm.getData.addColumnInfo,
                                   function (addcol) {
                                     return _vm.fields.report_type ===
-                                      "attendance"
+                                      "attendance" ||
+                                      _vm.fields.report_type === "absenteeism"
                                       ? _c(
                                           "th",
                                           {
@@ -121389,7 +121396,8 @@ var render = function () {
                                   _vm.getData.addColumnSummary,
                                   function (addcolsum) {
                                     return _vm.fields.report_type ===
-                                      "attendance"
+                                      "attendance" ||
+                                      _vm.fields.report_type === "absenteeism"
                                       ? _c(
                                           "th",
                                           {
@@ -121483,7 +121491,9 @@ var render = function () {
                                       _vm.getData.addColumnInfo,
                                       function (addcol) {
                                         return _vm.fields.report_type ===
-                                          "attendance"
+                                          "attendance" &&
+                                          _vm.fields.report_type ===
+                                            "attendance"
                                           ? _c(
                                               "td",
                                               {
@@ -121564,7 +121574,20 @@ var render = function () {
                                                     ]),
                                               ]
                                             )
-                                          : _vm._e()
+                                          : _c(
+                                              "td",
+                                              { staticClass: "capitalize" },
+                                              [
+                                                d.attendance[addcol].status ===
+                                                "absent"
+                                                  ? _c("span", [
+                                                      _vm._v(
+                                                        "\n                                            A\n                                        "
+                                                      ),
+                                                    ])
+                                                  : _vm._e(),
+                                              ]
+                                            )
                                       }
                                     ),
                                     _vm._v(" "),
@@ -121572,7 +121595,9 @@ var render = function () {
                                       _vm.getData.addColumnSummary,
                                       function (adcolsum) {
                                         return _vm.fields.report_type ===
-                                          "attendance"
+                                          "attendance" ||
+                                          _vm.fields.report_type ===
+                                            "absenteeism"
                                           ? _c("td", [
                                               _vm._v(
                                                 "\n                                        " +

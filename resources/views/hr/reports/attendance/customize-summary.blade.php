@@ -30,6 +30,7 @@
     		color: #2995e2 !important
 		}
 		.bg-default{background: #dfdfdf;}
+		.bg-custom{background: #d5edf0;}
 		.bg-shadow{background: #fcece2;}
 		.table th, .table td {padding: 2px 5px;}
 		.text-right{text-align:right;}
@@ -271,137 +272,149 @@
 
 	
 @foreach($attDetails as $key => $ot)
-	<h3 class="tag-title"><strong>@if($key == 1) OT @else NonOT @endif Holder </strong></h3>
+	<h3 class="tag-title"><strong>@if($key == 1) OT @else Non-OT @endif Holder </strong></h3>
 	<div class="ot-content">
 		<table class="table table-bordered" style="border:none;">
-				
-			@foreach($ot as $key1 => $area)
-				
-				<tr style="border:none;">
-					<td style="border:none" colspan="9"><i class="fa fa-building"></i> <strong> {{$key1}}</strong></td>
-				</tr>					
-				<tr>
-					<th>Department</th>
-					{{-- <th>Section</th> --}}
-					<th class="center">Budget</th>
-					<th class="center">Total Enrolled</th>
-					<th class="center">Shift Enrolled</th>
-					<th class="center">Present</th>
-					<th class="center">Absent</th>
-					<th class="center">Holiday</th>
-					<th class="center">Leave</th>
-					<th class="center">Absent (%)</th>
+			<tr>
+				<th>Department</th>
+				{{-- <th>Section</th> --}}
+				<th class="center">Budget</th>
+				<th class="center">Total Enrolled</th>
+				<th class="center">Shift Enrolled</th>
+				<th class="center">Present</th>
+				<th class="center">Absent</th>
+				<th class="center">Holiday</th>
+				<th class="center">Leave</th>
+				<th class="center">Absent (%)</th>
+			</tr>	
+			
+			@foreach($ot as $key2 => $department)
+				<tr >
+					@php
+						$departmentName = $libDepartment[$key2]['hr_department_name']??'';
+						$dt = $department->sum('t');
+						$du = $department->sum('u');
+						$dab = $department->sum('a');
+						$dotu = $dt - $du;
+						$dtperot = round(($dab/($dotu == 0?1:$dotu))*100,2);
+						$depHeadColor = ($key2 == 52 || $key2 == 65) && $key == 1?'bg-custom':'';
+					@endphp
+					<td class="dept-title cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}})"> {{ $departmentName }}</td>
+					<td class="center {{ $depHeadColor }}">
+						0
+					</td>
+					<td class="center cursor-pointer text-primary {{ $depHeadColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}})">
+						{{$dt}}
+					</td>
+					<td class="center {{ $depHeadColor }}">
+						{{$dotu}}
+					</td>
+					<td class="center cursor-pointer text-primary {{ $depHeadColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's present employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}}, 'P')">
+						{{$department->sum('p')}}
+					</td>
+					<td class="center cursor-pointer text-primary {{ $depHeadColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's absent employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}}, 'A')">
+						{{$dab}}
+					</td>
+					<td class="center cursor-pointer text-primary {{ $depHeadColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's holiday employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}},'H')">
+						{{$department->sum('h')}}
+					</td>
+					<td class="center cursor-pointer text-primary {{ $depHeadColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's on leave employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}},'L')">
+						{{$department->sum('l')}}
+					</td>
+					<td class="center @if($dtperot > 80)bg-danger @elseif($dtperot > 50)bg-warning @elseif($dtperot > 0)bg-shadow @endif ">
+							{{$dtperot}}
+					</td>
 				</tr>
-				@foreach($area as $key2 => $department)
+				@if(in_array($key2, [52, 65]) && $key == 1)
+				@foreach($department as $key3 => $section)
+					@php 
+						$sectionName = $libSection[$key3]['hr_section_name']??'';
+						$st = $section->t;
+						$su = $section->u;
+						$sab = $section->a;
+						$sotu = $st - $su;
+						$stperot = round(($sab/($sotu == 0?1:$sotu))*100,2);
+						$sectionGroup = $attCusSubDetails[$key3]??'';
+					@endphp
 					<tr >
-						@php
-							$departmentName = $libDepartment[$key2]['hr_department_name']??'';
-							$dt = $department->sum('t');
-							$du = $department->sum('u');
-							$dab = $department->sum('a');
-							$dotu = $dt - $du;
-							$dtperot = round(($dab/($dotu == 0?1:$dotu))*100,2);
-							$headColor = $departmentName == 'PRODUCTION' && $key == 1?'bg-default':'';
-						@endphp
-						<td class="dept-title cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}})"> {{ $departmentName }}</td>
-						<td class="center {{ $headColor }}">
+						<td class="sec-title cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}})"> 
+							&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; {{$sectionName}}  &nbsp; @if(in_array($key3, $secGroupKey)) ( Sub-Total ) @endif
+						</td>
+						<td class="center @if($sectionGroup != '') bg-default @endif">
 							0
 						</td>
-						<td class="center cursor-pointer text-primary {{ $headColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}})">
-							{{$dt}}
+						<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}})">
+							{{$st}}
 						</td>
-						<td class="center {{ $headColor }}">
-							{{$dotu}}
+						<td class="center @if($sectionGroup != '') bg-default @endif">
+							{{$sotu}}
 						</td>
-						<td class="center cursor-pointer text-primary {{ $headColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's present employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}}, 'P')">
-							{{$department->sum('p')}}
+						<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's present employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}}, 'P')">
+							{{$section->p}}
 						</td>
-						<td class="center cursor-pointer text-primary {{ $headColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's absent employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}}, 'A')">
-							{{$dab}}
+						<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's absent employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}}, 'A')">
+							{{$sab}}
 						</td>
-						<td class="center cursor-pointer text-primary {{ $headColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's holiday employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}},'H')">
-							{{$department->sum('h')}}
+						<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's holiday employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}},'H')">
+							{{$section->h}}
 						</td>
-						<td class="center cursor-pointer text-primary {{ $headColor }}" data-toggle="tooltip" data-placement="top" title="Preview {{$departmentName}} department's on leave employees" onclick="getSeeEmployeeList('department',{{$key2}},{{$key}},'L')">
-							{{$department->sum('l')}}
+						<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's on leave employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}},'L')">
+							{{$section->l}}
 						</td>
-						<td class="center @if($dtperot > 80)bg-danger @elseif($dtperot > 50)bg-warning @elseif($dtperot > 0)bg-shadow @endif ">
-								{{$dtperot}}
+						<td class="center @if($stperot > 80)bg-danger @elseif($stperot > 50)bg-warning @elseif($stperot > 0)bg-shadow @endif ">
+								{{$stperot}}
 						</td>
 					</tr>
-					@if($departmentName == 'PRODUCTION' && $key == 1)
-					@foreach($department as $key3 => $section)
+					
+					@if($sectionGroup != '')
+					@foreach($sectionGroup as $key4 => $subsection)
+					<tr class="subsection-row">
 						@php 
-							$sectionName = $libSection[$key3]['hr_section_name']??'';
-							$st = $section->t;
-							$su = $section->u;
-							$sab = $section->a;
-							$sotu = $st - $su;
-							$stperot = round(($sab/($sotu == 0?1:$sotu))*100,2);
-							$sectionGroup = $attCusSubDetails[$key3]??'';
+							$subSecName = $libSubSection[$key4]['hr_subsec_name']??'Others';
+							$ct = $subsection->t - $subsection->u;
+							$per = round(($subsection->a/($ct == 0?1:$ct))*100,2);
 						@endphp
-						<tr >
-							<td class="sec-title cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}})"> 
-								&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; {{$sectionName}}  &nbsp; @if(in_array($key3, [126,127])) ( Sub-Total ) @endif
-							</td>
-							<td class="center @if($sectionGroup != '') bg-default @endif">
-								0
-							</td>
-							<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}})">
-								{{$st}}
-							</td>
-							<td class="center @if($sectionGroup != '') bg-default @endif">
-								{{$sotu}}
-							</td>
-							<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's present employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}}, 'P')">
-								{{$section->p}}
-							</td>
-							<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's absent employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}}, 'A')">
-								{{$sab}}
-							</td>
-							<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's holiday employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}},'H')">
-								{{$section->h}}
-							</td>
-							<td class="center cursor-pointer text-primary @if($sectionGroup != '') bg-default @endif" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's on leave employees" onclick="getSeeEmployeeList('section',{{$key3}},{{$key}},'L')">
-								{{$section->l}}
-							</td>
-							<td class="center @if($stperot > 80)bg-danger @elseif($stperot > 50)bg-warning @elseif($stperot > 0)bg-shadow @endif ">
-									{{$stperot}}
-							</td>
-						</tr>
-						
-						@if($sectionGroup != '')
-						@foreach($sectionGroup as $key4 => $subsection)
-						<tr class="subsection-row">
-							@php 
-								$subSecName = $libSubSection[$key4]['hr_subsec_name']??'Others';
-								$ct = $subsection->t - $subsection->u;
-								$per = round(($subsection->a/($ct == 0?1:$ct))*100,2);
-							@endphp
-							<td class="cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}})">
-								&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; {{$subSecName}}
-							</td>
-							<td class="center">
-								0
-							</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}})">{{$subsection->t}}</td>
-							<td class="center">{{$ct}}</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's present employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}}, 'P')">{{$subsection->p}}</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's absent employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}}, 'A')">{{$subsection->a}}</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's holiday employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}},'H')">{{$subsection->h}}</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's on leave employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}},'L')">{{$subsection->l}}</td>
+						<td class="cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}})">
+							&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; {{$subSecName}}
+						</td>
+						<td class="center">
+							0
+						</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}})">{{$subsection->t}}</td>
+						<td class="center">{{$ct}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's present employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}}, 'P')">{{$subsection->p}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's absent employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}}, 'A')">{{$subsection->a}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's holiday employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}},'H')">{{$subsection->h}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$subSecName}} sub-section's on leave employees" onclick="getSeeEmployeeList('subSection',{{$key4}},{{$key}},'L')">{{$subsection->l}}</td>
 
-							<td class="center @if($per > 80)bg-danger @elseif($per > 50)bg-warning @elseif($per > 0)bg-shadow @endif ">
-								{{$per}}
-							</td>
-						</tr>
-						@endforeach
-						@endif
-
+						<td class="center @if($per > 80)bg-danger @elseif($per > 50)bg-warning @elseif($per > 0)bg-shadow @endif ">
+							{{$per}}
+						</td>
+					</tr>
 					@endforeach
 					@endif
+
 				@endforeach
+				@endif
 			@endforeach
+			@php
+				$typeWiseSum = $attSummary[$key];
+				$typeCtot = $typeWiseSum->t - $typeWiseSum->u;
+				$typePerot = round(($typeWiseSum->a/($typeCtot == 0?1:$typeCtot))*100,2);
+			@endphp
+			<tr>
+				<td class="center"><b>Total @if($key == 1) OT @else Non-OT @endif Holder Summary</b></td>
+				<td class="center"><b>0</b></td>
+				<td class="center"><b>{{ $typeWiseSum->t }}</b></td>
+				<td class="center"><b>{{ $typeCtot }}</b></td>
+				<td class="center"><b>{{ $typeWiseSum->p }}</b></td>
+				<td class="center"><b>{{ $typeWiseSum->a }}</b></td>
+				<td class="center"><b>{{ $typeWiseSum->h }}</b></td>
+				<td class="center"><b>{{ $typeWiseSum->l }}</b></td>
+				<td class="center @if($typePerot > 80)bg-danger @elseif($typePerot > 50)bg-warning @elseif($typePerot > 0)bg-shadow @endif "><b>
+					{{$typePerot}}</b>
+				</td>
+			</tr>
 		</table>
 	</div>
 	<div style="page-break-after: always;"></div>

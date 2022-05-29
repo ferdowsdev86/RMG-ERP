@@ -191,10 +191,14 @@ export default {
         addRow() {
             let k = this.items.length-1;
             let itemLength = this.items.length;
-            if(this.items[k].item_id === ''){
-                itemLength = 0
-                this.removeRow(k, this.items[k]);
+
+            if (typeof this.items[k] !== 'undefined') {
+                if(this.items[k].item_id === ''){
+                    itemLength = 0
+                    this.removeRow(k, this.items[k]);
+                }
             }
+            
 
             if(itemLength === 0 || (this.items[k] && this.items[k].item_id !== '')){
                 this.items.push({
@@ -213,6 +217,7 @@ export default {
             }
         },
         onItemChange(item, k){
+            console.log(item,k);
             if(item.item_name.length > 0 && item.item_name !== ' '){
                 axios.get(this.url+'/store/item-autocomplete', {
                     params: {name: item.item_name}

@@ -761,7 +761,7 @@ $stl_type = 'B';
             // dd($data);
 
             if ($data->save()) {
-                $stl_id = $data->id;
+                $stl_id = $data->stl_id;
                 // dd($data);
                 $this->logFileWrite("New Style Saved", $stl_id);
 
@@ -3000,7 +3000,7 @@ $stl_type = 'B';
             //dd($data);
 
             if ($data->save()) {
-                $stl_id = $data->id;
+                $stl_id = $data->stl_id;
                 // Store Style Special Machine
                 $this->logFileWrite("New Style Saved", $stl_id);
 

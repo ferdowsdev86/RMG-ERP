@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="iq-accordion career-style mat-style  ">
+        <div class="iq-accordion career-style mat-style dropdown-menu-select ">
             <div class="overlay"></div>
             <div class="iq-card iq-accordion-block mb-3 accordion-active job-card-accordion">
                 <div class="active-mat clearfix">
@@ -44,7 +44,7 @@
             </div>
         </div>
 
-        <div class="page-content content-show">
+        <div class="page-content content-show table-section-content">
             <router-view :key="$route.path" :params="fields" ></router-view>
         </div>
     </div>
@@ -177,7 +177,13 @@
         animation-timing-function: cubic-bezier(.3,.5,0,1);
         display: flex;
         flex-direction: column;
-        
     }
-    
+    .dropdown-menu-select{
+        position: relative;
+        z-index: 1;
+    }
+    .table-section-content{
+        position: relative;
+        z-index: 0
+    }
 </style>

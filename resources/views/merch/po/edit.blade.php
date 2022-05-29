@@ -214,7 +214,7 @@
 		                	</div>
 		                	<div class="col">
 		                		<div class="form-group has-float-label has-required mb-0">
-                                	<input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $po->po_qty }}" required @if(in_array($order->mr_buyer_b_id, [68, 47])) readonly @endif>
+                                	<input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $po->po_qty }}" required readonly>
                                     <input type="hidden" id="previous_quantity" value="{{ $po->po_qty }}">
                                     <label  for="quantity">Po Quantity </label>
                                 </div>
@@ -424,7 +424,7 @@
 	        data: form.serialize(), // serializes the form's elements.
 	        success: function(response)
 	        {
-	         	console.log(response);
+	         	// console.log(response);
         		$.notify(response.message, response.type);
 	          	if(response.type === 'success'){
 	            	setTimeout(function() {

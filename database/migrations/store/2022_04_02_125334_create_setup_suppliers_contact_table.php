@@ -13,18 +13,21 @@ class CreateSetupSuppliersContactTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('setup_suppliers_contact', function (Blueprint $table) {
-            $table->id();
-            $table->integer('supplier_id');
-            $table->string('name');
-            $table->string('address');
-            $table->string('phone');
-            $table->integer('status')->default(1);
-            $table->integer('created_by')->default(0);
-            $table->integer('updated_by')->default(0);
-            $table->softDeletes();
-            $table->timestamps();
-        });
+        if(!Schema::connection('mysql_store')->hasTable('setup_suppliers_contact')){
+            Schema::connection('mysql_store')->create('setup_suppliers_contact', function (Blueprint $table) {
+                $table->id();
+                $table->integer('supplier_id');
+                $table->string('name');
+                $table->string('address');
+                $table->string('phone');
+                $table->integer('status')->default(1);
+                $table->integer('created_by')->default(0);
+                $table->integer('updated_by')->default(0);
+                $table->softDeletes();
+                $table->timestamps();
+            });
+        }
+        
     }
 
     /**

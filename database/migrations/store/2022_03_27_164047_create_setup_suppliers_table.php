@@ -13,19 +13,22 @@ class CreateSetupSuppliersTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('setup_suppliers', function (Blueprint $table) {
-            $table->id();
-            $table->string('sup_name');
-            $table->string('sup_address');
-            $table->string('phone',20);
-            $table->string('email');
-            $table->string('sup_type');
-            $table->integer('status')->default(1);
-            $table->integer('created_by')->default(0);
-            $table->integer('updated_by')->default(0);
-            $table->softDeletes();
-            $table->timestamps(); 
-        });
+        if(!Schema::connection('mysql_store')->hasTable('setup_suppliers')){
+            Schema::connection('mysql_store')->create('setup_suppliers', function (Blueprint $table) {
+                $table->id();
+                $table->string('sup_name');
+                $table->string('sup_address');
+                $table->string('phone',20);
+                $table->string('email');
+                $table->string('sup_type');
+                $table->integer('status')->default(1);
+                $table->integer('created_by')->default(0);
+                $table->integer('updated_by')->default(0);
+                $table->softDeletes();
+                $table->timestamps(); 
+            });
+        }
+        
     }
 
     /**

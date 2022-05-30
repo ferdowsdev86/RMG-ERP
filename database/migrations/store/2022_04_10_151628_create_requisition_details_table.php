@@ -13,16 +13,19 @@ class CreateRequisitionDetailsTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('requisition_details', function (Blueprint $table) {
-            $table->id();
-            $table->integer('requisition_id');
-            $table->integer('item_id');
-            $table->integer('uom_id');
-            $table->integer('qty');
-            $table->float('receive_qty');
-            $table->text('description');
-            $table->timestamps();
-        });
+        if(!Schema::connection('mysql_store')->hasTable('requisition_details')){
+            Schema::connection('mysql_store')->create('requisition_details', function (Blueprint $table) {
+                $table->id();
+                $table->integer('requisition_id');
+                $table->integer('item_id');
+                $table->integer('uom_id');
+                $table->integer('qty');
+                $table->float('receive_qty');
+                $table->text('description');
+                $table->timestamps();
+            });
+        }
+        
     }
 
     /**

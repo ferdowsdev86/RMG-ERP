@@ -13,15 +13,17 @@ class CreateSetupRacksTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('setup_racks', function (Blueprint $table) {
-            $table->id();
-            $table->string('rack_name');
-            $table->integer('status')->default(1);
-            $table->integer('created_by')->default(0);
-            $table->integer('updated_by')->default(0);
-            $table->softDeletes();
-            $table->timestamps();
-        });
+        if(!Schema::connection('mysql_store')->hasTable('setup_racks')){
+            Schema::connection('mysql_store')->create('setup_racks', function (Blueprint $table) {
+                $table->id();
+                $table->string('rack_name');
+                $table->integer('status')->default(1);
+                $table->integer('created_by')->default(0);
+                $table->integer('updated_by')->default(0);
+                $table->softDeletes();
+                $table->timestamps();
+            });
+        }
     }
 
     /**

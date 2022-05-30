@@ -980,6 +980,144 @@
     </div>
     <!-- End :: Order Po Details Report -->
 
+    <!-- Start :: TNA Report (Arman)-->
+    <div v-else-if="fields.report_type === 'tna'">
+      <div class="row" v-if="loader">
+        <div class="col">
+          <div class="panel">
+            <div class="panel-body pt-5">
+              <div class="pageload report-section-fixed">
+                <div class="animationLoading">
+                  <div id="container-loader">
+                    <div id="one"></div>
+                    <div id="two"></div>
+                    <div id="three"></div>
+                  </div>
+                  <div id="four"></div>
+                  <div id="five"></div>
+                  <div id="six"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-else class="row">
+        <div class="col-sm-12" id="printarea">
+          <div class="panel">
+            <div class="panel-body" id="report-section">
+              <div class="headline">
+                <div class="row">
+                  <div class="col-sm-3" style="width: 25%; float: left">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary hidden-print"
+                      @click="printFunction()"
+                      data-toggle="tooltip"
+                      data-placement="top"
+                      title=""
+                      data-original-title="Print Report"
+                      style="font-size: 14px"
+                    >
+                      <i class="las la-print"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-info hidden-print"
+                      @click="excelDownload()"
+                      data-toggle="tooltip"
+                      data-placement="top"
+                      title=""
+                      data-original-title="Excel Download"
+                      style="font-size: 14px"
+                    >
+                      <i class="fa fa-file-excel-o"></i>
+                    </button>
+                  </div>
+                  <div class="col-sm-6" style="width: 50%; float: left">
+                    <h4
+                      style="
+                        margin: 4px 10px;
+                        font-weight: bold;
+                        text-align: center;
+                        text-transform: capitalize;
+                      "
+                    >
+                      {{ reportName }} Report
+                    </h4>
+                  </div>
+                </div>
+              </div>
+              <div class="report-section-fixed" v-on:scroll="onScroll">
+                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
+                    <template v-if="fields.tna_type === 'Style'">
+                      <thead>
+                        <th class="text-center">SL</th>
+                        <th class="text-center">Buyer</th>
+                        <th class="text-center">Style</th>
+                        <th class="text-center">Style TNA</th>
+                      </thead>
+                      <tbody>
+                          <tr v-if="resultData.length === 0">
+                              <td colspan="20">
+                                  <p class="text-center">No Data Found!</p>
+                              </td>
+                          </tr>
+                          <template v-else>
+                              <tr v-for="(item,index) in resultData" :key="index">
+                                  <td class="text-center">{{index+1}}</td>
+                                  <td class="text-center">{{item.b_name}}</td>
+                                  <td class="text-center">{{item.stl_no}}</td>
+                                  <td>
+                                    <template v-for="(style_action,actionIndex) in item.style_tna_actions">
+                                        <button class="btn mr-3 my-3" :class="style_action.btn_type" :key="actionIndex">{{ style_action.tna_library_name }}</button>
+                                    </template>
+                                  </td>
+                              </tr>
+                          </template>
+                      </tbody>
+                    </template>
+                   
+                    <template v-if="fields.tna_type === 'Order'">
+                      <thead>
+                        <th class="text-center">SL</th>
+                        <th class="text-center">Buyer</th>
+                        <th class="text-center">Style</th>
+                        <th class="text-center">Order</th>
+                        <th class="text-center">Order TNA</th>
+                      </thead>
+                      <tbody>
+                          <tr v-if="resultData.length === 0">
+                              <td colspan="20">
+                                  <p class="text-center">No Data Found!</p>
+                              </td>
+                          </tr>
+                          <template v-else>
+                              <tr v-for="(item,index) in resultData" :key="index">
+                                  <td class="text-center">{{index+1}}</td>
+                                  <td class="text-center">{{item.b_name}}</td>
+                                  <td class="text-center">{{item.stl_no}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.order_code}}</td>
+                                  <td v-if="fields.tna_type === 'Order'">
+                                    <template v-for="(order_action,actionIndex) in item.order_tna_actions">
+                                        <button class="btn mr-3 my-3" :class="order_action.btn_type" :key="actionIndex">{{ order_action.tna_library_name }}</button>
+                                    </template>
+                                  </td>
+                              </tr>
+                          </template>
+                      </tbody>
+                    </template>
+                    
+                  
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End :: TNA Report -->
+
     <!-- Start :: Dynamic Report Builder (Arman)-->
     <div v-else>
       <div class="row" v-if="loader">
@@ -1205,7 +1343,7 @@ export default {
       dataLimit: 100,
       clientHeight: 0,
       urldata: "",
-      staticReports:["po_cutting_sheet","capacity_utilization","load_vs_capacity","order_po_details" ]
+      staticReports:["po_cutting_sheet","capacity_utilization","load_vs_capacity","order_po_details","tna" ]
     };
   },
   props: ["attributes", "fields", "availcolumn"],

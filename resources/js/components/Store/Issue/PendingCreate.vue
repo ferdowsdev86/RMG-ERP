@@ -5,20 +5,25 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class='row'>
-                            <div class='col-xs-12 col-sm-2 pr0'>
+                            <div class='col-xs-12 col-sm-4 pr0'>
+                                <div class="form-group has-float-label mb-0">
+                                    <input type="text" class="form-control" autofocus id="bar_code" @input="addItem()" v-model="fields.bar_code" placeholder="Bar Code">
+                                    <label for="bar_code">Bar Code </label>
+                                </div>
+                            </div>
+                            <div class='col-xs-12 col-sm-2 pl-0 pr-0'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="text" class="form-control" id="unit" placeholder="Unit name" :value="attributes.requisition.unit_name" readonly>
                                     <input type="hidden" v-model="fields.requisition_id">
                                     <label for="unit">Unit </label>
                                 </div>
                             </div>
-                            <div class='col-xs-12 col-sm-4 pl-0 pr-0'>
+                            <div class="col-sm-4">
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="text" class="form-control" id="department" placeholder="department name" :value="attributes.requisition.department_name" readonly>
                                     <label for="department">Department </label>
                                 </div>
                             </div>
-                            <div class="col-sm-4"></div>
                             <div class='col-xs-12 col-sm-2'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="date" class="form-control" id="serviceDate" placeholder="Issue Date" v-model="fields.issue_date" required>
@@ -48,7 +53,7 @@
                         </thead>
                         
                         <tbody class="xyz-body">
-                            <tr v-for="(item, k) in items" :key="k" class="text-center active">
+                            <tr v-for="(item, k) in selectedItems" :key="k" class="text-center active">
                                 <td>{{k+1}}</td>
                                 <td>
                                     <input type="hidden" v-model="item.item_id" >
@@ -118,11 +123,13 @@ export default {
             url: window.location.origin,
             fields:{
                 unit_id: '',
+                bar_code: '',
                 department_id: 67,
                 sub_total: 0,
             },
             items:[],
             getItems: [],
+            selectedItems: [],
             selectedKey: ''
         };
     },
@@ -149,48 +156,6 @@ export default {
     },
     
     methods: {
-        onInputChange(text) {
-            if(this.fields.sup_name.length > 0 && this.fields.sup_name !== ' '){
-                axios.get(this.url+'/store/supplier-autocomplete', {
-                    params: {name: text}
-                })
-                .then(response => {
-                    if(response.data.type === 'success'){
-                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-                        this.getSupplier = resultArray;
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                        this.getSupplier = [];
-                    }
-                })
-            }else{
-                this.getSupplier = [];
-            }
-        },
-        getSuggestionValue(suggestion) {
-            this.fields.sup_name = suggestion.item.sup_name;
-            this.fields.supplier_id = suggestion.item.id;
-            return suggestion.item.sup_name;
-        },
-        getItemValue(suggestion) {
-            let k = this.selectedKey;
-           
-            this.items[k] = suggestion.item;
-            this.addRow();
-            this.calculateTotal();
-            return suggestion.item.item_name;
-
-        },
-        getItemSelected(suggestion, k) {
-            
-        },
-        onSelected(data) {
-            this.$refs.challanno.focus();
-            this.$refs.challanno.select(); 
-        },
-        itemFocus(k){
-            this.selectedKey = k;
-        },
         calculateValue(k){
             let items = this.attributes.requisition.details;
             let stockQty = items[k].stock_qty;
@@ -279,32 +244,34 @@ export default {
                 console.log(error)
             })
         },
-        
-        removeRow(index, store_recieve) {
-            var idx = this.items.indexOf(store_recieve);
-            if (idx > -1) {
-                this.items.splice(idx, 1);
+    
+        addItem(){
+            let item_length = this.fields.bar_code.length;
+            if(item_length === 12){
+                
+                let bar_code = this.fields.bar_code;
+                let item_id = parseInt(bar_code.slice(0, 6));
+                let pcs = parseInt(bar_code.slice(6, 11));
+                let weight = parseF(bar_code.slice(6, 11));
+                console.log(item_id, weight);
+
+                // axios.get(this.url+'/store/store-issue-auto-complete', {
+                //     params: {
+                //         bar_code: bar_code,
+                //         items : this.items
+                //     }
+                // })
+                // .then(response => {
+                //     console.log(response.data)
+                //     // $.notify(response.data.message, response.data.type);
+                //     // if(response.data.type === 'success'){
+                //     //     this.pushItemList(response.data.value);
+                //     // }
+                // })
             }
-            this.calculateTotal()
         },
-        onItemChange(item, k){
-            if(item.item_name.length > 0 && item.item_name !== ' '){
-                axios.get(this.url+'/store/item-autocomplete', {
-                    params: {name: item.item_name}
-                })
-                .then(response => {
-                    // console.log(response.data)
-                    if(response.data.type === 'success'){
-                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-                        this.getItems = resultArray;
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                        this.getItems = [];
-                    }
-                })
-            }else{
-                this.getItems = [];
-            }
+        pushItemList() {
+
         }
     },
     mounted() {
@@ -313,7 +280,7 @@ export default {
         this.fields.unit_id = this.attributes.requisition.unit_id;
         this.fields.department_id = this.attributes.requisition.department_id;
         this.fields.requisition_id = this.attributes.requisition.id;
-        this.calculateTotal();
+        // this.calculateTotal();
     }
 };
 </script>

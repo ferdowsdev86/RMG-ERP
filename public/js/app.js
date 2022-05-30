@@ -20455,6 +20455,11 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueCreate",
   data: function data() {
@@ -20462,11 +20467,13 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       fields: {
         unit_id: '',
+        bar_code: '',
         department_id: 67,
         sub_total: 0
       },
       items: [],
       getItems: [],
+      selectedItems: [],
       selectedKey: ''
     };
   },
@@ -20491,49 +20498,6 @@ __webpack_require__.r(__webpack_exports__);
     // }
   },
   methods: {
-    onInputChange: function onInputChange(text) {
-      var _this = this;
-
-      if (this.fields.sup_name.length > 0 && this.fields.sup_name !== ' ') {
-        axios.get(this.url + '/store/supplier-autocomplete', {
-          params: {
-            name: text
-          }
-        }).then(function (response) {
-          if (response.data.type === 'success') {
-            var resultArray = $.map(response.data.value, function (value, index) {
-              return [value];
-            });
-            _this.getSupplier = resultArray;
-          } else {
-            $.notify(response.data.message, response.data.type);
-            _this.getSupplier = [];
-          }
-        });
-      } else {
-        this.getSupplier = [];
-      }
-    },
-    getSuggestionValue: function getSuggestionValue(suggestion) {
-      this.fields.sup_name = suggestion.item.sup_name;
-      this.fields.supplier_id = suggestion.item.id;
-      return suggestion.item.sup_name;
-    },
-    getItemValue: function getItemValue(suggestion) {
-      var k = this.selectedKey;
-      this.items[k] = suggestion.item;
-      this.addRow();
-      this.calculateTotal();
-      return suggestion.item.item_name;
-    },
-    getItemSelected: function getItemSelected(suggestion, k) {},
-    onSelected: function onSelected(data) {
-      this.$refs.challanno.focus();
-      this.$refs.challanno.select();
-    },
-    itemFocus: function itemFocus(k) {
-      this.selectedKey = k;
-    },
     calculateValue: function calculateValue(k) {
       var items = this.attributes.requisition.details;
       var stockQty = items[k].stock_qty;
@@ -20621,47 +20585,37 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    removeRow: function removeRow(index, store_recieve) {
-      var idx = this.items.indexOf(store_recieve);
+    addItem: function addItem() {
+      var item_length = this.fields.bar_code.length;
 
-      if (idx > -1) {
-        this.items.splice(idx, 1);
+      if (item_length === 12) {
+        var bar_code = this.fields.bar_code;
+        var item_id = parseInt(bar_code.slice(0, 6));
+        var pcs = parseInt(bar_code.slice(6, 11));
+        var weight = parseF(bar_code.slice(6, 11));
+        console.log(item_id, weight); // axios.get(this.url+'/store/store-issue-auto-complete', {
+        //     params: {
+        //         bar_code: bar_code,
+        //         items : this.items
+        //     }
+        // })
+        // .then(response => {
+        //     console.log(response.data)
+        //     // $.notify(response.data.message, response.data.type);
+        //     // if(response.data.type === 'success'){
+        //     //     this.pushItemList(response.data.value);
+        //     // }
+        // })
       }
-
-      this.calculateTotal();
     },
-    onItemChange: function onItemChange(item, k) {
-      var _this2 = this;
-
-      if (item.item_name.length > 0 && item.item_name !== ' ') {
-        axios.get(this.url + '/store/item-autocomplete', {
-          params: {
-            name: item.item_name
-          }
-        }).then(function (response) {
-          // console.log(response.data)
-          if (response.data.type === 'success') {
-            var resultArray = $.map(response.data.value, function (value, index) {
-              return [value];
-            });
-            _this2.getItems = resultArray;
-          } else {
-            $.notify(response.data.message, response.data.type);
-            _this2.getItems = [];
-          }
-        });
-      } else {
-        this.getItems = [];
-      }
-    }
+    pushItemList: function pushItemList() {}
   },
   mounted: function mounted() {
     this.items = this.attributes.requisition.details;
     this.fields.issue_date = this.attributes.idate;
     this.fields.unit_id = this.attributes.requisition.unit_id;
     this.fields.department_id = this.attributes.requisition.department_id;
-    this.fields.requisition_id = this.attributes.requisition.id;
-    this.calculateTotal();
+    this.fields.requisition_id = this.attributes.requisition.id; // this.calculateTotal();
   }
 });
 
@@ -20839,7 +20793,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "StoreReceiveList",
+  name: "StoreIssueList",
   data: function data() {
     return {
       url: window.location.origin,
@@ -20905,10 +20859,14 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['dbdata'],
-  mounted: function mounted() {// console.log('hi');
+  mounted: function mounted() {// this.$nextTick(() => {
+    //     setTimeout(() => {
+    //             this.$refs.focusSearch.$refs.input.focus()
+    //         })
+    //     })            
   },
   created: function created() {
-    this.tableData = this.dbdata; // console.log(this.tableData);
+    this.tableData = this.dbdata;
   },
   computed: {
     filteredData: function filteredData() {
@@ -20935,7 +20893,8 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       return this.tableData;
-    }
+    },
+    searchModify: function searchModify() {}
   },
   methods: {
     filterUnit: function filterUnit(item) {
@@ -20965,7 +20924,51 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
-    }
+    },
+    onSearchInput: function onSearchInput() {
+      var _this = this;
+
+      var req_no = this.search;
+
+      if (req_no.length === 10 && req_no !== ' ') {
+        axios.get(this.url + '/store/requisition-auto-redirect', {
+          params: {
+            req_no: req_no
+          }
+        }).then(function (response) {
+          var req_id = response.data.value.id;
+
+          if (typeof req_id !== 'undefined') {
+            var req_url = _this.url + '/store/issue-pending/' + req_id;
+            window.location.href = req_url;
+          }
+        });
+      } else {
+        console.log('Something wrong!!');
+      }
+    } // ,
+    // onItemCodeChange(item, k){
+    //     let item_length = item.item_code.length;
+    //     if(item_length === 10 && item.item_code !== ' '){
+    //         console.log(item,k);
+    //         axios.get(this.url+'/store/item-code-autocomplete', {
+    //             params: {item_code: item.item_code}
+    //         })
+    //         .then(response => {
+    //             // console.log(response.data)
+    //             if(response.data.type === 'success'){
+    //                 let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
+    //                 this.getItems = resultArray;
+    //             }else{
+    //                 $.notify(response.data.message, response.data.type);
+    //                 this.getItems = [];
+    //             }
+    //         })
+    //     }else{
+    //         this.getItems = [];
+    //     }
+    // }
+
   }
 });
 
@@ -130628,7 +130631,47 @@ var render = function () {
         _c("div", { staticClass: "panel panel-info border-panel" }, [
           _c("div", { staticClass: "panel-body" }, [
             _c("div", { staticClass: "row" }, [
-              _c("div", { staticClass: "col-xs-12 col-sm-2 pr0" }, [
+              _c("div", { staticClass: "col-xs-12 col-sm-4 pr0" }, [
+                _c("div", { staticClass: "form-group has-float-label mb-0" }, [
+                  _c("input", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.fields.bar_code,
+                        expression: "fields.bar_code",
+                      },
+                    ],
+                    staticClass: "form-control",
+                    attrs: {
+                      type: "text",
+                      autofocus: "",
+                      id: "bar_code",
+                      placeholder: "Bar Code",
+                    },
+                    domProps: { value: _vm.fields.bar_code },
+                    on: {
+                      input: [
+                        function ($event) {
+                          if ($event.target.composing) {
+                            return
+                          }
+                          _vm.$set(_vm.fields, "bar_code", $event.target.value)
+                        },
+                        function ($event) {
+                          return _vm.addItem()
+                        },
+                      ],
+                    },
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "bar_code" } }, [
+                    _vm._v("Bar Code "),
+                  ]),
+                ]),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "col-xs-12 col-sm-2 pl-0 pr-0" }, [
                 _c(
                   "div",
                   {
@@ -130676,7 +130719,7 @@ var render = function () {
                 ),
               ]),
               _vm._v(" "),
-              _c("div", { staticClass: "col-xs-12 col-sm-4 pl-0 pr-0" }, [
+              _c("div", { staticClass: "col-sm-4" }, [
                 _c(
                   "div",
                   {
@@ -130702,8 +130745,6 @@ var render = function () {
                   ]
                 ),
               ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col-sm-4" }),
               _vm._v(" "),
               _c("div", { staticClass: "col-xs-12 col-sm-2" }, [
                 _c(
@@ -130767,7 +130808,7 @@ var render = function () {
               _c(
                 "tbody",
                 { staticClass: "xyz-body" },
-                _vm._l(_vm.items, function (item, k) {
+                _vm._l(_vm.selectedItems, function (item, k) {
                   return _c(
                     "tr",
                     { key: k, staticClass: "text-center active" },
@@ -131168,10 +131209,16 @@ var render = function () {
                                   _c("v-text-field", {
                                     staticClass: "search-modify",
                                     attrs: {
+                                      autofocus: "",
                                       "append-icon": "mdi-magnify",
                                       label: "Search",
                                       "single-line": "",
                                       "hide-details": "",
+                                    },
+                                    on: {
+                                      input: function ($event) {
+                                        return _vm.onSearchInput()
+                                      },
                                     },
                                     model: {
                                       value: _vm.search,

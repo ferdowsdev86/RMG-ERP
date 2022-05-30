@@ -51,7 +51,8 @@ class StyleController extends Controller
         $data['operationWiseSmv'] = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
         // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
         $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
-
+        $data['costingTemplate'] = DB::table('mr_cost_template')->pluck('name', 'id');
+        
         return view('merch.style.style-create', $data);
     }
 
@@ -706,11 +707,11 @@ class StyleController extends Controller
 
             $stl_type = $request->stl_order_type;
 
-            /* if ($request->stl_order_type == true){
-$stl_type = 'D';
-} else{
-$stl_type = 'B';
-}*/
+            /*if ($request->stl_order_type == true){
+                $stl_type = 'D';
+            } else{
+                $stl_type = 'B';
+            }*/
 
             //$stl_type = 'Development';
 

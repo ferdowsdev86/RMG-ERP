@@ -79,7 +79,7 @@
 
             .slide_upload {
                 width: auto;
-                height: 100px;
+                height: 80px;
                 position: relative;
                 cursor: pointer;
                 background: #eee;
@@ -92,6 +92,7 @@
                 width: 100%;
                 padding: 2px;
                 object-fit: cover;
+                height: 100%;
             }
 
             .slide_upload::before {
@@ -100,13 +101,30 @@
                 top: 50%;
                 color: rgb(8 155 171);
                 left: 50%;
-                font-size: 52px;
+                font-size: 50px;
                 margin-left: -17px;
-                margin-top: -37px;
+                margin-top: -38px;
             }
 
             span.toggle-handle.btn.btn-light {
                 width: 44px !important;
+            }
+            .close-button {
+                top: -5px;
+                line-height: 15px;
+            }
+            .opr-item span{
+                font-size:  10px;
+            }
+            .media-section{
+                width: 100%;
+                padding: 10px 17px;
+                /*height: calc(70vh);*/
+                height: 500px;
+                overflow-y: auto;
+            }
+            .panel-body {
+                padding: 20px;
             }
 
         </style>
@@ -133,6 +151,9 @@
             </div>
             @include('inc/message')
             <div class="panel">
+                <div class="panel-heading">
+                    <h4>Style Create</h4>
+                </div>
                 <div class="panel-body">
 
                     <div class="style_section">
@@ -142,15 +163,11 @@
                             'files' => true,
                             'id' => 'form-action',
                         ]) }}
+                         <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" required="required" readonly>
                         <div class="row">
-                            <div class="col-sm-6">
-                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development"
-                                    required="required" readonly>
-                                <!-- <span style="color: green">* Buyer Agent</span> -->
-                                <div class="row mt-3">
-
-                                    <div class="col-sm-6" id="buyerSection">
-
+                            <div class="col-sm-8">
+                                <div class="row">
+                                    <div class="col-sm-5 border-right">
                                         @php
                                             if (request()->bNewId) {
                                                 $bNewId = request()->bNewId;
@@ -190,22 +207,16 @@
                                         <div class="form-group has-float-label select-search-group">
 
                                             {{ Form::select('prd_type_id', $productType, null, [
-                                                'placeholder' => 'Select
-                                                                                                                                                                                                                                                                    Product Type',
-                                                'class' => 'col-xs-12 form-control',
+                                                'placeholder' => 'Select Product Type', 'class' => 'col-xs-12 form-control',
                                                 'id' => 'prd_type_id',
                                                 'required' => 'required',
                                             ]) }}
                                             <label for="prd_type_id"> Product Type </label>
                                         </div>
 
-
-
                                         <div class="form-group has-float-label select-search-group">
                                             {{ Form::select('gmt_id', $garmentsType, null, [
-                                                'placeholder' => 'Please Select
-                                                                                                                                                                                                                                                                    Garments Type',
-                                                'id' => 'gmt_id',
+                                                'placeholder' => 'Please Select Garments Type', 'id' => 'gmt_id',
                                                 'class' => 'form-control',
                                                 'required' => 'required',
                                             ]) }}
@@ -222,15 +233,15 @@
                                                 </div>
                                             @endhasanyrole
                                             {{-- @hasanyrole('Super Admin|Merch Admin')
-                                        <div class="col-sm-1 col-xs-1"
-                                            style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
-                                            <a href="{{ url('merch/setup/garments_type') }}"
-                                                class="btn btn-sm btn-primary"
-                                                style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;"
-                                                target="_blank" data-toggle="tooltip" data-placement="top" title=""
-                                                data-original-title="Add Germent Type"><i class="fa fa-plus"></i></a>
-                                        </div>
-                                        @endhasanyrole --}}
+                                            <div class="col-sm-1 col-xs-1"
+                                                style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
+                                                <a href="{{ url('merch/setup/garments_type') }}"
+                                                    class="btn btn-sm btn-primary"
+                                                    style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;"
+                                                    target="_blank" data-toggle="tooltip" data-placement="top" title=""
+                                                    data-original-title="Add Germent Type"><i class="fa fa-plus"></i></a>
+                                            </div>
+                                            @endhasanyrole --}}
                                         </div>
 
                                         <div class="form-group has-float-label">
@@ -239,11 +250,7 @@
                                             <div class="row">
                                                 <div class="col-sm-9">
                                                     {{ Form::select('se_id', [], null, [
-                                                        'placeholder' => 'Please Select
-                                                                                                                                                                                                                                                                                                                    season',
-                                                        'id' => 'se_id',
-                                                        'class' => 'form-control col-xs-12 ',
-                                                        'required' => 'required',
+                                                        'placeholder' => 'Please Select Season', 'id' => 'se_id', 'class' => 'form-control col-xs-12 ', 'required' => 'required',
                                                     ]) }}
                                                 </div>
 
@@ -257,93 +264,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="form-group has-float-label select-search-group has-required">
-                                            @php
-                                                $gender = [
-                                                    'Male' => 'Male',
-                                                    'Female' => 'Female',
-                                                    "Men's" => "Men's",
-                                                    'Ladies' => 'Ladies',
-                                                    'Boys/Girls' => 'Boys/Girls',
-                                                    'Girls' => 'Girls',
-                                                    "Women's" => "Women's",
-                                                    "Men's & Ladies" => "Men's & Ladies",
-                                                    'Baby Boys/Girls' => 'Baby Boys/Girls',
-                                                ];
-                                            @endphp
-                                            {{ Form::select('gender', $gender, null, [
-                                                'placeholder' => 'Please Select Gender',
-                                                'id' => 'gender',
-                                                'class' => 'form-control col-xs-12 ',
-                                                'required' => 'required',
-                                            ]) }}
-                                            <label for="gender"> Gender </label>
-
-                                        </div>
-
-                                        <div class="form-group">
-                                            <button style="width: 100px;" class="btn btn-success" type="submit">
-                                                Save &nbsp;
-                                            </button>
-                                        </div>
-
-
-                                    </div>
-
-                                    <div class="col-sm-6">
-                                        <div class="form-group has-float-label " id="style-form">
-                                            <input type="text" id="stl_no" name="stl_no" placeholder="Style Reference 1"
-                                                class="col-xs-12 form-control" autocomplete="off" required />
-                                            <label for="stl_no"> Style Reference 1 </label>
-                                        </div>
-                                        <div class="form-group">
-                                            <span id="error_stl_no"></span>
-                                        </div>
-                                        <div class="form-group">
-                                            <span id="error_stl_max_character"></span>
-                                        </div>
-
-                                        <div class="form-group has-float-label ">
-                                            <input type="text" id="stl_product_name" name="stl_product_name"
-                                                placeholder="Style Reference 2" autocomplete="off" class=" form-control" />
-                                            <label for="stl_product_name"> Style Reference 2</label>
-                                        </div>
-
-
-
-                                        <div>
-
-
-                                            <div class="row">
-                                                <div class="col-sm-6">
-                                                    <div class="form-group has-float-label">
-                                                        <input type="text" id="sewing_smv" name="operation_smv[]"
-                                                            placeholder="Enter Value" class=" form-control smv-calculate"
-                                                            autocomplete="off" required="number"
-                                                            required-allowing="float" />
-                                                        <label for="sewing_smv">Sewing SMV </label>
-                                                        <input type="hidden" name="smv_opr_id[]" value="2">
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <div class="form-group has-float-label">
-                                                        <input type="number" id="total_smv" name="stl_smv"
-                                                            placeholder="Enter Value" class=" form-control"
-                                                            autocomplete="off" required="number" required-allowing="float"
-                                                            readonly />
-                                                        <label for="total_smv">Total SMV </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div id="operationWiseSmvField" class="mb-3">
-                                        </div>
-                                        <div class="form-group has-float-label ">
-                                            <textarea name="stl_description" id="stl_description" placeholder="Enter Style Description"
-                                                class="form-control"></textarea>
-                                            <label for="stl_description"> Description</label>
-                                        </div>
-
+                                        
                                         <div class="form-group has-float-label select-search-group">
                                             {{ Form::select('mr_sample_style[]', $sampleType, null, [
                                                 'id' => 'mr_sample_style',
@@ -352,37 +273,85 @@
                                             ]) }}
                                             <label for="mr_sample_style"> Sample Type </label>
                                         </div>
+                                    </div>
+                                    <div class="col-sm-7 border-right">
+                                        <div class="media-section">
+                                            
+                                            <div class="core-selecting-area">
+                                                <div class="form-group">
+                                                    <button type="button" class="btn btn-outline-primary btn-sm" id="operationModalId"
+                                                        data-toggle="modal" data-target="#operationModal"
+                                                        style="width:145px;border-radius: 5px;">Select Operation</button>
+                                                    <div id="show_selected_operations" class="mb-3">
+                                                    </div>
+                                                </div>
+                                                <hr>
+                                                <div id="operationWiseSmvField" class="">
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group has-float-label mb-0">
+                                                            <input type="text" id="sewing_smv" name="operation_smv[]"
+                                                                placeholder="Enter Value" class=" form-control smv-calculate"
+                                                                autocomplete="off" required="number"
+                                                                required-allowing="float" />
+                                                            <label for="sewing_smv">Sewing SMV </label>
+                                                            <input type="hidden" name="smv_opr_id[]" value="2">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group has-float-label mb-0">
+                                                            <input type="number" id="total_smv" name="stl_smv"
+                                                                placeholder="Enter Value" class=" form-control"
+                                                                autocomplete="off" required="number" required-allowing="float"
+                                                                readonly />
+                                                            <label for="total_smv">Total SMV </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <hr>
+                                                <div class="form-group has-float-label  wash" style="display:none;">
+                                                    <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="modal"
+                                                        id="washTypeModalId" data-target="#washTypeSelectModal"
+                                                        style="border-radius: 5px;">Select Wash Type</button>
+                                                    @hasanyrole('Super Admin|Merch Admin')
+                                                        <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
+                                                            target="_blank" data-toggle="tooltip" data-placement="top" title=""
+                                                            data-original-title="Add Wash"><i class="fa fa-plus"></i></a>
+                                                    @endhasanyrole
+                                                </div>
+                                                <div id="show_selected_wash_type" class="mb-3"></div>
 
-
-
-                                        <div class="form-group file-zone ">
-
-                                            <label> Techpack Upload </label>
-                                            <input type="file" name="techpack" id="techpack" data-validation="mime size"
-                                                data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
-                                                data-validation-max-size="1M"
-                                                data-validation-error-msg-size="You can not upload file larger than 1MB"
-                                                data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
-                                            <span id="upload_error" class="red"
-                                                style="display: none; font-size: 14px;">You
-                                                can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
-                                                <1 MB).</span>
-
+                                                <div class="form-group mb-3">
+                                                    <button type="button" class="btn btn-outline-primary btn-sm" id="specialMachineModalId"
+                                                        data-toggle="modal" data-target="#specialMachineModal"
+                                                        style="width:145px;border-radius: 5px;">Special Machine</button>
+                                                </div>
+                                                <div id="show_selected_machines" class="mb-3"></div>
+                                                <div class="form-group ">
+                                                    <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="modal"
+                                                        id="sizeGroupModalId" data-target="#sizeGroupModal"
+                                                        style="border-radius: 5px;">Select Size Group</button>
+                                                    @hasanyrole('Super Admin|Merch Admin')
+                                                        <a id="size-group-buyer"
+                                                            href="{{ url('/merch/setup/productsize?buyer=&&p_type=') }}" target="_blank"
+                                                            class="addart btn btn-sm btn-outline-success" data-toggle="tooltip" data-placement="top"
+                                                            title="" data-original-title="Add Size Group"><i class="fa fa-plus"></i></a>
+                                                    @endhasanyrole
+                                                </div>
+                                                <div id="show_selected_size_group"></div>
+                                            </div>
                                         </div>
-
+                                        
                                     </div>
-                                    <div class="col-sm-12">
-
-
-                                    </div>
+                                    
                                 </div>
                             </div>
-                            <div class="col-sm-6 ">
-                                <label> Image </label>
-                                <div class="image-block mb-3">
+                            <div class="col-sm-4">
+                                <div class="image-block">
                                     <div class="row" id="multi-image-div" style="padding:0;">
                                         <div class="col-sm-3 multi-image">
-                                            <label class="slide_upload" for="file_image_0">
+                                            <label class="slide_upload mb-0" for="file_image_0">
                                                 <img id="imagepreview_0"
                                                     src='{{ asset('/assets/files/style/placeholder.png') }}'>
                                             </label>
@@ -393,54 +362,61 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="core-selecting-area">
-                                    <div class="form-group">
-                                        <button type="button" class="btn btn-primary btn-sm" id="operationModalId"
-                                            data-toggle="modal" data-target="#operationModal"
-                                            style="width:145px;border-radius: 5px;">Select Operation</button>
-                                        <div id="show_selected_operations" class="mb-3">
-                                        </div>
-                                    </div>
-                                    <div class="form-group has-float-label  wash" style="display:none;">
-                                        <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
-                                            id="washTypeModalId" data-target="#washTypeSelectModal"
-                                            style="border-radius: 5px;">Select Wash Type</button>
-                                        @hasanyrole('Super Admin|Merch Admin')
-                                            <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
-                                                target="_blank" data-toggle="tooltip" data-placement="top" title=""
-                                                data-original-title="Add Wash"><i class="fa fa-plus"></i></a>
-                                        @endhasanyrole
-                                    </div>
-                                    <div id="show_selected_wash_type" class="mb-3"></div>
+                                <hr>
+                                <div class="form-group has-float-label " id="style-form">
+                                    <input type="text" id="stl_no" name="stl_no" placeholder="Style Reference 1"
+                                        class="col-xs-12 form-control" autocomplete="off" required />
+                                    <label for="stl_no"> Style Reference 1 </label>
+                                </div>
+                                <div class="form-group">
+                                    <span id="error_stl_no"></span>
+                                </div>
+                                <div class="form-group">
+                                    <span id="error_stl_max_character"></span>
+                                </div>
 
-                                    <div class="form-group mb-3">
-                                        <button type="button" class="btn btn-primary btn-sm" id="specialMachineModalId"
-                                            data-toggle="modal" data-target="#specialMachineModal"
-                                            style="width:145px;border-radius: 5px;">Special Machine</button>
-                                    </div>
-                                    <div id="show_selected_machines" class="mb-3"></div>
-                                    <div class="form-group ">
-                                        <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
-                                            id="sizeGroupModalId" data-target="#sizeGroupModal"
-                                            style="border-radius: 5px;">Select Size Group</button>
-                                        @hasanyrole('Super Admin|Merch Admin')
-                                            <a id="size-group-buyer"
-                                                href="{{ url('/merch/setup/productsize?buyer=&&p_type=') }}" target="_blank"
-                                                class="addart btn btn-sm btn-info" data-toggle="tooltip" data-placement="top"
-                                                title="" data-original-title="Add Size Group"><i class="fa fa-plus"></i></a>
-                                        @endhasanyrole
-                                    </div>
-                                    <div id="show_selected_size_group"></div>
+                                <div class="form-group has-float-label ">
+                                    <input type="text" id="stl_product_name" name="stl_product_name"
+                                        placeholder="Style Reference 2" autocomplete="off" class=" form-control" />
+                                    <label for="stl_product_name"> Style Reference 2</label>
+                                </div>
+                                <div class="form-group has-float-label ">
+                                    <textarea name="stl_description" id="stl_description" rows="3" placeholder="Enter Style Description"
+                                        class="form-control"></textarea>
+                                    <label for="stl_description"> Description</label>
+                                </div>
+                                <div class="form-group file-zone ">
 
-
-
-
+                                    <label> Tech-pack Upload </label>
+                                    <input type="file" name="techpack" id="techpack" data-validation="mime size"
+                                        data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+                                        data-validation-max-size="1M"
+                                        data-validation-error-msg-size="You can not upload file larger than 1MB"
+                                        data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                    <span id="upload_error" class="red"
+                                        style="display: none; font-size: 14px;">You
+                                        can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+                                        <1 MB).</span>
 
                                 </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    
+                                    {{ Form::select('costing_template', $costingTemplate, null, [
+                                        'placeholder' => 'Please Costing addition',
+                                        'id' => 'costing-addition',
+                                        'class' => 'form-control col-xs-12 '
+                                    ]) }}
+                                    <label for="costing-addition"> Costing addition </label>
+
+                                </div>
+                                <hr>
+                                
+                                <div class="form-group">
+                                    <button style="width: 100px;" class="btn btn-success pull-right" type="submit">
+                                       <i class="fa fa-save"></i> Save &nbsp;
+                                    </button>
+                                </div>
                             </div>
-
-
-
                         </div>
 
                         {{ Form::close() }}

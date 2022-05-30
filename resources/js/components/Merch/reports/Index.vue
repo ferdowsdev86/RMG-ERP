@@ -508,6 +508,7 @@ export default {
       }
     },
     filter() {
+      let data = $.param(this.fields);
       if(this.fields.report_type === 'tna')
       {
           if(this.fields.tna_buyer)
@@ -516,7 +517,6 @@ export default {
             {
               if(this.fields.tna_template)
               {
-                let data = $.param(this.fields);
                 this.$router.push({
                   name: "filterReport",
                   params: { report_type: data },
@@ -531,7 +531,6 @@ export default {
                 $.notify('Buyer field value is required', 'error');
           }
       }else{
-        let data = $.param(this.fields);
         this.$router.push({
           name: "filterReport",
           params: { report_type: data },

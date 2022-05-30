@@ -63,10 +63,10 @@
                                             </span>
 
                                         </th>
-                                        <th v-if="fields.report_type === 'attendance'" v-for="addcol in getData.addColumnInfo" class="capitalize cursor-pointer text-center"> 
+                                        <th v-if="fields.report_type === 'attendance' || fields.report_type === 'absenteeism'" v-for="addcol in getData.addColumnInfo" class="capitalize cursor-pointer text-center"> 
                                             <span>{{ addcol }}</span>
                                         </th>
-                                        <th v-if="fields.report_type === 'attendance'" v-for="addcolsum in getData.addColumnSummary" class="capitalize cursor-pointer text-center"> 
+                                        <th v-if="fields.report_type === 'attendance' || fields.report_type === 'absenteeism'" v-for="addcolsum in getData.addColumnSummary" class="capitalize cursor-pointer text-center"> 
                                             <span>{{ addcolsum }}</span>
                                         </th>
                                     </tr>
@@ -86,7 +86,8 @@
                                                 {{ d[col.name] }}
                                             </p>
                                         </td>
-                                        <td v-if="fields.report_type === 'attendance'" v-for="addcol in getData.addColumnInfo" :class="d.attendance[addcol].status === 'absent'?'table-danger':d.attendance[addcol].status === 'present'?d.attendance[addcol].info.late_status === '1'?'table-warning':'table-success':''" class="capitalize">
+                                        <td v-if="fields.report_type === 'attendance' && fields.report_type === 'attendance'" v-for="addcol in getData.addColumnInfo" :class="d.attendance[addcol].status === 'absent'?'table-danger':d.attendance[addcol].status === 'present'?d.attendance[addcol].info.late_status === '1'?'table-warning':'table-success':''" class="capitalize">
+                                            
                                             <span v-if="d.attendance[addcol].status === 'present'">
                                                 <p class="text-block"> 
                                                     <span v-if="d.attendance[addcol].info.intime !== null && d.attendance[addcol].info.remarks !== 'DSI'">
@@ -104,9 +105,15 @@
                                             <span v-else >
                                                 {{ d.attendance[addcol].status }}
                                             </span>
+                                            
+                                            
                                         </td>
-                                        
-                                        <td v-if="fields.report_type === 'attendance'" v-for="adcolsum in getData.addColumnSummary">
+                                        <td v-else class="capitalize">
+                                            <span v-if="d.attendance[addcol].status === 'absent'">
+                                                A
+                                            </span>
+                                        </td>
+                                        <td v-if="fields.report_type === 'attendance' || fields.report_type === 'absenteeism'" v-for="adcolsum in getData.addColumnSummary">
                                             {{ d.attendance[adcolsum].status }}
                                         </td>
                                     </tr>

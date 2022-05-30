@@ -265,6 +265,7 @@ class ReportBuilderController extends Controller
             $getData = collect(array_filter($employees))->sortByDesc(function ($d) {
                 return ($d->grade_sequence.$d->salary);
             })->values();
+            
             $getData = $this->getEmployeeByFilterAll($input, $getData);
 
             $urldata = http_build_query($input) . "\n";
@@ -286,7 +287,7 @@ class ReportBuilderController extends Controller
             $result['area']        = $getArea;
             
             // $result['columns'] = json_decode($input['columns']);
-            if($input['report_type'] == 'attendance'){
+            if(in_array($input['report_type'], ['attendance', 'absenteeism'])){
                 return $this->getAttendanceReport($result);
             }
 
@@ -390,7 +391,11 @@ class ReportBuilderController extends Controller
             // $additionColumn['summary'] = ['total present', 'total absent', 'total late'];
             
             $params['addColumnInfo'] = $additionColumn;
-            $params['addColumnSummary'] = ['total present', 'total absent', 'total late'];
+            if($input['report_type'] == 'attendance'){
+                $params['addColumnSummary'] = ['total present', 'total absent', 'total late'];
+            }else{
+                $params['addColumnSummary'] = ['total absent'];
+            }
             if(isset($input['export']) && $input['export'] == 'excel'){
                 
                 $filename = $input['report_type'].' Report - ';
@@ -474,6 +479,13 @@ class ReportBuilderController extends Controller
         }
         if(isset($input['to_doj']) && $input['to_doj'] != null){
             $collection = collect($collection)->where('doj', '<=', $input['to_doj'].'-31');
+        }
+
+        if(!empty(array_intersect([2,5], $input['emp_status'])) && isset($input['from_eoj']) && $input['from_eoj'] != null){
+            $collection = collect($collection)->whereNotIn('as_status', [1,6])->where('as_status_date', '>=', date('Y-m-d', strtotime($input['from_eoj'].'-01')));
+        }
+        if(!empty(array_intersect([2,5], $input['emp_status'])) && isset($input['to_eoj']) && $input['to_eoj'] != null){
+            $collection = collect($collection)->whereNotIn('as_status', [1,6])->where('as_status_date', '<=', $input['to_eoj'].'-31');
         }
 
         // if(isset($input['from_grade']) && $input['from_grade'] != null){

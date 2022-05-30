@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="iq-accordion career-style mat-style  ">
+        <div class="iq-accordion career-style mat-style dropdown-menu-select ">
             <div class="overlay"></div>
             <div class="iq-card iq-accordion-block mb-3 accordion-active job-card-accordion">
                 <div class="active-mat clearfix">
@@ -33,10 +33,10 @@
                                     <label for="style"> Style No </label>
                                 </div>
                             </div>
-                            
+
                             <div class="col-6">
                                 <button type="button" class="btn btn-outline-success btn-md" @click="generate()"><i class="fa fa-refresh"></i> Search</button>
-                                
+
                             </div>
                         </div>
                     </form>
@@ -44,7 +44,7 @@
             </div>
         </div>
 
-        <div class="page-content content-show">
+        <div class="page-content content-show table-section-content">
             <router-view :key="$route.path" :params="fields" ></router-view>
         </div>
     </div>
@@ -68,7 +68,7 @@
               component: Report,
               props: true
             },
-            
+
         ],
         linkActiveClass:'active'
     });
@@ -80,7 +80,6 @@
     export default {
         name: "Quick-Costing",
         data() {
-
             return {
                 fields: {
                     style:'',
@@ -130,7 +129,7 @@
                 })
             },
             generate(){
-                
+
                 if(this.fields.style !== undefined && this.fields.style !== ''){
                     this.$router.push({ name: 'quickcosting', params: { id: this.fields.style.stl_id } });
                 }else {
@@ -143,7 +142,7 @@
             if(this.attributes.stl_id !== undefined && this.attributes.stl_id !== ''){
                 this.setStyle();
             }else{
-                
+
             }
         }
     }
@@ -177,7 +176,13 @@
         animation-timing-function: cubic-bezier(.3,.5,0,1);
         display: flex;
         flex-direction: column;
-        
     }
-    
+    .dropdown-menu-select{
+        position: relative;
+        z-index: 1;
+    }
+    .table-section-content{
+        position: relative;
+        z-index: 0
+    }
 </style>

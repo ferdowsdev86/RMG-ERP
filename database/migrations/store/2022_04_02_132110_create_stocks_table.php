@@ -13,16 +13,19 @@ class CreateStocksTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('stocks', function (Blueprint $table) {
-            $table->id();
-            $table->integer('item_id');
-            $table->integer('rack_id');
-            $table->integer('uom_id');
-            $table->integer('total_qty');
-            $table->integer('loan_qty');
-            $table->integer('price');
-            $table->timestamps();
-        });
+        if(!Schema::connection('mysql_store')->hasTable('stocks')){
+            Schema::connection('mysql_store')->create('stocks', function (Blueprint $table) {
+                $table->id();
+                $table->integer('item_id');
+                $table->integer('rack_id');
+                $table->integer('uom_id');
+                $table->integer('total_qty');
+                $table->integer('loan_qty');
+                $table->integer('price');
+                $table->timestamps();
+            });
+        }
+        
     }
 
     /**

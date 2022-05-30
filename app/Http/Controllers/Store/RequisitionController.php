@@ -68,7 +68,9 @@ class RequisitionController extends Controller
         DB::beginTransaction();
         try {
             // create requisition master
-            $input['requisition_no'] = $input['unit_id'].$input['department_id'].date('ymdhis');
+            $requisition_no = Requisition::generateRequisitionNo(10);
+            $input['requisition_no'] = $requisition_no;
+            
             $input['created_by'] = auth()->user()->id;
             $requisitionId = Requisition::create($input)->id;
 

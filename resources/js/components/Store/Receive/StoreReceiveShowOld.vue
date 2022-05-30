@@ -39,7 +39,7 @@
                                                     data-placement="top" title=""
                                                     data-original-title="Print Barcode" style="font-size: 14px;"><i
                                                     class="las la-print"></i></button>
-                                                    
+
                                                 </div>
                                             </div>
                                         </div>
@@ -198,7 +198,7 @@
                             <!-- END col md 12 -->
                         </div>
                     </div>
-                    
+
                     <!-- end row -->
 
                     <div v-if="fields.isHidden" id="printBarcode" class="row" style="display:none">
@@ -208,7 +208,7 @@
                                 <div class="panel-collapse" style="">
                                     <div  class="table-responsive">
                                         <div
-                                            
+
                                             style="
                                                 border-radius: 5px;
                                                 width: 100%;
@@ -220,7 +220,7 @@
                                                 <tbody>
                                                     <tr>
                                                         <td>
-                                                            <barcode v-for="(data, k) in items" :key="k" :value="data.item_code" tag="svg" 
+                                                            <barcode v-for="(data, k) in items" :key="k" :value="data.item_code" tag="svg"
                                                             ></barcode>
                                                         </td>
                                                     </tr>

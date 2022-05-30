@@ -15529,6 +15529,35 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
@@ -15558,6 +15587,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
       reportShow: false,
       monthSection: false,
       columnSection: true,
+      eojSection: false,
       showAttributes: {
         unit: {
           'show': false
@@ -15590,6 +15620,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           'show': false
         },
         doj: {
+          'show': false
+        },
+        eoj: {
           'show': false
         },
         desigConShow: true,
@@ -15735,6 +15768,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
       }, {
         'sl': 31,
         'name': 'rfid'
+      }, {
+        'sl': 32,
+        'name': 'as_status_date'
       }],
       desigCondition: [{
         'label': '=',
@@ -15755,7 +15791,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         'label': '-',
         'name': 'To'
       }],
-      getType: ['employee', 'attendance']
+      getType: ['employee', 'attendance', 'absenteeism']
     };
   },
   props: ['attributes'],
@@ -15901,7 +15937,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           'sl': 10,
           'name': 'section'
         }]; // this.columnSection = true;
-      } else if (type === 'attendance') {
+      } else if (type === 'attendance' || type === 'absenteeism') {
         this.monthSection = true;
         this.fields.columns = [{
           'sl': 3,
@@ -15913,6 +15949,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           'sl': 8,
           'name': 'designation'
         }];
+      }
+    },
+    employeeType: function employeeType() {
+      if (this.fields.emp_status.includes('2') || this.fields.emp_status.includes('5')) {
+        this.eojSection = true;
+      } else {
+        this.eojSection = false;
       }
     }
   },
@@ -15928,8 +15971,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== '') {
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange(); // this.filter();
-
-      console.log(this.fields);
+      // console.log(this.fields);
     }
   }
 });
@@ -15947,6 +15989,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -119716,40 +119765,45 @@ var render = function () {
                                             : _vm.fields.emp_status,
                                         },
                                         on: {
-                                          change: function ($event) {
-                                            var $$a = _vm.fields.emp_status,
-                                              $$el = $event.target,
-                                              $$c = $$el.checked ? true : false
-                                            if (Array.isArray($$a)) {
-                                              var $$v = key,
-                                                $$i = _vm._i($$a, $$v)
-                                              if ($$el.checked) {
-                                                $$i < 0 &&
-                                                  _vm.$set(
-                                                    _vm.fields,
-                                                    "emp_status",
-                                                    $$a.concat([$$v])
-                                                  )
+                                          change: [
+                                            function ($event) {
+                                              var $$a = _vm.fields.emp_status,
+                                                $$el = $event.target,
+                                                $$c = $$el.checked
+                                                  ? true
+                                                  : false
+                                              if (Array.isArray($$a)) {
+                                                var $$v = key,
+                                                  $$i = _vm._i($$a, $$v)
+                                                if ($$el.checked) {
+                                                  $$i < 0 &&
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "emp_status",
+                                                      $$a.concat([$$v])
+                                                    )
+                                                } else {
+                                                  $$i > -1 &&
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "emp_status",
+                                                      $$a
+                                                        .slice(0, $$i)
+                                                        .concat(
+                                                          $$a.slice($$i + 1)
+                                                        )
+                                                    )
+                                                }
                                               } else {
-                                                $$i > -1 &&
-                                                  _vm.$set(
-                                                    _vm.fields,
-                                                    "emp_status",
-                                                    $$a
-                                                      .slice(0, $$i)
-                                                      .concat(
-                                                        $$a.slice($$i + 1)
-                                                      )
-                                                  )
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "emp_status",
+                                                  $$c
+                                                )
                                               }
-                                            } else {
-                                              _vm.$set(
-                                                _vm.fields,
-                                                "emp_status",
-                                                $$c
-                                              )
-                                            }
-                                          },
+                                            },
+                                            _vm.employeeType,
+                                          ],
                                         },
                                       }),
                                       _vm._v(" "),
@@ -120669,6 +120723,142 @@ var render = function () {
                   : _vm._e(),
               ]),
             ]),
+            _vm._v(" "),
+            _vm.eojSection
+              ? _c("div", { staticClass: "row pt-3" }, [
+                  _c("div", { staticClass: "col-sm-3" }, [
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-sm btn-outline-primary w-100p",
+                        on: {
+                          click: function ($event) {
+                            return _vm.openNav("eoj", "click")
+                          },
+                          mouseover: function ($event) {
+                            return _vm.openNav("eoj", "mouseover")
+                          },
+                          mouseleave: function ($event) {
+                            return _vm.openNav("eoj", "mouseleave")
+                          },
+                        },
+                      },
+                      [_vm._v("End Of Job")]
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "col-sm-9 input-col" }, [
+                    _vm.showAttributes.eoj.show
+                      ? _c(
+                          "div",
+                          {
+                            staticClass: "sidepanel",
+                            attrs: { id: "eojShow" },
+                          },
+                          [
+                            _c("div", { staticClass: "row" }, [
+                              _c("div", { staticClass: "col-5 pr-0" }, [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.fields.from_eoj,
+                                          expression: "fields.from_eoj",
+                                        },
+                                      ],
+                                      staticClass:
+                                        "report_date from_eoj form-control",
+                                      attrs: {
+                                        type: "month",
+                                        id: "from_eoj",
+                                        max: _vm.attributes.yearMonth,
+                                        placeholder: "From eoj",
+                                        required: "required",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: { value: _vm.fields.from_eoj },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.fields,
+                                            "from_eoj",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "from_eoj" } },
+                                      [_vm._v("From")]
+                                    ),
+                                  ]
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _vm._m(3),
+                              _vm._v(" "),
+                              _c("div", { staticClass: "col-6 pl-0" }, [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.fields.to_eoj,
+                                          expression: "fields.to_eoj",
+                                        },
+                                      ],
+                                      staticClass:
+                                        "report_date to_eoj form-control",
+                                      attrs: {
+                                        type: "month",
+                                        id: "to_eoj",
+                                        placeholder: "Max Salary",
+                                        required: "required",
+                                        max: _vm.attributes.yearMonth,
+                                        autocomplete: "off",
+                                      },
+                                      domProps: { value: _vm.fields.to_eoj },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.fields,
+                                            "to_eoj",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "to_eoj" } }, [
+                                      _vm._v("To"),
+                                    ]),
+                                  ]
+                                ),
+                              ]),
+                            ]),
+                          ]
+                        )
+                      : _vm._e(),
+                  ]),
+                ])
+              : _vm._e(),
           ]),
           _vm._v(" "),
           _c("div", { staticClass: "col-sm-3" }, [
@@ -120957,7 +121147,7 @@ var render = function () {
               _vm.columnSection
                 ? _c("div", { staticClass: "column_section" }, [
                     _c("div", { staticClass: "form-group mb-2" }, [
-                      _vm._m(3),
+                      _vm._m(4),
                       _vm._v(" "),
                       _c("hr", { staticClass: "mt-2" }),
                       _vm._v(" "),
@@ -121094,6 +121284,16 @@ var render = function () {
   ])
 }
 var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "div",
+      { staticClass: "col-1 p-0", staticStyle: { "line-height": "35px" } },
+      [_c("div", { staticClass: "c1DHiF text-center" }, [_vm._v("-")])]
+    )
+  },
   function () {
     var _vm = this
     var _h = _vm.$createElement
@@ -121436,7 +121636,8 @@ var render = function () {
                                   _vm.getData.addColumnInfo,
                                   function (addcol) {
                                     return _vm.fields.report_type ===
-                                      "attendance"
+                                      "attendance" ||
+                                      _vm.fields.report_type === "absenteeism"
                                       ? _c(
                                           "th",
                                           {
@@ -121453,7 +121654,8 @@ var render = function () {
                                   _vm.getData.addColumnSummary,
                                   function (addcolsum) {
                                     return _vm.fields.report_type ===
-                                      "attendance"
+                                      "attendance" ||
+                                      _vm.fields.report_type === "absenteeism"
                                       ? _c(
                                           "th",
                                           {
@@ -121547,7 +121749,9 @@ var render = function () {
                                       _vm.getData.addColumnInfo,
                                       function (addcol) {
                                         return _vm.fields.report_type ===
-                                          "attendance"
+                                          "attendance" &&
+                                          _vm.fields.report_type ===
+                                            "attendance"
                                           ? _c(
                                               "td",
                                               {
@@ -121628,7 +121832,20 @@ var render = function () {
                                                     ]),
                                               ]
                                             )
-                                          : _vm._e()
+                                          : _c(
+                                              "td",
+                                              { staticClass: "capitalize" },
+                                              [
+                                                d.attendance[addcol].status ===
+                                                "absent"
+                                                  ? _c("span", [
+                                                      _vm._v(
+                                                        "\n                                            A\n                                        "
+                                                      ),
+                                                    ])
+                                                  : _vm._e(),
+                                              ]
+                                            )
                                       }
                                     ),
                                     _vm._v(" "),
@@ -121636,7 +121853,9 @@ var render = function () {
                                       _vm.getData.addColumnSummary,
                                       function (adcolsum) {
                                         return _vm.fields.report_type ===
-                                          "attendance"
+                                          "attendance" ||
+                                          _vm.fields.report_type ===
+                                            "absenteeism"
                                           ? _c("td", [
                                               _vm._v(
                                                 "\n                                        " +

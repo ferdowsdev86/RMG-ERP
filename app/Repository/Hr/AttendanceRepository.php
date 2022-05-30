@@ -13,9 +13,9 @@ use Rap2hpoutre\FastExcel\FastExcel;
 use App\Repository\Hr\ShiftRepository;
 use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
-use DB; 
+use DB;
 
-class AttendanceRepository 
+class AttendanceRepository
 {
 	protected $employeeRepository;
 
@@ -133,7 +133,7 @@ class AttendanceRepository
 
 		}else{
 			 $runningShift = $allShift;
-		}		
+		}
 
 		$att = $this->getEmployeeAttendanceStatus($untraced);
 
@@ -175,7 +175,7 @@ class AttendanceRepository
 
 
 		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp'))->render();
-		
+
 		return $response;
 
 	}
@@ -211,7 +211,7 @@ class AttendanceRepository
 
 		}else{
 			 $runningShift = $allShift;
-		}		
+		}
 
 		$att = $this->getEmployeeAttendanceStatus($untraced);
 
@@ -240,12 +240,12 @@ class AttendanceRepository
 
 		$sewingFinishing = collect($att)->where('as_ot', 1)->whereIn('as_section_id', [126, 127]);
 		$attCusSubDetails = $this->makeGroupedAttendanceByCustomSubsection($sewingFinishing);
-		
+
 		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
 
 		$attSummary = $this->makeAttSummary($att);
 		$attDetails = $this->makeGroupedAttendanceBySection($att);
-		
+
 		if(isset($request['export'])){
 			$data['attDetails'] = $attDetails;
 			return  Excel::download(new AttendanceSummaryExport($data, 'summary'), 'attendance-summary-'.$date.'.xlsx');
@@ -253,7 +253,7 @@ class AttendanceRepository
 
 
 		return view('hr.reports.attendance.customize-summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'attCusSubDetails'))->render();
-		
+
 		return $response;
 
 	}
@@ -268,7 +268,7 @@ class AttendanceRepository
 		$department = department_by_id();
 		$floors = floor_by_id();
 		$section = section_by_id();
-		for ($i=21; $i <= $totalDay; $i++) { 
+		for ($i=21; $i <= $totalDay; $i++) {
 			$d = $monthYear.$i;
 			$this->setDate($d??null);
 			$this->unit   = $request['unit'];
@@ -298,7 +298,7 @@ class AttendanceRepository
 
 			}else{
 				 $runningShift = $allShift;
-			}		
+			}
 
 			$att = $this->getEmployeeAttendanceStatus($untraced);
 
@@ -333,7 +333,7 @@ class AttendanceRepository
 			//$attSummary = $this->makeAttSummary($att);
 			$attchunk = collect($att)->chunk(200);
 			// dd($attchunk[0]);
-			
+
 			foreach($attchunk as $a){
 				foreach($a as $e){
 					$excel[] = [
@@ -348,12 +348,12 @@ class AttendanceRepository
 					];
 				}
 			}
-			
+
 			// $attDetails = $this->makeGroupedAttendanceByDate($att);
 			// dd($attDetails[0]);
-			
 
-			
+
+
 
 			//dd($attDetails, $floors);
 
@@ -371,10 +371,10 @@ class AttendanceRepository
 			// 	'Total Absent' => collect($attDetails)->sum('a'),
 			// 	'Total Percent' => round(collect($attDetails)->sum('a')/collect($attDetails)->sum('t')*100, 2)
 			// ];
-				
-			
+
+
 		}
-		
+
 
 		return (new FastExcel(collect($excel)))->download('attendance_report('.$monthYear.').xlsx');
 	}
@@ -408,7 +408,7 @@ class AttendanceRepository
 
 		}else{
 			 $runningShift = $allShift;
-		}		
+		}
 
 		$att = $this->getEmployeeAttendanceStatus($untraced);
 
@@ -444,7 +444,7 @@ class AttendanceRepository
 
 		$attDetails = $this->makeGroupedAttendanceByFloor($att);
 
-		
+
 		$excel = [];
 
 		$department = department_by_id();
@@ -471,9 +471,9 @@ class AttendanceRepository
 					'Total Percent' => round(collect($dept)->sum('a')/collect($dept)->sum('t')*100, 2)
 				];
 			}
-			
+
 		}
-		
+
 
 		return (new FastExcel(collect($excel)))->download('attendance_summary'.$date.'.xlsx');
 	}
@@ -506,7 +506,7 @@ class AttendanceRepository
 
 	protected function makeGroupedAttendanceByDate($att)
 	{
-		
+
 			return collect($att)
 				->groupBy('as_ot', true)
 				->map(function($q){
@@ -537,10 +537,60 @@ class AttendanceRepository
 		})->toArray();
 		// get absent by associate_id
 		$absent = $this->getAbsent($this->date)->toArray();
-		// get holiday by associate_id	
-		$holidayOT = $this->getHoliday($this->date);	
+		// get holiday by associate_id
+		$holidayOT = $this->getHoliday($this->date);
 		// get leave by associate_id
-		$leave = $this->getLeave($this->date)->toArray();	
+		$leave = $this->getLeave($this->date)->toArray();
+		$otButHoliday = collect($holidayOT['ot'])->diff($present);
+		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
+
+
+		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
+				// update area
+				if($q->as_area_id == 1){
+					$q->as_area_id = 'Office';
+				}else if($q->as_area_id == 2){
+					$q->as_area_id = 'Factory';
+				}else if($q->as_area_id == 3){
+					$q->as_area_id = 'General Utilities';
+				}
+
+				// make present
+				if(in_array($q->associate_id, $present)){
+					$q->status = 'P';
+				}else if(in_array($q->associate_id, $holiday)){
+					$q->status = 'H';
+				}else if(in_array($q->associate_id, $leave)){
+					$q->status = 'L';
+				}else if(in_array($q->as_shift_id, $untraced)){
+					$q->status = 'U';
+				}else{
+					$q->status = 'A';
+				}
+				return $q;
+			});
+	}
+
+	protected function getEmployeeCustomizeAttendanceStatus($untraced = [])
+	{
+		$this->associate = collect($this->employees)->pluck('associate_id', 'as_id')->toArray();
+
+		$present = $this->getPresentAllEmp($this->date, $this->unit); 	// get present by as_id
+
+		//dd($present);
+		$present = collect($present)->map(function($q, $i) {
+			if(isset($this->associate[$q])){
+				return $this->associate[$q];
+			}
+		})->toArray();
+		$present = array_filter($present);
+
+		// get absent by associate_id
+		$absent = $this->getAbsent($this->date)->toArray();
+		// get holiday by associate_id
+		$holidayOT = $this->getHoliday($this->date);
+		// get leave by associate_id
+		$leave = $this->getLeave($this->date)->toArray();
 		$otButHoliday = collect($holidayOT['ot'])->diff($present);
 		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
 
@@ -583,7 +633,7 @@ class AttendanceRepository
 				'l' => collect($q)->where('status', 'L')->count(),
 				'u' => collect($q)->where('status', 'U')->count(),
 			];
-		});		
+		});
 	}
 
 	protected function makeGroupedAttendanceBySection($att)
@@ -668,7 +718,7 @@ class AttendanceRepository
 					$d[137] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [137], 'y');
 					// not in 138, 306, 139, 304, 137
 					$d[0] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [138, 306, 139, 304, 137], 'n');
-					
+
 				}else if($k == 127){
 					// finishing assistant 142, 354
 					$d[142] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [142, 354], 'y');
@@ -678,7 +728,7 @@ class AttendanceRepository
 					$d[213] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [213], 'y');
 					// not in 142, 354, 190, 213
 					$d[0] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [142, 354, 190, 213], 'n');
-					
+
 				}
 				$d = array_filter($d);
 				return $d;
@@ -702,7 +752,7 @@ class AttendanceRepository
 				'u' => collect($data)->where('status', 'U')->count(),
 			];
 		}
-		
+
 	}
 	public function getPresent($date, $unit)
 	{
@@ -711,7 +761,7 @@ class AttendanceRepository
 				return in_array($i, $unit);
 			})->unique();
 
-		
+
 		$query = DB::table(collect($attTable)->first())
 			->select('as_id')
 			->where('in_date', $date)
@@ -774,7 +824,7 @@ class AttendanceRepository
 				->merge($shiftEmployee) // merge global holiday employees
 				->diff($general) // remove general employees
 				->diff($ot)
-				->unique();  
+				->unique();
 		}
 
 		return [
@@ -833,9 +883,9 @@ class AttendanceRepository
 	/**
      * Handle an incoming request.
      *
-     * @param  array  $params 
+     * @param  array  $params
      * $params = [
-     * 		'as_id' => 
+     * 		'as_id' =>
      *      'associate_id' =>
      *      'start_date' =>
      *      'end_date' =>
@@ -843,7 +893,7 @@ class AttendanceRepository
      *      'shift_roaster_status' =>
      *      'as_unit_id' =>
      *  ];
-     * 
+     *
      * @return array
      */
 
@@ -854,8 +904,8 @@ class AttendanceRepository
 
 
 		$roaster = $this->getHolidayRoasterByEmployee(
-						$params['associate_id'], 
-						$params['start_date'], 
+						$params['associate_id'],
+						$params['start_date'],
 						$params['end_date']
 					);
 
@@ -863,12 +913,12 @@ class AttendanceRepository
 		$otDays   = isset($roaster['OT'])?$roaster['OT']:[];
 
 
-		
+
 		if($params['shift_roaster_status'] == 0){
 			// get holiday planner data
 			$globalHolidays = $this->getHolidayPlannerByUnit(
-								$params['as_unit_id'], 
-								$params['start_date'], 
+								$params['as_unit_id'],
+								$params['start_date'],
 								$params['end_date']
 							);
 
@@ -881,23 +931,23 @@ class AttendanceRepository
 
 			// get global OT
 			$globalOT = $this->getOtPlannerByUnit(
-								$params['as_unit_id'], 
-								$params['start_date'], 
+								$params['as_unit_id'],
+								$params['start_date'],
 								$params['end_date']
 							);
 			$filterOtDays = collect($globalOT)->diff($generalDays)->toArray();
 
 			$otDays = collect($otDays)->merge($filterOtDays);
 			$holidays = collect($holidays)->merge($otDays)->unique();
-			
+
 		}
-        
+
 		// if otDays Exist check present
 		if(count($otDays) > 0){
 			$present = $this->getPresentDateByEmployee(
-						$params['as_id'], 
-						$params['as_unit_id'], 
-						$params['start_date'], 
+						$params['as_id'],
+						$params['as_unit_id'],
+						$params['start_date'],
 						$params['end_date']
 					);
             $holidays = collect($holidays)->diff($present)->unique();
@@ -911,9 +961,9 @@ class AttendanceRepository
 	/**
      * Get Holiday Roaster Information a single Employee
      *
-     * @param  string  $associate_id 
-     * @param  date    $start_date 
-     * @param  date    $end_date 
+     * @param  string  $associate_id
+     * @param  date    $start_date
+     * @param  date    $end_date
      * @return array
      */
 
@@ -939,10 +989,10 @@ class AttendanceRepository
 	/**
      * Get present date of a single Employee
      *
-     * @param  int     $as_id 
-     * @param  int     $unit_id 
-     * @param  date    $start_date 
-     * @param  date    $end_date 
+     * @param  int     $as_id
+     * @param  int     $unit_id
+     * @param  date    $start_date
+     * @param  date    $end_date
      * @return array
      */
 
@@ -966,9 +1016,9 @@ class AttendanceRepository
 	/**
      * Get Holiday Planner date of a unit by given reange or date
      *
-     * @param  string  $associate_id 
-     * @param  date    $start_date 
-     * @param  date    $end_date 
+     * @param  string  $associate_id
+     * @param  date    $start_date
+     * @param  date    $end_date
      * @return array
      */
 
@@ -1010,7 +1060,7 @@ class AttendanceRepository
 	{
 		$attTable = collect(attendance_table())->unique();
 
-		
+
 		$query = DB::table(collect($attTable)->first())
 			->where('in_date','>=', date('Y-01-01'))
 			->select(DB::raw('count(*) as present'),'as_id')
@@ -1038,9 +1088,9 @@ class AttendanceRepository
 	/**
      * Remove employee attendance
      *
-     * @param  int     $as_id 
-     * @param  int     $unit_id 
-     * @param  date|array    $date 
+     * @param  int     $as_id
+     * @param  int     $unit_id
+     * @param  date|array    $date
      * @return boolean
      */
 
@@ -1058,8 +1108,8 @@ class AttendanceRepository
 	/**
      * Remove employee absent
      *
-     * @param  int     $associate_id 
-     * @param  date|array    $date 
+     * @param  int     $associate_id
+     * @param  date|array    $date
      * @return boolean
      */
 
@@ -1072,11 +1122,11 @@ class AttendanceRepository
 	}
 
 	/**
-     * get today working status 
+     * get today working status
      *
-     * @param  string     $associateId 
-     * @param  int     $rosterStatus 
-     * @param  date|null    $date 
+     * @param  string     $associateId
+     * @param  int     $rosterStatus
+     * @param  date|null    $date
      * @return string  ['Leave', 'General', 'Holiday', 'OT']
      */
 
@@ -1118,8 +1168,8 @@ class AttendanceRepository
 	/**
      * get today holiday plan data by id
      *
-     * @param  string     $associateId 
-     * @param  date|null    $date 
+     * @param  string     $associateId
+     * @param  date|null    $date
      * @return string
      */
 

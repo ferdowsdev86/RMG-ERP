@@ -97,7 +97,7 @@
                                     <div class="row">
                                         <div class="col p-0 pr-1" v-for="(empstatus, key) in this.attributes.empStatus">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
-                                            <input type="checkbox" v-model="fields.emp_status" class="custom-control-input bg-primary empstatus" :value="key" :id="'empstatus-'+key">
+                                            <input type="checkbox" v-model="fields.emp_status" class="custom-control-input bg-primary empstatus" :value="key" :id="'empstatus-'+key" @change="employeeType">
                                             <label class="custom-control-label" :for="'empstatus-'+key"> {{ empstatus }}</label>
                                           </div>
                                         </div>
@@ -291,6 +291,35 @@
                             </div>
                                  
                         </div>
+
+                        <div class="row pt-3" v-if="eojSection">
+                            <div class="col-sm-3">
+                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('eoj', 'click')" @mouseover="openNav('eoj', 'mouseover')" @mouseleave="openNav('eoj', 'mouseleave')">End Of Job</button> 
+                            </div>
+                            <div class="col-sm-9 input-col">
+                                <div id="eojShow" class="sidepanel" v-if="showAttributes.eoj.show">
+                                    <div class="row">
+                                        <div class="col-5 pr-0">
+                                            <div class="form-group has-float-label">
+                                                <input type="month" id="from_eoj" v-model="fields.from_eoj" 
+                                                :max="attributes.yearMonth" placeholder="From eoj" required="required"  autocomplete="off" class="report_date from_eoj form-control">
+                                                <label for="from_eoj">From</label>
+                                            </div>
+                                        </div> 
+                                        <div class="col-1 p-0" style="line-height: 35px;">
+                                            <div class="c1DHiF text-center">-</div>
+                                        </div> 
+                                        <div class="col-6 pl-0">
+                                            <div class="form-group has-float-label">
+                                                <input type="month" id="to_eoj" v-model="fields.to_eoj" placeholder="Max Salary" required="required"  :max="attributes.yearMonth" autocomplete="off" class="report_date to_eoj form-control">
+                                                <label for="to_eoj">To</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                                 
+                        </div>
                     </div>
                     <div class="col-sm-3">
                         <div v-if="attributes.lastSegment === 'builder'" class="form-group has-float-label select-search-group capitalize">
@@ -392,6 +421,7 @@
                 reportShow:false,
                 monthSection:false,
                 columnSection:true,
+                eojSection: false,
                 showAttributes:{
                     unit:{'show':false},
                     location:{'show':false},
@@ -404,6 +434,7 @@
                     salary:{'show':false},
                     sol:{'show':false},
                     doj:{'show':false},
+                    eoj:{'show':false},
                     
                     desigConShow: true,
                     designationToShow: false,
@@ -435,10 +466,10 @@
                 getSection:[],
                 getDesignation:[],
 
-                availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'salary'},{'sl':17,'name':'floor'},{'sl':18,'name':'line'},{'sl':19,'name':'nid'},{'sl':20,'name':'blood_group'},{'sl':21,'name':'shift'},{'sl':22,'name':'last_education'},{'sl':23,'name':'father_name'},{'sl':24,'name':'mother_name'},{'sl':25,'name':'present_address'},{'sl':26,'name':'permanent_address'},{'sl':27,'name':'permanent_district'},{'sl':28,'name':'permanent_upazila'},{'sl':29,'name':'spouse_name'},{'sl':30,'name':'religion'},{'sl':31,'name':'rfid'}],
+                availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'salary'},{'sl':17,'name':'floor'},{'sl':18,'name':'line'},{'sl':19,'name':'nid'},{'sl':20,'name':'blood_group'},{'sl':21,'name':'shift'},{'sl':22,'name':'last_education'},{'sl':23,'name':'father_name'},{'sl':24,'name':'mother_name'},{'sl':25,'name':'present_address'},{'sl':26,'name':'permanent_address'},{'sl':27,'name':'permanent_district'},{'sl':28,'name':'permanent_upazila'},{'sl':29,'name':'spouse_name'},{'sl':30,'name':'religion'},{'sl':31,'name':'rfid'},{'sl':32,'name':'as_status_date'}],
                 
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='},{'label':'-', 'name':'To'}],
-                getType:['employee', 'attendance'],
+                getType:['employee', 'attendance', 'absenteeism'],
             }
         },
         props:['attributes'],
@@ -547,12 +578,19 @@
                 if(type === 'employee'){
                     this.fields.columns =[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}];
                     // this.columnSection = true;
-                }else if(type === 'attendance'){
+                }else if(type === 'attendance' || type === 'absenteeism'){
                     this.monthSection = true;
                     this.fields.columns =[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'}];
                 }
                 
             },
+            employeeType(){
+                if(this.fields.emp_status.includes('2') || this.fields.emp_status.includes('5')){
+                    this.eojSection = true;
+                }else{
+                    this.eojSection = false;
+                }
+            }
         },
         mounted(){
             this.getSection = this.attributes.section;
@@ -566,7 +604,7 @@
                 this.fields.report_type = this.attributes.input.report_type;
                 this.reportChange();
                 // this.filter();
-                console.log(this.fields);
+                // console.log(this.fields);
 
             }
         }

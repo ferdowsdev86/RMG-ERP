@@ -177,9 +177,14 @@ class CostingController extends Controller
         ]);
 
         if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
-                $data['message'][] = $message;
-            }
+        	$keys = array_keys($validator->errors()->toArray());
+        	if(in_array('cm', $keys)){
+        		$data['message'] = "CM Must be greater than 0!";
+        	}else{
+        		foreach ($validator->errors()->all() as $message){
+	                $data['message'][] = $message;
+	            }
+        	}
             return $data;
         }
     	//  dd($input);

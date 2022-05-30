@@ -63,4 +63,11 @@ class Requisition extends Model
             return $code;
         }
     }
+
+    public static function getRequisitionId($req_no){
+        $req_id = self::select('id')
+        ->where('requisition_no',$req_no)
+        ->first();
+        return $req_id;
+    }
 }

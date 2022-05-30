@@ -14,7 +14,7 @@
                                                         <v-card-title class="custom-header">
                                                             Issue Pending List
                                                             <v-spacer></v-spacer>
-                                                            <v-text-field class="search-modify"
+                                                            <v-text-field class="search-modify" autofocus @input="onSearchInput()"
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
                                                             ></v-text-field>
                                                         </v-card-title>
@@ -162,7 +162,7 @@
 
 <script>
 export default {
-    name: "StoreReceiveList",
+    name: "StoreIssueList",
     data() {
         return {
             url: window.location.origin,
@@ -202,11 +202,14 @@ export default {
     },
     props: ['dbdata'],
     mounted() {
-        // console.log('hi');
-    },
+        // this.$nextTick(() => {
+        //     setTimeout(() => {
+        //             this.$refs.focusSearch.$refs.input.focus()
+        //         })
+        //     })            
+        },
     created() {
             this.tableData = this.dbdata;
-            // console.log(this.tableData);
 
         },
     computed: {
@@ -232,6 +235,9 @@ export default {
             } 
 
             return this.tableData;
+        },
+        searchModify(){
+
         }
     },
     methods: {
@@ -269,7 +275,48 @@ export default {
             } catch (e){
                 console.log(e)
             }
+        },
+        onSearchInput(){
+            let req_no = this.search;
+            if(req_no.length === 10 && req_no !== ' '){
+                axios.get(this.url+'/store/requisition-auto-redirect', {
+                    params: {req_no: req_no}
+                })
+                .then(response => {
+
+                    let req_id = response.data.value.id;
+                    if (typeof req_id !== 'undefined') {
+                        let req_url = this.url+'/store/issue-pending/'+req_id;
+                        window.location.href = req_url;
+                    }
+                    
+                })
+            }else{
+                console.log('Something wrong!!')
+            }
         }
+        // ,
+        // onItemCodeChange(item, k){
+        //     let item_length = item.item_code.length;
+        //     if(item_length === 10 && item.item_code !== ' '){
+        //         console.log(item,k);
+        //         axios.get(this.url+'/store/item-code-autocomplete', {
+        //             params: {item_code: item.item_code}
+        //         })
+        //         .then(response => {
+        //             // console.log(response.data)
+        //             if(response.data.type === 'success'){
+        //                 let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
+        //                 this.getItems = resultArray;
+        //             }else{
+        //                 $.notify(response.data.message, response.data.type);
+        //                 this.getItems = [];
+        //             }
+        //         })
+        //     }else{
+        //         this.getItems = [];
+        //     }
+        // }
 
     }
 };

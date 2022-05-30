@@ -13,19 +13,22 @@ class CreateIssueDetailsTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('issue_details', function (Blueprint $table) {
-            $table->id();
-            $table->integer('issue_id');
-            $table->integer('item_id');
-            $table->integer('uom_id');
-            $table->integer('rack_id');
-            $table->integer('qty');
-            $table->float('stock_qty');
-            $table->float('request_qty');
-            $table->string('description');
-            $table->string('price');
-            $table->timestamps();
-        });
+        if(!Schema::connection('mysql_store')->hasTable('issue_details')){
+            Schema::connection('mysql_store')->create('issue_details', function (Blueprint $table) {
+                $table->id();
+                $table->integer('issue_id');
+                $table->integer('item_id');
+                $table->integer('uom_id');
+                $table->integer('rack_id');
+                $table->integer('qty');
+                $table->float('stock_qty');
+                $table->float('request_qty');
+                $table->string('description');
+                $table->string('price');
+                $table->timestamps();
+            });
+        }
+        
     }
 
     /**

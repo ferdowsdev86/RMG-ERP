@@ -13,19 +13,22 @@ class CreateIssueTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('issue', function (Blueprint $table) {
-            $table->id();
-            $table->integer('unit_id');
-            $table->integer('department_id');
-            $table->string('issue_no');
-            $table->text('remarks');
-            $table->date('issue_date');
-            $table->tinyInteger('status');
-            $table->integer('requision_id')->nullable();
-            $table->integer('created_by');
-            $table->integer('updated_by');
-            $table->timestamps();
-        });
+        if(!Schema::connection('mysql_store')->hasTable('issue')){
+            Schema::connection('mysql_store')->create('issue', function (Blueprint $table) {
+                $table->id();
+                $table->integer('unit_id');
+                $table->integer('department_id');
+                $table->string('issue_no');
+                $table->text('remarks');
+                $table->date('issue_date');
+                $table->tinyInteger('status');
+                $table->integer('requision_id')->nullable();
+                $table->integer('created_by');
+                $table->integer('updated_by');
+                $table->timestamps();
+            });
+        }
+        
     }
 
     /**

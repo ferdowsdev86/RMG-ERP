@@ -13,15 +13,18 @@ class CreateInvLoanDetailsTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('inv_loan_details', function (Blueprint $table) {
-            $table->id();
-            $table->integer('loan_id');
-            $table->integer('item_id');
-            $table->integer('uom_id');
-            $table->integer('qty');
-            $table->string('description');
-            $table->timestamps();
-        });
+        if(!Schema::connection('mysql_store')->hasTable('inv_loan_details')){
+            Schema::connection('mysql_store')->create('inv_loan_details', function (Blueprint $table) {
+                $table->id();
+                $table->integer('loan_id');
+                $table->integer('item_id');
+                $table->integer('uom_id');
+                $table->integer('qty');
+                $table->string('description');
+                $table->timestamps();
+            });
+        }
+        
     }
 
     /**

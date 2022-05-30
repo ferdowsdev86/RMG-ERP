@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Store\Setup;
 
 use App\Models\Store\Setup\Item;
-use App\Models\Store\Setup\ItemGenericName;
+use App\Models\Store\Setup\ItemAlternative;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB, Cache,Validator;
@@ -82,7 +82,7 @@ class ItemController extends Controller
             $last_id = $item->id;
             $alternative_name[] = $request->alternative_name;
             for($i=0;$i<$totalAlternateName;$i++){
-                ItemGenericName::create([
+                ItemAlternative::create([
                     'item_id' => $last_id,
                     'generic_name' => $input['alternative_name'][$i]['text']
                 ]);

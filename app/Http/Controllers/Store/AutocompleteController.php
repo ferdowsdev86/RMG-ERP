@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Store;
 use App\Http\Controllers\Controller;
 use App\Models\Store\Stocks;
 use Illuminate\Http\Request;
+use App\Models\Store\Requisition;
 
 class AutocompleteController extends Controller
 {
@@ -116,4 +117,48 @@ class AutocompleteController extends Controller
     //         return $data;
     //     }
     // }
+
+    public function requisitionCheck(Request $request)
+    {
+        $input = $request->all();
+        $req_no = $request->req_no;
+        $data['type'] = 'error';
+        try {
+            $req_no_length = strlen($req_no);;
+            if(!empty($req_no) && $req_no_length == 10){
+                $getId = Requisition::getRequisitionId($req_no);
+            }
+            $data['value'] = $getId;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    
+    public function storeIssueAuto(Request $request)
+    {
+        $input = $request->all();
+        $items = $input['items'];
+        
+        $data['type'] = 'error';
+        try {
+            $value = [];
+            $barCode = $input['bar_code'];
+            $codeSplit = str_split($barCode, 6);
+            $value['item_id'] = (int)$codeSplit[0];
+            $weight = substr($codeSplit[1], 0, -1);
+            $value['pcs'] = (int)$weight;
+            $value['weight'] = (float)($weight / 1000);
+            
+            $data['value'] = $value;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = $e->getMessage();
+            return $data;
+        }
+    }
 }

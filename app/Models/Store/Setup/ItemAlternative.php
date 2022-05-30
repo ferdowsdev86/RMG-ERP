@@ -4,9 +4,9 @@ namespace App\Models\Store\Setup;
 
 use Illuminate\Database\Eloquent\Model;
 
-class ItemGenericName extends Model
+class ItemAlternative extends Model
 {
-	protected $table = 'mbm_store.setup_item_generic_names';
+	protected $table = 'mbm_store.setup_item_alternative';
 	protected $primaryKey = 'id';
     protected $fillable = ['item_id','generic_name'];
 

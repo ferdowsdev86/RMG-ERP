@@ -273,6 +273,15 @@ class BOMController extends Controller
 
             if($input['bom_status'] == 1 && $getStyle->bom_status == 0 ){
             	Style::where('stl_id', $input['stl_id'])->update(['bom_status' => 1]);
+
+
+				// MrTnaAction::where([
+				// 	'tna_action_id'=>$input['stl_id'],'tna_action_type'=>1,'mr_tna_library_id'=>2
+				// ])->update([
+				// 	'tna_action_date' => date('Y-m-d'),
+				// 	'updated_by' => auth()->user()->id,
+				// ]);
+
             }
             //log_file_write("BOM Successfully Save", $input['stl_id']);
             DB::commit();
@@ -373,7 +382,7 @@ class BOMController extends Controller
 								->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
 								->where('mr_stl_bom_n_costing.mr_material_category_mcat_id',1)
 								->get();
-	
+
 		  $data['styleCatMcatSwings'] = DB::table("mr_stl_bom_n_costing")
 								  ->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
 								  ->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
@@ -385,7 +394,7 @@ class BOMController extends Controller
 								  ->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
 								  ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id',2)
 								  ->get();
-	
+
 		  $data['styleCatMcatFinishing'] = DB::table("mr_stl_bom_n_costing")
 									->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
 									->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
@@ -403,7 +412,7 @@ class BOMController extends Controller
 								  ->where("oc.mr_style_stl_id", $stylebom_id)
 								  ->where("oc.opr_type", 2)
 								  ->get();
-	
+
 		  $data['other_cost'] = BomOtherCosting::where('mr_style_stl_id', $stylebom_id)->first();
 		  // dd($other_cost);exit;
 		  $data['orders'] = DB::table('mr_order_entry')
@@ -413,7 +422,7 @@ class BOMController extends Controller
 					  ->where('mr_style_stl_id', $stylebom_id)
 					  ->get();
 		  // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
-	
+
 					  $styleImages =[];
 						//dd($request->costingExport);
 

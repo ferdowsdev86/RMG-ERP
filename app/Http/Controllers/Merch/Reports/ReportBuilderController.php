@@ -1024,4 +1024,217 @@ class ReportBuilderController extends Controller
         $data['total_capacity'] = $total_capacity;
         return $data;
     }
+
+    public function tnaReport($input)
+    {
+        // dd($input);
+        if(!isset($input['tna_buyer']))
+        {
+            $input['tna_buyer'] = '';
+        }
+        if(!isset($input['tna_style']))
+        {
+            $input['tna_style'] = '';
+        }
+        if(!isset($input['tna_type']))
+        {
+            $input['tna_type'] = '';
+        }
+        if(!isset($input['tna_order']))
+        {
+            $input['tna_order'] = '';
+        }
+        if(!isset($input['tna_template']))
+        {
+            $input['tna_template'] = '';
+        }
+
+
+        $template = TnaTemplate::with('libraries')->find($input['tna_template']);
+        if($input['tna_type'] == 'Style'){
+            $tna_data = DB::table('mr_tna_action as mta')
+            ->selectRaw('mta.id,mta.tna_action_id,mta.tna_action_type,b.b_name,ms.stl_id,ms.mr_buyer_b_id,ms.stl_no,ms.bom_status,ms.costing_status')
+            ->join('mr_style as ms','mta.tna_action_id','=','ms.stl_id')
+            ->join('mr_buyer as b','ms.mr_buyer_b_id','=','b.b_id')
+            ->where('mta.tna_action_type',1)
+            ->where('ms.mr_buyer_b_id',$input['tna_buyer'])
+            ->when($input['tna_style'] != '',function($q) use ($input){
+                $q->where('ms.stl_id',$input['tna_style']);
+            })
+            ->groupBy('mta.tna_action_id')
+            ->get();
+            $tna_data = collect($tna_data)->map(function($style) use ($template){
+                $style->style_tna_actions = [];
+                if(!$template->libraries->isEmpty())
+                {
+                    foreach ($template->libraries as $value) {
+                        // dd($value);
+                        $style_action = new stdClass;
+                        $style_tna_action = DB::table('mr_tna_action as mta')
+                                            ->selectRaw('mta.*,u.name as action_completed_by,u.associate_id')
+                                            ->leftJoin('users as u','mta.updated_by','=','u.id')
+                                            ->where([
+                                                'mta.tna_action_type'=>1,
+                                                'mta.tna_action_id'=>$style->stl_id,
+                                                'mta.mr_tna_library_id'=>$value->mr_tna_library_id
+                                            ])
+                                            ->first();
+                        $style_action->tna_library_name = $value->library->tna_lib_action;
+                        $style_action->action_date = $style_tna_action ? ($style_tna_action->tna_action_date ?? '') : '';
+                        $style_action->btn_type = $style_tna_action ? ($style_tna_action->tna_action_date ? 'btn-success' : 'btn-danger') : 'btn-danger';
+                        $style_action->bg_color = $style_tna_action ? ($style_tna_action->tna_action_date ? 'bg-success' : 'bg-danger') : 'bg-danger';
+                        $style->style_tna_actions[] = $style_action;
+                    }
+                }
+
+                return $style;
+            });
+        }elseif ($input['tna_type'] == 'Order') {
+            $tna_data = DB::table('mr_tna_action as mta')
+            ->selectRaw('mta.id,mta.tna_action_id,mta.tna_action_type,b.b_name,mo.order_id,mo.order_code,mo.mr_buyer_b_id,mo.order_delivery_date,ms.stl_no,mo.bom_status,mo.costing_status')
+            ->join('mr_order_entry as mo','mta.tna_action_id','=','mo.order_id')
+            ->join('mr_style as ms','mo.mr_style_stl_id','=','ms.stl_id')
+            ->join('mr_buyer as b','mo.mr_buyer_b_id','=','b.b_id')
+            ->where('mta.tna_action_type',2)
+            ->where('ms.mr_buyer_b_id',$input['tna_buyer'])
+            ->when($input['tna_order'] != '',function($q) use ($input){
+                $q->where('mo.order_id',$input['tna_order']);
+            })
+            ->groupBy('mta.tna_action_id')
+            ->get();
+            $tna_data = collect($tna_data)->map(function($order) use ($template){
+                $order->order_tna_actions = [];
+                if(!$template->libraries->isEmpty())
+                {
+                    foreach ($template->libraries as $value) {
+                        // dd($value);
+                        $libray2=DB::table('mr_tna_template_to_library')
+                                                ->select(['id','offset_day'])
+                                                ->where('mr_tna_template_id', $template->id)
+                                                ->where('id','>', $value->id)
+                                                ->get();
+
+                        $total_lead_days = $template->lead_days;
+                        // dd($total_lead_days);
+                        $begin_date = date('Y-m-d', strtotime('-'.$total_lead_days.' day', strtotime($order->order_delivery_date)));
+
+                        $offset2=$value->offset_day;
+
+                        foreach($libray2 AS $lib2){
+                            $offset2+=$lib2->offset_day;
+                        }
+                        // dd($begin_date,$offset2,date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date))));
+
+                        // if($q->tna_temp_logic=="OK to Begin"){
+                        //     $q->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date)));
+                        // }
+
+                        // if($q->tna_temp_logic=="DCD or FOB"){
+                            // $q->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($order_tna->order_delivery_date)));
+                        // }
+                        $order_action = new stdClass;
+                        $order_action->offset2 = $offset2;
+                        $order_action->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date)));
+                        $order_tna_action = DB::table('mr_tna_action as mta')
+                                            ->selectRaw('mta.*,u.name as action_completed_by,u.associate_id')
+                                            ->leftJoin('users as u','mta.updated_by','=','u.id')
+                                            ->where([
+                                                'mta.tna_action_type'=>2,
+                                                'mta.tna_action_id'=>$order->order_id,
+                                                'mta.mr_tna_library_id'=>$value->mr_tna_library_id
+                                            ])
+                                            ->first();
+                        if($order_tna_action->tna_action_date)
+                        {
+                            if(($order_action->stage_date > $order_tna_action->tna_action_date)){
+                                $order_action->btn_type = 'btn-success';
+                                $order_action->bg_color = 'bg-success';
+                                $order_action->status = 'Done';
+                            }else{
+                                $order_action->btn_type = 'btn-danger';
+                                $order_action->bg_color = 'bg-danger';
+                                $order_action->status = 'Late';
+                            }
+                            $order_action->action_date = $order_tna_action->tna_action_date;
+                        }else{
+                            if(($order_action->stage_date > date('Y-m-d'))){
+                                $date1=date_create($order_action->stage_date);
+                                $date2=date_create(date('Y-m-d'));
+                                $diff=date_diff($date1,$date2);
+
+                                if($diff->days < 3)
+                                {
+                                    $order_action->btn_type = 'btn-warning';
+                                    $order_action->bg_color = 'bg-warning';
+                                    $order_action->status = '';
+                                }else{
+                                    $order_action->btn_type = 'btn-secondary';
+                                    $order_action->bg_color = 'bg-secondary';
+                                    $order_action->status = '';
+                                }
+                            }else{
+                                $order_action->btn_type = 'btn-danger';
+                                $order_action->bg_color = 'bg-danger';
+                                $order_action->status = 'Late';
+                            }
+                            $order_action->action_date = '';
+                        }
+                        $order_action->tna_library_name = $value->library->tna_lib_action;
+
+                        $order->order_tna_actions[] = $order_action;
+                    }
+                }
+                return $order;
+            });
+
+        }
+        // dd($tna_data);
+        return $tna_data;
+
+
+    }
+
+    public function traffic_light()
+    {
+        $buyer_id = 68;
+        $styles = DB::table('mr_tna_action as mta')
+        ->selectRaw('mta.id,mta.tna_action_id,mta.tna_action_type,b,b_name,ms.*')
+        ->join('mr_style as ms','mta.tna_action_id','=','ms.stl_id')
+        ->join('mr_buyer as b','ms.mr_buyer_b_id','=','b.b_id')
+        ->where('mta.tna_action_type',1)
+        ->where('ms.mr_buyer_b_id',$buyer_id)
+        ->groupBy('mta.tna_action_id')
+        ->get();
+        $template = TnaTemplate::with('libraries')->find(20);
+        if(!$styles->isEmpty())
+        {
+            $styles = collect($styles)->map(function($style) use ($template){
+                $style->tna_actions = [];
+                if(!$template->libraries->isEmpty())
+                {
+                    foreach ($template->libraries as $value) {
+                        // dd($value);
+                        $style_tna_action = DB::table('mr_tna_action as mta')
+                                            ->selectRaw('mta.*,u.name as action_completed_by,u.associate_id')
+                                            ->leftJoin('users as u','mta.updated_by','=','u.id')
+                                            ->where([
+                                                'mta.tna_action_type'=>1,
+                                                'mta.tna_action_id'=>$style->stl_id,
+                                                'mta.mr_tna_library_id'=>$value->mr_tna_library_id
+                                            ])
+                                            ->first();
+                        $style_tna_action->tna_library_name = $value->library->tna_lib_action;
+                        $style_tna_action->btn_type = $style_tna_action->tna_action_date ? 'btn-success' : 'btn-danger';
+                        $style->tna_actions[] = $style_tna_action;
+                    }
+                }
+
+
+
+                return $style;
+            });
+        }
+        dd($styles);
+        return view('merch.reports.light');
+    }
 }

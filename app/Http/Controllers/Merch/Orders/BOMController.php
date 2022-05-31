@@ -325,6 +325,15 @@ class BOMController extends Controller
 			$order = OrderEntry::findOrFail($input['order_id']);
             $order->bom_status = 1;
             $order->save();
+			// if($order->bom_status == 1)
+			// {
+			// 	MrTnaAction::where([
+			// 		'tna_action_id'=>$input['order_id'],'tna_action_type'=>2,'mr_tna_library_id'=>2
+			// 	])->update([
+			// 		'tna_action_date' => date('Y-m-d'),
+			// 		'updated_by' => auth()->user()->id,
+			// 	]);
+			// }
             //log_file_write("BOM Successfully Save", $input['stl_id']);
             DB::commit();
 	        $data['type'] = 'success';

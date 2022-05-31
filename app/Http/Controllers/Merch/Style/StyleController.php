@@ -763,6 +763,12 @@ $stl_type = 'B';
                 $stl_id = $data->id;
                 $this->logFileWrite("New Style Saved", $stl_id);
 
+                //Store Style TNA Library
+                // MrTnaAction::insert([
+                //     ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
+                //     ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
+                // ]);
+
                 // Store Style Operation
                 if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {
                     foreach ($request->opr_id as $k => $opr) {
@@ -958,7 +964,7 @@ $stl_type = 'B';
                 }
                 return $backgroundColor;
             })
-            
+
             ->editColumn('status', function ($data){
                 $styleStatus= 'pending';
                 $backgroundColor='';
@@ -976,7 +982,7 @@ $stl_type = 'B';
                      $backgroundColor = 'bg-primary';
                 }
                 return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-                
+
             })
 
             // ->editColumn('status_with_color', function ($data){
@@ -996,12 +1002,12 @@ $stl_type = 'B';
             //          $backgroundColor = '#089bab';
             //     }
             //     return $html = '<a href="javascript::void(0);" style="color:'.$backgroundColor.' !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-                
+
             // })
-            
-            
-            
-            
+
+
+
+
 
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
@@ -1071,7 +1077,7 @@ $stl_type = 'B';
     #costing History
     public function costingHistory(int $stl_id)
     {
-        
+
         $costing_history = DB::table('mr_common_approval as mca')
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
@@ -1089,14 +1095,14 @@ $stl_type = 'B';
                 $users = collect($users)->pluck('name')->all();
                 $q->notified_users = implode(', ',$users);
             }
-            
+
             return $q;
 
         });
- 
+
         return view('merch/style/style_costing_approval_history',$data)->render();
-        
-        
+
+
     }
 
     # Delete Style
@@ -2491,7 +2497,7 @@ $stl_type = 'B';
                 $users = collect($users)->pluck('name')->all();
                 $q->notified_users = implode(', ',$users);
             }
-            
+
             return $q;
 
         });

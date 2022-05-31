@@ -969,8 +969,8 @@
                             </template>
                         </template>
                     </tbody>
-                    
-                  
+
+
                 </table>
               </div>
             </div>
@@ -1077,7 +1077,7 @@
                           </template>
                       </tbody>
                     </template>
-                   
+
                     <template v-if="fields.tna_type === 'Order'">
                       <thead>
                         <th class="text-center">SL</th>
@@ -1107,8 +1107,8 @@
                           </template>
                       </tbody>
                     </template>
-                    
-                  
+
+
                 </table>
               </div>
             </div>
@@ -1418,7 +1418,7 @@ export default {
           self.resultData = [];
           if (response.data.type === "success") {
             setTimeout(function () {
-           
+
               self.getData = response.data;
               // self.resultData = response.data.data.slice(0, self.dataLimit);
               self.resultData = response.data.data;

@@ -41,4 +41,3 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 // });
 
 // import Typed from 'typed.js';
-

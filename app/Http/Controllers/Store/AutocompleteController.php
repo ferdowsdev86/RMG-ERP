@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Store;
 use App\Http\Controllers\Controller;
 use App\Models\Store\Stocks;
 use Illuminate\Http\Request;
-use App\Models\Store\Requisition;
 
 class AutocompleteController extends Controller
 {
@@ -35,7 +34,6 @@ class AutocompleteController extends Controller
     public function getItem(Request $request)
     {
         $input = $request->all();
-        // dd($input);
         $data['type'] = 'error';
         try {
             $getItem = collect(store_item_by_id())->take(5);
@@ -73,6 +71,7 @@ class AutocompleteController extends Controller
             return $data;
         }
     }
+
 
     // public function getItemByCode(Request $request)
     // {
@@ -167,4 +166,5 @@ class AutocompleteController extends Controller
             return $data;
         }
     }
+
 }

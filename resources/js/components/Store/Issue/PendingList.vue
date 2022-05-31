@@ -14,7 +14,7 @@
                                                         <v-card-title class="custom-header">
                                                             Issue Pending List
                                                             <v-spacer></v-spacer>
-                                                            <v-text-field class="search-modify" autofocus @input="onSearchInput()"
+                                                            <v-text-field class="search-modify"
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
                                                             ></v-text-field>
                                                         </v-card-title>
@@ -162,7 +162,7 @@
 
 <script>
 export default {
-    name: "StoreIssueList",
+    name: "StoreReceiveList",
     data() {
         return {
             url: window.location.origin,
@@ -203,14 +203,11 @@ export default {
     },
     props: ['dbdata'],
     mounted() {
-        // this.$nextTick(() => {
-        //     setTimeout(() => {
-        //             this.$refs.focusSearch.$refs.input.focus()
-        //         })
-        //     })            
-        },
+        // console.log('hi');
+    },
     created() {
             this.tableData = this.dbdata;
+            // console.log(this.tableData);
 
         },
     computed: {
@@ -236,9 +233,6 @@ export default {
             } 
 
             return this.tableData;
-        },
-        searchModify(){
-
         }
     },
     methods: {
@@ -301,29 +295,8 @@ export default {
             }else{
                 console.log('Something wrong!!')
             }
+
         }
-        // ,
-        // onItemCodeChange(item, k){
-        //     let item_length = item.item_code.length;
-        //     if(item_length === 10 && item.item_code !== ' '){
-        //         console.log(item,k);
-        //         axios.get(this.url+'/store/item-code-autocomplete', {
-        //             params: {item_code: item.item_code}
-        //         })
-        //         .then(response => {
-        //             // console.log(response.data)
-        //             if(response.data.type === 'success'){
-        //                 let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-        //                 this.getItems = resultArray;
-        //             }else{
-        //                 $.notify(response.data.message, response.data.type);
-        //                 this.getItems = [];
-        //             }
-        //         })
-        //     }else{
-        //         this.getItems = [];
-        //     }
-        // }
 
     }
 };

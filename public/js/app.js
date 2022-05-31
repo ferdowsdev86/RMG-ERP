@@ -22316,6 +22316,21 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreRequisitionCreate",
   data: function data() {
@@ -22330,6 +22345,7 @@ __webpack_require__.r(__webpack_exports__);
         item_id: '',
         description: '',
         uom_id: "",
+        machine_id: "",
         qty: "0"
       }],
       getItems: [],
@@ -22433,7 +22449,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   mounted: function mounted() {
     this.fields.requisition_date = this.attributes.idate;
-    this.fields.unit_id = this.attributes.selected_unit; // this.addRow()
+    this.fields.unit_id = this.attributes.selected_unit;
+    console.log(this.attributes);
   }
 });
 
@@ -27025,6 +27042,15 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreStockList",
   data: function data() {
@@ -27032,7 +27058,7 @@ __webpack_require__.r(__webpack_exports__);
       filterItemInput: '',
       filterRackInput: '',
       dialogDelete: false,
-      // dialog: false,
+      stockType: false,
       itemDelete: {
         id: ""
       },
@@ -27113,7 +27139,7 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {// console.log(this.dbdata);
   },
   created: function created() {
-    this.tableData = this.dbdata; // console.log(this.tableData);
+    this.tableData = this.dbdata.regular; // console.log(this.tableData);
   },
   computed: {
     filteredData: function filteredData() {
@@ -27144,6 +27170,16 @@ __webpack_require__.r(__webpack_exports__);
     },
     filterRack: function filterRack(item) {
       return item.rack.rack_name.toLowerCase().includes(this.filterRackInput.toLowerCase());
+    },
+    lowStock: function lowStock() {
+      this.tableData = this.dbdata.low;
+      this.stockType = true;
+      this.color = 'warning';
+    },
+    regularStock: function regularStock() {
+      this.tableData = this.dbdata.regular;
+      this.stockType = false;
+      this.color = 'success';
     },
     // editBuyerAddress(data, k){
     //     // console.log(data);
@@ -48115,6 +48151,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: 33px !important;\n}\n\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css&":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css& ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.stock_regular {\n  color:white !important;\n  background:#0692a2 !important;\n}\n.text-white{\n    color:white !important;\n}\n", ""]);
 
 // exports
 
@@ -101646,6 +101701,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreStockList.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/lib/addStyles.js":
 /*!****************************************************!*\
   !*** ./node_modules/style-loader/lib/addStyles.js ***!
@@ -134908,8 +134993,14 @@ var render = function () {
                   _vm._v(" "),
                   _c(
                     "th",
-                    { staticClass: "vertical-align", attrs: { width: "220" } },
+                    { staticClass: "vertical-align", attrs: { width: "110" } },
                     [_vm._v("Item ")]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "th",
+                    { staticClass: "vertical-align", attrs: { width: "70" } },
+                    [_vm._v("Machine")]
                   ),
                   _vm._v(" "),
                   _c(
@@ -135038,6 +135129,82 @@ var render = function () {
                                 }
                                 _vm.$set(item, "item_name", $event.target.value)
                               },
+                            },
+                          }),
+                        ],
+                        1
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "td",
+                        [
+                          _c("v-select", {
+                            attrs: {
+                              options: _vm.attributes.machine,
+                              label: "id",
+                              reduce: function (machine_name) {
+                                return machine_name.id
+                              },
+                              placeholder: "Choose...",
+                            },
+                            scopedSlots: _vm._u(
+                              [
+                                {
+                                  key: "option",
+                                  fn: function (option) {
+                                    return [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass: "d-center",
+                                          staticStyle: {
+                                            display: "flex",
+                                            "align-items": "baseline",
+                                          },
+                                        },
+                                        [
+                                          _c("p", [
+                                            _vm._v(
+                                              _vm._s(option.machine_no) +
+                                                " -" +
+                                                _vm._s(option.machine_name)
+                                            ),
+                                          ]),
+                                        ]
+                                      ),
+                                    ]
+                                  },
+                                },
+                                {
+                                  key: "selected-option",
+                                  fn: function (option) {
+                                    return [
+                                      _c(
+                                        "div",
+                                        { staticClass: "selected d-center" },
+                                        [
+                                          _vm._v(
+                                            "\n                                        " +
+                                              _vm._s(option.machine_no) +
+                                              " -" +
+                                              _vm._s(option.machine_name) +
+                                              "\n                                        "
+                                          ),
+                                        ]
+                                      ),
+                                    ]
+                                  },
+                                },
+                              ],
+                              null,
+                              true
+                            ),
+                            model: {
+                              value: item.machine_id,
+                              callback: function ($$v) {
+                                _vm.$set(item, "machine_id", $$v)
+                              },
+                              expression: "item.machine_id",
                             },
                           }),
                         ],
@@ -143008,7 +143175,7 @@ var render = function () {
                                   _c("v-spacer"),
                                   _vm._v(" "),
                                   _c("v-text-field", {
-                                    staticClass: "search-modify",
+                                    staticClass: "search-modify mr-2",
                                     attrs: {
                                       "append-icon": "mdi-magnify",
                                       label: "Search",
@@ -143023,6 +143190,39 @@ var render = function () {
                                       expression: "search",
                                     },
                                   }),
+                                  _vm._v(" "),
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      staticClass:
+                                        "mb-2 btn-warning text-white",
+                                      class: { stock_regular: _vm.stockType },
+                                      attrs: {
+                                        color:
+                                          "stockType? 'active' : 'active_primary'",
+                                      },
+                                      on: {
+                                        click: function () {
+                                          return _vm.stockType
+                                            ? _vm.regularStock()
+                                            : _vm.lowStock()
+                                        },
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(
+                                            _vm.stockType
+                                              ? "Regular Stock"
+                                              : "Low stock"
+                                          ) +
+                                          "\n                                                    "
+                                      ),
+                                    ]
+                                  ),
                                 ],
                                 1
                               ),
@@ -214334,7 +214534,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _StoreStockList_vue_vue_type_template_id_85ffd728___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./StoreStockList.vue?vue&type=template&id=85ffd728& */ "./resources/js/components/Store/StoreStockList.vue?vue&type=template&id=85ffd728&");
 /* harmony import */ var _StoreStockList_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./StoreStockList.vue?vue&type=script&lang=js& */ "./resources/js/components/Store/StoreStockList.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _StoreStockList_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./StoreStockList.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -214342,7 +214544,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _StoreStockList_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
   _StoreStockList_vue_vue_type_template_id_85ffd728___WEBPACK_IMPORTED_MODULE_0__["render"],
   _StoreStockList_vue_vue_type_template_id_85ffd728___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
@@ -214371,6 +214573,22 @@ component.options.__file = "resources/js/components/Store/StoreStockList.vue"
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreStockList_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreStockList.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/StoreStockList.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreStockList_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css&":
+/*!*******************************************************************************************!*\
+  !*** ./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css& ***!
+  \*******************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreStockList_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreStockList.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/StoreStockList.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreStockList_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreStockList_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreStockList_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreStockList_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
 
 /***/ }),
 

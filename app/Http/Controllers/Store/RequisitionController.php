@@ -33,6 +33,7 @@ class RequisitionController extends Controller
         $data['unit'] = collect(unit_authorization_by_id())->values();
         $data['department'] = collect(department_by_id())->values();
         $data['uom'] = collect(uom_by_id())->values();
+        $data['machine'] = collect(store_machine_by_id())->values();
         return view('store.requisition.create', compact('data'));
     }
 
@@ -44,6 +45,7 @@ class RequisitionController extends Controller
      */
     public function store(Request $request)
     {
+
         $result['type'] = 'error';
         $validator = Validator::make($request->all(), [
             'unit_id' => 'required',
@@ -82,6 +84,7 @@ class RequisitionController extends Controller
                     $itemId = $singleItem['item_id'];
                     $itemData = [
                         'item_id' => $singleItem['item_id'],
+                        'machine_id' => $singleItem['machine_id'],
                         'uom_id' => $singleItem['uom_id'],
                         'qty' => $singleItem['qty'],
                         'requisition_id' => $requisitionId

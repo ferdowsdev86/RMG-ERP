@@ -133,7 +133,7 @@ class MachineController extends Controller
             $machine->machine_no = $request->machine_no;
             $machine->machine_name = $request->machine_name;
             $machine->save();
-
+            Cache::forget('store_machine_by_id');
             $this->logFileWrite("Machine Updated", $id);
 
             $data['type'] = 'success';
@@ -158,6 +158,7 @@ class MachineController extends Controller
         try {
             $rack = Machine::findOrFail($id);
             $rack->delete();
+            Cache::forget('store_machine_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);

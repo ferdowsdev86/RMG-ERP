@@ -72,6 +72,19 @@ $segment4 = request()->segment(4);
             </ul>
         </li>
         @endif
+        @if(auth()->user()->canany(['Manage Report']))
+        <li class="menu-level @if($segment2 == 'item-consumption' || $segment2 == 'machine-consumption') active @endif">
+            <a href="#reports" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-share-square"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="reports" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Manage Issue'))
+                <li class="@if($segment2 == 'item-consumption') active @endif"><a href="{{ url('store/item-consumption') }}"><i class="las la-folder-plus"></i>Item Consumption</a></li>
+                @endif
+                @if($user->can('Issue List'))
+                    <li class="@if($segment2 == 'machine-consumption') active @endif"><a href="{{ url('store/machine-consumption') }}"><i class="las la-folder-plus"></i>Item Consumption</a></li>
+                @endif
+            </ul>
+        </li>
+        @endif
         
 
         @if(auth()->user()->canany(['Manage Stock','Stock List']))

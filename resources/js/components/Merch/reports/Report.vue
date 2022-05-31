@@ -1060,19 +1060,17 @@
                       <tbody>
                           <tr v-if="resultData.length === 0">
                               <td colspan="20">
-                                  <p class="text-center text-danger">No Data Found!</p>
+                                  <p class="text-center">No Data Found!</p>
                               </td>
                           </tr>
                           <template v-else>
                               <tr v-for="(item,index) in resultData" :key="index">
                                   <td class="text-center">{{index+1}}</td>
                                   <td class="text-center">{{item.b_name}}</td>
-                                  <td class="text-center text-primary" style="cursor:pointer;" @click="showTrafficLightReport(item)">{{item.stl_no}}</td>
-                                  <td v-if="fields.tna_type === 'Style'">
-                                    <template v-for="style_action in item.tna_actions">
-                                        <template v-for="action in style_action">
-                                            <button class="btn mr-3 my-3" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
-                                        </template>
+                                  <td class="text-center">{{item.stl_no}}</td>
+                                  <td>
+                                    <template v-for="(style_action,actionIndex) in item.style_tna_actions">
+                                        <button class="btn mr-3 my-3" :class="style_action.btn_type" :key="actionIndex">{{ style_action.tna_library_name }}</button>
                                     </template>
                                   </td>
                               </tr>
@@ -1091,7 +1089,7 @@
                       <tbody>
                           <tr v-if="resultData.length === 0">
                               <td colspan="20">
-                                  <p class="text-center text-danger">No Data Found!</p>
+                                  <p class="text-center">No Data Found!</p>
                               </td>
                           </tr>
                           <template v-else>
@@ -1099,18 +1097,18 @@
                                   <td class="text-center">{{index+1}}</td>
                                   <td class="text-center">{{item.b_name}}</td>
                                   <td class="text-center">{{item.stl_no}}</td>
-                                  <td class="text-center text-primary" style="cursor:pointer;" v-if="fields.tna_type === 'Order'" @click="showTrafficLightReport(item)">{{item.order_code}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.order_code}}</td>
                                   <td v-if="fields.tna_type === 'Order'">
-                                      <template v-for="order_action in item.tna_actions">
-                                        <template v-for="action in order_action">
-                                            <button class="btn mr-3 my-3" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
-                                        </template>
-                                      </template>
+                                    <template v-for="(order_action,actionIndex) in item.order_tna_actions">
+                                        <button class="btn mr-3 my-3" :class="order_action.btn_type" :key="actionIndex">{{ order_action.tna_library_name }}</button>
+                                    </template>
                                   </td>
                               </tr>
                           </template>
                       </tbody>
                     </template>
+                    
+                  
                 </table>
               </div>
             </div>
@@ -1323,25 +1321,17 @@
       </div>
     </div>
     <!-- End :: Dynamic Report Builder-->
-
-    <TrafficLightModal v-if="trafficLightModal" :tnaData="tnaData" :trafficLightReportType="trafficLightReportType" @hideModal="trafficLightModal = false"></TrafficLightModal>
   </div>
 </template>
 <script>
 import moment from "moment";
-import TrafficLightModal from './TrafficLightModal.vue';
+
 export default {
   name: "filterReport",
-  components: {
-    TrafficLightModal
-  },
   data() {
     return {
       base_url: window.location.origin,
       loader: true,
-      trafficLightModal:false,
-      trafficLightReportType:'',
-      tnaData:[],
       resultData: [],
       getData: [],
       sort: {
@@ -1778,14 +1768,6 @@ export default {
       location.href = url;
       return false;
     },
-
-    showTrafficLightReport(data)
-    {
-      this.trafficLightModal = true;
-      this.tnaData = data;
-      this.trafficLightReportType = this.fields.tna_type;
-      // this.$emit('showTrafficLightReport',data);
-    }
   },
   mounted() {
     this.loader = true;

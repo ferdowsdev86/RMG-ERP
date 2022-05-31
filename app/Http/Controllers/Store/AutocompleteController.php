@@ -71,4 +71,100 @@ class AutocompleteController extends Controller
             return $data;
         }
     }
+
+
+    // public function getItemByCode(Request $request)
+    // {
+    //     $input = $request->all();
+    //     // dd($input);
+    //     $data['type'] = 'error';
+    //     try {
+    //         $getItem = collect(store_item_by_id())->take(5);
+            
+    //         if($input['item_code'] != ''){
+    //             $search = $input['item_code'];
+    //             $getItem = collect(store_item_by_id())
+    //                 ->filter(function($item) use ($search) {
+    //                     return stripos($item->item_code,$search) !== false;
+    //                 })->take(5);
+                    
+    //         }
+            
+    //         if(count($getItem) > 0){
+    //             $itemIds = array_keys($getItem->toArray());
+    //             $getStock = Stocks::getItemIdWiseStocksList($itemIds);
+    //             $getItem = collect($getItem)->map(function($q) use ($getStock){
+    //                 $rackId = isset($getStock[$q->id]['rack_id'])?(int)$getStock[$q->id]['rack_id']:'';
+    //                 $p = (object)[];
+    //                 $p->item_id = $q->id;
+    //                 $p->item_code = $q->item_code;
+    //                 $p->item_name = $q->item_name;
+    //                 $p->rack_id = $rackId;
+    //                 $p->uom_id = $getStock[$q->id]['uom_id']??'';
+    //                 $p->stock_qty = $getStock[$q->id]['total_qty']??0;
+    //                 $p->price = $getStock[$q->id]['price']??0;
+    //                 $p->qty = 0;
+    //                 $p->value = 0;
+    //                 return $p;
+    //             });
+    //         }
+    //         $data['value'] = $getItem;
+    //         $data['type'] = 'success';
+    //         return $data;
+    //     } catch (\Exception $e) {
+    //         $data['value'] = $e->getMessage();
+    //         return $data;
+    //     }
+    // }
+
+    public function requisitionCheck(Request $request)
+    {
+        $input = $request->all();
+        $req_no = $request->req_no;
+        $data['type'] = 'error';
+        try {
+            $req_no_length = strlen($req_no);;
+            if(!empty($req_no) && $req_no_length == 10){
+                $getId = Requisition::getRequisitionId($req_no);
+                if($getId != null){
+                    $data['value'] = $getId;
+                    $data['type'] = 'success';
+                }else{
+                    $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Requisition%20found&tl=en-US');
+                    $data['voicetext'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+                }
+            }
+            
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    
+    public function storeIssueAuto(Request $request)
+    {
+        $input = $request->all();
+        $items = $input['items'];
+        
+        $data['type'] = 'error';
+        try {
+            $value = [];
+            $barCode = $input['bar_code'];
+            $codeSplit = str_split($barCode, 6);
+            $value['item_id'] = (int)$codeSplit[0];
+            $weight = substr($codeSplit[1], 0, -1);
+            $value['pcs'] = (int)$weight;
+            $value['weight'] = (float)($weight / 1000);
+            
+            $data['value'] = $value;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = $e->getMessage();
+            return $data;
+        }
+    }
+
 }

@@ -904,7 +904,6 @@ class BuyerModeController extends Controller
         $sf = $shift;
         $sf['in_limit']  = $this->setInlimit($shift_in_time);
         $sf['hr_shift_break_time'] = $this->setBreakTime($sf['in_limit'], $sf['hr_shift_break_time'], $outpunch, $designation, $shift_out_time);
-        $sf['out_limit'] = $this->setOutLimit($shift_out_time, $max, $sf['hr_shift_break_time'], $sf['in_limit']);
 
         // extra break
         if($sfBreak != null){
@@ -925,17 +924,17 @@ class BuyerModeController extends Controller
                     $date = Carbon::parse($date)->addDay()->toDateString();
                 }
                 $shiftBreakStart = Carbon::parse($date.' '.$breakRule->hr_break_start_time)->format('Y-m-d H:i:s');
+                $shiftBreakEnd = Carbon::parse($shiftBreakStart)->addMinutes($breakRule->hr_shift_break_time)->format('Y-m-d H:i:s');
+                if($outpunch > $shiftBreakStart){
+                    $break = $outpunch > $shiftBreakEnd ? $breakRule->hr_shift_break_time: $this->overtimeRepository->toOtMinutes($outpunch, $shiftBreakStart);
+                }
+            }
 
-                if(strtotime($sf['out_limit']) > strtotime($shiftBreakStart)){
-                    $shiftBreakEnd = Carbon::parse($shiftBreakStart)->addMinutes($breakRule->hr_shift_break_time)->format('Y-m-d H:i:s');
-                    if($outpunch > $shiftBreakStart){
-                        $break = $outpunch > $shiftBreakEnd ? $breakRule->hr_shift_break_time: $this->overtimeRepository->toOtMinutes($outpunch, $shiftBreakStart);
-                        $sf['hr_shift_break_time'] = $sf['hr_shift_break_time'] + $break;
-                        $sf['out_limit'] = $this->setOutLimit($shift_out_time, $max, $sf['hr_shift_break_time'], $sf['in_limit']);
-                    }
-                }   
-            } 
+            $sf['hr_shift_break_time'] = $sf['hr_shift_break_time'] + $break;
         }
+
+        $sf['out_limit'] = $this->setOutLimit($shift_out_time, $max, $sf['hr_shift_break_time'], $sf['in_limit']);
+        
 
         return $sf;
     }

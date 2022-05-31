@@ -27,9 +27,9 @@
                                   <input type="text" id="item_code" placeholder="Enter Item Code" class="form-control" v-model="fields.item_code" autocomplete="off" required/>
                                   <label for="item_code" > Item Code </label>
                                 </div> -->
-                                <div class="form-group has-float-label v-tag-custom-style">
+                                <div class="form-group has-float-label">
                                     <vue-tags-input
-                                    v-model="input_tags"
+                                      v-model="fields.alternative_name"
                                       :tags="tags"
                                       @tags-changed="newTags => tags = newTags"
                                       placeholder="Add Alternative Name"
@@ -370,7 +370,6 @@ export default {
                 description:"",
                 item_code:""
             },
-            input_tags: "",
             search:"",
             headers: [
                 {
@@ -407,7 +406,6 @@ export default {
     created() {
         // console.log(sub_category);
         this.tableData = this.item;
-        
     },
     computed: {
         filteredData() {
@@ -443,6 +441,7 @@ export default {
 
     methods: {
         filterSubCategory(item) {
+
             return item.sub_category.name?.toLowerCase().includes(this.filterSubCategoryInput.toLowerCase());
         },
         filterItemName(item) {
@@ -455,9 +454,8 @@ export default {
             return item.description?.toLowerCase().includes(this.filterDescriptionInput.toLowerCase());
         },
         save(){
-                // this.fields.alternative_name = this.tags
+
             try{
-                this.fields.alternative_name = this.tags;
                 axios.post('/store/setup/item', this.fields)
 
                 .then(response => {
@@ -469,9 +467,7 @@ export default {
                                 sub_category:"",
                                 description:"",
                                 item_code:""
-                                
                             };
-                            this.tags = [];
 
                         }
                         $.notify(response.data.message, response.data.type);
@@ -549,10 +545,6 @@ export default {
 
 
 <style>
-    .v-tag-custom-style .vue-tags-input .ti-input {
-    width: 102% !important;
-    border-radius: 6px !important;
-    height: 33px !important;
-}
+
 
 </style>

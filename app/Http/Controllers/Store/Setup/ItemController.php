@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Store\Setup;
 
 use App\Models\Store\Setup\Item;
-use App\Models\Store\Setup\ItemAlternative;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB, Cache,Validator;
@@ -42,12 +41,12 @@ class ItemController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        // dd($input);
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[
             'name' => 'required',
-            'sub_category' => 'required'
+            'sub_category' => 'required',
+            'item_code' => "required|unique:mysql_store.mbm_store.setup_items"
 
         ]);
 
@@ -58,7 +57,7 @@ class ItemController extends Controller
             return $data;
         }
 
-        $totalAlternateName = count($input['alternative_name']);
+        $data['type'] = 'error';
         try {
 
             $check = Item::checkUniqueItem($input);
@@ -67,27 +66,14 @@ class ItemController extends Controller
                 return $data;
             }
 
-            $sub_cat_list = store_sub_category_by_id();
-            $sub_cat_name = substr(collect($sub_cat_list)->where('id',$request->sub_category)->pluck('name')->toArray()[0], 0, 2);
-            $item_name = substr($request->name, 0, 2);
-            $item_default_code = strtoupper($sub_cat_name.$item_name);
-            $item_code = Item::generateItemCode(6,$item_default_code);
             $item = new Item();
             $item->sub_category_id = $request->sub_category;
             $item->item_name = $request->name;
             $item->description = $request->description;
-            $item->item_code = $item_code;
+            $item->item_code = $request->item_code;
             $item->created_by = auth()->user()->id;
             $item->save();
             $last_id = $item->id;
-            $alternative_name[] = $request->alternative_name;
-            for($i=0;$i<$totalAlternateName;$i++){
-                ItemAlternative::create([
-                    'item_id' => $last_id,
-                    'generic_name' => $input['alternative_name'][$i]['text']
-                ]);
-            }
-            
             $this->logFileWrite("Item Saved", $last_id);
             Cache::forget('store_item_by_id');
             $data['type'] = 'success';
@@ -160,7 +146,7 @@ class ItemController extends Controller
             $item->save();
 
             $this->logFileWrite("Item Updated", $id);
-            Cache::forget('store_item_by_id');
+
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';
             $data['value'] = Item::with('sub_category')->findOrFail($item->id);
@@ -191,6 +177,4 @@ class ItemController extends Controller
             return response($data);
         }
     }
-
-    
 }

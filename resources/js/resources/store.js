@@ -4,6 +4,7 @@ Vue.component('store-category', require('./../components/Store/Setup/Category.vu
 Vue.component('store-sub-category', require('./../components/Store/Setup/SubCategory').default);
 Vue.component('store-item', require('./../components/Store/Setup/Item.vue').default);
 Vue.component('store-rack', require('./../components/Store/Setup/Rack.vue').default);
+Vue.component('store-machine', require('./../components/Store/Setup/Machine.vue').default);
 Vue.component('store-issue', require('./../components/Store/StoreIssue.vue').default);
 
 Vue.component('store-requisition-create', require('./../components/Store/Requisition/Create.vue').default);

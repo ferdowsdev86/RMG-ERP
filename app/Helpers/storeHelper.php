@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Store\Setup\Rack;
+use App\Models\Store\Setup\Machine;
 use App\Models\Store\Setup\Supplier;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,15 @@ if(!function_exists('store_rack_by_id')){
     {
        return  Cache::remember('store_rack_by_id', Carbon::now()->addHour(12), function () {
             return Rack::get()->keyBy('id')->toArray();
+        });      
+    }
+}
+
+if(!function_exists('store_machine_by_id')){
+    function store_machine_by_id()
+    {
+       return  Cache::remember('store_machine_by_id', Carbon::now()->addHour(12), function () {
+            return Machine::get()->keyBy('id')->toArray();
         });      
     }
 }

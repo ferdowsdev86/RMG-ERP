@@ -54,4 +54,5 @@ Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware
 	Route::resource('item', 'ItemController')->middleware(['permission:Store Item Manage']);
 	//rack
 	Route::resource('rack', 'RackController')->middleware(['permission:Rack Manage']);
+	Route::resource('machine', 'MachineController')->middleware(['permission:Machine Manage']);
 });

@@ -47,7 +47,8 @@
                             <tr class="text-center active">
                                 <th width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
                                 <th width="10" class="vertical-align">SL</th>
-                                <th width="220" class="vertical-align">Item </th>
+                                <th width="110" class="vertical-align">Item </th>
+                                <th width="70" class="vertical-align">Machine</th>
                                 <th width="70" class="vertical-align">UOM</th>
                                 <th width="80" class="vertical-align">Qty</th>
                                 
@@ -75,6 +76,20 @@
                                     <input type="hidden" v-model="item.item_name">
                                 </td>
                                 
+                                <td>
+                                    <v-select v-model="item.machine_id" :options="attributes.machine" label="id" :reduce="machine_name=>machine_name.id" placeholder="Choose..." >
+                                        <template slot="option" slot-scope="option">
+                                            <div class="d-center" style="display: flex; align-items: baseline">
+                                            <p>{{ option.machine_no }} -{{ option.machine_name }}</p>
+                                            </div>
+                                        </template>
+                                        <template slot="selected-option" slot-scope="option">
+                                            <div class="selected d-center">
+                                            {{ option.machine_no }} -{{ option.machine_name }}
+                                            </div>
+                                        </template>
+                                    </v-select>
+                                </td>
                                 <td>
                                     <v-select v-model="item.uom_id" :options="attributes.uom" label="measurement_name" :reduce="measurement_name=>measurement_name.id" placeholder="Choose..." >
                                         <template slot="option.id" slot-scope="option">
@@ -129,6 +144,7 @@ export default {
                 item_id: '',
                 description: '',
                 uom_id: "",
+                machine_id: "",
                 qty:"0",
             }],
             getItems: [],
@@ -240,7 +256,7 @@ export default {
     mounted() {
         this.fields.requisition_date = this.attributes.idate;
         this.fields.unit_id = this.attributes.selected_unit;
-        // this.addRow()
+        console.log(this.attributes);
     }
 };
 </script>

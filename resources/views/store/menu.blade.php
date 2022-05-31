@@ -112,6 +112,10 @@ $segment4 = request()->segment(4);
                 <li class="@if($segment2 == 'setup' && $segment3 == 'rack') active @endif"><a
                         href="{{ url('store/setup/rack') }}"><i class="las la-folder-plus"></i>Rack</a></li>
                 @endif
+                @if(auth()->user()->canany(['Machine Manage','Machine List']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'setup' && $segment3 == 'machine') active @endif"><a
+                        href="{{ url('store/setup/machine') }}"><i class="las la-folder-plus"></i>Machine</a></li>
+                @endif
             </ul>
         </li>
         @endif

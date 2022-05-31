@@ -15,7 +15,9 @@ class StockController extends Controller
      */
     public function index()
     {
-        $stock_data = Stocks::with(['item','rack'])->orderBy('id', 'desc')->get();
+        $stock_data['regular'] = Stocks::with(['item','rack'])->orderBy('id', 'desc')->get();
+        $stock_data['low'] = Stocks::where('total_qty','<',10)->with(['item','rack'])->orderBy('id', 'desc')->get();
+        // dd($stock_data['low']);
         return view('store.stock.list',compact('stock_data'));
     }
 

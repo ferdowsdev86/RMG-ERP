@@ -3,25 +3,29 @@
         <div class="col-sm-12">
             <div class="panel">
                 <div class="panel-body">
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-primary hidden-print float-right"
-                        @click="printFunction()"
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Print Report"
-                        style="font-size: 14px"
-                    >
-                        <i class="las la-print"></i>
-                    </button>
+                    <div class="row">
+                        <div class="col">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-primary hidden-print float-right"
+                                @click="printFunction()"
+                                data-toggle="tooltip"
+                                data-placement="top"
+                                title=""
+                                data-original-title="Print Report"
+                                style="font-size: 14px"
+                            >
+                                <i class="las la-print"></i>
+                            </button>
+                        </div>
+                    </div>
                     <!-- custom invoice -->
-                    <div id="printExcell" class="page-content container">
-                        <div class="container px-0">
-                            <div class="row">
+                    <div id="printArea" class="row">
+                        <div class="container ">
+                            <div class="row ">
                                 <div class="col-12 col-lg-12">
-                                    <div class="row">
-                                        <div class="col-sm-6">
+                                    <div class="row ">
+                                        <div class="col-6">
                                             <div>
                                                 <span
                                                     class="text-150 align-middle"
@@ -90,16 +94,10 @@
                                         <!-- /.col -->
 
                                         <div
-                                            class="col-sm-6 align-self-start d-sm-flex justify-content-end ml-n1"
+                                            class="col-6 align-self-start d-flex justify-content-end ml-n1"
                                         >
                                             <div>
                                                 <div class="my-1">
-                                                    <!-- <span class="text-150"
-                                                        >Unit:
-                                                        {{
-                                                            tableData.unit_name
-                                                        }}</span
-                                                    > -->
                                                     <img
                                                         class="unit-logo"
                                                         :src="
@@ -337,6 +335,7 @@
 </template>
 
 <script>
+import SimplePrint from "simple-print";
 export default {
     name: "StoreReceiveShow",
     data() {
@@ -372,28 +371,16 @@ export default {
             let prtContent = document.getElementById("printBarcode");
         },
         printFunction() {
-            let printWindow = window.open("", "PRINT", "height=600,width=800");
-            printWindow.document.write("<html><head>");
-            printWindow.document.write(
-                '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous"/>'
-            );
-            printWindow.document.write("</head><body >");
-            // printWindow.document.write("<h1>" + document.title + "</h1>");
-            printWindow.document.write(
-                "<style>.bg-white {background-color: white !important;}.text-secondary-d1{color: #728299 !important;}.page-header {margin: 0 0 1rem;padding-bottom: 1rem; padding-top: 0.5rem; border-bottom: 1px dotted #e2e2e2; display: -ms-flexbox; display: flex; -ms-flex-pack: justify; justify-content: space-between; -ms-flex-align: center; align-items: center; } .page-title { padding: 0; margin: 0; font-size: 1.75rem; font-weight: 300; } .brc-default-l1 { border-color: #dce9f0 !important; } .ml-n1, .mx-n1 { margin-left: -0.75rem !important; } .mr-n1, .mx-n1 {  margin-right: -0.25rem !important; } .mb-4, .my-4 {     margin-bottom: 1.5rem !important; } .text-grey-m2 { color: #888a8d !important; } .text-success-m2 { color: #86bd68 !important; } .font-bolder, .text-600 { font-weight: 600 !important; } .text-110 {    font-size: 110% !important;}.text-blue {    color: #478fcc!important;}.pb-25,.py-25 {    padding-bottom: 0.75rem !important;}.pt-25,.py-25 {    padding-top: 0.75rem !important;}.bgc-default-tp1 {    /* background-color: rgba(121, 169, 197, 0.92) !important; */    background-color: #15aebf !important;}.bgc-default-l4,.bgc-h-default-l4:hover {    /* background-color: #f3f8fa !important; */    background-color: #edfbfd !important;}.page-header .page-tools {    -ms-flex-item-align: end;    align-self: flex-end;}.btn-light {    color: #757984;    background-color: #f5f6f9;    border-color: #dddfe4;}.w-2 {    width: 1rem;}.text-120 {    font-size: 120% !important;}.text-primary-m1 {    color: #4087d4 !important;}.text-danger-m1 {    color: #dd4949 !important;}.text-blue-m2 {    color: #68a3d5 !important;}.text-150 {    font-size: 150% !important;}.text-60 {    font-size: 60% !important;}.text-grey-m1 {    color: #7b7d81 !important;}.align-bottom {    vertical-align: bottom !important;}.border-none {    border: none !important;}.unit-logo {    height: 60px;} .print-bottom-part{position: fixed; bottom: 0;}.print-bottom-part {    position: fixed;    bottom: 0;    right: 0;}</style>"
-            );
-            printWindow.document.write(
-                document.getElementById("printExcell").innerHTML
-            );
-            printWindow.document.write("</body></html>");
+            var base_url = window.location.origin;
+            console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/receiveview.css",
+                ],
+            });
 
-            printWindow.document.close(); // IE >= 10
-            printWindow.focus(); //  IE >= 10*/
-
-            printWindow.print();
-
-            printWindow.close();
-            return true;
+            print.render(document.getElementById("printArea"));
         },
     },
 };

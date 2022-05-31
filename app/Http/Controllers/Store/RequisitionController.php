@@ -57,7 +57,7 @@ class RequisitionController extends Controller
             return $result;
         }
         $input = $request->all();
-        
+
         // check item
         $totalItem = count($input['item_details']);
         if($input['item_details'][0]['item_id'] == ''){
@@ -87,13 +87,13 @@ class RequisitionController extends Controller
 
                     $requisitionItem[] = $itemData;
                 }
-                
+
             }
 
             // create requisition item
             if(count($requisitionItem) > 0){
                 $requisitionChunk = collect($requisitionItem)->chunk(10);
-                foreach ($requisitionChunk as $key => $n) {        
+                foreach ($requisitionChunk as $key => $n) {
                     RequisitionDetails::insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -124,7 +124,17 @@ class RequisitionController extends Controller
             $item = store_item_by_id();
             $department = department_by_id();
             $requisition = Requisition::findOrFail($id);
+            $requisition->created_by = DB::table('users')
+            ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
+            ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
+            ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
+            ->select('users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name')
+            ->where('users.id', $requisition->created_by)
+            ->first();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
+            $requisition->unit_logo = $unit[$requisition->unit_id]['hr_unit_logo']??'';
+            $requisition->unit_address = $unit[$requisition->unit_id]['hr_unit_address']??'';
+            $requisition->unit_telephone = $unit[$requisition->unit_id]['hr_unit_telephone']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
             $details = collect($requisition->details)->map(function($q) use ($uom,$item){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';

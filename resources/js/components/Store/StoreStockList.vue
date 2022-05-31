@@ -14,18 +14,9 @@
                                                         <v-card-title class="custom-header">
                                                             Store Stock List
                                                             <v-spacer></v-spacer>
-                                                            <v-text-field class="search-modify mr-2"
+                                                            <v-text-field class="search-modify"
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
                                                             ></v-text-field>
-                                                            <v-spacer></v-spacer>
-                                                            <v-btn
-                                                            color="stockType? 'active' : 'active_primary'"
-                                                            class="mb-2 btn-warning text-white"
-                                                            @click="()=>stockType?regularStock():lowStock()"
-                                                            v-bind:class="{ stock_regular: stockType }"
-                                                            >
-                                                            {{stockType?'Regular Stock':'Low stock'}}
-                                                            </v-btn>
                                                         </v-card-title>
                                                     </div>
                     
@@ -281,7 +272,7 @@ export default {
             filterItemInput: '',
             filterRackInput: '',
             dialogDelete: false,
-            stockType:false,
+            // dialog: false,
             itemDelete:{
                 id:""
             },
@@ -319,7 +310,7 @@ export default {
         // console.log(this.dbdata);
     },
     created() {
-            this.tableData = this.dbdata.regular;
+            this.tableData = this.dbdata;
             // console.log(this.tableData);
         },
     computed: {
@@ -354,16 +345,6 @@ export default {
         },
         filterRack(item) {
             return item.rack.rack_name.toLowerCase().includes(this.filterRackInput.toLowerCase());
-        },
-        lowStock(){
-            this.tableData = this.dbdata.low;
-            this.stockType = true;
-            this.color = 'warning';
-        },
-        regularStock(){
-            this.tableData = this.dbdata.regular;
-            this.stockType = false;
-            this.color = 'success';
         },
        
         // editBuyerAddress(data, k){
@@ -436,13 +417,3 @@ export default {
     }
 };
 </script>
-
-<style>
-.stock_regular {
-  color:white !important;
-  background:#0692a2 !important;
-}
-.text-white{
-    color:white !important;
-}
-</style>

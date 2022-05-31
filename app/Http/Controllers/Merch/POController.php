@@ -407,7 +407,6 @@ class POController extends Controller
     public function update(Request $request, $id)
     {
         $input = $request->all();
-
         $data['type'] = 'error';
         $data['value'] = [];
         DB::beginTransaction();
@@ -424,14 +423,8 @@ class POController extends Controller
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
             $getPo->update($input);
-            
-            $getPoSize = DB::table('mr_po_size_qty')
-                        ->where('po_id', $id)->pluck('mr_product_size_id', 'id')->toArray();
-            
-            $sizeGroupKey = array_keys($input['size_group']);
-            $sizeDiff = array_diff($getPoSize, $sizeGroupKey);
-            
             // mr_po_size_qty update, delete & check
+
             foreach ($input['size_group'] as $key => $value) {
                 if($value != "0" && $value != 0){
                     PoSizeQty::updateOrCreate(
@@ -450,15 +443,6 @@ class POController extends Controller
                         ->delete();
                 }
             }
-
-            // other size remove
-            if(count($sizeDiff) > 0){
-                $getPoSize = DB::table('mr_po_size_qty')
-                    ->where('po_id', $id)
-                    ->whereIn('mr_product_size_id', $sizeDiff)
-                    ->delete();
-            }
-            
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Update.";
             $data['url'] = url()->previous();

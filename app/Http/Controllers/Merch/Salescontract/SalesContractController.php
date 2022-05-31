@@ -300,7 +300,7 @@ class SalesContractController extends Controller
 						'elc_amend_date' => $request->elc_date,
 						'contract_qty' => $request->contract_qty,
 						'contract_value' => $request->contract_value,
-		        		'expire_date'     => $request->exp_date,
+		        'expire_date'     => $request->exp_date,
 						'cm_sales_contract_id' => $last_id
 					]);
 

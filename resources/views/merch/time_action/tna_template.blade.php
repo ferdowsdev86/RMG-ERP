@@ -24,54 +24,26 @@
         </div>
         @include('inc/message')
         <div class="row">
-            <div class="col-sm-6">
+            <div class="col-sm-7">
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
                         <h6>TNA Template</h6>
                     </div>
                     <div class="panel-body">
-                        <form class="form-horizontal" id="templateForm" role="form" method="post"  enctype="multipart/form-data">
-                            @csrf
+                        <form class="form-horizontal" role="form" method="post" action="{{ url('merch/setup/tna_temp_store')}}" enctype="multipart/form-data">
+                            {{ csrf_field() }} 
                             
                             <div class="form-group has-required has-float-label">
                               <input type="text" id="template-name" name="tna_temp_name" placeholder="Enter Template Name" class="form-control" autocomplete="off" />
                               <label for="template-name" > Template Name </label>
                             </div>
-                            <div class="form-group has-float-label select-search-group required" data-select2-id="3">
-                              <select name="type" id="type" class="form-control capitalize select-search select2-hidden-accessible"
-                              data-select2-id="type" tabindex="-1" aria-hidden="true">
-                              <option value="">Select Please </option>
-                                  @foreach (TNA_TEMPLATE_TYPE as $key => $value)
-                                  <option value="{{$key}}">{{$value}}</option>
-                                  @endforeach
-                              </select>
-                              <label for="type">Type</label>
-                          </div>
-                            <div class="form-group has-required has-float-label">
-                              <input type="text" id="lead_days" name="lead_days" placeholder="Enter Lead Days" class="form-control" autocomplete="off" />
-                              <label for="lead_days" > Lead Days </label>
-                            </div>
-                            
-                            <div class="form-group has-float-label select-search-group" data-select2-id="3">
-                                <select name="buyer[]" id="buyer" multiple class="form-control capitalize select-search select2-hidden-accessible"
-                                data-select2-id="buyer" tabindex="-1" aria-hidden="true">
-                                <option value="">Select Please </option>
-                                @if (!empty($buyer))
-                                    @foreach ($buyer as $b_id => $b_name)
-                                    <option value="{{$b_id}}">{{$b_name}}</option>
-                                    @endforeach
-                                @endif
-                                </select>
-                                <label for="buyer">Buyer</label>
-                            </div>
-                            
-                            {{-- <div class="form-group has-required has-float-label select-search-group">
+                            <div class="form-group has-required has-float-label select-search-group">
                                 
-                                {{ Form::select('mr_buyer_b_id', $buyer, null, ['placeholder'=>'Select Buyer','id'=>'bid','class'=> 'form-control']) }}
+                                {{ Form::select('mr_buyer_b_id', $buyer, null, ['placeholder'=>'Select Buyer','id'=>'bid','class'=> 'form-control', 'required']) }}
                                 <label for="bid"> Buyer Name  </label>
-                            </div> --}}
-                            <div class="form-horizontalform-group">
+                            </div>
+                            <div id="lib" style="display: none"  class="form-horizontalform-group">
                               <h5 class="page-header">TNA Library </h5>
                               <table class="table table-striped table-bordered table-responsive">
                                   <thead>
@@ -79,7 +51,7 @@
                                           <th>TNA Code</th>
                                           <th>Library Action</th>
                                           <th>Offset Day</th>
-                                          {{-- <th>Logic</th> --}}
+                                          <th>Logic</th>
                                           <th>Action</th>
                                       </tr>
                                   </thead>
@@ -96,11 +68,11 @@
                                       <!--   <input type="text"  name="tna_lib_offset[]" placeholder="Enter Text" class="form-control Offset" value="{{$lib->tna_lib_offset}}"  disabled="disabled"/> -->
                                         <input type="text"  name="tna_lib_offset[]" placeholder="Enter Text" class="form-control Offset" value=""   data-validation="required length custom" data-validation-length="1-11" disabled="disabled"/>
                                       </td>
-                                      {{-- <td class="logic-box" width="25%">
+                                      <td class="logic-box" width="25%">
                                         {{ Form::select('logic[]',array('DCD or FOB' => 'DCD or FOB', 'OK to Begin' => 'OK to Begin'), null, ['placeholder'=>'Select','class'=> 'w-100 form-control logic', 'disabled','data-validation' => 'required']) }}
-                                      </td> --}}
                                       <td>
                                         <input type="checkbox" value="{{$lib->id}}" name="tnalibrary[]" class="tnalibrary">
+                                        
                                       </td>
                                     </tr>
                                   @endforeach
@@ -108,7 +80,7 @@
                               </table>
                             </div>
                             <div class="form-group">
-                                <button class="btn btn-outline-success" onClick="storeTemplateData()" type="button">
+                                <button class="btn btn-outline-success" type="submit">
                                     <i class="fa fa-save"></i> Save
                                 </button>
                             </div>                                 
@@ -116,7 +88,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6">
+            <div class="col-sm-5">
                 <div class="panel panel-info">
                     <div class="panel-body table-responsive"  style="margin-bottom: 5px;">
                         <table id="global-datatable" class="table table-bordered  table-hover">
@@ -124,9 +96,7 @@
                                 <tr>
                                     <th>Sl.</th>
                                     <th>Template Name</th>   
-                                    <th>Type</th>   
-                                    <th>Lead Days</th>   
-                                    <th>Buyer</th>   
+                                    <th>Buyer </th>   
 
                                     {{-- <th>Action</th> --}}
                                 </tr>
@@ -137,17 +107,7 @@
                                 <tr id="row-{{ $template->id }}">
                                   <td>{{ ++$i }}</td>
                                   <td id="sample-name-{{ $template->id }}">{{ $template->tna_temp_name }}</td>
-                                  <td id="sample-name-{{ $template->id }}">{{ TNA_TEMPLATE_TYPE[$template->type] }}</td>
-                                  <td id="sample-name-{{ $template->id }}">{{ $template->lead_days }}</td>
-                                  <td id="sample-buyer-{{ $template->id }}">
-                                      @if (!$template->buyer_template->isEmpty())
-                                      <ol class="m-0 py-0 px-2">
-                                          @foreach ($template->buyer_template as $item)
-                                              <li class="pb-2 m-0">{{ $item->b_name }}</li>
-                                          @endforeach
-                                      </ol>
-                                      @endif
-                                  </td>
+                                  <td id="sample-buyer-{{ $template->id }}">{!! $template->b_name !!}</td>
 
                                   {{-- <td width="20%">
                                       <div class="btn-group"> --}}
@@ -210,23 +170,16 @@ $("#bid").change(function(){
 });
 $("document").ready(function(){
     $("body").on("click", ".tnalibrary", function(){
-
-        if($(this).is(':checked'))
+        if ($(this).parent().parent().find("select").is(":disabled"))
         {
-          $(this).parent().parent().find(".Offset").prop("disabled", false);
-        }else{
-          $(this).parent().parent().find(".Offset").prop("disabled", true);
+            $(this).parent().parent().find("select").prop("disabled", false);
+            $(this).parent().parent().find(".Offset").prop("disabled", false);
         }
-        // if ($(this).parent().parent().find("select").is(":disabled"))
-        // {
-        //     $(this).parent().parent().find("select").prop("disabled", false);
-        //     $(this).parent().parent().find(".Offset").prop("disabled", false);
-        // }
-        // else
-        // {
-        //     $(this).parent().parent().find("select").prop("disabled", true);
-        //     $(this).parent().parent().find(".Offset").prop("disabled", true);
-        // }
+        else
+        {
+            $(this).parent().parent().find("select").prop("disabled", true);
+            $(this).parent().parent().find(".Offset").prop("disabled", true);
+        }
     });
 });
 $(document).on("click", ".simple-update", function(e) {
@@ -292,51 +245,6 @@ $(document).on("click", ".sample-change-btn", function(e) {
       }
   });
 });
-
-function storeTemplateData()
-{
-
-  let form = document.getElementById('templateForm');
-  let formData = new FormData(form);
-  $.ajax({
-      url: "{{url('merch/setup/tna_temp_store')}}",
-      type: "POST",
-      data: formData,
-      dataType: "JSON",
-      contentType: false,
-      processData: false,
-      cache: false,
-      success: function (data) {
-          $('#templateForm').find('.is-invalid').removeClass('is-invalid');
-          $('#templateForm').find('.error').remove();
-          if (data.status == false) {
-              $.each(data.errors, function (key, value){
-                  var key = key.split('.').join('_');
-                  $('#templateForm input#' + key).addClass('is-invalid');
-                  $('#templateForm textarea#' + key).addClass('is-invalid');
-                  $('#templateForm select#' + key).parent().addClass('is-invalid');
-                  if(key == 'code'){
-                      $('#templateForm #' + key).parents('.form-group').append(
-                      '<small class="error text-danger">' + value + '</small>');
-                  }else{
-                      $('#templateForm #' + key).parent().append(
-                      '<small class="error text-danger">' + value + '</small>');
-                  }
-              });
-          } else {
-              $.notify(data.msg,data.status);
-              if (data.status == 'success') {
-                  window.location.replace("{{ url('merch/setup/tna_template') }}");
-              }
-          }
-      },
-      error: function (xhr, ajaxOption, thrownError) {
-          console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
-      }
-  });
-        
-    
-}
 
 </script>
 @endpush

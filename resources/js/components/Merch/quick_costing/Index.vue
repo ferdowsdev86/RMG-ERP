@@ -33,10 +33,10 @@
                                     <label for="style"> Style No </label>
                                 </div>
                             </div>
-                            
+
                             <div class="col-6">
                                 <button type="button" class="btn btn-outline-success btn-md" @click="generate()"><i class="fa fa-refresh"></i> Search</button>
-                                
+
                             </div>
                         </div>
                     </form>
@@ -68,7 +68,7 @@
               component: Report,
               props: true
             },
-            
+
         ],
         linkActiveClass:'active'
     });
@@ -80,7 +80,6 @@
     export default {
         name: "Quick-Costing",
         data() {
-
             return {
                 fields: {
                     style:'',
@@ -130,7 +129,7 @@
                 })
             },
             generate(){
-                
+
                 if(this.fields.style !== undefined && this.fields.style !== ''){
                     this.$router.push({ name: 'quickcosting', params: { id: this.fields.style.stl_id } });
                 }else {
@@ -143,7 +142,7 @@
             if(this.attributes.stl_id !== undefined && this.attributes.stl_id !== ''){
                 this.setStyle();
             }else{
-                
+
             }
         }
     }

@@ -24,9 +24,6 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	// autocomplete section
 	Route::get('supplier-autocomplete', 'AutocompleteController@getSupplier');
 	Route::get('item-autocomplete', 'AutocompleteController@getItem');
-	Route::get('requisition-auto-redirect', 'AutocompleteController@requisitionCheck');
-	Route::get('store-issue-auto-complete', 'AutocompleteController@storeIssueAuto');
-	// Route::get('item-code-autocomplete', 'AutocompleteController@getItemByCode');
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
@@ -54,5 +51,4 @@ Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware
 	Route::resource('item', 'ItemController')->middleware(['permission:Store Item Manage']);
 	//rack
 	Route::resource('rack', 'RackController')->middleware(['permission:Rack Manage']);
-	Route::resource('machine', 'MachineController')->middleware(['permission:Machine Manage']);
 });

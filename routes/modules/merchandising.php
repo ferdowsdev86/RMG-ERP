@@ -666,9 +666,6 @@ Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummary
 //Reports
 Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
 Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
-Route::get('merch/reports/builder/tna_style_order_templates_data', 'Merch\Reports\ReportBuilderController@tna_style_order_templates_data');
-Route::get('merch/reports/builder/style_wise_order_list', 'Merch\Reports\ReportBuilderController@style_wise_order_list');
-Route::get('merch/reports/traffic-light', 'Merch\Reports\ReportBuilderController@traffic_light');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 
@@ -772,6 +769,7 @@ Route::post('/sample_req_update/{id?}','sampleRequisitionController@splupdate');
 Route::get('/sample_requisition_delete/{id}','sampleRequisitionController@splreqdelete');
 Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqview');
 Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
+Route::get('/get_sample_types_id', 'sampleRequisitionController@getSampleTypesId');
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');

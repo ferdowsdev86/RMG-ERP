@@ -1166,7 +1166,6 @@ class ReportBuilderController extends Controller
             $input['tna_template'] = '';
         }
 
-        
         $template = TnaTemplate::with('libraries')->find($input['tna_template']);
         if($input['tna_type'] == 'Style'){
             $tna_data = DB::table('mr_tna_action as mta')
@@ -1181,12 +1180,13 @@ class ReportBuilderController extends Controller
             ->groupBy('mta.tna_action_id')
             ->get();
             $tna_data = collect($tna_data)->map(function($style) use ($template){
-                $style->style_tna_actions = [];
+                $style_tna_actions = [];
                 if(!$template->libraries->isEmpty())
                 {
                     foreach ($template->libraries as $value) {
                         // dd($value);
                         $style_action = new stdClass;
+                        $style_action->id = $value->id;
                         $style_tna_action = DB::table('mr_tna_action as mta')
                                             ->selectRaw('mta.*,u.name as action_completed_by,u.associate_id')
                                             ->leftJoin('users as u','mta.updated_by','=','u.id')
@@ -1197,12 +1197,15 @@ class ReportBuilderController extends Controller
                                             ])
                                             ->first();
                         $style_action->tna_library_name = $value->library->tna_lib_action;
+                        $style_action->stage_date = '';
                         $style_action->action_date = $style_tna_action ? ($style_tna_action->tna_action_date ?? '') : '';
                         $style_action->btn_type = $style_tna_action ? ($style_tna_action->tna_action_date ? 'btn-success' : 'btn-danger') : 'btn-danger';
                         $style_action->bg_color = $style_tna_action ? ($style_tna_action->tna_action_date ? 'bg-success' : 'bg-danger') : 'bg-danger';
-                        $style->style_tna_actions[] = $style_action;
+                        $style_action->status = $style_tna_action ? ($style_tna_action->tna_action_date ? 'Done' : 'Not Done Yet') : 'Not Done Yet';
+                        $style_tna_actions[] = $style_action;
                     }
                 }
+                $style->tna_actions = array_chunk($style_tna_actions,5);
 
                 return $style;
             });
@@ -1220,11 +1223,11 @@ class ReportBuilderController extends Controller
             ->groupBy('mta.tna_action_id')
             ->get();
             $tna_data = collect($tna_data)->map(function($order) use ($template){
-                $order->order_tna_actions = [];
+                $order_tna_actions = [];
                 if(!$template->libraries->isEmpty())
                 {
                     foreach ($template->libraries as $value) {
-                        // dd($value);
+
                         $libray2=DB::table('mr_tna_template_to_library')
                                                 ->select(['id','offset_day'])
                                                 ->where('mr_tna_template_id', $template->id)
@@ -1232,7 +1235,7 @@ class ReportBuilderController extends Controller
                                                 ->get();  
 
                         $total_lead_days = $template->lead_days;
-                        // dd($total_lead_days);
+
                         $begin_date = date('Y-m-d', strtotime('-'.$total_lead_days.' day', strtotime($order->order_delivery_date)));
                         
                         $offset2=$value->offset_day;
@@ -1240,16 +1243,9 @@ class ReportBuilderController extends Controller
                         foreach($libray2 AS $lib2){
                             $offset2+=$lib2->offset_day;
                         }
-                        // dd($begin_date,$offset2,date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date))));
-                        
-                        // if($q->tna_temp_logic=="OK to Begin"){     
-                        //     $q->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date)));                             
-                        // }
 
-                        // if($q->tna_temp_logic=="DCD or FOB"){
-                            // $q->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($order_tna->order_delivery_date))); 
-                        // }
                         $order_action = new stdClass;
+                        $order_action->id = $value->id;
                         $order_action->offset2 = $offset2;
                         $order_action->stage_date = date('Y-m-d', strtotime('-'.$offset2.' day', strtotime($begin_date))); 
                         $order_tna_action = DB::table('mr_tna_action as mta')
@@ -1283,7 +1279,7 @@ class ReportBuilderController extends Controller
                                 {
                                     $order_action->btn_type = 'btn-warning';
                                     $order_action->bg_color = 'bg-warning';
-                                    $order_action->status = '';
+                                    $order_action->status = 'Warning';
                                 }else{
                                     $order_action->btn_type = 'btn-secondary';
                                     $order_action->bg_color = 'bg-secondary';
@@ -1298,12 +1294,15 @@ class ReportBuilderController extends Controller
                         }
                         $order_action->tna_library_name = $value->library->tna_lib_action;
                         
-                        $order->order_tna_actions[] = $order_action;
+                        $order_tna_actions[] = $order_action;
                     }
                 }
+                $order->tna_actions = array_chunk($order_tna_actions,5);
                 return $order;
             });
            
+        }else{
+            //
         }
         // dd($tna_data);
         return $tna_data;

@@ -17556,229 +17556,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -17808,7 +17585,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       reportShow: false,
       monthSection: false,
       yearSection: true,
+      buyerSection: false,
       styleSection: false,
+      orderSection: false,
       brandSection: false,
       exFactoryDateSection: false,
       columnSection: true,
@@ -17821,6 +17600,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           show: false
         }
       },
+      tna_styles: [],
+      tna_orders: [],
+      tna_templates: [],
       fields: {
         report_type: "style_details",
         unit: [],
@@ -17828,6 +17610,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         year_month: "",
         buyer: [],
         style: "",
+        order: "",
         brand: [],
         ex_factory_date: "",
         from_date: "",
@@ -17835,6 +17618,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         to_date: "",
         po_no: "",
         date_type: "year",
+        tna_type: "",
+        tna_buyer: "",
+        tna_style: "",
+        tna_order: "",
+        tna_template: "",
         columns: [{
           sl: 1,
           name: "buyer"
@@ -17891,46 +17679,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         sl: 9,
         name: "gender"
-      } // {'sl':1,'name':'month_year'},
-      // {'sl':2,'name':'reserve_planed'},
-      // {'sl':3,'name':'grand_total_qty'},
-      // {'sl':4,'name':'total_capacity'},
-      // {'sl':5,'name':'total_utilised'},
-      // {'sl':6,'name':'total_sah'},
-      // {'sl':7,'name':'order_no'},
-      // {'sl':8,'name':'file_no'},
-      // {'sl':9,'name':'buyer'},
-      // {'sl':10,'name':'style'},
-      // {'sl':11,'name':'style_ref_2'},
-      // {'sl':12,'name':'brand'},
-      // {'sl':13,'name':'month'},
-      // {'sl':14,'name':'year'},
-      // {'sl':15,'name':'season'},
-      // {'sl':16,'name':'order_quantity'},
-      // {'sl':17,'name':'pcd_date'},
-      // {'sl':18,'name':'ex_factory_date'},
-      // {'sl':19,'name':'smv'},
-      // {'sl':20,'name':'sah'},
-      // {'sl':21,'name':'cm'},
-      // {'sl':22,'name':'wash_cm'},
-      // {'sl':23,'name':'total_fob'},
-      // {'sl':24,'name':'po_no'},
-      // {'sl':25,'name':'po_quantity'},
-      // {'sl':26,'name':'po_color'},
-      // {'sl':27,'name':'po_ex_factory_date'},
-      // {'sl':28,'name':'total_po'},
-      // {'sl':29,'name':'product_type'},
-      // {'sl':30,'name':'garment_type'},
-      // {'sl':31,'name':'gender'},
-      // {'sl':32,'name':'style_description'},
-      // {'sl':33,'name':'total_cutting'},
-      // {'sl':34,'name':'total_sewing'},
-      // {'sl':35,'name':'total_wash_send'},
-      // {'sl':36,'name':'total_wash_receive'},
-      // {'sl':37,'name':'total_finishing'},
-      // {'sl':38,'name':'total_packing'},
-      // {'sl':39,'name':'total_ship'}
-      ],
+      }],
       reportWiseColumn: [],
       getType: [{
         key: "Style Details",
@@ -17956,6 +17705,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Load Vs Capacity",
         value: "load_vs_capacity"
+      }, {
+        key: "TNA",
+        value: "tna"
       }]
     };
   },
@@ -18002,14 +17754,88 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
+    getStyleOrderTemplateData: function getStyleOrderTemplateData() {
+      var _this = this;
+
+      this.tna_styles = [];
+      this.tna_orders = [];
+      this.tna_templates = [];
+      this.fields.tna_style = "";
+      this.fields.tna_order = "";
+      this.fields.tna_template = "";
+      axios.get('/merch/reports/builder/tna_style_order_templates_data', {
+        params: {
+          buyer: this.fields.tna_buyer,
+          type: this.fields.tna_type
+        }
+      }).then(function (response) {
+        _this.tna_templates = response.data.templates;
+
+        if (_this.fields.tna_type === 'Order') {
+          _this.tna_orders = response.data.orders;
+        } else if (_this.fields.tna_type === 'Style') {
+          _this.tna_styles = response.data.styles;
+        } else {
+          _this.tna_styles = response.data.styles;
+          _this.tna_orders = response.data.orders;
+        }
+
+        if (_this.fields.tna_template) {
+          _this.filter();
+        }
+      })["catch"](function (error) {
+        console.log(error);
+        _this.errors = true;
+      });
+    },
+    getStyleWiseOrderData: function getStyleWiseOrderData() {
+      var _this2 = this;
+
+      if (this.fields.tna_type == 'Style & Order') {
+        this.tna_orders = [];
+        axios.get('/merch/reports/builder/style_wise_order_list', {
+          params: {
+            buyer: this.fields.tna_buyer,
+            style: this.fields.tna_style
+          }
+        }).then(function (response) {
+          _this2.tna_orders = response.data.orders;
+        })["catch"](function (error) {
+          console.log(error);
+          _this2.errors = true;
+        });
+      }
+    },
     filter: function filter() {
       var data = $.param(this.fields);
-      this.$router.push({
-        name: "filterReport",
-        params: {
-          report_type: data
+
+      if (this.fields.report_type === 'tna') {
+        if (this.fields.tna_buyer) {
+          if (this.fields.tna_type) {
+            if (this.fields.tna_template) {
+              this.$router.push({
+                name: "filterReport",
+                params: {
+                  report_type: data
+                }
+              });
+            } else {
+              $.notify('TNA template field value is required', 'error');
+            }
+          } else {
+            $.notify('TNA type field value is required', 'error');
+          }
+        } else {
+          $.notify('Buyer field value is required', 'error');
         }
-      });
+      } else {
+        this.$router.push({
+          name: "filterReport",
+          params: {
+            report_type: data
+          }
+        });
+      }
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange: function reportChange() {
@@ -18342,6 +18168,16 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       } else if (type === "po_cutting_sheet") {
         this.styleSection = true;
         this.poSection = true;
+      } else if (type === "tna") {
+        if (this.tnaType == 'style') {
+          this.styleSection = true;
+          this.orderSection = false;
+        } else if (this.tnaType == 'order') {
+          this.styleSection = false;
+          this.orderSection = true;
+        }
+
+        this.fields.columns = [];
       }
 
       if (type !== "shipment_schedule") {
@@ -18376,20 +18212,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _TrafficLightModal_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TrafficLightModal.vue */ "./resources/js/components/Merch/reports/TrafficLightModal.vue");
 /* harmony import */ var _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TnaFormModal.vue */ "./resources/js/components/Merch/reports/TnaFormModal.vue");
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -48543,7 +48365,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n  width: auto;\r\n  position: absolute;\r\n  z-index: 1;\r\n  height: auto;\r\n  top: 0;\r\n  left: 0;\r\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n  height: 355px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n  height: 278px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n  background: white;\r\n  border: 1px solid #ccc;\r\n  width: 100%;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  padding: 10px;\r\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n  content: \"*\";\r\n  color: red;\n}\r\n", ""]);
 
 // exports
 
@@ -125982,7 +125804,8 @@ var render = function () {
           _c("div", { staticClass: "col-sm-9 report-top-section" }, [
             _vm.fields.report_type !== "po_cutting_sheet" &&
             _vm.fields.report_type !== "capacity_utilization" &&
-            _vm.fields.report_type !== "load_vs_capacity"
+            _vm.fields.report_type !== "load_vs_capacity" &&
+            _vm.fields.report_type !== "tna"
               ? _c("div", { staticClass: "row" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -126162,7 +125985,8 @@ var render = function () {
               : _vm._e(),
             _vm._v(" "),
             _vm.fields.report_type !== "capacity_utilization" &&
-            _vm.fields.report_type !== "load_vs_capacity"
+            _vm.fields.report_type !== "load_vs_capacity" &&
+            _vm.fields.report_type !== "tna"
               ? _c("div", { staticClass: "row pt-4" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -126521,6 +126345,40 @@ var render = function () {
                         _vm._v(" "),
                         _c("label", { attrs: { for: "style" } }, [
                           _vm._v("Style"),
+                        ]),
+                      ],
+                      1
+                    )
+                  : _vm._e(),
+                _vm._v(" "),
+                _vm.orderSection
+                  ? _c(
+                      "div",
+                      {
+                        staticClass:
+                          "form-group has-float-label select-search-group",
+                      },
+                      [
+                        _c("v-select", {
+                          attrs: {
+                            options: _vm.attributes.orders,
+                            label: "order",
+                            reduce: function (order) {
+                              return order.order_id
+                            },
+                            placeholder: "Choose Style...",
+                          },
+                          model: {
+                            value: _vm.fields.order,
+                            callback: function ($$v) {
+                              _vm.$set(_vm.fields, "order", $$v)
+                            },
+                            expression: "fields.order",
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("label", { attrs: { for: "order" } }, [
+                          _vm._v("Order"),
                         ]),
                       ],
                       1
@@ -127098,7 +126956,9 @@ var render = function () {
                 _vm.columnSection &&
                 _vm.fields.report_type !== "po_cutting_sheet" &&
                 _vm.fields.report_type !== "capacity_utilization" &&
-                _vm.fields.report_type !== "load_vs_capacity"
+                _vm.fields.report_type !== "load_vs_capacity" &&
+                _vm.fields.report_type !== "tna" &&
+                _vm.fields.report_type !== "order_po_details"
                   ? _c(
                       "div",
                       { staticClass: "column_section" },
@@ -127112,9 +126972,7 @@ var render = function () {
                               "v-expansion-panel",
                               [
                                 _c("v-expansion-panel-header", [
-                                  _vm._v(
-                                    "Available\n                                        Column"
-                                  ),
+                                  _vm._v("Available Column"),
                                 ]),
                                 _vm._v(" "),
                                 _c(
@@ -127127,7 +126985,7 @@ var render = function () {
                                         {
                                           key: column.sl,
                                           staticClass:
-                                            "custom-control custom-checkbox custom-checkbox-color-check pl-5",
+                                            "\n                                            custom-control\n                                            custom-checkbox\n                                            custom-checkbox-color-check\n                                            pl-5\n                                            ",
                                         },
                                         [
                                           _c("input", {
@@ -130307,55 +130165,6 @@ var render = function () {
                                                                 2
                                                               )
                                                             : _vm._e(),
-                                                          _vm._v(" "),
-                                                          _c(
-                                                            "td",
-                                                            {
-                                                              staticClass:
-                                                                "text-center",
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.stl_no
-                                                                )
-                                                              ),
-                                                            ]
-                                                          ),
-                                                          _vm._v(" "),
-                                                          _c(
-                                                            "td",
-                                                            [
-                                                              _vm._l(
-                                                                item.style_tna_actions,
-                                                                function (
-                                                                  style_action,
-                                                                  actionIndex
-                                                                ) {
-                                                                  return [
-                                                                    _c(
-                                                                      "button",
-                                                                      {
-                                                                        key: actionIndex,
-                                                                        staticClass:
-                                                                          "btn mr-3 my-3",
-                                                                        class:
-                                                                          style_action.btn_type,
-                                                                      },
-                                                                      [
-                                                                        _vm._v(
-                                                                          _vm._s(
-                                                                            style_action.tna_library_name
-                                                                          )
-                                                                        ),
-                                                                      ]
-                                                                    ),
-                                                                  ]
-                                                                }
-                                                              ),
-                                                            ],
-                                                            2
-                                                          ),
                                                         ]
                                                       )
                                                     }
@@ -130534,63 +130343,6 @@ var render = function () {
                                                                               ),
                                                                             ]
                                                                           }
-                                                                        ),
-                                                                      ]
-                                                                    }
-                                                                  ),
-                                                                ],
-                                                                2
-                                                              )
-                                                            : _vm._e(),
-                                                          _vm._v(" "),
-                                                          _vm.fields
-                                                            .tna_type ===
-                                                          "Order"
-                                                            ? _c(
-                                                                "td",
-                                                                {
-                                                                  staticClass:
-                                                                    "text-center",
-                                                                },
-                                                                [
-                                                                  _vm._v(
-                                                                    _vm._s(
-                                                                      item.order_code
-                                                                    )
-                                                                  ),
-                                                                ]
-                                                              )
-                                                            : _vm._e(),
-                                                          _vm._v(" "),
-                                                          _vm.fields
-                                                            .tna_type ===
-                                                          "Order"
-                                                            ? _c(
-                                                                "td",
-                                                                [
-                                                                  _vm._l(
-                                                                    item.order_tna_actions,
-                                                                    function (
-                                                                      order_action,
-                                                                      actionIndex
-                                                                    ) {
-                                                                      return [
-                                                                        _c(
-                                                                          "button",
-                                                                          {
-                                                                            key: actionIndex,
-                                                                            staticClass:
-                                                                              "btn mr-3 my-3",
-                                                                            class:
-                                                                              order_action.btn_type,
-                                                                          },
-                                                                          [
-                                                                            _vm._v(
-                                                                              _vm._s(
-                                                                                order_action.tna_library_name
-                                                                              )
-                                                                            ),
-                                                                          ]
                                                                         ),
                                                                       ]
                                                                     }
@@ -131426,7 +131178,9 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
-      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
+      _c("p", { staticClass: "text-center text-danger" }, [
+        _vm._v("No Data Found!"),
+      ]),
     ])
   },
   function () {
@@ -131452,7 +131206,9 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
-      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
+      _c("p", { staticClass: "text-center text-danger" }, [
+        _vm._v("No Data Found!"),
+      ]),
     ])
   },
   function () {
@@ -131569,7 +131325,9 @@ var render = function () {
                 [
                   _vm.library_id === 2 ||
                   _vm.library_id === 3 ||
-                  _vm.library_id === 4
+                  _vm.library_id === 4 ||
+                  _vm.library_id === 10 ||
+                  _vm.library_id === 11
                     ? [
                         _vm.library_id === 4
                           ? [
@@ -132434,7 +132192,9 @@ var render = function () {
                   _vm._v(" "),
                   _vm.library_id !== 2 &&
                   _vm.library_id !== 3 &&
-                  _vm.library_id !== 4
+                  _vm.library_id !== 4 &&
+                  _vm.library_id !== 10 &&
+                  _vm.library_id !== 11
                     ? [
                         !_vm.action_date
                           ? _c(

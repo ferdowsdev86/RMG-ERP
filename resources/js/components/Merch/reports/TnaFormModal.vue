@@ -8,7 +8,7 @@
             </div>
             <form id="sampleModal">
                 <div class="modal-body" style="padding: 0px 15px;">
-                    <template v-if="library_id === 2 || library_id === 3 || library_id === 4">
+                    <template v-if="library_id === 2 || library_id === 3 || library_id === 4 || library_id === 10 || library_id === 11">
                         <template v-if="library_id === 4">
                             <table class="table table-borderless pb-0 mb-0" v-if="tnaActionData.data.action_data">
                                 <tbody>
@@ -148,7 +148,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm mr-2" @click="$emit('hideModal','')">Close</button> 
-                    <template v-if="library_id !== 2 && library_id !== 3 && library_id !== 4">
+                    <template v-if="library_id !== 2 && library_id !== 3 && library_id !== 4  && library_id !== 10 && library_id !== 11">
                         <button type="button" v-if="!action_date" id="splTrackDone" class="btn btn-primary btn-sm" @click="$emit('storeActionData',form)">Save</button>
                     </template>
                 </div>

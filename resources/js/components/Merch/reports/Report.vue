@@ -969,8 +969,8 @@
                             </template>
                         </template>
                     </tbody>
-
-
+                    
+                  
                 </table>
               </div>
             </div>
@@ -1060,7 +1060,7 @@
                       <tbody>
                           <tr v-if="resultData.length === 0">
                               <td colspan="20">
-                                  <p class="text-center">No Data Found!</p>
+                                  <p class="text-center text-danger">No Data Found!</p>
                               </td>
                           </tr>
                           <template v-else>
@@ -1073,19 +1073,13 @@
                                         <template v-for="action in style_action">
                                             <button class="btn mr-3 my-3" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
                                         </template>
-                                      </template>
-                                  </td>
-                                  <td class="text-center">{{item.stl_no}}</td>
-                                  <td>
-                                    <template v-for="(style_action,actionIndex) in item.style_tna_actions">
-                                        <button class="btn mr-3 my-3" :class="style_action.btn_type" :key="actionIndex">{{ style_action.tna_library_name }}</button>
                                     </template>
                                   </td>
                               </tr>
                           </template>
                       </tbody>
                     </template>
-
+                   
                     <template v-if="fields.tna_type === 'Order'">
                       <thead>
                         <th class="text-center">SL</th>
@@ -1098,7 +1092,7 @@
                       <tbody>
                           <tr v-if="resultData.length === 0">
                               <td colspan="20">
-                                  <p class="text-center">No Data Found!</p>
+                                  <p class="text-center text-danger">No Data Found!</p>
                               </td>
                           </tr>
                           <template v-else>
@@ -1115,18 +1109,10 @@
                                         </template>
                                       </template>
                                   </td>
-                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.order_code}}</td>
-                                  <td v-if="fields.tna_type === 'Order'">
-                                    <template v-for="(order_action,actionIndex) in item.order_tna_actions">
-                                        <button class="btn mr-3 my-3" :class="order_action.btn_type" :key="actionIndex">{{ order_action.tna_library_name }}</button>
-                                    </template>
-                                  </td>
                               </tr>
                           </template>
                       </tbody>
                     </template>
-
-
                 </table>
               </div>
             </div>
@@ -1449,7 +1435,7 @@ export default {
           self.resultData = [];
           if (response.data.type === "success") {
             setTimeout(function () {
-
+           
               self.getData = response.data;
               // self.resultData = response.data.data.slice(0, self.dataLimit);
               self.resultData = response.data.data;

@@ -120,7 +120,7 @@
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
                                                                 <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="View(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-eye bigger-120"></i></a> -->
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id+'/?send=requisition'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id+'?send=requisition'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                                                 <a  class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                                         </template>
                                                         </v-data-table>

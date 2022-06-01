@@ -1,6 +1,6 @@
 <template>
         <div class="row">
-            
+
             <div class="col-sm-12">
                 <div class="panel panel-info">
                     <v-app>
@@ -9,7 +9,7 @@
                                         <v-row>
                                             <v-col>
                                                 <!-- <v-card> -->
-                                                    
+
                                                     <div class="panel-heading">
                                                         <v-card-title class="custom-header">
                                                             Issue Pending List
@@ -19,9 +19,9 @@
                                                             ></v-text-field>
                                                         </v-card-title>
                                                     </div>
-                    
+
                                                     <div class="panel-body ">
-                        
+
                                                         <v-data-table
                                                         :headers="headers"
                                                         :items="filteredData"
@@ -119,28 +119,28 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                                
-                                                            <a :href="url+'/store/issue-pending/'+item.id" class='btn btn-xs btn-success text-white' ><i class="fa fa-edit"></i></a>  
+                                                            <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id+'?send=issue'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                            <a :href="url+'/store/issue-pending/'+item.id" class='btn btn-xs btn-success text-white' ><i class="fa fa-edit"></i></a>
                                                         </template>
                                                         </v-data-table>
                                                     </div>
-                                                    
+
                                                 <!-- </v-card> -->
                                             </v-col>
-                                            
+
                                         </v-row>
                                         <!-- edit-modal -->
-                                        
+
                                 <!-- </v-container> -->
                             </v-main>
                             <!-- export button -->
                                 <div class="table-footer-prepend d-flex pl-2 align-center">
-                                    
+
                                 </div>
                                 <!-- export button -->
                         </v-app>
-                    
-                    
+
+
                 </div>
                 <!-- delete modal -->
                 <v-dialog v-model="dialogApproval" max-width="500px">
@@ -155,7 +155,7 @@
                     </v-card>
                 </v-dialog>
                 <!-- delete modal -->
-                
+
             </div>
         </div><!-- /.page-content -->
 </template>
@@ -190,13 +190,13 @@ export default {
                 { text: 'Requisition No', value: 'requisition_no', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Unit', value: 'unit.hr_unit_name', align: 'center', width: '20%',filterable: true ,divider: true},
                 { text: 'Department', value: 'department.hr_department_name', align: 'center', width: '15%',filterable: true ,divider: true},
-                
+
                 { text: 'Requisition Date', value: 'requisition_date', align: 'center', width: '10%',divider: true},
                 { text: 'Approve By', value: 'approve.name', align: 'center', width: '10%',divider: true},
                 { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
-                
-                
-                
+
+
+
             ],
             tableData:[]
         };
@@ -213,7 +213,7 @@ export default {
     computed: {
         filteredData() {
             let conditions = [];
-            
+
             if (this.filterUnitInput) {
                 conditions.push(this.filterUnit);
             }
@@ -223,14 +223,14 @@ export default {
             if (this.filterInvoiceInput) {
                 conditions.push(this.filterInvoice);
             }
-            
+
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
                         return condition(data);
                     })
                 })
-            } 
+            }
 
             return this.tableData;
         }
@@ -245,8 +245,8 @@ export default {
         filterInvoice(item) {
             return item.requisition_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
         },
-       
-        
+
+
         approvalStatus(data, k){
 
             this.dialogApproval = true
@@ -254,18 +254,18 @@ export default {
             this.item.index = k;
             console.log(this.item.id)
         },
-        
-        
+
+
         approvalConfirm(){
             try{
                 axios.get('/store/requisition-approval/'+this.item.id)
-               
+
                 .then(response => {
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type === 'success'){
                            location.reload()
                         }
-                        
+
                     })
             } catch (e){
                 console.log(e)

@@ -21,228 +21,227 @@
                     </div>
                     <!-- custom invoice -->
                     <div id="printArea" class="row">
-                        <div class="container ">
-                            <div class="row ">
-                                <div class="col-12 col-lg-12">
-                                    <div class="row ">
-                                        <div class="col-6">
-                                            <div>
-                                                <span
-                                                    class="text-150 align-middle"
-                                                >
-                                                    {{
-                                                        tableData.supplier
-                                                            .sup_name
-                                                    }}</span
-                                                >
-                                            </div>
-
-                                            <div class="my-1">
-                                                <span class="align-middle"
-                                                    ><i
-                                                        class="fa fa-map-marker"
-                                                        aria-hidden="true"
-                                                    ></i>
-                                                </span>
-                                                <span class="align-middle">
-                                                    {{
-                                                        tableData.supplier
-                                                            .sup_address
-                                                    }}</span
-                                                >
-                                            </div>
-                                            <div class="my-1">
-                                                <span class="align-middle"
-                                                    ><i
-                                                        class="fa fa-light fa-globe"
-                                                    ></i
-                                                ></span>
-                                                <span class="align-middle">
-                                                    {{
-                                                        tableData.supplier
-                                                            .sup_type
-                                                    }}</span
-                                                >
-                                            </div>
-                                            <div class="my-1">
-                                                <span class="align-middle"
-                                                    ><i
-                                                        class="fa fa-phone"
-                                                        aria-hidden="true"
-                                                    ></i
-                                                ></span>
-                                                <span class="align-middle">
-                                                    {{
-                                                        tableData.supplier.phone
-                                                    }}</span
-                                                >
-                                            </div>
-                                            <div class="my-1">
-                                                <span class="align-middle"
-                                                    ><i
-                                                        class="fa fa-envelope-o"
-                                                        aria-hidden="true"
-                                                    ></i>
-                                                </span>
-                                                <span class="align-middle">
-                                                    {{
-                                                        tableData.supplier.email
-                                                    }}</span
-                                                >
-                                            </div>
-                                        </div>
-                                        <!-- /.col -->
-
-                                        <div
-                                            class="col-6 align-self-start d-flex justify-content-end ml-n1"
-                                        >
-                                            <div>
-                                                <div class="my-1">
-                                                    <img
-                                                        class="unit-logo"
-                                                        :src="
-                                                            '../..' +
-                                                            tableData.unit_logo
-                                                        "
-                                                        alt="Unit Logo"
-                                                    />
-                                                </div>
-
-                                                <div class="my-1">
-                                                    Challan No:
-                                                    {{ tableData.challan_no }}
-                                                </div>
-                                                <div class="my-1">
-                                                    <span>GRN No:</span>
-                                                    {{ tableData.grn_no }}
-                                                </div>
-                                                <div class="my-1">
-                                                    <span>Invoice NO:</span>
-
-                                                    {{ tableData.invoice_no }}
-                                                </div>
-                                                <div class="my-1">
-                                                    <span>Invoice Date:</span>
-
-                                                    {{ tableData.invoice_date }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!-- /.col -->
-                                    </div>
-
-                                    <div class="mt-4">
-                                        <div class="table-responsive">
-                                            <table class="table table-striped">
-                                                <thead
-                                                    class="bg-none table-dark"
-                                                >
-                                                    <tr class="">
-                                                        <th class="text-110">
-                                                            SL No
-                                                        </th>
-                                                        <th class="text-110">
-                                                            Description
-                                                        </th>
-                                                        <th class="text-110">
-                                                            Rack No
-                                                        </th>
-                                                        <th class="text-110">
-                                                            UOM
-                                                        </th>
-                                                        <th class="text-110">
-                                                            Qty
-                                                        </th>
-                                                        <th class="text-110">
-                                                            Unit Price
-                                                        </th>
-                                                        <th
-                                                            class="text-110"
-                                                            width="140"
-                                                        >
-                                                            Amount
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-
-                                                <tbody
-                                                    class="text-95 text-secondary-d3"
-                                                >
-                                                    <tr></tr>
-                                                    <tr v-if="table_length < 1">
-                                                        <td colspan="7">
-                                                            <h4
-                                                                class="text-center"
-                                                            >
-                                                                No Data Found
-                                                            </h4>
-                                                        </td>
-                                                    </tr>
-                                                    <tr
-                                                        v-for="(
-                                                            data, k
-                                                        ) in items"
-                                                        :key="k"
-                                                        v-else
-                                                    >
-                                                        <td>
-                                                            {{
-                                                                items.indexOf(
-                                                                    data
-                                                                ) + 1
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{ data.item_name }}
-                                                        </td>
-                                                        <td>
-                                                            {{ data.rack_name }}
-                                                        </td>
-                                                        <td>
-                                                            {{ data.uom_name }}
-                                                        </td>
-                                                        <td>{{ data.qty }}</td>
-                                                        <td>
-                                                            {{ data.price }}
-                                                        </td>
-                                                        <td class="text-right">
-                                                            {{
-                                                                data.qty *
-                                                                data.price
-                                                            }}
-                                                        </td>
-                                                    </tr>
-                                                    <tr class="">
-                                                        <td
-                                                            colspan="5"
-                                                            class="border-none text-600 text-110"
-                                                        ></td>
-                                                        <td
-                                                            class="text-150 text-600"
-                                                        >
-                                                            TOTAL
-                                                        </td>
-                                                        <td
-                                                            class="text-150 text-600 text-right"
-                                                        >
-                                                            {{
-                                                                this.fields
-                                                                    .total
-                                                            }}
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-
-                                        <div class="row mt-2">
-                                            <div
-                                                class="col-12 col-sm-7 text-grey-d2 text-95 mt-2 mt-lg-0"
+                        <div class="container px-4">
+                            <div class="row">
+                                <div class="col">
+                                    <img
+                                        class="unit-logo"
+                                        style="height: 80px"
+                                        :src="'../..' + tableData.unit_logo"
+                                        alt="Unit Logo"
+                                    />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <table
+                                        class="table table-bordered table-head"
+                                    >
+                                        <tr>
+                                            <td
+                                                class="font-weight-bold"
+                                                style="width: 20%"
                                             >
-                                                {{ tableData.total_in_word }}
-                                            </div>
+                                                Supplier
+                                            </td>
+                                            <td style="width: 30%">
+                                                {{
+                                                    tableData.supplier.sup_name
+                                                }}
+                                            </td>
+                                            <td
+                                                class="font-weight-bold"
+                                                style="width: 20%"
+                                            >
+                                                Challan No
+                                            </td>
+                                            <td>
+                                                {{ tableData.challan_no }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-weight-bold">
+                                                Address
+                                            </td>
+                                            <td>
+                                                {{
+                                                    tableData.supplier
+                                                        .sup_address
+                                                }}
+                                            </td>
+                                            <td class="font-weight-bold">
+                                                GRN No
+                                            </td>
+                                            <td>
+                                                {{ tableData.grn_no }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-weight-bold">
+                                                Location
+                                            </td>
+                                            <td>
+                                                {{
+                                                    tableData.supplier.sup_type
+                                                }}
+                                            </td>
+                                            <td class="font-weight-bold">
+                                                Invoice NO
+                                            </td>
+                                            <td>
+                                                {{ tableData.invoice_no }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-weight-bold">
+                                                Phone
+                                            </td>
+                                            <td>
+                                                {{ tableData.supplier.phone }}
+                                            </td>
+                                            <td class="font-weight-bold">
+                                                Invoice Date
+                                            </td>
+                                            <td>
+                                                {{ tableData.invoice_date }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-weight-bold">
+                                                Mail
+                                            </td>
+                                            <td>
+                                                {{ tableData.supplier.email }}
+                                            </td>
+                                            <td class="font-weight-bold"></td>
+                                            <td></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col mt-1">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead class="table-head">
+                                                <tr class="">
+                                                    <th class="text-110">
+                                                        SL No
+                                                    </th>
+                                                    <th class="text-110">
+                                                        Description
+                                                    </th>
+                                                    <th class="text-110">
+                                                        Barcode
+                                                    </th>
+                                                    <th class="text-110">
+                                                        Rack No
+                                                    </th>
+                                                    <th class="text-110">
+                                                        UOM
+                                                    </th>
+                                                    <th class="text-110">
+                                                        Qty
+                                                    </th>
+                                                    <th class="text-110">
+                                                        Unit Price
+                                                    </th>
+                                                    <th
+                                                        class="text-110"
+                                                        width="140"
+                                                    >
+                                                        Amount
+                                                    </th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody
+                                                class="text-95 text-secondary-d3"
+                                            >
+                                                <tr></tr>
+                                                <tr v-if="table_length < 1">
+                                                    <td colspan="7">
+                                                        <h4 class="text-center">
+                                                            No Data Found
+                                                        </h4>
+                                                    </td>
+                                                </tr>
+                                                <tr
+                                                    v-for="(data, k) in items"
+                                                    :key="k"
+                                                    v-else
+                                                >
+                                                    <td>
+                                                        {{
+                                                            items.indexOf(
+                                                                data
+                                                            ) + 1
+                                                        }}
+                                                    </td>
+                                                    <td>
+                                                        {{ data.item_name }}
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <barcode
+                                                            style="
+                                                                height: 100px !important;
+                                                            "
+                                                            :value="
+                                                                data.item_code
+                                                            "
+                                                            tag="svg"
+                                                            :options="{
+                                                                height: 20,
+                                                                width: 1,
+                                                                displayValue: false,
+                                                            }"
+                                                        ></barcode>
+                                                    </td>
+                                                    <td>
+                                                        {{ data.rack_name }}
+                                                    </td>
+                                                    <td>
+                                                        {{ data.uom_name }}
+                                                    </td>
+                                                    <td>{{ data.qty }}</td>
+                                                    <td>
+                                                        {{ data.price }}
+                                                    </td>
+                                                    <td class="text-right">
+                                                        {{
+                                                            data.qty *
+                                                            data.price
+                                                        }}
+                                                    </td>
+                                                </tr>
+                                                <tr class="">
+                                                    <td
+                                                        colspan="6"
+                                                        class="text-600 text-110"
+                                                    ></td>
+                                                    <td
+                                                        class="text-150 text-600"
+                                                    >
+                                                        TOTAL
+                                                    </td>
+                                                    <td
+                                                        class="text-150 text-600 text-right"
+                                                    >
+                                                        {{ this.fields.total }}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row mt-2">
+                                        <div
+                                            class="col-12 col-sm-7 text-grey-d2 text-95 mt-2 mt-lg-0"
+                                        >
+                                            {{ tableData.total_in_word }}
                                         </div>
                                     </div>
+
                                     <div class="print-bottom-part">
                                         <div class="row mt-5 mr-3 float-right">
                                             <div class="my-1 text-center">
@@ -265,7 +264,7 @@
                                                 </span>
 
                                                 <hr />
-                                                <b>Received By</b>
+                                                <b>Received&nbsp;By</b>
                                             </div>
                                         </div>
                                     </div>

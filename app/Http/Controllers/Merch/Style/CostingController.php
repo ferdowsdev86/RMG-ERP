@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use DB, Validator;
 use App\User;
+use DB, Validator;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
 use App\Models\Merch\Season;
@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
 use Yajra\DataTables\DataTables;
 use App\Jobs\SendApprovalMailJob;
+use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\SampleStyle;
 use App\Models\Hr\EmployeeApproval;
 use App\Models\Merch\OperationCost;
@@ -280,65 +281,81 @@ class CostingController extends Controller
             $getBuyer = buyer_by_id();
             if(isset($getStyle->mr_buyer_b_id)){
                 $buyer=$getBuyer[$getStyle->mr_buyer_b_id];
-                if(isset($buyer->b_id) && $buyer->b_id == 47){
+                if(isset($buyer->b_name) && $buyer->b_name == 'H&M'){
                     $otherCosting->tc_cost=$request->tc_cost;
                     $otherCosting->save();
 
                 }
             }
-            if($input['costing_status'] == 2 && $getStyle->costing_status == 0 ){
-                Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 2]);
-                $getProcess = Style::getProcess();
-                $getBuyer = $getBuyer;
-                if($getProcess != null && count($getProcess->active_process) > 0){
-                    $firstStage = $getProcess->active_process[0];
-                    $approval = [
-                        'process_id' => $firstStage->id,
-                        'approval_name' => 'style_costing',
-                        'description' => 'Style Costing Approval',
-                        'subject_type' => 'App\Models\Merch\Style',
-                        'subject_id' => $getStyle->stl_id,
-                        'causer_type' => 'App\User',
-                        // 'causer_id' => auth()->user()->id,
-                        'position' => 1,
-                        'stage_status' => $firstStage->serial,
-                        'permission' => $firstStage->permission,
-                        'created_by' => auth()->user()->id,
-                        'created_at' => date('Y-m-d H:i:s')
-                    ];
-					$mail_notification_data = $approval;
-					$mail_notification_data['notifiable_type'] = 'style_costing';
-                    $mail_notification_data['style_no'] = $getStyle->stl_no;
-                    $mail_notification_data['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
-					$notified_users = [];
-					// dd($mail_notification_data);
-					$users = User::permission($firstStage->permission)->get();
-                    if(!$users->isEmpty())
-                    {
-                        foreach ($users as $user) {
-							$buyer_permissions = explode(",", $user->buyer_permissions);
-							if(in_array($getStyle->mr_buyer_b_id,$buyer_permissions))
-							{
-								array_push($notified_users,$user->id);
-								$mail_notification_data['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
-                            	$user->notify((new StyleCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-							}
-                        }
-                    }
-					$approval['notified_id'] = implode(",",$notified_users);
-					MrCommonApproval::insertOrIgnore($approval);
-
-
-					$data['type'] = 'success';
-					$data['message'] = "Costing Send for Approval.";
-                    Cache::forget('typewise_approval_count');
-                }
-
-            }else{
-				$data['type'] = 'success';
-				$data['message'] = "Partial Saved Costing Successfully.";
+			$styleData = Style::where('stl_id', $input['stl_id'])->first();
+			if($styleData)
+			{
+				
+				$styleData->update(['costing_status' => 1]);
+				if($styleData->costing_status != 0)
+				{
+					MrTnaAction::where([
+						'tna_action_id'=>$styleData->stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3
+					])->update([
+						'tna_action_date' => date('Y-m-d'),
+						'updated_by' => auth()->user()->id,
+					]);
+				}
 			}
+            // if($input['costing_status'] == 2 && $getStyle->costing_status == 0 ){
+            //     Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 2]);
+            //     $getProcess = Style::getProcess();
+            //     $getBuyer = $getBuyer;
+            //     if($getProcess != null && count($getProcess->active_process) > 0){
+            //         $firstStage = $getProcess->active_process[0];
+            //         $approval = [
+            //             'process_id' => $firstStage->id,
+            //             'approval_name' => 'style_costing',
+            //             'description' => 'Style Costing Approval',
+            //             'subject_type' => 'App\Models\Merch\Style',
+            //             'subject_id' => $getStyle->stl_id,
+            //             'causer_type' => 'App\User',
+            //             // 'causer_id' => auth()->user()->id,
+            //             'position' => 1,
+            //             'stage_status' => $firstStage->serial,
+            //             'permission' => $firstStage->permission,
+            //             'created_by' => auth()->user()->id,
+            //             'created_at' => date('Y-m-d H:i:s')
+            //         ];
+			// 		$mail_notification_data = $approval;
+			// 		$mail_notification_data['notifiable_type'] = 'style_costing';
+            //         $mail_notification_data['style_no'] = $getStyle->stl_no;
+            //         $mail_notification_data['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+			// 		$notified_users = [];
+			// 		// dd($mail_notification_data);
+			// 		$users = User::permission($firstStage->permission)->get();
+            //         if(!$users->isEmpty())
+            //         {
+            //             foreach ($users as $user) {
+			// 				$buyer_permissions = explode(",", $user->buyer_permissions);
+			// 				if(in_array($getStyle->mr_buyer_b_id,$buyer_permissions))
+			// 				{
+			// 					array_push($notified_users,$user->id);
+			// 					$mail_notification_data['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+            //                 	$user->notify((new StyleCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+			// 				}
+            //             }
+            //         }
+			// 		$approval['notified_id'] = implode(",",$notified_users);
+			// 		MrCommonApproval::insertOrIgnore($approval);
 
+
+			// 		$data['type'] = 'success';
+			// 		$data['message'] = "Costing Send for Approval.";
+            //         Cache::forget('typewise_approval_count');
+            //     }
+
+            // }else{
+			// 	$data['type'] = 'success';
+			// 	$data['message'] = "Partial Saved Costing Successfully.";
+			// }
+			$data['type'] = 'success';
+				$data['message'] = "Costing Saved Successfully.";
             //log_file_write("Costing Successfully Save", $input['stl_id']);
             DB::commit();
 
@@ -367,11 +384,11 @@ class CostingController extends Controller
 					$q->total = $extraConsum * $q->precost_unit_price;
 					return $q;
 				});
-
+				
 				$value['fabrics'] = collect($getStyleBom)->where('mcat_id', 1)->values();
 				$value['trims'] = collect($getStyleBom)->whereNotIn('mcat_id', [1])->values();
 				$spOperations = OperationCost::getStyleIdWiseOperationInfo($id, 2);
-
+				
 				$otherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting($id);
 				$summary['buyer_comission_percent'] = number_format((float)($otherCosting->net_fob * $otherCosting->buyer_comission_percent)/100, 2, '.', '');
 		    	$summary['agent_comission_percent'] = number_format((float)($otherCosting->buyer_fob * $otherCosting->agent_comission_percent)/100, 2, '.', '');
@@ -383,13 +400,13 @@ class CostingController extends Controller
     			$summary['buyer_comission_percent'] = 0;
 		    	$summary['agent_comission_percent'] = 0;
     		}
-
-
+    		
+			
 		    // summary costing
 		    $summary['fabric_cost'] = number_format((float)collect($value['fabrics'])->sum('total')??0, 4, '.', '');
 		    $summary['trims_cost'] = number_format((float)collect($value['trims'])->sum('total')??0, 4, '.', '');
 		    $embelCost = collect($spOperations)->where('opr_name', '!=', 'Wash')->keyBy('mr_operation_opr_id');
-
+		    
 		    $summary['embel_cost'] = number_format((float)($embelCost->sum('unit_price')??0), 4, '.', '');
 		    $summary['testing_cost'] = number_format((float)($otherCosting->testing_cost??0), 4, '.', '');
 		    $summary['cm'] = number_format((float)($otherCosting->cm??0), 4, '.', '');
@@ -402,8 +419,8 @@ class CostingController extends Controller
 		    $summary['tc_cost'] = number_format((float)($otherCosting->tc_cost??0), 4, '.', '');
 		    $washCost = collect($spOperations)->where('opr_name', 'Wash')->sum('unit_price')??0;
 		    $summary['wash_cost'] = number_format((float)$washCost, 4, '.', '');
-
-
+		    
+		    
 		    $actSummary = $summary;
 		    $deviSummary = collect($summary)->map(function($q){
 		    	return $q = 0;
@@ -416,13 +433,13 @@ class CostingController extends Controller
 				$q->unit_price = $embelCost[$q->opr_id]->unit_price??0;
 				return $q;
 			});
-
+			
 			$data['type'] = 'success';
 			$data['value'] = $value;
 			$data['summary'] = $summary;
 			$data['act_summary'] = $actSummary;
 			$data['devi_summary'] = $deviSummary;
-
+			
 			return response()->json($data);
 		} catch (\Exception $e) {
 			$data['message'] = $e->getMessage();

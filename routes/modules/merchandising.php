@@ -666,6 +666,11 @@ Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummary
 //Reports
 Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
 Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
+Route::get('merch/reports/builder/tna_style_order_templates_data', 'Merch\Reports\ReportBuilderController@tna_style_order_templates_data');
+Route::get('merch/reports/builder/style_wise_order_list', 'Merch\Reports\ReportBuilderController@style_wise_order_list');
+Route::post('merch/reports/builder/tna_traffic_light_report_data', 'Merch\Reports\ReportBuilderController@tnaTrafficLightReport');
+Route::post('merch/reports/builder/store-tna-action-data', 'Merch\Reports\ReportBuilderController@store_tna_action_data');
+// Route::get('merch/reports/traffic-light', 'Merch\Reports\ReportBuilderController@traffic_light');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 

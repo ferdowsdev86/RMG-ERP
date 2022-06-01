@@ -65,7 +65,11 @@ class Requisition extends Model
     }
 
     public static function getItemWiseConsumption($value){
-        $result = self::with(['unit', 'department','details'])->orderBy('id', 'desc')->get();
+        dd($value);
+        $result = self::with(['unit', 'department','details'])
+        ->whereBetween('requisition_date', [$value['from_date'], $value['to_date']])
+        ->orderBy('id', 'desc')
+        ->get();
         return $result;
     }
 

@@ -16141,53 +16141,46 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['attributes', 'fields', 'availcolumn'],
-  computed: {
-    columnSequence: function columnSequence() {
-      $('.app-loader').hide();
-      return _.orderBy(this.fields.columns, 'sl', 'asc');
-    },
-    sortedData: function sortedData() {
-      var self = this;
-      var field = self.sort.field;
-
-      if (field === 'designation') {
-        field = 'grade_sequence';
-      } else if (field === 'unit') {
-        field = 'unit_sequence';
-      } else if (field === 'service_length') {
-        field = 'service_count';
-      }
-
-      $('.app-loader').hide();
-      this.$nextTick(function () {
-        $('[data-toggle="tooltip"]').tooltip();
-      });
-
-      try {
-        var resultArray = $.map(self.resultData, function (value, index) {
-          return [value];
-        });
-        $('.app-loader').hide();
-        return resultArray.sort(function (a, b) {
-          var modifier = 1;
-          if (self.sort.desc) modifier = -1;
-
-          if (self.sort.format === 'digit') {
-            if (self.sort.desc) {
-              return a[field] - b[field];
-            } else {
-              return b[field] - a[field];
-            }
-          } else {
-            if (a[field] < b[field]) return -1 * modifier;
-            if (a[field] > b[field]) return 1 * modifier;
-            return 0;
-          }
-        });
-      } catch (error) {
-        console.log(error);
-      }
-    }
+  computed: {// columnSequence(){
+    //     $('.app-loader').hide();
+    //     return _.orderBy(this.fields.columns, 'sl', 'asc');
+    // },
+    // sortedData:function() {
+    //     let self = this;
+    //     let field = self.sort.field;
+    //     if(field === 'designation'){
+    //         field = 'grade_sequence';
+    //     }else if(field === 'unit'){
+    //         field = 'unit_sequence';
+    //     }else if(field === 'service_length'){
+    //         field = 'service_count';
+    //     }
+    //     $('.app-loader').hide();
+    //     this.$nextTick(() => {
+    //         $('[data-toggle="tooltip"]').tooltip()
+    //     });
+    //     try {
+    //         let resultArray = $.map(self.resultData, function(value, index) { return [value]; });
+    //         $('.app-loader').hide();
+    //         return resultArray.sort((a,b) => {
+    //             let modifier = 1;
+    //             if(self.sort.desc) modifier = -1;
+    //             if(self.sort.format === 'digit'){
+    //                 if(self.sort.desc){
+    //                     return a[field] - b[field];
+    //                 }else{
+    //                     return b[field] - a[field];
+    //                 }
+    //             }else{
+    //                 if(a[field] < b[field]) return -1 * modifier;
+    //                 if(a[field] > b[field]) return 1 * modifier;
+    //                 return 0;
+    //             }
+    //         });
+    //     } catch (error) {
+    //         console.log(error)
+    //     }
+    // }
   },
   methods: {
     reportPreview: function reportPreview() {
@@ -16210,8 +16203,7 @@ __webpack_require__.r(__webpack_exports__);
 
             self.resultData = response.data.data;
             self.loader = false;
-            self.dataCount = self.dataLimit;
-            self.availableColumnChagne();
+            self.dataCount = self.dataLimit; // self.availableColumnChagne();
           }, 1000);
         } else {
           $.notify(response.data.message, response.data.type);
@@ -16220,43 +16212,42 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    availableColumnChagne: function availableColumnChagne() {
-      $('.app-loader').show();
-      var self = this;
-      var query = $.param(self.fields);
-      self.urldata = '/hr/reports/employees-report?' + query + '&export=excel';
-    },
-    columnName: function columnName(text) {
-      return text.name.replace(/(?:_)/g, ' ');
-    },
-    sortBy: function sortBy(field) {
-      if (this.fields.report_type === 'employee') {
-        $('.app-loader').show();
-
-        if (['designation', 'unit', 'salary', 'service_length'].includes(field)) {
-          this.sort.format = 'digit';
-        } else {
-          this.sort.format = 'text';
-        }
-
-        if (field == this.sort.field) {
-          this.sort.desc = !this.sort.desc;
-        } else {
-          this.sort.field = field;
-          this.sort.desc = true;
-        }
-      }
-    },
-    onScroll: function onScroll(event) {// let content = event.target;
-      // let st = content.scrollTop;
-      // let sh = content.scrollHeight;
-      // let ch = content.clientHeight;
-      // let scrollHeight = Math.ceil(st + ch);
-      // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
-      //     this.clientHeight = scrollHeight;
-      //     this.infinityScroll();
-      // }
-    },
+    // availableColumnChagne(){
+    //     $('.app-loader').show();
+    //     let self = this;
+    //     var query = $.param(self.fields);
+    //     self.urldata = '/hr/reports/employees-report?'+query+'&export=excel';
+    // },
+    // columnName(text){
+    //     return text.name.replace(/(?:_)/g, ' ');
+    // },
+    // sortBy: function (field){
+    //     if(this.fields.report_type === 'employee'){
+    //         $('.app-loader').show();
+    //         if(['designation', 'unit', 'salary', 'service_length'].includes(field)){
+    //             this.sort.format = 'digit';
+    //         }else{
+    //             this.sort.format = 'text';
+    //         }
+    //         if(field == this.sort.field){
+    //             this.sort.desc = !this.sort.desc
+    //         }else{
+    //             this.sort.field = field;
+    //             this.sort.desc = true;
+    //         }
+    //     }  
+    // },
+    // onScroll: function (event){
+    // let content = event.target;
+    // let st = content.scrollTop;
+    // let sh = content.scrollHeight;
+    // let ch = content.clientHeight;
+    // let scrollHeight = Math.ceil(st + ch);
+    // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+    //     this.clientHeight = scrollHeight;
+    //     this.infinityScroll();
+    // }
+    // },
     infinityScroll: function infinityScroll() {
       var self = this;
 

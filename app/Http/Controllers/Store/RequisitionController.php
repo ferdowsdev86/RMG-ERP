@@ -129,6 +129,17 @@ class RequisitionController extends Controller
             $item = store_item_by_id();
             $department = department_by_id();
             $requisition = Requisition::findOrFail($id);
+            $user = DB::table('users')
+            ->leftJoin('mbm_store.issue as issue', 'users.id', '=', 'issue.created_by')
+            ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
+            ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
+            ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
+            ->select('users.id as id','users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name','issue.requision_id as issue_requision_id')
+            ->get();
+            $user =collect($user);
+            $requisition->issued_by=$user->where('issue_requision_id', $id)->first();
+            $requisition->created_by=$user->where('id', $requisition->created_by)->first();
+            $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
             $details = collect($requisition->details)->map(function($q) use ($uom,$item){
@@ -208,6 +219,20 @@ class RequisitionController extends Controller
     {
         $getRequisition = Requisition::with(['unit', 'department'])->where('status', 0)->orderBy('id', 'desc')->get();
         return view('store.requisition.approval-list',compact('getRequisition'));
+    }
+
+    public function approvedList()
+    {
+        $data = [];
+        $query = Requisition::with(['unit', 'department'])->where('status', 1);
+        if(!auth()->user()->hasRole('Super Admin')){
+            $query->where('approve_by', auth()->user()->id);
+        }
+        $getRequisition  = $query->orderBy('id', 'desc')->get();
+
+        $data['items']=$getRequisition??null;
+        $data['approvedList'] = true;
+        return view('store.requisition.approved-list',compact('data'));
     }
 
     public function approval($id)

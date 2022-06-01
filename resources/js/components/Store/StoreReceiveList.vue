@@ -1,6 +1,6 @@
 <template>
         <div class="row">
-            
+
             <div class="col-sm-12">
                 <div class="panel panel-info">
                     <v-app>
@@ -9,7 +9,7 @@
                                         <v-row>
                                             <v-col>
                                                 <!-- <v-card> -->
-                                                    
+
                                                     <div class="panel-heading">
                                                         <v-card-title class="custom-header">
                                                             Store Receive List
@@ -19,9 +19,9 @@
                                                             ></v-text-field>
                                                         </v-card-title>
                                                     </div>
-                    
+
                                                     <div class="panel-body ">
-                        
+
                                                         <v-data-table
                                                         :headers="headers"
                                                         :items="filteredData"
@@ -119,15 +119,17 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
+                                                            <div style="width:65px">
                                                                 <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/receive/'+item.id"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                                            </div>
                                                         </template>
                                                         </v-data-table>
                                                     </div>
-                                                    
+
                                                 <!-- </v-card> -->
                                             </v-col>
-                                            
+
                                         </v-row>
                                         <!-- edit-modal -->
                                         <!-- <v-row justify="center">
@@ -136,13 +138,13 @@
                                             persistent
                                             max-width="500px"
                                             >
-                                            
+
                                             <v-card>
-                                                
+
                                                 <v-card-title class="modal-card-title">
                                                 <h6 class="font-weight-bold modal-h4 text-center">Edit Buyer Address</h6>
                                                 </v-card-title>
-                                               
+
                                                 <v-card-text class="card-padding">
                                                 <v-container>
                                                     <v-row>
@@ -174,11 +176,11 @@
                                                             placeholder="Enter Page No"
                                                             label="Page No"
                                                             class="v-text-custom-font"
-                                                            
+
                                                             ></v-text-field>
                                                         </v-col>
-                                                        
-                                                        
+
+
                                                     </v-row>
                                                 </v-container>
                                                 <small class="required-indicator-color">*indicates required field</small>
@@ -204,22 +206,22 @@
                                             </v-dialog>
                                         </v-row> -->
                                         <!-- edit-modal -->
-                                        
-                                        
+
+
                                 <!-- </v-container> -->
                             </v-main>
                             <!-- export button -->
                                 <div class="table-footer-prepend d-flex pl-2 align-center">
                                     <!-- <v-tooltip bottom>
                                         <template v-slot:activator="{ on }">
-                                        
+
                                         <v-btn small
                                                 class="ma-1"
                                                 color="#089bab"
                                                 v-on="on"
-                                                
+
                                             >
-                                                
+
                                             <i class="las la-print"></i>
                                         </v-btn>
                                         </template>
@@ -227,14 +229,14 @@
                                     </v-tooltip>
                                     <v-tooltip bottom>
                                         <template v-slot:activator="{ on }">
-                                        
+
                                         <v-btn small
                                                 class="ma-1"
                                                 color="red"
                                                 v-on="on"
-                                                
+
                                             >
-                                                
+
                                             <i class="fa fa-file-excel-o"></i>
                                         </v-btn>
                                         </template>
@@ -242,15 +244,15 @@
                                     </v-tooltip>
                                     <v-tooltip bottom>
                                         <template v-slot:activator="{ on }">
-                                        
+
                                         <v-btn small
                                                 class="ma-1"
                                                 color="green"
                                                 v-on="on"
-                                                
+
                                             >
-                                                
-                                            
+
+
                                             <i class="las la-file-csv"></i>
                                         </v-btn>
                                         </template>
@@ -259,8 +261,8 @@
                                 </div>
                                 <!-- export button -->
                         </v-app>
-                    
-                    
+
+
                 </div>
                 <!-- delete modal -->
                 <v-dialog v-model="dialogDelete" max-width="500px">
@@ -275,7 +277,7 @@
                     </v-card>
                 </v-dialog>
                 <!-- delete modal -->
-                
+
             </div>
         </div><!-- /.page-content -->
 </template>
@@ -310,13 +312,13 @@ export default {
                 { text: 'Invoice', value: 'invoice_no', align: 'center', width: '8%',filterable: true ,divider: true},
                 { text: 'Challan', value: 'challan_no', align: 'center', width: '8%',filterable: true ,divider: true},
                 { text: 'GRN', value: 'grn_no', align: 'center', width: '8%',filterable: true ,divider: true},
-                { text: 'Invoice Date', value: 'invoice_date', align: 'center', width: '9%',divider: true},
-                { text: 'Challan Date', value: 'challan_date', align: 'center', width: '8%' ,divider: true},
-                { text: 'Store Date', value: 'store_date', align: 'center', width: '8%' ,divider: true},
-                { text: 'Actions', value: 'actions',width: '9%',align: 'center', sortable: false ,divider: true},
-                
-                
-                
+                { text: 'Invoice Date', value: 'invoice_date', align: 'center', width: '13%',divider: true},
+                { text: 'Challan Date', value: 'challan_date', align: 'center', width: '13%' ,divider: true},
+                { text: 'Store Date', value: 'store_date', align: 'center', width: '5%' ,divider: true},
+                { text: 'Actions', value: 'actions',width: '10%',align: 'center', sortable: false ,divider: true},
+
+
+
             ],
             tableData:[]
         };
@@ -334,8 +336,8 @@ export default {
         filteredData() {
 
             let conditions = [];
-            
-            
+
+
             if (this.filterUnitInput) {
                 conditions.push(this.filterUnit);
             }
@@ -345,15 +347,15 @@ export default {
             if (this.filterInvoiceInput) {
                 conditions.push(this.filterInvoice);
             }
-            
-            
+
+
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
                         return condition(data);
                     })
                 })
-            } 
+            }
 
             return this.tableData;
         }
@@ -368,7 +370,7 @@ export default {
         filterInvoice(item) {
             return item.invoice_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
         },
-       
+
         // editBuyerAddress(data, k){
         //     // console.log(data);
         //     this.fieldsEdit.buyer = data.buyer.b_id
@@ -380,10 +382,10 @@ export default {
         //     this.dialog = true;
         // },
         // update(){
-            
+
         //     try{
         //         axios.patch('/commercial/setup/buyer_address/'+this.fieldsEdit.id, this.fieldsEdit)
-               
+
         //         .then(response => {
         //                 // console.log(response.data);
         //                 if(response.data.type === 'success'){
@@ -402,7 +404,7 @@ export default {
         //                     };
         //                     this.dialog = false;
         //                 }
-                        
+
         //                 $.notify(response.data.message, response.data.type);
         //             })
         //     } catch (e){
@@ -416,19 +418,19 @@ export default {
             this.itemDelete.index = k;
             console.log(this.itemDelete.id)
         },
-        
-        
+
+
         deleteConfirm(){
             try{
                 axios.delete('/store/receive/'+this.itemDelete.id)
-               
+
                 .then(response => {
                         if(response.data.type === 'success'){
                             var k = this.itemDelete.index;
                             this.filteredData.splice(k, 1);
                              this.dialogDelete = false;
                         }
-                        
+
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){

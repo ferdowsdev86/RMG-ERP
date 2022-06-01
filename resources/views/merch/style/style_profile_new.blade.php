@@ -33,9 +33,9 @@
 
             }
             .steps>li:last-child:before {
-            max-width: 50%;
-            width: 50%;
-        }
+                max-width: 50%;
+                width: 50%;
+            }
             /* .step{
                 transform: rotate(-48deg);
             } */

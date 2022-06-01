@@ -493,7 +493,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
                 }
 
                 // left,terminate,resign, suspend, delete
-                if(in_array($value['as_status'],[0,2,3,4,5]) != false) {      
+                if(in_array($value['as_status'],[0,2,3,4,5,7]) != false) {      
                     $lastDateMonth = $value['as_status_date'];
                     $totalDay = date('d', strtotime($value['as_status_date']));
                     

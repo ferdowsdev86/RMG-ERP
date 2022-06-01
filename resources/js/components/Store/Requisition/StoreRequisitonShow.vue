@@ -1,157 +1,433 @@
 <template>
-        <div class="row">
-            
-            <div class="col-sm-12">
-                <div class="panel">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel">
                 <div class="panel-body">
+                    <div class="row">
+                        <div class="col">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-primary hidden-print float-right"
+                                @click="printFunction()"
+                                data-toggle="tooltip"
+                                data-placement="top"
+                                title=""
+                                data-original-title="Print Report"
+                                style="font-size: 14px"
+                            >
+                                <i class="las la-print"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row" id="printArea">
+                        <div class="container px-4">
+                            <div class="row mb-2">
+                                <div class="col">
+                                    <img
+                                        class="unit-logo"
+                                        style="height: 80px"
+                                        :src="'../../..' + tableData.unit_logo"
+                                        alt="Unit Logo"
+                                    />
+                                </div>
+                            </div>
 
-                    <div id="printExcell" class="row">
-                        <div class="col-md-12">
                             <div class="row">
-                                <div class="col-md-12">
-                                    <div class="panel panel-info">
-                                        <div class="panel-heading" style="border:1px solid #d9d9d9;border-radius:5px;">
-                                            <h4 class="text-center">
-                                                Requisition Information
-                                            </h4>
+                                <div class="col">
+                                    <table class="table table-bordered">
+                                        <tr>
+                                            <td style="width: 20%">
+                                                Requisitoin No
+                                            </td>
+                                            <td>
+                                                {{ tableData.requisition_no }}
+                                            </td>
+                                            <td
+                                                rowspan="3"
+                                                style="
+                                                    width: 50%;
+                                                    text-align: end;
+                                                "
+                                            >
+                                                <barcode
+                                                    style="
+                                                        height: 100px !important;
+                                                    "
+                                                    :value="
+                                                        tableData.requisition_no
+                                                    "
+                                                    tag="svg"
+                                                    :options="{
+                                                        height: 30,
+                                                        displayValue: false,
+                                                    }"
+                                                ></barcode>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Requisitoin Date</td>
+                                            <td>
+                                                {{ tableData.requisition_date }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Department</td>
+                                            <td>
+                                                {{ tableData.department_name }}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    <!-- /.col -->
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <!-- <div class="table-responsive" > -->
+                                    <table class="table table-bordered ">
+                                        <thead class="table-head">
+                                            <tr>
+                                                <th
+                                                    class="text-110 text-center"
+                                                    style="width: 30px"
+                                                >
+                                                    SL&nbsp;No
+                                                </th>
+                                                <th
+                                                    class="text-110 text-center"
+                                                >
+                                                    Item
+                                                </th>
+                                                <th
+                                                    class="text-110 text-center"
+                                                >
+                                                    UOM
+                                                </th>
+                                                <th
+                                                    class="text-110 text-center"
+                                                    style="width: 30px"
+                                                >
+                                                    Quantity
+                                                </th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody
+                                            class="text-95 text-secondary-d3"
+                                        >
+                                            <tr></tr>
+                                            <tr v-if="table_length < 1">
+                                                <td colspan="7">
+                                                    <h4 class="text-center">
+                                                        No Data Found
+                                                    </h4>
+                                                </td>
+                                            </tr>
+                                            <tr
+                                                v-for="(data, k) in items"
+                                                :key="k"
+                                                v-else
+                                            >
+                                                <td>
+                                                    {{
+                                                        items.indexOf(data) + 1
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{ data.item_name }}
+                                                </td>
+                                                <td>
+                                                    {{ data.uom_name }}
+                                                </td>
+                                                <td>
+                                                    {{ data.qty }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="print-bottom-part">
+                                        <div
+                                            class="row mt-5 d-flex justify-content-between"
+                                        >
+                                            <div class="col-4 text-center">
+                                                <div
+                                                    class="border-bottom"
+                                                    v-if="tableData.created_by"
+                                                >
+                                                    <template
+                                                        v-if="
+                                                            !tableData
+                                                                .created_by
+                                                                .designation_name
+                                                        "
+                                                    >
+                                                        <br />
+                                                    </template>
+                                                    {{
+                                                        tableData.created_by
+                                                            .name
+                                                    }}
+                                                    <br />
+                                                    <template
+                                                        v-if="
+                                                            tableData.created_by
+                                                                .designation_name
+                                                        "
+                                                    >
+                                                        {{
+                                                            tableData.created_by
+                                                                .designation_name
+                                                        }}
+                                                        <template
+                                                            v-if="
+                                                                tableData
+                                                                    .created_by
+                                                                    .department_name
+                                                            "
+                                                            >({{
+                                                                tableData
+                                                                    .created_by
+                                                                    .department_name
+                                                            }})</template
+                                                        >
+                                                    </template>
+                                                </div>
+                                                <div
+                                                    class="border-bottom"
+                                                    v-else
+                                                >
+                                                    <br />
+                                                    <br />
+                                                </div>
+                                                <b>Requisition&nbsp;By</b>
+                                            </div>
+                                            <div
+                                                v-if="
+                                                    request_send_from ===
+                                                        'approval' ||
+                                                    request_send_from ===
+                                                        'issue'
+                                                "
+                                                class="col-4 text-center"
+                                            >
+                                                <div
+                                                    class="border-bottom"
+                                                    v-if="tableData.approve_by"
+                                                >
+                                                    <template
+                                                        v-if="
+                                                            !tableData
+                                                                .approve_by
+                                                                .designation_name
+                                                        "
+                                                    >
+                                                        <br />
+                                                    </template>
+                                                    {{
+                                                        tableData.approve_by
+                                                            .name
+                                                    }}
+                                                    <br />
+                                                    <template
+                                                        v-if="
+                                                            tableData.approve_by
+                                                                .designation_name
+                                                        "
+                                                    >
+                                                        {{
+                                                            tableData.approve_by
+                                                                .designation_name
+                                                        }}
+                                                        <template
+                                                            v-if="
+                                                                tableData
+                                                                    .approve_by
+                                                                    .department_name
+                                                            "
+                                                            >({{
+                                                                tableData
+                                                                    .approve_by
+                                                                    .department_name
+                                                            }})</template
+                                                        >
+                                                    </template>
+                                                </div>
+                                                <div
+                                                    class="border-bottom"
+                                                    v-else
+                                                >
+                                                    <br />
+                                                    <br />
+                                                </div>
+
+                                                <b>Approved&nbsp;By</b>
+                                            </div>
+                                            <div
+                                                v-if="
+                                                    request_send_from ===
+                                                    'issue'
+                                                "
+                                                class="col-4 text-center"
+                                            >
+                                                <div
+                                                    class="border-bottom"
+                                                    v-if="tableData.issued_by"
+                                                >
+                                                    <template
+                                                        v-if="
+                                                            !tableData.issued_by
+                                                                .designation_name
+                                                        "
+                                                    >
+                                                        <br />
+                                                    </template>
+                                                    {{
+                                                        tableData.issued_by.name
+                                                    }}
+                                                    <br />
+                                                    <template
+                                                        v-if="
+                                                            tableData.issued_by
+                                                                .designation_name
+                                                        "
+                                                    >
+                                                        {{
+                                                            tableData.issued_by
+                                                                .designation_name
+                                                        }}
+                                                        <template
+                                                            v-if="
+                                                                tableData
+                                                                    .issued_by
+                                                                    .department_name
+                                                            "
+                                                            >({{
+                                                                tableData
+                                                                    .issued_by
+                                                                    .department_name
+                                                            }})</template
+                                                        >
+                                                    </template>
+                                                </div>
+                                                <div
+                                                    class="border-bottom"
+                                                    v-else
+                                                >
+                                                    <br />
+                                                    <br />
+                                                </div>
+
+                                                <b>Issued&nbsp;By</b>
+                                            </div>
+                                        </div>
+                                        <div
+                                            style="border-top: 3px solid black"
+                                            class="mt-5 print_footer_address"
+                                        >
+                                            <div class="row mt-1">
+                                                <div
+                                                    class="col-6"
+                                                    style="
+                                                        border-right: 3px solid
+                                                            black;
+                                                    "
+                                                >
+                                                    {{ tableData.unit_address }}
+                                                    <br />
+                                                    Phone:
+                                                    {{
+                                                        tableData.unit_telephone
+                                                    }}
+                                                </div>
+                                                <div class="col-6">
+                                                    Corporate Office: Plot:
+                                                    1358, Road: 50 (Old), 9
+                                                    (New)
+                                                    <br />
+                                                    Avenue: 11, DOHS, Mirpur-12,
+                                                    Dhaka-1216
+                                                    <br />
+                                                    Website: www.mbm.group
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-
                                 </div>
                             </div>
-                            <br>
-
-                            <div class="row">
-
-                                <div class="col-md-12">
-    
-                                    <div class="" style="border:1px solid #d9d9d9;border-radius:5px;">
-
-                                        <table class="table custom-font-table" width="50%" cellpadding="0"
-                                            cellspacing="0" border="0">
-                                            <tr>
-                                                <th>Requisitoin No</th>
-                                                <td>{{tableData.requisition_no}}</td>
-                                                <th>Requisitoin Date</th>
-                                                <td>{{tableData.requisition_date}}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Unit</th>
-                                                <td>{{tableData.unit_name}}</td>
-                                                <th>Department</th>
-                                                <td>{{tableData.department_name}}</td>
-                                            </tr>
-                                        </table>
-
-                                    </div>
-
-
-                                </div> <!-- end col-md-9 -->
-
-                            </div>
-
-
-
-
-
-
-                        </div> <!-- end row -->
+                        </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-12">
-
-                            <!-- Basic Information -->
-                            <div class="panel panel-default printArea ">
-
-                                <div class="panel-collapse " style="">
-                                    <div class=" table-responsive">
-
-                                        <div id="" style="border-radius:5px; width: 100%;">
-                                            <table class="custom-font-table table table-bordered">
-                                                <thead>
-                                                    <tr>
-                                                        <th>SL No</th>
-                                                        <th>Item</th>
-                                                        <th>UOM</th>
-                                                        <th>Quantity</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>                                                                                                                                                            
-                                                        <tr v-if="table_length < 1">
-                                                            <td colspan="7">
-                                                                <h4 class="text-center">No Data Found</h4>
-                                                            </td>
-                                                        </tr>                                                  
-                                                        <tr v-for="(data, k) in items" :key="k" v-else>
-                                                            <td>{{items.indexOf(data)+1}}</td>
-                                                            <td>{{data.item_name}}</td>
-                                                            <td>{{data.uom_name}}</td>
-                                                            <td>{{data.qty}}</td>
- 
-                                                        </tr> 
-                                                
-                                                </tbody>
-                                            </table>
-                                        </div><!-- /.col -->
-
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Advance Information -->
-
-
-
-                        </div> <!-- END col md 12 -->
-
-
-                    </div><!-- end row -->
-
-                </div> <!-- panel body  -->
-            </div><!-- panel  -->
-
-                
+                </div>
+                <!-- panel body  -->
             </div>
-        </div><!-- /.page-content -->
+            <!-- panel  -->
+        </div>
+    </div>
+    <!-- /.page-content -->
 </template>
-
+<style>
+.unit-logo {
+    height: 60px;
+}
+.print_footer_address {
+    display: none;
+}
+</style>
 <script>
+import SimplePrint from "simple-print";
 export default {
     name: "StoreRequisitionShow",
     data() {
         return {
-            fields:{
-                total: 0
+            fields: {
+                total: 0,
             },
-            table_length:'',
-            tableData:"",
-            items:[]
+            table_length: "",
+            tableData: "",
+            items: [],
+            request_send_from: "",
         };
     },
-    props: ['dbdata'],
+    props: ["dbdata"],
+
     mounted() {
+        console.log(this.request_send_from);
         // console.log(this.dbdata);
     },
     created() {
-            this.tableData = this.dbdata;
-            this.table_length = this.tableData.details.length;
-            this.items = this.tableData.details;
-            console.log(this.tableData);
-            // calculate total
-            let total = 0;
-            $.each(this.items, function(index, val){
-                if(val.value !== ''){
-                    total += val.qty * val.price;
-                }
+        const queryString = window.location.search;
+        const urlParams = new URLSearchParams(queryString);
+        this.request_send_from = urlParams.get("send");
+
+        this.tableData = this.dbdata;
+        this.table_length = this.tableData.details.length;
+        this.items = this.tableData.details;
+        // calculate total
+        let total = 0;
+        $.each(this.items, function (index, val) {
+            if (val.value !== "") {
+                total += val.qty * val.price;
+            }
+        });
+
+        this.fields.total = total;
+    },
+    computed: {},
+    methods: {
+        printFunction() {
+            var base_url = window.location.origin;
+            console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/requisitionview.css",
+                ],
             });
 
-            this.fields.total = total;
+            print.render(document.getElementById("printArea"));
         },
-    computed: {
-        
-        
     },
-    methods: {
-    }
 };
 </script>

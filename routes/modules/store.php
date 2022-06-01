@@ -14,7 +14,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::resource('requisition', 'RequisitionController');
 	Route::get('requisition-approval-list', 'RequisitionController@approvalList');
 	Route::get('requisition-approval/{id}', 'RequisitionController@approval');
-	Route::get('requisition-approved-list/{id}', 'RequisitionController@approvedList');
+	Route::get('requisition-approved-list', 'RequisitionController@approvedList');
 
 	// issue pending
 	Route::resource('issue-pending', 'IssuePendingController');

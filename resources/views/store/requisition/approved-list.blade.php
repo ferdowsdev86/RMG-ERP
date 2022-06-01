@@ -13,6 +13,9 @@
                     <a href="#"> Requisition </a>
                 </li>
                 <li class="active"> Approved List </li>
+                <li class="top-nav-btn">
+                    <a href="{{ url('store/requisition-approval-list')}}" type="button" class='btn btn-xs btn-primary text-white article-update' data-toggle="tooltip" data-placement="top" title="" data-original-title="Approval List"><i class="ace-icon fa fa-list bigger-120"></i></a>
+                </li>
 
             </ul><!-- /.breadcrumb -->
         </div>

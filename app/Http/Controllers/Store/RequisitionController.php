@@ -219,15 +219,15 @@ class RequisitionController extends Controller
         return view('store.requisition.approval-list',compact('getRequisition'));
     }
 
-    public function approvedList($id)
+    public function approvedList()
     {
         $data = [];
-
-        if($id=='super_admin'){
-            $getRequisition = Requisition::with(['unit', 'department'])->where('status', 1)->orderBy('id', 'desc')->get();
-        }else{
-            $getRequisition = Requisition::with(['unit', 'department'])->where('status', 1)->where('approve_by', $id)->orderBy('id', 'desc')->get();
+        $query = Requisition::with(['unit', 'department'])->where('status', 1);
+        if(!auth()->user()->hasRole('Super Admin')){
+            $query->where('approve_by', auth()->user()->id);
         }
+        $getRequisition  = $query->orderBy('id', 'desc')->get();
+
         $data['items']=$getRequisition??null;
         $data['approvedList'] = true;
         return view('store.requisition.approved-list',compact('data'));

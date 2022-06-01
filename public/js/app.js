@@ -16141,46 +16141,53 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['attributes', 'fields', 'availcolumn'],
-  computed: {// columnSequence(){
-    //     $('.app-loader').hide();
-    //     return _.orderBy(this.fields.columns, 'sl', 'asc');
-    // },
-    // sortedData:function() {
-    //     let self = this;
-    //     let field = self.sort.field;
-    //     if(field === 'designation'){
-    //         field = 'grade_sequence';
-    //     }else if(field === 'unit'){
-    //         field = 'unit_sequence';
-    //     }else if(field === 'service_length'){
-    //         field = 'service_count';
-    //     }
-    //     $('.app-loader').hide();
-    //     this.$nextTick(() => {
-    //         $('[data-toggle="tooltip"]').tooltip()
-    //     });
-    //     try {
-    //         let resultArray = $.map(self.resultData, function(value, index) { return [value]; });
-    //         $('.app-loader').hide();
-    //         return resultArray.sort((a,b) => {
-    //             let modifier = 1;
-    //             if(self.sort.desc) modifier = -1;
-    //             if(self.sort.format === 'digit'){
-    //                 if(self.sort.desc){
-    //                     return a[field] - b[field];
-    //                 }else{
-    //                     return b[field] - a[field];
-    //                 }
-    //             }else{
-    //                 if(a[field] < b[field]) return -1 * modifier;
-    //                 if(a[field] > b[field]) return 1 * modifier;
-    //                 return 0;
-    //             }
-    //         });
-    //     } catch (error) {
-    //         console.log(error)
-    //     }
-    // }
+  computed: {
+    columnSequence: function columnSequence() {
+      $('.app-loader').hide();
+      return _.orderBy(this.fields.columns, 'sl', 'asc');
+    },
+    sortedData: function sortedData() {
+      var self = this;
+      var field = self.sort.field;
+
+      if (field === 'designation') {
+        field = 'grade_sequence';
+      } else if (field === 'unit') {
+        field = 'unit_sequence';
+      } else if (field === 'service_length') {
+        field = 'service_count';
+      }
+
+      $('.app-loader').hide();
+      this.$nextTick(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+      });
+
+      try {
+        var resultArray = $.map(self.resultData, function (value, index) {
+          return [value];
+        });
+        $('.app-loader').hide();
+        return resultArray.sort(function (a, b) {
+          var modifier = 1;
+          if (self.sort.desc) modifier = -1;
+
+          if (self.sort.format === 'digit') {
+            if (self.sort.desc) {
+              return a[field] - b[field];
+            } else {
+              return b[field] - a[field];
+            }
+          } else {
+            if (a[field] < b[field]) return -1 * modifier;
+            if (a[field] > b[field]) return 1 * modifier;
+            return 0;
+          }
+        });
+      } catch (error) {
+        console.log(error);
+      }
+    }
   },
   methods: {
     reportPreview: function reportPreview() {
@@ -16203,7 +16210,8 @@ __webpack_require__.r(__webpack_exports__);
 
             self.resultData = response.data.data;
             self.loader = false;
-            self.dataCount = self.dataLimit; // self.availableColumnChagne();
+            self.dataCount = self.dataLimit;
+            self.availableColumnChagne();
           }, 1000);
         } else {
           $.notify(response.data.message, response.data.type);
@@ -16212,42 +16220,43 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    // availableColumnChagne(){
-    //     $('.app-loader').show();
-    //     let self = this;
-    //     var query = $.param(self.fields);
-    //     self.urldata = '/hr/reports/employees-report?'+query+'&export=excel';
-    // },
-    // columnName(text){
-    //     return text.name.replace(/(?:_)/g, ' ');
-    // },
-    // sortBy: function (field){
-    //     if(this.fields.report_type === 'employee'){
-    //         $('.app-loader').show();
-    //         if(['designation', 'unit', 'salary', 'service_length'].includes(field)){
-    //             this.sort.format = 'digit';
-    //         }else{
-    //             this.sort.format = 'text';
-    //         }
-    //         if(field == this.sort.field){
-    //             this.sort.desc = !this.sort.desc
-    //         }else{
-    //             this.sort.field = field;
-    //             this.sort.desc = true;
-    //         }
-    //     }  
-    // },
-    // onScroll: function (event){
-    // let content = event.target;
-    // let st = content.scrollTop;
-    // let sh = content.scrollHeight;
-    // let ch = content.clientHeight;
-    // let scrollHeight = Math.ceil(st + ch);
-    // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
-    //     this.clientHeight = scrollHeight;
-    //     this.infinityScroll();
-    // }
-    // },
+    availableColumnChagne: function availableColumnChagne() {
+      $('.app-loader').show();
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = '/hr/reports/employees-report?' + query + '&export=excel';
+    },
+    columnName: function columnName(text) {
+      return text.name.replace(/(?:_)/g, ' ');
+    },
+    sortBy: function sortBy(field) {
+      if (this.fields.report_type === 'employee') {
+        $('.app-loader').show();
+
+        if (['designation', 'unit', 'salary', 'service_length'].includes(field)) {
+          this.sort.format = 'digit';
+        } else {
+          this.sort.format = 'text';
+        }
+
+        if (field == this.sort.field) {
+          this.sort.desc = !this.sort.desc;
+        } else {
+          this.sort.field = field;
+          this.sort.desc = true;
+        }
+      }
+    },
+    onScroll: function onScroll(event) {// let content = event.target;
+      // let st = content.scrollTop;
+      // let sh = content.scrollHeight;
+      // let ch = content.clientHeight;
+      // let scrollHeight = Math.ceil(st + ch);
+      // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+      //     this.clientHeight = scrollHeight;
+      //     this.infinityScroll();
+      // }
+    },
     infinityScroll: function infinityScroll() {
       var self = this;
 
@@ -22496,19 +22505,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -137726,104 +137722,7 @@ var render = function () {
     _vm.loader
       ? _c("div", { staticClass: "row" }, [_vm._m(0)])
       : _c("div", { staticClass: "row" }, [
-          _c("div", { staticClass: "col-sm-2 pr-0" }, [
-            _c(
-              "div",
-              { staticClass: "panel", staticStyle: { height: "98%" } },
-              [
-                _c("div", { staticClass: "panel-body" }, [
-                  _c(
-                    "div",
-                    { staticClass: "form-group mb-2 report-section-fixed" },
-                    [
-                      _vm._m(1),
-                      _vm._v(" "),
-                      _c("hr", { staticClass: "mt-2" }),
-                      _vm._v(" "),
-                      _vm._l(_vm.availcolumn, function (column) {
-                        return _c(
-                          "div",
-                          {
-                            staticClass:
-                              "custom-control custom-checkbox custom-checkbox-color-check ",
-                          },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.fields.columns,
-                                  expression: "fields.columns",
-                                },
-                              ],
-                              staticClass:
-                                "custom-control-input bg-primary sta",
-                              attrs: {
-                                type: "checkbox",
-                                id: column.sl,
-                                checked: "checked",
-                              },
-                              domProps: {
-                                value: column,
-                                checked: Array.isArray(_vm.fields.columns)
-                                  ? _vm._i(_vm.fields.columns, column) > -1
-                                  : _vm.fields.columns,
-                              },
-                              on: {
-                                change: [
-                                  function ($event) {
-                                    var $$a = _vm.fields.columns,
-                                      $$el = $event.target,
-                                      $$c = $$el.checked ? true : false
-                                    if (Array.isArray($$a)) {
-                                      var $$v = column,
-                                        $$i = _vm._i($$a, $$v)
-                                      if ($$el.checked) {
-                                        $$i < 0 &&
-                                          _vm.$set(
-                                            _vm.fields,
-                                            "columns",
-                                            $$a.concat([$$v])
-                                          )
-                                      } else {
-                                        $$i > -1 &&
-                                          _vm.$set(
-                                            _vm.fields,
-                                            "columns",
-                                            $$a
-                                              .slice(0, $$i)
-                                              .concat($$a.slice($$i + 1))
-                                          )
-                                      }
-                                    } else {
-                                      _vm.$set(_vm.fields, "columns", $$c)
-                                    }
-                                  },
-                                  _vm.availableColumnChagne,
-                                ],
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c("label", {
-                              staticClass: "custom-control-label capitalize",
-                              attrs: { for: column.sl },
-                              domProps: {
-                                innerHTML: _vm._s(_vm.columnName(column)),
-                              },
-                            }),
-                          ]
-                        )
-                      }),
-                    ],
-                    2
-                  ),
-                ]),
-              ]
-            ),
-          ]),
-          _vm._v(" "),
-          _c("div", { staticClass: "col-sm-10" }, [
+          _c("div", { staticClass: "col-sm-12" }, [
             _c("div", { staticClass: "panel" }, [
               _c(
                 "div",
@@ -137838,7 +137737,7 @@ var render = function () {
                           staticStyle: { width: "25%", float: "left" },
                         },
                         [
-                          _vm._m(2),
+                          _vm._m(1),
                           _vm._v(" "),
                           _c(
                             "a",
@@ -137878,7 +137777,8 @@ var render = function () {
                             },
                             [
                               _vm._v(
-                                _vm._s(_vm.fields.report_type) + " Report "
+                                _vm._s(_vm.fields.report_type) +
+                                  " Wise Consumption"
                               ),
                             ]
                           ),
@@ -137962,43 +137862,36 @@ var render = function () {
                             _c(
                               "tr",
                               [
-                                _vm._l(_vm.columnSequence, function (col) {
-                                  return _c(
-                                    "th",
-                                    {
-                                      staticClass:
-                                        "capitalize cursor-pointer text-center",
-                                      on: {
-                                        click: function ($event) {
-                                          return _vm.sortBy(col.name)
-                                        },
+                                _c(
+                                  "th",
+                                  {
+                                    staticClass:
+                                      "capitalize cursor-pointer text-center",
+                                  },
+                                  [
+                                    _c("span", {
+                                      domProps: {
+                                        innerHTML: _vm._s(
+                                          _vm.columnName(_vm.col)
+                                        ),
                                       },
-                                    },
-                                    [
-                                      _c("span", {
-                                        domProps: {
-                                          innerHTML: _vm._s(
-                                            _vm.columnName(col)
-                                          ),
-                                        },
-                                      }),
-                                      _vm._v(" "),
-                                      _c(
-                                        "span",
-                                        { staticClass: "dataTables_filter" },
-                                        [
-                                          _c("i", {
-                                            class:
-                                              _vm.sort.field === col.name &&
-                                              _vm.sort.desc
-                                                ? "las la-sort-amount-down"
-                                                : "las la-sort-amount-up",
-                                          }),
-                                        ]
-                                      ),
-                                    ]
-                                  )
-                                }),
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "span",
+                                      { staticClass: "dataTables_filter" },
+                                      [
+                                        _c("i", {
+                                          class:
+                                            _vm.sort.field === _vm.col.name &&
+                                            _vm.sort.desc
+                                              ? "las la-sort-amount-down"
+                                              : "las la-sort-amount-up",
+                                        }),
+                                      ]
+                                    ),
+                                  ]
+                                ),
                                 _vm._v(" "),
                                 _vm._l(
                                   _vm.getData.addColumnInfo,
@@ -138297,14 +138190,6 @@ var staticRenderFns = [
           ]),
         ]),
       ]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("label", { staticClass: "m-0 fwb", attrs: { for: "" } }, [
-      _c("h5", [_vm._v("Available Column ")]),
     ])
   },
   function () {

@@ -12,21 +12,8 @@
             </div>
         </div>
         <div v-else class="row">
-            <div class="col-sm-2 pr-0">
-                <div class="panel" style="height:98%">
-                    <div class="panel-body">
-                        <div class="form-group mb-2 report-section-fixed">
-                            <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
-                            <hr class="mt-2"> 
-                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in availcolumn">
-                                <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne"> 
-                                <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-10">
+            
+            <div class="col-sm-12">
                 <div class="panel">
                     <div class="panel-body" id="report-section">
                         <div class="headline">
@@ -41,7 +28,7 @@
                                     <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
                                 </div>
                                 <div class="col-sm-6" style="width: 50%; float:left">
-                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ fields.report_type }} Report </h4>
+                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ fields.report_type }} Wise Consumption</h4>
                                     <h5 style="text-align: center;">Total Employee <b>: {{ getData.totalEmployees }}</b></h5>
                                     <h5 v-if="fields.report_type === 'attendance'" style="text-align: center;">
                                         {{ getData.start_date }} To {{ getData.end_date }}
@@ -56,7 +43,7 @@
                             <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
                                 <thead>
                                     <tr>
-                                      <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center" @click="sortBy(col.name)"> 
+                                      <th  class="capitalize cursor-pointer text-center"> 
                                             <span v-html="columnName(col)"></span> 
                                             <span class="dataTables_filter">
                                                 <i :class="sort.field === col.name && sort.desc?'las la-sort-amount-down':'las la-sort-amount-up'"></i>

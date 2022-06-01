@@ -15,7 +15,6 @@
                 <li class="active"> Pending List </li>
             </ul><!-- /.breadcrumb --> 
         </div>
-        <span id="player" style="z-index: -3; position: absolute; left: 0;"></span>
         @include('inc/message')
         <store-issue-pending-list :dbdata="{{ json_encode($getRequisition) }}"/>
 

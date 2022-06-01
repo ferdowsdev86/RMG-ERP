@@ -2,24 +2,25 @@
 
 namespace App\Http\Controllers\Merch\Orders;
 
-use App\Exports\Merch\OrderBomExport;
-use App\Http\Controllers\Controller;
+use DB;
+use App\Models\UOM;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
-use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\SampleStyle;
-use App\Models\Merch\Season;
 use App\Models\Merch\Style;
-use App\Models\Merch\StyleSpecialMachine;
-use App\Models\UOM;
-use App\Packages\QueryExtra\QueryExtra;
-use DB;
+use App\Models\Merch\Season;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Merch\OrderEntry;
 use Yajra\DataTables\DataTables;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\SampleStyle;
+use App\Models\Merch\OperationCost;
+use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\Merch\OrderBomExport;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Models\Merch\StyleSpecialMachine;
+use App\Models\Merch\OrderBomCostingBooking;
 
 class BOMController extends Controller
 {
@@ -252,6 +253,7 @@ class BOMController extends Controller
 
     public function ajaxStore(Request $request)
     {
+
     	$input = $request->all();
     	$data['type'] = 'error';
     	$data['value'] = [];

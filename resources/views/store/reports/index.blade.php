@@ -1,5 +1,5 @@
 @extends('store.layout')
-@section('title', 'Machine Consumption')
+@section('title', 'Consumption')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -12,14 +12,20 @@
                 <li>
                     <a href="#"> Report </a>
                 </li> 
-                <li class="active"> Machine Wise Consumption </li>
-            </ul><!-- /.breadcrumb --> 
+                <li class="active"> Consumption </li>
+            </ul>
         </div>
-        @include('inc/message')
-        <store-machine-wise-consumption :dbdata="{{ json_encode($getRequisition) }}"/>
 
+        <div class="page-content"> 
+            <div class="row">
+                <div class="col-12">
+                    <store-consumption-report />
+                </div>
+            </div>
+        </div><!-- /.page-content -->
     </div>
 </div>
+
 
 @push('js')
     <script type="text/javascript">

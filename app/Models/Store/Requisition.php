@@ -7,6 +7,7 @@ use App\Models\Hr\Unit;
 use App\Models\Store\RequisitionDetails;
 use App\User;
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class Requisition extends Model
 {
@@ -46,5 +47,32 @@ class Requisition extends Model
     public function approve()
     {
         return $this->belongsTo(User::class, 'approve_by', 'id');
+    }
+    public static function generateRequisitionNo($length) {
+
+        $characters = '0123456789';
+        $charactersLength = strlen($characters);
+        $code = '';
+
+        for ($i = 0; $i < $length; $i++) {
+            $code .= $characters[rand(0, $charactersLength - 1)];
+        }
+        if(DB::table('mbm_store.requisition')->where('requisition_no',$code)->exists()){
+            self::generateRequisitionNo();
+        }else{
+            return $code;
+        }
+    }
+
+    public static function getItemWiseConsumption($value){
+        $result = self::with(['unit', 'department','details'])->orderBy('id', 'desc')->get();
+        return $result;
+    }
+
+    public static function getMachineWiseConsumption($value){
+        $result = self::select('id')
+            ->where('requisition_no',$req_no)
+            ->first();
+        return $result;
     }
 }

@@ -1,6 +1,6 @@
 <template>
         <div class="row">
-
+            
             <div class="col-sm-12">
                 <div class="panel panel-info">
                     <v-app>
@@ -9,7 +9,7 @@
                                         <v-row>
                                             <v-col>
                                                 <!-- <v-card> -->
-
+                                                    
                                                     <div class="panel-heading">
                                                         <v-card-title class="custom-header">
                                                             Store Requisition List
@@ -19,9 +19,9 @@
                                                             ></v-text-field>
                                                         </v-card-title>
                                                     </div>
-
+                    
                                                     <div class="panel-body ">
-
+                        
                                                         <v-data-table
                                                         :headers="headers"
                                                         :items="filteredData"
@@ -120,28 +120,28 @@
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
                                                                 <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="View(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-eye bigger-120"></i></a> -->
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id+'/?send=requisition'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
                                                     </div>
-
+                                                    
                                                 <!-- </v-card> -->
                                             </v-col>
-
+                                            
                                         </v-row>
                                         <!-- edit-modal -->
-
+                                        
                                 <!-- </v-container> -->
                             </v-main>
                             <!-- export button -->
                                 <div class="table-footer-prepend d-flex pl-2 align-center">
-
+                                    
                                 </div>
                                 <!-- export button -->
                         </v-app>
-
-
+                    
+                    
                 </div>
                 <!-- delete modal -->
                 <v-dialog v-model="dialogDelete" max-width="500px">
@@ -156,7 +156,7 @@
                     </v-card>
                 </v-dialog>
                 <!-- delete modal -->
-
+                
             </div>
         </div><!-- /.page-content -->
 </template>
@@ -189,13 +189,13 @@ export default {
                 { text: 'Requisition No', value: 'requisition_no', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Unit', value: 'unit.hr_unit_name', align: 'center', width: '20%',filterable: true ,divider: true},
                 { text: 'Department', value: 'department.hr_department_name', align: 'center', width: '15%',filterable: true ,divider: true},
-
+                
                 { text: 'Requisition Date', value: 'requisition_date', align: 'center', width: '10%',divider: true},
                 { text: 'Status', value: 'request_status', align: 'center', width: '10%',divider: true},
                 { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
-
-
-
+                
+                
+                
             ],
             tableData:[]
         };
@@ -212,7 +212,7 @@ export default {
     computed: {
         filteredData() {
             let conditions = [];
-
+            
             if (this.filterUnitInput) {
                 conditions.push(this.filterUnit);
             }
@@ -222,14 +222,14 @@ export default {
             if (this.filterInvoiceInput) {
                 conditions.push(this.filterInvoice);
             }
-
+            
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
                         return condition(data);
                     })
                 })
-            }
+            } 
 
             return this.tableData;
         }
@@ -244,8 +244,8 @@ export default {
         filterInvoice(item) {
             return item.requisition_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
         },
-
-
+       
+        
         deleteIssue(data, k){
 
             this.dialogDelete = true
@@ -253,19 +253,19 @@ export default {
             this.itemDelete.index = k;
             console.log(this.itemDelete.id)
         },
-
-
+        
+        
         deleteConfirm(){
             try{
                 axios.delete('/store/requisition/'+this.itemDelete.id)
-
+               
                 .then(response => {
                         if(response.data.type === 'success'){
                             var k = this.itemDelete.index;
                             this.filteredData.splice(k, 1);
                              this.dialogDelete = false;
                         }
-
+                        
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){

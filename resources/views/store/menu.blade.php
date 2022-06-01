@@ -73,14 +73,11 @@ $segment4 = request()->segment(4);
         </li>
         @endif
         @if(auth()->user()->canany(['Manage Report']))
-        <li class="menu-level @if($segment2 == 'item-consumption' || $segment2 == 'machine-consumption') active @endif">
+        <li class="menu-level @if($segment2 == 'reports') active @endif">
             <a href="#reports" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-share-square"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="reports" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Manage Issue'))
-                <li class="@if($segment2 == 'item-consumption') active @endif"><a href="{{ url('store/item-consumption') }}"><i class="las la-folder-plus"></i>Item Consumption</a></li>
-                @endif
-                @if($user->can('Issue List'))
-                    <li class="@if($segment2 == 'machine-consumption') active @endif"><a href="{{ url('store/machine-consumption') }}"><i class="las la-folder-plus"></i>Item Consumption</a></li>
+                @if($user->can('View Consumption'))
+                <li class="@if($segment2 == 'reports' && $segment3 == '') active @endif"><a href="{{ url('store/reports') }}"><i class="las la-folder-plus"></i>Consumption Report</a></li>
                 @endif
             </ul>
         </li>
@@ -124,6 +121,10 @@ $segment4 = request()->segment(4);
                 @if(auth()->user()->canany(['Rack Manage','Rack List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'rack') active @endif"><a
                         href="{{ url('store/setup/rack') }}"><i class="las la-folder-plus"></i>Rack</a></li>
+                @endif
+                @if(auth()->user()->canany(['Machine Manage','Machine List']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'setup' && $segment3 == 'machine') active @endif"><a
+                        href="{{ url('store/setup/machine') }}"><i class="las la-folder-plus"></i>Machine</a></li>
                 @endif
             </ul>
         </li>

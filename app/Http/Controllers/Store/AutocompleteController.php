@@ -34,7 +34,6 @@ class AutocompleteController extends Controller
     public function getItem(Request $request)
     {
         $input = $request->all();
-        // dd($input);
         $data['type'] = 'error';
         try {
             $getItem = collect(store_item_by_id())->take(5);
@@ -72,6 +71,7 @@ class AutocompleteController extends Controller
             return $data;
         }
     }
+
 
     // public function getItemByCode(Request $request)
     // {
@@ -116,4 +116,55 @@ class AutocompleteController extends Controller
     //         return $data;
     //     }
     // }
+
+    public function requisitionCheck(Request $request)
+    {
+        $input = $request->all();
+        $req_no = $request->req_no;
+        $data['type'] = 'error';
+        try {
+            $req_no_length = strlen($req_no);;
+            if(!empty($req_no) && $req_no_length == 10){
+                $getId = Requisition::getRequisitionId($req_no);
+                if($getId != null){
+                    $data['value'] = $getId;
+                    $data['type'] = 'success';
+                }else{
+                    $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Requisition%20found&tl=en-US');
+                    $data['voicetext'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+                }
+            }
+            
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    
+    public function storeIssueAuto(Request $request)
+    {
+        $input = $request->all();
+        $items = $input['items'];
+        
+        $data['type'] = 'error';
+        try {
+            $value = [];
+            $barCode = $input['bar_code'];
+            $codeSplit = str_split($barCode, 6);
+            $value['item_id'] = (int)$codeSplit[0];
+            $weight = substr($codeSplit[1], 0, -1);
+            $value['pcs'] = (int)$weight;
+            $value['weight'] = (float)($weight / 1000);
+            
+            $data['value'] = $value;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = $e->getMessage();
+            return $data;
+        }
+    }
+
 }

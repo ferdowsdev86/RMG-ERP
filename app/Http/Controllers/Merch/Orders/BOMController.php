@@ -2,25 +2,24 @@
 
 namespace App\Http\Controllers\Merch\Orders;
 
-use DB;
-use App\Models\UOM;
+use App\Exports\Merch\OrderBomExport;
+use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
-use App\Models\Merch\Style;
-use App\Models\Merch\Season;
-use Illuminate\Http\Request;
-use App\Models\Merch\OrderEntry;
-use Yajra\DataTables\DataTables;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\SampleStyle;
 use App\Models\Merch\OperationCost;
-use App\Http\Controllers\Controller;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\Merch\OrderBomExport;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Models\Merch\StyleSpecialMachine;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\SampleStyle;
+use App\Models\Merch\Season;
+use App\Models\Merch\Style;
+use App\Models\Merch\StyleSpecialMachine;
+use App\Models\UOM;
+use App\Packages\QueryExtra\QueryExtra;
+use DB;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\DataTables;
 
 class BOMController extends Controller
 {
@@ -253,7 +252,6 @@ class BOMController extends Controller
 
     public function ajaxStore(Request $request)
     {
-
     	$input = $request->all();
     	$data['type'] = 'error';
     	$data['value'] = [];
@@ -327,16 +325,16 @@ class BOMController extends Controller
 			$order = OrderEntry::findOrFail($input['order_id']);
             $order->bom_status = 1;
             $order->save();
-			if($order->bom_status == 1)
-			{
-				MrTnaAction::where([
-					'tna_action_id'=>$input['order_id'],'tna_action_type'=>2,'mr_tna_library_id'=>2
-				])->update([
-					'tna_action_date' => date('Y-m-d'),
-					'updated_by' => auth()->user()->id,
-				]);
-			}
-            log_file_write("BOM Successfully Save", $input['stl_id']);
+			// if($order->bom_status == 1)
+			// {
+			// 	MrTnaAction::where([
+			// 		'tna_action_id'=>$input['order_id'],'tna_action_type'=>2,'mr_tna_library_id'=>2
+			// 	])->update([
+			// 		'tna_action_date' => date('Y-m-d'),
+			// 		'updated_by' => auth()->user()->id,
+			// 	]);
+			// }
+            //log_file_write("BOM Successfully Save", $input['stl_id']);
             DB::commit();
 	        $data['type'] = 'success';
 	        $data['message'] = "BOM Successfully Save.";

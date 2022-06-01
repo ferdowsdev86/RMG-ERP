@@ -170,6 +170,7 @@ export default {
             filterDepartmentInput: '',
             filterInvoiceInput: '',
             dialogApproval: false,
+            voicetext: '',
             // dialog: false,
             item:{
                 id:""
@@ -269,6 +270,32 @@ export default {
             } catch (e){
                 console.log(e)
             }
+        },
+        onSearchInput(){
+            let req_no = this.search;
+            if(req_no.length === 10 && req_no !== ' '){
+                axios.get(this.url+'/store/requisition-auto-redirect', {
+                    params: {req_no: req_no}
+                })
+                .then(response => {
+
+                    if (response.data.type === 'success') {
+                        let req_id = response.data.value.id;
+                        let req_url = this.url+'/store/issue-pending/'+req_id;
+                        window.location.href = req_url;
+                    }else{
+                        this.search = '';
+                        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                        var recognition = new SpeechRecognition();
+                        recognition.continuous = true;
+                        recognition.start();
+                        $("#player").html(response.data.voicetext);
+                    }
+                })
+            }else{
+                console.log('Something wrong!!')
+            }
+
         }
 
     }

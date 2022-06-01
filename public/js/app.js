@@ -17556,6 +17556,229 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -17585,9 +17808,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       reportShow: false,
       monthSection: false,
       yearSection: true,
-      buyerSection: false,
       styleSection: false,
-      orderSection: false,
       brandSection: false,
       exFactoryDateSection: false,
       columnSection: true,
@@ -17600,9 +17821,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           show: false
         }
       },
-      tna_styles: [],
-      tna_orders: [],
-      tna_templates: [],
       fields: {
         report_type: "style_details",
         unit: [],
@@ -17610,7 +17828,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         year_month: "",
         buyer: [],
         style: "",
-        order: "",
         brand: [],
         ex_factory_date: "",
         from_date: "",
@@ -17618,11 +17835,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         to_date: "",
         po_no: "",
         date_type: "year",
-        tna_type: "",
-        tna_buyer: "",
-        tna_style: "",
-        tna_order: "",
-        tna_template: "",
         columns: [{
           sl: 1,
           name: "buyer"
@@ -17679,7 +17891,46 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         sl: 9,
         name: "gender"
-      }],
+      } // {'sl':1,'name':'month_year'},
+      // {'sl':2,'name':'reserve_planed'},
+      // {'sl':3,'name':'grand_total_qty'},
+      // {'sl':4,'name':'total_capacity'},
+      // {'sl':5,'name':'total_utilised'},
+      // {'sl':6,'name':'total_sah'},
+      // {'sl':7,'name':'order_no'},
+      // {'sl':8,'name':'file_no'},
+      // {'sl':9,'name':'buyer'},
+      // {'sl':10,'name':'style'},
+      // {'sl':11,'name':'style_ref_2'},
+      // {'sl':12,'name':'brand'},
+      // {'sl':13,'name':'month'},
+      // {'sl':14,'name':'year'},
+      // {'sl':15,'name':'season'},
+      // {'sl':16,'name':'order_quantity'},
+      // {'sl':17,'name':'pcd_date'},
+      // {'sl':18,'name':'ex_factory_date'},
+      // {'sl':19,'name':'smv'},
+      // {'sl':20,'name':'sah'},
+      // {'sl':21,'name':'cm'},
+      // {'sl':22,'name':'wash_cm'},
+      // {'sl':23,'name':'total_fob'},
+      // {'sl':24,'name':'po_no'},
+      // {'sl':25,'name':'po_quantity'},
+      // {'sl':26,'name':'po_color'},
+      // {'sl':27,'name':'po_ex_factory_date'},
+      // {'sl':28,'name':'total_po'},
+      // {'sl':29,'name':'product_type'},
+      // {'sl':30,'name':'garment_type'},
+      // {'sl':31,'name':'gender'},
+      // {'sl':32,'name':'style_description'},
+      // {'sl':33,'name':'total_cutting'},
+      // {'sl':34,'name':'total_sewing'},
+      // {'sl':35,'name':'total_wash_send'},
+      // {'sl':36,'name':'total_wash_receive'},
+      // {'sl':37,'name':'total_finishing'},
+      // {'sl':38,'name':'total_packing'},
+      // {'sl':39,'name':'total_ship'}
+      ],
       reportWiseColumn: [],
       getType: [{
         key: "Style Details",
@@ -17705,9 +17956,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Load Vs Capacity",
         value: "load_vs_capacity"
-      }, {
-        key: "TNA",
-        value: "tna"
       }]
     };
   },
@@ -17754,88 +18002,14 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
-    getStyleOrderTemplateData: function getStyleOrderTemplateData() {
-      var _this = this;
-
-      this.tna_styles = [];
-      this.tna_orders = [];
-      this.tna_templates = [];
-      this.fields.tna_style = "";
-      this.fields.tna_order = "";
-      this.fields.tna_template = "";
-      axios.get('/merch/reports/builder/tna_style_order_templates_data', {
-        params: {
-          buyer: this.fields.tna_buyer,
-          type: this.fields.tna_type
-        }
-      }).then(function (response) {
-        _this.tna_templates = response.data.templates;
-
-        if (_this.fields.tna_type === 'Order') {
-          _this.tna_orders = response.data.orders;
-        } else if (_this.fields.tna_type === 'Style') {
-          _this.tna_styles = response.data.styles;
-        } else {
-          _this.tna_styles = response.data.styles;
-          _this.tna_orders = response.data.orders;
-        }
-
-        if (_this.fields.tna_template) {
-          _this.filter();
-        }
-      })["catch"](function (error) {
-        console.log(error);
-        _this.errors = true;
-      });
-    },
-    getStyleWiseOrderData: function getStyleWiseOrderData() {
-      var _this2 = this;
-
-      if (this.fields.tna_type == 'Style & Order') {
-        this.tna_orders = [];
-        axios.get('/merch/reports/builder/style_wise_order_list', {
-          params: {
-            buyer: this.fields.tna_buyer,
-            style: this.fields.tna_style
-          }
-        }).then(function (response) {
-          _this2.tna_orders = response.data.orders;
-        })["catch"](function (error) {
-          console.log(error);
-          _this2.errors = true;
-        });
-      }
-    },
     filter: function filter() {
       var data = $.param(this.fields);
-
-      if (this.fields.report_type === 'tna') {
-        if (this.fields.tna_buyer) {
-          if (this.fields.tna_type) {
-            if (this.fields.tna_template) {
-              this.$router.push({
-                name: "filterReport",
-                params: {
-                  report_type: data
-                }
-              });
-            } else {
-              $.notify('TNA template field value is required', 'error');
-            }
-          } else {
-            $.notify('TNA type field value is required', 'error');
-          }
-        } else {
-          $.notify('Buyer field value is required', 'error');
+      this.$router.push({
+        name: "filterReport",
+        params: {
+          report_type: data
         }
-      } else {
-        this.$router.push({
-          name: "filterReport",
-          params: {
-            report_type: data
-          }
-        });
-      }
+      });
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange: function reportChange() {
@@ -18168,16 +18342,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       } else if (type === "po_cutting_sheet") {
         this.styleSection = true;
         this.poSection = true;
-      } else if (type === "tna") {
-        if (this.tnaType == 'style') {
-          this.styleSection = true;
-          this.orderSection = false;
-        } else if (this.tnaType == 'order') {
-          this.styleSection = false;
-          this.orderSection = true;
-        }
-
-        this.fields.columns = [];
       }
 
       if (type !== "shipment_schedule") {
@@ -18212,6 +18376,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _TrafficLightModal_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TrafficLightModal.vue */ "./resources/js/components/Merch/reports/TrafficLightModal.vue");
 /* harmony import */ var _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TnaFormModal.vue */ "./resources/js/components/Merch/reports/TnaFormModal.vue");
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -20961,6 +21139,135 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueCreate",
   data: function data() {
@@ -20968,80 +21275,22 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       fields: {
         unit_id: '',
-        department_id: 67,
+        bar_code: '',
+        department_id: '',
         sub_total: 0
       },
       items: [],
+      itemHistory: [],
       getItems: [],
+      selectedItems: [],
       selectedKey: ''
     };
   },
   props: ['attributes'],
-  computed: {// filteredOptions() {
-    //   return [
-    //     { 
-    //       data: this.getSupplier.filter(option => {
-    //         return option.sup_name.toLowerCase();
-    //       })
-    //     }
-    //   ];
-    // },
-    // filteredOptionsItem() {
-    //   return [
-    //     { 
-    //       data: this.getItems.filter(option => {
-    //         return option.item_name.toLowerCase();
-    //       })
-    //     }
-    //   ];
-    // }
-  },
+  computed: {},
   methods: {
-    onInputChange: function onInputChange(text) {
-      var _this = this;
-
-      if (this.fields.sup_name.length > 0 && this.fields.sup_name !== ' ') {
-        axios.get(this.url + '/store/supplier-autocomplete', {
-          params: {
-            name: text
-          }
-        }).then(function (response) {
-          if (response.data.type === 'success') {
-            var resultArray = $.map(response.data.value, function (value, index) {
-              return [value];
-            });
-            _this.getSupplier = resultArray;
-          } else {
-            $.notify(response.data.message, response.data.type);
-            _this.getSupplier = [];
-          }
-        });
-      } else {
-        this.getSupplier = [];
-      }
-    },
-    getSuggestionValue: function getSuggestionValue(suggestion) {
-      this.fields.sup_name = suggestion.item.sup_name;
-      this.fields.supplier_id = suggestion.item.id;
-      return suggestion.item.sup_name;
-    },
-    getItemValue: function getItemValue(suggestion) {
-      var k = this.selectedKey;
-      this.items[k] = suggestion.item;
-      this.addRow();
-      this.calculateTotal();
-      return suggestion.item.item_name;
-    },
-    getItemSelected: function getItemSelected(suggestion, k) {},
-    onSelected: function onSelected(data) {
-      this.$refs.challanno.focus();
-      this.$refs.challanno.select();
-    },
-    itemFocus: function itemFocus(k) {
-      this.selectedKey = k;
-    },
     calculateValue: function calculateValue(k) {
-      var items = this.attributes.requisition.details;
+      var items = this.selectedItems;
       var stockQty = items[k].stock_qty;
       var requestQty = items[k].request_qty;
       var qty = items[k].qty;
@@ -21101,73 +21350,105 @@ __webpack_require__.r(__webpack_exports__);
     },
     calculateTotal: function calculateTotal() {
       var subTotal = 0;
-      $.each(this.items, function (index, val) {
+      $.each(this.selectedItems, function (index, val) {
         if (val.value !== '') {
           subTotal += val.value;
         }
       });
-      this.fields.sub_total = subTotal;
+      this.fields.sub_total = parseFloat(subTotal).toFixed(2);
     },
     saveInvoice: function saveInvoice() {
-      $('.app-loader').show();
-      this.fields.item_details = this.items;
-      axios.post(this.url + '/store/issue-pending', this.fields).then(function (response) {
-        $('.app-loader').hide();
-        console.log(response.data);
-        $.map(response.data.message, function (value, index) {
-          $.notify(value, response.data.type);
-        });
+      if (this.selectedItems.length > 0) {
+        $('.app-loader').show();
+        this.fields.item_details = this.selectedItems;
+        axios.post(this.url + '/store/issue-pending', this.fields).then(function (response) {
+          $('.app-loader').hide();
+          console.log(response.data);
+          $.map(response.data.message, function (value, index) {
+            $.notify(value, response.data.type);
+          });
 
-        if (response.data.type === 'success') {
-          window.location.href = response.data.url;
-        }
-      })["catch"](function (error) {
-        $('.app-loader').hide();
-        $.notify("Something wrong, please try again!", 'error');
-        console.log(error);
-      });
-    },
-    removeRow: function removeRow(index, store_recieve) {
-      var idx = this.items.indexOf(store_recieve);
-
-      if (idx > -1) {
-        this.items.splice(idx, 1);
-      }
-
-      this.calculateTotal();
-    },
-    onItemChange: function onItemChange(item, k) {
-      var _this2 = this;
-
-      if (item.item_name.length > 0 && item.item_name !== ' ') {
-        axios.get(this.url + '/store/item-autocomplete', {
-          params: {
-            name: item.item_name
-          }
-        }).then(function (response) {
-          // console.log(response.data)
           if (response.data.type === 'success') {
-            var resultArray = $.map(response.data.value, function (value, index) {
-              return [value];
-            });
-            _this2.getItems = resultArray;
-          } else {
-            $.notify(response.data.message, response.data.type);
-            _this2.getItems = [];
+            window.location.href = response.data.url;
           }
+        })["catch"](function (error) {
+          $('.app-loader').hide();
+          $.notify("Something wrong, please try again!", 'error');
+          console.log(error);
         });
       } else {
-        this.getItems = [];
+        $.notify('No Item Found!', 'error');
       }
+    },
+    addItem: function addItem() {
+      var item_length = this.fields.bar_code.length;
+
+      if (item_length === 12) {
+        var bar_code = this.fields.bar_code;
+        var item_id = parseInt(bar_code.slice(0, 6));
+        var remainingCode = bar_code.slice(6, 11);
+        var pcs = parseInt(remainingCode);
+        var weight = parseFloat(remainingCode / 1000);
+        var matchKey = '';
+        var data = [];
+        this.items.map(function (item, k) {
+          if (parseInt(item_id) === parseInt(item.item_id)) {
+            if (item.uom_name === 'pcs') {
+              item.qty = pcs;
+            } else {
+              item.qty = weight;
+            }
+
+            matchKey = k;
+            data = item;
+            return;
+          }
+        });
+        this.fields.bar_code = '';
+
+        if (matchKey !== '') {
+          this.items.splice(matchKey, 1);
+
+          if (this.selectedItems.length > 0) {
+            this.selectedItems.push(data);
+            this.calculateValue(this.selectedItems.length - 1);
+          } else {
+            this.selectedItems = [data];
+            this.calculateValue(0);
+          }
+        } else {
+          $.notify('Item Not Found!', 'error');
+        }
+      }
+    },
+    previewInvoice: function previewInvoice() {
+      $("#previewModal").modal('show');
+      $("#save-form").focus();
     }
   },
   mounted: function mounted() {
     this.items = this.attributes.requisition.details;
+    this.itemHistory = this.attributes.item_history;
     this.fields.issue_date = this.attributes.idate;
     this.fields.unit_id = this.attributes.requisition.unit_id;
     this.fields.department_id = this.attributes.requisition.department_id;
     this.fields.requisition_id = this.attributes.requisition.id;
-    this.calculateTotal();
+  }
+});
+window.addEventListener('keydown', function (e) {
+  if (e.code === 'F4') {
+    $("#bar_code").val('').focus();
+  } else if (e.code === 'F8') {
+    $("#remarks").focus();
+  } else if (e.code === 'F9') {
+    $("#previewModal").modal('show');
+    $("#save-form").focus();
+  } else if (e.code === 'F2') {
+    $("#requisitionModal").modal('show');
+  } else if (e.which === 13) {
+    if ($('#previewModal.show').length > 0) {
+      $("#save-form").click();
+    }
   }
 });
 
@@ -21353,6 +21634,7 @@ __webpack_require__.r(__webpack_exports__);
       filterDepartmentInput: '',
       filterInvoiceInput: '',
       dialogApproval: false,
+      voicetext: '',
       // dialog: false,
       item: {
         id: ""
@@ -21470,6 +21752,34 @@ __webpack_require__.r(__webpack_exports__);
         });
       } catch (e) {
         console.log(e);
+      }
+    },
+    onSearchInput: function onSearchInput() {
+      var _this = this;
+
+      var req_no = this.search;
+
+      if (req_no.length === 10 && req_no !== ' ') {
+        axios.get(this.url + '/store/requisition-auto-redirect', {
+          params: {
+            req_no: req_no
+          }
+        }).then(function (response) {
+          if (response.data.type === 'success') {
+            var req_id = response.data.value.id;
+            var req_url = _this.url + '/store/issue-pending/' + req_id;
+            window.location.href = req_url;
+          } else {
+            _this.search = '';
+            var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            var recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.start();
+            $("#player").html(response.data.voicetext);
+          }
+        });
+      } else {
+        console.log('Something wrong!!');
       }
     }
   }
@@ -22013,31 +22323,26 @@ __webpack_require__.r(__webpack_exports__);
     onItemChange: function onItemChange(item, k) {
       var _this2 = this;
 
-      // this.$nextTick(() => {
-      //     console.log(item);
-      // });
-      this.$nextTick(function () {
-        if (item.item_name.length > 0 && item.item_name !== ' ') {
-          axios.get(_this2.url + '/store/item-autocomplete', {
-            params: {
-              name: item.item_name
-            }
-          }).then(function (response) {
-            // console.log(response.data)
-            if (response.data.type === 'success') {
-              var resultArray = $.map(response.data.value, function (value, index) {
-                return [value];
-              });
-              _this2.getItems = resultArray;
-            } else {
-              $.notify(response.data.message, response.data.type);
-              _this2.getItems = [];
-            }
-          });
-        } else {
-          _this2.getItems = [];
-        }
-      });
+      if (item.item_name.length > 0 && item.item_name !== ' ') {
+        axios.get(this.url + '/store/item-autocomplete', {
+          params: {
+            name: item.item_name
+          }
+        }).then(function (response) {
+          // console.log(response.data)
+          if (response.data.type === 'success') {
+            var resultArray = $.map(response.data.value, function (value, index) {
+              return [value];
+            });
+            _this2.getItems = resultArray;
+          } else {
+            $.notify(response.data.message, response.data.type);
+            _this2.getItems = [];
+          }
+        });
+      } else {
+        this.getItems = [];
+      }
     }
   },
   mounted: function mounted() {
@@ -22048,15 +22353,17 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=script&lang=js&":
-/*!********************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=script&lang=js& ***!
-  \********************************************************************************************************************************************************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************************************************************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! simple-print */ "./node_modules/simple-print/lib/index.js");
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_0__);
 //
 //
 //
@@ -22305,6 +22612,95 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreReceiveShow",
   data: function data() {
@@ -22318,7 +22714,8 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ["dbdata"],
-  mounted: function mounted() {// console.log(this.dbdata);
+  mounted: function mounted() {
+    console.log(this.dbdata);
   },
   created: function created() {
     this.tableData = this.dbdata;
@@ -22336,6 +22733,14 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     printBarcode: function printBarcode() {
       var prtContent = document.getElementById("printBarcode");
+    },
+    printFunction: function printFunction() {
+      var base_url = window.location.origin;
+      console.log(base_url + "/assets/css/your.css");
+      var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/receiveview.css"]
+      });
+      print.render(document.getElementById("printArea"));
     }
   }
 });
@@ -22834,11 +23239,9 @@ __webpack_require__.r(__webpack_exports__);
       var k = this.items.length - 1;
       var itemLength = this.items.length;
 
-      if (typeof this.items[k] !== 'undefined') {
-        if (this.items[k].item_id === '') {
-          itemLength = 0;
-          this.removeRow(k, this.items[k]);
-        }
+      if (this.items[k].item_id === '') {
+        itemLength = 0;
+        this.removeRow(k, this.items[k]);
       }
 
       if (itemLength === 0 || this.items[k] && this.items[k].item_id !== '') {
@@ -22860,8 +23263,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     onItemChange: function onItemChange(item, k) {
       var _this = this;
-
-      console.log(item, k);
 
       if (item.item_name.length > 0 && item.item_name !== ' ') {
         axios.get(this.url + '/store/item-autocomplete', {
@@ -23212,6 +23613,8 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! simple-print */ "./node_modules/simple-print/lib/index.js");
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_0__);
 //
 //
 //
@@ -23329,6 +23732,126 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreRequisitionShow",
   data: function data() {
@@ -23336,12 +23859,12 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         total: 0
       },
-      table_length: '',
+      table_length: "",
       tableData: "",
       items: []
     };
   },
-  props: ['dbdata'],
+  props: ["dbdata"],
   mounted: function mounted() {// console.log(this.dbdata);
   },
   created: function created() {
@@ -23352,14 +23875,23 @@ __webpack_require__.r(__webpack_exports__);
 
     var total = 0;
     $.each(this.items, function (index, val) {
-      if (val.value !== '') {
+      if (val.value !== "") {
         total += val.qty * val.price;
       }
     });
     this.fields.total = total;
   },
   computed: {},
-  methods: {}
+  methods: {
+    printFunction: function printFunction() {
+      var base_url = window.location.origin;
+      console.log(base_url + "/assets/css/your.css");
+      var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/requisitionview.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    }
+  }
 });
 
 /***/ }),
@@ -23835,7 +24367,6 @@ __webpack_require__.r(__webpack_exports__);
         description: "",
         item_code: ""
       },
-      input_tags: "",
       search: "",
       headers: [{
         text: 'SL',
@@ -23950,9 +24481,7 @@ __webpack_require__.r(__webpack_exports__);
     save: function save() {
       var _this = this;
 
-      // this.fields.alternative_name = this.tags
       try {
-        this.fields.alternative_name = this.tags;
         axios.post('/store/setup/item', this.fields).then(function (response) {
           if (response.data.type === 'success') {
             _this.filteredData.unshift(response.data.value);
@@ -23963,7 +24492,6 @@ __webpack_require__.r(__webpack_exports__);
               description: "",
               item_code: ""
             };
-            _this.tags = [];
           }
 
           $.notify(response.data.message, response.data.type);
@@ -48015,7 +48543,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n  width: auto;\r\n  position: absolute;\r\n  z-index: 1;\r\n  height: auto;\r\n  top: 0;\r\n  left: 0;\r\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n  height: 355px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n  height: 278px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n  background: white;\r\n  border: 1px solid #ccc;\r\n  width: 100%;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  padding: 10px;\r\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n  content: \"*\";\r\n  color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -48091,7 +48619,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 1px solid #ccc;\n}\n#autosuggest__input {\n  outline: none;\n  position: relative;\n  display: block;\n  border: 1px solid #616161;\n  padding: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  -webkit-box-sizing: border-box;\n  -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n  position: relative;\n  width: 100%;\n}\n.autosuggest__results {\n  font-weight: 300;\n  margin: 0;\n  position: absolute;\n  z-index: 10000001;\n  width: 100%;\n  border: 1px solid #e0e0e0;\n  border-bottom-left-radius: 4px;\n  border-bottom-right-radius: 4px;\n  background: white;\n  padding: 0px;\n}\n.autosuggest__results ul {\n  list-style: none;\n  padding-left: 0;\n  margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n  cursor: pointer;\n  padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n  border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n  color: gray;\n  font-size: 11px;\n  margin-left: 0;\n  padding: 15px 13px 5px;\n  border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n  .autosuggest__results-item.autosuggest__results-item--highlighted {\n  background-color: #F6F6F6;\n}\n", ""]);
+exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 1px solid #ccc;\n}\n#autosuggest__input {\n  outline: none;\n  position: relative;\n  display: block;\n  border: 1px solid #616161;\n  padding: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  -webkit-box-sizing: border-box;\n  -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n  position: relative;\n  width: 100%;\n}\n.autosuggest__results {\n  font-weight: 300;\n  margin: 0;\n  position: absolute;\n  z-index: 10000001;\n  width: 100%;\n  border: 1px solid #e0e0e0;\n  border-bottom-left-radius: 4px;\n  border-bottom-right-radius: 4px;\n  background: white;\n  padding: 0px;\n}\n.autosuggest__results ul {\n  list-style: none;\n  padding-left: 0;\n  margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n  cursor: pointer;\n  padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n  border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n  color: gray;\n  font-size: 11px;\n  margin-left: 0;\n  padding: 15px 13px 5px;\n  border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n  .autosuggest__results-item.autosuggest__results-item--highlighted {\n  background-color: #F6F6F6;\n}\n.issue-item-section{\n    height: calc(45vh);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n.issue-item-section{\n    border: 1px solid #ccc;\n    border-radius: 5px;\n    margin-bottom: 15px;\n}\n.issue-table-section {\n    margin-bottom: 0;\n}\n.table-quick thead tr th {\n    border-right: 1px solid #ccc;\n}\n\n", ""]);
 
 // exports
 
@@ -48117,6 +48645,25 @@ exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.bg-white {\r\n    background-color: white !important;\n}\n.text-secondary-d1 {\r\n    color: #728299 !important;\n}\n.page-header {\r\n    margin: 0 0 1rem;\r\n    padding-bottom: 1rem;\r\n    padding-top: 0.5rem;\r\n    border-bottom: 1px dotted #e2e2e2;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    align-items: center;\n}\n.page-title {\r\n    padding: 0;\r\n    margin: 0;\r\n    font-size: 1.75rem;\r\n    font-weight: 300;\n}\n.brc-default-l1 {\r\n    border-color: #dce9f0 !important;\n}\n.ml-n1,\r\n.mx-n1 {\r\n    margin-left: -0.75rem !important;\n}\n.mr-n1,\r\n.mx-n1 {\r\n    margin-right: -0.25rem !important;\n}\n.mb-4,\r\n.my-4 {\r\n    margin-bottom: 1.5rem !important;\n}\n.text-grey-m2 {\r\n    color: #888a8d !important;\n}\n.text-success-m2 {\r\n    color: #86bd68 !important;\n}\n.font-bolder,\r\n.text-600 {\r\n    font-weight: 600 !important;\n}\n.text-110 {\r\n    font-size: 110% !important;\n}\n.text-blue {\r\n    color: #478fcc !important;\n}\n.pb-25,\r\n.py-25 {\r\n    padding-bottom: 0.75rem !important;\n}\n.pt-25,\r\n.py-25 {\r\n    padding-top: 0.75rem !important;\n}\n.bgc-default-tp1 {\r\n    /* background-color: rgba(121, 169, 197, 0.92) !important; */\r\n    background-color: #15aebf !important;\n}\n.bgc-default-l4,\r\n.bgc-h-default-l4:hover {\r\n    /* background-color: #f3f8fa !important; */\r\n    background-color: #edfbfd !important;\n}\n.page-header .page-tools {\r\n    align-self: flex-end;\n}\n.btn-light {\r\n    color: #757984;\r\n    background-color: #f5f6f9;\r\n    border-color: #dddfe4;\n}\n.w-2 {\r\n    width: 1rem;\n}\n.text-120 {\r\n    font-size: 120% !important;\n}\n.text-primary-m1 {\r\n    color: #4087d4 !important;\n}\n.text-danger-m1 {\r\n    color: #dd4949 !important;\n}\n.text-blue-m2 {\r\n    color: #68a3d5 !important;\n}\n.text-150 {\r\n    font-size: 150% !important;\n}\n.text-60 {\r\n    font-size: 60% !important;\n}\n.text-grey-m1 {\r\n    color: #7b7d81 !important;\n}\n.align-bottom {\r\n    vertical-align: bottom !important;\n}\n.border-none {\r\n    border: none !important;\n}\n.unit-logo {\r\n    height: 60px;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Requisition/Create.vue?vue&type=style&index=0&lang=css&":
 /*!******************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Requisition/Create.vue?vue&type=style&index=0&lang=css& ***!
@@ -48136,10 +48683,10 @@ exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 
 
 /***/ }),
 
-/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css&":
-/*!**********************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css& ***!
-  \**********************************************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -48148,7 +48695,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: 33px !important;\n}\n\n", ""]);
+exports.push([module.i, "\n.unit-logo {\r\n    height: 60px;\n}\n.print_footer_address{\r\n    display: none;\n}\r\n", ""]);
 
 // exports
 
@@ -101170,6 +101717,99 @@ process.umask = function() { return 0; };
 
 /***/ }),
 
+/***/ "./node_modules/simple-print/lib/index.js":
+/*!************************************************!*\
+  !*** ./node_modules/simple-print/lib/index.js ***!
+  \************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+/* WEBPACK VAR INJECTION */(function(global) {
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+var SimplePrint =
+/*#__PURE__*/
+function () {
+  function SimplePrint() {
+    var _ref = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
+        _ref$name = _ref.name,
+        name = _ref$name === void 0 ? '_blank' : _ref$name,
+        _ref$specs = _ref.specs,
+        specs = _ref$specs === void 0 ? ['fullscreen=yes', 'titlebar=yes', 'scrollbars=yes'] : _ref$specs,
+        _ref$replace = _ref.replace,
+        replace = _ref$replace === void 0 ? true : _ref$replace,
+        _ref$styles = _ref.styles,
+        styles = _ref$styles === void 0 ? [] : _ref$styles;
+
+    _classCallCheck(this, SimplePrint);
+
+    this.name = name;
+    this.specs = specs;
+    this.replace = replace;
+    this.styles = styles;
+  }
+
+  _createClass(SimplePrint, [{
+    key: "render",
+    value: function render(element) {
+      var cb = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : function () {
+        return true;
+      };
+      element = !!element.length ? element[0] : element;
+      if (!(element instanceof Element || element instanceof HTMLDocument)) return window.alert("Element to print can't be found!");
+      if (Array.isArray(this.specs)) this.specs = !!this.specs.length ? this.specs.join(',') : '';
+      var win = window.open('', this.name, this.specs, this.replace);
+      win.document.write("<html><head><title>".concat(document.title, "</title></head><body>").concat(element.innerHTML, "</body></html>"));
+      this.styles.forEach(function (style) {
+        var link = win.document.createElement('link');
+        link.setAttribute('rel', 'stylesheet');
+        link.setAttribute('type', 'text/css');
+        link.setAttribute('href', style);
+        win.document.getElementsByTagName('head')[0].appendChild(link);
+      });
+      setTimeout(function () {
+        win.document.close();
+        win.focus();
+        win.print();
+        win.close();
+        cb();
+      }, 1000);
+    }
+  }, {
+    key: "options",
+    set: function set() {
+      var _ref2 = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
+          _ref2$name = _ref2.name,
+          name = _ref2$name === void 0 ? this.name : _ref2$name,
+          _ref2$specs = _ref2.specs,
+          specs = _ref2$specs === void 0 ? this.specs : _ref2$specs,
+          _ref2$replace = _ref2.replace,
+          replace = _ref2$replace === void 0 ? this.replace : _ref2$replace,
+          _ref2$styles = _ref2.styles,
+          styles = _ref2$styles === void 0 ? this.styles : _ref2$styles;
+
+      this.name = name;
+      this.specs = specs;
+      this.replace = replace;
+      this.styles = styles;
+    }
+  }]);
+
+  return SimplePrint;
+}();
+
+global.SimplePrint = SimplePrint;
+module.exports = SimplePrint;
+/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../webpack/buildin/global.js */ "./node_modules/webpack/buildin/global.js")))
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/Setup/BankType.vue?vue&type=style&index=0&lang=css&":
 /*!***********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/Setup/BankType.vue?vue&type=style&index=0&lang=css& ***!
@@ -101650,6 +102290,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css&":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css& ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreReceiveShow.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Requisition/Create.vue?vue&type=style&index=0&lang=css&":
 /*!**********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Requisition/Create.vue?vue&type=style&index=0&lang=css& ***!
@@ -101680,15 +102350,15 @@ if(false) {}
 
 /***/ }),
 
-/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css&":
-/*!**************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css& ***!
-  \**************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
 
-var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Item.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css&");
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreRequisitonShow.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -124428,6 +125098,7 @@ var render = function () {
                   "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
                   "border-radius": "10px",
                   "min-height": "400px",
+                  "margin-bottom": "50px",
                 },
               },
               [
@@ -125311,8 +125982,7 @@ var render = function () {
           _c("div", { staticClass: "col-sm-9 report-top-section" }, [
             _vm.fields.report_type !== "po_cutting_sheet" &&
             _vm.fields.report_type !== "capacity_utilization" &&
-            _vm.fields.report_type !== "load_vs_capacity" &&
-            _vm.fields.report_type !== "tna"
+            _vm.fields.report_type !== "load_vs_capacity"
               ? _c("div", { staticClass: "row" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -125492,8 +126162,7 @@ var render = function () {
               : _vm._e(),
             _vm._v(" "),
             _vm.fields.report_type !== "capacity_utilization" &&
-            _vm.fields.report_type !== "load_vs_capacity" &&
-            _vm.fields.report_type !== "tna"
+            _vm.fields.report_type !== "load_vs_capacity"
               ? _c("div", { staticClass: "row pt-4" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -125852,40 +126521,6 @@ var render = function () {
                         _vm._v(" "),
                         _c("label", { attrs: { for: "style" } }, [
                           _vm._v("Style"),
-                        ]),
-                      ],
-                      1
-                    )
-                  : _vm._e(),
-                _vm._v(" "),
-                _vm.orderSection
-                  ? _c(
-                      "div",
-                      {
-                        staticClass:
-                          "form-group has-float-label select-search-group",
-                      },
-                      [
-                        _c("v-select", {
-                          attrs: {
-                            options: _vm.attributes.orders,
-                            label: "order",
-                            reduce: function (order) {
-                              return order.order_id
-                            },
-                            placeholder: "Choose Style...",
-                          },
-                          model: {
-                            value: _vm.fields.order,
-                            callback: function ($$v) {
-                              _vm.$set(_vm.fields, "order", $$v)
-                            },
-                            expression: "fields.order",
-                          },
-                        }),
-                        _vm._v(" "),
-                        _c("label", { attrs: { for: "order" } }, [
-                          _vm._v("Order"),
                         ]),
                       ],
                       1
@@ -126463,9 +127098,7 @@ var render = function () {
                 _vm.columnSection &&
                 _vm.fields.report_type !== "po_cutting_sheet" &&
                 _vm.fields.report_type !== "capacity_utilization" &&
-                _vm.fields.report_type !== "load_vs_capacity" &&
-                _vm.fields.report_type !== "tna" &&
-                _vm.fields.report_type !== "order_po_details"
+                _vm.fields.report_type !== "load_vs_capacity"
                   ? _c(
                       "div",
                       { staticClass: "column_section" },
@@ -126479,7 +127112,9 @@ var render = function () {
                               "v-expansion-panel",
                               [
                                 _c("v-expansion-panel-header", [
-                                  _vm._v("Available Column"),
+                                  _vm._v(
+                                    "Available\n                                        Column"
+                                  ),
                                 ]),
                                 _vm._v(" "),
                                 _c(
@@ -126492,7 +127127,7 @@ var render = function () {
                                         {
                                           key: column.sl,
                                           staticClass:
-                                            "\n                                            custom-control\n                                            custom-checkbox\n                                            custom-checkbox-color-check\n                                            pl-5\n                                            ",
+                                            "custom-control custom-checkbox custom-checkbox-color-check pl-5",
                                         },
                                         [
                                           _c("input", {
@@ -129672,6 +130307,55 @@ var render = function () {
                                                                 2
                                                               )
                                                             : _vm._e(),
+                                                          _vm._v(" "),
+                                                          _c(
+                                                            "td",
+                                                            {
+                                                              staticClass:
+                                                                "text-center",
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  item.stl_no
+                                                                )
+                                                              ),
+                                                            ]
+                                                          ),
+                                                          _vm._v(" "),
+                                                          _c(
+                                                            "td",
+                                                            [
+                                                              _vm._l(
+                                                                item.style_tna_actions,
+                                                                function (
+                                                                  style_action,
+                                                                  actionIndex
+                                                                ) {
+                                                                  return [
+                                                                    _c(
+                                                                      "button",
+                                                                      {
+                                                                        key: actionIndex,
+                                                                        staticClass:
+                                                                          "btn mr-3 my-3",
+                                                                        class:
+                                                                          style_action.btn_type,
+                                                                      },
+                                                                      [
+                                                                        _vm._v(
+                                                                          _vm._s(
+                                                                            style_action.tna_library_name
+                                                                          )
+                                                                        ),
+                                                                      ]
+                                                                    ),
+                                                                  ]
+                                                                }
+                                                              ),
+                                                            ],
+                                                            2
+                                                          ),
                                                         ]
                                                       )
                                                     }
@@ -129850,6 +130534,63 @@ var render = function () {
                                                                               ),
                                                                             ]
                                                                           }
+                                                                        ),
+                                                                      ]
+                                                                    }
+                                                                  ),
+                                                                ],
+                                                                2
+                                                              )
+                                                            : _vm._e(),
+                                                          _vm._v(" "),
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Order"
+                                                            ? _c(
+                                                                "td",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      item.order_code
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
+                                                          _vm._v(" "),
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Order"
+                                                            ? _c(
+                                                                "td",
+                                                                [
+                                                                  _vm._l(
+                                                                    item.order_tna_actions,
+                                                                    function (
+                                                                      order_action,
+                                                                      actionIndex
+                                                                    ) {
+                                                                      return [
+                                                                        _c(
+                                                                          "button",
+                                                                          {
+                                                                            key: actionIndex,
+                                                                            staticClass:
+                                                                              "btn mr-3 my-3",
+                                                                            class:
+                                                                              order_action.btn_type,
+                                                                          },
+                                                                          [
+                                                                            _vm._v(
+                                                                              _vm._s(
+                                                                                order_action.tna_library_name
+                                                                              )
+                                                                            ),
+                                                                          ]
                                                                         ),
                                                                       ]
                                                                     }
@@ -130685,9 +131426,7 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
-      _c("p", { staticClass: "text-center text-danger" }, [
-        _vm._v("No Data Found!"),
-      ]),
+      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
     ])
   },
   function () {
@@ -130713,9 +131452,7 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
-      _c("p", { staticClass: "text-center text-danger" }, [
-        _vm._v("No Data Found!"),
-      ]),
+      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
     ])
   },
   function () {
@@ -133238,7 +133975,47 @@ var render = function () {
         _c("div", { staticClass: "panel panel-info border-panel" }, [
           _c("div", { staticClass: "panel-body" }, [
             _c("div", { staticClass: "row" }, [
-              _c("div", { staticClass: "col-xs-12 col-sm-2 pr0" }, [
+              _c("div", { staticClass: "col-xs-12 col-sm-4 pr0" }, [
+                _c("div", { staticClass: "form-group has-float-label mb-0" }, [
+                  _c("input", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.fields.bar_code,
+                        expression: "fields.bar_code",
+                      },
+                    ],
+                    staticClass: "form-control",
+                    attrs: {
+                      type: "text",
+                      autofocus: "",
+                      id: "bar_code",
+                      placeholder: "Bar Code",
+                    },
+                    domProps: { value: _vm.fields.bar_code },
+                    on: {
+                      input: [
+                        function ($event) {
+                          if ($event.target.composing) {
+                            return
+                          }
+                          _vm.$set(_vm.fields, "bar_code", $event.target.value)
+                        },
+                        function ($event) {
+                          return _vm.addItem()
+                        },
+                      ],
+                    },
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "bar_code" } }, [
+                    _vm._v("Bar Code "),
+                  ]),
+                ]),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "col-xs-12 col-sm-2 pl-0 pr-0" }, [
                 _c(
                   "div",
                   {
@@ -133286,7 +134063,7 @@ var render = function () {
                 ),
               ]),
               _vm._v(" "),
-              _c("div", { staticClass: "col-xs-12 col-sm-4 pl-0 pr-0" }, [
+              _c("div", { staticClass: "col-sm-4" }, [
                 _c(
                   "div",
                   {
@@ -133312,8 +134089,6 @@ var render = function () {
                   ]
                 ),
               ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col-sm-4" }),
               _vm._v(" "),
               _c("div", { staticClass: "col-xs-12 col-sm-2" }, [
                 _c(
@@ -133363,12 +134138,12 @@ var render = function () {
           ]),
         ]),
         _vm._v(" "),
-        _c("div", { staticClass: "item_section" }, [
+        _c("div", { staticClass: "item_section issue-item-section" }, [
           _c(
             "table",
             {
               staticClass:
-                "table table-bordered table-hover table-fixed table-head",
+                "table table-bordered table-hover table-fixed table-head issue-table-section table-quick",
               attrs: { id: "itemList" },
             },
             [
@@ -133376,8 +134151,8 @@ var render = function () {
               _vm._v(" "),
               _c(
                 "tbody",
-                { staticClass: "xyz-body" },
-                _vm._l(_vm.items, function (item, k) {
+                { staticClass: "issue-xyz-body" },
+                _vm._l(_vm.selectedItems, function (item, k) {
                   return _c(
                     "tr",
                     { key: k, staticClass: "text-center active" },
@@ -133499,6 +134274,7 @@ var render = function () {
                             type: "number",
                             min: "0",
                             max: item.request_qty,
+                            readonly: "",
                           },
                           domProps: { value: item.qty },
                           on: {
@@ -133662,9 +134438,12 @@ var render = function () {
                       {
                         staticClass: "btn btn-outline-success",
                         attrs: { type: "button" },
-                        on: { click: _vm.saveInvoice },
+                        on: { click: _vm.previewInvoice },
                       },
-                      [_c("i", { staticClass: "fa fa-save" }), _vm._v(" Save")]
+                      [
+                        _c("i", { staticClass: "fa fa-eye" }),
+                        _vm._v(" Preview"),
+                      ]
                     ),
                   ]
                 ),
@@ -133672,6 +134451,334 @@ var render = function () {
             ]),
           ]),
         ]),
+        _vm._v(" "),
+        _c(
+          "div",
+          {
+            staticClass: "modal fade apps-modal",
+            attrs: {
+              id: "previewModal",
+              tabindex: "-1",
+              role: "dialog",
+              "aria-labelledby": "appsModalLabel",
+              "aria-hidden": "true",
+              "data-backdrop": "false",
+            },
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-dialog modal-dialog-centered",
+                attrs: { role: "document" },
+              },
+              [
+                _c(
+                  "div",
+                  {
+                    staticClass: "modal-content",
+                    staticStyle: {
+                      height: "auto",
+                      width: "75%",
+                      left: "12%",
+                      background: "#fff",
+                      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                      "border-radius": "10px",
+                      "min-height": "400px",
+                    },
+                  },
+                  [
+                    _vm._m(1),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "content-area p-4" }, [
+                      _c(
+                        "h4",
+                        { staticClass: "font-weight-bold text-center" },
+                        [_vm._v(" Issue Preview ")]
+                      ),
+                      _vm._v(" "),
+                      _c("hr"),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "item_section" }, [
+                        _c(
+                          "table",
+                          {
+                            staticClass:
+                              "table table-bordered table-hover table-fixed table-head table-quick",
+                            attrs: { id: "itemList" },
+                          },
+                          [
+                            _vm._m(2),
+                            _vm._v(" "),
+                            _c(
+                              "tbody",
+                              {},
+                              [
+                                _vm._l(_vm.selectedItems, function (item, k) {
+                                  return _c(
+                                    "tr",
+                                    {
+                                      key: k,
+                                      staticClass: "text-center active",
+                                    },
+                                    [
+                                      _c("td", [_vm._v(_vm._s(k + 1))]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _c("p", [
+                                          _vm._v(_vm._s(item.item_name)),
+                                        ]),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _c("p", [
+                                          _vm._v(_vm._s(item.rack_name)),
+                                        ]),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _c("p", [
+                                          _vm._v(_vm._s(item.uom_name)),
+                                        ]),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(_vm._s(item.request_qty)),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [_vm._v(_vm._s(item.qty))]),
+                                      _vm._v(" "),
+                                      _c(
+                                        "td",
+                                        _vm._l(item.qty_seg, function (seq, k) {
+                                          return _c("span", [
+                                            _vm._v(
+                                              "\n                                                    " +
+                                                _vm._s(seq.price) +
+                                                " * " +
+                                                _vm._s(seq.qty) +
+                                                " "
+                                            ),
+                                            item.qty_seg.length - 1 !== k
+                                              ? _c("span", [_c("br")])
+                                              : _vm._e(),
+                                          ])
+                                        }),
+                                        0
+                                      ),
+                                      _vm._v(" "),
+                                      _c("td", [_vm._v(_vm._s(item.value))]),
+                                    ]
+                                  )
+                                }),
+                                _vm._v(" "),
+                                _vm.selectedItems.length === 0
+                                  ? _c("tr", [
+                                      _c(
+                                        "td",
+                                        {
+                                          staticClass: "text-center",
+                                          attrs: { colspan: "9" },
+                                        },
+                                        [_vm._v(" No data found!")]
+                                      ),
+                                    ])
+                                  : _vm._e(),
+                              ],
+                              2
+                            ),
+                          ]
+                        ),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "row" }, [
+                        _c("div", { staticClass: "col-sm-8" }, [
+                          _c("textarea", {
+                            directives: [
+                              {
+                                name: "model",
+                                rawName: "v-model",
+                                value: _vm.fields.remarks,
+                                expression: "fields.remarks",
+                              },
+                            ],
+                            staticClass: "form-control",
+                            attrs: { id: "remarks", rows: "2" },
+                            domProps: { value: _vm.fields.remarks },
+                            on: {
+                              input: function ($event) {
+                                if ($event.target.composing) {
+                                  return
+                                }
+                                _vm.$set(
+                                  _vm.fields,
+                                  "remarks",
+                                  $event.target.value
+                                )
+                              },
+                            },
+                          }),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-sm-2" }, [
+                          _c(
+                            "div",
+                            {
+                              staticStyle: {
+                                display: "flex",
+                                "justify-content": "center",
+                              },
+                            },
+                            [
+                              _c("div", { staticClass: "info-box1" }, [
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass: "number",
+                                    attrs: {
+                                      "data-toggle": "tooltip",
+                                      "data-placement": "top",
+                                      title: "",
+                                      "data-original-title": "Total Price",
+                                    },
+                                  },
+                                  [_vm._v(" " + _vm._s(_vm.fields.sub_total))]
+                                ),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-sm-2" }, [
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "submit-invoice invoice-save-btn pull-right",
+                            },
+                            [
+                              _c(
+                                "button",
+                                {
+                                  staticClass: "btn btn-outline-success",
+                                  attrs: { type: "button", id: "save-form" },
+                                  on: { click: _vm.saveInvoice },
+                                },
+                                [
+                                  _c("i", { staticClass: "fa fa-save" }),
+                                  _vm._v(" Save   "),
+                                ]
+                              ),
+                            ]
+                          ),
+                        ]),
+                      ]),
+                    ]),
+                  ]
+                ),
+              ]
+            ),
+          ]
+        ),
+        _vm._v(" "),
+        _c(
+          "div",
+          {
+            staticClass: "modal fade apps-modal",
+            attrs: {
+              id: "requisitionModal",
+              tabindex: "-1",
+              role: "dialog",
+              "aria-labelledby": "appsModalLabel",
+              "aria-hidden": "true",
+              "data-backdrop": "false",
+            },
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-dialog modal-dialog-centered",
+                attrs: { role: "document" },
+              },
+              [
+                _c(
+                  "div",
+                  {
+                    staticClass: "modal-content",
+                    staticStyle: {
+                      height: "auto",
+                      width: "75%",
+                      left: "12%",
+                      background: "#fff",
+                      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                      "border-radius": "10px",
+                      "min-height": "400px",
+                    },
+                  },
+                  [
+                    _vm._m(3),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "content-area p-4" }, [
+                      _c(
+                        "h4",
+                        { staticClass: "font-weight-bold text-center" },
+                        [_vm._v(" Requisition Preview ")]
+                      ),
+                      _vm._v(" "),
+                      _c("hr"),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "item_section" }, [
+                        _c(
+                          "table",
+                          {
+                            staticClass:
+                              "table table-bordered table-hover table-fixed table-head table-quick",
+                            attrs: { id: "itemList" },
+                          },
+                          [
+                            _vm._m(4),
+                            _vm._v(" "),
+                            _c(
+                              "tbody",
+                              {},
+                              _vm._l(_vm.itemHistory, function (item, k) {
+                                return _c(
+                                  "tr",
+                                  { key: k, staticClass: "text-center active" },
+                                  [
+                                    _c("td", [_vm._v(_vm._s(k + 1))]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c("p", [_vm._v(_vm._s(item.item_name))]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c("p", [_vm._v(_vm._s(item.rack_name))]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c("p", [_vm._v(_vm._s(item.uom_name))]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _vm._v(_vm._s(item.request_qty)),
+                                    ]),
+                                  ]
+                                )
+                              }),
+                              0
+                            ),
+                          ]
+                        ),
+                      ]),
+                    ]),
+                  ]
+                ),
+              ]
+            ),
+          ]
+        ),
       ]),
     ]),
   ])
@@ -133718,6 +134825,173 @@ var staticRenderFns = [
         _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
           _vm._v("value"),
         ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close",
+        },
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", { staticClass: "text-center active" }, [
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "15" },
+          },
+          [_vm._v("SL")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "150" },
+          },
+          [_vm._v("Item Description ")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "120" },
+          },
+          [_vm._v("Rack No")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "80" },
+          },
+          [_vm._v("UOM")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "100" },
+          },
+          [_vm._v("Request Qty ")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "100" },
+          },
+          [_vm._v("Delivery Qty")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "80" },
+          },
+          [_vm._v("Price*Qty")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "80" },
+          },
+          [_vm._v("value")]
+        ),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close",
+        },
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", { staticClass: "text-center active" }, [
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "15" },
+          },
+          [_vm._v("SL")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "150" },
+          },
+          [_vm._v("Item Description ")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "120" },
+          },
+          [_vm._v("Rack No")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "80" },
+          },
+          [_vm._v("UOM")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticClass: "vertical-align",
+            attrs: { rowspan: "2", width: "100" },
+          },
+          [_vm._v("Request Qty ")]
+        ),
       ]),
     ])
   },
@@ -135032,7 +136306,7 @@ var render = function () {
                               focus: function ($event) {
                                 return _vm.itemFocus(k)
                               },
-                              keypress: function ($event) {
+                              input: function ($event) {
                                 return _vm.onItemChange(item, k)
                               },
                               selected: _vm.getItemSelected,
@@ -135573,10 +136847,10 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=template&id=5a5e1753&":
-/*!************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=template&id=5a5e1753& ***!
-  \************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=template&id=047b74e4&":
+/*!*********************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=template&id=047b74e4& ***!
+  \*********************************************************************************************************************************************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -135592,216 +136866,294 @@ var render = function () {
     _c("div", { staticClass: "col-sm-12" }, [
       _c("div", { staticClass: "panel" }, [
         _c("div", { staticClass: "panel-body" }, [
-          _c("div", { attrs: { id: "printExcell" } }, [
-            _c("div", { staticClass: "row" }, [
-              _c("div", { staticClass: "col-md-12" }, [
-                _vm._m(0),
-                _vm._v(" "),
-                _c("br"),
-                _vm._v(" "),
-                _c("div", { staticClass: "row" }, [
-                  _c("div", { staticClass: "col-md-12" }, [
+          _c("div", { staticClass: "row" }, [
+            _c("div", { staticClass: "col" }, [
+              _c(
+                "button",
+                {
+                  staticClass:
+                    "btn btn-sm btn-primary hidden-print float-right",
+                  staticStyle: { "font-size": "14px" },
+                  attrs: {
+                    type: "button",
+                    "data-toggle": "tooltip",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Print Report",
+                  },
+                  on: {
+                    click: function ($event) {
+                      return _vm.printFunction()
+                    },
+                  },
+                },
+                [_c("i", { staticClass: "las la-print" })]
+              ),
+            ]),
+          ]),
+          _vm._v(" "),
+          _c("div", { staticClass: "row", attrs: { id: "printArea" } }, [
+            _c("div", { staticClass: "container " }, [
+              _c("div", { staticClass: "row " }, [
+                _c("div", { staticClass: "col-12 col-lg-12" }, [
+                  _c("div", { staticClass: "row " }, [
+                    _c("div", { staticClass: "col-6" }, [
+                      _c("div", [
+                        _c("span", { staticClass: "text-150 align-middle" }, [
+                          _vm._v(
+                            "\n                                                " +
+                              _vm._s(_vm.tableData.supplier.sup_name)
+                          ),
+                        ]),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "my-1" }, [
+                        _vm._m(0),
+                        _vm._v(" "),
+                        _c("span", { staticClass: "align-middle" }, [
+                          _vm._v(
+                            "\n                                                " +
+                              _vm._s(_vm.tableData.supplier.sup_address)
+                          ),
+                        ]),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "my-1" }, [
+                        _vm._m(1),
+                        _vm._v(" "),
+                        _c("span", { staticClass: "align-middle" }, [
+                          _vm._v(
+                            "\n                                                " +
+                              _vm._s(_vm.tableData.supplier.sup_type)
+                          ),
+                        ]),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "my-1" }, [
+                        _vm._m(2),
+                        _vm._v(" "),
+                        _c("span", { staticClass: "align-middle" }, [
+                          _vm._v(
+                            "\n                                                " +
+                              _vm._s(_vm.tableData.supplier.phone)
+                          ),
+                        ]),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "my-1" }, [
+                        _vm._m(3),
+                        _vm._v(" "),
+                        _c("span", { staticClass: "align-middle" }, [
+                          _vm._v(
+                            "\n                                                " +
+                              _vm._s(_vm.tableData.supplier.email)
+                          ),
+                        ]),
+                      ]),
+                    ]),
+                    _vm._v(" "),
                     _c(
                       "div",
                       {
-                        staticStyle: {
-                          border: "1px solid #d9d9d9",
-                          "border-radius": "5px",
-                        },
+                        staticClass:
+                          "col-6 align-self-start d-flex justify-content-end ml-n1",
                       },
                       [
-                        _c(
-                          "table",
-                          {
-                            staticClass: "table custom-font-table",
-                            attrs: {
-                              width: "50%",
-                              cellpadding: "0",
-                              cellspacing: "0",
-                              border: "0",
-                            },
-                          },
-                          [
-                            _c("tr", [
-                              _c("th", [_vm._v("Challan No")]),
-                              _vm._v(" "),
-                              _c("td", [
-                                _vm._v(
-                                  "\n                                                    " +
-                                    _vm._s(_vm.tableData.challan_no) +
-                                    "\n                                                "
-                                ),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", [_vm._v("GRN NO")]),
-                              _vm._v(" "),
-                              _c("td", [_vm._v(_vm._s(_vm.tableData.grn_no))]),
-                              _vm._v(" "),
-                              _c("th", [_vm._v("Invoice No")]),
-                              _vm._v(" "),
-                              _c("td", [
-                                _vm._v(
-                                  "\n                                                    " +
-                                    _vm._s(_vm.tableData.invoice_no) +
-                                    "\n                                                "
-                                ),
-                              ]),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("th", [_vm._v("Unit")]),
-                              _vm._v(" "),
-                              _c("td", [
-                                _vm._v(
-                                  "\n                                                    " +
-                                    _vm._s(_vm.tableData.unit_name) +
-                                    "\n                                                "
-                                ),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", [_vm._v("Supplier")]),
-                              _vm._v(" "),
-                              _c("td", [
-                                _vm._v(
-                                  "\n                                                    " +
-                                    _vm._s(_vm.tableData.supplier_name) +
-                                    "\n                                                "
-                                ),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", [_vm._v("Invoice Date")]),
-                              _vm._v(" "),
-                              _c("td", [
-                                _vm._v(
-                                  "\n                                                    " +
-                                    _vm._s(_vm.tableData.invoice_date) +
-                                    "\n                                                "
-                                ),
-                              ]),
-                            ]),
-                          ]
-                        ),
+                        _c("div", [
+                          _c("div", { staticClass: "my-1" }, [
+                            _c("img", {
+                              staticClass: "unit-logo",
+                              attrs: {
+                                src: "../.." + _vm.tableData.unit_logo,
+                                alt: "Unit Logo",
+                              },
+                            }),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "my-1" }, [
+                            _vm._v(
+                              "\n                                                Challan No:\n                                                " +
+                                _vm._s(_vm.tableData.challan_no) +
+                                "\n                                            "
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "my-1" }, [
+                            _c("span", [_vm._v("GRN No:")]),
+                            _vm._v(
+                              "\n                                                " +
+                                _vm._s(_vm.tableData.grn_no) +
+                                "\n                                            "
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "my-1" }, [
+                            _c("span", [_vm._v("Invoice NO:")]),
+                            _vm._v(
+                              "\n\n                                                " +
+                                _vm._s(_vm.tableData.invoice_no) +
+                                "\n                                            "
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "my-1" }, [
+                            _c("span", [_vm._v("Invoice Date:")]),
+                            _vm._v(
+                              "\n\n                                                " +
+                                _vm._s(_vm.tableData.invoice_date) +
+                                "\n                                            "
+                            ),
+                          ]),
+                        ]),
                       ]
                     ),
                   ]),
-                ]),
-              ]),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "row" }, [
-              _c("div", { staticClass: "col-md-12" }, [
-                _c("div", { staticClass: "panel panel-default printArea" }, [
-                  _c("div", { staticClass: "panel-collapse" }, [
+                  _vm._v(" "),
+                  _c("div", { staticClass: "mt-4" }, [
                     _c("div", { staticClass: "table-responsive" }, [
-                      _c(
-                        "div",
-                        {
-                          staticStyle: {
-                            "border-radius": "5px",
-                            width: "100%",
-                          },
-                          attrs: { id: "printReport" },
-                        },
-                        [
-                          _c(
-                            "table",
-                            {
-                              staticClass:
-                                "custom-font-table table table-bordered",
-                            },
-                            [
-                              _vm._m(1),
-                              _vm._v(" "),
-                              _c(
-                                "tbody",
-                                [
-                                  _vm.table_length < 1
-                                    ? _c("tr", [_vm._m(2)])
-                                    : _vm._l(_vm.items, function (data, k) {
-                                        return _c("tr", { key: k }, [
-                                          _c("td", [
-                                            _vm._v(
-                                              "\n                                                            " +
-                                                _vm._s(
-                                                  _vm.items.indexOf(data) + 1
-                                                ) +
-                                                "\n                                                        "
-                                            ),
-                                          ]),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              "\n                                                            " +
-                                                _vm._s(data.item_name) +
-                                                "\n                                                        "
-                                            ),
-                                          ]),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              "\n                                                            " +
-                                                _vm._s(data.rack_name) +
-                                                "\n                                                        "
-                                            ),
-                                          ]),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              "\n                                                            " +
-                                                _vm._s(data.uom_name) +
-                                                "\n                                                        "
-                                            ),
-                                          ]),
-                                          _vm._v(" "),
-                                          _c("td", [_vm._v(_vm._s(data.qty))]),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              "\n                                                            " +
-                                                _vm._s(data.price) +
-                                                "\n                                                        "
-                                            ),
-                                          ]),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              "\n                                                            " +
-                                                _vm._s(data.qty * data.price) +
-                                                "\n                                                        "
-                                            ),
-                                          ]),
-                                        ])
-                                      }),
-                                  _vm._v(" "),
-                                  _c("tr", [
-                                    _c(
-                                      "td",
-                                      {
-                                        staticClass: "text-right",
-                                        attrs: { colspan: "6" },
-                                      },
-                                      [
-                                        _vm._v(
-                                          "\n                                                            Total\n                                                        "
-                                        ),
-                                      ]
-                                    ),
+                      _c("table", { staticClass: "table table-striped" }, [
+                        _vm._m(4),
+                        _vm._v(" "),
+                        _c(
+                          "tbody",
+                          { staticClass: "text-95 text-secondary-d3" },
+                          [
+                            _c("tr"),
+                            _vm._v(" "),
+                            _vm.table_length < 1
+                              ? _c("tr", [_vm._m(5)])
+                              : _vm._l(_vm.items, function (data, k) {
+                                  return _c("tr", { key: k }, [
+                                    _c("td", [
+                                      _vm._v(
+                                        "\n                                                        " +
+                                          _vm._s(_vm.items.indexOf(data) + 1) +
+                                          "\n                                                    "
+                                      ),
+                                    ]),
                                     _vm._v(" "),
                                     _c("td", [
                                       _vm._v(
-                                        "\n                                                            " +
-                                          _vm._s(this.fields.total) +
-                                          "\n                                                        "
+                                        "\n                                                        " +
+                                          _vm._s(data.item_name) +
+                                          "\n                                                    "
                                       ),
                                     ]),
-                                  ]),
-                                ],
-                                2
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _vm._v(
+                                        "\n                                                        " +
+                                          _vm._s(data.rack_name) +
+                                          "\n                                                    "
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _vm._v(
+                                        "\n                                                        " +
+                                          _vm._s(data.uom_name) +
+                                          "\n                                                    "
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v(_vm._s(data.qty))]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _vm._v(
+                                        "\n                                                        " +
+                                          _vm._s(data.price) +
+                                          "\n                                                    "
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-right" }, [
+                                      _vm._v(
+                                        "\n                                                        " +
+                                          _vm._s(data.qty * data.price) +
+                                          "\n                                                    "
+                                      ),
+                                    ]),
+                                  ])
+                                }),
+                            _vm._v(" "),
+                            _c("tr", {}, [
+                              _c("td", {
+                                staticClass: "border-none text-600 text-110",
+                                attrs: { colspan: "5" },
+                              }),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-150 text-600" }, [
+                                _vm._v(
+                                  "\n                                                        TOTAL\n                                                    "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                { staticClass: "text-150 text-600 text-right" },
+                                [
+                                  _vm._v(
+                                    "\n                                                        " +
+                                      _vm._s(this.fields.total) +
+                                      "\n                                                    "
+                                  ),
+                                ]
                               ),
-                            ]
+                            ]),
+                          ],
+                          2
+                        ),
+                      ]),
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "row mt-2" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass:
+                            "col-12 col-sm-7 text-grey-d2 text-95 mt-2 mt-lg-0",
+                        },
+                        [
+                          _vm._v(
+                            "\n                                            " +
+                              _vm._s(_vm.tableData.total_in_word) +
+                              "\n                                        "
                           ),
                         ]
                       ),
+                    ]),
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "print-bottom-part" }, [
+                    _c("div", { staticClass: "row mt-5 mr-3 float-right" }, [
+                      _c("div", { staticClass: "my-1 text-center" }, [
+                        _vm._v(
+                          "\n                                            " +
+                            _vm._s(_vm.tableData.received_by.name) +
+                            "\n                                            "
+                        ),
+                        _c("br"),
+                        _vm._v(
+                          "\n                                            " +
+                            _vm._s(_vm.tableData.received_by.designation_name) +
+                            "\n                                            "
+                        ),
+                        _vm.tableData.received_by.department_name
+                          ? _c("span", [
+                              _vm._v(
+                                "\n                                                (" +
+                                  _vm._s(
+                                    _vm.tableData.received_by.department_name
+                                  ) +
+                                  ")\n                                            "
+                              ),
+                            ])
+                          : _vm._e(),
+                        _vm._v(" "),
+                        _c("hr"),
+                        _vm._v(" "),
+                        _c("b", [_vm._v("Received By")]),
+                      ]),
                     ]),
                   ]),
                 ]),
@@ -135880,92 +137232,87 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "row" }, [
-      _c("div", { staticClass: "col-md-12" }, [
-        _c("div", { staticClass: "panel panel-info" }, [
-          _c(
-            "div",
-            {
-              staticClass: "panel-heading",
-              staticStyle: {
-                border: "1px solid #d9d9d9",
-                "border-radius": "5px",
-              },
-            },
-            [
-              _c("h4", { staticClass: "text-center" }, [
-                _vm._v(
-                  "\n                                                Store Receive Information\n                                            "
-                ),
-              ]),
-              _vm._v(" "),
-              _c(
-                "div",
-                {
-                  staticClass: "float-right",
-                  staticStyle: { "margin-top": "-24px !important" },
-                },
-                [
-                  _c(
-                    "button",
-                    {
-                      staticClass: "btn btn-xs btn-primary hidden-print",
-                      staticStyle: { "font-size": "14px" },
-                      attrs: {
-                        type: "button",
-                        onclick: "printDiv('printExcell')",
-                        "data-toggle": "tooltip",
-                        "data-placement": "top",
-                        title: "",
-                        "data-original-title": "Print Invoice",
-                      },
-                    },
-                    [_c("i", { staticClass: "las la-print" })]
-                  ),
-                  _vm._v(" "),
-                  _c(
-                    "button",
-                    {
-                      staticClass: "btn btn-xs btn-success hidden-print",
-                      staticStyle: { "font-size": "14px" },
-                      attrs: {
-                        type: "button",
-                        onclick: "printDiv('printBarcode')",
-                        "data-toggle": "tooltip",
-                        "data-placement": "top",
-                        title: "",
-                        "data-original-title": "Print Barcode",
-                      },
-                    },
-                    [_c("i", { staticClass: "las la-print" })]
-                  ),
-                ]
-              ),
-            ]
-          ),
-        ]),
-      ]),
+    return _c("span", { staticClass: "align-middle" }, [
+      _c("i", {
+        staticClass: "fa fa-map-marker",
+        attrs: { "aria-hidden": "true" },
+      }),
     ])
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("thead", [
-      _c("tr", [
-        _c("th", [_vm._v("SL No")]),
+    return _c("span", { staticClass: "align-middle" }, [
+      _c("i", { staticClass: "fa fa-light fa-globe" }),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("span", { staticClass: "align-middle" }, [
+      _c("i", { staticClass: "fa fa-phone", attrs: { "aria-hidden": "true" } }),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("span", { staticClass: "align-middle" }, [
+      _c("i", {
+        staticClass: "fa fa-envelope-o",
+        attrs: { "aria-hidden": "true" },
+      }),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", { staticClass: "bg-none table-dark" }, [
+      _c("tr", {}, [
+        _c("th", { staticClass: "text-110" }, [
+          _vm._v(
+            "\n                                                        SL No\n                                                    "
+          ),
+        ]),
         _vm._v(" "),
-        _c("th", [_vm._v("Item")]),
+        _c("th", { staticClass: "text-110" }, [
+          _vm._v(
+            "\n                                                        Description\n                                                    "
+          ),
+        ]),
         _vm._v(" "),
-        _c("th", [_vm._v("Rack Name")]),
+        _c("th", { staticClass: "text-110" }, [
+          _vm._v(
+            "\n                                                        Rack No\n                                                    "
+          ),
+        ]),
         _vm._v(" "),
-        _c("th", [_vm._v("UOM")]),
+        _c("th", { staticClass: "text-110" }, [
+          _vm._v(
+            "\n                                                        UOM\n                                                    "
+          ),
+        ]),
         _vm._v(" "),
-        _c("th", [_vm._v("Quantity")]),
+        _c("th", { staticClass: "text-110" }, [
+          _vm._v(
+            "\n                                                        Qty\n                                                    "
+          ),
+        ]),
         _vm._v(" "),
-        _c("th", [_vm._v("Price")]),
+        _c("th", { staticClass: "text-110" }, [
+          _vm._v(
+            "\n                                                        Unit Price\n                                                    "
+          ),
+        ]),
         _vm._v(" "),
-        _c("th", [_vm._v("Value")]),
+        _c("th", { staticClass: "text-110", attrs: { width: "140" } }, [
+          _vm._v(
+            "\n                                                        Amount\n                                                    "
+          ),
+        ]),
       ]),
     ])
   },
@@ -135976,7 +137323,7 @@ var staticRenderFns = [
     return _c("td", { attrs: { colspan: "7" } }, [
       _c("h4", { staticClass: "text-center" }, [
         _vm._v(
-          "\n                                                                No Data Found\n                                                            "
+          "\n                                                            No Data Found\n                                                        "
         ),
       ]),
     ])
@@ -137592,7 +138939,9 @@ var render = function () {
                                             attrs: {
                                               type: "button",
                                               href:
-                                                "/store/requisition/" + item.id,
+                                                "/store/requisition/" +
+                                                item.id +
+                                                "/?send=requisition",
                                             },
                                           },
                                           [
@@ -137739,119 +139088,255 @@ var render = function () {
     _c("div", { staticClass: "col-sm-12" }, [
       _c("div", { staticClass: "panel" }, [
         _c("div", { staticClass: "panel-body" }, [
-          _c("div", { staticClass: "row", attrs: { id: "printExcell" } }, [
-            _c("div", { staticClass: "col-md-12" }, [
-              _vm._m(0),
-              _vm._v(" "),
-              _c("br"),
-              _vm._v(" "),
-              _c("div", { staticClass: "row" }, [
-                _c("div", { staticClass: "col-md-12" }, [
-                  _c(
-                    "div",
-                    {
-                      staticStyle: {
-                        border: "1px solid #d9d9d9",
-                        "border-radius": "5px",
-                      },
+          _c("div", { staticClass: "row" }, [
+            _c("div", { staticClass: "col" }, [
+              _c(
+                "button",
+                {
+                  staticClass:
+                    "btn btn-sm btn-primary hidden-print float-right",
+                  staticStyle: { "font-size": "14px" },
+                  attrs: {
+                    type: "button",
+                    "data-toggle": "tooltip",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Print Report",
+                  },
+                  on: {
+                    click: function ($event) {
+                      return _vm.printFunction()
                     },
-                    [
-                      _c(
-                        "table",
-                        {
-                          staticClass: "table custom-font-table",
-                          attrs: {
-                            width: "50%",
-                            cellpadding: "0",
-                            cellspacing: "0",
-                            border: "0",
-                          },
-                        },
-                        [
-                          _c("tr", [
-                            _c("th", [_vm._v("Requisitoin No")]),
-                            _vm._v(" "),
-                            _c("td", [
-                              _vm._v(_vm._s(_vm.tableData.requisition_no)),
-                            ]),
-                            _vm._v(" "),
-                            _c("th", [_vm._v("Requisitoin Date")]),
-                            _vm._v(" "),
-                            _c("td", [
-                              _vm._v(_vm._s(_vm.tableData.requisition_date)),
-                            ]),
-                          ]),
-                          _vm._v(" "),
-                          _c("tr", [
-                            _c("th", [_vm._v("Unit")]),
-                            _vm._v(" "),
-                            _c("td", [_vm._v(_vm._s(_vm.tableData.unit_name))]),
-                            _vm._v(" "),
-                            _c("th", [_vm._v("Department")]),
-                            _vm._v(" "),
-                            _c("td", [
-                              _vm._v(_vm._s(_vm.tableData.department_name)),
-                            ]),
-                          ]),
-                        ]
-                      ),
-                    ]
-                  ),
-                ]),
-              ]),
+                  },
+                },
+                [_c("i", { staticClass: "las la-print" })]
+              ),
             ]),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "row" }, [
-            _c("div", { staticClass: "col-md-12" }, [
-              _c("div", { staticClass: "panel panel-default printArea " }, [
-                _c("div", { staticClass: "panel-collapse " }, [
-                  _c("div", { staticClass: " table-responsive" }, [
+          _c("div", { staticClass: "row", attrs: { id: "printArea" } }, [
+            _c("div", { staticClass: "container px-4" }, [
+              _c("div", { staticClass: "row" }, [
+                _c("div", { staticClass: "col" }, [
+                  _c("img", {
+                    staticClass: "unit-logo ",
+                    staticStyle: { height: "80px" },
+                    attrs: {
+                      src: "../../.." + _vm.tableData.unit_logo,
+                      alt: "Unit Logo",
+                    },
+                  }),
+                ]),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "row mt-5" }, [
+                _c("div", { staticClass: "col-12 col-lg-12" }, [
+                  _c("div", { staticClass: "row" }, [
+                    _c(
+                      "table",
+                      { staticClass: "table table-bordered table-head" },
+                      [
+                        _c(
+                          "tbody",
+                          { staticClass: "text-95 text-secondary-d3" },
+                          [
+                            _c("tr", [
+                              _c("td", { staticStyle: { width: "20%" } }, [
+                                _vm._v(
+                                  "\n                                                    Requisitoin No\n                                                "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                                    " +
+                                    _vm._s(_vm.tableData.requisition_no) +
+                                    "\n                                                "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticStyle: {
+                                    width: "50%",
+                                    "text-align": "end",
+                                  },
+                                  attrs: { rowspan: "3" },
+                                },
+                                [
+                                  _c("barcode", {
+                                    staticStyle: { height: "100px !important" },
+                                    attrs: {
+                                      value: _vm.tableData.requisition_no,
+                                      tag: "svg",
+                                      options: {
+                                        height: 30,
+                                        displayValue: false,
+                                      },
+                                    },
+                                  }),
+                                ],
+                                1
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Requisitoin Date")]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                                    " +
+                                    _vm._s(_vm.tableData.requisition_date) +
+                                    "\n                                                "
+                                ),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Department")]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                                    " +
+                                    _vm._s(_vm.tableData.department_name) +
+                                    "\n                                                "
+                                ),
+                              ]),
+                            ]),
+                          ]
+                        ),
+                      ]
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "row mt-1" }, [
+                    _c(
+                      "table",
+                      { staticClass: "table table-bordered table-head" },
+                      [
+                        _vm._m(0),
+                        _vm._v(" "),
+                        _c(
+                          "tbody",
+                          { staticClass: "text-95 text-secondary-d3" },
+                          [
+                            _c("tr"),
+                            _vm._v(" "),
+                            _vm.table_length < 1
+                              ? _c("tr", [_vm._m(1)])
+                              : _vm._l(_vm.items, function (data, k) {
+                                  return _c("tr", { key: k }, [
+                                    _c("td", [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(_vm.items.indexOf(data) + 1) +
+                                          "\n                                                "
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(data.item_name) +
+                                          "\n                                                "
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(data.uom_name) +
+                                          "\n                                                "
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(data.qty) +
+                                          "\n                                                "
+                                      ),
+                                    ]),
+                                  ])
+                                }),
+                          ],
+                          2
+                        ),
+                      ]
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "print-bottom-part" }, [
+                    _c("div", { staticClass: "row mt-5" }, [
+                      _c("div", { staticClass: "col-4 text-center" }, [
+                        _c(
+                          "div",
+                          { staticClass: "border-bottom" },
+                          [
+                            _vm._v(
+                              "\n                                                " +
+                                _vm._s(_vm.tableData.created_by.name) +
+                                "\n                                                "
+                            ),
+                            _c("br"),
+                            _vm._v(
+                              "\n                                                " +
+                                _vm._s(
+                                  _vm.tableData.created_by.designation_name
+                                ) +
+                                "\n                                                "
+                            ),
+                            _vm.tableData.created_by.department_name
+                              ? [
+                                  _vm._v(
+                                    "(" +
+                                      _vm._s(
+                                        _vm.tableData.created_by.department_name
+                                      ) +
+                                      ")"
+                                  ),
+                                ]
+                              : _vm._e(),
+                          ],
+                          2
+                        ),
+                        _vm._v(" "),
+                        _c("b", [_vm._v("Requisition By")]),
+                      ]),
+                    ]),
+                    _vm._v(" "),
                     _c(
                       "div",
                       {
-                        staticStyle: { "border-radius": "5px", width: "100%" },
-                        attrs: { id: "" },
+                        staticClass: "mt-5 print_footer_address",
+                        staticStyle: { "border-top": "3px solid black" },
                       },
                       [
-                        _c(
-                          "table",
-                          {
-                            staticClass:
-                              "custom-font-table table table-bordered",
-                          },
-                          [
-                            _vm._m(1),
-                            _vm._v(" "),
-                            _c(
-                              "tbody",
-                              [
-                                _vm.table_length < 1
-                                  ? _c("tr", [_vm._m(2)])
-                                  : _vm._l(_vm.items, function (data, k) {
-                                      return _c("tr", { key: k }, [
-                                        _c("td", [
-                                          _vm._v(
-                                            _vm._s(_vm.items.indexOf(data) + 1)
-                                          ),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c("td", [
-                                          _vm._v(_vm._s(data.item_name)),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c("td", [
-                                          _vm._v(_vm._s(data.uom_name)),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c("td", [_vm._v(_vm._s(data.qty))]),
-                                      ])
-                                    }),
-                              ],
-                              2
-                            ),
-                          ]
-                        ),
+                        _c("div", { staticClass: "row mt-1" }, [
+                          _c(
+                            "div",
+                            {
+                              staticClass: "col-6",
+                              staticStyle: { "border-right": "3px solid" },
+                            },
+                            [
+                              _vm._v(
+                                "\n                                                " +
+                                  _vm._s(_vm.tableData.unit_address) +
+                                  "\n                                                "
+                              ),
+                              _c("br"),
+                              _vm._v(
+                                "\n                                                Phone:\n                                                " +
+                                  _vm._s(_vm.tableData.unit_telephone) +
+                                  "\n                                            "
+                              ),
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _vm._m(2),
+                        ]),
                       ]
                     ),
                   ]),
@@ -137869,43 +139354,45 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "row" }, [
-      _c("div", { staticClass: "col-md-12" }, [
-        _c("div", { staticClass: "panel panel-info" }, [
-          _c(
-            "div",
-            {
-              staticClass: "panel-heading",
-              staticStyle: {
-                border: "1px solid #d9d9d9",
-                "border-radius": "5px",
-              },
-            },
-            [
-              _c("h4", { staticClass: "text-center" }, [
-                _vm._v(
-                  "\n                                        Requisition Information\n                                    "
-                ),
-              ]),
-            ]
+    return _c("thead", { staticClass: "bg-none" }, [
+      _c("tr", [
+        _c(
+          "th",
+          {
+            staticClass: "text-110 text-center",
+            staticStyle: { width: "30px" },
+          },
+          [
+            _vm._v(
+              "\n                                                    SL No\n                                                "
+            ),
+          ]
+        ),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-110 text-center" }, [
+          _vm._v(
+            "\n                                                    Item\n                                                "
           ),
         ]),
-      ]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("thead", [
-      _c("tr", [
-        _c("th", [_vm._v("SL No")]),
         _vm._v(" "),
-        _c("th", [_vm._v("Item")]),
+        _c("th", { staticClass: "text-110 text-center" }, [
+          _vm._v(
+            "\n                                                    UOM\n                                                "
+          ),
+        ]),
         _vm._v(" "),
-        _c("th", [_vm._v("UOM")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Quantity")]),
+        _c(
+          "th",
+          {
+            staticClass: "text-110 text-center",
+            staticStyle: { width: "30px" },
+          },
+          [
+            _vm._v(
+              "\n                                                    Quantity\n                                                "
+            ),
+          ]
+        ),
       ]),
     ])
   },
@@ -137914,7 +139401,29 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "7" } }, [
-      _c("h4", { staticClass: "text-center" }, [_vm._v("No Data Found")]),
+      _c("h4", { staticClass: "text-center" }, [
+        _vm._v(
+          "\n                                                        No Data Found\n                                                    "
+        ),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col-6" }, [
+      _vm._v(
+        "\n                                                Corporate Office: Plot:\n                                                1358, Road: 50 (Old), 9\n                                                (New)\n                                                "
+      ),
+      _c("br"),
+      _vm._v(
+        "\n                                                Avenue: 11, DOHS, Mirpur-12,\n                                                Dhaka-1216\n                                                "
+      ),
+      _c("br"),
+      _vm._v(
+        "\n                                                Website: www.mbm.group\n                                            "
+      ),
     ])
   },
 ]
@@ -138149,10 +139658,7 @@ var render = function () {
                 _vm._v(" "),
                 _c(
                   "div",
-                  {
-                    staticClass:
-                      "form-group has-float-label v-tag-custom-style",
-                  },
+                  { staticClass: "form-group has-float-label" },
                   [
                     _c("vue-tags-input", {
                       attrs: {
@@ -138165,11 +139671,11 @@ var render = function () {
                         },
                       },
                       model: {
-                        value: _vm.input_tags,
+                        value: _vm.fields.alternative_name,
                         callback: function ($$v) {
-                          _vm.input_tags = $$v
+                          _vm.$set(_vm.fields, "alternative_name", $$v)
                         },
-                        expression: "input_tags",
+                        expression: "fields.alternative_name",
                       },
                     }),
                     _vm._v(" "),
@@ -214520,18 +216026,20 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/Store/Receive/StoreReceiveShowOld.vue":
-/*!***********************************************************************!*\
-  !*** ./resources/js/components/Store/Receive/StoreReceiveShowOld.vue ***!
-  \***********************************************************************/
+/***/ "./resources/js/components/Store/Receive/StoreReceiveShow.vue":
+/*!********************************************************************!*\
+  !*** ./resources/js/components/Store/Receive/StoreReceiveShow.vue ***!
+  \********************************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _StoreReceiveShowOld_vue_vue_type_template_id_5a5e1753___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./StoreReceiveShowOld.vue?vue&type=template&id=5a5e1753& */ "./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=template&id=5a5e1753&");
-/* harmony import */ var _StoreReceiveShowOld_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./StoreReceiveShowOld.vue?vue&type=script&lang=js& */ "./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* harmony import */ var _StoreReceiveShow_vue_vue_type_template_id_047b74e4___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./StoreReceiveShow.vue?vue&type=template&id=047b74e4& */ "./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=template&id=047b74e4&");
+/* harmony import */ var _StoreReceiveShow_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./StoreReceiveShow.vue?vue&type=script&lang=js& */ "./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _StoreReceiveShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./StoreReceiveShow.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -214539,10 +216047,10 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
-  _StoreReceiveShowOld_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _StoreReceiveShowOld_vue_vue_type_template_id_5a5e1753___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _StoreReceiveShowOld_vue_vue_type_template_id_5a5e1753___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _StoreReceiveShow_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _StoreReceiveShow_vue_vue_type_template_id_047b74e4___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _StoreReceiveShow_vue_vue_type_template_id_047b74e4___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
   false,
   null,
   null,
@@ -214552,38 +216060,54 @@ var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_
 
 /* hot reload */
 if (false) { var api; }
-component.options.__file = "resources/js/components/Store/Receive/StoreReceiveShowOld.vue"
+component.options.__file = "resources/js/components/Store/Receive/StoreReceiveShow.vue"
 /* harmony default export */ __webpack_exports__["default"] = (component.exports);
 
 /***/ }),
 
-/***/ "./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=script&lang=js&":
-/*!************************************************************************************************!*\
-  !*** ./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=script&lang=js& ***!
-  \************************************************************************************************/
+/***/ "./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=script&lang=js&":
+/*!*********************************************************************************************!*\
+  !*** ./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShowOld_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreReceiveShowOld.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShowOld_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreReceiveShow.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
 
 /***/ }),
 
-/***/ "./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=template&id=5a5e1753&":
-/*!******************************************************************************************************!*\
-  !*** ./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=template&id=5a5e1753& ***!
-  \******************************************************************************************************/
+/***/ "./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css&":
+/*!*****************************************************************************************************!*\
+  !*** ./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css& ***!
+  \*****************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreReceiveShow.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=template&id=047b74e4&":
+/*!***************************************************************************************************!*\
+  !*** ./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=template&id=047b74e4& ***!
+  \***************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShowOld_vue_vue_type_template_id_5a5e1753___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreReceiveShowOld.vue?vue&type=template&id=5a5e1753& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShowOld.vue?vue&type=template&id=5a5e1753&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShowOld_vue_vue_type_template_id_5a5e1753___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_template_id_047b74e4___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreReceiveShow.vue?vue&type=template&id=047b74e4& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/StoreReceiveShow.vue?vue&type=template&id=047b74e4&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_template_id_047b74e4___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShowOld_vue_vue_type_template_id_5a5e1753___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreReceiveShow_vue_vue_type_template_id_047b74e4___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 
@@ -214825,7 +216349,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _StoreRequisitonShow_vue_vue_type_template_id_4674a0ed___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./StoreRequisitonShow.vue?vue&type=template&id=4674a0ed& */ "./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=template&id=4674a0ed&");
 /* harmony import */ var _StoreRequisitonShow_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./StoreRequisitonShow.vue?vue&type=script&lang=js& */ "./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _StoreRequisitonShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./StoreRequisitonShow.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -214833,7 +216359,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _StoreRequisitonShow_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
   _StoreRequisitonShow_vue_vue_type_template_id_4674a0ed___WEBPACK_IMPORTED_MODULE_0__["render"],
   _StoreRequisitonShow_vue_vue_type_template_id_4674a0ed___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
@@ -214862,6 +216388,22 @@ component.options.__file = "resources/js/components/Store/Requisition/StoreRequi
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreRequisitonShow_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreRequisitonShow.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreRequisitonShow_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css&":
+/*!************************************************************************************************************!*\
+  !*** ./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css& ***!
+  \************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreRequisitonShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StoreRequisitonShow.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Requisition/StoreRequisitonShow.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreRequisitonShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreRequisitonShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreRequisitonShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StoreRequisitonShow_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
 
 /***/ }),
 
@@ -214963,9 +216505,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Item_vue_vue_type_template_id_6511aa7e___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Item.vue?vue&type=template&id=6511aa7e& */ "./resources/js/components/Store/Setup/Item.vue?vue&type=template&id=6511aa7e&");
 /* harmony import */ var _Item_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Item.vue?vue&type=script&lang=js& */ "./resources/js/components/Store/Setup/Item.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _Item_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Item.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css&");
-/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
-
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
 
@@ -214973,7 +216513,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
   _Item_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
   _Item_vue_vue_type_template_id_6511aa7e___WEBPACK_IMPORTED_MODULE_0__["render"],
   _Item_vue_vue_type_template_id_6511aa7e___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
@@ -215002,22 +216542,6 @@ component.options.__file = "resources/js/components/Store/Setup/Item.vue"
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Item_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Item.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Setup/Item.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Item_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
-
-/***/ }),
-
-/***/ "./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css&":
-/*!***************************************************************************************!*\
-  !*** ./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css& ***!
-  \***************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Item_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Item.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Setup/Item.vue?vue&type=style&index=0&lang=css&");
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Item_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Item_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Item_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Item_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-
 
 /***/ }),
 
@@ -215695,7 +217219,7 @@ Vue.component('store-issue-pending-list', __webpack_require__(/*! ./../component
 Vue.component('store-recieve', __webpack_require__(/*! ./../components/Store/StoreRecieve.vue */ "./resources/js/components/Store/StoreRecieve.vue")["default"]);
 Vue.component('store-recieve-list', __webpack_require__(/*! ./../components/Store/StoreReceiveList.vue */ "./resources/js/components/Store/StoreReceiveList.vue")["default"]);
 Vue.component('store-stock-list', __webpack_require__(/*! ./../components/Store/StoreStockList.vue */ "./resources/js/components/Store/StoreStockList.vue")["default"]);
-Vue.component('store-recieve-show', __webpack_require__(/*! ./../components/Store/Receive/StoreReceiveShowOld.vue */ "./resources/js/components/Store/Receive/StoreReceiveShowOld.vue")["default"]);
+Vue.component('store-recieve-show', __webpack_require__(/*! ./../components/Store/Receive/StoreReceiveShow.vue */ "./resources/js/components/Store/Receive/StoreReceiveShow.vue")["default"]);
 Vue.component('store-issue-show', __webpack_require__(/*! ./../components/Store/Issue/StoreIssueShow.vue */ "./resources/js/components/Store/Issue/StoreIssueShow.vue")["default"]);
 Vue.component('store-requisition-show', __webpack_require__(/*! ./../components/Store/Requisition/StoreRequisitonShow.vue */ "./resources/js/components/Store/Requisition/StoreRequisitonShow.vue")["default"]);
 Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Barcode/StoreBarcodeShow.vue */ "./resources/js/components/Store/Barcode/StoreBarcodeShow.vue")["default"]);

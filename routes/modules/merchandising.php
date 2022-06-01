@@ -774,6 +774,7 @@ Route::post('/sample_req_update/{id?}','sampleRequisitionController@splupdate');
 Route::get('/sample_requisition_delete/{id}','sampleRequisitionController@splreqdelete');
 Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqview');
 Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
+Route::get('/get_sample_types_id', 'sampleRequisitionController@getSampleTypesId');
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');

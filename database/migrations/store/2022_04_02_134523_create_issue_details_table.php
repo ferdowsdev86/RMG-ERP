@@ -20,11 +20,14 @@ class CreateIssueDetailsTable extends Migration
                 $table->integer('item_id');
                 $table->integer('uom_id');
                 $table->integer('rack_id');
-                $table->integer('qty');
+                $table->float('qty');
                 $table->float('stock_qty');
                 $table->float('request_qty');
                 $table->string('description');
-                $table->string('price');
+                $table->text('qty_seg');
+                $table->float('price');
+                $table->float('price');
+                $table->float('total_price');
                 $table->timestamps();
             });
         }

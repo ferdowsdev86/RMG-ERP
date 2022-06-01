@@ -511,6 +511,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 						'data' => json_encode($data),
 						'status' => 1,
 						'updated_by' => auth()->user()->id,
+						'updated_by' => date('Y-m-d H:i:s')
 					]);
 				}
  			}

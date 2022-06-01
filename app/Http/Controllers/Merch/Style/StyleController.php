@@ -21,6 +21,7 @@ use App\Models\Merch\Spmachine;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\SampleType;
 use App\Models\Merch\StyleImage;
+use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\ProductType;
 use App\Models\Merch\SampleStyle;
@@ -50,8 +51,7 @@ class StyleController extends Controller
         $data['operationWiseSmv'] = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
         // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
         $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
-        $data['costingTemplate'] = DB::table('mr_cost_template')->pluck('name', 'id');
-        
+
         return view('merch.style.style-create', $data);
     }
 
@@ -706,11 +706,11 @@ class StyleController extends Controller
 
             $stl_type = $request->stl_order_type;
 
-            /*if ($request->stl_order_type == true){
-                $stl_type = 'D';
-            } else{
-                $stl_type = 'B';
-            }*/
+            /* if ($request->stl_order_type == true){
+$stl_type = 'D';
+} else{
+$stl_type = 'B';
+}*/
 
             //$stl_type = 'Development';
 
@@ -761,14 +761,15 @@ class StyleController extends Controller
             // dd($data);
 
             if ($data->save()) {
-                $stl_id = $data->id;
+                $stl_id = $data->stl_id;
+                // dd($data);
                 $this->logFileWrite("New Style Saved", $stl_id);
 
                 //Store Style TNA Library
-                // MrTnaAction::insert([
-                //     ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
-                //     ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
-                // ]);
+                MrTnaAction::insert([
+                    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
+                    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
+                ]);
 
                 // Store Style Operation
                 if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {
@@ -965,7 +966,7 @@ class StyleController extends Controller
                 }
                 return $backgroundColor;
             })
-
+            
             ->editColumn('status', function ($data){
                 $styleStatus= 'pending';
                 $backgroundColor='';
@@ -983,7 +984,7 @@ class StyleController extends Controller
                      $backgroundColor = 'bg-primary';
                 }
                 return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-
+                
             })
 
             // ->editColumn('status_with_color', function ($data){
@@ -1003,12 +1004,12 @@ class StyleController extends Controller
             //          $backgroundColor = '#089bab';
             //     }
             //     return $html = '<a href="javascript::void(0);" style="color:'.$backgroundColor.' !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-
+                
             // })
-
-
-
-
+            
+            
+            
+            
 
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
@@ -1078,7 +1079,7 @@ class StyleController extends Controller
     #costing History
     public function costingHistory(int $stl_id)
     {
-
+        
         $costing_history = DB::table('mr_common_approval as mca')
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
@@ -1096,14 +1097,14 @@ class StyleController extends Controller
                 $users = collect($users)->pluck('name')->all();
                 $q->notified_users = implode(', ',$users);
             }
-
+            
             return $q;
 
         });
-
+ 
         return view('merch/style/style_costing_approval_history',$data)->render();
-
-
+        
+        
     }
 
     # Delete Style
@@ -2498,7 +2499,7 @@ class StyleController extends Controller
                 $users = collect($users)->pluck('name')->all();
                 $q->notified_users = implode(', ',$users);
             }
-
+            
             return $q;
 
         });
@@ -2999,7 +3000,7 @@ class StyleController extends Controller
             //dd($data);
 
             if ($data->save()) {
-                $stl_id = $data->id;
+                $stl_id = $data->stl_id;
                 // Store Style Special Machine
                 $this->logFileWrite("New Style Saved", $stl_id);
 

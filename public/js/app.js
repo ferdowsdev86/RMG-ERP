@@ -5809,10 +5809,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _shasum, _spec, _where, author, browser, bugs, bundleDependencies, bundlesize, dependencies, deprecated, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\",\"#USER\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_shasum\":\"c67b90dc0568e5c1cf2b0b858c43ba28e2eda575\",\"_spec\":\"axios@0.21.4\",\"_where\":\"/home/mahfuz/project/office/github/commercial_erp\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundleDependencies\":false,\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"deprecated\":false,\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -23686,6 +23686,22 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! simple-print */ "./node_modules/simple-print/lib/index.js");
 /* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -49033,7 +49049,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n/* .table-footer-prepend {\n\n  margin-top: -10%;\n  height: 58px;\n  margin-left: 2% !important; \n} */\n\n/* .v-btn{\n    min-width: 0px !important;\n   \n   \n} */\n", ""]);
+exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\r\n\r\n/* .table-footer-prepend {\r\n\r\n  margin-top: -10%;\r\n  height: 58px;\r\n  margin-left: 2% !important; \r\n} */\r\n\r\n/* .v-btn{\r\n    min-width: 0px !important;\r\n   \r\n   \r\n} */\r\n", ""]);
 
 // exports
 
@@ -49223,7 +49239,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n  width: auto;\n  position: absolute;\n  z-index: 1;\n  height: auto;\n  top: 0;\n  left: 0;\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n  height: 355px;\n  overflow: auto;\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n  height: 278px;\n  overflow: auto;\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n  background: white;\n  border: 1px solid #ccc;\n  width: 100%;\n  display: flex;\n  justify-content: space-between;\n  padding: 10px;\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n  content: \"*\";\n  color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n  width: auto;\r\n  position: absolute;\r\n  z-index: 1;\r\n  height: auto;\r\n  top: 0;\r\n  left: 0;\r\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n  height: 355px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n  height: 278px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n  background: white;\r\n  border: 1px solid #ccc;\r\n  width: 100%;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  padding: 10px;\r\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n  content: \"*\";\r\n  color: red;\n}\r\n", ""]);
 
 // exports
 
@@ -49242,7 +49258,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n  border: none;\n  background: white;\n}\n.total[data-v-0c6d8adf] {\n  background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n  width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n  min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n  height: calc(100vh - 185px);\n  padding-bottom: 10px;\n  overflow: auto;\n  top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n  padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n  background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n  background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n  background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap !important;\n    width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\n  white-space: nowrap;\n  width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n  width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf]{\nbackground: yellow;\n}\n.modal[data-v-0c6d8adf]{\n  background: rgba(0,0,0,0.5) !important;\n}\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n  border: none;\r\n  background: white;\n}\n.total[data-v-0c6d8adf] {\r\n  background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n  width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n  min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n  height: calc(100vh - 185px);\r\n  padding-bottom: 10px;\r\n  overflow: auto;\r\n  top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n  padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n  background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n  background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n  background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap !important;\r\n    width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n  white-space: nowrap;\r\n  width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n  width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf]{\r\nbackground: yellow;\n}\n.modal[data-v-0c6d8adf]{\r\n  background: rgba(0,0,0,0.5) !important;\n}\r\n", ""]);
 
 // exports
 
@@ -49261,7 +49277,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.relative{\n    position: relative;\n}\n.absolute{\n    position: absolute;\n}\n.order-title{\n    width: 280px;\n    background: #333;\n    color: white;\n    text-align: center;\n    margin: 0 auto;\n    border-radius: 5px;\n    border: 5px solid white;\n    box-shadow: 0 0px 2px rgba(0,0,0,0.5);\n}\n.line{\n    background-color: #333;border-radius: 5px;\n}\n.hline{\n    height: 23px;\n    width: 82%;\n    z-index:11;\n}\n.mt-100{margin-top:100px;}\n.line-mb{\n    margin: 0 auto 189px auto;\n}\n\n/************* Start :: Light Box **************/\n.light-box{\n    position: absolute;\n    top: -55px;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n}\n.bulb{\n    width: 35px;\n    height: 35px;\n    border-radius: 50%;\n    border: 5px solid #fff;\n    box-shadow: 0 0px 3px rgba(0,0,0,0.5);\n    cursor: pointer;\n}\n.handle{\n    width: 5px;\n    height: 25px;\n    background: #333;\n}\nul.color-bar {\n    list-style: none;\n    display: flex;\n    height: auto;\n    padding: 10px;\n    margin: 5px auto;\n    justify-content: center !important;\n}\n.color-bar li {\n    display: contents !important;\n    height: 30px !important;\n    margin-bottom: 5px;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n}\nspan.color-label {\n    width: 30px;\n    display: block;\n    height: 30px !important;\n    float: left;\n    margin: 0 5px;\n    border-radius: 50%;\n    cursor: pointer;\n}\n.color-bar li .bg-success:hover,.bg-success.active{\n    box-shadow: 0 0 5px 5px rgba(49, 192, 44, 1);\n}\n.color-bar li .bg-warning:hover,.bg-warning.active{\n    box-shadow: 0 0 5px 5px rgba(252, 158, 91, 1);\n}\n.color-bar li .bg-danger:hover,.bg-danger.active{\n    box-shadow: 0 0 5px 5px rgba(242, 99, 97, 1);\n}\n\n/************* Start :: Light Box **************/\n@-webkit-keyframes growProgressBar {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@keyframes growProgressBar {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@property --pgPercentage {\n  syntax: '<number>';\n  inherits: false;\n  initial-value: 0;\n}\ndiv[role=\"progressbar\"] {\n  --size: 235px;\n  --fg: #333;\n  --bg: #fff;\n  --pgPercentage: var(--value);\n  -webkit-animation: growProgressBar 3s 1 forwards;\n          animation: growProgressBar 3s 1 forwards;\n  width: var(--size);\n  height: var(--size);\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: \n    radial-gradient(closest-side, white 80%, transparent 0 99.9%, white 0),\n    conic-gradient(var(--fg) calc(var(--pgPercentage) * 1%), var(--bg) 0)\n    ;\n  font-family: Helvetica, Arial, sans-serif;\n  font-size: calc(var(--size) / 5);\n  color: var(--fg);\n  z-index: 1;\n  position: absolute;\n}\n", ""]);
+exports.push([module.i, "\n.relative{\r\n    position: relative;\n}\n.absolute{\r\n    position: absolute;\n}\n.order-title{\r\n    width: 280px;\r\n    background: #333;\r\n    color: white;\r\n    text-align: center;\r\n    margin: 0 auto;\r\n    border-radius: 5px;\r\n    border: 5px solid white;\r\n    box-shadow: 0 0px 2px rgba(0,0,0,0.5);\n}\n.line{\r\n    background-color: #333;border-radius: 5px;\n}\n.hline{\r\n    height: 23px;\r\n    width: 82%;\r\n    z-index:11;\n}\n.mt-100{margin-top:100px;}\n.line-mb{\r\n    margin: 0 auto 189px auto;\n}\r\n\r\n/************* Start :: Light Box **************/\n.light-box{\r\n    position: absolute;\r\n    top: -55px;\r\n    display: flex;\r\n    flex-direction: column;\r\n    align-items: center;\n}\n.bulb{\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 50%;\r\n    border: 5px solid #fff;\r\n    box-shadow: 0 0px 3px rgba(0,0,0,0.5);\r\n    cursor: pointer;\n}\n.handle{\r\n    width: 5px;\r\n    height: 25px;\r\n    background: #333;\n}\nul.color-bar {\r\n    list-style: none;\r\n    display: flex;\r\n    height: auto;\r\n    padding: 10px;\r\n    margin: 5px auto;\r\n    justify-content: center !important;\n}\n.color-bar li {\r\n    display: contents !important;\r\n    height: 30px !important;\r\n    margin-bottom: 5px;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\nspan.color-label {\r\n    width: 30px;\r\n    display: block;\r\n    height: 30px !important;\r\n    float: left;\r\n    margin: 0 5px;\r\n    border-radius: 50%;\r\n    cursor: pointer;\n}\n.color-bar li .bg-success:hover,.bg-success.active{\r\n    box-shadow: 0 0 5px 5px rgba(49, 192, 44, 1);\n}\n.color-bar li .bg-warning:hover,.bg-warning.active{\r\n    box-shadow: 0 0 5px 5px rgba(252, 158, 91, 1);\n}\n.color-bar li .bg-danger:hover,.bg-danger.active{\r\n    box-shadow: 0 0 5px 5px rgba(242, 99, 97, 1);\n}\r\n\r\n/************* Start :: Light Box **************/\n@-webkit-keyframes growProgressBar {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@keyframes growProgressBar {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@property --pgPercentage {\r\n  syntax: '<number>';\r\n  inherits: false;\r\n  initial-value: 0;\n}\ndiv[role=\"progressbar\"] {\r\n  --size: 235px;\r\n  --fg: #333;\r\n  --bg: #fff;\r\n  --pgPercentage: var(--value);\r\n  -webkit-animation: growProgressBar 3s 1 forwards;\r\n          animation: growProgressBar 3s 1 forwards;\r\n  width: var(--size);\r\n  height: var(--size);\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: \r\n    radial-gradient(closest-side, white 80%, transparent 0 99.9%, white 0),\r\n    conic-gradient(var(--fg) calc(var(--pgPercentage) * 1%), var(--bg) 0)\r\n    ;\r\n  font-family: Helvetica, Arial, sans-serif;\r\n  font-size: calc(var(--size) / 5);\r\n  color: var(--fg);\r\n  z-index: 1;\r\n  position: absolute;\n}\r\n", ""]);
 
 // exports
 
@@ -49413,7 +49429,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.stock_regular {\n  color:white !important;\n  background:#0692a2 !important;\n}\n.text-white{\n    color:white !important;\n}\n", ""]);
+exports.push([module.i, "\n.stock_regular {\r\n  color:white !important;\r\n  background:#0692a2 !important;\n}\n.text-white{\r\n    color:white !important;\n}\r\n", ""]);
 
 // exports
 
@@ -140330,6 +140346,22 @@ var render = function () {
                                 _c("td", [
                                   _vm._v(
                                     "\n                                                " +
+                                      _vm._s(data.machine_name) +
+                                      "\n                                            "
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _vm._v(
+                                    "\n                                                " +
+                                      _vm._s(data.machine_no) +
+                                      "\n                                            "
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", [
+                                  _vm._v(
+                                    "\n                                                " +
                                       _vm._s(data.uom_name) +
                                       "\n                                            "
                                   ),
@@ -140593,6 +140625,18 @@ var staticRenderFns = [
         _c("th", { staticClass: "text-110 text-center" }, [
           _vm._v(
             "\n                                                Item\n                                            "
+          ),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-110 text-center" }, [
+          _vm._v(
+            "\n                                                Machine\n                                            "
+          ),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-110 text-center" }, [
+          _vm._v(
+            "\n                                                Machine No\n                                            "
           ),
         ]),
         _vm._v(" "),
@@ -219548,8 +219592,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /home/mahfuz/project/office/github/commercial_erp/resources/js/app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! /home/mahfuz/project/office/github/commercial_erp/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-30-2022\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-30-2022\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

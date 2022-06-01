@@ -59,7 +59,7 @@ class RequisitionController extends Controller
             return $result;
         }
         $input = $request->all();
-        
+
         // check item
         $totalItem = count($input['item_details']);
         if($input['item_details'][0]['item_id'] == ''){
@@ -72,7 +72,7 @@ class RequisitionController extends Controller
             // create requisition master
             $requisition_no = Requisition::generateRequisitionNo(10);
             $input['requisition_no'] = $requisition_no;
-            
+
             $input['created_by'] = auth()->user()->id;
             $requisitionId = Requisition::create($input)->id;
 
@@ -92,13 +92,13 @@ class RequisitionController extends Controller
 
                     $requisitionItem[] = $itemData;
                 }
-                
+
             }
 
             // create requisition item
             if(count($requisitionItem) > 0){
                 $requisitionChunk = collect($requisitionItem)->chunk(10);
-                foreach ($requisitionChunk as $key => $n) {        
+                foreach ($requisitionChunk as $key => $n) {
                     RequisitionDetails::insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -128,6 +128,7 @@ class RequisitionController extends Controller
             $unit = unit_authorization_by_id();
             $item = store_item_by_id();
             $department = department_by_id();
+            $machine = store_machine_by_id();
             $requisition = Requisition::findOrFail($id);
             $user = DB::table('users')
             ->leftJoin('mbm_store.issue as issue', 'users.id', '=', 'issue.created_by')
@@ -142,9 +143,11 @@ class RequisitionController extends Controller
             $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
-            $details = collect($requisition->details)->map(function($q) use ($uom,$item){
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$machine){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->machine_name = $machine[$q->machine_id]['machine_name']??'';
+                $q->machine_no = $machine[$q->machine_id]['machine_no']??'';
                 return $q;
             });
             return view('store.requisition.show',compact('requisition'));

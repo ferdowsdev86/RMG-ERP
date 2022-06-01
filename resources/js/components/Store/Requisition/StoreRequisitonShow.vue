@@ -100,6 +100,16 @@
                                                 <th
                                                     class="text-110 text-center"
                                                 >
+                                                    Machine
+                                                </th>
+                                                 <th
+                                                    class="text-110 text-center"
+                                                >
+                                                    Machine&nbsp;No
+                                                </th>
+                                                <th
+                                                    class="text-110 text-center"
+                                                >
                                                     UOM
                                                 </th>
                                                 <th
@@ -134,6 +144,12 @@
                                                 </td>
                                                 <td>
                                                     {{ data.item_name }}
+                                                </td>
+                                                <td>
+                                                    {{ data.machine_name }}
+                                                </td>
+                                                <td>
+                                                    {{ data.machine_no }}
                                                 </td>
                                                 <td>
                                                     {{ data.uom_name }}

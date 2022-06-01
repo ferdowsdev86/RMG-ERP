@@ -223,8 +223,7 @@ class RequisitionController extends Controller
     {
         $data = [];
 
-        if($id==0){
-            // super admin
+        if($id=='super_admin'){
             $getRequisition = Requisition::with(['unit', 'department'])->where('status', 1)->orderBy('id', 'desc')->get();
         }else{
             $getRequisition = Requisition::with(['unit', 'department'])->where('status', 1)->where('approve_by', $id)->orderBy('id', 'desc')->get();

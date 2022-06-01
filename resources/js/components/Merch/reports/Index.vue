@@ -115,9 +115,10 @@
                                     placeholder="Choose Buyer..."  @input="getStyleOrderTemplateData"></v-select>
                                 <label for="buyer">Buyer</label>
                             </div>
+                            <template v-if="fields.report_type === 'tna'">
                             <div class="form-group has-float-label select-search-group required"
                                 v-if="fields.tna_buyer">
-                                <v-select v-model="fields.tna_type" :options="['Style', 'Order','Style & Order']"
+                                <v-select v-model="fields.tna_type" :options="['Style', 'Order']"
                                     placeholder="Choose Type..." @input="getStyleOrderTemplateData"></v-select>
                                 <label for="type">TNA Type</label>
                             </div>
@@ -140,6 +141,7 @@
                                     placeholder="Choose Template..."></v-select>
                                 <label for="tna_template_id">Template</label>
                             </div>
+                            </template>
                             <!-- End :: TNA Buyer Select Box -->
 
                             <!-- Start :: Style Select Box -->

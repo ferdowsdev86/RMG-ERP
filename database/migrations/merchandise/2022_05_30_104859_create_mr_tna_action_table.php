@@ -23,6 +23,7 @@ class CreateMrTnaActionTable extends Migration
                 $table->foreign('mr_tna_library_id')->references('id')->on('mr_tna_library');
                 $table->date('tna_action_date')->nullable()->comment('Action Complete Date');
                 $table->date('new_date')->nullable()->comment('Overwrite System Date');
+                $table->json('data')->nullable();
                 $table->unsignedInteger('created_by')->nullable();
                 $table->foreign('created_by')->references('id')->on('users');
                 $table->unsignedInteger('updated_by')->nullable();

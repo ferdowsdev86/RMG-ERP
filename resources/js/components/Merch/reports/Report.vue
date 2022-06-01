@@ -1071,7 +1071,7 @@
                                   <td v-if="fields.tna_type === 'Style'">
                                     <template v-for="style_action in item.tna_actions">
                                         <template v-for="action in style_action">
-                                            <button class="btn mr-3 my-3" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
+                                            <button class="btn mr-3 my-3" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
                                         </template>
                                     </template>
                                   </td>
@@ -1086,6 +1086,7 @@
                         <th class="text-center">Buyer</th>
                         <th class="text-center">Style</th>
                         <th class="text-center">Order</th>
+                        <th class="text-center">Delivery Date</th>
                         <th class="text-center">Order TNA</th>
                       </thead>
                       <tbody>
@@ -1100,10 +1101,11 @@
                                   <td class="text-center">{{item.b_name}}</td>
                                   <td class="text-center">{{item.stl_no}}</td>
                                   <td class="text-center text-primary" style="cursor:pointer;" v-if="fields.tna_type === 'Order'" @click="showTrafficLightReport(item)">{{item.order_code}}</td>
+                                  <td class="text-center">{{item.order_delivery_date}}</td>
                                   <td v-if="fields.tna_type === 'Order'">
                                       <template v-for="order_action in item.tna_actions">
                                         <template v-for="action in order_action">
-                                            <button class="btn mr-3 my-3" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
+                                            <button class="btn mr-3 my-3" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
                                         </template>
                                       </template>
                                   </td>
@@ -1324,24 +1326,29 @@
     </div>
     <!-- End :: Dynamic Report Builder-->
 
-    <TrafficLightModal v-if="trafficLightModal" :tnaData="tnaData" :trafficLightReportType="trafficLightReportType" @hideModal="trafficLightModal = false"></TrafficLightModal>
+    <TrafficLightModal v-if="trafficLightModal" :tnaData="tnaData" :tnaReportType="tnaReportType" @tnaAction="tnaAction" @hideModal="trafficLightModal = false"></TrafficLightModal>
+    <TnaFormModal v-if="TnaActionFormModal" :tnaActionData="tnaActionData" @storeActionData="storeActionData"  @hideModal="TnaActionFormModal = false"></TnaFormModal>
   </div>
 </template>
 <script>
 import moment from "moment";
 import TrafficLightModal from './TrafficLightModal.vue';
+import TnaFormModal from './TnaFormModal.vue';
 export default {
   name: "filterReport",
   components: {
-    TrafficLightModal
+    TrafficLightModal,TnaFormModal
   },
   data() {
     return {
       base_url: window.location.origin,
       loader: true,
       trafficLightModal:false,
-      trafficLightReportType:'',
+      tnaReportType:'',
+      TnaActionFormModal:false,
       tnaData:[],
+      tnaActionData:[],
+      tnaDetails:[],
       resultData: [],
       getData: [],
       sort: {
@@ -1779,12 +1786,98 @@ export default {
       return false;
     },
 
-    showTrafficLightReport(data)
+    showTrafficLightReport(item)
     {
-      this.trafficLightModal = true;
-      this.tnaData = data;
-      this.trafficLightReportType = this.fields.tna_type;
-      // this.$emit('showTrafficLightReport',data);
+      // console.log(item);
+      let stl_id = '';
+      let order_id = '';
+      if(this.fields.tna_type === 'Style')
+      {
+        stl_id = item.stl_id;
+      }else if(this.fields.tna_type === 'Order')
+      {
+        order_id = item.order_id;
+      }else{
+        //
+      }
+      
+      this.trafficLightModal = false;
+      this.tnaData = [];
+      axios.post('builder/tna_traffic_light_report_data',{
+        stl_id:stl_id,
+        order_id:order_id,
+        tna_type:this.fields.tna_type,
+        tna_buyer:this.fields.tna_buyer,
+        tna_template:this.fields.tna_template
+      })
+      .then(response => {
+          this.tnaData = response.data;
+          this.tnaReportType = this.fields.tna_type;
+          this.trafficLightModal = true;
+      })
+      .catch(error => {
+          console.log(error);
+          this.errors = true;
+      });
+    },
+    tnaAction(data)
+    {
+      this.tnaReportType = this.fields.tna_type;
+      this.tnaActionData = [];
+      this.TnaActionFormModal = true;
+      this.tnaActionData = data;
+        
+    },
+    storeActionData(data)
+    {
+      let flag = false;
+      if(data.status)
+      {
+        if(data.status === 'Yes')
+        {
+            if(data.complete_date){
+              flag = true;
+            }else{
+              $.notify('Complete date field value is required', 'error');
+            }
+        }else{
+            if(data.new_date)
+            {
+              if(data.comment)
+              {
+                flag = true;
+              }else{
+                $.notify('Comment field value is required', 'error');
+              }
+            }else{
+              $.notify('New date field value is required', 'error');
+            }
+        }
+      }else{
+        $.notify('Action Complete field value is required', 'error');
+      }
+
+      if(flag === true)
+      {
+        axios.post('builder/store-tna-action-data',{data:data})
+        .then(response => {
+            $.notify(response.data.msg, response.data.status);
+            if(response.data.status === 'success')
+            {
+              this.reportPreview();
+              if(data.destination === 2)
+              {
+                this.showTrafficLightReport(data);
+              }
+              this.TnaActionFormModal = false;
+            }
+        })
+        .catch(error => {
+            console.log(error);
+            this.errors = true;
+        });
+      }
+      
     }
   },
   mounted() {
@@ -1857,5 +1950,8 @@ export default {
 }
 .bg-yellow{
 background: yellow;
+}
+.modal{
+  background: rgba(0,0,0,0.5) !important;
 }
 </style>

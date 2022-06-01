@@ -3,27 +3,28 @@
 namespace App\Http\Controllers\Merch\OrderBooking;
 
 use App\Helpers\Custom;
-use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
-use App\Models\Merch\BomOtherCosting;
+use App\Models\Upazilla;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\Style;
+use App\Models\Merch\Season;
+use Illuminate\Http\Request;
+use App\Models\Merch\PoBooking;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\ProductType;
+use App\Http\Controllers\Controller;
 use App\Models\Merch\MrOrderBooking;
+use App\Models\Merch\BomOtherCosting;
+use App\Models\Merch\PoBookingDetail;
+use DB,Validator, ACL, DataTables, Form;
+use App\Models\Merch\OrderOperationNCost;
+use App\Repository\Merch\PoBomRepository;
+use App\Models\Merch\OrderBomOtherCosting;
+
+
 use App\Models\Merch\MrPoBomCostingBooking;
 use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderOperationNCost;
-use App\Models\Merch\PoBooking;
-use App\Models\Merch\PoBookingDetail;
-use App\Models\Merch\ProductType;
-use App\Models\Merch\Season;
-use App\Models\Merch\Style;
-use App\Models\Upazilla;
-use DB,Validator, ACL, DataTables, Form;
-use Illuminate\Http\Request;
-
-
-use App\Repository\Merch\PoBomRepository;
 
 class OrderPoBookingController extends Controller
 {
@@ -462,6 +463,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 	{
 
 		//  dd($request->all());
+		DB::beginTransaction();
 		try{
 			$randOrder = rand(0,10000);
 			 for ($i=0; $i<count($request->itemid); $i++) {
@@ -475,33 +477,50 @@ $bookrequired = DB::table('mr_order_entry as a')
 
                 $insert= DB::table('mr_booking')
 				->insert([
-				'mr_booking_id' =>$bookingID,
-				'mr_order_bom_costing_booking_id' => $bomId,
-				'mr_cat_item_id' => $itemid,
-				'mr_cat_item_mcat_id' => $request->maincatid[$i],
-				'mr_material_color_id' => $request->color[$i],
-				'size' => $request->size[$i],
-				'qty'=>$request->gmtqty[$i],
-				'req_qty'=>$request->req_qty[$i],
-				'booking_qty' => $request->bookqty[$i],
-				// 'booking_value' => $request->booking_total_Price[$i],
-				'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
-				'delivery_date' => $request->delivery_date,
-				'order_id' => $request->orderid[$i],
-				// 'booking_unit_price'=>$request->bookunitprice[$i],
-				'currency'=>$request->currency[$i],
-				'art_id'=>$request->aritcal_id[$i],
-				'created_by'=>auth()->user()->id,
-
+					'mr_booking_id' =>$bookingID,
+					'mr_order_bom_costing_booking_id' => $bomId,
+					'mr_cat_item_id' => $itemid,
+					'mr_cat_item_mcat_id' => $request->maincatid[$i],
+					'mr_material_color_id' => $request->color[$i],
+					'size' => $request->size[$i],
+					'qty'=>$request->gmtqty[$i],
+					'req_qty'=>$request->req_qty[$i],
+					'booking_qty' => $request->bookqty[$i],
+					// 'booking_value' => $request->booking_total_Price[$i],
+					'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
+					'delivery_date' => $request->delivery_date,
+					'order_id' => $request->orderid[$i],
+					// 'booking_unit_price'=>$request->bookunitprice[$i],
+					'currency'=>$request->currency[$i],
+					'art_id'=>$request->aritcal_id[$i],
+					'created_by'=>auth()->user()->id,
 				]);
 
+				$order_booking = DB::table('mr_booking')->where('order_id',$request->orderid[$i])->get();
+				if(!$order_booking->isEmpty())
+				{
+					$booking_qty = collect($order_booking)->sum('booking_qty');
+					$data = [
+						['action_key' => 'Order Quantity','action_value'=>(float) $order_booking[0]->qty],
+						['action_key' => 'Booking Quantity','action_value'=>(float) $booking_qty],
+					];
+					MrTnaAction::where([
+						'tna_action_id'=>$request->orderid[$i],'tna_action_type'=>2,'mr_tna_library_id'=>4
+					])->update([
+						'tna_action_date' => date('Y-m-d'),
+						'data' => json_encode($data),
+						'status' => 1,
+						'updated_by' => auth()->user()->id,
+					]);
+				}
  			}
 
-
+			 DB::commit();
             toastr()->success('Successfully Saved');
 
 		   return redirect('merch/order_po_booking/booking_report/'.$bookingID);
 		} catch(\Exception $e) {
+			DB::rollBack();
 			$bug = $e->getMessage();
 			return $bug;
 			return redirect()->back()->with('error',$e->getMessage());

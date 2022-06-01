@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->slaryjob();
+        return $this->salaryCheckForAbsent();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -4476,22 +4476,23 @@ class TestXYZController extends Controller
 
     public function salaryCheckForAbsent($value='')
     {
-        $unit = [1,4,5];
-        $startDate = '2022-02-01';
+        
+        $startDate = '2022-05-01';
         $endDate = date('Y-m-t', strtotime($startDate));
         $month = date('m', strtotime($startDate));
         $year = date('Y', strtotime($startDate));
+        $totalDay = date('t', strtotime($startDate));
         // dd($year);
         $getSalary = DB::table('hr_monthly_salary')
-            ->select('as_id', 'absent', 'emp_status')
-            // ->whereIn('unit_id', $unit)
-            ->where('emp_status', 1)
-            ->where('absent', '>', 0)
-            ->where('month', $month)
-            ->where('year', $year)
+            ->select('hr_as_basic_info.as_id', 'hr_as_basic_info.associate_id', 'hr_monthly_salary.absent', 'hr_monthly_salary.emp_status')
+            ->leftJoin('hr_as_basic_info', 'hr_monthly_salary.as_id', 'hr_as_basic_info.associate_id')
+            ->where('hr_monthly_salary.emp_status', 1)
+            ->where('hr_monthly_salary.absent', '>', 0)
+            ->where('hr_monthly_salary.month', $month)
+            ->where('hr_monthly_salary.year', $year)
             ->get();
 
-        $empIds = array_column($getSalary->toArray(), 'as_id');
+        $empIds = array_column($getSalary->toArray(), 'associate_id');
 
         $getAbsent = DB::table('hr_absent AS a')
             ->select('a.date', 'a.associate_id')
@@ -4499,14 +4500,19 @@ class TestXYZController extends Controller
             ->whereBetween('date', [$startDate, $endDate])
             ->get();
         $d = [];
+        $tableName = 'hr_attendance_mbm';
         foreach ($getSalary as $key => $value) {
             
-            $check = collect($getAbsent)->where('associate_id', $value->as_id);
+            $check = collect($getAbsent)->where('associate_id', $value->associate_id);
             // dd($check);
             if(count($check) > 0){
                 
             }else{
-                $d[] = $value->as_id;
+                $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $value->as_id, $totalDay))
+                    ->onQueue('salarygenerate')
+                    ->delay(Carbon::now()->addSeconds(2));
+                    dispatch($queue);
+                $d[] = $value->associate_id;
             }
         }
         return $d;

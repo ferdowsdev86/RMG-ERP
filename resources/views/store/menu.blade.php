@@ -88,7 +88,7 @@ $segment4 = request()->segment(4);
         @if(auth()->user()->canany(['Manage Store Setup','Store Category Manage','Store Category List','Store Supplier Manage','Store Supplier List','Store Sub Category Manage','Store Sub Category List','Store Item Manage','Store Item List','Rack Manage','Rack List']))
         <li class="menu-level @if($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-tshirt"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
+                    class="las la-cog"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if(auth()->user()->canany(['Store Supplier Manage','Store Supplier List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'supplier') active @endif"><a

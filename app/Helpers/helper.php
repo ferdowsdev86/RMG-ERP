@@ -528,6 +528,8 @@ if(!function_exists('emp_status_name')){
             $name = 'maternity';
         } else if($status == 25){
             $name = 'Left & Resign';
+        } else if($status == 7){
+            $name = 'Death';
         }
         return $name;
     }

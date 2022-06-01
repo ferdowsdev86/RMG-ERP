@@ -65,15 +65,23 @@ class Requisition extends Model
     }
 
     public static function getItemWiseConsumption($value){
-        
+
         $unit = unit_authorization_by_id();
+        $uom = uom_by_id();
         $item = store_item_by_id();
         $department = department_by_id();
-        $result = self::select('id')
-            ->with(['details'])
+        $result = self::with(['details'])
             ->whereBetween('requisition_date', [$value['from_date'], $value['to_date']])
             ->orderBy('id', 'desc')
             ->get();
+            dd($uom,$result);
+        $result->unit_name = $unit[$result->unit_id]['hr_unit_short_name']??'';
+        $result->department_name = $department[$result->department_id]['hr_department_name']??'';
+        $details = collect($result->details)->map(function($q) use ($uom,$item){
+            $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+            $q->item_name = $item[$q->item_id]->item_name??'';
+            return $q;
+        });
         dd($result);
         return $result;
     }

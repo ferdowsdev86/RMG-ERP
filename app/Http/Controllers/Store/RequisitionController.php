@@ -147,6 +147,7 @@ class RequisitionController extends Controller
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 return $q;
             });
+            
             return view('store.requisition.show',compact('requisition'));
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

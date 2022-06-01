@@ -22559,70 +22559,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Adv-Filter-Report",
@@ -22643,54 +22579,47 @@ __webpack_require__.r(__webpack_exports__);
       urldata: ''
     };
   },
-  props: ['attributes', 'fields', 'availcolumn'],
-  computed: {
-    columnSequence: function columnSequence() {
-      $('.app-loader').hide();
-      return _.orderBy(this.fields.columns, 'sl', 'asc');
-    },
-    sortedData: function sortedData() {
-      var self = this;
-      var field = self.sort.field;
-
-      if (field === 'designation') {
-        field = 'grade_sequence';
-      } else if (field === 'unit') {
-        field = 'unit_sequence';
-      } else if (field === 'service_length') {
-        field = 'service_count';
-      }
-
-      $('.app-loader').hide();
-      this.$nextTick(function () {
-        $('[data-toggle="tooltip"]').tooltip();
-      });
-
-      try {
-        var resultArray = $.map(self.resultData, function (value, index) {
-          return [value];
-        });
-        $('.app-loader').hide();
-        return resultArray.sort(function (a, b) {
-          var modifier = 1;
-          if (self.sort.desc) modifier = -1;
-
-          if (self.sort.format === 'digit') {
-            if (self.sort.desc) {
-              return a[field] - b[field];
-            } else {
-              return b[field] - a[field];
-            }
-          } else {
-            if (a[field] < b[field]) return -1 * modifier;
-            if (a[field] > b[field]) return 1 * modifier;
-            return 0;
-          }
-        });
-      } catch (error) {
-        console.log(error);
-      }
-    }
+  props: ['fields'],
+  computed: {// columnSequence(){
+    //     $('.app-loader').hide();
+    //     return _.orderBy(this.fields.columns, 'sl', 'asc');
+    // },
+    // sortedData:function() {
+    //     let self = this;
+    //     let field = self.sort.field;
+    //     if(field === 'designation'){
+    //         field = 'grade_sequence';
+    //     }else if(field === 'unit'){
+    //         field = 'unit_sequence';
+    //     }else if(field === 'service_length'){
+    //         field = 'service_count';
+    //     }
+    //     $('.app-loader').hide();
+    //     this.$nextTick(() => {
+    //         $('[data-toggle="tooltip"]').tooltip()
+    //     });
+    //     try {
+    //         let resultArray = $.map(self.resultData, function(value, index) { return [value]; });
+    //         $('.app-loader').hide();
+    //         return resultArray.sort((a,b) => {
+    //             let modifier = 1;
+    //             if(self.sort.desc) modifier = -1;
+    //             if(self.sort.format === 'digit'){
+    //                 if(self.sort.desc){
+    //                     return a[field] - b[field];
+    //                 }else{
+    //                     return b[field] - a[field];
+    //                 }
+    //             }else{
+    //                 if(a[field] < b[field]) return -1 * modifier;
+    //                 if(a[field] > b[field]) return 1 * modifier;
+    //                 return 0;
+    //             }
+    //         });
+    //     } catch (error) {
+    //         console.log(error)
+    //     }
+    // }
   },
   methods: {
     reportPreview: function reportPreview() {
@@ -22703,64 +22632,61 @@ __webpack_require__.r(__webpack_exports__);
       self.loader = true;
       axios.get('/store/reports/consumption-report', {
         params: self.fields
-      }) // .then(response => {
-      //     self.resultData = [];
-      //     // $('.app-loader').hide();
-      //     // console.log(response.data)
-      //     if(response.data.type === 'success'){
-      //         setTimeout(function(){
-      //             self.getData = response.data;
-      //             // self.resultData = response.data.data.slice(0, self.dataLimit);
-      //             self.resultData = response.data.data;
-      //             self.loader = false;
-      //             self.dataCount = self.dataLimit;
-      //             self.availableColumnChagne();
-      //         }, 1000); 
-      //     }else{
-      //         $.notify(response.data.message, response.data.type);
-      //     }
-      // })
-      ["catch"](function (error) {
+      }).then(function (response) {
+        self.resultData = []; // $('.app-loader').hide();
+        // console.log(response.data)
+
+        if (response.data.type === 'success') {
+          setTimeout(function () {
+            // self.getData = response.data;
+            // self.resultData = response.data.data.slice(0, self.dataLimit);
+            // self.resultData = response.data.data;
+            self.loader = false; // self.dataCount = self.dataLimit;
+            // self.availableColumnChagne();
+          }, 1000);
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
         console.log(error);
       });
     },
-    availableColumnChagne: function availableColumnChagne() {
-      $('.app-loader').show();
-      var self = this;
-      var query = $.param(self.fields);
-      self.urldata = '/hr/reports/employees-report?' + query + '&export=excel';
-    },
-    columnName: function columnName(text) {
-      return text.name.replace(/(?:_)/g, ' ');
-    },
-    sortBy: function sortBy(field) {
-      if (this.fields.report_type === 'employee') {
-        $('.app-loader').show();
-
-        if (['designation', 'unit', 'salary', 'service_length'].includes(field)) {
-          this.sort.format = 'digit';
-        } else {
-          this.sort.format = 'text';
-        }
-
-        if (field == this.sort.field) {
-          this.sort.desc = !this.sort.desc;
-        } else {
-          this.sort.field = field;
-          this.sort.desc = true;
-        }
-      }
-    },
-    onScroll: function onScroll(event) {// let content = event.target;
-      // let st = content.scrollTop;
-      // let sh = content.scrollHeight;
-      // let ch = content.clientHeight;
-      // let scrollHeight = Math.ceil(st + ch);
-      // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
-      //     this.clientHeight = scrollHeight;
-      //     this.infinityScroll();
-      // }
-    },
+    // availableColumnChagne(){
+    //     $('.app-loader').show();
+    //     let self = this;
+    //     var query = $.param(self.fields);
+    //     self.urldata = '/hr/reports/employees-report?'+query+'&export=excel';
+    // },
+    // columnName(text){
+    //     return text.name.replace(/(?:_)/g, ' ');
+    // },
+    // sortBy: function (field){
+    //     if(this.fields.report_type === 'employee'){
+    //         $('.app-loader').show();
+    //         if(['designation', 'unit', 'salary', 'service_length'].includes(field)){
+    //             this.sort.format = 'digit';
+    //         }else{
+    //             this.sort.format = 'text';
+    //         }
+    //         if(field == this.sort.field){
+    //             this.sort.desc = !this.sort.desc
+    //         }else{
+    //             this.sort.field = field;
+    //             this.sort.desc = true;
+    //         }
+    //     }  
+    // },
+    // onScroll: function (event){
+    // let content = event.target;
+    // let st = content.scrollTop;
+    // let sh = content.scrollHeight;
+    // let ch = content.clientHeight;
+    // let scrollHeight = Math.ceil(st + ch);
+    // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+    //     this.clientHeight = scrollHeight;
+    //     this.infinityScroll();
+    // }
+    // },
     infinityScroll: function infinityScroll() {
       var self = this;
 
@@ -137728,113 +137654,7 @@ var render = function () {
                 "div",
                 { staticClass: "panel-body", attrs: { id: "report-section" } },
                 [
-                  _c("div", { staticClass: "headline" }, [
-                    _c("div", { staticClass: "row" }, [
-                      _c(
-                        "div",
-                        {
-                          staticClass: "col-sm-3",
-                          staticStyle: { width: "25%", float: "left" },
-                        },
-                        [
-                          _vm._m(1),
-                          _vm._v(" "),
-                          _c(
-                            "a",
-                            {
-                              staticClass: "btn btn-sm btn-info hidden-print",
-                              attrs: {
-                                href: _vm.urldata,
-                                target: "_blank",
-                                id: "excel",
-                                "data-toggle": "tooltip",
-                                "data-placement": "top",
-                                title: "",
-                                "data-original-title": "Excel Download",
-                              },
-                            },
-                            [_c("i", { staticClass: "fa fa-file-excel-o" })]
-                          ),
-                        ]
-                      ),
-                      _vm._v(" "),
-                      _c(
-                        "div",
-                        {
-                          staticClass: "col-sm-6",
-                          staticStyle: { width: "50%", float: "left" },
-                        },
-                        [
-                          _c(
-                            "h4",
-                            {
-                              staticStyle: {
-                                margin: "4px 10px",
-                                "font-weight": "bold",
-                                "text-align": "center",
-                                "text-transform": "capitalize",
-                              },
-                            },
-                            [
-                              _vm._v(
-                                _vm._s(_vm.fields.report_type) +
-                                  " Wise Consumption"
-                              ),
-                            ]
-                          ),
-                          _vm._v(" "),
-                          _c(
-                            "h5",
-                            { staticStyle: { "text-align": "center" } },
-                            [
-                              _vm._v("Total Employee "),
-                              _c("b", [
-                                _vm._v(
-                                  ": " + _vm._s(_vm.getData.totalEmployees)
-                                ),
-                              ]),
-                            ]
-                          ),
-                          _vm._v(" "),
-                          _vm.fields.report_type === "attendance"
-                            ? _c(
-                                "h5",
-                                { staticStyle: { "text-align": "center" } },
-                                [
-                                  _vm._v(
-                                    "\n                                    " +
-                                      _vm._s(_vm.getData.start_date) +
-                                      " To " +
-                                      _vm._s(_vm.getData.end_date) +
-                                      "\n                                "
-                                  ),
-                                ]
-                              )
-                            : _vm._e(),
-                          _vm._v(" "),
-                          _vm.fields.columns.includes("salary")
-                            ? _c(
-                                "h5",
-                                { staticStyle: { "text-align": "center" } },
-                                [
-                                  _vm._v("Total Salary "),
-                                  _c("b", [
-                                    _vm._v(
-                                      ": " + _vm._s(_vm.getData.totalSalary)
-                                    ),
-                                  ]),
-                                ]
-                              )
-                            : _vm._e(),
-                        ]
-                      ),
-                      _vm._v(" "),
-                      _c("div", {
-                        staticClass: "col-sm-3",
-                        staticStyle: { width: "25%", float: "left" },
-                      }),
-                    ]),
-                  ]),
+                  _vm._m(1),
                   _vm._v(" "),
                   _c(
                     "div",
@@ -137842,324 +137662,7 @@ var render = function () {
                       staticClass: "report-section-fixed",
                       on: { scroll: _vm.onScroll },
                     },
-                    [
-                      _c(
-                        "table",
-                        {
-                          staticClass:
-                            "table table-bordered table-hover table-head",
-                          staticStyle: {
-                            width: "100%",
-                            border: "0 !important",
-                            "margin-bottom": "0",
-                            "font-size": "14px",
-                            "text-align": "left",
-                          },
-                          attrs: { border: "1", cellpadding: "5" },
-                        },
-                        [
-                          _c("thead", [
-                            _c(
-                              "tr",
-                              [
-                                _c(
-                                  "th",
-                                  {
-                                    staticClass:
-                                      "capitalize cursor-pointer text-center",
-                                  },
-                                  [
-                                    _c("span", {
-                                      domProps: {
-                                        innerHTML: _vm._s(
-                                          _vm.columnName(_vm.col)
-                                        ),
-                                      },
-                                    }),
-                                    _vm._v(" "),
-                                    _c(
-                                      "span",
-                                      { staticClass: "dataTables_filter" },
-                                      [
-                                        _c("i", {
-                                          class:
-                                            _vm.sort.field === _vm.col.name &&
-                                            _vm.sort.desc
-                                              ? "las la-sort-amount-down"
-                                              : "las la-sort-amount-up",
-                                        }),
-                                      ]
-                                    ),
-                                  ]
-                                ),
-                                _vm._v(" "),
-                                _vm._l(
-                                  _vm.getData.addColumnInfo,
-                                  function (addcol) {
-                                    return _vm.fields.report_type ===
-                                      "attendance" ||
-                                      _vm.fields.report_type === "absenteeism"
-                                      ? _c(
-                                          "th",
-                                          {
-                                            staticClass:
-                                              "capitalize cursor-pointer text-center",
-                                          },
-                                          [_c("span", [_vm._v(_vm._s(addcol))])]
-                                        )
-                                      : _vm._e()
-                                  }
-                                ),
-                                _vm._v(" "),
-                                _vm._l(
-                                  _vm.getData.addColumnSummary,
-                                  function (addcolsum) {
-                                    return _vm.fields.report_type ===
-                                      "attendance" ||
-                                      _vm.fields.report_type === "absenteeism"
-                                      ? _c(
-                                          "th",
-                                          {
-                                            staticClass:
-                                              "capitalize cursor-pointer text-center",
-                                          },
-                                          [
-                                            _c("span", [
-                                              _vm._v(_vm._s(addcolsum)),
-                                            ]),
-                                          ]
-                                        )
-                                      : _vm._e()
-                                  }
-                                ),
-                              ],
-                              2
-                            ),
-                          ]),
-                          _vm._v(" "),
-                          _c(
-                            "tbody",
-                            [
-                              _vm._l(_vm.sortedData, function (d) {
-                                return _c(
-                                  "tr",
-                                  [
-                                    _vm._l(_vm.columnSequence, function (col) {
-                                      return _c("td", [
-                                        col.name === "name" ||
-                                        col.name === "designation" ||
-                                        col.name === "department" ||
-                                        col.name === "service_length"
-                                          ? _c(
-                                              "p",
-                                              {
-                                                staticClass: "text-block-extra",
-                                              },
-                                              [
-                                                col.name === "name"
-                                                  ? _c(
-                                                      "a",
-                                                      {
-                                                        staticClass:
-                                                          "text-black",
-                                                        attrs: {
-                                                          href:
-                                                            _vm.base_url +
-                                                            "/hr/recruitment/employee/show/" +
-                                                            d.id,
-                                                          target: "_blank",
-                                                          "data-toggle":
-                                                            "tooltip",
-                                                          "data-placement":
-                                                            "top",
-                                                          title: "",
-                                                          "data-original-title":
-                                                            "Employee Details",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "\n                                                " +
-                                                            _vm._s(
-                                                              d[col.name]
-                                                            ) +
-                                                            "\n                                            "
-                                                        ),
-                                                      ]
-                                                    )
-                                                  : _c("a", [
-                                                      _vm._v(
-                                                        "\n                                                " +
-                                                          _vm._s(d[col.name]) +
-                                                          "\n                                            "
-                                                      ),
-                                                    ]),
-                                              ]
-                                            )
-                                          : _c("p", [
-                                              _vm._v(
-                                                "\n                                            " +
-                                                  _vm._s(d[col.name]) +
-                                                  "\n                                        "
-                                              ),
-                                            ]),
-                                      ])
-                                    }),
-                                    _vm._v(" "),
-                                    _vm._l(
-                                      _vm.getData.addColumnInfo,
-                                      function (addcol) {
-                                        return _vm.fields.report_type ===
-                                          "attendance" &&
-                                          _vm.fields.report_type ===
-                                            "attendance"
-                                          ? _c(
-                                              "td",
-                                              {
-                                                staticClass: "capitalize",
-                                                class:
-                                                  d.attendance[addcol]
-                                                    .status === "absent"
-                                                    ? "table-danger"
-                                                    : d.attendance[addcol]
-                                                        .status === "present"
-                                                    ? d.attendance[addcol].info
-                                                        .late_status === "1"
-                                                      ? "table-warning"
-                                                      : "table-success"
-                                                    : "",
-                                              },
-                                              [
-                                                d.attendance[addcol].status ===
-                                                "present"
-                                                  ? _c("span", [
-                                                      _c(
-                                                        "p",
-                                                        {
-                                                          staticClass:
-                                                            "text-block",
-                                                        },
-                                                        [
-                                                          d.attendance[addcol]
-                                                            .info.intime !==
-                                                            null &&
-                                                          d.attendance[addcol]
-                                                            .info.remarks !==
-                                                            "DSI"
-                                                            ? _c("span", [
-                                                                _vm._v(
-                                                                  "\n                                                    " +
-                                                                    _vm._s(
-                                                                      d
-                                                                        .attendance[
-                                                                        addcol
-                                                                      ].info
-                                                                        .intime
-                                                                    ) +
-                                                                    "\n                                                "
-                                                                ),
-                                                              ])
-                                                            : _c("span", [
-                                                                _vm._v(
-                                                                  "\n                                                             \n                                                "
-                                                                ),
-                                                              ]),
-                                                          _vm._v(
-                                                            "\n                                                 - \n                                                "
-                                                          ),
-                                                          _c("span", [
-                                                            _vm._v(
-                                                              "\n                                                    " +
-                                                                _vm._s(
-                                                                  d.attendance[
-                                                                    addcol
-                                                                  ].info.outtime
-                                                                ) +
-                                                                "\n                                                "
-                                                            ),
-                                                          ]),
-                                                        ]
-                                                      ),
-                                                    ])
-                                                  : _c("span", [
-                                                      _vm._v(
-                                                        "\n                                            " +
-                                                          _vm._s(
-                                                            d.attendance[addcol]
-                                                              .status
-                                                          ) +
-                                                          "\n                                        "
-                                                      ),
-                                                    ]),
-                                              ]
-                                            )
-                                          : _c(
-                                              "td",
-                                              { staticClass: "capitalize" },
-                                              [
-                                                d.attendance[addcol].status ===
-                                                "absent"
-                                                  ? _c("span", [
-                                                      _vm._v(
-                                                        "\n                                            A\n                                        "
-                                                      ),
-                                                    ])
-                                                  : _vm._e(),
-                                              ]
-                                            )
-                                      }
-                                    ),
-                                    _vm._v(" "),
-                                    _vm._l(
-                                      _vm.getData.addColumnSummary,
-                                      function (adcolsum) {
-                                        return _vm.fields.report_type ===
-                                          "attendance" ||
-                                          _vm.fields.report_type ===
-                                            "absenteeism"
-                                          ? _c("td", [
-                                              _vm._v(
-                                                "\n                                        " +
-                                                  _vm._s(
-                                                    d.attendance[adcolsum]
-                                                      .status
-                                                  ) +
-                                                  "\n                                    "
-                                              ),
-                                            ])
-                                          : _vm._e()
-                                      }
-                                    ),
-                                  ],
-                                  2
-                                )
-                              }),
-                              _vm._v(" "),
-                              _vm.resultData.length === 0
-                                ? _c("tr", [
-                                    _c(
-                                      "td",
-                                      {
-                                        attrs: {
-                                          colspan: _vm.fields.columns.length,
-                                        },
-                                      },
-                                      [
-                                        _c(
-                                          "p",
-                                          { staticClass: "text-center" },
-                                          [_vm._v("No Data Found!")]
-                                        ),
-                                      ]
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ],
-                            2
-                          ),
-                        ]
-                      ),
-                    ]
+                    [_vm._m(2)]
                   ),
                 ]
               ),
@@ -138196,21 +137699,61 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "headline" }, [
+      _c("div", { staticClass: "row" }, [
+        _c("div", {
+          staticClass: "col-sm-3",
+          staticStyle: { width: "25%", float: "left" },
+        }),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
     return _c(
-      "button",
+      "table",
       {
-        staticClass: "btn btn-sm btn-primary hidden-print",
-        staticStyle: { "font-size": "14px" },
-        attrs: {
-          type: "button",
-          onclick: "printDiv('report-section')",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "",
-          "data-original-title": "Print Report",
+        staticClass: "table table-bordered table-hover table-head",
+        staticStyle: {
+          width: "100%",
+          border: "0 !important",
+          "margin-bottom": "0",
+          "font-size": "14px",
+          "text-align": "left",
         },
+        attrs: { border: "1", cellpadding: "5" },
       },
-      [_c("i", { staticClass: "las la-print" })]
+      [
+        _c("thead", [
+          _c("tr", [
+            _c("th", [_vm._v("Name")]),
+            _vm._v(" "),
+            _c("th", [_vm._v("Department")]),
+            _vm._v(" "),
+            _c("th", [_vm._v("Requisition NO")]),
+            _vm._v(" "),
+            _c("th", [_vm._v("UOM")]),
+            _vm._v(" "),
+            _c("th", [_vm._v("Qty")]),
+          ]),
+        ]),
+        _vm._v(" "),
+        _c("tbody", [
+          _c("tr", [
+            _c("td", [_vm._v("Item")]),
+            _vm._v(" "),
+            _c("td", [_vm._v("Aql")]),
+            _vm._v(" "),
+            _c("td", [_vm._v("3241341654")]),
+            _vm._v(" "),
+            _c("td", [_vm._v("PCs")]),
+            _vm._v(" "),
+            _c("td", [_vm._v("54")]),
+          ]),
+        ]),
+      ]
     )
   },
 ]

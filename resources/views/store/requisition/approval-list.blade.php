@@ -11,10 +11,14 @@
                 </li>
                 <li>
                     <a href="#"> Requisition </a>
-                </li> 
+                </li>
                 <li class="active"> Approval List </li>
-            </ul><!-- /.breadcrumb --> 
+                <li class="top-nav-btn">
+                    <a href="<?php auth()->user()->hasRole('Super Admin')? print(url('/store/requisition-approved-list/0')):print(url('/store/requisition-approved-list/'+auth()->user()->id)); ?>" type="button" class='btn btn-xs btn-primary text-white article-update' data-toggle="tooltip" data-placement="top" title="" data-original-title="Approved List"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                </li>
+            </ul><!-- /.breadcrumb -->
         </div>
+
         @include('inc/message')
         <store-requisition-approval :dbdata="{{ json_encode($getRequisition) }}"/>
 
@@ -23,7 +27,7 @@
 
 @push('js')
     <script type="text/javascript">
-    
+
     </script>
 @endpush
 @endsection

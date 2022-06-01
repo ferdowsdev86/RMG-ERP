@@ -50,8 +50,7 @@ class sampleRequisitionController extends Controller
         $data['style'] = DB::table('mr_style')->pluck('stl_no', 'stl_id')->toArray();
         // $data['season']=collect(DB::Select('call mrf_season("'.'41'.'")'))->pluck('se_name','se_id')->toArray();
         $data['season'] = DB::table('mr_season')->pluck('se_name', 'se_id')->toArray();
-        // $data['supplier'] = collect(DB::Select('call mrf_supplier'))->pluck('sup_name', 'sup_id')->toArray();
-        $data['supplier'] = collect(supplier_by_id())->pluck('sup_name', 'sup_id')->toArray();
+        $data['supplier'] = collect(DB::Select('call mrf_supplier'))->pluck('sup_name', 'sup_id')->toArray();
         // $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
         $data['artical'] = DB::table('mr_article')->pluck('art_name', 'id')->toArray();
         $data['sample_man'] = DB::table('hr_as_basic_info as spl')
@@ -210,7 +209,7 @@ class sampleRequisitionController extends Controller
     {
 
         if ($request->ajax()) {
-            $data = DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition where deleted_at is null ORDER BY req_id DESC');
+            $data = DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition where deleted_at is null');
             // dd($data);
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -277,8 +276,7 @@ class sampleRequisitionController extends Controller
         $data['style'] = collect(DB::Select('call mrf_style("' . $req->buyer . '")'))->pluck('stl_no', 'stl_id')->toArray();
         // dd($data['style']);
         $data['season'] = collect(DB::Select('call mrf_season("' . $req->buyer . '")'))->pluck('se_name', 'se_id')->toArray();
-        // $data['supplier'] = collect(DB::Select('call mrf_supplier'))->pluck('sup_name', 'sup_id')->toArray();
-        $data['supplier'] = collect(supplier_by_id())->pluck('sup_name', 'sup_id')->toArray();
+        $data['supplier'] = collect(DB::Select('call mrf_supplier'))->pluck('sup_name', 'sup_id')->toArray();
 
         // $data['artical']=collect(DB::Select('call mrf_artical("'.$req->supplier.'")'))->pluck('art_name','id')->toArray();
         $data['artical'] = DB::table('mr_article')->pluck('art_name', 'id')->toArray();
@@ -749,31 +747,18 @@ class sampleRequisitionController extends Controller
             $sample_ids = explode(',', $data->sample_type);
             $sample_types = DB::table('mr_sample_type')->whereIn('sample_id', $sample_ids)->get()->toArray();
             if ($sample_types) {
-                $html .= '<label for="sampleTypes">Sample:</label>';
+                $html .= '<label for="sampleTypes">Sample Types:</label>';
                 foreach ($sample_types as $sample_type) {
-
                     $html .= '<div class="mb-2 type">';
                     $html .= '<div class="row">';
                     $html .= '<label class="col-sm-4 col-form-label">' . $sample_type->sample_name . '</label>';
                     $html .= '<div class="form-check pr-5">';
-                    if(isset($sample_type->review_status)&&$sample_type->review_status==1){
-                        $html .= '<input class="form-check-input" type="radio" name="check_review[status][' . $sample_type->sample_id . ']" id="statusPass' . $sample_type->sample_id . '" onclick="commentRender(this.id,' . $sample_type->sample_id . ')" value="1">';
-                        $html .= '<label class="form-check-label" for="statusPass' . $sample_type->sample_id . '">Pass</label>';
-                    }else{
-                        $html .= '<input class="form-check-input" type="radio" name="check[status][' . $sample_type->sample_id . ']" id="statusYes' . $sample_type->sample_id . '" onclick="commentRender(this.id,' . $sample_type->sample_id . ')" value="1">';
-                        $html .= '<label class="form-check-label" for="statusYes' . $sample_type->sample_id . '">Yes</label>';
-                    }
-
+                    $html .= '<input class="form-check-input" type="radio" name="check[status][' . $sample_type->sample_id . ']" id="statusYes' . $sample_type->sample_id . '" onclick="commentRender(this.id,' . $sample_type->sample_id . ')" value="1">';
+                    $html .= '<label class="form-check-label" for="statusyes' . $sample_type->sample_id . '">Yes</label>';
                     $html .= '</div>';
                     $html .= '<div class="form-check">';
-                    if(isset($sample_type->review_status)&&$sample_type->review_status==1){
-                        $html .= '<input class="form-check-input" type="radio" name="check_review[status][' . $sample_type->sample_id . ']" id="statusFail' . $sample_type->sample_id . '" onclick="commentRender(this.id,' . $sample_type->sample_id . ')" value="0">';
-                        $html .= '<label class="form-check-label" for="statusFail' . $sample_type->sample_id . '">Fail</label>';
-                    }else{
-                        $html .= '<input class="form-check-input" type="radio" name="check[status][' . $sample_type->sample_id . ']" id="statusNo' . $sample_type->sample_id . '" onclick="commentRender(this.id,' . $sample_type->sample_id . ')" value="0">';
-                        $html .= '<label class="form-check-label" for="statusNo' . $sample_type->sample_id . '">No</label>';
-                    }
-
+                    $html .= '<input class="form-check-input" type="radio" name="check[status][' . $sample_type->sample_id . ']" id="statusNo' . $sample_type->sample_id . '" onclick="commentRender(this.id,' . $sample_type->sample_id . ')" value="0">';
+                    $html .= '<label class="form-check-label" for="statusyes' . $sample_type->sample_id . '">No</label>';
                     $html .= '</div>';
                     $html .= '</div>';
                     $html .= '<div class="comment"></div>';
@@ -792,20 +777,5 @@ class sampleRequisitionController extends Controller
                 return ['status' => 'error', 'message' => 'Provide updated Test Send Date!'];
             }
         }
-    }
-    public function getSampleTypesId(Request $request){
-        if(!empty($request->sample_type)||!empty($request->buyer)){
-            return DB::table('mr_sample_type')
-            ->when(!empty($request->buyer), function ($query) use ($request) {
-                return $query->orWhere('b_id', $request->buyer);
-            })
-            ->when(!empty($request->sample_type), function ($query) use ($request) {
-                return $query->orWhere('sample_types', $request->sample_type);
-            })
-            ->groupBy('sample_id')
-            ->pluck('sample_id');
-        }
-        return [];
-
     }
 }

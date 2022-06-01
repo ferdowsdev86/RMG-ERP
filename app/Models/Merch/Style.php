@@ -12,7 +12,14 @@ use Illuminate\Database\Eloquent\Model;
 class Style extends Model
 {
     protected $table= 'mr_style';
+    protected $primaryKey = 'stl_id';
     public $timestamps= false;
+    /**
+     * The attributes that aren't mass assignable.
+     *
+     * @var array
+     */
+    protected $guarded = [];
     // public $rules = [
     //
     //         "stl_no" => "required|max:30|unique:mr_style,mr_buyer_b_id,prd_type_id,mr_season_se_id",

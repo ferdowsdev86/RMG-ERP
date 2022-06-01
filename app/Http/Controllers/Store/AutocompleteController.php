@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Store;
 use App\Http\Controllers\Controller;
 use App\Models\Store\Stocks;
 use Illuminate\Http\Request;
+use App\Models\Store\Requisition;
 
 class AutocompleteController extends Controller
 {
@@ -34,6 +35,7 @@ class AutocompleteController extends Controller
     public function getItem(Request $request)
     {
         $input = $request->all();
+        // dd($input);
         $data['type'] = 'error';
         try {
             $getItem = collect(store_item_by_id())->take(5);
@@ -71,7 +73,6 @@ class AutocompleteController extends Controller
             return $data;
         }
     }
-
 
     // public function getItemByCode(Request $request)
     // {
@@ -126,15 +127,9 @@ class AutocompleteController extends Controller
             $req_no_length = strlen($req_no);;
             if(!empty($req_no) && $req_no_length == 10){
                 $getId = Requisition::getRequisitionId($req_no);
-                if($getId != null){
-                    $data['value'] = $getId;
-                    $data['type'] = 'success';
-                }else{
-                    $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Requisition%20found&tl=en-US');
-                    $data['voicetext'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
-                }
             }
-            
+            $data['value'] = $getId;
+            $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
             $data['value'] = $e->getMessage();
@@ -166,5 +161,4 @@ class AutocompleteController extends Controller
             return $data;
         }
     }
-
 }

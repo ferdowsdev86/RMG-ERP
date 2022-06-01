@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Merch\Reports;
 
+use DateTime;
+use DateInterval;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use DB, Excel, DatePeriod, stdClass;
 use App\Models\Hr\Benefits;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
@@ -1239,7 +1242,6 @@ class ReportBuilderController extends Controller
                                                 ->get();  
 
                         $total_lead_days = $template->lead_days;
-
                         $begin_date = date('Y-m-d', strtotime('-'.$total_lead_days.' day', strtotime($order->order_delivery_date)));
                         
                         $offset2=$value->offset_day;
@@ -1247,7 +1249,6 @@ class ReportBuilderController extends Controller
                         foreach($libray2 AS $lib2){
                             $offset2+=$lib2->offset_day;
                         }
-
                         $order_action = new stdClass;
                         $order_action->id = $value->id;
                         $order_action->library_id = $value->mr_tna_library_id;

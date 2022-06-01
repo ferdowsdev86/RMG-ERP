@@ -55,7 +55,6 @@ class IssuePendingController extends Controller
             return $result;
         }
         $input = $request->all();
-
         // check item
         $totalItem = count($input['item_details']);
         if($input['item_details'][0]['item_id'] == ''){
@@ -176,10 +175,8 @@ class IssuePendingController extends Controller
             $data['idate'] = date("Y-m-d");
             $data['selected_unit'] = auth()->user()->employee != ''?(int)auth()->user()->employee->as_unit_id:'';
             $requisition = $this->getRequisitionInfo($id);
-            // $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Item%20found&tl=en-US');
-            // $voicetext = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+            
             $data['requisition'] = $requisition;
-            $data['item_history'] = $requisition->details??[];
             return view('store.store_issue.pending', compact('data'));
         } catch (\Exception $e) {
             return $e->getMessage();

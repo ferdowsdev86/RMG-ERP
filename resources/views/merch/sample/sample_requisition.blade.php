@@ -162,18 +162,6 @@
                                         <label for="product_category"> Product Category </label>
                                     </div>
                                 </div>
-                                <div class="col-sm-3">
-
-                                    <div class="form-group has-float-label select-search-group has-required">
-                                        {{ Form::select('mr_sample_style[]', $sampleType, null, [
-                                            'id' => 'mr_sample_style',
-                                            'class' => 'form-control ',
-                                            'multiple',
-                                        ]) }}
-                                        <label for="mr_sample_style"> Sample Type </label>
-                                    </div>
-                                </div>
-
                                 {{-- <div class="col-sm-3">
                                         <button type="display" class="btn btn-primary btn-sm "><i class="fa fa-search"></i>
                                             Style Search</button>
@@ -195,10 +183,6 @@
                                             {{-- @php
                                                     dd($buyer);
                                                 @endphp --}}
-                                            <div class="form-group has-required has-float-label select-search-group">
-                                                {{ Form::select('s_type', [1 => 'Bulk', 2 => 'Development', 3 => 'Bulk & Development'], null, ['placeholder' => 'Select Sample', 'id' => 's_type', 'class' => 'form-control', 'required' ,  'onchange' => "getSample()"]) }}
-                                                <label for="s_type"> Sample</label>
-                                            </div>
 
                                             <div class="form-group has-float-label select-search-group has-required">
                                                 {{ Form::select('unit', $unit, null, [
@@ -214,7 +198,6 @@
                                                     'id' => 'buyer',
                                                     'placeholder' => 'Select Buyer',
                                                     'required' => 'required',
-                                                    'onchange' => "getSample()"
                                                 ]) }}
                                                 <label for="buyer">Buyer</label>
                                             </div>
@@ -264,14 +247,14 @@
                                                 ]) }}
                                                 <label for="season_id"> Season </label>
                                             </div>
-                                            {{-- <div class="form-group has-float-label select-search-group has-required">
+                                            <div class="form-group has-float-label select-search-group has-required">
                                                 {{ Form::select('mr_sample_style[]', $sampleType, null, [
                                                     'id' => 'mr_sample_style',
                                                     'class' => 'form-control ',
                                                     'multiple',
                                                 ]) }}
                                                 <label for="mr_sample_style"> Sample Type </label>
-                                            </div> --}}
+                                            </div>
 
 
                                             {{-- <div class="form-group has-float-label has-required">
@@ -347,6 +330,7 @@
                                                     required-allowing="float" />
                                                 <label for="qty_id"> Quantity </label>
                                             </div>
+
                                         </div>
 
                                         <div class="col-sm-4" id="buyerSection">
@@ -534,7 +518,7 @@
                             mr_style: $(this).val()
                         },
                         success: function(data) {
-                            // console.log(data);
+                            console.log(data);
                             $("#buyer").val(data.mr_buyer_b_id).change();
                             $("#mr_brand_br_id").val(data.mr_brand_br_id).change();
                             $("#prd_type_id").val(data.prd_type_id).change();
@@ -546,8 +530,7 @@
                             $("#Supplier_id").val(data.supplier).change();
                             $("#artical_id").val(data.artical).change();
                             $("#artical_id").val(data.artical).change();
-                            $("#s_type").val('').change();
-                            // $("#mr_sample_style").val(data.sample_id).change();
+                            $("#mr_sample_style").val(data.sample_id).change();
                             // $("#show_selected_wash_type").html(data.viewRender);
                             $("#show_selected_wash_type").html(data.viewRender);
                             $("#show_selected_size").html(data.viewRendersize);
@@ -633,28 +616,6 @@
 
 
             });
-            function getSample(){
-                var sample_type=$('#s_type').val();
-                var buyer = $('#buyer').val();
-                // alert(sample_type);
-                // alert(buyer);
-
-                $.ajax({
-                    url: '{{ url('merch/sample/get_sample_types_id') }}',
-                    type: 'get',
-                    dataType: 'json',
-                    data: {
-                        sample_type: sample_type,
-                        buyer: buyer
-                    },
-                    success: function(data) {
-                        $("#mr_sample_style").val(data).change();
-                    },
-                    error: function(error) {
-                        console.log(error);
-                    }
-                });
-            }
         </script>
     @endpush
 @endsection

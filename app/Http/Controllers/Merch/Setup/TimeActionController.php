@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
+use Illuminate\Http\Request;
 use App\Models\Merch\TnaLibrary;
 use App\Models\Merch\TnaTemplate;
+use App\Http\Controllers\Controller;
 use App\Models\Merch\TnaTemplatetoLibrary;
+use App\Http\Requests\Merch\TnaTemplateFormRequest;
 Use DB, Validator, DataTables,DateTime;
 
 class TimeActionController extends Controller
@@ -131,65 +132,61 @@ class TimeActionController extends Controller
     {
         $buyer=Buyer::whereIn('b_id', auth()->user()->buyer_permissions())->pluck('b_name','b_id');
         $library=TnaLibrary::get();
-        $templates = DB::table('mr_tna_template AS t')
-        ->select("t.*", "b.b_name")
-        ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 't.mr_buyer_b_id')
-        ->orderBy('id', 'desc')
-        ->get();
+        $templates = TnaTemplate::with('buyer_template')->orderByDesc('id')->get();
         return view('merch.time_action.tna_template',compact('buyer','library','templates'));
     }
+
     # Template Store
-    public function templateStore(Request $request){
-       
-        $validator= Validator::make($request->all(),[
-            'tna_temp_name'   => 'required|max:45',
-            'mr_buyer_b_id'           => 'required'
-        ]);
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
-                toastr()->error($message);
-            }
-            return back();
-        }
-        $input = $request->all();
-        $input = $request->except('_token');
-
-        DB::beginTransaction();
-        try {
-            $data= new TnaTemplate();
-            $data->tna_temp_name = $this->quoteReplaceHtmlEntry($request->tna_temp_name) ;
-            $data->mr_buyer_b_id   = $request->mr_buyer_b_id;
-            $data->created_by   = auth()->user()->id;
-
-            if($data->save()){
-                $last_id = $data->id;
-
-                for($j=0; $j<sizeof($request->tnalibrary); $j++)
+    public function templateStore(TnaTemplateFormRequest $request){
+       if($request->ajax()){
+            // dd($request->all());
+            DB::beginTransaction();
+            try {
+                $template = TnaTemplate::create(
+                    collect($request->all())->only(['tna_temp_name','type','lead_days'])
+                    ->merge(['created_by'=>auth()->user()->id]
+                    )->all());
+                if($template)
                 {
-                   if($request->tnalibrary[$j] !=""){
-                        TnaTemplatetoLibrary::insert([
-                            'mr_tna_template_id' => $last_id,
-                            'mr_tna_library_id'  => $request->tnalibrary[$j],
-                            'tna_temp_logic'     => $request->logic[$j],
-                            'offset_day'         => $request->tna_lib_offset[$j],
-                        ]);
+                    if ($request->has('tnalibrary'))
+                    {
+                        $libraries = [];
+                        for($j=0; $j<sizeof($request->tnalibrary); $j++)
+                        {
+                            if($request->tnalibrary[$j] !=""){
+                                $libraries[$request->tnalibrary[$j]] = [
+                                    'offset_day'         => $request->tna_lib_offset[$j]
+                                ];
+                            }
+                        }
+                        if(count($libraries) > 0)
+                        {
+                            $template->template_library()->sync($libraries);
+                        }
                     }
+                    if ($request->has('buyer'))
+                    {
+                        $buyer_templates = [];
+                        foreach ($request->buyer as $value) {
+                            $buyer_templates[] = $value; 
+                        }
+                        if(count($buyer_templates) > 0)
+                        {
+                            $template->buyer_template()->sync($buyer_templates);
+                        }
+                    }
+                    $output = ['status'=>'success','msg'=>'Template Data Stored'];
+                    DB::commit();
+                }else{
+                    $output = ['status'=>'error','msg'=>'Failed To Store Template Data'];
                 }
-              
-                $this->logFileWrite("Time and Action Template Stored", $last_id);
-                toastr()->success("Time and Action Template Stored");
-                DB::commit();
-            }else{
-                toastr()->error('Error saving data!!');
+            } catch (\Exception $e) {
+                DB::rollback();
+                $output = ['status'=>'error','msg'=>$e->getMessage()];
             }
-            
-            return back();
-        } catch (\Exception $e) {
-            DB::rollback();
-            $bug = $e->getMessage();
-            toastr()->error($bug);
-            return back();
-        }
+            return response()->json($output);
+       }
+        
         
     }
 

@@ -1,8 +1,8 @@
 <template>
-    <div class="isseueslip" id="printArea">
+    <div class="isseueslip w-100" id="printArea">
         <div
-            class="card mb-3"
-            style="max-width: 30rem; border: 1px dashed black"
+            class="card mb-3 "
+            style=" border: 1px dashed black"
         >
             <div class="card-header bg-transparent border-success text-center">
                 MBM ERP

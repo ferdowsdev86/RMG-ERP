@@ -177,6 +177,7 @@ class RequisitionController extends Controller
                 $q->machine_no = $machine[$q->machine_id]['machine_no']??'';
                 return $q;
             });
+            
             return view('store.requisition.show',compact('requisition'));
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

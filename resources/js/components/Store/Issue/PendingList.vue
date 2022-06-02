@@ -250,7 +250,7 @@
                                             <button
                                                 type="button"
                                                 class="btn btn-xs btn-primary"
-                                                @click="printFunction(item.id)"
+                                                @click="printFunction(item)"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
                                                 title=""
@@ -582,17 +582,35 @@ export default {
         //         this.getItems = [];
         //     }
         // }
-        printFunction(id) {
+        printFunction(item) {
+            console.log(item.delivery_status);
+            if(parseInt(item.delivery_status) === 0)
+            {
+                axios.get(this.url + '/store/update-delivery-status', {
+                    params: {
+                        requisition_id: item.id,
+                        delivery_status: 2
+                    }
+                })
+                .then(response => {
+                    console.log(response.data);
+                })
+                .catch(error => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
             this.slipstatus = false;
             axios
                 .get(this.url + "/store/requisition-isseue-slip", {
-                    params: { req_id: id },
+                    params: { req_id: item.id },
                 })
                 .then((response) => {
                     console.log(response);
                     this.slipdata = response.data;
                     this.slipstatus = true;
                 });
+            
         },
     },
 };

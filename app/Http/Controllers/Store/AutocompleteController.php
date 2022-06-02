@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Http\Controllers\Controller;
+use App\User;
 use App\Models\Store\Stocks;
 use Illuminate\Http\Request;
 use App\Models\Store\Requisition;
+use App\Http\Controllers\Controller;
+use App\Notifications\Store\RequisitionAlertNotification;
 
 class AutocompleteController extends Controller
 {
@@ -129,6 +131,20 @@ class AutocompleteController extends Controller
                 $getId = Requisition::getRequisitionId($req_no);
                 if($getId != null){
                     $data['value'] = $getId;
+                    if($getId->delivery_status == 2)
+                    {
+                        $getId->update(['delivery_status' => 3]);
+                        $mail_notification_data['subject'] = 'Requisition Ready To Deliver - '.$getId->requisition_no;
+                        $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                        $mail_notification_data['requisition_no'] = $getId->requisition_no;
+                        $mail_notification_data['btn_link'] = url('store/requisition');
+                        $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$getId->requisition_no.'"</b> is ready to deliver.';
+                        $user = User::find($getId->created_by);
+                        if($user)
+                        {
+                            $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
                     $data['type'] = 'success';
                 }else{
                     $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Requisition%20found&tl=en-US');

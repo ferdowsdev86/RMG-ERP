@@ -1535,7 +1535,8 @@ if(!function_exists('module_name')){
     {
         return [
             'HR'=>'HR',
-            'Merchandising'=>'Merchandising'
+            'Merchandising'=>'Merchandising',
+            'Store'=>'Store',
         ];
     }
 }

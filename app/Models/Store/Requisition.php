@@ -2,22 +2,27 @@
 
 namespace App\Models\Store;
 
-use App\Models\Hr\Department;
-use App\Models\Hr\Unit;
-use App\Models\Store\RequisitionDetails;
-use App\User;
-use Illuminate\Database\Eloquent\Model;
 use DB;
+use App\User;
+use App\Models\Hr\Unit;
+use App\Models\Hr\Department;
+use App\Models\ApprovalProcess;
+use App\Models\Store\Requisition;
+use App\Models\Merch\MrCommonApproval;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Store\RequisitionDetails;
 
 class Requisition extends Model
 {
 	protected $table = 'mbm_store.requisition';
     protected $primaryKey = 'id';
     protected $fillable = ['unit_id','department_id','requisition_no','requisition_date', 'remarks', 'status', 'approve_by', 'delivery_status', 'created_by', 'updated_by'];
-    protected $appends = ['request_status'];
+    protected $appends = ['request_status','request_delivery_status'];
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected static $process = ['module'=>'Store', 'name'=>'Requisition Approval'];
 
     public function getRequestStatusAttribute()
     {
@@ -27,6 +32,18 @@ class Requisition extends Model
             return 'Approved';
         }else{
             return 'Rejected';
+        }
+    }
+    public function getRequestDeliveryStatusAttribute()
+    {
+        if($this->delivery_status == 0){
+            return 'Pending';
+        }elseif($this->delivery_status == 1){
+            return 'Complete';
+        }elseif($this->delivery_status == 2){
+            return 'On Process';
+        }else{
+            return 'Ready to Deliver';
         }
     }
 
@@ -78,5 +95,17 @@ class Requisition extends Model
             ->where('requisition_no',$req_no)
             ->first();
         return $result;
+    }
+
+    public static function getProcess()
+    {
+        $module = Requisition::$process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+
+    }
+
+    public function process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'stl_id');
     }
 }

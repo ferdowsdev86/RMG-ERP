@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Http\Controllers\Controller;
-use App\Models\Store\IssueDetails;
-use App\Models\Store\ReceiveDetails;
-use App\Models\Store\Requisition;
-use App\Models\Store\Stocks;
-use App\Models\Store\StoreIssue;
-use App\Packages\QueryExtra\QueryExtra;
-use Illuminate\Http\Request;
+use App\User;
 use Validator, DB;
+use App\Models\Store\Stocks;
+use Illuminate\Http\Request;
+use App\Models\Store\StoreIssue;
+use App\Models\Store\Requisition;
+use App\Models\Store\IssueDetails;
+use App\Http\Controllers\Controller;
+use App\Models\Store\ReceiveDetails;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Notifications\Store\RequisitionAlertNotification;
 
 class IssuePendingController extends Controller
 {
@@ -302,5 +304,57 @@ class IssuePendingController extends Controller
             ReceiveDetails::where('id', $item['id'])->update(['remaining_qty'=> $remainingQty]);
         }
         
+    }
+
+    public function deliveryStatusUpdate(Request $request)
+    {
+       
+        // dd($request->all());
+        try {
+            $requisition = Requisition::findOrFail($request->requisition_id);
+            if($requisition->status == 1){
+                if($requisition->delivery_status != $request->delivery_status)
+                {
+                    if($requisition->delivery_status == 0 && $request->delivery_status == 2)
+                    {
+                        $requisition->update(['delivery_status' => 2]);
+                        $mail_notification_data['subject'] = 'Requisition On Process - '.$requisition->requisition_no;
+                        $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                        $mail_notification_data['requisition_no'] = $requisition->requisition_no;
+                        $mail_notification_data['btn_link'] = url('store/requisition');
+                        $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$requisition->requisition_no.'"</b> is on process.';
+                        $user = User::find($requisition->created_by);
+                        if($user)
+                        {
+                            $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                    if($requisition->delivery_status == 2 && $request->delivery_status == 3)
+                    {
+                        $requisition->update(['delivery_status' => 3]);
+                        $mail_notification_data['subject'] = 'Requisition Ready For Deliver - '.$requisition->requisition_no;
+                        $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                        $mail_notification_data['requisition_no'] = $requisition->requisition_no;
+                        $mail_notification_data['btn_link'] = url('store/requisition');
+                        $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$requisition->requisition_no.'"</b> is ready for deliver.';
+                        $user = User::find($requisition->created_by);
+                        if($user)
+                        {
+                            $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                }
+
+            
+            }else{
+                $data['message']= 'Requisition not Approved';
+            }
+            
+            return response($data);
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

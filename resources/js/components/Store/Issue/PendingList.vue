@@ -124,7 +124,7 @@
                                                         </template>
                                                         </v-data-table>
                                                     </div>
-
+    
                                                 <!-- </v-card> -->
                                             </v-col>
 

@@ -587,7 +587,6 @@ class AttendanceRepository
 			}
 		})->toArray();
 		$present = array_filter($present);
-		
 		// get absent by associate_id
 		$absent = $this->getAbsent($this->date)->toArray();
 		// get holiday by associate_id	

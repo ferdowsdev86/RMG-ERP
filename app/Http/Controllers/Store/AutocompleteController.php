@@ -127,9 +127,15 @@ class AutocompleteController extends Controller
             $req_no_length = strlen($req_no);;
             if(!empty($req_no) && $req_no_length == 10){
                 $getId = Requisition::getRequisitionId($req_no);
+                if($getId != null){
+                    $data['value'] = $getId;
+                    $data['type'] = 'success';
+                }else{
+                    $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Requisition%20found&tl=en-US');
+                    $data['voicetext'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+                }
             }
-            $data['value'] = $getId;
-            $data['type'] = 'success';
+            
             return $data;
         } catch (\Exception $e) {
             $data['value'] = $e->getMessage();

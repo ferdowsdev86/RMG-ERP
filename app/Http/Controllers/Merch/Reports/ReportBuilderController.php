@@ -2,17 +2,13 @@
 
 namespace App\Http\Controllers\Merch\Reports;
 
-use DateTime;
-use DateInterval;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
-use DB, Excel, DatePeriod, stdClass;
 use App\Models\Hr\Benefits;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\TnaTemplate;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Exports\Hr\SalarySheetExport;
 use App\Models\Merch\BomOtherCosting;
@@ -20,7 +16,7 @@ use App\Models\Merch\TnaActionHistory;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\EmployeeRepository;
 use App\Exports\Merch\ReportBuilderExport;
-use Excel, DateTime, DatePeriod, DateInterval, stdClass;
+use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
 
 class ReportBuilderController extends Controller
 {

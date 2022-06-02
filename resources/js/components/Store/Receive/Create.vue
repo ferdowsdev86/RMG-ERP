@@ -90,7 +90,7 @@
                                         v-model="item.item_name"
                                         :suggestions="filteredOptionsItem"
                                         @focus="itemFocus(k)"
-                                        @keypress="onItemChange(item, k)"
+                                        @input="onItemChange(item, k)"
                                         @selected="getItemSelected"
                                         :get-suggestion-value="getItemValue"
                                         :input-props="{id:'autosuggest__input', placeholder:'Item Name', class:'form-control', autofocus:'autofocus'}">
@@ -331,9 +331,12 @@ export default {
         addRow() {
             let k = this.items.length-1;
             let itemLength = this.items.length;
-            if(this.items[k].item_id === ''){
-                itemLength = 0
-                this.removeRow(k, this.items[k]);
+            
+            if (typeof this.items[k] !== 'undefined') {
+                if(this.items[k].item_id === ''){
+                    itemLength = 0
+                    this.removeRow(k, this.items[k]);
+                }
             }
 
             if(itemLength === 0 || (this.items[k] && this.items[k].item_id !== '')){

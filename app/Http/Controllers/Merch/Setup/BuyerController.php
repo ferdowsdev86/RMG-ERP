@@ -2,19 +2,25 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use App\Models\Merch\ProductSize;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\Brand;
-use App\Models\Merch\BuyerContact;
-use App\Models\Merch\BrandContact;
-use App\Models\Merch\Country;
-use Illuminate\Support\Facades\Cache;
 use Validator, DB;
+use App\Models\Merch\Brand;
+use App\Models\Merch\Buyer;
+use Illuminate\Http\Request;
+use App\Models\Merch\Country;
+use App\Models\Merch\ProductSize;
+use App\Models\Merch\BrandContact;
+use App\Models\Merch\BuyerContact;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
+use App\Http\Controllers\BaseController;
 
-class BuyerController extends Controller
+class BuyerController extends BaseController
 {
+
+    public function __construct(Buyer $model)
+    {
+        $this->model = $model;
+    }
 
     public function showForm()
     {
@@ -679,37 +685,91 @@ class BuyerController extends Controller
 
     public function getBuyerProfile($buyer_id = null)
     {
-        $buyerInfo = DB::table('mr_buyer')
-            ->join('mr_buyer_contact', 'mr_buyer.b_id', '=', 'mr_buyer_contact.b_id')
-            ->where('mr_buyer.b_id', $buyer_id)
-            ->first();
-        //dd($buyerInfo);exit;
-        $sampleType = DB::table('mr_sample_type')
-            ->where('b_id', $buyer_id)
-            ->get();
-        //dd($sampleType);exit;
-        $prodsizegroup = DB::table("mr_product_size_group")
-            ->join('mr_product_size', 'mr_product_size_group.id', '=', 'mr_product_size.mr_product_size_group_id')
-            ->where('mr_product_size_group.b_id', $buyer_id)
-            ->get();
-        //dd($prodsizegroup);exit;
-        $brands = DB::table('mr_brand')
-            ->join('mr_brand_contact', 'mr_brand.br_id', '=', 'mr_brand_contact.br_id')
-            ->where('mr_brand.b_id', $buyer_id)
-            ->get();
-        $seasons = DB::table('mr_season')
-            ->where('b_id', $buyer_id)
-            ->get();
-        //dd($brands);exit;
-        $orders = DB::table('mr_order_entry')
-            ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
-            ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
-            ->where('mr_buyer_b_id', $buyer_id)
-            ->get();
-        $styles = DB::table('mr_style')
-            ->where('mr_buyer_b_id', $buyer_id)
-            ->get();
-        return view('merch/setup/buyerProfile', compact('buyerInfo', 'sampleType', 'prodsizegroup', 'brands', 'seasons', 'orders', 'styles'));
+        $data['buyer'] = Buyer::with('buyer_contacts','agents','brands','styles','sammples','seasons','orders')->find($buyer_id);
+        $data['page_title'] = $data['buyer'] ? $data['buyer']->b_name : 'Buyer Profile';
+        // $data['styles'] = Style::where('mr_buyer_b_id',$buyer_id)->paginate(25);
+        // $data['samples'] = SampleType::where('b_id',$buyer_id)->paginate(25);
+        // $data['orders'] = OrderEntry::where('mr_buyer_b_id',$buyer_id)->paginate(25);
+        // dd($buyer);
+        // $buyerInfo = DB::table('mr_buyer')
+        //     ->join('mr_buyer_contact', 'mr_buyer.b_id', '=', 'mr_buyer_contact.b_id')
+        //     ->where('mr_buyer.b_id', $buyer_id)
+        //     ->first();
+        // $sampleType = DB::table('mr_sample_type')
+        //     ->where('b_id', $buyer_id)
+        //     ->get();
+        // $prodsizegroup = DB::table("mr_product_size_group")
+        //     ->join('mr_product_size', 'mr_product_size_group.id', '=', 'mr_product_size.mr_product_size_group_id')
+        //     ->where('mr_product_size_group.b_id', $buyer_id)
+        //     ->get();
+        // $brands = DB::table('mr_brand')
+        //     ->join('mr_brand_contact', 'mr_brand.br_id', '=', 'mr_brand_contact.br_id')
+        //     ->where('mr_brand.b_id', $buyer_id)
+        //     ->get();
+        // $seasons = DB::table('mr_season')
+        //     ->where('b_id', $buyer_id)
+        //     ->get();
+        // $orders = DB::table('mr_order_entry')
+        //     ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
+        //     ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
+        //     ->where('mr_buyer_b_id', $buyer_id)
+        //     ->get();
+        // $styles = DB::table('mr_style')
+        //     ->where('mr_buyer_b_id', $buyer_id)
+        //     ->get();
+        return view('merch/setup/buyerProfile', $data);
+    }
+
+    public function buyer_style_list(Request $request)
+    {
+        if($request->ajax()){
+            // dd($request->all());
+            if (!empty($request->buyer_id)) {
+                $this->model->setBuyerID($request->buyer_id);
+            }
+            if (!empty($request->stl_no)) {
+                $this->model->setStlNo($request->stl_no);
+            }
+            $this->set_datatable_default_properties($request);//set datatable default properties
+            $list = $this->model->getStyleDatatableList();//get table data
+            $data = [];
+            $no = $request->input('start');
+            foreach ($list as $value) {
+                // $imageUrl = style_picture($data);
+                // $img = '<img src="' . asset($imageUrl) . '" width="30" height="40">';
+                $no++;
+                $row = [];
+                $row[] = $no;
+                $row[] = '';
+                $row[] = $value->prd_type_name;
+                $row[] = $value->stl_no;
+                $row[] = $value->se_name. '-' . $value->stl_year ?? '';
+                $row[] = $value->br_name;
+                $row[] = $value->stl_product_name;
+                $row[] = $value->stl_smv;
+                $row[] = $value->agent_fob;
+                $row[] = $value->agent_name;
+                $data[] = $row;
+            }
+            return $this->datatable_draw($request->input('draw'),$this->model->style_count_all(),
+            $this->model->style_count_filtered(), $data);
+        }
+    }
+            
+
+    public function buyer_sample_list(Request $request)
+    {
+        if($request->ajax())
+        {
+
+        }
+    }
+    public function buyer_order_list(Request $request)
+    {
+        if($request->ajax())
+        {
+
+        }
     }
 
     /// Buyer Brand info

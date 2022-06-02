@@ -15,10 +15,11 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::get('requisition-approval-list', 'RequisitionController@approvalList');
 	Route::get('requisition-approval/{id}', 'RequisitionController@approval');
 	Route::get('requisition-approved-list', 'RequisitionController@approvedList');
+    Route::get('requisition-isseue-slip', 'RequisitionController@requisitionIsseueSlip');
 
 	// issue pending
 	Route::resource('issue-pending', 'IssuePendingController');
-
+	Route::get('update-delivery-status','IssuePendingController@deliveryStatusUpdate');
 	// receive
 	Route::resource('receive', 'StoreRecieveController');
 
@@ -63,3 +64,13 @@ Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware
 	Route::resource('rack', 'RackController')->middleware(['permission:Rack Manage']);
 	Route::resource('machine', 'MachineController')->middleware(['permission:Machine Manage']);
 });
+
+Route::get('mark-all-notification-read', function () {
+	auth()->user()->unreadNotifications->markAsRead();
+	return back();
+})->name('mark.all.read');
+
+Route::get('delete-all-notification', function () {
+	auth()->user()->notifications()->delete();
+	return back()->with(['status'=>'success','msg'=>'Notifications Deleted Successfully']);
+})->name('delete.all.notification');

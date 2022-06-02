@@ -21276,6 +21276,9 @@ window.addEventListener('keydown', function (e) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _RequisitionIsseueSlip_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./RequisitionIsseueSlip.vue */ "./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue");
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! simple-print */ "./node_modules/simple-print/lib/index.js");
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_1__);
 //
 //
 //
@@ -21371,6 +21374,519 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "StoreIssueList",
+  data: function data() {
+    return {
+      url: window.location.origin,
+      filterUnitInput: "",
+      filterDepartmentInput: "",
+      filterInvoiceInput: "",
+      dialogApproval: false,
+      voicetext: "",
+      slipdata: {},
+      slipstatus: false,
+      // dialog: false,
+      item: {
+        id: ""
+      },
+      search: "",
+      headers: [{
+        text: "SL",
+        align: "center",
+        sortable: false,
+        value: "index",
+        width: "3%",
+        divider: true,
+        "class": "custom-header"
+      }, {
+        text: "Requisition No",
+        value: "requisition_no",
+        align: "center",
+        width: "10%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Unit",
+        value: "unit.hr_unit_name",
+        align: "center",
+        width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Department",
+        value: "department.hr_department_name",
+        align: "center",
+        width: "15%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Requisition Date",
+        value: "requisition_date",
+        align: "center",
+        width: "10%",
+        divider: true
+      }, {
+        text: "Approve By",
+        value: "approve.name",
+        align: "center",
+        width: "15%",
+        divider: true
+      }, {
+        text: "Actions",
+        value: "actions",
+        width: "15%",
+        align: "center",
+        sortable: false,
+        divider: true
+      }],
+      tableData: []
+    };
+  },
+  components: {
+    issueslip: _RequisitionIsseueSlip_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
+  },
+  props: ["dbdata"],
+  mounted: function mounted() {// this.$nextTick(() => {
+    //     setTimeout(() => {
+    //             this.$refs.focusSearch.$refs.input.focus()
+    //         })
+    //     })
+  },
+  created: function created() {
+    this.tableData = this.dbdata;
+  },
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterUnitInput) {
+        conditions.push(this.filterUnit);
+      }
+
+      if (this.filterDepartmentInput) {
+        conditions.push(this.filterSupplier);
+      }
+
+      if (this.filterInvoiceInput) {
+        conditions.push(this.filterInvoice);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    },
+    searchModify: function searchModify() {}
+  },
+  methods: {
+    filterUnit: function filterUnit(item) {
+      return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
+    },
+    filterSupplier: function filterSupplier(item) {
+      return item.department.hr_department_name.toLowerCase().includes(this.filterDepartmentInput.toLowerCase());
+    },
+    filterInvoice: function filterInvoice(item) {
+      return item.requisition_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
+    },
+    approvalStatus: function approvalStatus(data, k) {
+      this.dialogApproval = true;
+      this.item.id = data.id;
+      this.item.index = k; // console.log(this.item.id);
+    },
+    approvalConfirm: function approvalConfirm() {
+      try {
+        axios.get("/store/requisition-approval/" + this.item.id).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+
+          if (response.data.type === "success") {
+            location.reload();
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    onSearchInput: function onSearchInput() {
+      var _this = this;
+
+      var req_no = this.search;
+
+      if (req_no.length === 10 && req_no !== " ") {
+        axios.get(this.url + "/store/requisition-auto-redirect", {
+          params: {
+            req_no: req_no
+          }
+        }).then(function (response) {
+          if (response.data.type === "success") {
+            var req_id = response.data.value.id;
+            var req_url = _this.url + "/store/issue-pending/" + req_id;
+            window.location.href = req_url;
+          } else {
+            _this.search = "";
+            var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            var recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.start();
+            $("#player").html(response.data.voicetext);
+          }
+        });
+      } else {
+        console.log("Something wrong!!");
+      }
+    },
+    // ,
+    // onItemCodeChange(item, k){
+    //     let item_length = item.item_code.length;
+    //     if(item_length === 10 && item.item_code !== ' '){
+    //         console.log(item,k);
+    //         axios.get(this.url+'/store/item-code-autocomplete', {
+    //             params: {item_code: item.item_code}
+    //         })
+    //         .then(response => {
+    //             // console.log(response.data)
+    //             if(response.data.type === 'success'){
+    //                 let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
+    //                 this.getItems = resultArray;
+    //             }else{
+    //                 $.notify(response.data.message, response.data.type);
+    //                 this.getItems = [];
+    //             }
+    //         })
+    //     }else{
+    //         this.getItems = [];
+    //     }
+    // }
+    printFunction: function printFunction(item) {
+      var _this2 = this;
+
+      console.log(item.delivery_status);
+
+      if (parseInt(item.delivery_status) === 0) {
+        axios.get(this.url + '/store/update-delivery-status', {
+          params: {
+            requisition_id: item.id,
+            delivery_status: 2
+          }
+        }).then(function (response) {
+          console.log(response.data);
+        })["catch"](function (error) {
+          console.log(error);
+          _this2.errors = true;
+        });
+      }
+
+      this.slipstatus = false;
+      axios.get(this.url + "/store/requisition-isseue-slip", {
+        params: {
+          req_id: item.id
+        }
+      }).then(function (response) {
+        console.log(response);
+        _this2.slipdata = response.data;
+        _this2.slipstatus = true;
+      });
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=script&lang=js&":
+/*!********************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=script&lang=js& ***!
+  \********************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
 //
 //
 //
@@ -21439,189 +21955,30 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "StoreIssueList",
+  name: "RequisitionIsseuSlip",
   data: function data() {
-    return {
-      url: window.location.origin,
-      filterUnitInput: '',
-      filterDepartmentInput: '',
-      filterInvoiceInput: '',
-      dialogApproval: false,
-      voicetext: '',
-      // dialog: false,
-      item: {
-        id: ""
-      },
-      search: "",
-      headers: [{
-        text: 'SL',
-        align: 'center',
-        sortable: false,
-        value: 'index',
-        width: '3%',
-        divider: true,
-        "class": 'custom-header'
-      }, {
-        text: 'Requisition No',
-        value: 'requisition_no',
-        align: 'center',
-        width: '10%',
-        filterable: true,
-        divider: true
-      }, {
-        text: 'Unit',
-        value: 'unit.hr_unit_name',
-        align: 'center',
-        width: '20%',
-        filterable: true,
-        divider: true
-      }, {
-        text: 'Department',
-        value: 'department.hr_department_name',
-        align: 'center',
-        width: '15%',
-        filterable: true,
-        divider: true
-      }, {
-        text: 'Requisition Date',
-        value: 'requisition_date',
-        align: 'center',
-        width: '10%',
-        divider: true
-      }, {
-        text: 'Approve By',
-        value: 'approve.name',
-        align: 'center',
-        width: '10%',
-        divider: true
-      }, {
-        text: 'Actions',
-        value: 'actions',
-        width: '5%',
-        align: 'center',
-        sortable: false,
-        divider: true
-      }],
-      tableData: []
-    };
+    return {};
   },
-  props: ['dbdata'],
-  mounted: function mounted() {// this.$nextTick(() => {
-    //     setTimeout(() => {
-    //             this.$refs.focusSearch.$refs.input.focus()
-    //         })
-    //     })            
+  props: ["dbdata"],
+  mounted: function mounted() {
+    var base_url = window.location.origin;
+    var print = new SimplePrint({
+      styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/issueslip.css"]
+    });
+    print.render(document.getElementById("printArea"));
   },
   created: function created() {
     this.tableData = this.dbdata;
   },
-  computed: {
-    filteredData: function filteredData() {
-      var conditions = [];
-
-      if (this.filterUnitInput) {
-        conditions.push(this.filterUnit);
-      }
-
-      if (this.filterDepartmentInput) {
-        conditions.push(this.filterSupplier);
-      }
-
-      if (this.filterInvoiceInput) {
-        conditions.push(this.filterInvoice);
-      }
-
-      if (conditions.length > 0) {
-        return this.tableData.filter(function (data) {
-          return conditions.every(function (condition) {
-            return condition(data);
-          });
-        });
-      }
-
-      return this.tableData;
-    },
-    searchModify: function searchModify() {}
-  },
+  computed: {},
   methods: {
-    filterUnit: function filterUnit(item) {
-      return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
-    },
-    filterSupplier: function filterSupplier(item) {
-      return item.department.hr_department_name.toLowerCase().includes(this.filterDepartmentInput.toLowerCase());
-    },
-    filterInvoice: function filterInvoice(item) {
-      return item.requisition_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
-    },
-    approvalStatus: function approvalStatus(data, k) {
-      this.dialogApproval = true;
-      this.item.id = data.id;
-      this.item.index = k;
-      console.log(this.item.id);
-    },
-    approvalConfirm: function approvalConfirm() {
-      try {
-        axios.get('/store/requisition-approval/' + this.item.id).then(function (response) {
-          $.notify(response.data.message, response.data.type);
-
-          if (response.data.type === 'success') {
-            location.reload();
-          }
-        });
-      } catch (e) {
-        console.log(e);
-      }
-    },
-    onSearchInput: function onSearchInput() {
-      var _this = this;
-
-      var req_no = this.search;
-
-      if (req_no.length === 10 && req_no !== ' ') {
-        axios.get(this.url + '/store/requisition-auto-redirect', {
-          params: {
-            req_no: req_no
-          }
-        }).then(function (response) {
-          if (response.data.type === 'success') {
-            var req_id = response.data.value.id;
-            var req_url = _this.url + '/store/issue-pending/' + req_id;
-            window.location.href = req_url;
-          } else {
-            _this.search = '';
-            var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            var recognition = new SpeechRecognition();
-            recognition.continuous = true;
-            recognition.start();
-            $("#player").html(response.data.voicetext);
-          }
-        });
-      } else {
-        console.log('Something wrong!!');
-      }
-    } // ,
-    // onItemCodeChange(item, k){
-    //     let item_length = item.item_code.length;
-    //     if(item_length === 10 && item.item_code !== ' '){
-    //         console.log(item,k);
-    //         axios.get(this.url+'/store/item-code-autocomplete', {
-    //             params: {item_code: item.item_code}
-    //         })
-    //         .then(response => {
-    //             // console.log(response.data)
-    //             if(response.data.type === 'success'){
-    //                 let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-    //                 this.getItems = resultArray;
-    //             }else{
-    //                 $.notify(response.data.message, response.data.type);
-    //                 this.getItems = [];
-    //             }
-    //         })
-    //     }else{
-    //         this.getItems = [];
-    //     }
-    // }
-
+    totalQty: function totalQty() {
+      var totalQty = 0;
+      Object.values(this.tableData.details).forEach(function (val) {
+        totalQty += parseInt(val.qty);
+      });
+      return totalQty;
+    }
   }
 });
 
@@ -23882,6 +24239,12 @@ __webpack_require__.r(__webpack_exports__);
         width: '10%',
         divider: true
       }, {
+        text: 'Delivery Status',
+        value: 'request_delivery_status',
+        align: 'center',
+        width: '10%',
+        divider: true
+      }, {
         text: 'Actions',
         value: 'actions',
         width: '5%',
@@ -23896,7 +24259,8 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {// console.log('hi');
   },
   created: function created() {
-    this.tableData = this.dbdata; // console.log(this.tableData);
+    this.tableData = this.dbdata;
+    console.log(this.tableData);
   },
   computed: {
     filteredData: function filteredData() {
@@ -49339,7 +49703,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n/* .table-footer-prepend {\n\n  margin-top: -10%;\n  height: 58px;\n  margin-left: 2% !important; \n} */\n\n/* .v-btn{\n    min-width: 0px !important;\n   \n   \n} */\n", ""]);
+exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\r\n\r\n/* .table-footer-prepend {\r\n\r\n  margin-top: -10%;\r\n  height: 58px;\r\n  margin-left: 2% !important; \r\n} */\r\n\r\n/* .v-btn{\r\n    min-width: 0px !important;\r\n   \r\n   \r\n} */\r\n", ""]);
 
 // exports
 
@@ -49529,7 +49893,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n  width: auto;\n  position: absolute;\n  z-index: 1;\n  height: auto;\n  top: 0;\n  left: 0;\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n  height: 355px;\n  overflow: auto;\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n  height: 278px;\n  overflow: auto;\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n  background: white;\n  border: 1px solid #ccc;\n  width: 100%;\n  display: flex;\n  justify-content: space-between;\n  padding: 10px;\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n  content: \"*\";\n  color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n  width: auto;\r\n  position: absolute;\r\n  z-index: 1;\r\n  height: auto;\r\n  top: 0;\r\n  left: 0;\r\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n  height: 355px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n  height: 278px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n  background: white;\r\n  border: 1px solid #ccc;\r\n  width: 100%;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  padding: 10px;\r\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n  content: \"*\";\r\n  color: red;\n}\r\n", ""]);
 
 // exports
 
@@ -49548,17 +49912,17 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n  border: none;\n  background: white;\n}\n.total[data-v-0c6d8adf] {\n  background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n  width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n  min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n  height: calc(100vh - 185px);\n  padding-bottom: 10px;\n  overflow: auto;\n  top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n  padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n  background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n  background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n  background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap !important;\n    width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\n  white-space: nowrap;\n  width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n  width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf]{\nbackground: yellow;\n}\n.modal[data-v-0c6d8adf]{\n  background: rgba(0,0,0,0.5) !important;\n}\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n  border: none;\r\n  background: white;\n}\n.total[data-v-0c6d8adf] {\r\n  background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n  width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n  min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n  height: calc(100vh - 185px);\r\n  padding-bottom: 10px;\r\n  overflow: auto;\r\n  top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n  padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n  background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n  background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n  background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap !important;\r\n    width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n  white-space: nowrap;\r\n  width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n  width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf]{\r\nbackground: yellow;\n}\n.modal[data-v-0c6d8adf]{\r\n  background: rgba(0,0,0,0.5) !important;\n}\r\n", ""]);
 
 // exports
 
 
 /***/ }),
 
-/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css&":
-/*!*************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css& ***!
-  \*************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css&":
+/*!*************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css& ***!
+  \*************************************************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -49567,7 +49931,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.relative{\n    position: relative;\n}\n.absolute{\n    position: absolute;\n}\n.order-title{\n    width: 280px;\n    background: #333;\n    color: white;\n    text-align: center;\n    margin: 0 auto;\n    border-radius: 5px;\n    border: 5px solid white;\n    box-shadow: 0 0px 2px rgba(0,0,0,0.5);\n}\n.line{\n    background-color: #333;border-radius: 5px;\n}\n.hline{\n    height: 23px;\n    width: 82%;\n    z-index:11;\n}\n.mt-100{margin-top:100px;}\n.line-mb{\n    margin: 0 auto 189px auto;\n}\n\n/************* Start :: Light Box **************/\n.light-box{\n    position: absolute;\n    top: -55px;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n}\n.bulb{\n    width: 35px;\n    height: 35px;\n    border-radius: 50%;\n    border: 5px solid #fff;\n    box-shadow: 0 0px 3px rgba(0,0,0,0.5);\n    cursor: pointer;\n}\n.handle{\n    width: 5px;\n    height: 25px;\n    background: #333;\n}\nul.color-bar {\n    list-style: none;\n    display: flex;\n    height: auto;\n    padding: 10px;\n    margin: 5px auto;\n    justify-content: center !important;\n}\n.color-bar li {\n    display: contents !important;\n    height: 30px !important;\n    margin-bottom: 5px;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n}\nspan.color-label {\n    width: 30px;\n    display: block;\n    height: 30px !important;\n    float: left;\n    margin: 0 5px;\n    border-radius: 50%;\n    cursor: pointer;\n}\n.color-bar li .bg-success:hover,.bg-success.active{\n    box-shadow: 0 0 5px 5px rgba(49, 192, 44, 1);\n}\n.color-bar li .bg-warning:hover,.bg-warning.active{\n    box-shadow: 0 0 5px 5px rgba(252, 158, 91, 1);\n}\n.color-bar li .bg-danger:hover,.bg-danger.active{\n    box-shadow: 0 0 5px 5px rgba(242, 99, 97, 1);\n}\n\n/************* Start :: Light Box **************/\n@-webkit-keyframes growProgressBar {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@keyframes growProgressBar {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@property --pgPercentage {\n  syntax: '<number>';\n  inherits: false;\n  initial-value: 0;\n}\ndiv[role=\"progressbar\"] {\n  --size: 235px;\n  --fg: #333;\n  --bg: #fff;\n  --pgPercentage: var(--value);\n  -webkit-animation: growProgressBar 3s 1 forwards;\n          animation: growProgressBar 3s 1 forwards;\n  width: var(--size);\n  height: var(--size);\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: \n    radial-gradient(closest-side, white 80%, transparent 0 99.9%, white 0),\n    conic-gradient(var(--fg) calc(var(--pgPercentage) * 1%), var(--bg) 0)\n    ;\n  font-family: Helvetica, Arial, sans-serif;\n  font-size: calc(var(--size) / 5);\n  color: var(--fg);\n  z-index: 1;\n  position: absolute;\n}\n", ""]);
+exports.push([module.i, "\n.relative[data-v-5597eab9]{\r\n    position: relative;\n}\n.absolute[data-v-5597eab9]{\r\n    position: absolute;\n}\n.order-title[data-v-5597eab9]{\r\n    width: 280px;\r\n    background: #333;\r\n    color: white;\r\n    text-align: center;\r\n    margin: 0 auto;\r\n    border-radius: 5px;\r\n    border: 5px solid white;\r\n    box-shadow: 0 0px 2px rgba(0,0,0,0.5);\n}\n.line[data-v-5597eab9]{\r\n    background-color: #333;border-radius: 5px;\n}\n.hline[data-v-5597eab9]{\r\n    height: 23px;\r\n    width: 82%;\r\n    z-index:11;\n}\n.mt-100[data-v-5597eab9]{margin-top:100px;}\n.line-mb[data-v-5597eab9]{\r\n    margin: 0 auto 189px auto;\n}\r\n\r\n/************* Start :: Light Box **************/\n.light-box[data-v-5597eab9]{\r\n    position: absolute;\r\n    top: -55px;\r\n    display: flex;\r\n    flex-direction: column;\r\n    align-items: center;\n}\n.bulb[data-v-5597eab9]{\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 50%;\r\n    border: 5px solid #fff;\r\n    box-shadow: 0 0px 3px rgba(0,0,0,0.5);\r\n    cursor: pointer;\n}\n.handle[data-v-5597eab9]{\r\n    width: 5px;\r\n    height: 25px;\r\n    background: #333;\n}\nul.color-bar[data-v-5597eab9] {\r\n    list-style: none;\r\n    display: flex;\r\n    height: auto;\r\n    padding: 10px;\r\n    margin: 5px auto;\r\n    justify-content: center !important;\n}\n.color-bar li[data-v-5597eab9] {\r\n    display: contents !important;\r\n    height: 30px !important;\r\n    margin-bottom: 5px;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\nspan.color-label[data-v-5597eab9] {\r\n    width: 30px;\r\n    display: block;\r\n    height: 30px !important;\r\n    float: left;\r\n    margin: 0 5px;\r\n    border-radius: 50%;\r\n    cursor: pointer;\n}\n.color-bar li .bg-success[data-v-5597eab9]:hover,.bg-success.active[data-v-5597eab9]{\r\n    box-shadow: 0 0 5px 5px rgba(49, 192, 44, 1);\n}\n.color-bar li .bg-warning[data-v-5597eab9]:hover,.bg-warning.active[data-v-5597eab9]{\r\n    box-shadow: 0 0 5px 5px rgba(252, 158, 91, 1);\n}\n.color-bar li .bg-danger[data-v-5597eab9]:hover,.bg-danger.active[data-v-5597eab9]{\r\n    box-shadow: 0 0 5px 5px rgba(242, 99, 97, 1);\n}\r\n\r\n/************* Start :: Light Box **************/\n@-webkit-keyframes growProgressBar-data-v-5597eab9 {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@keyframes growProgressBar-data-v-5597eab9 {\n0%, 33% { --pgPercentage: 0;\n}\n100% { --pgPercentage: var(--value);\n}\n}\n@property --pgPercentage {\r\n  syntax: '<number>';\r\n  inherits: false;\r\n  initial-value: 0;\n}\ndiv[role=\"progressbar\"][data-v-5597eab9] {\r\n  --size: 235px;\r\n  --fg: #333;\r\n  --bg: #fff;\r\n  --pgPercentage: var(--value);\r\n  -webkit-animation: growProgressBar-data-v-5597eab9 3s 1 forwards;\r\n          animation: growProgressBar-data-v-5597eab9 3s 1 forwards;\r\n  width: var(--size);\r\n  height: var(--size);\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: \r\n    radial-gradient(closest-side, white 80%, transparent 0 99.9%, white 0),\r\n    conic-gradient(var(--fg) calc(var(--pgPercentage) * 1%), var(--bg) 0)\r\n    ;\r\n  font-family: Helvetica, Arial, sans-serif;\r\n  font-size: calc(var(--size) / 5);\r\n  color: var(--fg);\r\n  z-index: 1;\r\n  position: absolute;\n}\r\n", ""]);
 
 // exports
 
@@ -49612,6 +49976,25 @@ exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.isseueslip[data-v-70ede0d4] {\r\n    size: 78mm; /* normal width */\r\n    width: 295px;\n}\n@media print {\n.isseueslip[data-v-70ede0d4] {\r\n        size: 78mm;\r\n        width: 295px;\r\n        margin: 0;\n}\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Receive/Create.vue?vue&type=style&index=0&lang=css&":
 /*!**************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Receive/Create.vue?vue&type=style&index=0&lang=css& ***!
@@ -49643,7 +50026,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.bg-white {\n    background-color: white !important;\n}\n.text-secondary-d1 {\n    color: #728299 !important;\n}\n.page-header {\n    margin: 0 0 1rem;\n    padding-bottom: 1rem;\n    padding-top: 0.5rem;\n    border-bottom: 1px dotted #e2e2e2;\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n}\n.page-title {\n    padding: 0;\n    margin: 0;\n    font-size: 1.75rem;\n    font-weight: 300;\n}\n.brc-default-l1 {\n    border-color: #dce9f0 !important;\n}\n.ml-n1,\n.mx-n1 {\n    margin-left: -0.75rem !important;\n}\n.mr-n1,\n.mx-n1 {\n    margin-right: -0.25rem !important;\n}\n.mb-4,\n.my-4 {\n    margin-bottom: 1.5rem !important;\n}\n.text-grey-m2 {\n    color: #888a8d !important;\n}\n.text-success-m2 {\n    color: #86bd68 !important;\n}\n.font-bolder,\n.text-600 {\n    font-weight: 600 !important;\n}\n.text-110 {\n    font-size: 110% !important;\n}\n.text-blue {\n    color: #478fcc !important;\n}\n.pb-25,\n.py-25 {\n    padding-bottom: 0.75rem !important;\n}\n.pt-25,\n.py-25 {\n    padding-top: 0.75rem !important;\n}\n.bgc-default-tp1 {\n    /* background-color: rgba(121, 169, 197, 0.92) !important; */\n    background-color: #15aebf !important;\n}\n.bgc-default-l4,\n.bgc-h-default-l4:hover {\n    /* background-color: #f3f8fa !important; */\n    background-color: #edfbfd !important;\n}\n.page-header .page-tools {\n    align-self: flex-end;\n}\n.btn-light {\n    color: #757984;\n    background-color: #f5f6f9;\n    border-color: #dddfe4;\n}\n.w-2 {\n    width: 1rem;\n}\n.text-120 {\n    font-size: 120% !important;\n}\n.text-primary-m1 {\n    color: #4087d4 !important;\n}\n.text-danger-m1 {\n    color: #dd4949 !important;\n}\n.text-blue-m2 {\n    color: #68a3d5 !important;\n}\n.text-150 {\n    font-size: 150% !important;\n}\n.text-60 {\n    font-size: 60% !important;\n}\n.text-grey-m1 {\n    color: #7b7d81 !important;\n}\n.align-bottom {\n    vertical-align: bottom !important;\n}\n.border-none {\n    border: none !important;\n}\n.unit-logo {\n    height: 60px;\n}\n", ""]);
+exports.push([module.i, "\n.bg-white {\r\n    background-color: white !important;\n}\n.text-secondary-d1 {\r\n    color: #728299 !important;\n}\n.page-header {\r\n    margin: 0 0 1rem;\r\n    padding-bottom: 1rem;\r\n    padding-top: 0.5rem;\r\n    border-bottom: 1px dotted #e2e2e2;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    align-items: center;\n}\n.page-title {\r\n    padding: 0;\r\n    margin: 0;\r\n    font-size: 1.75rem;\r\n    font-weight: 300;\n}\n.brc-default-l1 {\r\n    border-color: #dce9f0 !important;\n}\n.ml-n1,\r\n.mx-n1 {\r\n    margin-left: -0.75rem !important;\n}\n.mr-n1,\r\n.mx-n1 {\r\n    margin-right: -0.25rem !important;\n}\n.mb-4,\r\n.my-4 {\r\n    margin-bottom: 1.5rem !important;\n}\n.text-grey-m2 {\r\n    color: #888a8d !important;\n}\n.text-success-m2 {\r\n    color: #86bd68 !important;\n}\n.font-bolder,\r\n.text-600 {\r\n    font-weight: 600 !important;\n}\n.text-110 {\r\n    font-size: 110% !important;\n}\n.text-blue {\r\n    color: #478fcc !important;\n}\n.pb-25,\r\n.py-25 {\r\n    padding-bottom: 0.75rem !important;\n}\n.pt-25,\r\n.py-25 {\r\n    padding-top: 0.75rem !important;\n}\n.bgc-default-tp1 {\r\n    /* background-color: rgba(121, 169, 197, 0.92) !important; */\r\n    background-color: #15aebf !important;\n}\n.bgc-default-l4,\r\n.bgc-h-default-l4:hover {\r\n    /* background-color: #f3f8fa !important; */\r\n    background-color: #edfbfd !important;\n}\n.page-header .page-tools {\r\n    align-self: flex-end;\n}\n.btn-light {\r\n    color: #757984;\r\n    background-color: #f5f6f9;\r\n    border-color: #dddfe4;\n}\n.w-2 {\r\n    width: 1rem;\n}\n.text-120 {\r\n    font-size: 120% !important;\n}\n.text-primary-m1 {\r\n    color: #4087d4 !important;\n}\n.text-danger-m1 {\r\n    color: #dd4949 !important;\n}\n.text-blue-m2 {\r\n    color: #68a3d5 !important;\n}\n.text-150 {\r\n    font-size: 150% !important;\n}\n.text-60 {\r\n    font-size: 60% !important;\n}\n.text-grey-m1 {\r\n    color: #7b7d81 !important;\n}\n.align-bottom {\r\n    vertical-align: bottom !important;\n}\n.border-none {\r\n    border: none !important;\n}\n.unit-logo {\r\n    height: 60px;\n}\r\n", ""]);
 
 // exports
 
@@ -49700,7 +50083,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.unit-logo {\n    height: 60px;\n}\n.print_footer_address {\n    display: none;\n}\n", ""]);
+exports.push([module.i, "\n.unit-logo {\r\n    height: 60px;\n}\n.print_footer_address {\r\n    display: none;\n}\r\n", ""]);
 
 // exports
 
@@ -49738,7 +50121,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.stock_regular {\n  color:white !important;\n  background:#0692a2 !important;\n}\n.text-white{\n    color:white !important;\n}\n", ""]);
+exports.push([module.i, "\n.stock_regular {\r\n  color:white !important;\r\n  background:#0692a2 !important;\n}\n.text-white{\r\n    color:white !important;\n}\r\n", ""]);
 
 // exports
 
@@ -103213,15 +103596,15 @@ if(false) {}
 
 /***/ }),
 
-/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css&":
-/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css& ***!
-  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
 
-var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./TrafficLightModal.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css&");
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -103282,6 +103665,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./PendingCreate.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingCreate.vue?vue&type=style&index=0&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css&":
+/*!*********************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css& ***!
+  \*********************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -133656,10 +134069,10 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&":
-/*!**********************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9& ***!
-  \**********************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&scoped=true&":
+/*!**********************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&scoped=true& ***!
+  \**********************************************************************************************************************************************************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -136072,10 +136485,10 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&":
-/*!**************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4& ***!
-  \**************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&scoped=true&":
+/*!**************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&scoped=true& ***!
+  \**************************************************************************************************************************************************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -136087,605 +136500,796 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  return _c("div", { staticClass: "row" }, [
+  return _c(
+    "div",
+    { staticClass: "row" },
+    [
+      _c(
+        "div",
+        { staticClass: "col-sm-12" },
+        [
+          _c(
+            "div",
+            { staticClass: "panel panel-info" },
+            [
+              _c(
+                "v-app",
+                [
+                  _c(
+                    "v-main",
+                    [
+                      _c(
+                        "v-row",
+                        [
+                          _c("v-col", [
+                            _c(
+                              "div",
+                              { staticClass: "panel-heading" },
+                              [
+                                _c(
+                                  "v-card-title",
+                                  { staticClass: "custom-header" },
+                                  [
+                                    _vm._v(
+                                      "\n                                    Issue Pending List\n                                    "
+                                    ),
+                                    _c("v-spacer"),
+                                    _vm._v(" "),
+                                    _c("v-text-field", {
+                                      staticClass: "search-modify",
+                                      attrs: {
+                                        autofocus: "",
+                                        "append-icon": "mdi-magnify",
+                                        label: "Search",
+                                        "single-line": "",
+                                        "hide-details": "",
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          return _vm.onSearchInput()
+                                        },
+                                      },
+                                      model: {
+                                        value: _vm.search,
+                                        callback: function ($$v) {
+                                          _vm.search = $$v
+                                        },
+                                        expression: "search",
+                                      },
+                                    }),
+                                  ],
+                                  1
+                                ),
+                              ],
+                              1
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "panel-body" },
+                              [
+                                _c("v-data-table", {
+                                  staticClass: "elevation-2",
+                                  attrs: {
+                                    headers: _vm.headers,
+                                    items: _vm.filteredData,
+                                    "items-per-page": 5,
+                                    search: _vm.search,
+                                  },
+                                  scopedSlots: _vm._u([
+                                    {
+                                      key: "header.unit.hr_unit_name",
+                                      fn: function (ref) {
+                                        var header = ref.header
+                                        return [
+                                          _vm._v(
+                                            "\n                                        " +
+                                              _vm._s(header.text) +
+                                              "\n                                        "
+                                          ),
+                                          _c(
+                                            "v-menu",
+                                            {
+                                              attrs: {
+                                                "offset-y": "",
+                                                "close-on-content-click": false,
+                                              },
+                                              scopedSlots: _vm._u(
+                                                [
+                                                  {
+                                                    key: "activator",
+                                                    fn: function (ref) {
+                                                      var on = ref.on
+                                                      var attrs = ref.attrs
+                                                      return [
+                                                        _c(
+                                                          "v-btn",
+                                                          _vm._g(
+                                                            _vm._b(
+                                                              {
+                                                                attrs: {
+                                                                  icon: "",
+                                                                },
+                                                              },
+                                                              "v-btn",
+                                                              attrs,
+                                                              false
+                                                            ),
+                                                            on
+                                                          ),
+                                                          [
+                                                            _c(
+                                                              "v-icon",
+                                                              {
+                                                                attrs: {
+                                                                  small: "",
+                                                                  color:
+                                                                    _vm.filterUnitInput
+                                                                      ? "#089bab"
+                                                                      : "",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "\n                                                        mdi-filter\n                                                    "
+                                                                ),
+                                                              ]
+                                                            ),
+                                                          ],
+                                                          1
+                                                        ),
+                                                      ]
+                                                    },
+                                                  },
+                                                ],
+                                                null,
+                                                true
+                                              ),
+                                            },
+                                            [
+                                              _vm._v(" "),
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticStyle: {
+                                                    "background-color": "white",
+                                                    width: "280px",
+                                                  },
+                                                },
+                                                [
+                                                  _c("v-text-field", {
+                                                    staticClass: "pa-4",
+                                                    attrs: {
+                                                      autofocus: "",
+                                                      type: "text",
+                                                      label:
+                                                        "Enter the search term",
+                                                    },
+                                                    model: {
+                                                      value:
+                                                        _vm.filterUnitInput,
+                                                      callback: function ($$v) {
+                                                        _vm.filterUnitInput =
+                                                          $$v
+                                                      },
+                                                      expression:
+                                                        "\n                                                        filterUnitInput\n                                                    ",
+                                                    },
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "v-btn",
+                                                    {
+                                                      staticClass: "ml-2 mb-2",
+                                                      attrs: {
+                                                        small: "",
+                                                        text: "",
+                                                        color: "primary",
+                                                      },
+                                                      on: {
+                                                        click: function (
+                                                          $event
+                                                        ) {
+                                                          _vm.filterUnitInput =
+                                                            ""
+                                                        },
+                                                      },
+                                                    },
+                                                    [_vm._v("Clean")]
+                                                  ),
+                                                ],
+                                                1
+                                              ),
+                                            ]
+                                          ),
+                                        ]
+                                      },
+                                    },
+                                    {
+                                      key: "header.supplier.sup_name",
+                                      fn: function (ref) {
+                                        var header = ref.header
+                                        return [
+                                          _vm._v(
+                                            "\n                                        " +
+                                              _vm._s(header.text) +
+                                              "\n                                        "
+                                          ),
+                                          _c(
+                                            "v-menu",
+                                            {
+                                              attrs: {
+                                                "offset-y": "",
+                                                "close-on-content-click": false,
+                                              },
+                                              scopedSlots: _vm._u(
+                                                [
+                                                  {
+                                                    key: "activator",
+                                                    fn: function (ref) {
+                                                      var on = ref.on
+                                                      var attrs = ref.attrs
+                                                      return [
+                                                        _c(
+                                                          "v-btn",
+                                                          _vm._g(
+                                                            _vm._b(
+                                                              {
+                                                                attrs: {
+                                                                  icon: "",
+                                                                },
+                                                              },
+                                                              "v-btn",
+                                                              attrs,
+                                                              false
+                                                            ),
+                                                            on
+                                                          ),
+                                                          [
+                                                            _c(
+                                                              "v-icon",
+                                                              {
+                                                                attrs: {
+                                                                  small: "",
+                                                                  color:
+                                                                    _vm.filterDepartmentInput
+                                                                      ? "#089bab"
+                                                                      : "",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "\n                                                        mdi-filter\n                                                    "
+                                                                ),
+                                                              ]
+                                                            ),
+                                                          ],
+                                                          1
+                                                        ),
+                                                      ]
+                                                    },
+                                                  },
+                                                ],
+                                                null,
+                                                true
+                                              ),
+                                            },
+                                            [
+                                              _vm._v(" "),
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticStyle: {
+                                                    "background-color": "white",
+                                                    width: "280px",
+                                                  },
+                                                },
+                                                [
+                                                  _c("v-text-field", {
+                                                    staticClass: "pa-4",
+                                                    attrs: {
+                                                      autofocus: "",
+                                                      type: "text",
+                                                      label:
+                                                        "Enter the search term",
+                                                    },
+                                                    model: {
+                                                      value:
+                                                        _vm.filterDepartmentInput,
+                                                      callback: function ($$v) {
+                                                        _vm.filterDepartmentInput =
+                                                          $$v
+                                                      },
+                                                      expression:
+                                                        "\n                                                        filterDepartmentInput\n                                                    ",
+                                                    },
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "v-btn",
+                                                    {
+                                                      staticClass: "ml-2 mb-2",
+                                                      attrs: {
+                                                        small: "",
+                                                        text: "",
+                                                        color: "primary",
+                                                      },
+                                                      on: {
+                                                        click: function (
+                                                          $event
+                                                        ) {
+                                                          _vm.filterDepartmentInput =
+                                                            ""
+                                                        },
+                                                      },
+                                                    },
+                                                    [_vm._v("Clean")]
+                                                  ),
+                                                ],
+                                                1
+                                              ),
+                                            ]
+                                          ),
+                                        ]
+                                      },
+                                    },
+                                    {
+                                      key: "header.requisition_no",
+                                      fn: function (ref) {
+                                        var header = ref.header
+                                        return [
+                                          _vm._v(
+                                            "\n                                        " +
+                                              _vm._s(header.text) +
+                                              "\n                                        "
+                                          ),
+                                          _c(
+                                            "v-menu",
+                                            {
+                                              attrs: {
+                                                "offset-y": "",
+                                                "close-on-content-click": false,
+                                              },
+                                              scopedSlots: _vm._u(
+                                                [
+                                                  {
+                                                    key: "activator",
+                                                    fn: function (ref) {
+                                                      var on = ref.on
+                                                      var attrs = ref.attrs
+                                                      return [
+                                                        _c(
+                                                          "v-btn",
+                                                          _vm._g(
+                                                            _vm._b(
+                                                              {
+                                                                attrs: {
+                                                                  icon: "",
+                                                                },
+                                                              },
+                                                              "v-btn",
+                                                              attrs,
+                                                              false
+                                                            ),
+                                                            on
+                                                          ),
+                                                          [
+                                                            _c(
+                                                              "v-icon",
+                                                              {
+                                                                attrs: {
+                                                                  small: "",
+                                                                  color:
+                                                                    _vm.filterInvoiceInput
+                                                                      ? "#089bab"
+                                                                      : "",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "\n                                                        mdi-filter\n                                                    "
+                                                                ),
+                                                              ]
+                                                            ),
+                                                          ],
+                                                          1
+                                                        ),
+                                                      ]
+                                                    },
+                                                  },
+                                                ],
+                                                null,
+                                                true
+                                              ),
+                                            },
+                                            [
+                                              _vm._v(" "),
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticStyle: {
+                                                    "background-color": "white",
+                                                    width: "200px",
+                                                  },
+                                                },
+                                                [
+                                                  _c("v-text-field", {
+                                                    staticClass: "pa-4",
+                                                    attrs: {
+                                                      autofocus: "",
+                                                      type: "text",
+                                                      label:
+                                                        "Enter the search term",
+                                                    },
+                                                    model: {
+                                                      value:
+                                                        _vm.filterInvoiceInput,
+                                                      callback: function ($$v) {
+                                                        _vm.filterInvoiceInput =
+                                                          $$v
+                                                      },
+                                                      expression:
+                                                        "\n                                                        filterInvoiceInput\n                                                    ",
+                                                    },
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "v-btn",
+                                                    {
+                                                      staticClass: "ml-2 mb-2",
+                                                      attrs: {
+                                                        small: "",
+                                                        text: "",
+                                                        color: "primary",
+                                                      },
+                                                      on: {
+                                                        click: function (
+                                                          $event
+                                                        ) {
+                                                          _vm.filterInvoiceInput =
+                                                            ""
+                                                        },
+                                                      },
+                                                    },
+                                                    [_vm._v("Clean")]
+                                                  ),
+                                                ],
+                                                1
+                                              ),
+                                            ]
+                                          ),
+                                        ]
+                                      },
+                                    },
+                                    {
+                                      key: "item.index",
+                                      fn: function (ref) {
+                                        var item = ref.item
+                                        return [
+                                          _vm._v(
+                                            "\n                                        " +
+                                              _vm._s(
+                                                _vm.tableData.indexOf(item) + 1
+                                              ) +
+                                              "\n                                    "
+                                          ),
+                                        ]
+                                      },
+                                    },
+                                    {
+                                      key: "item.actions",
+                                      fn: function (ref) {
+                                        var item = ref.item
+                                        return [
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass:
+                                                "btn btn-xs btn-primary text-white article-update",
+                                              attrs: {
+                                                type: "button",
+                                                href:
+                                                  "/store/requisition/" +
+                                                  item.id +
+                                                  "?send=issue",
+                                              },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "ace-icon fa fa-eye bigger-120",
+                                              }),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass:
+                                                "btn btn-xs btn-success text-white",
+                                              attrs: {
+                                                href:
+                                                  _vm.url +
+                                                  "/store/issue-pending/" +
+                                                  item.id,
+                                              },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass: "fa fa-edit",
+                                              }),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "button",
+                                            {
+                                              staticClass:
+                                                "btn btn-xs btn-primary",
+                                              attrs: {
+                                                type: "button",
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  "Print Report",
+                                              },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.printFunction(item)
+                                                },
+                                              },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass: "las la-print",
+                                              }),
+                                            ]
+                                          ),
+                                        ]
+                                      },
+                                    },
+                                  ]),
+                                }),
+                              ],
+                              1
+                            ),
+                          ]),
+                        ],
+                        1
+                      ),
+                    ],
+                    1
+                  ),
+                  _vm._v(" "),
+                  _c("div", {
+                    staticClass:
+                      "table-footer-prepend d-flex pl-2 align-center",
+                  }),
+                ],
+                1
+              ),
+            ],
+            1
+          ),
+          _vm._v(" "),
+          _c(
+            "v-dialog",
+            {
+              attrs: { "max-width": "500px" },
+              model: {
+                value: _vm.dialogApproval,
+                callback: function ($$v) {
+                  _vm.dialogApproval = $$v
+                },
+                expression: "dialogApproval",
+              },
+            },
+            [
+              _c(
+                "v-card",
+                [
+                  _c(
+                    "v-card-title",
+                    { staticClass: "font-weight-bold text-center" },
+                    [_vm._v("You want to approve this requisition?")]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "v-card-actions",
+                    [
+                      _c("v-spacer"),
+                      _vm._v(" "),
+                      _c(
+                        "v-btn",
+                        {
+                          attrs: { color: "blue darken-1", text: "" },
+                          on: {
+                            click: function ($event) {
+                              _vm.dialogApproval = false
+                            },
+                          },
+                        },
+                        [_vm._v("Cancel")]
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "v-btn",
+                        {
+                          attrs: { color: "blue darken-1", text: "" },
+                          on: { click: _vm.approvalConfirm },
+                        },
+                        [_vm._v("OK")]
+                      ),
+                      _vm._v(" "),
+                      _c("v-spacer"),
+                    ],
+                    1
+                  ),
+                ],
+                1
+              ),
+            ],
+            1
+          ),
+        ],
+        1
+      ),
+      _vm._v(" "),
+      _vm.slipstatus
+        ? _c("issueslip", {
+            staticClass: "slippart",
+            staticStyle: { display: "none" },
+            attrs: { dbdata: _vm.slipdata },
+          })
+        : _vm._e(),
+    ],
+    1
+  )
+}
+var staticRenderFns = []
+render._withStripped = true
+
+
+
+/***/ }),
+
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=template&id=360feda9&scoped=true&":
+/*!************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=template&id=360feda9&scoped=true& ***!
+  \************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c("div", { staticClass: "isseueslip", attrs: { id: "printArea" } }, [
     _c(
       "div",
-      { staticClass: "col-sm-12" },
+      {
+        staticClass: "card mb-3",
+        staticStyle: { "max-width": "30rem", border: "1px dashed black" },
+      },
       [
         _c(
           "div",
-          { staticClass: "panel panel-info" },
-          [
-            _c(
-              "v-app",
-              [
-                _c(
-                  "v-main",
-                  [
-                    _c(
-                      "v-row",
-                      [
-                        _c("v-col", [
-                          _c(
-                            "div",
-                            { staticClass: "panel-heading" },
-                            [
-                              _c(
-                                "v-card-title",
-                                { staticClass: "custom-header" },
-                                [
-                                  _vm._v(
-                                    "\n                                                    Issue Pending List\n                                                    "
-                                  ),
-                                  _c("v-spacer"),
-                                  _vm._v(" "),
-                                  _c("v-text-field", {
-                                    staticClass: "search-modify",
-                                    attrs: {
-                                      autofocus: "",
-                                      "append-icon": "mdi-magnify",
-                                      label: "Search",
-                                      "single-line": "",
-                                      "hide-details": "",
-                                    },
-                                    on: {
-                                      input: function ($event) {
-                                        return _vm.onSearchInput()
-                                      },
-                                    },
-                                    model: {
-                                      value: _vm.search,
-                                      callback: function ($$v) {
-                                        _vm.search = $$v
-                                      },
-                                      expression: "search",
-                                    },
-                                  }),
-                                ],
-                                1
-                              ),
-                            ],
-                            1
-                          ),
-                          _vm._v(" "),
-                          _c(
-                            "div",
-                            { staticClass: "panel-body " },
-                            [
-                              _c("v-data-table", {
-                                staticClass: "elevation-2",
-                                attrs: {
-                                  headers: _vm.headers,
-                                  items: _vm.filteredData,
-                                  "items-per-page": 5,
-                                  search: _vm.search,
-                                },
-                                scopedSlots: _vm._u([
-                                  {
-                                    key: "header.unit.hr_unit_name",
-                                    fn: function (ref) {
-                                      var header = ref.header
-                                      return [
-                                        _vm._v(
-                                          "\n                                                    " +
-                                            _vm._s(header.text) +
-                                            "\n                                                    "
-                                        ),
-                                        _c(
-                                          "v-menu",
-                                          {
-                                            attrs: {
-                                              "offset-y": "",
-                                              "close-on-content-click": false,
-                                            },
-                                            scopedSlots: _vm._u(
-                                              [
-                                                {
-                                                  key: "activator",
-                                                  fn: function (ref) {
-                                                    var on = ref.on
-                                                    var attrs = ref.attrs
-                                                    return [
-                                                      _c(
-                                                        "v-btn",
-                                                        _vm._g(
-                                                          _vm._b(
-                                                            {
-                                                              attrs: {
-                                                                icon: "",
-                                                              },
-                                                            },
-                                                            "v-btn",
-                                                            attrs,
-                                                            false
-                                                          ),
-                                                          on
-                                                        ),
-                                                        [
-                                                          _c(
-                                                            "v-icon",
-                                                            {
-                                                              attrs: {
-                                                                small: "",
-                                                                color:
-                                                                  _vm.filterUnitInput
-                                                                    ? "#089bab"
-                                                                    : "",
-                                                              },
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                "\n                                                            mdi-filter\n                                                        "
-                                                              ),
-                                                            ]
-                                                          ),
-                                                        ],
-                                                        1
-                                                      ),
-                                                    ]
-                                                  },
-                                                },
-                                              ],
-                                              null,
-                                              true
-                                            ),
-                                          },
-                                          [
-                                            _vm._v(" "),
-                                            _c(
-                                              "div",
-                                              {
-                                                staticStyle: {
-                                                  "background-color": "white",
-                                                  width: "280px",
-                                                },
-                                              },
-                                              [
-                                                _c("v-text-field", {
-                                                  staticClass: "pa-4",
-                                                  attrs: {
-                                                    autofocus: "",
-                                                    type: "text",
-                                                    label:
-                                                      "Enter the search term",
-                                                  },
-                                                  model: {
-                                                    value: _vm.filterUnitInput,
-                                                    callback: function ($$v) {
-                                                      _vm.filterUnitInput = $$v
-                                                    },
-                                                    expression:
-                                                      "filterUnitInput",
-                                                  },
-                                                }),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "v-btn",
-                                                  {
-                                                    staticClass: "ml-2 mb-2",
-                                                    attrs: {
-                                                      small: "",
-                                                      text: "",
-                                                      color: "primary",
-                                                    },
-                                                    on: {
-                                                      click: function ($event) {
-                                                        _vm.filterUnitInput = ""
-                                                      },
-                                                    },
-                                                  },
-                                                  [_vm._v("Clean")]
-                                                ),
-                                              ],
-                                              1
-                                            ),
-                                          ]
-                                        ),
-                                      ]
-                                    },
-                                  },
-                                  {
-                                    key: "header.supplier.sup_name",
-                                    fn: function (ref) {
-                                      var header = ref.header
-                                      return [
-                                        _vm._v(
-                                          "\n                                                    " +
-                                            _vm._s(header.text) +
-                                            "\n                                                    "
-                                        ),
-                                        _c(
-                                          "v-menu",
-                                          {
-                                            attrs: {
-                                              "offset-y": "",
-                                              "close-on-content-click": false,
-                                            },
-                                            scopedSlots: _vm._u(
-                                              [
-                                                {
-                                                  key: "activator",
-                                                  fn: function (ref) {
-                                                    var on = ref.on
-                                                    var attrs = ref.attrs
-                                                    return [
-                                                      _c(
-                                                        "v-btn",
-                                                        _vm._g(
-                                                          _vm._b(
-                                                            {
-                                                              attrs: {
-                                                                icon: "",
-                                                              },
-                                                            },
-                                                            "v-btn",
-                                                            attrs,
-                                                            false
-                                                          ),
-                                                          on
-                                                        ),
-                                                        [
-                                                          _c(
-                                                            "v-icon",
-                                                            {
-                                                              attrs: {
-                                                                small: "",
-                                                                color:
-                                                                  _vm.filterDepartmentInput
-                                                                    ? "#089bab"
-                                                                    : "",
-                                                              },
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                "\n                                                            mdi-filter\n                                                        "
-                                                              ),
-                                                            ]
-                                                          ),
-                                                        ],
-                                                        1
-                                                      ),
-                                                    ]
-                                                  },
-                                                },
-                                              ],
-                                              null,
-                                              true
-                                            ),
-                                          },
-                                          [
-                                            _vm._v(" "),
-                                            _c(
-                                              "div",
-                                              {
-                                                staticStyle: {
-                                                  "background-color": "white",
-                                                  width: "280px",
-                                                },
-                                              },
-                                              [
-                                                _c("v-text-field", {
-                                                  staticClass: "pa-4",
-                                                  attrs: {
-                                                    autofocus: "",
-                                                    type: "text",
-                                                    label:
-                                                      "Enter the search term",
-                                                  },
-                                                  model: {
-                                                    value:
-                                                      _vm.filterDepartmentInput,
-                                                    callback: function ($$v) {
-                                                      _vm.filterDepartmentInput =
-                                                        $$v
-                                                    },
-                                                    expression:
-                                                      "filterDepartmentInput",
-                                                  },
-                                                }),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "v-btn",
-                                                  {
-                                                    staticClass: "ml-2 mb-2",
-                                                    attrs: {
-                                                      small: "",
-                                                      text: "",
-                                                      color: "primary",
-                                                    },
-                                                    on: {
-                                                      click: function ($event) {
-                                                        _vm.filterDepartmentInput =
-                                                          ""
-                                                      },
-                                                    },
-                                                  },
-                                                  [_vm._v("Clean")]
-                                                ),
-                                              ],
-                                              1
-                                            ),
-                                          ]
-                                        ),
-                                      ]
-                                    },
-                                  },
-                                  {
-                                    key: "header.requisition_no",
-                                    fn: function (ref) {
-                                      var header = ref.header
-                                      return [
-                                        _vm._v(
-                                          "\n                                                    " +
-                                            _vm._s(header.text) +
-                                            "\n                                                    "
-                                        ),
-                                        _c(
-                                          "v-menu",
-                                          {
-                                            attrs: {
-                                              "offset-y": "",
-                                              "close-on-content-click": false,
-                                            },
-                                            scopedSlots: _vm._u(
-                                              [
-                                                {
-                                                  key: "activator",
-                                                  fn: function (ref) {
-                                                    var on = ref.on
-                                                    var attrs = ref.attrs
-                                                    return [
-                                                      _c(
-                                                        "v-btn",
-                                                        _vm._g(
-                                                          _vm._b(
-                                                            {
-                                                              attrs: {
-                                                                icon: "",
-                                                              },
-                                                            },
-                                                            "v-btn",
-                                                            attrs,
-                                                            false
-                                                          ),
-                                                          on
-                                                        ),
-                                                        [
-                                                          _c(
-                                                            "v-icon",
-                                                            {
-                                                              attrs: {
-                                                                small: "",
-                                                                color:
-                                                                  _vm.filterInvoiceInput
-                                                                    ? "#089bab"
-                                                                    : "",
-                                                              },
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                "\n                                                            mdi-filter\n                                                        "
-                                                              ),
-                                                            ]
-                                                          ),
-                                                        ],
-                                                        1
-                                                      ),
-                                                    ]
-                                                  },
-                                                },
-                                              ],
-                                              null,
-                                              true
-                                            ),
-                                          },
-                                          [
-                                            _vm._v(" "),
-                                            _c(
-                                              "div",
-                                              {
-                                                staticStyle: {
-                                                  "background-color": "white",
-                                                  width: "200px",
-                                                },
-                                              },
-                                              [
-                                                _c("v-text-field", {
-                                                  staticClass: "pa-4",
-                                                  attrs: {
-                                                    autofocus: "",
-                                                    type: "text",
-                                                    label:
-                                                      "Enter the search term",
-                                                  },
-                                                  model: {
-                                                    value:
-                                                      _vm.filterInvoiceInput,
-                                                    callback: function ($$v) {
-                                                      _vm.filterInvoiceInput =
-                                                        $$v
-                                                    },
-                                                    expression:
-                                                      "filterInvoiceInput",
-                                                  },
-                                                }),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "v-btn",
-                                                  {
-                                                    staticClass: "ml-2 mb-2",
-                                                    attrs: {
-                                                      small: "",
-                                                      text: "",
-                                                      color: "primary",
-                                                    },
-                                                    on: {
-                                                      click: function ($event) {
-                                                        _vm.filterInvoiceInput =
-                                                          ""
-                                                      },
-                                                    },
-                                                  },
-                                                  [_vm._v("Clean")]
-                                                ),
-                                              ],
-                                              1
-                                            ),
-                                          ]
-                                        ),
-                                      ]
-                                    },
-                                  },
-                                  {
-                                    key: "item.index",
-                                    fn: function (ref) {
-                                      var item = ref.item
-                                      return [
-                                        _vm._v(
-                                          "\n                                                    " +
-                                            _vm._s(
-                                              _vm.tableData.indexOf(item) + 1
-                                            ) +
-                                            "\n                                                "
-                                        ),
-                                      ]
-                                    },
-                                  },
-                                  {
-                                    key: "item.actions",
-                                    fn: function (ref) {
-                                      var item = ref.item
-                                      return [
-                                        _c(
-                                          "a",
-                                          {
-                                            staticClass:
-                                              "btn btn-xs btn-primary text-white article-update",
-                                            attrs: {
-                                              type: "button",
-                                              href:
-                                                "/store/requisition/" +
-                                                item.id +
-                                                "?send=issue",
-                                            },
-                                          },
-                                          [
-                                            _c("i", {
-                                              staticClass:
-                                                "ace-icon fa fa-eye bigger-120",
-                                            }),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "a",
-                                          {
-                                            staticClass:
-                                              "btn btn-xs btn-success text-white",
-                                            attrs: {
-                                              href:
-                                                _vm.url +
-                                                "/store/issue-pending/" +
-                                                item.id,
-                                            },
-                                          },
-                                          [
-                                            _c("i", {
-                                              staticClass: "fa fa-edit",
-                                            }),
-                                          ]
-                                        ),
-                                      ]
-                                    },
-                                  },
-                                ]),
-                              }),
-                            ],
-                            1
-                          ),
-                        ]),
-                      ],
-                      1
-                    ),
-                  ],
-                  1
-                ),
-                _vm._v(" "),
-                _c("div", {
-                  staticClass: "table-footer-prepend d-flex pl-2 align-center",
-                }),
-              ],
-              1
-            ),
-          ],
-          1
+          {
+            staticClass:
+              "card-header bg-transparent border-success text-center",
+          },
+          [_vm._v("\n            MBM ERP\n        ")]
         ),
         _vm._v(" "),
-        _c(
-          "v-dialog",
-          {
-            attrs: { "max-width": "500px" },
-            model: {
-              value: _vm.dialogApproval,
-              callback: function ($$v) {
-                _vm.dialogApproval = $$v
-              },
-              expression: "dialogApproval",
-            },
-          },
-          [
+        _c("div", { staticClass: "card-body text-success" }, [
+          _c("h5", { staticClass: "card-title" }, [
+            _c("table", [
+              _c("tr", [
+                _c("td", { staticClass: "font-weight-bold pr-2" }, [
+                  _vm._v(
+                    "\n                            Requisition By\n                        "
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("td", [_vm._v(_vm._s(_vm.tableData.created_by.name))]),
+              ]),
+              _vm._v(" "),
+              _c("tr", [
+                _c("td", { staticClass: "font-weight-bold" }, [
+                  _vm._v("Department"),
+                ]),
+                _vm._v(" "),
+                _c("td", [_vm._v(_vm._s(_vm.tableData.department_name))]),
+              ]),
+            ]),
+          ]),
+          _vm._v(" "),
+          _c("table", { staticClass: "table table-bordered" }, [
+            _vm._m(0),
+            _vm._v(" "),
             _c(
-              "v-card",
-              [
-                _c(
-                  "v-card-title",
-                  { staticClass: "font-weight-bold text-center" },
-                  [_vm._v("You want to approve this requisition?")]
-                ),
+              "tbody",
+              { staticClass: "text-95 text-secondary-d3" },
+              _vm._l(_vm.tableData.details, function (item, index) {
+                return _c("tr", { key: index }, [
+                  _c("td", [_vm._v(_vm._s(item.item_name))]),
+                  _vm._v(" "),
+                  _c("td", [_vm._v(_vm._s(item.uom_name))]),
+                  _vm._v(" "),
+                  _c("td", { staticClass: "text-right" }, [
+                    _vm._v(_vm._s(item.qty)),
+                  ]),
+                ])
+              }),
+              0
+            ),
+            _vm._v(" "),
+            _c("tfoot", [
+              _c("tr", [
+                _c("th"),
+                _vm._v(" "),
+                _c("th", [_vm._v("Total")]),
                 _vm._v(" "),
                 _c(
-                  "v-card-actions",
-                  [
-                    _c("v-spacer"),
-                    _vm._v(" "),
-                    _c(
-                      "v-btn",
-                      {
-                        attrs: { color: "blue darken-1", text: "" },
-                        on: {
-                          click: function ($event) {
-                            _vm.dialogApproval = false
-                          },
-                        },
-                      },
-                      [_vm._v("Cancel")]
-                    ),
-                    _vm._v(" "),
-                    _c(
-                      "v-btn",
-                      {
-                        attrs: { color: "blue darken-1", text: "" },
-                        on: { click: _vm.approvalConfirm },
-                      },
-                      [_vm._v("OK")]
-                    ),
-                    _vm._v(" "),
-                    _c("v-spacer"),
-                  ],
-                  1
+                  "th",
+                  {
+                    staticClass: "text-right",
+                    domProps: { innerHTML: _vm._s(_vm.totalQty()) },
+                  },
+                  [_vm._v("1000")]
                 ),
-              ],
-              1
-            ),
+              ]),
+            ]),
+          ]),
+        ]),
+        _vm._v(" "),
+        _c(
+          "div",
+          {
+            staticClass:
+              "card-footer bg-transparent border-success text-center",
+          },
+          [
+            _c("barcode", {
+              staticStyle: { height: "100px !important" },
+              attrs: {
+                value: _vm.tableData.requisition_no,
+                tag: "svg",
+                options: {
+                  height: 20,
+                  width: 1,
+                  displayValue: false,
+                },
+              },
+            }),
           ],
           1
         ),
-      ],
-      1
+      ]
     ),
   ])
 }
-var staticRenderFns = []
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", { staticClass: "table-head" }, [
+      _c("tr", [
+        _c("th", { staticClass: "text-110 w-50" }, [_vm._v("Item")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-110 w-25" }, [_vm._v("UOM")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-110 w-25" }, [_vm._v("Qty")]),
+      ]),
+    ])
+  },
+]
 render._withStripped = true
 
 
@@ -218602,9 +219206,9 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _TrafficLightModal_vue_vue_type_template_id_5597eab9___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TrafficLightModal.vue?vue&type=template&id=5597eab9& */ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&");
+/* harmony import */ var _TrafficLightModal_vue_vue_type_template_id_5597eab9_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TrafficLightModal.vue?vue&type=template&id=5597eab9&scoped=true& */ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&scoped=true&");
 /* harmony import */ var _TrafficLightModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TrafficLightModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _TrafficLightModal_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TrafficLightModal.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css&");
+/* empty/unused harmony star reexport *//* harmony import */ var _TrafficLightModal_vue_vue_type_style_index_0_id_5597eab9_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css& */ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css&");
 /* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
@@ -218616,11 +219220,11 @@ __webpack_require__.r(__webpack_exports__);
 
 var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _TrafficLightModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _TrafficLightModal_vue_vue_type_template_id_5597eab9___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _TrafficLightModal_vue_vue_type_template_id_5597eab9___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  _TrafficLightModal_vue_vue_type_template_id_5597eab9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _TrafficLightModal_vue_vue_type_template_id_5597eab9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
   false,
   null,
-  null,
+  "5597eab9",
   null
   
 )
@@ -218646,35 +219250,35 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css&":
-/*!******************************************************************************************************!*\
-  !*** ./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css& ***!
-  \******************************************************************************************************/
+/***/ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css&":
+/*!******************************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css& ***!
+  \******************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./TrafficLightModal.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&lang=css&");
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_id_5597eab9_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=style&index=0&id=5597eab9&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_id_5597eab9_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_id_5597eab9_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_id_5597eab9_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_style_index_0_id_5597eab9_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
 
 
 /***/ }),
 
-/***/ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&":
-/*!****************************************************************************************************!*\
-  !*** ./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9& ***!
-  \****************************************************************************************************/
+/***/ "./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&scoped=true&":
+/*!****************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&scoped=true& ***!
+  \****************************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_template_id_5597eab9___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./TrafficLightModal.vue?vue&type=template&id=5597eab9& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_template_id_5597eab9___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_template_id_5597eab9_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./TrafficLightModal.vue?vue&type=template&id=5597eab9&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/TrafficLightModal.vue?vue&type=template&id=5597eab9&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_template_id_5597eab9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_template_id_5597eab9___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_TrafficLightModal_vue_vue_type_template_id_5597eab9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 
@@ -218932,9 +219536,11 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _PendingList_vue_vue_type_template_id_70ede0d4___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./PendingList.vue?vue&type=template&id=70ede0d4& */ "./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&");
+/* harmony import */ var _PendingList_vue_vue_type_template_id_70ede0d4_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./PendingList.vue?vue&type=template&id=70ede0d4&scoped=true& */ "./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&scoped=true&");
 /* harmony import */ var _PendingList_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./PendingList.vue?vue&type=script&lang=js& */ "./resources/js/components/Store/Issue/PendingList.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _PendingList_vue_vue_type_style_index_0_id_70ede0d4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css& */ "./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -218942,13 +219548,13 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _PendingList_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _PendingList_vue_vue_type_template_id_70ede0d4___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _PendingList_vue_vue_type_template_id_70ede0d4___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  _PendingList_vue_vue_type_template_id_70ede0d4_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _PendingList_vue_vue_type_template_id_70ede0d4_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
   false,
   null,
-  null,
+  "70ede0d4",
   null
   
 )
@@ -218974,19 +219580,104 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&":
-/*!********************************************************************************************!*\
-  !*** ./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4& ***!
-  \********************************************************************************************/
+/***/ "./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css&":
+/*!**********************************************************************************************************************!*\
+  !*** ./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css& ***!
+  \**********************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_style_index_0_id_70ede0d4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingList.vue?vue&type=style&index=0&id=70ede0d4&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_style_index_0_id_70ede0d4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_style_index_0_id_70ede0d4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_style_index_0_id_70ede0d4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_style_index_0_id_70ede0d4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&scoped=true&":
+/*!********************************************************************************************************!*\
+  !*** ./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&scoped=true& ***!
+  \********************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_template_id_70ede0d4___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./PendingList.vue?vue&type=template&id=70ede0d4& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_template_id_70ede0d4___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_template_id_70ede0d4_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./PendingList.vue?vue&type=template&id=70ede0d4&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/PendingList.vue?vue&type=template&id=70ede0d4&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_template_id_70ede0d4_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_template_id_70ede0d4___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_PendingList_vue_vue_type_template_id_70ede0d4_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue":
+/*!***********************************************************************!*\
+  !*** ./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue ***!
+  \***********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _RequisitionIsseueSlip_vue_vue_type_template_id_360feda9_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./RequisitionIsseueSlip.vue?vue&type=template&id=360feda9&scoped=true& */ "./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=template&id=360feda9&scoped=true&");
+/* harmony import */ var _RequisitionIsseueSlip_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./RequisitionIsseueSlip.vue?vue&type=script&lang=js& */ "./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _RequisitionIsseueSlip_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _RequisitionIsseueSlip_vue_vue_type_template_id_360feda9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _RequisitionIsseueSlip_vue_vue_type_template_id_360feda9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "360feda9",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Store/Issue/RequisitionIsseueSlip.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************!*\
+  !*** ./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_RequisitionIsseueSlip_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./RequisitionIsseueSlip.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_RequisitionIsseueSlip_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=template&id=360feda9&scoped=true&":
+/*!******************************************************************************************************************!*\
+  !*** ./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=template&id=360feda9&scoped=true& ***!
+  \******************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_RequisitionIsseueSlip_vue_vue_type_template_id_360feda9_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./RequisitionIsseueSlip.vue?vue&type=template&id=360feda9&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/RequisitionIsseueSlip.vue?vue&type=template&id=360feda9&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_RequisitionIsseueSlip_vue_vue_type_template_id_360feda9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_RequisitionIsseueSlip_vue_vue_type_template_id_360feda9_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 
@@ -220629,8 +221320,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/js/app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

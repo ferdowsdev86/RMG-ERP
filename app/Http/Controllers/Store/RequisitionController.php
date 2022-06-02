@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Http\Controllers\Controller;
-use App\Models\Store\Requisition;
-use App\Models\Store\RequisitionDetails;
-use Illuminate\Http\Request;
+use App\User;
 use Validator, DB;
+use Illuminate\Http\Request;
+use App\Models\Store\Requisition;
+use App\Http\Controllers\Controller;
+use App\Models\Store\RequisitionDetails;
+use App\Notifications\Store\RequisitionAlertNotification;
+use App\Notifications\Store\RequisitionApprovalNotification;
+use App\Notifications\Store\RequisitionApprovedNotification;
 
 class RequisitionController extends Controller
 {
@@ -103,10 +107,30 @@ class RequisitionController extends Controller
                 }
             }
 
+            /* Start :: Approval */
+            $getProcess = Requisition::getProcess();
+            // dd($getProcess);
+            if($getProcess != null && count($getProcess->active_process) > 0){
+                $firstStage = $getProcess->active_process[0];
+                $mail_notification_data['subject'] = 'Requisition Approval Notification - '.$requisition_no;
+                $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                $mail_notification_data['requisition_no'] = $requisition_no;
+                $mail_notification_data['btn_link'] = url('store/requisition-approval-list');
+                $mail_notification_data['email_body'] = 'This is to inform you that a new Requisition <b>"'.$requisition_no.'"</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
+                $users = User::permission($firstStage->permission)->get();
+
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $user->notify((new RequisitionApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                    }
+                }
+            }
+
             DB::commit();
             $result['type'] = 'success';
             $result['url'] = url("store/requisition");
-            $result['message'][] = 'Successfully requisition create';
+            $result['message'][] = 'Requisition created and sent for approval';
             return $result;
         } catch (\Exception $e) {
             DB::rollback();
@@ -146,7 +170,7 @@ class RequisitionController extends Controller
             $requisition->unit_address = $unit[$requisition->unit_id]['hr_unit_address']??'';
             $requisition->unit_telephone = $unit[$requisition->unit_id]['hr_unit_telephone']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
-            $details = collect($requisition->details)->map(function($q) use ($uom,$item){
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$machine){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 $q->machine_name = $machine[$q->machine_id]['machine_name']??'';
@@ -247,6 +271,35 @@ class RequisitionController extends Controller
         try {
             $requisition = Requisition::findOrFail($id);
             $requisition->update(['status'=>1, 'approve_by' => auth()->user()->id]);
+
+            if($requisition->status == 1){
+                //Store Man Notifiction
+                $mail_notification_data['subject'] = 'Requisition For Deliver - '.$requisition->requisition_no;
+                $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                $mail_notification_data['requisition_no'] = $requisition->requisition_no;
+                $mail_notification_data['btn_link'] = url('store/receive');
+                $mail_notification_data['email_body'] = 'This is to inform you that a new Requisition <b>"'.$requisition->requisition_no.'"</b> has been approved for deliver. Click the below button to deliver it.';
+                $users = User::permission('Manage Store')->get();
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $user->notify((new RequisitionApprovedNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                    }
+                }
+
+                //Requisition Sender Notifiction
+                $mail_notification_data['subject'] = 'Requisition Approved - '.$requisition->requisition_no;
+                $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                $mail_notification_data['requisition_no'] = $requisition->requisition_no;
+                $mail_notification_data['btn_link'] = url('store/requisition');
+                $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$requisition->requisition_no.'"</b> has been approved.';
+                $user = User::find($requisition->created_by);
+                if($user)
+                {
+                    $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+
             $data['type'] = 'success';
             $data['message']= 'Successfully Approved';
             return response($data);
@@ -254,5 +307,20 @@ class RequisitionController extends Controller
             $data['message'] = $e->getMessage();
             return response($data);
         }
+    }
+    public function requisitionIsseueSlip(Request $request){
+        $uom = uom_by_id();
+        $item = store_item_by_id();
+        $department = department_by_id();
+
+        $requisition = Requisition::findOrFail($request->req_id);
+        $requisition->created_by=DB::table('users')->where('id', $requisition->created_by)->first();
+        $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+        $requisition->details = collect($requisition->details)->map(function($q) use ($uom,$item){
+            $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+            $q->item_name = $item[$q->item_id]->item_name??'';
+            return $q;
+        });
+        return json_encode($requisition);
     }
 }

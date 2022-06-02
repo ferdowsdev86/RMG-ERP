@@ -114,9 +114,9 @@
                               class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
                      </div>
                      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                        <ul class="navbar-nav ml-auto navbar-list">
-
-                        </ul>
+                        @if(auth()->user()->employee)
+                        @include('store.notification-icon')
+                        @endif
                      </div>
 
                      <ul class="navbar-list">

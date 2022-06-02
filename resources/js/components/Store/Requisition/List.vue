@@ -192,6 +192,7 @@ export default {
                 
                 { text: 'Requisition Date', value: 'requisition_date', align: 'center', width: '10%',divider: true},
                 { text: 'Status', value: 'request_status', align: 'center', width: '10%',divider: true},
+                { text: 'Delivery Status', value: 'request_delivery_status', align: 'center', width: '10%',divider: true},
                 { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
                 
                 
@@ -206,7 +207,7 @@ export default {
     },
     created() {
             this.tableData = this.dbdata;
-            // console.log(this.tableData);
+            console.log(this.tableData);
 
         },
     computed: {

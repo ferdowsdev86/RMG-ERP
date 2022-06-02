@@ -81,22 +81,6 @@ class Requisition extends Model
         }
     }
 
-    public static function getItemWiseConsumption($value){
-        dd($value);
-        $result = self::with(['unit', 'department','details'])
-        ->whereBetween('requisition_date', [$value['from_date'], $value['to_date']])
-        ->orderBy('id', 'desc')
-        ->get();
-        return $result;
-    }
-
-    public static function getMachineWiseConsumption($value){
-        $result = self::select('id')
-            ->where('requisition_no',$req_no)
-            ->first();
-        return $result;
-    }
-
     public static function getProcess()
     {
         $module = Requisition::$process;
@@ -115,5 +99,6 @@ class Requisition extends Model
         ->first();
         return $req_id;
     }
+
 
 }

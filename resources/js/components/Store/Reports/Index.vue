@@ -21,7 +21,7 @@
                             </div>
                             <div class="col">
                                 <div class="form-group has-float-label select-search-group">
-                                    <v-select v-model="fields.report_type" :options="reportTypes" label="type"  placeholder="Select Type">
+                                    <v-select v-model="fields.report_type" :options="reportTypes" label="type"  placeholder="Select Type" @change="reportTypeChange">
                                         <template>
                                         <div style="display: flex; align-items: baseline">
                                             <p>{{ reportTypes}}</p>
@@ -33,16 +33,16 @@
                             </div>
                             <div class="col">
                                 <div class="form-group pull-right">
-                                    <v-btn type="submit" class="btn btn-primary btn-sm" @click="filter()"><i
+                                    <v-btn type="submit" class="btn btn-primary btn-sm text-white" @click="filter()"><i
                                             class="fa fa-save"></i> Generate</v-btn>
 
-                                    <!-- <button type="button" onClick="printDiv('PrintArea')"
-                                        class="inline btn btn-warning btn-sm" title="Print">
+                                    <!-- <v-btn type="button" @click="printDiv"
+                                        class="inline btn btn-warning btn-sm text-white" title="Print">
                                         <i class="fa fa-print"></i>
-                                    </button>
+                                    </v-btn> -->
 
                                     
-                                    <button type="button" id="excel"
+                                    <!-- <button type="button" id="excel"
                                         class="showprint inline btn btn-success btn-sm" title="Excel"><i
                                             class="fa fa-file-excel-o" style="font-size:14px"></i>
                                     </button> -->
@@ -97,7 +97,7 @@ export default {
             reportTypes:['Item','Machine'],
         };
     },
-    props: ['attributes'],
+
     router,
     mounted() {
         
@@ -134,14 +134,23 @@ export default {
     methods: {
         
         filter(){
-                let data = $.param(this.fields);
-                this.$router.push({ name: 'report', params: { report_type: data } });
-            },
+            let data = $.param(this.fields);
+            this.$router.push({ name: 'report', params: { report_type: data } });
+        },
+        reportTypeChange(){
+            console.log('hi');
+           
+        },
+        printDiv(){
+            console.log('hi');
+        }
 
     }
 };
 </script>
 
 <style>
-
+.text-white{
+    color:white !important;
+}
 </style>

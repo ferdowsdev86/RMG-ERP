@@ -269,6 +269,9 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('buyer_info_edit/{b_id}', 'BuyerController@buyerUpdate');
 	Route::post('update','BuyerController@buyerUpdateAction');
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
+	
+	Route::post('buyer-style-list', 'BuyerController@buyer_style_list');
+
 
 	//Agent
 	Route::get('agent', 'AgentController@index');

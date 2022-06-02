@@ -926,6 +926,7 @@ $stl_type = 'B';
             ->pluck('order_id', 'mr_style_stl_id');
 
         // dd($getSeason);
+        
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('status_color', ' ')

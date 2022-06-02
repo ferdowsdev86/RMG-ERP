@@ -57,6 +57,7 @@
                             <br>
                             <p style="">নামঃ <strong style="color:hotpink;">{{ $empBanglaName }}</strong></p>
                             <p style="">পদবীঃ <span style="color:hotpink;">{{ $designation[$emp->as_designation_id]['hr_designation_name_bn']}}</span></p>
+                            <p style="">সেকশন: <span style="color:hotpink;">{{ $section[$emp->as_section_id]['hr_section_name_bn']}}</span></p>
                             
                             <p >যোগদানের তারিখঃ <span style="color:hotpink;">{{ eng_to_bn($emp->as_doj) }}</span></p>
                         </td>

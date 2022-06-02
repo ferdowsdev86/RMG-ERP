@@ -22132,9 +22132,11 @@ __webpack_require__.r(__webpack_exports__);
       var k = this.items.length - 1;
       var itemLength = this.items.length;
 
-      if (this.items[k].item_id === '') {
-        itemLength = 0;
-        this.removeRow(k, this.items[k]);
+      if (typeof this.items[k] !== 'undefined') {
+        if (this.items[k].item_id === '') {
+          itemLength = 0;
+          this.removeRow(k, this.items[k]);
+        }
       }
 
       if (itemLength === 0 || this.items[k] && this.items[k].item_id !== '') {
@@ -137401,7 +137403,7 @@ var render = function () {
                               focus: function ($event) {
                                 return _vm.itemFocus(k)
                               },
-                              keypress: function ($event) {
+                              input: function ($event) {
                                 return _vm.onItemChange(item, k)
                               },
                               selected: _vm.getItemSelected,

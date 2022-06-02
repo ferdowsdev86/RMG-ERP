@@ -21843,13 +21843,29 @@ __webpack_require__.r(__webpack_exports__);
     //         this.getItems = [];
     //     }
     // }
-    printFunction: function printFunction(id) {
+    printFunction: function printFunction(item) {
       var _this2 = this;
+
+      console.log(item.delivery_status);
+
+      if (parseInt(item.delivery_status) === 0) {
+        axios.get(this.url + '/store/update-delivery-status', {
+          params: {
+            requisition_id: item.id,
+            delivery_status: 2
+          }
+        }).then(function (response) {
+          console.log(response.data);
+        })["catch"](function (error) {
+          console.log(error);
+          _this2.errors = true;
+        });
+      }
 
       this.slipstatus = false;
       axios.get(this.url + "/store/requisition-isseue-slip", {
         params: {
-          req_id: id
+          req_id: item.id
         }
       }).then(function (response) {
         console.log(response);
@@ -137018,9 +137034,7 @@ var render = function () {
                                               },
                                               on: {
                                                 click: function ($event) {
-                                                  return _vm.printFunction(
-                                                    item.id
-                                                  )
+                                                  return _vm.printFunction(item)
                                                 },
                                               },
                                             },

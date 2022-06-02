@@ -329,22 +329,9 @@ class IssuePendingController extends Controller
                             $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
                         }
                     }
-                    if($requisition->delivery_status == 2 && $request->delivery_status == 3)
-                    {
-                        $requisition->update(['delivery_status' => 3]);
-                        $mail_notification_data['subject'] = 'Requisition Ready For Deliver - '.$requisition->requisition_no;
-                        $mail_notification_data['notifiable_type'] = 'requisition_approval';
-                        $mail_notification_data['requisition_no'] = $requisition->requisition_no;
-                        $mail_notification_data['btn_link'] = url('store/requisition');
-                        $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$requisition->requisition_no.'"</b> is ready for deliver.';
-                        $user = User::find($requisition->created_by);
-                        if($user)
-                        {
-                            $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                        }
-                    }
+                    
                 }
-
+                $data['message']= 'Updated';
             
             }else{
                 $data['message']= 'Requisition not Approved';

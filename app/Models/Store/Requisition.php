@@ -112,6 +112,7 @@ class Requisition extends Model
     public static function getRequisitionId($req_no){
         $req_id = self::select('id','delivery_status','requisition_no','created_by')
         ->where('requisition_no',$req_no)
+        ->where('delivery_status', '!=', 1)
         ->first();
         return $req_id;
     }

@@ -18,7 +18,16 @@
                     <div class="panel-body" id="report-section">
                         <div class="headline">
                             <div class="row">
-                                
+                                <div class="col-sm-3" style="width: 25%; float:left">
+                                    
+                                </div>
+                                <div class="col-sm-6" style="width: 50%; float:left">
+                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ fields.report_type }} Wise Consumption Report </h4>
+                                    <h5 style="text-align: center; margin:4px 10px;font-weight: 500;">
+                                        {{ fields.from_date }} To {{ fields.to_date }}
+                                    </h5>
+                                    
+                                </div>
                                 <div class="col-sm-3" style="width: 25%; float:left"></div>
                             </div>
                         </div>
@@ -27,20 +36,25 @@
                             <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
                                 <thead>
                                     <tr>
-                                      <th>Name</th>
-                                      <th>Department</th>
-                                      <th>Requisition NO</th>
-                                      <th>UOM</th>
-                                      <th>Qty</th>
+                                      <th class="center" width="2%">SL</th>
+                                      <th class="center" width="35%">Name</th>
+                                      <th class="center" width="20%">Consumption</th>
+                                      <th v-if="fields.report_type == 'Item'" class="center" width="20%">UOM</th>
+                                      <th v-if="fields.report_type == 'Item'" class="center" width="20%">Rate</th>
+                                      <th v-if="fields.report_type == 'Item'" class="center" width="20%">Value</th>
                                     </tr>
                                 </thead>
                                 <tbody>  
-                                    <tr>
-                                        <td>Item</td>
-                                        <td>Aql</td>
-                                        <td>3241341654</td>
-                                        <td>PCs</td>
-                                        <td>54</td>
+                                    <tr v-for="item,k in resultData">
+                                        <td class="center" >{{ k }}</td>
+                                        <td class="center" >
+                                            <span v-if="fields.report_type == 'Item'">{{item.item_name}}</span>
+                                            <span v-if="fields.report_type == 'Machine'">{{item.machine_name}}</span>
+                                            </td>
+                                        <td class="center" >{{item.total_qty}}</td>
+                                        <td v-if="fields.report_type == 'Item'" class="center" >{{item.uom_name}}</td>
+                                        <td v-if="fields.report_type == 'Item'" class="center" >{{item.item_price}} </td>
+                                        <td v-if="fields.report_type == 'Item'" class="center" >{{item.total_price}}</td>
                                     </tr>
                                     
                                 </tbody>
@@ -140,18 +154,24 @@
                 
                 .then(response => {
                     self.resultData = [];
-                    // $('.app-loader').hide();
-                    // console.log(response.data)
+                    $('.app-loader').hide();
+                    // console.log(response.data.data.summery)
                     if(response.data.type === 'success'){
                         setTimeout(function(){
-                            // self.getData = response.data;
+                            
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
-                            // self.resultData = response.data.data;
+                           
+                                self.resultData = response.data.data.summery;
+                                console.log(self.resultData)
+                            
+                            
+                            
                             self.loader = false;
-                            // self.dataCount = self.dataLimit;
+                            self.dataCount = self.dataLimit;
                             // self.availableColumnChagne();
                         }, 1000); 
                     }else{
+                        self.loader = false;
                         $.notify(response.data.message, response.data.type);
                     }
                 })
@@ -185,17 +205,17 @@
             //         }
             //     }  
             // },
-            // onScroll: function (event){
-                // let content = event.target;
-                // let st = content.scrollTop;
-                // let sh = content.scrollHeight;
-                // let ch = content.clientHeight;
-                // let scrollHeight = Math.ceil(st + ch);
-                // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
-                //     this.clientHeight = scrollHeight;
-                //     this.infinityScroll();
-                // }
-            // },
+            onScroll: function (event){
+                let content = event.target;
+                let st = content.scrollTop;
+                let sh = content.scrollHeight;
+                let ch = content.clientHeight;
+                let scrollHeight = Math.ceil(st + ch);
+                if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+                    this.clientHeight = scrollHeight;
+                    this.infinityScroll();
+                }
+            },
 
             infinityScroll(){
                 let self = this;

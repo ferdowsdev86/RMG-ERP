@@ -63,33 +63,12 @@ class Requisition extends Model
             return $code;
         }
     }
-
-    public static function getItemWiseConsumption($value){
-
-        $unit = unit_authorization_by_id();
-        $uom = uom_by_id();
-        $item = store_item_by_id();
-        $department = department_by_id();
-        $result = self::with(['details'])
-            ->whereBetween('requisition_date', [$value['from_date'], $value['to_date']])
-            ->orderBy('id', 'desc')
-            ->get();
-            dd($uom,$result);
-        $result->unit_name = $unit[$result->unit_id]['hr_unit_short_name']??'';
-        $result->department_name = $department[$result->department_id]['hr_department_name']??'';
-        $details = collect($result->details)->map(function($q) use ($uom,$item){
-            $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
-            $q->item_name = $item[$q->item_id]->item_name??'';
-            return $q;
-        });
-        dd($result);
-        return $result;
+    
+    public static function getRequisitionId($req_no){
+        $req_id = self::select('id')
+        ->where('requisition_no',$req_no)
+        ->first();
+        return $req_id;
     }
 
-    public static function getMachineWiseConsumption($value){
-        $result = self::select('id')
-            ->where('requisition_no',$req_no)
-            ->first();
-        return $result;
-    }
 }

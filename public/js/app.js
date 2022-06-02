@@ -137167,110 +137167,114 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  return _c("div", { staticClass: "isseueslip", attrs: { id: "printArea" } }, [
-    _c(
-      "div",
-      {
-        staticClass: "card mb-3",
-        staticStyle: { "max-width": "30rem", border: "1px dashed black" },
-      },
-      [
-        _c(
-          "div",
-          {
-            staticClass:
-              "card-header bg-transparent border-success text-center",
-          },
-          [_vm._v("\n            MBM ERP\n        ")]
-        ),
-        _vm._v(" "),
-        _c("div", { staticClass: "card-body text-success" }, [
-          _c("h5", { staticClass: "card-title" }, [
-            _c("table", [
-              _c("tr", [
-                _c("td", { staticClass: "font-weight-bold pr-2" }, [
-                  _vm._v(
-                    "\n                            Requisition By\n                        "
+  return _c(
+    "div",
+    { staticClass: "isseueslip w-100", attrs: { id: "printArea" } },
+    [
+      _c(
+        "div",
+        {
+          staticClass: "card mb-3 ",
+          staticStyle: { border: "1px dashed black" },
+        },
+        [
+          _c(
+            "div",
+            {
+              staticClass:
+                "card-header bg-transparent border-success text-center",
+            },
+            [_vm._v("\n            MBM ERP\n        ")]
+          ),
+          _vm._v(" "),
+          _c("div", { staticClass: "card-body text-success" }, [
+            _c("h5", { staticClass: "card-title" }, [
+              _c("table", [
+                _c("tr", [
+                  _c("td", { staticClass: "font-weight-bold pr-2" }, [
+                    _vm._v(
+                      "\n                            Requisition By\n                        "
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("td", [_vm._v(_vm._s(_vm.tableData.created_by.name))]),
+                ]),
+                _vm._v(" "),
+                _c("tr", [
+                  _c("td", { staticClass: "font-weight-bold" }, [
+                    _vm._v("Department"),
+                  ]),
+                  _vm._v(" "),
+                  _c("td", [_vm._v(_vm._s(_vm.tableData.department_name))]),
+                ]),
+              ]),
+            ]),
+            _vm._v(" "),
+            _c("table", { staticClass: "table table-bordered" }, [
+              _vm._m(0),
+              _vm._v(" "),
+              _c(
+                "tbody",
+                { staticClass: "text-95 text-secondary-d3" },
+                _vm._l(_vm.tableData.details, function (item, index) {
+                  return _c("tr", { key: index }, [
+                    _c("td", [_vm._v(_vm._s(item.item_name))]),
+                    _vm._v(" "),
+                    _c("td", [_vm._v(_vm._s(item.uom_name))]),
+                    _vm._v(" "),
+                    _c("td", { staticClass: "text-right" }, [
+                      _vm._v(_vm._s(item.qty)),
+                    ]),
+                  ])
+                }),
+                0
+              ),
+              _vm._v(" "),
+              _c("tfoot", [
+                _c("tr", [
+                  _c("th"),
+                  _vm._v(" "),
+                  _c("th", [_vm._v("Total")]),
+                  _vm._v(" "),
+                  _c(
+                    "th",
+                    {
+                      staticClass: "text-right",
+                      domProps: { innerHTML: _vm._s(_vm.totalQty()) },
+                    },
+                    [_vm._v("1000")]
                   ),
                 ]),
-                _vm._v(" "),
-                _c("td", [_vm._v(_vm._s(_vm.tableData.created_by.name))]),
-              ]),
-              _vm._v(" "),
-              _c("tr", [
-                _c("td", { staticClass: "font-weight-bold" }, [
-                  _vm._v("Department"),
-                ]),
-                _vm._v(" "),
-                _c("td", [_vm._v(_vm._s(_vm.tableData.department_name))]),
               ]),
             ]),
           ]),
           _vm._v(" "),
-          _c("table", { staticClass: "table table-bordered" }, [
-            _vm._m(0),
-            _vm._v(" "),
-            _c(
-              "tbody",
-              { staticClass: "text-95 text-secondary-d3" },
-              _vm._l(_vm.tableData.details, function (item, index) {
-                return _c("tr", { key: index }, [
-                  _c("td", [_vm._v(_vm._s(item.item_name))]),
-                  _vm._v(" "),
-                  _c("td", [_vm._v(_vm._s(item.uom_name))]),
-                  _vm._v(" "),
-                  _c("td", { staticClass: "text-right" }, [
-                    _vm._v(_vm._s(item.qty)),
-                  ]),
-                ])
-              }),
-              0
-            ),
-            _vm._v(" "),
-            _c("tfoot", [
-              _c("tr", [
-                _c("th"),
-                _vm._v(" "),
-                _c("th", [_vm._v("Total")]),
-                _vm._v(" "),
-                _c(
-                  "th",
-                  {
-                    staticClass: "text-right",
-                    domProps: { innerHTML: _vm._s(_vm.totalQty()) },
+          _c(
+            "div",
+            {
+              staticClass:
+                "card-footer bg-transparent border-success text-center",
+            },
+            [
+              _c("barcode", {
+                staticStyle: { height: "100px !important" },
+                attrs: {
+                  value: _vm.tableData.requisition_no,
+                  tag: "svg",
+                  options: {
+                    height: 20,
+                    width: 1,
+                    displayValue: false,
                   },
-                  [_vm._v("1000")]
-                ),
-              ]),
-            ]),
-          ]),
-        ]),
-        _vm._v(" "),
-        _c(
-          "div",
-          {
-            staticClass:
-              "card-footer bg-transparent border-success text-center",
-          },
-          [
-            _c("barcode", {
-              staticStyle: { height: "100px !important" },
-              attrs: {
-                value: _vm.tableData.requisition_no,
-                tag: "svg",
-                options: {
-                  height: 20,
-                  width: 1,
-                  displayValue: false,
                 },
-              },
-            }),
-          ],
-          1
-        ),
-      ]
-    ),
-  ])
+              }),
+            ],
+            1
+          ),
+        ]
+      ),
+    ]
+  )
 }
 var staticRenderFns = [
   function () {

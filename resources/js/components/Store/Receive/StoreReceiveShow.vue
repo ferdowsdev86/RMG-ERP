@@ -243,8 +243,10 @@
                                     </div>
 
                                     <div class="print-bottom-part">
-                                        <div class="row mt-5 mr-3 float-right">
-                                            <div class="my-1 text-center">
+                                        <div class="row mt-5 mr-3">
+                                            <div class="col-4"></div>
+                                            <div class="col-4"></div>
+                                            <div class="col-4 text-center">
                                                 {{ tableData.received_by.name }}
                                                 <br />
                                                 {{
@@ -265,6 +267,37 @@
 
                                                 <hr />
                                                 <b>Received&nbsp;By</b>
+                                            </div>
+                                        </div>
+                                        <div
+                                            style="border-top: 3px solid black"
+                                            class="row mt-2 print_footer_address"
+                                        >
+                                            <div class="row mt-1">
+                                                <div
+                                                    class="col-6"
+                                                    style="
+                                                        border-right: 3px solid
+                                                            black;
+                                                    "
+                                                >
+                                                    {{ tableData.unit_address }}
+                                                    <br />
+                                                    Phone:
+                                                    {{
+                                                        tableData.unit_telephone
+                                                    }}
+                                                </div>
+                                                <div class="col-6">
+                                                    Corporate Office: Plot:
+                                                    1358, Road: 50 (Old), 9
+                                                    (New)
+                                                    <br />
+                                                    Avenue: 11, DOHS, Mirpur-12,
+                                                    Dhaka-1216
+                                                    <br />
+                                                    Website: www.mbm.group
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -335,6 +368,7 @@
 
 <script>
 import SimplePrint from "simple-print";
+
 export default {
     name: "StoreReceiveShow",
     data() {

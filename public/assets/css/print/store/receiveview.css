@@ -124,7 +124,7 @@
 .print-bottom-part {
     position: fixed;
     bottom: 0;
-    right: 0;
+    width: inherit;
 }
 
 .container {

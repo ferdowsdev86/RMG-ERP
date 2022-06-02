@@ -170,6 +170,7 @@ export default {
             filterDepartmentInput: '',
             filterInvoiceInput: '',
             dialogApproval: false,
+            voicetext: '',
             // dialog: false,
             item:{
                 id:""
@@ -284,12 +285,18 @@ export default {
                 })
                 .then(response => {
 
-                    let req_id = response.data.value.id;
-                    if (typeof req_id !== 'undefined') {
+                    if (response.data.type === 'success') {
+                        let req_id = response.data.value.id;
                         let req_url = this.url+'/store/issue-pending/'+req_id;
                         window.location.href = req_url;
+                    }else{
+                        this.search = '';
+                        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                        var recognition = new SpeechRecognition();
+                        recognition.continuous = true;
+                        recognition.start();
+                        $("#player").html(response.data.voicetext);
                     }
-                    
                 })
             }else{
                 console.log('Something wrong!!')

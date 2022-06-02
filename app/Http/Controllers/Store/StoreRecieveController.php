@@ -7,6 +7,7 @@ use App\Models\Store\ReceiveDetails;
 use App\Models\Store\Setup\Rack;
 use App\Models\Store\Stocks;
 use App\Models\Store\StoreReceive;
+use App\Packages\NumberLakh\NumberLakh;
 use App\Packages\QueryExtra\QueryExtra;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -160,6 +161,9 @@ class StoreRecieveController extends Controller
             $rack = store_rack_by_id();
             $receive = StoreReceive::findOrFail($id);
             $receive->unit_name = $unit[$receive->unit_id]['hr_unit_short_name']??'';
+            $receive->unit_logo = $unit[$receive->unit_id]['hr_unit_logo']??'';
+            $receive->unit_telephone = $unit[$receive->unit_id]['hr_unit_telephone']??'';
+            $receive->unit_address = $unit[$receive->unit_id]['hr_unit_address']??'';
             $receive->supplier = $supplier[$receive->supplier_id]??[];
             $details = collect($receive->details)->map(function($q) use ($uom,$item,$rack){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
@@ -169,12 +173,26 @@ class StoreRecieveController extends Controller
                 return $q;
             });
 
+            $totalPrice = 0;
+            foreach ($receive->details as $item) {
+                $totalPrice += $item->qty * $item->price;
+            }
+            $numToWord = new NumberLakh;
+            $receive->total_in_word = 'Taka: ' . $numToWord->numToWord($totalPrice) . ' Only.';
+            $receive->received_by = DB::table('users')
+            ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
+            ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
+            ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
+            ->select('users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name')
+            ->where('users.id', $receive->created_by)
+            ->first();
+
             return view('store.store_recieve.show',compact('receive'));
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return response($data);
         }
-        
+
     }
 
     /**

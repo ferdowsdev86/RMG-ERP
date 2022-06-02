@@ -142,8 +142,11 @@ class RequisitionController extends Controller
             $requisition->created_by=$user->where('id', $requisition->created_by)->first();
             $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
+            $requisition->unit_logo = $unit[$requisition->unit_id]['hr_unit_logo']??'';
+            $requisition->unit_address = $unit[$requisition->unit_id]['hr_unit_address']??'';
+            $requisition->unit_telephone = $unit[$requisition->unit_id]['hr_unit_telephone']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
-            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$machine){
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 $q->machine_name = $machine[$q->machine_id]['machine_name']??'';

@@ -117,7 +117,7 @@ class IssuePendingController extends Controller
                     $issueData['qty_seg'] = json_encode($singleItem['qty_seg']);
                     $issueData['total_price'] = $singleItem['value'];
                     $issueItem[] = $issueData;
-                    // receive details 
+                    // receive details
                     if(count($qtyIds) > 0){
                         array_merge($qtyIds, $singleItem['qty_seg']);
                     }else{
@@ -125,7 +125,7 @@ class IssuePendingController extends Controller
                     }
                 }
             }
-            
+
             // requisition update
             if(isset($input['requisition_id'])){
                 Requisition::where('id', $input['requisition_id'])->update(['delivery_status' => $flag]);
@@ -134,7 +134,7 @@ class IssuePendingController extends Controller
             // create issue item
             if(count($issueItem) > 0){
                 $issueChunk = collect($issueItem)->chunk(10);
-                foreach ($issueChunk as $key => $n) {        
+                foreach ($issueChunk as $key => $n) {
                     IssueDetails::insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -142,7 +142,7 @@ class IssuePendingController extends Controller
             // create stock
             if(count($stockInsert) > 0){
                 $stockInChunk = collect($stockInsert)->chunk(10);
-                foreach ($stockInChunk as $key => $n) {        
+                foreach ($stockInChunk as $key => $n) {
                     Stocks::insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -227,7 +227,7 @@ class IssuePendingController extends Controller
     public function stockItemUpdate($stockUpdate)
     {
         $chunkUpd = collect($stockUpdate)->chunk(10);
-        foreach ($chunkUpd as $key => $n) {      
+        foreach ($chunkUpd as $key => $n) {
             (new QueryExtra)
             ->table('mbm_store.stocks')
             ->whereKey('id')
@@ -243,7 +243,7 @@ class IssuePendingController extends Controller
         $item = store_item_by_id();
         $rack = store_rack_by_id();
         $requisition = Requisition::with(['details'])->findOrFail($id);
-            
+
         $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_short_name']??'';
         $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
         $itemIds = array_column($requisition->details->toArray(), 'item_id');
@@ -282,7 +282,7 @@ class IssuePendingController extends Controller
                     $qtyData['id'] = $value->id;
                     $qtyData['price'] = $value->price;
                     $qty_seg[] = $qtyData;
-                } 
+                }
             }
             $q->qty_price = $qtyPrice;
             $q->qty_seg = $qty_seg;
@@ -300,10 +300,10 @@ class IssuePendingController extends Controller
 
         foreach ($qtySeg as $key => $item) {
             $receive = $receiveItem[$item['id']]??'';
-            $remainingQty = floatval($receive->remaining_qty) - floatval($item['qty']); 
+            $remainingQty = floatval($receive->remaining_qty) - floatval($item['qty']);
             ReceiveDetails::where('id', $item['id'])->update(['remaining_qty'=> $remainingQty]);
         }
-        
+
     }
 
     public function deliveryStatusUpdate(Request $request)

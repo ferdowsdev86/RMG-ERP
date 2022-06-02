@@ -170,7 +170,7 @@ class RequisitionController extends Controller
             $requisition->unit_address = $unit[$requisition->unit_id]['hr_unit_address']??'';
             $requisition->unit_telephone = $unit[$requisition->unit_id]['hr_unit_telephone']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
-            $details = collect($requisition->details)->map(function($q) use ($uom,$item){
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$machine){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 $q->machine_name = $machine[$q->machine_id]['machine_name']??'';
@@ -307,5 +307,20 @@ class RequisitionController extends Controller
             $data['message'] = $e->getMessage();
             return response($data);
         }
+    }
+    public function requisitionIsseueSlip(Request $request){
+        $uom = uom_by_id();
+        $item = store_item_by_id();
+        $department = department_by_id();
+
+        $requisition = Requisition::findOrFail($request->req_id);
+        $requisition->created_by=DB::table('users')->where('id', $requisition->created_by)->first();
+        $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+        $requisition->details = collect($requisition->details)->map(function($q) use ($uom,$item){
+            $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+            $q->item_name = $item[$q->item_id]->item_name??'';
+            return $q;
+        });
+        return json_encode($requisition);
     }
 }

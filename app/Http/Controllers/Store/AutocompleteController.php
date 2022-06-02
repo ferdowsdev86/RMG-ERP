@@ -125,6 +125,7 @@ class AutocompleteController extends Controller
         $input = $request->all();
         $req_no = $request->req_no;
         $data['type'] = 'error';
+        $text = '';
         try {
             $req_no_length = strlen($req_no);;
             if(!empty($req_no) && $req_no_length == 10){
@@ -144,12 +145,24 @@ class AutocompleteController extends Controller
                         {
                             $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
                         }
+                        $data['type'] = 'warning';
+
+                        $data['message'] = 'Requisition ready to deliver';
+                        $text = 'Requisition%20ready%20to%20deliver';
+                        
+                    }else{
+                        $data['type'] = 'success';
+                        $text = 'Ready%20to%20dispatch';
+                        $data['message'] = 'Requisition Item Ready to dispatch';
                     }
-                    $data['type'] = 'success';
                 }else{
-                    $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Requisition%20found&tl=en-US');
-                    $data['voicetext'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+                    $text = 'No%20Requisition%20found';
+                    $data['message'] = 'No Requisition found';
+                    
                 }
+
+                $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q='.$text.'&tl=en-US');
+                $data['voicetext'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
             }
             
             return $data;

@@ -223,23 +223,23 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
-                                        <template
-                                            v-slot:item.actions="{ item }"
-                                        >
-                                            <a
-                                                type="button"
-                                                class="btn btn-xs btn-primary text-white article-update"
-                                                :href="
+                                        <template v-slot:item.requisition_no="{ item }">
+                                            
+                                            <a class="" :href="
                                                     '/store/requisition/' +
                                                     item.id +
                                                     '?send=issue'
                                                 "
-                                                ><i
-                                                    class="ace-icon fa fa-eye bigger-120"
-                                                ></i
-                                            ></a>
-                                            <a
-                                                :href="
+                                                >
+                                                    {{ item.requisition_no }}
+                                                </a>
+                                        </template>
+                                        <template
+                                            v-slot:item.actions="{ item }"
+                                        >
+                                            
+                                            
+                                            <a v-if="parseInt(item.delivery_status) === 3" :href="
                                                     url +
                                                     '/store/issue-pending/' +
                                                     item.id
@@ -258,6 +258,7 @@
                                             >
                                                 <i class="las la-print"></i>
                                             </button>
+                                            
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -445,7 +446,7 @@ export default {
                     text: "Actions",
                     value: "actions",
                     width: "15%",
-                    align: "center",
+                    align: "right",
                     sortable: false,
                     divider: true,
                 },
@@ -540,20 +541,27 @@ export default {
                         params: { req_no: req_no },
                     })
                     .then((response) => {
-                        if (response.data.type === "success") {
-                            let req_id = response.data.value.id;
-                            let req_url =
-                                this.url + "/store/issue-pending/" + req_id;
-                            window.location.href = req_url;
-                        } else {
-                            this.search = "";
+                        $.notify(response.data.message, response.data.type);
+                        if (typeof response.data.voicetext !== 'undefined') {
                             var SpeechRecognition =
                                 window.SpeechRecognition ||
                                 window.webkitSpeechRecognition;
                             var recognition = new SpeechRecognition();
                             recognition.continuous = true;
                             recognition.start();
+
                             $("#player").html(response.data.voicetext);
+                        }
+
+                        if (response.data.type === "success") {
+                            let req_id = response.data.value.id;
+                            let req_url =
+                                this.url + "/store/issue-pending/" + req_id;
+                                setTimeout(()=> {
+                                    window.location.href = req_url;
+                                },1000);
+                        } else {
+                            this.search = "";
                         }
                     });
             } else {

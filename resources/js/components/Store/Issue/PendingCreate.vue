@@ -276,7 +276,7 @@ export default {
                 items[k].qty = items[k].stock_qty;
                 qty = items[k].qty;
             }else if(parseFloat(qty) > parseFloat(requestQty)){
-                $.notify('Quantity not grater then request quantity!', 'error');
+                $.notify('Delivery Quantity is grater then request quantity!', 'error');
                 items[k].qty = items[k].request_qty;
                 qty = items[k].qty;
             }
@@ -371,7 +371,7 @@ export default {
                 let data = [];
                 this.items.map(function(item, k) {
                     if(parseInt(item_id) === parseInt(item.item_id)){
-                        if(item.uom_name === 'pcs'){
+                        if(item.uom_name === 'Piece'){
                             item.qty = pcs; 
                         }else{
                             item.qty = weight;

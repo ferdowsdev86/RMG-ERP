@@ -14,8 +14,9 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::resource('requisition', 'RequisitionController');
 	Route::get('requisition-approval-list', 'RequisitionController@approvalList');
 	Route::get('requisition-approval/{id}', 'RequisitionController@approval');
+	Route::get('requisition-approved-list', 'RequisitionController@approvedList');
 
-	// issue pending 
+	// issue pending
 	Route::resource('issue-pending', 'IssuePendingController');
 
 	// receive
@@ -27,6 +28,12 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::get('requisition-auto-redirect', 'AutocompleteController@requisitionCheck');
 	Route::get('store-issue-auto-complete', 'AutocompleteController@storeIssueAuto');
 	// Route::get('item-code-autocomplete', 'AutocompleteController@getItemByCode');
+});
+
+
+Route::group(['prefix' => 'store/reports','namespace' => 'Store'], function(){
+	Route::get('/', 'ReportController@index');
+	Route::get('consumption-report', 'ReportController@consumption');
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
@@ -43,7 +50,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 
 
 Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware' => 'permission:Manage Store Setup'], function(){
-	
+
 	//supplier
 	Route::resource('supplier', 'SupplierController')->middleware(['permission:Store Supplier Manage']);
 	//category
@@ -54,4 +61,5 @@ Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware
 	Route::resource('item', 'ItemController')->middleware(['permission:Store Item Manage']);
 	//rack
 	Route::resource('rack', 'RackController')->middleware(['permission:Rack Manage']);
+	Route::resource('machine', 'MachineController')->middleware(['permission:Machine Manage']);
 });

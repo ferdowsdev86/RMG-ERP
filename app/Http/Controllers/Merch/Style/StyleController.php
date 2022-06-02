@@ -51,8 +51,7 @@ class StyleController extends Controller
         $data['operationWiseSmv'] = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
         // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
         $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
-        $data['costingTemplate'] = DB::table('mr_cost_template')->pluck('name', 'id');
-        
+
         return view('merch.style.style-create', $data);
     }
 
@@ -707,11 +706,11 @@ class StyleController extends Controller
 
             $stl_type = $request->stl_order_type;
 
-            /*if ($request->stl_order_type == true){
-                $stl_type = 'D';
-            } else{
-                $stl_type = 'B';
-            }*/
+            /* if ($request->stl_order_type == true){
+$stl_type = 'D';
+} else{
+$stl_type = 'B';
+}*/
 
             //$stl_type = 'Development';
 
@@ -767,10 +766,10 @@ class StyleController extends Controller
                 $this->logFileWrite("New Style Saved", $stl_id);
 
                 //Store Style TNA Library
-                // MrTnaAction::insert([
-                //     ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
-                //     ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
-                // ]);
+                MrTnaAction::insert([
+                    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
+                    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
+                ]);
 
                 // Store Style Operation
                 if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {

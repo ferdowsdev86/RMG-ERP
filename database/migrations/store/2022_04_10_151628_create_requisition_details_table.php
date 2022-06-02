@@ -18,6 +18,7 @@ class CreateRequisitionDetailsTable extends Migration
                 $table->id();
                 $table->integer('requisition_id');
                 $table->integer('item_id');
+                $table->integer('machine_id');
                 $table->integer('uom_id');
                 $table->integer('qty');
                 $table->float('receive_qty');

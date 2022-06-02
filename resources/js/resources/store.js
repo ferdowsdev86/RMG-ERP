@@ -4,6 +4,7 @@ Vue.component('store-category', require('./../components/Store/Setup/Category.vu
 Vue.component('store-sub-category', require('./../components/Store/Setup/SubCategory').default);
 Vue.component('store-item', require('./../components/Store/Setup/Item.vue').default);
 Vue.component('store-rack', require('./../components/Store/Setup/Rack.vue').default);
+Vue.component('store-machine', require('./../components/Store/Setup/Machine.vue').default);
 Vue.component('store-issue', require('./../components/Store/StoreIssue.vue').default);
 
 Vue.component('store-requisition-create', require('./../components/Store/Requisition/Create.vue').default);
@@ -18,7 +19,8 @@ Vue.component('store-issue-pending-list', require('./../components/Store/Issue/P
 Vue.component('store-recieve', require('./../components/Store/StoreRecieve.vue').default);
 Vue.component('store-recieve-list', require('./../components/Store/StoreReceiveList.vue').default);
 Vue.component('store-stock-list', require('./../components/Store/StoreStockList.vue').default);
-Vue.component('store-recieve-show', require('./../components/Store/Receive/StoreReceiveShowOld.vue').default);
+Vue.component('store-consumption-report', require('./../components/Store/Reports/Index.vue').default);
+Vue.component('store-recieve-show', require('./../components/Store/Receive/StoreReceiveShow.vue').default);
 Vue.component('store-issue-show', require('./../components/Store/Issue/StoreIssueShow.vue').default);
 Vue.component('store-requisition-show', require('./../components/Store/Requisition/StoreRequisitonShow.vue').default);
 Vue.component('store-barcode', require('./../components/Store/Barcode/StoreBarcodeShow.vue').default);

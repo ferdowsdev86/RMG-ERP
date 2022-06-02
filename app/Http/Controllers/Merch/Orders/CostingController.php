@@ -333,15 +333,15 @@ class CostingController extends Controller
 			$order = OrderEntry::findOrFail($input['order_id']);
             $order->costing_status = 1;
             $order->save();
-			// if($order->costing_status == 1)
-			// {
-			// 	MrTnaAction::where([
-			// 		'tna_action_id'=>$input['order_id'],'tna_action_type'=>2,'mr_tna_library_id'=>3 //'tna_action_type'=>2 means order tna,'mr_tna_library_id'=>3 means order costing tna library
-			// 	])->update([
-			// 		'tna_action_date' => date('Y-m-d'),
-			// 		'updated_by' => auth()->user()->id,
-			// 	]);
-			// }
+			if($order->costing_status == 1)
+			{
+				MrTnaAction::where([
+					'tna_action_id'=>$input['order_id'],'tna_action_type'=>2,'mr_tna_library_id'=>3 //'tna_action_type'=>2 means order tna,'mr_tna_library_id'=>3 means order costing tna library
+				])->update([
+					'tna_action_date' => date('Y-m-d'),
+					'updated_by' => auth()->user()->id,
+				]);
+			}
 			// $tna_id = OrderTNA::select('id')->where('order_id' , $input['order_id'])->first();
 			// $tna_lib_id = TnaLibrary::select('id')->where('type' ,2)->first();
 			

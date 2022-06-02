@@ -33,6 +33,7 @@ class RequisitionController extends Controller
         $data['unit'] = collect(unit_authorization_by_id())->values();
         $data['department'] = collect(department_by_id())->values();
         $data['uom'] = collect(uom_by_id())->values();
+        $data['machine'] = collect(store_machine_by_id())->values();
         return view('store.requisition.create', compact('data'));
     }
 
@@ -44,6 +45,7 @@ class RequisitionController extends Controller
      */
     public function store(Request $request)
     {
+
         $result['type'] = 'error';
         $validator = Validator::make($request->all(), [
             'unit_id' => 'required',
@@ -57,7 +59,7 @@ class RequisitionController extends Controller
             return $result;
         }
         $input = $request->all();
-        
+
         // check item
         $totalItem = count($input['item_details']);
         if($input['item_details'][0]['item_id'] == ''){
@@ -70,7 +72,7 @@ class RequisitionController extends Controller
             // create requisition master
             $requisition_no = Requisition::generateRequisitionNo(10);
             $input['requisition_no'] = $requisition_no;
-            
+
             $input['created_by'] = auth()->user()->id;
             $requisitionId = Requisition::create($input)->id;
 
@@ -82,6 +84,7 @@ class RequisitionController extends Controller
                     $itemId = $singleItem['item_id'];
                     $itemData = [
                         'item_id' => $singleItem['item_id'],
+                        'machine_id' => $singleItem['machine_id'],
                         'uom_id' => $singleItem['uom_id'],
                         'qty' => $singleItem['qty'],
                         'requisition_id' => $requisitionId
@@ -89,13 +92,13 @@ class RequisitionController extends Controller
 
                     $requisitionItem[] = $itemData;
                 }
-                
+
             }
 
             // create requisition item
             if(count($requisitionItem) > 0){
                 $requisitionChunk = collect($requisitionItem)->chunk(10);
-                foreach ($requisitionChunk as $key => $n) {        
+                foreach ($requisitionChunk as $key => $n) {
                     RequisitionDetails::insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -125,12 +128,29 @@ class RequisitionController extends Controller
             $unit = unit_authorization_by_id();
             $item = store_item_by_id();
             $department = department_by_id();
+            $machine = store_machine_by_id();
             $requisition = Requisition::findOrFail($id);
+            $user = DB::table('users')
+            ->leftJoin('mbm_store.issue as issue', 'users.id', '=', 'issue.created_by')
+            ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
+            ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
+            ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
+            ->select('users.id as id','users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name','issue.requision_id as issue_requision_id')
+            ->get();
+            $user =collect($user);
+            $requisition->issued_by=$user->where('issue_requision_id', $id)->first();
+            $requisition->created_by=$user->where('id', $requisition->created_by)->first();
+            $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
+            $requisition->unit_logo = $unit[$requisition->unit_id]['hr_unit_logo']??'';
+            $requisition->unit_address = $unit[$requisition->unit_id]['hr_unit_address']??'';
+            $requisition->unit_telephone = $unit[$requisition->unit_id]['hr_unit_telephone']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
             $details = collect($requisition->details)->map(function($q) use ($uom,$item){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->machine_name = $machine[$q->machine_id]['machine_name']??'';
+                $q->machine_no = $machine[$q->machine_id]['machine_no']??'';
                 return $q;
             });
             return view('store.requisition.show',compact('requisition'));
@@ -205,6 +225,20 @@ class RequisitionController extends Controller
     {
         $getRequisition = Requisition::with(['unit', 'department'])->where('status', 0)->orderBy('id', 'desc')->get();
         return view('store.requisition.approval-list',compact('getRequisition'));
+    }
+
+    public function approvedList()
+    {
+        $data = [];
+        $query = Requisition::with(['unit', 'department'])->where('status', 1);
+        if(!auth()->user()->hasRole('Super Admin')){
+            $query->where('approve_by', auth()->user()->id);
+        }
+        $getRequisition  = $query->orderBy('id', 'desc')->get();
+
+        $data['items']=$getRequisition??null;
+        $data['approvedList'] = true;
+        return view('store.requisition.approved-list',compact('data'));
     }
 
     public function approval($id)

@@ -109,7 +109,7 @@ class RequisitionController extends Controller
 
             /* Start :: Approval */
             $getProcess = Requisition::getProcess();
-            // dd($getProcess);
+            
             if($getProcess != null && count($getProcess->active_process) > 0){
                 $firstStage = $getProcess->active_process[0];
                 $mail_notification_data['subject'] = 'Requisition Approval Notification - '.$requisition_no;
@@ -118,7 +118,6 @@ class RequisitionController extends Controller
                 $mail_notification_data['btn_link'] = url('store/requisition-approval-list');
                 $mail_notification_data['email_body'] = 'This is to inform you that a new Requisition <b>"'.$requisition_no.'"</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
                 $users = User::permission($firstStage->permission)->get();
-
                 if(!$users->isEmpty())
                 {
                     foreach ($users as $user) {
@@ -278,7 +277,7 @@ class RequisitionController extends Controller
                 $mail_notification_data['subject'] = 'Requisition For Deliver - '.$requisition->requisition_no;
                 $mail_notification_data['notifiable_type'] = 'requisition_approval';
                 $mail_notification_data['requisition_no'] = $requisition->requisition_no;
-                $mail_notification_data['btn_link'] = url('store/receive');
+                $mail_notification_data['btn_link'] = url('store/issue-pending');
                 $mail_notification_data['email_body'] = 'This is to inform you that a new Requisition <b>"'.$requisition->requisition_no.'"</b> has been approved for deliver. Click the below button to deliver it.';
                 $users = User::permission('Manage Store')->get();
                 if(!$users->isEmpty())

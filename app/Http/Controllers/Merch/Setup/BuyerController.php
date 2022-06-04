@@ -735,12 +735,12 @@ class BuyerController extends BaseController
             $data = [];
             $no = $request->input('start');
             foreach ($list as $value) {
-                // $imageUrl = style_picture($data);
-                // $img = '<img src="' . asset($imageUrl) . '" width="30" height="40">';
+                $imageUrl = style_picture($value);
+                $img = '<img src="' . asset($imageUrl) . '" width="30" height="40">';
                 $no++;
                 $row = [];
                 $row[] = $no;
-                $row[] = '';
+                $row[] = $img;
                 $row[] = $value->prd_type_name;
                 $row[] = $value->stl_no;
                 $row[] = $value->se_name. '-' . $value->stl_year ?? '';

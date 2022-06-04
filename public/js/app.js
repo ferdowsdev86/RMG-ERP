@@ -27754,6 +27754,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueList",
   data: function data() {
@@ -147743,7 +147744,10 @@ var render = function () {
                                               "btn btn-xs btn-primary text-white article-update",
                                             attrs: {
                                               type: "button",
-                                              href: "/store/issue/" + item.id,
+                                              href:
+                                                "/store/requisition/" +
+                                                item.id +
+                                                "?send=issue",
                                             },
                                           },
                                           [

@@ -21122,7 +21122,7 @@ __webpack_require__.r(__webpack_exports__);
         items[k].qty = items[k].stock_qty;
         qty = items[k].qty;
       } else if (parseFloat(qty) > parseFloat(requestQty)) {
-        $.notify('Quantity not grater then request quantity!', 'error');
+        $.notify('Delivery Quantity is grater then request quantity!', 'error');
         items[k].qty = items[k].request_qty;
         qty = items[k].qty;
       }
@@ -21215,7 +21215,7 @@ __webpack_require__.r(__webpack_exports__);
         var data = [];
         this.items.map(function (item, k) {
           if (parseInt(item_id) === parseInt(item.item_id)) {
-            if (item.uom_name === 'pcs') {
+            if (item.uom_name === 'Piece') {
               item.qty = pcs;
             } else {
               item.qty = weight;
@@ -21662,6 +21662,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -21726,7 +21727,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "Actions",
         value: "actions",
         width: "15%",
-        align: "center",
+        align: "right",
         sortable: false,
         divider: true
       }],
@@ -21813,17 +21814,24 @@ __webpack_require__.r(__webpack_exports__);
             req_no: req_no
           }
         }).then(function (response) {
-          if (response.data.type === "success") {
-            var req_id = response.data.value.id;
-            var req_url = _this.url + "/store/issue-pending/" + req_id;
-            window.location.href = req_url;
-          } else {
-            _this.search = "";
+          $.notify(response.data.message, response.data.type);
+
+          if (typeof response.data.voicetext !== 'undefined') {
             var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             var recognition = new SpeechRecognition();
             recognition.continuous = true;
             recognition.start();
             $("#player").html(response.data.voicetext);
+          }
+
+          if (response.data.type === "success") {
+            var req_id = response.data.value.id;
+            var req_url = _this.url + "/store/issue-pending/" + req_id;
+            setTimeout(function () {
+              window.location.href = req_url;
+            }, 1000);
+          } else {
+            _this.search = "";
           }
         });
       } else {
@@ -22945,6 +22953,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreReceiveShow",
@@ -22959,8 +22969,7 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ["dbdata"],
-  mounted: function mounted() {
-    console.log(this.dbdata);
+  mounted: function mounted() {// setTimeout(() => $("#barcode-print").click(), 500);
   },
   created: function created() {
     this.tableData = this.dbdata;
@@ -28576,6 +28585,7 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
 //
 //
 //
@@ -136969,17 +136979,14 @@ var render = function () {
                                       },
                                     },
                                     {
-                                      key: "item.actions",
+                                      key: "item.requisition_no",
                                       fn: function (ref) {
                                         var item = ref.item
                                         return [
                                           _c(
                                             "a",
                                             {
-                                              staticClass:
-                                                "btn btn-xs btn-primary text-white article-update",
                                               attrs: {
-                                                type: "button",
                                                 href:
                                                   "/store/requisition/" +
                                                   item.id +
@@ -136987,31 +136994,41 @@ var render = function () {
                                               },
                                             },
                                             [
-                                              _c("i", {
-                                                staticClass:
-                                                  "ace-icon fa fa-eye bigger-120",
-                                              }),
+                                              _vm._v(
+                                                "\n                                                " +
+                                                  _vm._s(item.requisition_no) +
+                                                  "\n                                            "
+                                              ),
                                             ]
                                           ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "a",
-                                            {
-                                              staticClass:
-                                                "btn btn-xs btn-success text-white",
-                                              attrs: {
-                                                href:
-                                                  _vm.url +
-                                                  "/store/issue-pending/" +
-                                                  item.id,
-                                              },
-                                            },
-                                            [
-                                              _c("i", {
-                                                staticClass: "fa fa-edit",
-                                              }),
-                                            ]
-                                          ),
+                                        ]
+                                      },
+                                    },
+                                    {
+                                      key: "item.actions",
+                                      fn: function (ref) {
+                                        var item = ref.item
+                                        return [
+                                          parseInt(item.delivery_status) === 3
+                                            ? _c(
+                                                "a",
+                                                {
+                                                  staticClass:
+                                                    "btn btn-xs btn-success text-white",
+                                                  attrs: {
+                                                    href:
+                                                      _vm.url +
+                                                      "/store/issue-pending/" +
+                                                      item.id,
+                                                  },
+                                                },
+                                                [
+                                                  _c("i", {
+                                                    staticClass: "fa fa-edit",
+                                                  }),
+                                                ]
+                                              )
+                                            : _vm._e(),
                                           _vm._v(" "),
                                           _c(
                                             "button",
@@ -138565,12 +138582,14 @@ var render = function () {
         _c("div", { staticClass: "panel-body" }, [
           _c("div", { staticClass: "row" }, [
             _c("div", { staticClass: "col" }, [
+              _vm._m(0),
+              _vm._v("\n                         \n                        "),
               _c(
                 "button",
                 {
                   staticClass:
                     "btn btn-sm btn-primary hidden-print float-right",
-                  staticStyle: { "font-size": "14px" },
+                  staticStyle: { "font-size": "14px", "margin-right": "5px" },
                   attrs: {
                     type: "button",
                     "data-toggle": "tooltip",
@@ -138772,7 +138791,7 @@ var render = function () {
                 _c("div", { staticClass: "col mt-1" }, [
                   _c("div", { staticClass: "table-responsive" }, [
                     _c("table", { staticClass: "table table-bordered" }, [
-                      _vm._m(0),
+                      _vm._m(1),
                       _vm._v(" "),
                       _c(
                         "tbody",
@@ -138781,7 +138800,7 @@ var render = function () {
                           _c("tr"),
                           _vm._v(" "),
                           _vm.table_length < 1
-                            ? _c("tr", [_vm._m(1)])
+                            ? _c("tr", [_vm._m(2)])
                             : _vm._l(_vm.items, function (data, k) {
                                 return _c("tr", { key: k }, [
                                   _c("td", [
@@ -138970,7 +138989,7 @@ var render = function () {
                             ]
                           ),
                           _vm._v(" "),
-                          _vm._m(2),
+                          _vm._m(3),
                         ]),
                       ]
                     ),
@@ -139047,6 +139066,27 @@ var render = function () {
   ])
 }
 var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "btn btn-sm btn-success hidden-print float-right",
+        attrs: {
+          type: "button",
+          onclick: "printDiv('printBarcode')",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "",
+          "data-original-title": "Print Barcode",
+          id: "barcode-print",
+        },
+      },
+      [_c("i", { staticClass: "las la-print" })]
+    )
+  },
   function () {
     var _vm = this
     var _h = _vm.$createElement
@@ -149025,9 +149065,11 @@ var render = function () {
                                         _vm._v(
                                           "\n                                                    " +
                                             _vm._s(
-                                              item.total_qty * item.price
+                                              (
+                                                item.total_qty * item.price
+                                              ).toFixed(2)
                                             ) +
-                                            "\n                                                "
+                                            "\n\n                                                "
                                         ),
                                       ]
                                     },
@@ -149053,8 +149095,10 @@ var render = function () {
                                         _vm._v(
                                           "\n                                                    " +
                                             _vm._s(
-                                              item.total_qty * item.price +
+                                              (
+                                                item.total_qty * item.price +
                                                 item.loan_qty * item.price
+                                              ).toFixed(2)
                                             ) +
                                             "\n                                                "
                                         ),

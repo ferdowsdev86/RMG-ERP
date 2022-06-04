@@ -40,14 +40,15 @@
                                                         >
 
                                                         <template v-slot:item.stock_value="{ item }">
-                                                            {{ item.total_qty * item.price}}
+                                                            {{ (item.total_qty * item.price).toFixed(2) }}
+
                                                         </template>
                                                         <template v-slot:item.loan_value="{ item }">
                                                             {{ item.loan_qty * item.price}}
                                                         </template>
 
                                                         <template v-slot:item.total_value="{ item }">
-                                                            {{ (item.total_qty * item.price) + (item.loan_qty * item.price)}}
+                                                            {{ ((item.total_qty * item.price) + (item.loan_qty * item.price)).toFixed(2) }}
                                                         </template>
 
                                                         <template v-slot:header.item.item_name="{ header }">

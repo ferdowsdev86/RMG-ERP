@@ -5,6 +5,8 @@
                 <div class="panel-body">
                     <div class="row">
                         <div class="col">
+                            <button type="button" onclick="printDiv('printBarcode')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Barcode" class="btn btn-sm btn-success hidden-print float-right" id="barcode-print"><i class="las la-print"></i></button>
+                            &nbsp;
                             <button
                                 type="button"
                                 class="btn btn-sm btn-primary hidden-print float-right"
@@ -13,10 +15,10 @@
                                 data-placement="top"
                                 title=""
                                 data-original-title="Print Report"
-                                style="font-size: 14px"
-                            >
+                                style="font-size: 14px; margin-right:5px;">
                                 <i class="las la-print"></i>
                             </button>
+
                         </div>
                     </div>
                     <!-- custom invoice -->
@@ -383,7 +385,8 @@ export default {
     },
     props: ["dbdata"],
     mounted() {
-        console.log(this.dbdata);
+        // setTimeout(() => $("#barcode-print").click(), 500);
+        
     },
     created() {
         this.tableData = this.dbdata;

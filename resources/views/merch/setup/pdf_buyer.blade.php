@@ -107,6 +107,44 @@
 
 @if (!$buyer->brands->isEmpty())
 <div class="row">
+    <div class="col-12">
+        <div class="profile-user-info adv-info">
+            <div class="profile-info-row">
+                <div class="profile-info-name"> Local Agent </div>
+                <div class="profile-info-value"><span> {{ $buyer->local_agent }} </span></div>
+            </div>
+        </div>
+    </div>
+    <br><br>
+    <h3 style="margin:0;">Contacts</h3>
+    <hr>
+    <div class="profile-user-info">
+        <table border="1">
+            <thead>
+                <tr>
+                    <th style="padding:4px">SL.</th>
+                    <th style="padding:4px">Contact Person</th>
+                </tr>   
+            </thead>	 
+            <tbody> 
+                @if (!$buyer->buyer_contacts->isEmpty())
+                @foreach ($buyer->buyer_contacts as $key => $contact)
+                <tr>
+                    <td style="padding:4px">{{ $key + 1 }}</td>
+                    <td style="padding:4px">{{ $contact->bcontact_person }}</td>
+                </tr>
+                @endforeach
+              @else   
+              <tr><td colspan="2" class="text-danger text-center">No Data Available</td></tr>
+              @endif
+            </tbody> 
+        </table>
+    </div>
+</div>
+<br><br>
+@endif
+@if (!$buyer->brands->isEmpty())
+<div class="row">
     <h3 style="margin:0;">Brands</h3>
     <hr>
     <div class="profile-user-info">

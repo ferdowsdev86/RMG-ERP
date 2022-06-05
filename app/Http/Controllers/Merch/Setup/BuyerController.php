@@ -720,6 +720,7 @@ class BuyerController extends BaseController
         return view('merch/setup/buyerProfile', $data);
     }
 
+
     public function buyer_style_list(Request $request)
     {
         if($request->ajax()){
@@ -761,7 +762,32 @@ class BuyerController extends BaseController
     {
         if($request->ajax())
         {
-
+            if (!empty($request->buyer_id)) {
+                $this->model->setBuyerID($request->buyer_id);
+            }
+            if (!empty($request->stl_no)) {
+                $this->model->setStlNo($request->stl_no);
+            }
+            $this->set_datatable_default_properties($request);//set datatable default properties
+            $list = $this->model->getSampleDatatableList();//get table data
+            $data = [];
+            $no = $request->input('start');
+            foreach ($list as $value) {
+                $no++;
+                $row = [];
+                $row[] = $no;
+                $row[] = $value->prd_type_name;
+                $row[] = $value->stl_no;
+                $row[] = $value->se_name. '-' . $value->stl_year ?? '';
+                $row[] = $value->br_name;
+                $row[] = $value->stl_product_name;
+                $row[] = $value->stl_smv;
+                $row[] = $value->agent_fob;
+                $row[] = $value->agent_name;
+                $data[] = $row;
+            }
+            return $this->datatable_draw($request->input('draw'),$this->model->sample_count_all(),
+            $this->model->sample_count_filtered(), $data);
         }
     }
     public function buyer_order_list(Request $request)

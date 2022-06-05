@@ -70,14 +70,8 @@ class Buyer extends BaseModel
         return $this->hasMany(OrderEntry::class,'mr_buyer_b_id','b_id');
     }
 
-
-    /*********************************
-     * Start :: Buyer Style Datatable *
-    ***********************************/
-    protected $style_column_order;
-    protected $style_order = ['st.stl_id' => 'desc'];
-    protected $_stl_no;
     protected $_buyer_id;
+    protected $_stl_no;
 
     public function setBuyerID($buyer_id)
     {
@@ -88,11 +82,15 @@ class Buyer extends BaseModel
         $this->_stl_no = $stl_no;
     }
 
+    /*********************************
+     * Start :: Buyer Style Datatable *
+    ***********************************/
+    protected $style_column_order;
+    protected $style_order = ['st.stl_id' => 'desc'];
 
     private function get_style_datatable_query()
     {
-        //set column sorting index table column name wise (should match with frontend table header)
-
+        //Column Sorting 
         $this->style_column_order = ['st.stl_id','','pt.prd_type_name','st.stl_no','s.se_name','br.br_name',
         'st.stl_product_name','st.stl_smv','st_bom.agent_fob','a.agent_name'];
         
@@ -142,7 +140,61 @@ class Buyer extends BaseModel
      * * * End :: Custom Datatable Code * * *
     *******************************************/
    
-    /*********************************
-     * End :: Buyer Style Datatable *
+    /**********************************
+     * Start :: Sample Datatable Code *
+    ***********************************/
+    protected $sample_column_order;
+    protected $sample_order = ['st.stl_id' => 'desc'];
+
+    private function get_sample_datatable_query()
+    {
+        //Column Sorting 
+        $this->sample_column_order = ['st.stl_id','','pt.prd_type_name','st.stl_no','s.se_name','br.br_name',
+        'st.stl_product_name','st.stl_smv','st_bom.agent_fob','a.agent_name'];
+        
+        $query = DB::table('mr_style as st')
+        ->leftJoin('mr_brand as br','st.mr_brand_br_id','=','br.br_id')
+        ->leftJoin('mr_product_type as pt','st.prd_type_id','=','pt.prd_type_id')
+        ->leftJoin('mr_season as s','st.mr_season_se_id','=','s.se_id')
+        ->leftJoin('mr_agents as a','st.local_agent','=','a.id')
+        ->leftJoin('mr_stl_bom_other_costing as st_bom','st.stl_id','=','st_bom.mr_style_stl_id')
+        ->select('st.*','br.br_name','pt.prd_type_name','s.se_name','st_bom.agent_fob','a.agent_name')
+        ->where('st.mr_buyer_b_id',$this->_buyer_id);
+
+        //search query
+        if (!empty($this->_stl_no)) {
+            $query->where('st.stl_no', 'like', '%' . $this->_stl_no . '%');
+        }
+
+        //order by data fetching code
+        if (isset($this->orderValue) && isset($this->dirValue)) { //orderValue is the index number of table header and dirValue is asc or desc
+            $query->orderBy($this->sample_column_order[$this->orderValue], $this->dirValue); //fetch data order by matching column
+        } else if (isset($this->sample_order)) {
+            $query->orderBy(key($this->sample_order), $this->sample_order[key($this->sample_order)]);
+        }
+        return $query;
+    }
+
+    public function getSampleDatatableList()
+    {
+        $query = $this->get_sample_datatable_query();
+        if ($this->lengthVlaue != -1) {
+            $query->offset($this->startVlaue)->limit($this->lengthVlaue);
+        }
+        return $query->get();
+    }
+
+    public function sample_count_filtered()
+    {
+        $query = $this->get_sample_datatable_query();
+        return $query->get()->count();
+    }
+
+    public function sample_count_all()
+    {
+        return DB::table('mr_style')->where('mr_buyer_b_id',$this->_buyer_id)->get()->count();
+    }
+    /**********************************
+     * End :: Sample Datatable Code *
     ***********************************/
 }

@@ -231,7 +231,28 @@
 
                                 <!-- Start :: Samples -->
                                 <div id="samples" class="tab-pane">
-
+                                    <div class="col-md-12">
+                                        <table id="sampleTable" class="table table-bordered table-striped table-hover w-100">
+                                          <thead>
+                                            <tr>
+                                              <th>SL</th>
+                                              <th>Style</th>
+                                              <th>Product</th>
+                                              <th>Description</th>
+                                              <th>Color</th>
+                                              <th>Sample Type</th>
+                                              <th>Quantity</th>
+                                              <th>Requisition Date</th>
+                                              <th>Sample Delivery Date</th>
+                                              <th>Test Send Date</th>
+                                              <th>Test Status</th>
+                                            </tr>
+                                          </thead>
+                                          <tbody>
+    
+                                          </tbody>
+                                        </table>
+                                      </div>
                                 </div>
                                 <!-- End :: Samples -->
 
@@ -258,6 +279,7 @@
 $(document).ready(function(){ 
   $('.dataTable').DataTable();
 
+  /* Start :: Style DataTable Code */
   let style_table = $('#styleTable').DataTable({
     "processing": true, //Feature control the processing indicator
     "serverSide": true, //Feature control DataTable server side processing mode
@@ -362,6 +384,121 @@ $(document).ready(function(){
         },
     ],
   });
+  /* End :: Style DataTable Code */
+
+  /* Start :: Sample DataTable Code */
+  let sample_table = $('#sampleTable').DataTable({
+    "processing": true, //Feature control the processing indicator
+    "serverSide": true, //Feature control DataTable server side processing mode
+    "order": [], //Initial no order
+    "responsive": false, //Make table responsive in mobile device
+    "bInfo": true, //TO show the total number of data
+    "bFilter": false, //For datatable default search box show/hide
+    "lengthMenu": [
+        [5, 10, 15, 25, 50, 100, 1000, 10000, -1],
+        [5, 10, 15, 25, 50, 100, 1000, 10000, "All"]
+    ],
+    "pageLength": 15, //number of data show per page
+    "language": { 
+        processing: `<i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i> `,
+        emptyTable: '<strong class="text-danger">No Data Found</strong>',
+        infoEmpty: '',
+        zeroRecords: '<strong class="text-danger">No Data Found</strong>'
+    },
+    "ajax": {
+        "url": "{{url('merch/setup/buyer-sample-list')}}",
+        "type": "POST",
+        "data": function (data) {
+            data.product         = $("#sampleTable #product").val();
+            data.stl_no      = $("#sampleTable #stl_no").val();
+            data.season        = $("#sampleTable #season").val();
+            data.brand         = $("#sampleTable #brand").val();
+            data.smv       = $("#sampleTable #smv").val();
+            data.buyer_id       = "{{ $buyer->b_id }}";
+            data._token          = "{{ csrf_token() }}";
+        }
+    },
+    "columnDefs": [
+        {
+            "targets": [0,2,4,6,7,8,9,10],
+            "className": "text-center"
+        },
+    ],
+    "dom": "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6' <'float-right'B>>>" +
+        "<'row'<'col-sm-12'tr>>" +
+        "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'<'float-right'p>>>",
+    "buttons": [
+        {
+            'extend':'colvis','className':'btn btn-secondary btn-sm text-white','text':'Column','columns': ':gt(0)'
+        },
+        {
+            "extend": 'print',
+            'text':'Print',
+            'className':'btn btn-secondary btn-sm text-white',
+            "title": "{{ $page_title }} Style List",
+            "orientation": "portrait", //portrait
+            "pageSize": "A4", //A3,A5,A6,legal,letter
+            "exportOptions": {
+              columns: function (index, data, node) {
+                        return style_table.column(index).visible();
+                    }
+            },
+            customize: function (win) {
+                $(win.document.body).addClass('bg-white');
+                $(win.document.body).find('table thead').css({'background':'#034d97'});
+                $(win.document.body).find('table tfoot tr').css({'background-color':'#034d97'});
+                $(win.document.body).find('h1').css('text-align', 'center');
+                $(win.document.body).find('h1').css('font-size', '15px');
+                $(win.document.body).find('table').css( 'font-size', 'inherit' );
+            },
+        },
+        {
+            "extend": 'csv',
+            'text':'CSV',
+            'className':'btn btn-secondary btn-sm text-white',
+            "title": "{{ $page_title }} Style List",
+            "filename": "{{ strtolower(str_replace(' ','-',$page_title)) }}-style-list",
+            "exportOptions": {
+                columns: function (index, data, node) {
+                        return style_table.column(index).visible();
+                    }
+            }
+        },
+        {
+            "extend": 'excel',
+            'text':'Excel',
+            'className':'btn btn-secondary btn-sm text-white',
+            "title": "{{ $page_title }} List",
+            "filename": "{{ strtolower(str_replace(' ','-',$page_title)) }}-style-list",
+            "exportOptions": {
+                columns: function (index, data, node) {
+                        return style_table.column(index).visible();
+                    }
+            }
+        },
+        {
+            "extend": 'pdf',
+            'text':'PDF',
+            'className':'btn btn-secondary btn-sm text-white',
+            "title": "{{ $page_title }} List",
+            "filename": "{{ strtolower(str_replace(' ','-',$page_title)) }}-list",
+            "orientation": "landscape", //portrait
+            "filename": "{{ strtolower(str_replace(' ','-',$page_title)) }}-style-list",
+            "exportOptions": {
+                columns: function (index, data, node) {
+                        return style_table.column(index).visible();
+                    }
+            },
+            customize: function(doc) {
+                doc.defaultStyle.fontSize = 7; //<-- set fontsize to 16 instead of 10 
+                doc.styles.tableHeader.fontSize = 7;
+                doc.pageMargins = [5,5,5,5];
+            }  
+        },
+    ],
+  });
+  /* End :: Style DataTable Code */
+
 
 }); 
 

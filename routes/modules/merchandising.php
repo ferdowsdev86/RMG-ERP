@@ -271,6 +271,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
 	
 	Route::post('buyer-style-list', 'BuyerController@buyer_style_list');
+	Route::post('buyer-sample-list', 'BuyerController@buyer_sample_list');
+	Route::post('buyer-order-list', 'BuyerController@buyer_order_list');
 
 
 	//Agent

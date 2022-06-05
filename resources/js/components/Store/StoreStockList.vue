@@ -39,15 +39,19 @@
                                                         class="elevation-2"
                                                         >
 
+                                                        <template v-slot:item.total_qty="{ item }">
+                                                            <div class="w-100 p-0 m-0 h-100 d-flex justify-content-center stock_qty" style="align-items: center;" :class="item.total_qty < 10 ? 'bg-danger' : ''">{{item.total_qty}}</div>
+                                                        </template>
                                                         <template v-slot:item.stock_value="{ item }">
-                                                            {{ item.total_qty * item.price}}
+                                                            {{ (item.total_qty * item.price).toFixed(2) }}
+
                                                         </template>
                                                         <template v-slot:item.loan_value="{ item }">
                                                             {{ item.loan_qty * item.price}}
                                                         </template>
 
                                                         <template v-slot:item.total_value="{ item }">
-                                                            {{ (item.total_qty * item.price) + (item.loan_qty * item.price)}}
+                                                            {{ ((item.total_qty * item.price) + (item.loan_qty * item.price)).toFixed(2) }}
                                                         </template>
 
                                                         <template v-slot:header.item.item_name="{ header }">
@@ -444,5 +448,9 @@ export default {
 }
 .text-white{
     color:white !important;
+}
+td:nth-child(5)
+{
+    padding: 0 !important;
 }
 </style>

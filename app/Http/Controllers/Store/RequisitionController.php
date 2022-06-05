@@ -21,7 +21,13 @@ class RequisitionController extends Controller
      */
     public function index()
     {
-        $getRequisition = Requisition::with(['unit', 'department'])->orderBy('id', 'desc')->get();
+        $getRequisition = Requisition::with(['unit', 'department'])->orderBy('id', 'desc');
+        if(!auth()->user()->hasRole('Super Admin'))
+        {
+            $getRequisition->where('created_by',auth()->user()->id);
+        }
+        
+        $getRequisition = $getRequisition->get();
         return view('store.requisition.list',compact('getRequisition'));
     }
 
@@ -109,7 +115,7 @@ class RequisitionController extends Controller
 
             /* Start :: Approval */
             $getProcess = Requisition::getProcess();
-            // dd($getProcess);
+            
             if($getProcess != null && count($getProcess->active_process) > 0){
                 $firstStage = $getProcess->active_process[0];
                 $mail_notification_data['subject'] = 'Requisition Approval Notification - '.$requisition_no;
@@ -118,7 +124,6 @@ class RequisitionController extends Controller
                 $mail_notification_data['btn_link'] = url('store/requisition-approval-list');
                 $mail_notification_data['email_body'] = 'This is to inform you that a new Requisition <b>"'.$requisition_no.'"</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
                 $users = User::permission($firstStage->permission)->get();
-
                 if(!$users->isEmpty())
                 {
                     foreach ($users as $user) {
@@ -159,10 +164,10 @@ class RequisitionController extends Controller
             ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
             ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
             ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
-            ->select('users.id as id','users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name','issue.requision_id as issue_requision_id')
+            ->select('users.id as id','users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name','issue.requisition_id as issue_requisition_id')
             ->get();
             $user =collect($user);
-            $requisition->issued_by=$user->where('issue_requision_id', $id)->first();
+            $requisition->issued_by=$user->where('issue_requisition_id', $id)->first();
             $requisition->created_by=$user->where('id', $requisition->created_by)->first();
             $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
@@ -278,7 +283,7 @@ class RequisitionController extends Controller
                 $mail_notification_data['subject'] = 'Requisition For Deliver - '.$requisition->requisition_no;
                 $mail_notification_data['notifiable_type'] = 'requisition_approval';
                 $mail_notification_data['requisition_no'] = $requisition->requisition_no;
-                $mail_notification_data['btn_link'] = url('store/receive');
+                $mail_notification_data['btn_link'] = url('store/issue-pending');
                 $mail_notification_data['email_body'] = 'This is to inform you that a new Requisition <b>"'.$requisition->requisition_no.'"</b> has been approved for deliver. Click the below button to deliver it.';
                 $users = User::permission('Manage Store')->get();
                 if(!$users->isEmpty())

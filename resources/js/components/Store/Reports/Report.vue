@@ -1,4 +1,4 @@
-<template>
+<template> 
     <div>
         <div class="row" v-if="loader">
             <div class="col">
@@ -37,26 +37,39 @@
                                 <thead>
                                     <tr>
                                       <th class="center" width="2%">SL</th>
-                                      <th class="center" width="35%">Name</th>
-                                      <th class="center" width="20%">Consumption</th>
+                                      <th class="center" width="35%" v-if="fields.report_type == 'Machine'">Machine</th>
+                                      <th class="center">Item</th>
+                                      <th class="center" v-if="fields.report_type == 'Machine'">Unit</th>
+                                      <th class="center" v-if="fields.report_type == 'Machine'">Qty</th>
+                                      <!-- <th class="center" width="20%" v-if="fields.report_type == 'Machine'">Consumption</th> -->
                                       <th v-if="fields.report_type == 'Item'" class="center" width="20%">UOM</th>
                                       <th v-if="fields.report_type == 'Item'" class="center" width="20%">Rate</th>
                                       <th v-if="fields.report_type == 'Item'" class="center" width="20%">Value</th>
                                     </tr>
                                 </thead>
                                 <tbody>  
-                                    <tr v-for="item,k in resultData">
-                                        <td class="center" >{{ k }}</td>
-                                        <td class="center" >
-                                            <span v-if="fields.report_type == 'Item'">{{item.item_name}}</span>
-                                            <span v-if="fields.report_type == 'Machine'">{{item.machine_name}}</span>
-                                            </td>
-                                        <td class="center" >{{item.total_qty}}</td>
-                                        <td v-if="fields.report_type == 'Item'" class="center" >{{item.uom_name}}</td>
-                                        <td v-if="fields.report_type == 'Item'" class="center" >{{item.item_price}} </td>
-                                        <td v-if="fields.report_type == 'Item'" class="center" >{{item.total_price}}</td>
-                                    </tr>
-                                    
+                                    <template v-if="fields.report_type == 'Item'">
+                                        <tr v-for="(item,k) in resultData" :key="k">
+                                            <td class="center" v-if="fields.report_type == 'Item'">{{ k+1 }}</td>
+                                            <td class="center" v-if="fields.report_type == 'Item'" >{{item.item_name}}</td>
+                                            <td v-if="fields.report_type == 'Item'" class="center" >{{item.uom_name}}</td>
+                                            <td v-if="fields.report_type == 'Item'" class="center" >{{item.item_price}} </td>
+                                            <td v-if="fields.report_type == 'Item'" class="center" >{{item.total_price}}</td>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <template  v-for="(machine,k) in resultData">
+                                                <tr v-for="(item,index) in machine.items" :key="machine.id">
+                                                    <td v-if="index == 0 && fields.report_type == 'Machine'" :rowspan="machine.items.length == 0 ? 1 : machine.items.length">{{ k+1 }}</td>
+                                                    <td v-if="index == 0 && fields.report_type == 'Machine'" :rowspan="machine.items.length == 0 ? 1 : machine.items.length" class="center" >
+                                                        {{machine.machine_name}} - {{machine.machine_no}}
+                                                    </td>
+                                                    <td class="center"  v-if="fields.report_type == 'Machine'">{{item.item_name}}</td>
+                                                    <td class="center"  v-if="fields.report_type == 'Machine'">{{item.uom_name}}</td>
+                                                    <td class="center"  v-if="fields.report_type == 'Machine'">{{item.qty}}</td>
+                                                </tr>
+                                        </template>
+                                    </template>
                                 </tbody>
                             </table>
                         </div>  
@@ -77,6 +90,7 @@
                 loader:true,
                 resultData:[],
                 getData:[],
+                counter:0,
                 sort: {
                     field: '',
                     format: 'text',
@@ -161,6 +175,7 @@
                             
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
                            
+                                self.getData = response.data.data;
                                 self.resultData = response.data.data.summery;
                                 console.log(self.resultData)
                             
@@ -206,30 +221,30 @@
             //     }  
             // },
             onScroll: function (event){
-                let content = event.target;
-                let st = content.scrollTop;
-                let sh = content.scrollHeight;
-                let ch = content.clientHeight;
-                let scrollHeight = Math.ceil(st + ch);
-                if(scrollHeight >= sh && scrollHeight > this.clientHeight){
-                    this.clientHeight = scrollHeight;
-                    this.infinityScroll();
-                }
+                // let content = event.target;
+                // let st = content.scrollTop;
+                // let sh = content.scrollHeight;
+                // let ch = content.clientHeight;
+                // let scrollHeight = Math.ceil(st + ch);
+                // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+                //     this.clientHeight = scrollHeight;
+                //     this.infinityScroll();
+                // }
             },
 
             infinityScroll(){
-                let self = this;
-                if(self.getData.data.length > self.dataCount){
-                    setTimeout(function(){
-                        let start = self.dataCount;
-                        let end = start + self.dataLimit;
-                        let data = self.getData.data.slice(start, end);
-                        self.resultData = self.resultData.concat(data);
-                        self.dataCount = self.resultData.length;
-                    }, 400);
-                }else{
-                    console.log('No data found!')
-                } 
+                // let self = this;
+                // if(self.getData.data.length > self.dataCount){
+                //     setTimeout(function(){
+                //         let start = self.dataCount;
+                //         let end = start + self.dataLimit;
+                //         let data = self.getData.data.slice(start, end);
+                //         self.resultData = self.resultData.concat(data);
+                //         self.dataCount = self.resultData.length;
+                //     }, 400);
+                // }else{
+                //     console.log('No data found!')
+                // } 
             },
              
         },

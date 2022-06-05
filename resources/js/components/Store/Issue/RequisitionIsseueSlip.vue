@@ -1,8 +1,8 @@
 <template>
-    <div class="isseueslip" id="printArea">
+    <div class="isseueslip w-100" id="printArea">
         <div
-            class="card mb-3"
-            style="max-width: 30rem; border: 1px dashed black"
+            class="card mb-3 "
+            style=" border: 1px dashed black"
         >
             <div class="card-header bg-transparent border-success text-center">
                 MBM ERP
@@ -25,9 +25,10 @@
                 <table class="table table-bordered">
                     <thead class="table-head">
                         <tr>
+                            <th class="text-110 w-10">ID</th>
                             <th class="text-110 w-50">Item</th>
-                            <th class="text-110 w-25">UOM</th>
-                            <th class="text-110 w-25">Qty</th>
+                            <th class="text-110 w-20">UOM</th>
+                            <th class="text-110 w-20">Qty</th>
                         </tr>
                     </thead>
                     <tbody class="text-95 text-secondary-d3">
@@ -35,6 +36,7 @@
                             v-for="(item, index) in tableData.details"
                             :key="index"
                         >
+                            <td>{{ item.item_id }}</td>
                             <td>{{ item.item_name }}</td>
                             <td>{{ item.uom_name }}</td>
                             <td class="text-right">{{ item.qty }}</td>
@@ -42,8 +44,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th></th>
-                            <th>Total</th>
+                            <th colspan="3" class="text-right">Total</th>
                             <th class="text-right" v-html="totalQty()">1000</th>
                         </tr>
                     </tfoot>

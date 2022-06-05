@@ -1,4 +1,4 @@
-@php
+@php 
 $user = auth()->user();
 $segment1 = request()->segment(1);
 $segment2 = request()->segment(2);
@@ -94,7 +94,6 @@ $segment4 = request()->segment(4);
             </ul>
         </li>
         @endif
-
 
         @if(auth()->user()->canany(['Manage Stock','Stock List']))
         <li class="{{ $segment2 == 'stock'?'active':'' }}">

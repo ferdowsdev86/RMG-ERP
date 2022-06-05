@@ -266,6 +266,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('ajax_save_buyer', 'BuyerController@ajaxSaveBuyer');
 	Route::get('buyerinfo_listdata', 'BuyerController@buyerinfoListData');
 	Route::get('buyer_profile/{buyer_id}', 'BuyerController@getBuyerProfile');
+	Route::get('buyer_profile_pdf/{buyer_id}', 'BuyerController@pdfBuyer');
 	Route::get('buyer_info_edit/{b_id}', 'BuyerController@buyerUpdate');
 	Route::post('update','BuyerController@buyerUpdateAction');
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');

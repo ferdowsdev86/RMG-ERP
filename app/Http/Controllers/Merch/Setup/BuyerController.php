@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use Validator, DB;
+use Validator, DB, PDF;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use Illuminate\Http\Request;
@@ -683,40 +683,10 @@ class BuyerController extends BaseController
         return view('merch/setup/styletype');
     }
 
-    public function getBuyerProfile($buyer_id = null)
+    public function getBuyerProfile($buyer_id)
     {
-        $data['buyer'] = Buyer::with('buyer_contacts','agents','brands','styles','sammples','seasons','orders')->find($buyer_id);
+        $data['buyer'] = Buyer::with('buyer_contacts','agents','brands','seasons')->find($buyer_id);
         $data['page_title'] = $data['buyer'] ? $data['buyer']->b_name : 'Buyer Profile';
-        // $data['styles'] = Style::where('mr_buyer_b_id',$buyer_id)->paginate(25);
-        // $data['samples'] = SampleType::where('b_id',$buyer_id)->paginate(25);
-        // $data['orders'] = OrderEntry::where('mr_buyer_b_id',$buyer_id)->paginate(25);
-        // dd($buyer);
-        // $buyerInfo = DB::table('mr_buyer')
-        //     ->join('mr_buyer_contact', 'mr_buyer.b_id', '=', 'mr_buyer_contact.b_id')
-        //     ->where('mr_buyer.b_id', $buyer_id)
-        //     ->first();
-        // $sampleType = DB::table('mr_sample_type')
-        //     ->where('b_id', $buyer_id)
-        //     ->get();
-        // $prodsizegroup = DB::table("mr_product_size_group")
-        //     ->join('mr_product_size', 'mr_product_size_group.id', '=', 'mr_product_size.mr_product_size_group_id')
-        //     ->where('mr_product_size_group.b_id', $buyer_id)
-        //     ->get();
-        // $brands = DB::table('mr_brand')
-        //     ->join('mr_brand_contact', 'mr_brand.br_id', '=', 'mr_brand_contact.br_id')
-        //     ->where('mr_brand.b_id', $buyer_id)
-        //     ->get();
-        // $seasons = DB::table('mr_season')
-        //     ->where('b_id', $buyer_id)
-        //     ->get();
-        // $orders = DB::table('mr_order_entry')
-        //     ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
-        //     ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
-        //     ->where('mr_buyer_b_id', $buyer_id)
-        //     ->get();
-        // $styles = DB::table('mr_style')
-        //     ->where('mr_buyer_b_id', $buyer_id)
-        //     ->get();
         return view('merch/setup/buyerProfile', $data);
     }
 
@@ -731,6 +701,15 @@ class BuyerController extends BaseController
             if (!empty($request->stl_no)) {
                 $this->model->setStlNo($request->stl_no);
             }
+            if (!empty($request->product)) {
+                $this->model->setProduct($request->product);
+            }
+            if (!empty($request->brand)) {
+                $this->model->setBrand($request->brand);
+            }
+            if (!empty($request->smv)) {
+                $this->model->setSMV($request->smv);
+            }
             $this->set_datatable_default_properties($request);//set datatable default properties
             $list = $this->model->getStyleDatatableList();//get table data
             $data = [];
@@ -738,25 +717,40 @@ class BuyerController extends BaseController
             foreach ($list as $value) {
                 $imageUrl = style_picture($value);
                 $img = '<img src="' . asset($imageUrl) . '" width="30" height="40">';
+                $styleStatus= 'pending';
+                $backgroundColor='';
+                if($value->bom_status == 1 && $value->costing_status ==2){
+                    $styleStatus = 'Approval Process';
+                    $backgroundColor = 'bg-warning';
+                }else if($value->bom_status == 1 && $value->costing_status ==1){
+                    $styleStatus = 'Costing Approved';
+                    $backgroundColor = 'bg-success';
+                }else if($value->bom_status == 1 && $value->costing_status ==3){
+                    $styleStatus = 'Costing Rejected';
+                     $backgroundColor = 'bg-danger';
+                }else{
+                    $styleStatus = 'Incomplete';
+                     $backgroundColor = 'bg-primary';
+                }
                 $no++;
                 $row = [];
                 $row[] = $no;
                 $row[] = $img;
                 $row[] = $value->prd_type_name;
-                $row[] = $value->stl_no;
+                $row[] = '<a href="' . url('merch/style/style_profile/' . $value->stl_id) . '" data-toggle="tooltip" title="View Style" target="_blank">'.$value->stl_no.'</a>';
                 $row[] = $value->se_name. '-' . $value->stl_year ?? '';
                 $row[] = $value->br_name;
                 $row[] = $value->stl_product_name;
                 $row[] = $value->stl_smv;
                 $row[] = $value->agent_fob;
                 $row[] = $value->agent_name;
+                $row[] = '<a  style="color:white !important;padding: 15px 0;cursor:pointer;" class="'.$backgroundColor.' m-0 d-flex justify-content-center" onClick="showCostingApprovalHistory('.$value->stl_id.')">'.$styleStatus.'</a>';
                 $data[] = $row;
             }
             return $this->datatable_draw($request->input('draw'),$this->model->style_count_all(),
             $this->model->style_count_filtered(), $data);
         }
-    }
-            
+    }          
 
     public function buyer_sample_list(Request $request)
     {
@@ -776,28 +770,178 @@ class BuyerController extends BaseController
                 $no++;
                 $row = [];
                 $row[] = $no;
-                $row[] = $value->prd_type_name;
+                $row[] = $value->hr_unit_name;
                 $row[] = $value->stl_no;
-                $row[] = $value->se_name. '-' . $value->stl_year ?? '';
-                $row[] = $value->br_name;
-                $row[] = $value->stl_product_name;
-                $row[] = $value->stl_smv;
-                $row[] = $value->agent_fob;
-                $row[] = $value->agent_name;
+                $row[] = $value->sample_name;
+                $row[] = $value->prd_type_name;
+                $row[] = $value->gmt_name;
+                $row[] = $value->session;
+                $row[] = $value->color;
+                $row[] = $value->size;
+                $row[] = $value->supplier;
+                $row[] = $value->quantity;
+                $row[] = $value->requisition_date;
+                $row[] = $value->send_date;
+                $row[] = $value->test_send_date;
+                $row[] = $value->test_status;
                 $data[] = $row;
             }
             return $this->datatable_draw($request->input('draw'),$this->model->sample_count_all(),
             $this->model->sample_count_filtered(), $data);
         }
     }
+
     public function buyer_order_list(Request $request)
     {
         if($request->ajax())
         {
+            if (!empty($request->buyer_id)) {
+                $this->model->setBuyerID($request->buyer_id);
+            }
+            if (!empty($request->order_code)) {
+                $this->model->setOrderCode($request->order_code);
+            }
+            if (!empty($request->order_ref_no)) {
+                $this->model->setOrderRefNo($request->order_ref_no);
+            }
+            if (!empty($request->stl_no)) {
+                $this->model->setOrderStlNo($request->stl_no);
+            }
 
+            $this->set_datatable_default_properties($request);//set datatable default properties
+            $list = $this->model->getBuyerOrderDatatableList();//get table data
+            $data = [];
+            $no = $request->input('start');
+            foreach ($list as $value) {
+                $no++;
+                $row = [];
+                $row[] = $no;
+                $row[] = '<a class="add-new" id="order-view-' . $value->order_id . '" data-orderid="' . $value->order_id . '" data-type="Order View" data-toggle="tooltip" data-placement="top" title="" data-original-title="Order View">' .$value->order_code.'</a>';
+                $row[] = $value->order_ref_no;
+                $row[] = $value->hr_unit_name;
+                $row[] = $value->brand;
+                $row[] = $value->session;
+                $row[] = $value->stl_no;
+                $row[] = $value->order_qty;
+                $row[] = $value->order_delivery_date;
+                $row[] = $value->fob;
+                $row[] = $value->change_status;
+                $data[] = $row;
+            }
+            return $this->datatable_draw($request->input('draw'),$this->model->buyer_order_count_all(),
+            $this->model->buyer_order_count_filtered(), $data);
         }
     }
 
+    public function pdfBuyer($buyer_id)
+    {
+        $getUnit          = unit_by_id();
+        $getSeason        = season_by_id();
+        $getBrand         = brand_by_id();
+        $getProductType   = product_type_by_id();
+        $getGarmentType   = garment_type_by_id();
+        $getSupplier      = supplier_by_id();
+        $getSampleType    = sample_type_by_id();
+        $getArticle       = article_by_id();
+
+        $buyer = Buyer::with('buyer_contacts','agents','brands','seasons')->find($buyer_id);
+
+        $styles = DB::table('mr_style as st')
+        ->leftJoin('mr_brand as br','st.mr_brand_br_id','=','br.br_id')
+        ->leftJoin('mr_product_type as pt','st.prd_type_id','=','pt.prd_type_id')
+        ->leftJoin('mr_season as s','st.mr_season_se_id','=','s.se_id')
+        ->leftJoin('mr_agents as a','st.local_agent','=','a.id')
+        ->leftJoin('mr_stl_bom_other_costing as st_bom','st.stl_id','=','st_bom.mr_style_stl_id')
+        ->select('st.*','br.br_name','pt.prd_type_name','s.se_name','st_bom.agent_fob','a.agent_name')
+        ->where('st.mr_buyer_b_id',$buyer_id)
+        ->get();
+
+        $styles = collect($styles)->map(function($q){
+            $styleStatus= 'pending';
+            $backgroundColor='';
+            if($q->bom_status == 1 && $q->costing_status ==2){
+                $styleStatus = 'Approval Process';
+                $backgroundColor = 'bg-warning';
+            }else if($q->bom_status == 1 && $q->costing_status ==1){
+                $styleStatus = 'Costing Approved';
+                $backgroundColor = 'bg-success';
+            }else if($q->bom_status == 1 && $q->costing_status ==3){
+                $styleStatus = 'Costing Rejected';
+                    $backgroundColor = 'bg-danger';
+            }else{
+                $styleStatus = 'Incomplete';
+                    $backgroundColor = 'bg-primary';
+            }
+            $q->style_status = $styleStatus;
+            $q->bg_color = $backgroundColor;
+            return $q;
+        });
+
+        $samples = DB::table('mr_sample_requisition as sr')
+        ->leftJoin('mr_style as s','sr.style','=','s.stl_id')
+        ->select('sr.*','s.stl_no')
+        ->where('sr.buyer',$buyer_id)
+        ->whereNull('sr.deleted_at')
+        ->get();
+
+        $samples = collect($samples)->map(function($q) use ($getSeason,$getProductType,$getUnit,$getGarmentType,$getSupplier,$getSampleType,$getArticle){
+            $q->sample_name   = isset($getSampleType[$q->sample_type]) ? $getSampleType[$q->sample_type]->sample_name : '';
+            $q->prd_type_name = isset($getProductType[$q->product_type]) ? $getProductType[$q->product_type]->prd_type_name : '';
+            $q->gmt_name      = isset($getGarmentType[$q->garment_type]) ? $getGarmentType[$q->garment_type]->gmt_name : '';
+            $q->session       = isset($getSeason[$q->season]) ? $getSeason[$q->season]->se_name : '';
+            $q->suppplier     = isset($getSupplier[$q->supplier]) ? $getSupplier[$q->supplier]->sup_name : '';
+            $q->hr_unit_name  = isset($getUnit[$q->hr_unit_id]) ? $getUnit[$q->hr_unit_id]['hr_unit_name'] : '';
+            $q->artical       = isset($getArticle[$q->artical]) ? $getArticle[$q->artical]->art_name : '';
+            $q->construction  = isset($getArticle[$q->artical]) ? $getArticle[$q->artical]->construction : '';
+            $q->composition   = isset($getArticle[$q->artical]) ? $getArticle[$q->artical]->composition : '';
+            return $q;
+        });
+
+        $orders = DB::table('mr_order_entry as o')
+        ->leftJoin('mr_style as s','o.mr_style_stl_id','=','s.stl_id')
+        ->select('o.*','s.stl_no','s.stl_year','s.mr_brand_br_id as brand_id','s.mr_season_se_id as season_id')
+        ->where('o.mr_buyer_b_id',$buyer_id)
+        ->get();
+        $orderIds = collect($orders)->pluck('order_id');
+        $orderFOB = DB::table('mr_order_bom_other_costing')
+            ->whereIn('mr_order_entry_order_id', $orderIds)
+            ->pluck('agent_fob', 'mr_order_entry_order_id');
+
+        $orders = collect($orders)->map(function($q) use ($getSeason,$getUnit,$getBrand,$orderFOB){
+            $backgroundColor        = '';
+            $changeStatus           = 'No Change';
+            if($q->unit_change_status ==1){
+                $backgroundColor    = 'bg-warning';
+                $changeStatus       = 'Approval Process';
+            }else if($q->unit_change_status ==2){
+                $backgroundColor    = 'bg-success';
+                $changeStatus       = 'Change Approved';
+            }else if($q->unit_change_status ==3){
+                $backgroundColor    = 'bg-danger';
+                $changeStatus       = 'Change Rejected';
+            }else{
+                $backgroundColor    = 'bg-primary';
+            }
+
+            $q->session         = (isset($getSeason[$q->season_id]) ? $getSeason[$q->season_id]->se_name : ''). '-' . $q->stl_year ?? '';
+            $q->hr_unit_name    = isset($getUnit[$q->unit_id]) ? $getUnit[$q->unit_id]['hr_unit_name'] : '';
+            $q->brand           = isset($getBrand[$q->brand_id]) ? $getBrand[$q->brand_id]->br_name : '';
+            $q->fob             = isset($orderFOB[$q->order_id]) ? $orderFOB[$q->order_id] : '';
+            $q->change_status   = $changeStatus;
+            $q->bg_color        = $backgroundColor;
+            return $q;
+        });
+
+        ini_set("pcre.backtrack_limit", "5000000"); // Increase PDF HTML Load Size
+        $pdf = PDF::loadView('merch.setup.pdf_buyer', [
+            'buyer'           => $buyer,
+            'styles'          => collect($styles)->chunk(25),
+            'samples'          => collect($samples)->chunk(25),
+            'orders'          => collect($orders)->chunk(25),
+
+        ]);
+        return $pdf->download('Buyer_Profile_'.$buyer->b_id.'_'.date('d_F_Y').'.pdf');
+    }
     /// Buyer Brand info
 
     public function Buyer_brand()

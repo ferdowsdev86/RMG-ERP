@@ -57,7 +57,7 @@ class IssuePendingController extends Controller
             return $result;
         }
         $input = $request->all();
-
+        
         // check item
         $totalItem = count($input['item_details']);
         if($input['item_details'][0]['item_id'] == ''){
@@ -156,7 +156,8 @@ class IssuePendingController extends Controller
 
             DB::commit();
             $result['type'] = 'success';
-            $result['url'] = url("store/issue/$issueId");
+            $reqId = $input['requisition_id'];
+            $result['url'] = url("store/issue/$reqId?send=issue");
             $result['message'][] = 'Successfully Issue Create';
             return $result;
         } catch (\Exception $e) {

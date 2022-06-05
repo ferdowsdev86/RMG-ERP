@@ -22,7 +22,7 @@ class CreateIssueTable extends Migration
                 $table->text('remarks');
                 $table->date('issue_date');
                 $table->tinyInteger('status');
-                $table->integer('requision_id')->nullable();
+                $table->integer('requisition_id')->nullable();
                 $table->integer('created_by');
                 $table->integer('updated_by');
                 $table->timestamps();

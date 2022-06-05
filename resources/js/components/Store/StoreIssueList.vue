@@ -119,8 +119,9 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                            <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id+'?send=issue'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                                <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/issue/'+item.id"><i class="ace-icon fa fa-eye bigger-120"></i></a> -->
+
+                                                            <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.requisition_id+'?send=issue'"><i class="ace-icon fa fa-eye bigger-120"></i></a> -->
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/issue/'+item.requisition_id+'?send=issue'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                                                 <!-- <a  class='btn btn-xs btn-danger text-white' @click="deleteBuyerAddress(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  -->
                                                         </template>
                                                         </v-data-table>

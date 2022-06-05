@@ -9,13 +9,13 @@
                         <div class="row mt-1">
                             <div class="col">
                                 <div class="form-group has-float-label has-required">
-                                    <input type="date" v-model="fields.from_date" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d"  autocomplete="off" />
+                                    <input type="date" v-model="fields.from_date" @input="setFromDate" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d"  autocomplete="off" />
                                     <label for="from_date">From Date</label>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="form-group has-float-label has-required">
-                                    <input type="date" v-model="fields.to_date" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d"  autocomplete="off" />
+                                    <input type="date" v-model="fields.to_date"  @input="setToDate" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d"  autocomplete="off" />
                                     <label for="to_date">To Date</label>
                                 </div>
                             </div>
@@ -97,7 +97,7 @@ export default {
             reportTypes:['Item','Machine'],
         };
     },
-
+    props: ["attributes"],
     router,
     mounted() {
         
@@ -143,8 +143,40 @@ export default {
         },
         printDiv(){
             console.log('hi');
+        },
+        setFromDate()
+        {   
+            
+            if(this.fields.from_date)
+            {
+                this.fields.to_date = this.fields.from_date;
+            }
+            
+        },
+        setToDate()
+        {  
+            if(this.fields.from_date && this.fields.to_date){
+                let from_date = new Date(this.fields.from_date);
+                let to_date = new Date(this.fields.to_date);
+                from_date = Date.parse(from_date);
+                to_date = Date.parse(to_date);
+                console.log('ok');
+                if(to_date > from_date)
+                {
+                    this.fields.to_date = this.fields.from_date;
+                    $.notify('To date must be greater than or equal from date','error');
+                }else{
+                    console.log('not ok');
+                }
+            }
+            
+            
         }
 
+    },
+    mounted() {
+        this.fields.from_date = this.attributes.from_date;
+        this.fields.to_date   = this.attributes.to_date;
     }
 };
 </script>

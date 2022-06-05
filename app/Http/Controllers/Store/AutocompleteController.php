@@ -34,6 +34,49 @@ class AutocompleteController extends Controller
         }
     }
 
+    // public function getItem(Request $request)
+    // {
+    //     $input = $request->all();
+    //     // dd($input);
+    //     $data['type'] = 'error';
+    //     try {
+    //         $getItem = collect(store_item_by_id())->take(5);
+    //         if($input['name'] != ''){
+    //             $search = $input['name'];
+    //             $getItem = collect(store_item_by_id())
+    //                 ->filter(function($item) use ($search) {
+    //                     return stripos($item->item_name,$search) !== false;
+    //                 })->take(5);
+    //         }
+            
+    //         if(count($getItem) > 0){
+    //             $itemIds = array_keys($getItem->toArray());
+    //             $getStock = Stocks::getItemIdWiseStocksList($itemIds);
+    //             $getItem = collect($getItem)->map(function($q) use ($getStock){
+    //                 $rackId = isset($getStock[$q->id]['rack_id'])?(int)$getStock[$q->id]['rack_id']:'';
+    //                 $p = (object)[];
+    //                 $p->item_id = $q->id;
+    //                 $p->item_name = $q->item_name;
+    //                 $p->rack_id = $rackId;
+    //                 $p->uom_id = $getStock[$q->id]['uom_id']??'';
+    //                 $p->stock_qty = $getStock[$q->id]['total_qty']??0;
+    //                 $p->price = $getStock[$q->id]['price']??0;
+    //                 $p->qty = 0;
+    //                 $p->value = 0;
+    //                 return $p;
+    //             });
+    //         }
+            
+    //         $data['value'] = $getItem;
+    //         $data['type'] = 'success';
+    //         return $data;
+    //     } catch (\Exception $e) {
+    //         $data['value'] = $e->getMessage();
+    //         return $data;
+    //     }
+    // }
+
+
     public function getItem(Request $request)
     {
         $input = $request->all();
@@ -41,14 +84,30 @@ class AutocompleteController extends Controller
         $data['type'] = 'error';
         try {
             $getItem = collect(store_item_by_id())->take(5);
+            $getItemAlternative = collect(store_item_alternative_by_id());
             if($input['name'] != ''){
                 $search = $input['name'];
-                $getItem = collect(store_item_by_id())
-                    ->filter(function($item) use ($search) {
-                        return stripos($item->item_name,$search) !== false;
-                    })->take(5);
+                $getItem = DB::table('mbm_store.setup_items as a')
+                ->leftJoin('mbm_store.setup_item_alternative as b', 'a.id', '=', 'b.')
+                ->get();
             }
-            
+
+
+            ############
+            $search = $request->keyword;
+            $data = Db::select("associate_id","as_pic","as_oracle_code",DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS associate_name'))
+                ->where(function($q) use($search) {
+                    $q->where("associate_id", "LIKE" , "%{$search}%");
+                    $q->orWhere("as_name", "LIKE" , "%{$search}%");
+                    $q->orWhere("as_oracle_code", "LIKE" , "%{$search}%");
+                })
+                ->whereIn('as_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('as_location', auth()->user()->location_permissions())
+                ->whereNotIn('as_id', auth()->user()->management_permissions())
+                ->take(20)
+                ->get();
+        }
+            ###############
             if(count($getItem) > 0){
                 $itemIds = array_keys($getItem->toArray());
                 $getStock = Stocks::getItemIdWiseStocksList($itemIds);

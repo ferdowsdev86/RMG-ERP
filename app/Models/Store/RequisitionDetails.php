@@ -60,7 +60,7 @@ class RequisitionDetails extends Model
 
             $getSummery = $getResult['details']->groupBy('item_id',true);
             $stock = Stocks::get()->keyBy('item_id');
-            $getResult['summery'] = collect($getSummery)->map(function($q, $k)use($item,$stock,$uom){
+            $getResult['summery'] = array_values(collect($getSummery)->map(function($q, $k)use($item,$stock,$uom){
                 $p = (object)[];
                 $p->item_id = $k;
                 $p->item_name = $item[$p->item_id]->item_name;
@@ -69,17 +69,23 @@ class RequisitionDetails extends Model
                 $p->uom_name= $uom[$p->uom_id]->measurement_name;
                 $p->total_qty = collect($q)->sum('qty');
                 $p->total_price = $p->item_price * $p->total_qty;
+                $p->items = [];
                 return $p;
-            });
+            })->all());
         }else if($value['report_type'] == 'Machine'){
             $getSummery = $getResult['details']->groupBy('machine_id',true);
-            $getResult['summery'] = collect($getSummery)->map(function($q, $k)use($machine){
+            // dd($getSummery);
+            $getResult['summery'] = array_values(collect($getSummery)->map(function($q, $k)use($machine,$getResult){
                 $p = (object)[];
                 $p->machine_id = $k;
                 $p->machine_name = $machine[$p->machine_id]['machine_name'];
+                $p->machine_no = $machine[$p->machine_id]['machine_no'];
                 $p->total_qty = collect($q)->sum('qty');
+                $p->items = array_values(collect($getResult['details']->where('machine_id',$k))->all());
                 return $p;
-            });
+                
+            })->all());
+            // dd( $getResult['summery']);
         }else{
             $getResult['summery'] = [];
         }

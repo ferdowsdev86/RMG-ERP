@@ -21971,6 +21971,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "RequisitionIsseuSlip",
   data: function data() {
@@ -23012,6 +23013,8 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Report__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Report */ "./resources/js/components/Store/Reports/Report.vue");
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.esm.js");
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
 //
 //
 //
@@ -23098,7 +23101,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
   });
 };
 
-/* harmony default export */ __webpack_exports__["default"] = ({
+/* harmony default export */ __webpack_exports__["default"] = (_defineProperty({
   name: "ConsumptionReport",
   data: function data() {
     return {
@@ -23112,6 +23115,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
       reportTypes: ['Item', 'Machine']
     };
   },
+  props: ["attributes"],
   router: router,
   mounted: function mounted() {},
   created: function created() {},
@@ -23149,9 +23153,33 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     },
     printDiv: function printDiv() {
       console.log('hi');
+    },
+    setFromDate: function setFromDate() {
+      if (this.fields.from_date) {
+        this.fields.to_date = this.fields.from_date;
+      }
+    },
+    setToDate: function setToDate() {
+      if (this.fields.from_date && this.fields.to_date) {
+        var from_date = new Date(this.fields.from_date);
+        var to_date = new Date(this.fields.to_date);
+        from_date = Date.parse(from_date);
+        to_date = Date.parse(to_date);
+        console.log('ok');
+
+        if (to_date > from_date) {
+          this.fields.to_date = this.fields.from_date;
+          $.notify('To date must be greater than or equal from date', 'error');
+        } else {
+          console.log('not ok');
+        }
+      }
     }
   }
-});
+}, "mounted", function mounted() {
+  this.fields.from_date = this.attributes.from_date;
+  this.fields.to_date = this.attributes.to_date;
+}));
 
 /***/ }),
 
@@ -23234,6 +23262,19 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Adv-Filter-Report",
@@ -23243,6 +23284,7 @@ __webpack_require__.r(__webpack_exports__);
       loader: true,
       resultData: [],
       getData: [],
+      counter: 0,
       sort: {
         field: '',
         format: 'text',
@@ -23314,6 +23356,7 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type === 'success') {
           setTimeout(function () {
             // self.resultData = response.data.data.slice(0, self.dataLimit);
+            self.getData = response.data.data;
             self.resultData = response.data.data.summery;
             console.log(self.resultData);
             self.loader = false;
@@ -23352,32 +23395,28 @@ __webpack_require__.r(__webpack_exports__);
     //         }
     //     }  
     // },
-    onScroll: function onScroll(event) {
-      var content = event.target;
-      var st = content.scrollTop;
-      var sh = content.scrollHeight;
-      var ch = content.clientHeight;
-      var scrollHeight = Math.ceil(st + ch);
-
-      if (scrollHeight >= sh && scrollHeight > this.clientHeight) {
-        this.clientHeight = scrollHeight;
-        this.infinityScroll();
-      }
+    onScroll: function onScroll(event) {// let content = event.target;
+      // let st = content.scrollTop;
+      // let sh = content.scrollHeight;
+      // let ch = content.clientHeight;
+      // let scrollHeight = Math.ceil(st + ch);
+      // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+      //     this.clientHeight = scrollHeight;
+      //     this.infinityScroll();
+      // }
     },
-    infinityScroll: function infinityScroll() {
-      var self = this;
-
-      if (self.getData.data.length > self.dataCount) {
-        setTimeout(function () {
-          var start = self.dataCount;
-          var end = start + self.dataLimit;
-          var data = self.getData.data.slice(start, end);
-          self.resultData = self.resultData.concat(data);
-          self.dataCount = self.resultData.length;
-        }, 400);
-      } else {
-        console.log('No data found!');
-      }
+    infinityScroll: function infinityScroll() {// let self = this;
+      // if(self.getData.data.length > self.dataCount){
+      //     setTimeout(function(){
+      //         let start = self.dataCount;
+      //         let end = start + self.dataLimit;
+      //         let data = self.getData.data.slice(start, end);
+      //         self.resultData = self.resultData.concat(data);
+      //         self.dataCount = self.resultData.length;
+      //     }, 400);
+      // }else{
+      //     console.log('No data found!')
+      // } 
     }
   },
   mounted: function mounted() {
@@ -27754,6 +27793,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueList",
   data: function data() {
@@ -28585,6 +28626,9 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
+//
+//
 //
 //
 //
@@ -50093,7 +50137,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.stock_regular {\r\n  color:white !important;\r\n  background:#0692a2 !important;\n}\n.text-white{\r\n    color:white !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.stock_regular {\r\n  color:white !important;\r\n  background:#0692a2 !important;\n}\n.text-white{\r\n    color:white !important;\n}\ntd:nth-child(5)\r\n{\r\n    padding: 0 !important;\n}\r\n", ""]);
 
 // exports
 
@@ -137229,6 +137273,8 @@ var render = function () {
                 { staticClass: "text-95 text-secondary-d3" },
                 _vm._l(_vm.tableData.details, function (item, index) {
                   return _c("tr", { key: index }, [
+                    _c("td", [_vm._v(_vm._s(item.item_id))]),
+                    _vm._v(" "),
                     _c("td", [_vm._v(_vm._s(item.item_name))]),
                     _vm._v(" "),
                     _c("td", [_vm._v(_vm._s(item.uom_name))]),
@@ -137243,9 +137289,11 @@ var render = function () {
               _vm._v(" "),
               _c("tfoot", [
                 _c("tr", [
-                  _c("th"),
-                  _vm._v(" "),
-                  _c("th", [_vm._v("Total")]),
+                  _c(
+                    "th",
+                    { staticClass: "text-right", attrs: { colspan: "3" } },
+                    [_vm._v("Total")]
+                  ),
                   _vm._v(" "),
                   _c(
                     "th",
@@ -137294,11 +137342,13 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("thead", { staticClass: "table-head" }, [
       _c("tr", [
+        _c("th", { staticClass: "text-110 w-10" }, [_vm._v("ID")]),
+        _vm._v(" "),
         _c("th", { staticClass: "text-110 w-50" }, [_vm._v("Item")]),
         _vm._v(" "),
-        _c("th", { staticClass: "text-110 w-25" }, [_vm._v("UOM")]),
+        _c("th", { staticClass: "text-110 w-20" }, [_vm._v("UOM")]),
         _vm._v(" "),
-        _c("th", { staticClass: "text-110 w-25" }, [_vm._v("Qty")]),
+        _c("th", { staticClass: "text-110 w-20" }, [_vm._v("Qty")]),
       ]),
     ])
   },
@@ -139224,12 +139274,19 @@ var render = function () {
                       },
                       domProps: { value: _vm.fields.from_date },
                       on: {
-                        input: function ($event) {
-                          if ($event.target.composing) {
-                            return
-                          }
-                          _vm.$set(_vm.fields, "from_date", $event.target.value)
-                        },
+                        input: [
+                          function ($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.$set(
+                              _vm.fields,
+                              "from_date",
+                              $event.target.value
+                            )
+                          },
+                          _vm.setFromDate,
+                        ],
                       },
                     }),
                     _vm._v(" "),
@@ -139263,12 +139320,15 @@ var render = function () {
                       },
                       domProps: { value: _vm.fields.to_date },
                       on: {
-                        input: function ($event) {
-                          if ($event.target.composing) {
-                            return
-                          }
-                          _vm.$set(_vm.fields, "to_date", $event.target.value)
-                        },
+                        input: [
+                          function ($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.$set(_vm.fields, "to_date", $event.target.value)
+                          },
+                          _vm.setToDate,
+                        ],
                       },
                     }),
                     _vm._v(" "),
@@ -139502,23 +139562,32 @@ var render = function () {
                                 [_vm._v("SL")]
                               ),
                               _vm._v(" "),
-                              _c(
-                                "th",
-                                {
-                                  staticClass: "center",
-                                  attrs: { width: "35%" },
-                                },
-                                [_vm._v("Name")]
-                              ),
+                              _vm.fields.report_type == "Machine"
+                                ? _c(
+                                    "th",
+                                    {
+                                      staticClass: "center",
+                                      attrs: { width: "35%" },
+                                    },
+                                    [_vm._v("Machine")]
+                                  )
+                                : _vm._e(),
                               _vm._v(" "),
-                              _c(
-                                "th",
-                                {
-                                  staticClass: "center",
-                                  attrs: { width: "20%" },
-                                },
-                                [_vm._v("Consumption")]
-                              ),
+                              _c("th", { staticClass: "center" }, [
+                                _vm._v("Item"),
+                              ]),
+                              _vm._v(" "),
+                              _vm.fields.report_type == "Machine"
+                                ? _c("th", { staticClass: "center" }, [
+                                    _vm._v("Unit"),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.fields.report_type == "Machine"
+                                ? _c("th", { staticClass: "center" }, [
+                                    _vm._v("Qty"),
+                                  ])
+                                : _vm._e(),
                               _vm._v(" "),
                               _vm.fields.report_type == "Item"
                                 ? _c(
@@ -139557,50 +139626,148 @@ var render = function () {
                           _vm._v(" "),
                           _c(
                             "tbody",
-                            _vm._l(_vm.resultData, function (item, k) {
-                              return _c("tr", [
-                                _c("td", { staticClass: "center" }, [
-                                  _vm._v(_vm._s(k)),
-                                ]),
-                                _vm._v(" "),
-                                _c("td", { staticClass: "center" }, [
-                                  _vm.fields.report_type == "Item"
-                                    ? _c("span", [
-                                        _vm._v(_vm._s(item.item_name)),
-                                      ])
-                                    : _vm._e(),
-                                  _vm._v(" "),
-                                  _vm.fields.report_type == "Machine"
-                                    ? _c("span", [
-                                        _vm._v(_vm._s(item.machine_name)),
-                                      ])
-                                    : _vm._e(),
-                                ]),
-                                _vm._v(" "),
-                                _c("td", { staticClass: "center" }, [
-                                  _vm._v(_vm._s(item.total_qty)),
-                                ]),
-                                _vm._v(" "),
-                                _vm.fields.report_type == "Item"
-                                  ? _c("td", { staticClass: "center" }, [
-                                      _vm._v(_vm._s(item.uom_name)),
+                            [
+                              _vm.fields.report_type == "Item"
+                                ? _vm._l(_vm.resultData, function (item, k) {
+                                    return _c("tr", { key: k }, [
+                                      _vm.fields.report_type == "Item"
+                                        ? _c("td", { staticClass: "center" }, [
+                                            _vm._v(_vm._s(k + 1)),
+                                          ])
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.fields.report_type == "Item"
+                                        ? _c("td", { staticClass: "center" }, [
+                                            _vm._v(_vm._s(item.item_name)),
+                                          ])
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.fields.report_type == "Item"
+                                        ? _c("td", { staticClass: "center" }, [
+                                            _vm._v(_vm._s(item.uom_name)),
+                                          ])
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.fields.report_type == "Item"
+                                        ? _c("td", { staticClass: "center" }, [
+                                            _vm._v(
+                                              _vm._s(item.item_price) + " "
+                                            ),
+                                          ])
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.fields.report_type == "Item"
+                                        ? _c("td", { staticClass: "center" }, [
+                                            _vm._v(_vm._s(item.total_price)),
+                                          ])
+                                        : _vm._e(),
                                     ])
-                                  : _vm._e(),
-                                _vm._v(" "),
-                                _vm.fields.report_type == "Item"
-                                  ? _c("td", { staticClass: "center" }, [
-                                      _vm._v(_vm._s(item.item_price) + " "),
-                                    ])
-                                  : _vm._e(),
-                                _vm._v(" "),
-                                _vm.fields.report_type == "Item"
-                                  ? _c("td", { staticClass: "center" }, [
-                                      _vm._v(_vm._s(item.total_price)),
-                                    ])
-                                  : _vm._e(),
-                              ])
-                            }),
-                            0
+                                  })
+                                : [
+                                    _vm._l(
+                                      _vm.resultData,
+                                      function (machine, k) {
+                                        return _vm._l(
+                                          machine.items,
+                                          function (item, index) {
+                                            return _c(
+                                              "tr",
+                                              { key: machine.id },
+                                              [
+                                                index == 0 &&
+                                                _vm.fields.report_type ==
+                                                  "Machine"
+                                                  ? _c(
+                                                      "td",
+                                                      {
+                                                        attrs: {
+                                                          rowspan:
+                                                            machine.items
+                                                              .length == 0
+                                                              ? 1
+                                                              : machine.items
+                                                                  .length,
+                                                        },
+                                                      },
+                                                      [_vm._v(_vm._s(k + 1))]
+                                                    )
+                                                  : _vm._e(),
+                                                _vm._v(" "),
+                                                index == 0 &&
+                                                _vm.fields.report_type ==
+                                                  "Machine"
+                                                  ? _c(
+                                                      "td",
+                                                      {
+                                                        staticClass: "center",
+                                                        attrs: {
+                                                          rowspan:
+                                                            machine.items
+                                                              .length == 0
+                                                              ? 1
+                                                              : machine.items
+                                                                  .length,
+                                                        },
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          "\n                                                    " +
+                                                            _vm._s(
+                                                              machine.machine_name
+                                                            ) +
+                                                            " - " +
+                                                            _vm._s(
+                                                              machine.machine_no
+                                                            ) +
+                                                            "\n                                                "
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _vm._e(),
+                                                _vm._v(" "),
+                                                _vm.fields.report_type ==
+                                                "Machine"
+                                                  ? _c(
+                                                      "td",
+                                                      { staticClass: "center" },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(item.item_name)
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _vm._e(),
+                                                _vm._v(" "),
+                                                _vm.fields.report_type ==
+                                                "Machine"
+                                                  ? _c(
+                                                      "td",
+                                                      { staticClass: "center" },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(item.uom_name)
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _vm._e(),
+                                                _vm._v(" "),
+                                                _vm.fields.report_type ==
+                                                "Machine"
+                                                  ? _c(
+                                                      "td",
+                                                      { staticClass: "center" },
+                                                      [_vm._v(_vm._s(item.qty))]
+                                                    )
+                                                  : _vm._e(),
+                                              ]
+                                            )
+                                          }
+                                        )
+                                      }
+                                    ),
+                                  ],
+                            ],
+                            2
                           ),
                         ]
                       ),
@@ -147743,7 +147910,10 @@ var render = function () {
                                               "btn btn-xs btn-primary text-white article-update",
                                             attrs: {
                                               type: "button",
-                                              href: "/store/issue/" + item.id,
+                                              href:
+                                                "/store/issue/" +
+                                                item.requisition_id +
+                                                "?send=issue",
                                             },
                                           },
                                           [
@@ -149057,6 +149227,29 @@ var render = function () {
                                   search: _vm.search,
                                 },
                                 scopedSlots: _vm._u([
+                                  {
+                                    key: "item.total_qty",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _c(
+                                          "div",
+                                          {
+                                            staticClass:
+                                              "w-100 p-0 m-0 h-100 d-flex justify-content-center stock_qty",
+                                            class:
+                                              item.total_qty < 10
+                                                ? "bg-danger"
+                                                : "",
+                                            staticStyle: {
+                                              "align-items": "center",
+                                            },
+                                          },
+                                          [_vm._v(_vm._s(item.total_qty))]
+                                        ),
+                                      ]
+                                    },
+                                  },
                                   {
                                     key: "item.stock_value",
                                     fn: function (ref) {
@@ -219760,7 +219953,7 @@ __webpack_require__.r(__webpack_exports__);
 /*!*****************************************************************************************************!*\
   !*** ./resources/js/components/Store/Reports/Report.vue?vue&type=template&id=2da24a9d&scoped=true& ***!
   \*****************************************************************************************************/
-/*! exports provided: render, staticRenderFns */
+/*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";

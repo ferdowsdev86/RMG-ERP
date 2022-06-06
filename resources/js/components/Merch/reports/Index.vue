@@ -306,7 +306,7 @@
             </div>
         </div>
         <div class="report-section" id="report-section-container">
-            <router-view :key="$route.path" :attributes="attributes" :fields="fields" :availcolumn="availableColumn">
+            <router-view :key="$route.path" :attributes="attributes" :fields="fields" :availcolumn="availableColumn" v-if="reportShow">
             </router-view>
         </div>
         
@@ -338,7 +338,7 @@ export default {
     return {
       base_url: window.location.origin,
       errors: [],
-      reportShow: false,
+      reportShow: true,
       monthSection: false,
       yearSection: true,
       buyerSection: false,
@@ -463,6 +463,7 @@ export default {
       this.fields.tna_style ="";
       this.fields.tna_order ="";
       this.fields.tna_template ="";
+      this.reportShow = false;
       axios.get('/merch/reports/builder/tna_style_order_templates_data', {
             params: {
               buyer: this.fields.tna_buyer,
@@ -480,8 +481,10 @@ export default {
               this.tna_styles = response.data.styles;
               this.tna_orders = response.data.orders;
             }
+
             if(this.fields.tna_template)
             {
+              
               this.filter();
             }
             
@@ -519,6 +522,7 @@ export default {
             {
               if(this.fields.tna_template)
               {
+                this.reportShow = true;
                 this.$router.push({
                   name: "filterReport",
                   params: { report_type: data },
@@ -533,6 +537,7 @@ export default {
                 $.notify('Buyer field value is required', 'error');
           }
       }else{
+        this.reportShow = true;
         this.$router.push({
           name: "filterReport",
           params: { report_type: data },
@@ -542,6 +547,7 @@ export default {
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange() {
+      this.reportShow = true;
       let type = this.fields.report_type;
       this.monthSection = false;
       this.yearSection = false;

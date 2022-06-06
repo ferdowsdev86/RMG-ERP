@@ -1071,7 +1071,7 @@
                                   <td v-if="fields.tna_type === 'Style'">
                                     <template v-for="style_action in item.tna_actions">
                                         <template v-for="action in style_action">
-                                            <button class="btn mr-3 my-3" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
+                                            <button class="btn mr-3 my-3" v-if="fields.tna_type === 'Style'" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
                                         </template>
                                     </template>
                                   </td>
@@ -1105,7 +1105,7 @@
                                   <td v-if="fields.tna_type === 'Order'">
                                       <template v-for="order_action in item.tna_actions">
                                         <template v-for="action in order_action">
-                                            <button class="btn mr-3 my-3" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
+                                            <button class="btn mr-3 my-3" v-if="fields.tna_type === 'Order'" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
                                         </template>
                                       </template>
                                   </td>

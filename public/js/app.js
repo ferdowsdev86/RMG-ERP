@@ -17582,7 +17582,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     return {
       base_url: window.location.origin,
       errors: [],
-      reportShow: false,
+      reportShow: true,
       monthSection: false,
       yearSection: true,
       buyerSection: false,
@@ -17763,6 +17763,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.fields.tna_style = "";
       this.fields.tna_order = "";
       this.fields.tna_template = "";
+      this.reportShow = false;
       axios.get('/merch/reports/builder/tna_style_order_templates_data', {
         params: {
           buyer: this.fields.tna_buyer,
@@ -17813,6 +17814,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         if (this.fields.tna_buyer) {
           if (this.fields.tna_type) {
             if (this.fields.tna_template) {
+              this.reportShow = true;
               this.$router.push({
                 name: "filterReport",
                 params: {
@@ -17829,6 +17831,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           $.notify('Buyer field value is required', 'error');
         }
       } else {
+        this.reportShow = true;
         this.$router.push({
           name: "filterReport",
           params: {
@@ -17839,6 +17842,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange: function reportChange() {
+      this.reportShow = true;
       var type = this.fields.report_type;
       this.monthSection = false;
       this.yearSection = false;
@@ -128888,14 +128892,16 @@ var render = function () {
         attrs: { id: "report-section-container" },
       },
       [
-        _c("router-view", {
-          key: _vm.$route.path,
-          attrs: {
-            attributes: _vm.attributes,
-            fields: _vm.fields,
-            availcolumn: _vm.availableColumn,
-          },
-        }),
+        _vm.reportShow
+          ? _c("router-view", {
+              key: _vm.$route.path,
+              attrs: {
+                attributes: _vm.attributes,
+                fields: _vm.fields,
+                availcolumn: _vm.availableColumn,
+              },
+            })
+          : _vm._e(),
       ],
       1
     ),
@@ -131938,45 +131944,50 @@ var render = function () {
                                                                             action
                                                                           ) {
                                                                             return [
-                                                                              _c(
-                                                                                "button",
-                                                                                {
-                                                                                  key: action.id,
-                                                                                  staticClass:
-                                                                                    "btn mr-3 my-3",
-                                                                                  class:
-                                                                                    action.btn_type,
-                                                                                  attrs:
+                                                                              _vm
+                                                                                .fields
+                                                                                .tna_type ===
+                                                                              "Style"
+                                                                                ? _c(
+                                                                                    "button",
                                                                                     {
-                                                                                      "data-toggle":
-                                                                                        "tooltip",
-                                                                                      "data-placement":
-                                                                                        "top",
-                                                                                      title:
-                                                                                        action.status,
-                                                                                    },
-                                                                                  on: {
-                                                                                    click:
-                                                                                      function (
-                                                                                        $event
-                                                                                      ) {
-                                                                                        return _vm.tnaAction(
-                                                                                          {
-                                                                                            data: action,
-                                                                                            destination: 1,
-                                                                                          }
-                                                                                        )
+                                                                                      key: action.id,
+                                                                                      staticClass:
+                                                                                        "btn mr-3 my-3",
+                                                                                      class:
+                                                                                        action.btn_type,
+                                                                                      attrs:
+                                                                                        {
+                                                                                          "data-toggle":
+                                                                                            "tooltip",
+                                                                                          "data-placement":
+                                                                                            "top",
+                                                                                          title:
+                                                                                            action.status,
+                                                                                        },
+                                                                                      on: {
+                                                                                        click:
+                                                                                          function (
+                                                                                            $event
+                                                                                          ) {
+                                                                                            return _vm.tnaAction(
+                                                                                              {
+                                                                                                data: action,
+                                                                                                destination: 1,
+                                                                                              }
+                                                                                            )
+                                                                                          },
                                                                                       },
-                                                                                  },
-                                                                                },
-                                                                                [
-                                                                                  _vm._v(
-                                                                                    _vm._s(
-                                                                                      action.tna_library_name
-                                                                                    )
-                                                                                  ),
-                                                                                ]
-                                                                              ),
+                                                                                    },
+                                                                                    [
+                                                                                      _vm._v(
+                                                                                        _vm._s(
+                                                                                          action.tna_library_name
+                                                                                        )
+                                                                                      ),
+                                                                                    ]
+                                                                                  )
+                                                                                : _vm._e(),
                                                                             ]
                                                                           }
                                                                         ),
@@ -132141,45 +132152,50 @@ var render = function () {
                                                                             action
                                                                           ) {
                                                                             return [
-                                                                              _c(
-                                                                                "button",
-                                                                                {
-                                                                                  key: action.id,
-                                                                                  staticClass:
-                                                                                    "btn mr-3 my-3",
-                                                                                  class:
-                                                                                    action.btn_type,
-                                                                                  attrs:
+                                                                              _vm
+                                                                                .fields
+                                                                                .tna_type ===
+                                                                              "Order"
+                                                                                ? _c(
+                                                                                    "button",
                                                                                     {
-                                                                                      "data-toggle":
-                                                                                        "tooltip",
-                                                                                      "data-placement":
-                                                                                        "top",
-                                                                                      title:
-                                                                                        action.status,
-                                                                                    },
-                                                                                  on: {
-                                                                                    click:
-                                                                                      function (
-                                                                                        $event
-                                                                                      ) {
-                                                                                        return _vm.tnaAction(
-                                                                                          {
-                                                                                            data: action,
-                                                                                            destination: 1,
-                                                                                          }
-                                                                                        )
+                                                                                      key: action.id,
+                                                                                      staticClass:
+                                                                                        "btn mr-3 my-3",
+                                                                                      class:
+                                                                                        action.btn_type,
+                                                                                      attrs:
+                                                                                        {
+                                                                                          "data-toggle":
+                                                                                            "tooltip",
+                                                                                          "data-placement":
+                                                                                            "top",
+                                                                                          title:
+                                                                                            action.status,
+                                                                                        },
+                                                                                      on: {
+                                                                                        click:
+                                                                                          function (
+                                                                                            $event
+                                                                                          ) {
+                                                                                            return _vm.tnaAction(
+                                                                                              {
+                                                                                                data: action,
+                                                                                                destination: 1,
+                                                                                              }
+                                                                                            )
+                                                                                          },
                                                                                       },
-                                                                                  },
-                                                                                },
-                                                                                [
-                                                                                  _vm._v(
-                                                                                    _vm._s(
-                                                                                      action.tna_library_name
-                                                                                    )
-                                                                                  ),
-                                                                                ]
-                                                                              ),
+                                                                                    },
+                                                                                    [
+                                                                                      _vm._v(
+                                                                                        _vm._s(
+                                                                                          action.tna_library_name
+                                                                                        )
+                                                                                      ),
+                                                                                    ]
+                                                                                  )
+                                                                                : _vm._e(),
                                                                             ]
                                                                           }
                                                                         ),

@@ -126,7 +126,7 @@ class ReportBuilderController extends Controller
         $result['year'] = '';
         $result['month'] = '';
         $input = $request->all();
-        // dd($input);
+
         if (!isset($request->unit)) {
             $input['unit'] = [];
         }
@@ -345,6 +345,93 @@ class ReportBuilderController extends Controller
                 $collection = collect($collection)->where('ex_factory_date', $ex_factory_date);
             }
         }
+
+        if(isset($input['global_search']))
+        {
+      
+            if($input['report_type'] == 'style_details' || $input['report_type'] == 'order_details' || $input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' ||
+             $input['report_type'] == 'shipment_schedule')
+            {
+                // dd($input['global_search']);
+                if($input['report_type'] == 'style_details'){
+                    $collection = collect($collection)->filter(function($item) use ($input){
+                        return strtolower($item->buyer) == strtolower($input['global_search']) ||
+                        strtolower($item->style) == strtolower($input['global_search']) ||
+                        strtolower($item->brand) == strtolower($input['global_search']) ||
+                        strtolower($item->product_type) == strtolower($input['global_search']) ||
+                        strtolower($item->garment_type) == strtolower($input['global_search']) ||
+                        strtolower($item->season) == strtolower($input['global_search']) ||
+                        $item->smv == $input['global_search'] ||
+                        $item->year == $input['global_search'] ||
+                        strtolower($item->gender) == strtolower($input['global_search']);
+                    });
+                }
+                if($input['report_type'] == 'production_status'){
+                    $collection = collect($collection)->filter(function($item) use ($input){
+                        return strtolower($item->unit) == strtolower($input['global_search']) ||
+                        strtolower($item->month) == strtolower($input['global_search']) ||
+                        strtolower($item->year) == strtolower($input['global_search']) ||
+                        strtolower($item->order_no) == strtolower($input['global_search']) ||
+                        strtolower($item->buyer) == strtolower($input['global_search']) ||
+                        strtolower($item->style) == strtolower($input['global_search']) ||
+                        strtolower($item->style_description) == strtolower($input['global_search']) ||
+                        strtolower($item->po_no) == strtolower($input['global_search']) ||
+                        strtolower($item->ex_factory_date) == strtolower($input['global_search']) ||
+                        $item->po_quantity == $input['global_search'] ||
+                        $item->total_cutting == $input['global_search'] ||
+                        $item->total_sewing == $input['global_search'] ||
+                        $item->total_wash_send == $input['global_search'] ||
+                        $item->total_wash_receive == $input['global_search'] ||
+                        $item->total_finishing == $input['global_search'] ||
+                        $item->total_packing == $input['global_search'] ||
+                        $item->total_ship == $input['global_search'];
+                    });
+                }
+                if($input['report_type'] == 'order_details'){
+                    $collection = collect($collection)->filter(function($item) use ($input){
+                        return strtolower($item->unit) == strtolower($input['global_search']) ||
+                        strtolower($item->order_no) == strtolower($input['global_search']) ||
+                        strtolower($item->file_no) == strtolower($input['global_search']) ||
+                        strtolower($item->month) == strtolower($input['global_search']) ||
+                        strtolower($item->year) == strtolower($input['global_search']) ||
+                        strtolower($item->buyer) == strtolower($input['global_search']) ||
+                        strtolower($item->brand) == strtolower($input['global_search']) ||
+                        strtolower($item->style) == strtolower($input['global_search']) ||
+                        strtolower($item->season) == strtolower($input['global_search']) ||
+                        $item->order_qty == $input['global_search'] ||
+                        strtolower($item->pcd_date) == strtolower($input['global_search']) ||
+                        strtolower($item->ex_factory_date) == strtolower($input['global_search']) ||
+                        $item->smv == $input['global_search'] ||
+                        $item->cm == $input['global_search'] ||
+                        $item->wash_cm == $input['global_search'] ||
+                        $item->total_fob == $input['global_search'] ||
+                        $item->sah == $input['global_search'];
+                    });
+                }
+                if($input['report_type'] == 'shipment_schedule'){
+                    $collection = collect($collection)->filter(function($item) use ($input){
+                        return strtolower($item->unit) == strtolower($input['global_search']) ||
+                        strtolower($item->order_no) == strtolower($input['global_search']) ||
+                        strtolower($item->buyer) == strtolower($input['global_search']) ||
+                        strtolower($item->buyer_style) == strtolower($input['global_search']) ||
+                        strtolower($item->po_no) == strtolower($input['global_search']) ||
+                        $item->po_qty == $input['global_search'] ||
+                        strtolower($item->country) == strtolower($input['global_search']) ||
+                        strtolower($item->color_name) == strtolower($input['global_search']) ||
+                        strtolower($item->color_qty) == strtolower($input['global_search']) ||
+                        strtolower($item->final_inspection_date) == strtolower($input['global_search']) ||
+                        strtolower($item->tod) == strtolower($input['global_search']) ||
+                        $item->cm == $input['global_search'] ||
+                        $item->wsh == $input['global_search'] ||
+                        $item->fob == $input['global_search'] ||
+                        $item->smv == $input['global_search'];
+                    });
+                }
+                
+            }
+        }
+
+        // dd($collection);
 
         return $collection;
     }
@@ -690,7 +777,6 @@ class ReportBuilderController extends Controller
 
         $poList = array_merge($erppoList->toArray(), $mbmPoList->toArray());
         $monthlyOrder = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList) {
-            $q->uniqid = 
             $q->cm = $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
@@ -713,6 +799,7 @@ class ReportBuilderController extends Controller
 
     public function shipmentScheduleReport()
     {
+
         // $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
         //     ->select(
         //         'a.company as unit',
@@ -774,19 +861,23 @@ class ReportBuilderController extends Controller
             END) AS month'),
                 DB::raw('substring(b.order_year,3,2) as year')
             )
-            ->rightJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            ->join('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
-            ->join('mr_material_color as mc', 'mc.clr_id', '=', 'a.clr_id')
-            ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
-            ->join('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
-            ->join('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
-            ->join('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
-            ->join('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
-            ->leftJoin('mr_style_operation_n_cost as wsh', 'b.mr_style_stl_id', '=', 'wsh.mr_style_stl_id')
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
+            ->leftJoin('mr_material_color as mc', 'mc.clr_id', '=', 'a.clr_id')
+            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+            ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
+            ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
+            ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
+            ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+            ->leftJoin('mr_style_operation_n_cost as wsh', function ($join) {
+                $join->on('b.mr_style_stl_id', '=', 'wsh.mr_style_stl_id')
+                    ->where('wsh.mr_operation_opr_id', 9)
+                    ->where('wsh.opr_type', 2);
+            })
             ->orderByDesc('b.order_delivery_date')
             ->get();
 
-        // dd($erppoList);
+        // dd($orderList);
         $oracleOrderList = DB::table('order_po_infos as po')
             ->select(
                 'a.company as unit',
@@ -1561,16 +1652,6 @@ class ReportBuilderController extends Controller
         }
     }
 
-    // public function tna_stage_data(Request $request){
-    //    try {
-    //         $input = collect($request->data);
-            
-
-    //    } catch (\Throwable $th) {
-    //        return response()->json($th->getMessage());
-    //    }
-    // }
-
     public function store_tna_action_data(Request $request)
     {
         DB::beginTransaction();
@@ -1625,50 +1706,6 @@ class ReportBuilderController extends Controller
        return response()->json($output);
     }
 
-    //test method ignore it
-    // public function traffic_light()
-    // {
-    //     $buyer_id = 68;
-    //     $styles = DB::table('mr_tna_action as mta')
-    //     ->selectRaw('mta.id,mta.tna_action_id,mta.tna_action_type,b,b_name,ms.*')
-    //     ->join('mr_style as ms','mta.tna_action_id','=','ms.stl_id')
-    //     ->join('mr_buyer as b','ms.mr_buyer_b_id','=','b.b_id')
-    //     ->where('mta.tna_action_type',1)
-    //     ->where('ms.mr_buyer_b_id',$buyer_id)
-    //     ->groupBy('mta.tna_action_id')
-    //     ->get();
-    //     $template = TnaTemplate::with('libraries')->find(20);
-    //     if(!$styles->isEmpty())
-    //     {
-    //         $styles = collect($styles)->map(function($style) use ($template){
-    //             $style->tna_actions = [];
-    //             if(!$template->libraries->isEmpty())
-    //             {
-    //                 foreach ($template->libraries as $value) {
-    //                     // dd($value);
-    //                     $style_tna_action = DB::table('mr_tna_action as mta')
-    //                                         ->selectRaw('mta.*,u.name as action_completed_by,u.associate_id')
-    //                                         ->leftJoin('users as u','mta.updated_by','=','u.id')
-    //                                         ->where([
-    //                                             'mta.tna_action_type'=>1,
-    //                                             'mta.tna_action_id'=>$style->stl_id,
-    //                                             'mta.mr_tna_library_id'=>$value->mr_tna_library_id
-    //                                         ])
-    //                                         ->first();
-    //                     $style_tna_action->tna_library_name = $value->library->tna_lib_action;
-    //                     $style_tna_action->btn_type = $style_tna_action->tna_action_date ? 'btn-success' : 'btn-danger';
-    //                     $style->tna_actions[] = $style_tna_action;
-    //                 }
-    //             }
-
-
-
-    //             return $style;
-    //         });
-    //     }
-    //     dd($styles);
-    //     return view('merch.reports.light');
-    // }
 
 
 }

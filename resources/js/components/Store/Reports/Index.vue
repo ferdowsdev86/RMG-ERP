@@ -160,13 +160,10 @@ export default {
                 let to_date = new Date(this.fields.to_date);
                 from_date = Date.parse(from_date);
                 to_date = Date.parse(to_date);
-                console.log('ok');
-                if(to_date > from_date)
+                if(to_date < from_date)
                 {
                     this.fields.to_date = this.fields.from_date;
                     $.notify('To date must be greater than or equal from date','error');
-                }else{
-                    console.log('not ok');
                 }
             }
             

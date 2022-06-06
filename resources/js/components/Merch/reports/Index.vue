@@ -179,7 +179,7 @@
 
                             <!-- Start :: PO Number Input Box -->
                             <div class="form-group has-float-label select-search-group" v-if="poSection">
-                                <input type="po_no" id="po_no" v-model="fields.po_no" placeholder="Enter po_no"
+                                <input type="po_no" id="po_no" v-model="fields.po_no" placeholder="Enter po no"
                                     required="required" autocomplete="off" class="po_no form-control" />
                                 <label for="po_no">PO No.</label>
                             </div>
@@ -547,7 +547,7 @@ export default {
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange() {
-      this.reportShow = true;
+      this.reportShow = false;
       let type = this.fields.report_type;
       this.monthSection = false;
       this.yearSection = false;
@@ -654,7 +654,7 @@ export default {
         this.monthSection = true;
         this.fields.date_type = "month";
         this.fields.columns = [
-          // {'sl':1,'name':'unit'},
+          { sl:1, name:'unit'},
           { sl: 2, name: "order_no" },
           { sl: 3, name: "buyer" },
           { sl: 4, name: "buyer_style" },

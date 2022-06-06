@@ -269,7 +269,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('buyer_info_edit/{b_id}', 'BuyerController@buyerUpdate');
 	Route::post('update','BuyerController@buyerUpdateAction');
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
-	
+
 	Route::post('buyer-style-list', 'BuyerController@buyer_style_list');
 
 
@@ -777,6 +777,7 @@ Route::post('/sample_req_update/{id?}','sampleRequisitionController@splupdate');
 Route::get('/sample_requisition_delete/{id}','sampleRequisitionController@splreqdelete');
 Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqview');
 Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
+Route::get('/get_sample_types_id', 'sampleRequisitionController@getSampleTypesId');
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');

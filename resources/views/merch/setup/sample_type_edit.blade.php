@@ -45,12 +45,12 @@
                                </div>
                         </div>
                         {{Form::hidden('sample_id', $value=$sample->sample_id)}}
-                        
+
                         @include('merch.common.update-btn-section')
                       </form>
                     </div>
                   </div>
-                    
+
                 </div>
 
             </div><!--- /. Row Form 1---->

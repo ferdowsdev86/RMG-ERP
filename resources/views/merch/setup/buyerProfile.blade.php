@@ -11,6 +11,22 @@
     padding: 0 !important;
 }
 #orderTable td{padding: 2px !important;}
+.avatar-130{
+    height: 55% !important;
+    width: auto !important;
+    border-radius: 0 !important;
+}
+.user-profile{
+    background: #fff;
+    border-radius: 50%;
+    width: 150px;
+    height: 150px;
+    margin: -85px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.5);
+}
 </style>
 @endpush
 
@@ -39,16 +55,16 @@
                     style="height: calc(100% - 80px);">
                     <div class="iq-card-body">
                         <div class="user-details-block">
-                            <div class="user-profile text-center"><img src="/assets/images/user/09.jpg "
+                            <div class="user-profile text-center"><img src="{{ $buyer->logo ? asset('assets/images/buyer/'.$buyer->logo) : asset('assets/images/buyer/default-logo.png') }}"
                                     class="avatar-130 img-fluid"></div>
-                            <div class="text-center mt-3">
+                            <div class="text-center mt-3" style="margin-top: 95px !important;">
                                 <h2><strong>{{ $buyer->b_name }}</strong></h2>
                                 <p class="mb-0">{{ $buyer->b_address ? $buyer->b_address : '' }} {{ $buyer->b_country ? ', '.$buyer->b_country : '' }}</p>
                                 <div class="buttons mt-3">
                                     <div class="btn-group"><a
                                             href="{{ url('merch/setup/buyer_profile_pdf',$buyer->b_id) }}"
                                             target="_blank" data-toggle="tooltip" data-placement="top" title=""
-                                            data-original-title="Download Employee Profile"
+                                            data-original-title="Download {{ $buyer->b_name }} Profile"
                                             style="border-radius: 2px !important; padding: 4px;"><i
                                                 class="fa fa-file-pdf-o bigger-120"></i> Get PDF</a></div>
                                 </div>

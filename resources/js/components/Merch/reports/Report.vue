@@ -1052,22 +1052,22 @@
                 <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
                     <template v-if="fields.tna_type === 'Style'">
                       <thead>
-                        <th class="text-center">SL</th>
-                        <th class="text-center">Buyer</th>
-                        <th class="text-center">Style</th>
-                        <th class="text-center">Style TNA</th>
+                        <th class="text-center" v-if="fields.tna_type === 'Style'">SL</th>
+                        <th class="text-center" v-if="fields.tna_type === 'Style'">Buyer</th>
+                        <th class="text-center" v-if="fields.tna_type === 'Style'">Style</th>
+                        <th class="text-center" v-if="fields.tna_type === 'Style'">Style TNA</th>
                       </thead>
                       <tbody>
-                          <tr v-if="resultData.length === 0">
+                          <tr v-if="resultData.length === 0 && fields.tna_type === 'Style'">
                               <td colspan="20">
                                   <p class="text-center text-danger">No Data Found!</p>
                               </td>
                           </tr>
                           <template v-else>
                               <tr v-for="(item,index) in resultData" :key="index">
-                                  <td class="text-center">{{index+1}}</td>
-                                  <td class="text-center">{{item.b_name}}</td>
-                                  <td class="text-center text-primary" style="cursor:pointer;" @click="showTrafficLightReport(item)">{{item.stl_no}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Style'">{{index+1}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Style'">{{item.b_name}}</td>
+                                  <td class="text-center text-primary" style="cursor:pointer;" @click="showTrafficLightReport(item)" v-if="fields.tna_type === 'Style'">{{item.stl_no}}</td>
                                   <td v-if="fields.tna_type === 'Style'">
                                     <template v-for="style_action in item.tna_actions">
                                         <template v-for="action in style_action">
@@ -1090,18 +1090,18 @@
                         <th class="text-center">Order TNA</th>
                       </thead>
                       <tbody>
-                          <tr v-if="resultData.length === 0">
+                          <tr v-if="resultData.length === 0 && fields.tna_type === 'Order'">
                               <td colspan="20">
                                   <p class="text-center text-danger">No Data Found!</p>
                               </td>
                           </tr>
                           <template v-else>
                               <tr v-for="(item,index) in resultData" :key="index">
-                                  <td class="text-center">{{index+1}}</td>
-                                  <td class="text-center">{{item.b_name}}</td>
-                                  <td class="text-center">{{item.stl_no}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{index+1}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.b_name}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.stl_no}}</td>
                                   <td class="text-center text-primary" style="cursor:pointer;" v-if="fields.tna_type === 'Order'" @click="showTrafficLightReport(item)">{{item.order_code}}</td>
-                                  <td class="text-center">{{item.order_delivery_date}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.order_delivery_date}}</td>
                                   <td v-if="fields.tna_type === 'Order'">
                                       <template v-for="order_action in item.tna_actions">
                                         <template v-for="action in order_action">

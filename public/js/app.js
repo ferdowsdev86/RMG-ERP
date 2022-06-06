@@ -131794,13 +131794,54 @@ var render = function () {
                                   [
                                     _vm.fields.tna_type === "Style"
                                       ? [
-                                          _vm._m(15),
+                                          _c("thead", [
+                                            _vm.fields.tna_type === "Style"
+                                              ? _c(
+                                                  "th",
+                                                  {
+                                                    staticClass: "text-center",
+                                                  },
+                                                  [_vm._v("SL")]
+                                                )
+                                              : _vm._e(),
+                                            _vm._v(" "),
+                                            _vm.fields.tna_type === "Style"
+                                              ? _c(
+                                                  "th",
+                                                  {
+                                                    staticClass: "text-center",
+                                                  },
+                                                  [_vm._v("Buyer")]
+                                                )
+                                              : _vm._e(),
+                                            _vm._v(" "),
+                                            _vm.fields.tna_type === "Style"
+                                              ? _c(
+                                                  "th",
+                                                  {
+                                                    staticClass: "text-center",
+                                                  },
+                                                  [_vm._v("Style")]
+                                                )
+                                              : _vm._e(),
+                                            _vm._v(" "),
+                                            _vm.fields.tna_type === "Style"
+                                              ? _c(
+                                                  "th",
+                                                  {
+                                                    staticClass: "text-center",
+                                                  },
+                                                  [_vm._v("Style TNA")]
+                                                )
+                                              : _vm._e(),
+                                          ]),
                                           _vm._v(" "),
                                           _c(
                                             "tbody",
                                             [
-                                              _vm.resultData.length === 0
-                                                ? _c("tr", [_vm._m(16)])
+                                              _vm.resultData.length === 0 &&
+                                              _vm.fields.tna_type === "Style"
+                                                ? _c("tr", [_vm._m(15)])
                                                 : _vm._l(
                                                     _vm.resultData,
                                                     function (item, index) {
@@ -131808,64 +131849,76 @@ var render = function () {
                                                         "tr",
                                                         { key: index },
                                                         [
-                                                          _c(
-                                                            "td",
-                                                            {
-                                                              staticClass:
-                                                                "text-center",
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  index + 1
-                                                                )
-                                                              ),
-                                                            ]
-                                                          ),
-                                                          _vm._v(" "),
-                                                          _c(
-                                                            "td",
-                                                            {
-                                                              staticClass:
-                                                                "text-center",
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.b_name
-                                                                )
-                                                              ),
-                                                            ]
-                                                          ),
-                                                          _vm._v(" "),
-                                                          _c(
-                                                            "td",
-                                                            {
-                                                              staticClass:
-                                                                "text-center text-primary",
-                                                              staticStyle: {
-                                                                cursor:
-                                                                  "pointer",
-                                                              },
-                                                              on: {
-                                                                click:
-                                                                  function (
-                                                                    $event
-                                                                  ) {
-                                                                    return _vm.showTrafficLightReport(
-                                                                      item
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Style"
+                                                            ? _c(
+                                                                "td",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      index + 1
                                                                     )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
+                                                          _vm._v(" "),
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Style"
+                                                            ? _c(
+                                                                "td",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      item.b_name
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
+                                                          _vm._v(" "),
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Style"
+                                                            ? _c(
+                                                                "td",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center text-primary",
+                                                                  staticStyle: {
+                                                                    cursor:
+                                                                      "pointer",
                                                                   },
-                                                              },
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.stl_no
-                                                                )
-                                                              ),
-                                                            ]
-                                                          ),
+                                                                  on: {
+                                                                    click:
+                                                                      function (
+                                                                        $event
+                                                                      ) {
+                                                                        return _vm.showTrafficLightReport(
+                                                                          item
+                                                                        )
+                                                                      },
+                                                                  },
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      item.stl_no
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
                                                           _vm._v(" "),
                                                           _vm.fields
                                                             .tna_type ===
@@ -131946,13 +131999,14 @@ var render = function () {
                                     _vm._v(" "),
                                     _vm.fields.tna_type === "Order"
                                       ? [
-                                          _vm._m(17),
+                                          _vm._m(16),
                                           _vm._v(" "),
                                           _c(
                                             "tbody",
                                             [
-                                              _vm.resultData.length === 0
-                                                ? _c("tr", [_vm._m(18)])
+                                              _vm.resultData.length === 0 &&
+                                              _vm.fields.tna_type === "Order"
+                                                ? _c("tr", [_vm._m(17)])
                                                 : _vm._l(
                                                     _vm.resultData,
                                                     function (item, index) {
@@ -131960,50 +132014,62 @@ var render = function () {
                                                         "tr",
                                                         { key: index },
                                                         [
-                                                          _c(
-                                                            "td",
-                                                            {
-                                                              staticClass:
-                                                                "text-center",
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  index + 1
-                                                                )
-                                                              ),
-                                                            ]
-                                                          ),
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Order"
+                                                            ? _c(
+                                                                "td",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      index + 1
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
                                                           _vm._v(" "),
-                                                          _c(
-                                                            "td",
-                                                            {
-                                                              staticClass:
-                                                                "text-center",
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.b_name
-                                                                )
-                                                              ),
-                                                            ]
-                                                          ),
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Order"
+                                                            ? _c(
+                                                                "td",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      item.b_name
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
                                                           _vm._v(" "),
-                                                          _c(
-                                                            "td",
-                                                            {
-                                                              staticClass:
-                                                                "text-center",
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.stl_no
-                                                                )
-                                                              ),
-                                                            ]
-                                                          ),
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Order"
+                                                            ? _c(
+                                                                "td",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      item.stl_no
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
                                                           _vm._v(" "),
                                                           _vm.fields
                                                             .tna_type ===
@@ -132038,20 +132104,24 @@ var render = function () {
                                                               )
                                                             : _vm._e(),
                                                           _vm._v(" "),
-                                                          _c(
-                                                            "td",
-                                                            {
-                                                              staticClass:
-                                                                "text-center",
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.order_delivery_date
-                                                                )
-                                                              ),
-                                                            ]
-                                                          ),
+                                                          _vm.fields
+                                                            .tna_type ===
+                                                          "Order"
+                                                            ? _c(
+                                                                "td",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      item.order_delivery_date
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
                                                           _vm._v(" "),
                                                           _vm.fields
                                                             .tna_type ===
@@ -132143,7 +132213,7 @@ var render = function () {
           ])
         : _c("div", [
             _vm.loader
-              ? _c("div", { staticClass: "row" }, [_vm._m(19)])
+              ? _c("div", { staticClass: "row" }, [_vm._m(18)])
               : _c("div", { staticClass: "row" }, [
                   _c("div", { staticClass: "col-sm-2 pr-0" }, [
                     _c(
@@ -132158,7 +132228,7 @@ var render = function () {
                                 "form-group mb-2 report-section-fixed",
                             },
                             [
-                              _vm._m(20),
+                              _vm._m(19),
                               _vm._v(" "),
                               _c("hr", { staticClass: "mt-2" }),
                               _vm._v(" "),
@@ -132276,7 +132346,7 @@ var render = function () {
                                   staticStyle: { width: "25%", float: "left" },
                                 },
                                 [
-                                  _vm._m(21),
+                                  _vm._m(20),
                                   _vm._v(" "),
                                   _c(
                                     "a",
@@ -132926,20 +132996,6 @@ var staticRenderFns = [
           ]),
         ]),
       ]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("thead", [
-      _c("th", { staticClass: "text-center" }, [_vm._v("SL")]),
-      _vm._v(" "),
-      _c("th", { staticClass: "text-center" }, [_vm._v("Buyer")]),
-      _vm._v(" "),
-      _c("th", { staticClass: "text-center" }, [_vm._v("Style")]),
-      _vm._v(" "),
-      _c("th", { staticClass: "text-center" }, [_vm._v("Style TNA")]),
     ])
   },
   function () {
@@ -221205,8 +221261,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

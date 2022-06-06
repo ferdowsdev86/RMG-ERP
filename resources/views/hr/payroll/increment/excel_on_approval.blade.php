@@ -8,6 +8,7 @@
             
             <tr style="text-align: center;" >
                 <th rowspan="2" >Sl.</th>
+                <th rowspan="2" >Unit</th>
                 <th rowspan="2" >Employee <br> ID</th>
                 <th rowspan="2">Name</th>
                 <th rowspan="2">Designation</th>
@@ -38,6 +39,7 @@
                     <td style="text-align: center;">
                         {{ ($k+1) }}        
                     </td>
+                    <td>{{ $list->as_unit_id??'' }}</td>
                     <td>{{ $list->associate_id }}</td>
                     <td>{{ $list->as_name }}</td>
                     <td>{{ $designation[$list->as_designation_id]['hr_designation_name']}}</td>

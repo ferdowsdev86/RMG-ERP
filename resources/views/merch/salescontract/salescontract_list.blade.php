@@ -104,7 +104,7 @@
             </div>
         </div>
     </div>
-
+    @push('js')
     <script type="text/javascript">
         $(document).ready(function () {
 
@@ -231,4 +231,5 @@
 
 
     </script>
+    @endpush
 @endsection

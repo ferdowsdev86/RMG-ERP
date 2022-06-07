@@ -1246,10 +1246,12 @@
                           <b>Month: </b><b v-if="getData.month">{{ getData.month }}</b><b v-else>ALL Month</b>
                       </div>
                       <div v-else class="col-md-4 text-center">
-                          <b>From: </b><b v-if="getData.input.from_date">{{ getData.input.from_date }} , </b><b v-else>
+                          <template  v-if="getData.input.from_date && getData.input.to_date">
+                            <b>From: </b><b v-if="getData.input.from_date">{{ getData.input.from_date }} , </b><b v-else>
                               &nbsp;&nbsp;&nbsp;&nbsp;, </b> <b>To: </b><b v-if="getData.input.to_date">{{
                           getData.input.to_date
                         }}</b><b v-else>&nbsp;&nbsp;&nbsp;&nbsp;</b>
+                          </template>
                       </div>
                       <div v-if="getData.input.date_type === 'month'" class="col-md-4 text-right">
                           <b>Year: </b><b v-if="getData.year">{{ getData.year }}</b><b v-else>ALL</b>
@@ -1399,6 +1401,9 @@ export default {
                 item.product_type?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
                 item.garment_type?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
                 item.season?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.cm)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.wsh)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.fob)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
                 JSON.stringify(item.smv)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
                 item.year?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
                 item.gender?.toLowerCase().includes(this.searchValue.toLowerCase().trim());

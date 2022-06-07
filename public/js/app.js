@@ -17556,6 +17556,16 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -17589,7 +17599,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       styleSection: false,
       orderSection: false,
       brandSection: false,
+      productTypeSection: false,
+      garmentTypeSection: false,
       exFactoryDateSection: false,
+      todDateSection: false,
       columnSection: true,
       poSection: false,
       showAttributes: {
@@ -17600,22 +17613,30 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           show: false
         }
       },
+      brands: [],
+      product_types: [],
+      garment_types: [],
       tna_styles: [],
+      styles: [],
+      orders: [],
       tna_orders: [],
       tna_templates: [],
       fields: {
         report_type: "style_details",
         unit: [],
+        buyer: [],
+        brand: [],
+        style: [],
+        order: "",
+        product_type: [],
+        garment_type: [],
         year: "",
         year_month: "",
-        buyer: [],
-        style: "",
-        order: "",
-        brand: [],
-        ex_factory_date: "",
         from_date: "",
-        delivery_date: "",
         to_date: "",
+        ex_factory_date: "",
+        delivery_date: "",
+        order_no: "",
         po_no: "",
         date_type: "year",
         tna_type: "",
@@ -17754,8 +17775,72 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
-    getStyleOrderTemplateData: function getStyleOrderTemplateData() {
+    getDependentData: function getDependentData(type) {
       var _this = this;
+
+      if (type === 'buyer') {
+        this.brands = [];
+        this.styles = [];
+        this.orders = [];
+      }
+
+      if (type === 'brand') {
+        this.styles = [];
+        this.orders = [];
+      }
+
+      if (type === 'product_type') {
+        this.styles = [];
+        this.garment_types = [];
+      }
+
+      if (type === 'garment_type') {
+        this.styles = [];
+      }
+
+      if (type === 'style') {
+        this.orders = [];
+      }
+
+      axios.post('/merch/reports/builder/get_dependent_data', {
+        buyer: this.fields.buyer,
+        brand: this.fields.brand,
+        product_type: this.fields.product_type,
+        garment_type: this.fields.garment_type,
+        style: this.fields.style,
+        type: type,
+        report_type: this.fields.report_type
+      }).then(function (response) {
+        if (type === 'buyer') {
+          _this.brands = response.data.brands;
+          _this.styles = response.data.styles;
+          _this.orders = response.data.orders;
+        }
+
+        if (type === 'brand') {
+          _this.styles = response.data.styles;
+          _this.orders = response.data.orders;
+        }
+
+        if (type === 'product_type') {
+          _this.garment_types = response.data.garment_types;
+          _this.styles = response.data.styles;
+        }
+
+        if (type === 'garment_type') {
+          _this.styles = response.data.styles;
+        }
+
+        if (type === 'style') {
+          _this.orders = response.data.orders;
+        }
+      })["catch"](function (error) {
+        console.log(error);
+        _this.errors = true;
+      });
+    },
+    getStyleOrderTemplateData: function getStyleOrderTemplateData() {
+      var _this2 = this;
 
       this.tna_styles = [];
       this.tna_orders = [];
@@ -17770,27 +17855,27 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           type: this.fields.tna_type
         }
       }).then(function (response) {
-        _this.tna_templates = response.data.templates;
+        _this2.tna_templates = response.data.templates;
 
-        if (_this.fields.tna_type === 'Order') {
-          _this.tna_orders = response.data.orders;
-        } else if (_this.fields.tna_type === 'Style') {
-          _this.tna_styles = response.data.styles;
+        if (_this2.fields.tna_type === 'Order') {
+          _this2.tna_orders = response.data.orders;
+        } else if (_this2.fields.tna_type === 'Style') {
+          _this2.tna_styles = response.data.styles;
         } else {
-          _this.tna_styles = response.data.styles;
-          _this.tna_orders = response.data.orders;
+          _this2.tna_styles = response.data.styles;
+          _this2.tna_orders = response.data.orders;
         }
 
-        if (_this.fields.tna_template) {
-          _this.filter();
+        if (_this2.fields.tna_template) {
+          _this2.filter();
         }
       })["catch"](function (error) {
         console.log(error);
-        _this.errors = true;
+        _this2.errors = true;
       });
     },
     getStyleWiseOrderData: function getStyleWiseOrderData() {
-      var _this2 = this;
+      var _this3 = this;
 
       if (this.fields.tna_type == 'Style & Order') {
         this.tna_orders = [];
@@ -17800,10 +17885,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             style: this.fields.tna_style
           }
         }).then(function (response) {
-          _this2.tna_orders = response.data.orders;
+          _this3.tna_orders = response.data.orders;
         })["catch"](function (error) {
           console.log(error);
-          _this2.errors = true;
+          _this3.errors = true;
         });
       }
     },
@@ -17830,6 +17915,22 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         } else {
           $.notify('Buyer field value is required', 'error');
         }
+      } else if (this.fields.report_type === 'load_vs_capacity') {
+        if (this.fields.LvCunit) {
+          if (this.fields.year) {
+            this.reportShow = true;
+            this.$router.push({
+              name: "filterReport",
+              params: {
+                report_type: data
+              }
+            });
+          } else {
+            $.notify('The year field value is required', 'error');
+          }
+        } else {
+          $.notify('The unit field value is required', 'error');
+        }
       } else {
         this.reportShow = true;
         this.$router.push({
@@ -17842,22 +17943,54 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange: function reportChange() {
+      var styles = this.styles;
+      var orders = this.orders;
+      this.brands = [];
       this.reportShow = false;
-      var type = this.fields.report_type;
       this.monthSection = false;
       this.yearSection = false;
+      this.buyerSection = false;
       this.styleSection = false;
+      this.orderSection = false;
       this.brandSection = false;
+      this.productTypeSection = false;
+      this.garmentTypeSection = false;
       this.exFactoryDateSection = false;
       this.poSection = false;
+      this.fields.unit = [];
+      this.fields.buyer = [];
+      this.fields.brand = [];
+      this.fields.product_type = [];
+      this.fields.garment_type = [];
+      this.fields.style = [];
+      this.fields.order = "";
+      this.fields.year = "";
+      this.fields.year_month = "";
+      this.fields.from_date = "";
+      this.fields.to_date = "";
+      this.fields.ex_factory_date = "";
+      this.fields.delivery_date = "";
+      this.fields.order_no = "";
+      this.fields.po_no = "";
+      this.fields.date_type = "year";
+      this.fields.tna_type = "";
+      this.fields.tna_buyer = "";
+      this.fields.tna_style = "";
+      this.fields.tna_order = "";
+      this.fields.tna_template = "";
 
-      if (type === "load_vs_capacity") {
+      if (this.fields.report_type === "load_vs_capacity") {
         this.yearSection = true;
-      } else if (type === "capacity_utilization") {
+      } else if (this.fields.report_type === "capacity_utilization") {
         this.fields.columns = [];
-      } else if (type === "style_details") {
-        this.styleSection = true;
+      } else if (this.fields.report_type === "style_details") {
         this.brandSection = true;
+        this.productTypeSection = true;
+        this.garmentTypeSection = true;
+        this.styleSection = true;
+        this.yearSection = true;
+        this.styles = styles;
+        this.orders = orders;
         this.fields.columns = [{
           sl: 1,
           name: "buyer"
@@ -17895,9 +18028,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           sl: 12,
           name: "gender"
         }];
-      } else if (type === "production_status") {
-        this.monthSection = true;
+      } else if (this.fields.report_type === "production_status") {
         this.styleSection = true;
+        this.monthSection = true;
+        this.orderSection = true;
+        this.poSection = true;
         this.fields.columns = [{
           sl: 1,
           name: "unit"
@@ -17950,11 +18085,15 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           sl: 17,
           name: "total_ship"
         }];
-      } else if (type === "order_details") {
-        this.monthSection = true;
-        this.styleSection = true;
+        this.getDependentData('buyer');
+      } else if (this.fields.report_type === "order_details") {
         this.brandSection = true;
+        this.styleSection = true;
+        this.orderSection = true;
+        this.monthSection = true;
         this.exFactoryDateSection = true;
+        this.styles = styles;
+        this.orders = orders;
         this.fields.columns = [{
           sl: 1,
           name: "unit"
@@ -18007,11 +18146,14 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           sl: 17,
           name: "sah"
         }];
-      } else if (type === "order_po_details") {
-        this.monthSection = true;
-        this.styleSection = true;
+      } else if (this.fields.report_type === "order_po_details") {
         this.brandSection = true;
+        this.styleSection = true;
+        this.orderSection = true;
+        this.monthSection = true;
         this.exFactoryDateSection = true;
+        this.styles = styles;
+        this.orders = orders;
         this.fields.columns = [{
           sl: 1,
           name: "unit"
@@ -18076,9 +18218,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           sl: 21,
           name: "total_po"
         }];
-      } else if (type === "shipment_schedule") {
-        this.monthSection = true;
-        this.fields.date_type = "month";
+      } else if (this.fields.report_type === "shipment_schedule") {
+        this.styleSection = true;
+        this.orderSection = true;
+        this.poSection = true;
+        this.todDateSection = true;
+        this.styles = styles;
+        this.orders = orders;
         this.fields.columns = [{
           sl: 1,
           name: 'unit'
@@ -18171,10 +18317,12 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           sl: 15,
           name: "smv"
         }];
-      } else if (type === "po_cutting_sheet") {
+      } else if (this.fields.report_type === "po_cutting_sheet") {
         this.styleSection = true;
         this.poSection = true;
-      } else if (type === "tna") {
+        this.styles = styles;
+        this.orders = orders;
+      } else if (this.fields.report_type === "tna") {
         if (this.tnaType == 'style') {
           this.styleSection = true;
           this.orderSection = false;
@@ -18186,19 +18334,27 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.fields.columns = [];
       }
 
-      if (type !== "shipment_schedule") {
+      if (this.fields.report_type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;
       }
     }
   },
   mounted: function mounted() {
     // this.fields.year = this.attributes.year;
-    this.fields.year_month = this.attributes.yearMonth; // this.fields.ex_factory_date = this.attributes.date;
+    // this.fields.year_month    = this.attributes.yearMonth;
+    // this.brands               = this.attributes.brands;
+    this.product_types = this.attributes.product_types;
+    this.garment_types = this.attributes.garment_types;
+    this.styles = this.attributes.styles;
+    this.orders = this.attributes.orders; // this.fields.ex_factory_date = this.attributes.date;
 
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange(); // this.filter();
       // console.log(this.fields);
+    } else {
+      this.fields.report_type = this.getType[0]['value'];
+      this.reportChange();
     }
   }
 });
@@ -18218,6 +18374,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _TrafficLightModal_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TrafficLightModal.vue */ "./resources/js/components/Merch/reports/TrafficLightModal.vue");
 /* harmony import */ var _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TnaFormModal.vue */ "./resources/js/components/Merch/reports/TnaFormModal.vue");
+//
+//
 //
 //
 //
@@ -19614,33 +19772,33 @@ __webpack_require__.r(__webpack_exports__);
         if (this.searchValue != '' && this.searchValue) {
           if (this.fields.report_type === "style_details") {
             resultArray = resultArray.filter(function (item) {
-              var _item$buyer, _item$style, _item$brand, _item$product_type, _item$garment_type, _item$season, _JSON$stringify, _item$year, _item$gender;
+              var _item$buyer, _item$style, _item$brand, _item$product_type, _item$garment_type, _item$season, _JSON$stringify, _JSON$stringify2, _JSON$stringify3, _JSON$stringify4, _item$year, _item$gender;
 
-              return ((_item$buyer = item.buyer) === null || _item$buyer === void 0 ? void 0 : _item$buyer.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style = item.style) === null || _item$style === void 0 ? void 0 : _item$style.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$brand = item.brand) === null || _item$brand === void 0 ? void 0 : _item$brand.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$product_type = item.product_type) === null || _item$product_type === void 0 ? void 0 : _item$product_type.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$garment_type = item.garment_type) === null || _item$garment_type === void 0 ? void 0 : _item$garment_type.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$season = item.season) === null || _item$season === void 0 ? void 0 : _item$season.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify = JSON.stringify(item.smv)) === null || _JSON$stringify === void 0 ? void 0 : _JSON$stringify.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$year = item.year) === null || _item$year === void 0 ? void 0 : _item$year.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$gender = item.gender) === null || _item$gender === void 0 ? void 0 : _item$gender.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+              return ((_item$buyer = item.buyer) === null || _item$buyer === void 0 ? void 0 : _item$buyer.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style = item.style) === null || _item$style === void 0 ? void 0 : _item$style.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$brand = item.brand) === null || _item$brand === void 0 ? void 0 : _item$brand.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$product_type = item.product_type) === null || _item$product_type === void 0 ? void 0 : _item$product_type.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$garment_type = item.garment_type) === null || _item$garment_type === void 0 ? void 0 : _item$garment_type.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$season = item.season) === null || _item$season === void 0 ? void 0 : _item$season.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify = JSON.stringify(item.cm)) === null || _JSON$stringify === void 0 ? void 0 : _JSON$stringify.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify2 = JSON.stringify(item.wsh)) === null || _JSON$stringify2 === void 0 ? void 0 : _JSON$stringify2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify3 = JSON.stringify(item.fob)) === null || _JSON$stringify3 === void 0 ? void 0 : _JSON$stringify3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify4 = JSON.stringify(item.smv)) === null || _JSON$stringify4 === void 0 ? void 0 : _JSON$stringify4.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$year = item.year) === null || _item$year === void 0 ? void 0 : _item$year.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$gender = item.gender) === null || _item$gender === void 0 ? void 0 : _item$gender.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
             });
           }
 
           if (this.fields.report_type === "production_status") {
             resultArray = resultArray.filter(function (item) {
-              var _item$unit, _item$month, _item$year2, _item$order_no, _item$buyer2, _item$style2, _item$style_descripti, _item$po_no, _item$ex_factory_date, _JSON$stringify2, _JSON$stringify3, _JSON$stringify4, _JSON$stringify5, _JSON$stringify6, _JSON$stringify7, _JSON$stringify8, _JSON$stringify9;
+              var _item$unit, _item$month, _item$year2, _item$order_no, _item$buyer2, _item$style2, _item$style_descripti, _item$po_no, _item$ex_factory_date, _JSON$stringify5, _JSON$stringify6, _JSON$stringify7, _JSON$stringify8, _JSON$stringify9, _JSON$stringify10, _JSON$stringify11, _JSON$stringify12;
 
-              return ((_item$unit = item.unit) === null || _item$unit === void 0 ? void 0 : _item$unit.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$month = item.month) === null || _item$month === void 0 ? void 0 : _item$month.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$year2 = item.year) === null || _item$year2 === void 0 ? void 0 : _item$year2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer2 = item.buyer) === null || _item$buyer2 === void 0 ? void 0 : _item$buyer2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style2 = item.style) === null || _item$style2 === void 0 ? void 0 : _item$style2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style_descripti = item.style_description) === null || _item$style_descripti === void 0 ? void 0 : _item$style_descripti.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$ex_factory_date = item.ex_factory_date) === null || _item$ex_factory_date === void 0 ? void 0 : _item$ex_factory_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify2 = JSON.stringify(item.po_quantity)) === null || _JSON$stringify2 === void 0 ? void 0 : _JSON$stringify2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify3 = JSON.stringify(item.total_cutting)) === null || _JSON$stringify3 === void 0 ? void 0 : _JSON$stringify3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify4 = JSON.stringify(item.total_sewing)) === null || _JSON$stringify4 === void 0 ? void 0 : _JSON$stringify4.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify5 = JSON.stringify(item.total_wash_send)) === null || _JSON$stringify5 === void 0 ? void 0 : _JSON$stringify5.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify6 = JSON.stringify(item.total_wash_receive)) === null || _JSON$stringify6 === void 0 ? void 0 : _JSON$stringify6.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify7 = JSON.stringify(item.total_finishing)) === null || _JSON$stringify7 === void 0 ? void 0 : _JSON$stringify7.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify8 = JSON.stringify(item.total_packing)) === null || _JSON$stringify8 === void 0 ? void 0 : _JSON$stringify8.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify9 = JSON.stringify(item.total_ship)) === null || _JSON$stringify9 === void 0 ? void 0 : _JSON$stringify9.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+              return ((_item$unit = item.unit) === null || _item$unit === void 0 ? void 0 : _item$unit.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$month = item.month) === null || _item$month === void 0 ? void 0 : _item$month.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$year2 = item.year) === null || _item$year2 === void 0 ? void 0 : _item$year2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer2 = item.buyer) === null || _item$buyer2 === void 0 ? void 0 : _item$buyer2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style2 = item.style) === null || _item$style2 === void 0 ? void 0 : _item$style2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style_descripti = item.style_description) === null || _item$style_descripti === void 0 ? void 0 : _item$style_descripti.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$ex_factory_date = item.ex_factory_date) === null || _item$ex_factory_date === void 0 ? void 0 : _item$ex_factory_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify5 = JSON.stringify(item.po_quantity)) === null || _JSON$stringify5 === void 0 ? void 0 : _JSON$stringify5.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify6 = JSON.stringify(item.total_cutting)) === null || _JSON$stringify6 === void 0 ? void 0 : _JSON$stringify6.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify7 = JSON.stringify(item.total_sewing)) === null || _JSON$stringify7 === void 0 ? void 0 : _JSON$stringify7.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify8 = JSON.stringify(item.total_wash_send)) === null || _JSON$stringify8 === void 0 ? void 0 : _JSON$stringify8.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify9 = JSON.stringify(item.total_wash_receive)) === null || _JSON$stringify9 === void 0 ? void 0 : _JSON$stringify9.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify10 = JSON.stringify(item.total_finishing)) === null || _JSON$stringify10 === void 0 ? void 0 : _JSON$stringify10.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify11 = JSON.stringify(item.total_packing)) === null || _JSON$stringify11 === void 0 ? void 0 : _JSON$stringify11.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify12 = JSON.stringify(item.total_ship)) === null || _JSON$stringify12 === void 0 ? void 0 : _JSON$stringify12.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
             });
           }
 
           if (this.fields.report_type === "order_details") {
             resultArray = resultArray.filter(function (item) {
-              var _item$unit2, _item$order_no2, _item$file_no, _item$month2, _item$year3, _item$buyer3, _item$brand2, _item$style3, _item$season2, _JSON$stringify10, _item$pcd_date, _item$ex_factory_date2, _JSON$stringify11, _JSON$stringify12, _JSON$stringify13, _JSON$stringify14, _JSON$stringify15;
+              var _item$unit2, _item$order_no2, _item$file_no, _item$month2, _item$year3, _item$buyer3, _item$brand2, _item$style3, _item$season2, _JSON$stringify13, _item$pcd_date, _item$ex_factory_date2, _JSON$stringify14, _JSON$stringify15, _JSON$stringify16, _JSON$stringify17, _JSON$stringify18;
 
-              return ((_item$unit2 = item.unit) === null || _item$unit2 === void 0 ? void 0 : _item$unit2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no2 = item.order_no) === null || _item$order_no2 === void 0 ? void 0 : _item$order_no2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$file_no = item.file_no) === null || _item$file_no === void 0 ? void 0 : _item$file_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$month2 = item.month) === null || _item$month2 === void 0 ? void 0 : _item$month2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$year3 = item.year) === null || _item$year3 === void 0 ? void 0 : _item$year3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer3 = item.buyer) === null || _item$buyer3 === void 0 ? void 0 : _item$buyer3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$brand2 = item.brand) === null || _item$brand2 === void 0 ? void 0 : _item$brand2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style3 = item.style) === null || _item$style3 === void 0 ? void 0 : _item$style3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$season2 = item.season) === null || _item$season2 === void 0 ? void 0 : _item$season2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify10 = JSON.stringify(item.order_qty)) === null || _JSON$stringify10 === void 0 ? void 0 : _JSON$stringify10.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$pcd_date = item.pcd_date) === null || _item$pcd_date === void 0 ? void 0 : _item$pcd_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$ex_factory_date2 = item.ex_factory_date) === null || _item$ex_factory_date2 === void 0 ? void 0 : _item$ex_factory_date2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify11 = JSON.stringify(item.smv)) === null || _JSON$stringify11 === void 0 ? void 0 : _JSON$stringify11.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify12 = JSON.stringify(item.cm)) === null || _JSON$stringify12 === void 0 ? void 0 : _JSON$stringify12.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify13 = JSON.stringify(item.wash_cm)) === null || _JSON$stringify13 === void 0 ? void 0 : _JSON$stringify13.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify14 = JSON.stringify(item.total_fob)) === null || _JSON$stringify14 === void 0 ? void 0 : _JSON$stringify14.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify15 = JSON.stringify(item.sah)) === null || _JSON$stringify15 === void 0 ? void 0 : _JSON$stringify15.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+              return ((_item$unit2 = item.unit) === null || _item$unit2 === void 0 ? void 0 : _item$unit2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no2 = item.order_no) === null || _item$order_no2 === void 0 ? void 0 : _item$order_no2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$file_no = item.file_no) === null || _item$file_no === void 0 ? void 0 : _item$file_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$month2 = item.month) === null || _item$month2 === void 0 ? void 0 : _item$month2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$year3 = item.year) === null || _item$year3 === void 0 ? void 0 : _item$year3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer3 = item.buyer) === null || _item$buyer3 === void 0 ? void 0 : _item$buyer3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$brand2 = item.brand) === null || _item$brand2 === void 0 ? void 0 : _item$brand2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style3 = item.style) === null || _item$style3 === void 0 ? void 0 : _item$style3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$season2 = item.season) === null || _item$season2 === void 0 ? void 0 : _item$season2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify13 = JSON.stringify(item.order_qty)) === null || _JSON$stringify13 === void 0 ? void 0 : _JSON$stringify13.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$pcd_date = item.pcd_date) === null || _item$pcd_date === void 0 ? void 0 : _item$pcd_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$ex_factory_date2 = item.ex_factory_date) === null || _item$ex_factory_date2 === void 0 ? void 0 : _item$ex_factory_date2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify14 = JSON.stringify(item.smv)) === null || _JSON$stringify14 === void 0 ? void 0 : _JSON$stringify14.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify15 = JSON.stringify(item.cm)) === null || _JSON$stringify15 === void 0 ? void 0 : _JSON$stringify15.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify16 = JSON.stringify(item.wash_cm)) === null || _JSON$stringify16 === void 0 ? void 0 : _JSON$stringify16.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify17 = JSON.stringify(item.total_fob)) === null || _JSON$stringify17 === void 0 ? void 0 : _JSON$stringify17.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify18 = JSON.stringify(item.sah)) === null || _JSON$stringify18 === void 0 ? void 0 : _JSON$stringify18.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
             });
           }
 
           if (this.fields.report_type === "shipment_schedule") {
             resultArray = resultArray.filter(function (item) {
-              var _item$unit3, _item$order_no3, _item$buyer4, _item$buyer_style, _item$po_no2, _item$country, _JSON$stringify16, _item$color_name, _item$color_qty, _item$final_inspectio, _item$tod, _JSON$stringify17, _JSON$stringify18, _JSON$stringify19, _JSON$stringify20;
+              var _item$unit3, _item$order_no3, _item$buyer4, _item$buyer_style, _item$po_no2, _item$country, _JSON$stringify19, _item$color_name, _item$color_qty, _item$final_inspectio, _item$tod, _JSON$stringify20, _JSON$stringify21, _JSON$stringify22, _JSON$stringify23;
 
-              return ((_item$unit3 = item.unit) === null || _item$unit3 === void 0 ? void 0 : _item$unit3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no3 = item.order_no) === null || _item$order_no3 === void 0 ? void 0 : _item$order_no3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer4 = item.buyer) === null || _item$buyer4 === void 0 ? void 0 : _item$buyer4.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer_style = item.buyer_style) === null || _item$buyer_style === void 0 ? void 0 : _item$buyer_style.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$po_no2 = item.po_no) === null || _item$po_no2 === void 0 ? void 0 : _item$po_no2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$country = item.country) === null || _item$country === void 0 ? void 0 : _item$country.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify16 = JSON.stringify(item.po_qty)) === null || _JSON$stringify16 === void 0 ? void 0 : _JSON$stringify16.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$color_name = item.color_name) === null || _item$color_name === void 0 ? void 0 : _item$color_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$color_qty = item.color_qty) === null || _item$color_qty === void 0 ? void 0 : _item$color_qty.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$final_inspectio = item.final_inspection_date) === null || _item$final_inspectio === void 0 ? void 0 : _item$final_inspectio.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$tod = item.tod) === null || _item$tod === void 0 ? void 0 : _item$tod.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify17 = JSON.stringify(item.cm)) === null || _JSON$stringify17 === void 0 ? void 0 : _JSON$stringify17.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify18 = JSON.stringify(item.wsh)) === null || _JSON$stringify18 === void 0 ? void 0 : _JSON$stringify18.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify19 = JSON.stringify(item.fob)) === null || _JSON$stringify19 === void 0 ? void 0 : _JSON$stringify19.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify20 = JSON.stringify(item.smv)) === null || _JSON$stringify20 === void 0 ? void 0 : _JSON$stringify20.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+              return ((_item$unit3 = item.unit) === null || _item$unit3 === void 0 ? void 0 : _item$unit3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no3 = item.order_no) === null || _item$order_no3 === void 0 ? void 0 : _item$order_no3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer4 = item.buyer) === null || _item$buyer4 === void 0 ? void 0 : _item$buyer4.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer_style = item.buyer_style) === null || _item$buyer_style === void 0 ? void 0 : _item$buyer_style.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$po_no2 = item.po_no) === null || _item$po_no2 === void 0 ? void 0 : _item$po_no2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$country = item.country) === null || _item$country === void 0 ? void 0 : _item$country.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify19 = JSON.stringify(item.po_qty)) === null || _JSON$stringify19 === void 0 ? void 0 : _JSON$stringify19.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$color_name = item.color_name) === null || _item$color_name === void 0 ? void 0 : _item$color_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$color_qty = item.color_qty) === null || _item$color_qty === void 0 ? void 0 : _item$color_qty.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$final_inspectio = item.final_inspection_date) === null || _item$final_inspectio === void 0 ? void 0 : _item$final_inspectio.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$tod = item.tod) === null || _item$tod === void 0 ? void 0 : _item$tod.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify20 = JSON.stringify(item.cm)) === null || _JSON$stringify20 === void 0 ? void 0 : _JSON$stringify20.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify21 = JSON.stringify(item.wsh)) === null || _JSON$stringify21 === void 0 ? void 0 : _JSON$stringify21.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify22 = JSON.stringify(item.fob)) === null || _JSON$stringify22 === void 0 ? void 0 : _JSON$stringify22.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify23 = JSON.stringify(item.smv)) === null || _JSON$stringify23 === void 0 ? void 0 : _JSON$stringify23.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
             });
           }
         }
@@ -127613,7 +127771,7 @@ var render = function () {
     _c("div", { staticClass: "panel" }, [
       _c("div", { staticClass: "panel-body pb-0" }, [
         _c("div", { staticClass: "row" }, [
-          _c("div", { staticClass: "col-sm-9 report-top-section" }, [
+          _c("div", { staticClass: "col-sm-8 report-top-section" }, [
             _vm.fields.report_type !== "po_cutting_sheet" &&
             _vm.fields.report_type !== "capacity_utilization" &&
             _vm.fields.report_type !== "load_vs_capacity" &&
@@ -127656,7 +127814,10 @@ var render = function () {
                         _vm.showAttributes.unit.show
                           ? _c(
                               "div",
-                              { staticClass: "row" },
+                              {
+                                staticClass: "row",
+                                staticStyle: { "padding-left": "15px" },
+                              },
                               _vm._l(
                                 _vm.attributes.unitList,
                                 function (unit, key) {
@@ -127853,6 +128014,11 @@ var render = function () {
                                         },
                                         placeholder: "Choose Buyer...",
                                       },
+                                      on: {
+                                        input: function ($event) {
+                                          return _vm.getDependentData("buyer")
+                                        },
+                                      },
                                       model: {
                                         value: _vm.fields.buyer,
                                         callback: function ($$v) {
@@ -127878,7 +128044,7 @@ var render = function () {
               : _vm._e(),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "col-sm-3" }, [
+          _c("div", { staticClass: "col-sm-4" }, [
             _vm.attributes.lastSegment === "builder"
               ? _c(
                   "div",
@@ -128129,6 +128295,126 @@ var render = function () {
                     ]
                   : _vm._e(),
                 _vm._v(" "),
+                _vm.brandSection
+                  ? _c(
+                      "div",
+                      {
+                        staticClass:
+                          "form-group has-float-label select-search-group",
+                      },
+                      [
+                        _c("v-select", {
+                          attrs: {
+                            multiple: "",
+                            options: _vm.brands,
+                            label: "br_name",
+                            reduce: function (brand) {
+                              return brand.br_id
+                            },
+                            placeholder: "Choose Brand...",
+                          },
+                          on: {
+                            input: function ($event) {
+                              return _vm.getDependentData("brand")
+                            },
+                          },
+                          model: {
+                            value: _vm.fields.brand,
+                            callback: function ($$v) {
+                              _vm.$set(_vm.fields, "brand", $$v)
+                            },
+                            expression: "fields.brand",
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("label", { attrs: { for: "brand" } }, [
+                          _vm._v("Brand"),
+                        ]),
+                      ],
+                      1
+                    )
+                  : _vm._e(),
+                _vm._v(" "),
+                _vm.productTypeSection
+                  ? _c(
+                      "div",
+                      {
+                        staticClass:
+                          "form-group has-float-label select-search-group",
+                      },
+                      [
+                        _c("v-select", {
+                          attrs: {
+                            multiple: "",
+                            options: _vm.product_types,
+                            label: "prd_type_name",
+                            reduce: function (product_type) {
+                              return product_type.prd_type_id
+                            },
+                            placeholder: "Choose Product Type...",
+                          },
+                          on: {
+                            input: function ($event) {
+                              return _vm.getDependentData("product_type")
+                            },
+                          },
+                          model: {
+                            value: _vm.fields.product_type,
+                            callback: function ($$v) {
+                              _vm.$set(_vm.fields, "product_type", $$v)
+                            },
+                            expression: "fields.product_type",
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("label", { attrs: { for: "product_type" } }, [
+                          _vm._v("Product Type"),
+                        ]),
+                      ],
+                      1
+                    )
+                  : _vm._e(),
+                _vm._v(" "),
+                _vm.garmentTypeSection
+                  ? _c(
+                      "div",
+                      {
+                        staticClass:
+                          "form-group has-float-label select-search-group",
+                      },
+                      [
+                        _c("v-select", {
+                          attrs: {
+                            multiple: "",
+                            options: _vm.garment_types,
+                            label: "gmt_name",
+                            reduce: function (garment_type) {
+                              return garment_type.gmt_id
+                            },
+                            placeholder: "Choose Garment Type...",
+                          },
+                          on: {
+                            input: function ($event) {
+                              return _vm.getDependentData("garment_type")
+                            },
+                          },
+                          model: {
+                            value: _vm.fields.garment_type,
+                            callback: function ($$v) {
+                              _vm.$set(_vm.fields, "garment_type", $$v)
+                            },
+                            expression: "fields.garment_type",
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("label", { attrs: { for: "garment_type" } }, [
+                          _vm._v("Garment Type"),
+                        ]),
+                      ],
+                      1
+                    )
+                  : _vm._e(),
+                _vm._v(" "),
                 _vm.styleSection
                   ? _c(
                       "div",
@@ -128139,12 +128425,18 @@ var render = function () {
                       [
                         _c("v-select", {
                           attrs: {
-                            options: _vm.attributes.styles,
+                            multiple: "",
+                            options: _vm.styles,
                             label: "stl_no",
                             reduce: function (style) {
                               return style.stl_id
                             },
                             placeholder: "Choose Style...",
+                          },
+                          on: {
+                            input: function ($event) {
+                              return _vm.getDependentData("style")
+                            },
                           },
                           model: {
                             value: _vm.fields.style,
@@ -128173,12 +128465,12 @@ var render = function () {
                       [
                         _c("v-select", {
                           attrs: {
-                            options: _vm.attributes.orders,
-                            label: "order",
+                            options: _vm.orders,
+                            label: "order_code",
                             reduce: function (order) {
                               return order.order_id
                             },
-                            placeholder: "Choose Style...",
+                            placeholder: "Choose Order...",
                           },
                           model: {
                             value: _vm.fields.order,
@@ -128234,41 +128526,6 @@ var render = function () {
                         _vm._v("Delivery Date"),
                       ]),
                     ])
-                  : _vm._e(),
-                _vm._v(" "),
-                _vm.brandSection
-                  ? _c(
-                      "div",
-                      {
-                        staticClass:
-                          "form-group has-float-label select-search-group",
-                      },
-                      [
-                        _c("v-select", {
-                          attrs: {
-                            multiple: "",
-                            options: _vm.attributes.brands,
-                            label: "br_name",
-                            reduce: function (brand) {
-                              return brand.br_id
-                            },
-                            placeholder: "Choose Brand...",
-                          },
-                          model: {
-                            value: _vm.fields.brand,
-                            callback: function ($$v) {
-                              _vm.$set(_vm.fields, "brand", $$v)
-                            },
-                            expression: "fields.brand",
-                          },
-                        }),
-                        _vm._v(" "),
-                        _c("label", { attrs: { for: "brand" } }, [
-                          _vm._v("Brand"),
-                        ]),
-                      ],
-                      1
-                    )
                   : _vm._e(),
                 _vm._v(" "),
                 _vm.poSection
@@ -132590,34 +132847,46 @@ var render = function () {
                                                   "col-md-4 text-center",
                                               },
                                               [
-                                                _c("b", [_vm._v("From: ")]),
-                                                _vm.getData.input.from_date
-                                                  ? _c("b", [
-                                                      _vm._v(
-                                                        _vm._s(
-                                                          _vm.getData.input
-                                                            .from_date
-                                                        ) + " , "
-                                                      ),
-                                                    ])
-                                                  : _c("b", [
-                                                      _vm._v(
-                                                        "\n                                , "
-                                                      ),
-                                                    ]),
-                                                _vm._v(" "),
-                                                _c("b", [_vm._v("To: ")]),
+                                                _vm.getData.input.from_date &&
                                                 _vm.getData.input.to_date
-                                                  ? _c("b", [
-                                                      _vm._v(
-                                                        _vm._s(
-                                                          _vm.getData.input
-                                                            .to_date
-                                                        )
-                                                      ),
-                                                    ])
-                                                  : _c("b", [_vm._v("    ")]),
-                                              ]
+                                                  ? [
+                                                      _c("b", [
+                                                        _vm._v("From: "),
+                                                      ]),
+                                                      _vm.getData.input
+                                                        .from_date
+                                                        ? _c("b", [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.getData
+                                                                  .input
+                                                                  .from_date
+                                                              ) + " , "
+                                                            ),
+                                                          ])
+                                                        : _c("b", [
+                                                            _vm._v(
+                                                              "\n                                , "
+                                                            ),
+                                                          ]),
+                                                      _vm._v(" "),
+                                                      _c("b", [_vm._v("To: ")]),
+                                                      _vm.getData.input.to_date
+                                                        ? _c("b", [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.getData
+                                                                  .input.to_date
+                                                              )
+                                                            ),
+                                                          ])
+                                                        : _c("b", [
+                                                            _vm._v("    "),
+                                                          ]),
+                                                    ]
+                                                  : _vm._e(),
+                                              ],
+                                              2
                                             ),
                                         _vm._v(" "),
                                         _vm.getData.input.date_type === "month"

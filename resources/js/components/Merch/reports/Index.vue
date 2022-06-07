@@ -4,14 +4,12 @@
             <div class="panel-body pb-0">
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
-                    <div class="col-sm-9 report-top-section">
+                    <div class="col-sm-8 report-top-section">
                         <!-- Start :: Unit Select Box -->
-                        <div class="row" v-if="
-                                fields.report_type !== 'po_cutting_sheet' &&
+                        <div class="row" v-if="fields.report_type !== 'po_cutting_sheet' &&
                                 fields.report_type !== 'capacity_utilization' &&
                                 fields.report_type !== 'load_vs_capacity' &&
-                                fields.report_type !== 'tna'
-                                ">
+                                fields.report_type !== 'tna'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" :class="
                                     fields.unit.length > 0
@@ -24,7 +22,7 @@
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="unitShow" class="sidepanel">
-                                    <div class="row" v-if="showAttributes.unit.show">
+                                    <div class="row" style="padding-left: 15px;" v-if="showAttributes.unit.show">
                                         <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" :key="key">
                                             <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
                                                 <input type="checkbox" class="custom-control-input bg-primary unit"
@@ -49,10 +47,8 @@
                         <!-- End :: Unit Select Box -->
 
                         <!-- Start :: Buyer Select Box -->
-                        <div class="row pt-4" v-if="
-                                fields.report_type !== 'capacity_utilization' &&
-                                fields.report_type !== 'load_vs_capacity' && fields.report_type !== 'tna'
-                            ">
+                        <div class="row pt-4" v-if="fields.report_type !== 'capacity_utilization' &&
+                                fields.report_type !== 'load_vs_capacity' && fields.report_type !== 'tna'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('buyer', 'click')"
                                     @mouseover="openNav('buyer', 'mouseover')"
@@ -66,7 +62,7 @@
                                         <div id="departShow" class="sidepanel z-index-3 w-100"
                                             v-if="showAttributes.buyer.show">
                                             <div class="form-group has-float-label select-search-group">
-                                                <v-select v-model="fields.buyer" multiple :options="attributes.buyers"
+                                                <v-select v-model="fields.buyer" multiple :options="attributes.buyers" @input="getDependentData('buyer')"
                                                     label="b_name" :reduce="(buyer) => buyer.b_id"
                                                     placeholder="Choose Buyer..."></v-select>
                                                 <label for="buyer">Buyer</label>
@@ -82,9 +78,7 @@
                     <!-- Left Side End:: Search Input Fileds -->
 
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
-                    <div class="col-sm-3">
-                        
-
+                    <div class="col-sm-4">
                         <!-- Start :: Report Type Select Box -->
                         <div v-if="attributes.lastSegment === 'builder'"
                             class="form-group has-float-label select-search-group capitalize" >
@@ -144,18 +138,42 @@
                             </template>
                             <!-- End :: TNA Buyer Select Box -->
 
+                            <!-- Start :: Brand Select Box -->
+                            <div class="form-group has-float-label select-search-group" v-if="brandSection">
+                                <v-select v-model="fields.brand" multiple :options="brands" label="br_name"
+                                    :reduce="(brand) => brand.br_id" @input="getDependentData('brand')" placeholder="Choose Brand..."></v-select>
+                                <label for="brand">Brand</label>
+                            </div>
+                            <!-- End :: Brand Select Box -->
+
+                            <!-- Start :: Product Type Select Box -->
+                            <div class="form-group has-float-label select-search-group" v-if="productTypeSection">
+                                <v-select v-model="fields.product_type" multiple :options="product_types" label="prd_type_name"
+                                    :reduce="(product_type) => product_type.prd_type_id" @input="getDependentData('product_type')" placeholder="Choose Product Type..."></v-select>
+                                <label for="product_type">Product Type</label>
+                            </div>
+                            <!-- End :: Product Type Select Box -->
+
+                            <!-- Start :: Garment Type Select Box -->
+                            <div class="form-group has-float-label select-search-group" v-if="garmentTypeSection">
+                                <v-select v-model="fields.garment_type" multiple :options="garment_types" label="gmt_name"
+                                    :reduce="(garment_type) => garment_type.gmt_id" @input="getDependentData('garment_type')" placeholder="Choose Garment Type..."></v-select>
+                                <label for="garment_type">Garment Type</label>
+                            </div>
+                            <!-- End :: Garment Type Select Box -->
+
                             <!-- Start :: Style Select Box -->
                             <div class="form-group has-float-label select-search-group" v-if="styleSection">
-                                <v-select v-model="fields.style" :options="attributes.styles" label="stl_no"
-                                    :reduce="(style) => style.stl_id" placeholder="Choose Style..."></v-select>
+                                <v-select v-model="fields.style" multiple :options="styles" label="stl_no"
+                                    :reduce="(style) => style.stl_id" @input="getDependentData('style')" placeholder="Choose Style..."></v-select>
                                 <label for="style">Style</label>
                             </div>
                             <!-- End :: Style Select Box -->
 
                             <!-- Start :: Order Select Box -->
                             <div class="form-group has-float-label select-search-group" v-if="orderSection">
-                                <v-select v-model="fields.order" :options="attributes.orders" label="order"
-                                    :reduce="(order) => order.order_id" placeholder="Choose Style..."></v-select>
+                                <v-select v-model="fields.order" :options="orders" label="order_code"
+                                    :reduce="(order) => order.order_id" placeholder="Choose Order..."></v-select>
                                 <label for="order">Order</label>
                             </div>
                             <!-- End :: Order Select Box -->
@@ -168,14 +186,6 @@
                                 <label for="delivery_date">Delivery Date</label>
                             </div>
                             <!-- End :: Order Delivery Date -->
-
-                            <!-- Start :: Brand Select Box -->
-                            <div class="form-group has-float-label select-search-group" v-if="brandSection">
-                                <v-select v-model="fields.brand" multiple :options="attributes.brands" label="br_name"
-                                    :reduce="(brand) => brand.br_id" placeholder="Choose Brand..."></v-select>
-                                <label for="brand">Brand</label>
-                            </div>
-                            <!-- End :: Brand Select Box -->
 
                             <!-- Start :: PO Number Input Box -->
                             <div class="form-group has-float-label select-search-group" v-if="poSection">
@@ -345,29 +355,40 @@ export default {
       styleSection: false,
       orderSection: false,
       brandSection: false,
+      productTypeSection: false,
+      garmentTypeSection: false,
       exFactoryDateSection: false,
+      todDateSection: false,
       columnSection: true,
       poSection: false,
       showAttributes: {
         unit: { show: false },
         buyer: { show: false },
       },
+      brands:[],
+      product_types:[],
+      garment_types:[],
       tna_styles:[],
+      styles:[],
+      orders:[],
       tna_orders:[],
       tna_templates:[],
       fields: {
         report_type: "style_details",
         unit: [],
+        buyer: [],
+        brand: [],
+        style: [],
+        order: "",
+        product_type: [],
+        garment_type: [],
         year: "",
         year_month: "",
-        buyer: [],
-        style: "",
-        order: "",
-        brand: [],
-        ex_factory_date: "",
         from_date: "",
-        delivery_date: "",
         to_date: "",
+        ex_factory_date: "",
+        delivery_date: "",
+        order_no: "",
         po_no: "",
         date_type: "year",
         tna_type:"",
@@ -456,6 +477,71 @@ export default {
     columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
+    getDependentData(type)
+    {
+      if(type === 'buyer')
+      {
+        this.brands           = [];
+        this.styles           = [];
+        this.orders           = [];
+      }
+      if(type === 'brand'){
+        this.styles           = [];
+        this.orders           = [];
+      }
+      if(type === 'product_type')
+      {
+        this.styles           = [];
+        this.garment_types    = [];
+      }
+      if(type === 'garment_type')
+      {
+        this.styles = [];
+      }
+      if(type === 'style')
+      {
+        this.orders = [];
+      }
+      axios.post('/merch/reports/builder/get_dependent_data', {
+        buyer: this.fields.buyer,
+        brand: this.fields.brand,
+        product_type: this.fields.product_type,
+        garment_type: this.fields.garment_type,
+        style: this.fields.style,
+        type:type,
+        report_type: this.fields.report_type
+      })
+      .then(response => { 
+        if(type === 'buyer')
+        {
+            this.brands   = response.data.brands;
+            this.styles   = response.data.styles;
+            this.orders   = response.data.orders;
+        }
+        if(type === 'brand'){
+          this.styles   = response.data.styles;
+          this.orders   = response.data.orders;
+        }
+        if(type === 'product_type')
+        {
+          this.garment_types = response.data.garment_types;
+          this.styles        = response.data.styles;
+        }
+        if(type === 'garment_type')
+        {
+          this.styles  = response.data.styles;
+        }
+        if(type === 'style')
+        {
+          this.orders  = response.data.orders;
+        }
+      })
+      .catch(error => {
+        console.log(error);
+        this.errors = true;
+      });
+      
+    },
     getStyleOrderTemplateData(){
       this.tna_styles = [];
       this.tna_orders = [];
@@ -536,6 +622,24 @@ export default {
           }else{
                 $.notify('Buyer field value is required', 'error');
           }
+      }else if(this.fields.report_type === 'load_vs_capacity'){
+      
+          if(this.fields.LvCunit)
+          {
+              if(this.fields.year)
+              {
+                this.reportShow = true;
+                this.$router.push({
+                  name: "filterReport",
+                  params: { report_type: data },
+                });
+              }else{
+                $.notify('The year field value is required', 'error');
+              }
+            }else{
+                $.notify('The unit field value is required', 'error');
+          }
+          
       }else{
         this.reportShow = true;
         this.$router.push({
@@ -547,21 +651,55 @@ export default {
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange() {
-      this.reportShow = false;
-      let type = this.fields.report_type;
-      this.monthSection = false;
-      this.yearSection = false;
-      this.styleSection = false;
-      this.brandSection = false;
+      let styles = this.styles;
+      let orders = this.orders;
+      this.brands = [];
+      this.reportShow           = false;
+      this.monthSection         = false;
+      this.yearSection          = false;
+      this.buyerSection         = false;
+      this.styleSection         = false;
+      this.orderSection         = false;
+      this.brandSection         = false;
+      this.productTypeSection   = false;
+      this.garmentTypeSection   = false;
       this.exFactoryDateSection = false;
-      this.poSection = false;
-      if (type === "load_vs_capacity") {
+      this.poSection            = false;
+
+      this.fields.unit = [];
+      this.fields.buyer = [];
+      this.fields.brand = [];
+      this.fields.product_type = [];
+      this.fields.garment_type = [];
+      this.fields.style = [];
+      this.fields.order = "";
+      this.fields.year = "";
+      this.fields.year_month = "";
+      this.fields.from_date = "";
+      this.fields.to_date = "";
+      this.fields.ex_factory_date = "";
+      this.fields.delivery_date = "";
+      this.fields.order_no = "";
+      this.fields.po_no = "";
+      this.fields.date_type =  "year";
+      this.fields.tna_type = "";
+      this.fields.tna_buyer = "";
+      this.fields.tna_style = "";
+      this.fields.tna_order = "";
+      this.fields.tna_template = "";
+
+      if (this.fields.report_type === "load_vs_capacity") {
         this.yearSection = true;
-      } else if (type === "capacity_utilization") {
+      } else if (this.fields.report_type === "capacity_utilization") {
         this.fields.columns = [];
-      } else if (type === "style_details") {
-        this.styleSection = true;
-        this.brandSection = true;
+      } else if (this.fields.report_type === "style_details") {
+        this.brandSection         = true;
+        this.productTypeSection   = true;
+        this.garmentTypeSection   = true;
+        this.styleSection         = true;
+        this.yearSection          = true;
+        this.styles = styles;
+        this.orders = orders;
         this.fields.columns = [
           { sl: 1, name: "buyer" },
           { sl: 2, name: "style" },
@@ -576,9 +714,11 @@ export default {
           { sl: 11, name: "year" },
           { sl: 12, name: "gender" },
         ];
-      } else if (type === "production_status") {
-        this.monthSection = true;
+      } else if (this.fields.report_type === "production_status") {
         this.styleSection = true;
+        this.monthSection = true;
+        this.orderSection = true;
+        this.poSection    = true;
         this.fields.columns = [
           { sl: 1, name: "unit" },
           { sl: 2, name: "month" },
@@ -598,11 +738,15 @@ export default {
           { sl: 16, name: "total_packing" },
           { sl: 17, name: "total_ship" },
         ];
-      } else if (type === "order_details") {
-        this.monthSection = true;
-        this.styleSection = true;
+        this.getDependentData('buyer');
+      } else if (this.fields.report_type === "order_details") {
         this.brandSection = true;
+        this.styleSection = true;
+        this.orderSection = true;
+        this.monthSection = true;
         this.exFactoryDateSection = true;
+        this.styles = styles;
+        this.orders = orders;
         this.fields.columns = [
           { sl: 1, name: "unit" },
           { sl: 2, name: "order_no" },
@@ -622,11 +766,14 @@ export default {
           { sl: 16, name: "total_fob" },
           { sl: 17, name: "sah" },
         ];
-      } else if (type === "order_po_details") {
-        this.monthSection = true;
-        this.styleSection = true;
+      } else if (this.fields.report_type === "order_po_details") {
         this.brandSection = true;
+        this.styleSection = true;
+        this.orderSection = true;
+        this.monthSection = true;
         this.exFactoryDateSection = true;
+        this.styles = styles;
+        this.orders = orders;
         this.fields.columns = [
           { sl: 1, name: "unit" },
           { sl: 2, name: "order_no" },
@@ -650,9 +797,13 @@ export default {
           { sl: 20, name: "po_quantity" },
           { sl: 21, name: "total_po" },
         ];
-      } else if (type === "shipment_schedule") {
-        this.monthSection = true;
-        this.fields.date_type = "month";
+      } else if (this.fields.report_type === "shipment_schedule") {
+        this.styleSection   = true;
+        this.orderSection   = true;
+        this.poSection      = true;
+        this.todDateSection = true;
+        this.styles = styles;
+        this.orders = orders;
         this.fields.columns = [
           { sl:1, name:'unit'},
           { sl: 2, name: "order_no" },
@@ -687,10 +838,12 @@ export default {
           { sl: 14, name: "fob" },
           { sl: 15, name: "smv" },
         ];
-      } else if (type === "po_cutting_sheet") {
+      } else if (this.fields.report_type === "po_cutting_sheet") {
         this.styleSection = true;
         this.poSection = true;
-      }else if (type === "tna") {
+        this.styles = styles;
+        this.orders = orders;
+      }else if (this.fields.report_type === "tna") {
         if(this.tnaType == 'style')
         {
             this.styleSection = true;
@@ -702,7 +855,7 @@ export default {
         }
         this.fields.columns = [];
       }
-      if (type !== "shipment_schedule") {
+      if (this.fields.report_type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;
       }
     }
@@ -710,16 +863,25 @@ export default {
   },
   mounted() {
     // this.fields.year = this.attributes.year;
-    this.fields.year_month = this.attributes.yearMonth;
+    // this.fields.year_month    = this.attributes.yearMonth;
+    // this.brands               = this.attributes.brands;
+    this.product_types        = this.attributes.product_types;
+    this.garment_types        = this.attributes.garment_types;
+    this.styles               = this.attributes.styles;
+    this.orders               = this.attributes.orders;
     // this.fields.ex_factory_date = this.attributes.date;
     if (
       this.attributes.input.report_type !== undefined &&
       this.attributes.input.report_type !== ""
     ) {
+      
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange();
       // this.filter();
       // console.log(this.fields);
+    }else{
+      this.fields.report_type = this.getType[0]['value'];
+      this.reportChange();
     }
   },
 };

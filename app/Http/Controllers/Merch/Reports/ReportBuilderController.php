@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Merch\Reports;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use App\Models\Hr\Benefits;
+use App\Models\Merch\Brand;
+use App\Models\Merch\Style;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\TnaTemplate;
+use App\Models\Merch\GarmentsType;
 use App\Http\Controllers\Controller;
 use App\Exports\Hr\SalarySheetExport;
 use App\Models\Merch\BomOtherCosting;
@@ -24,23 +27,26 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-        $data['lastSegment'] = request()->segment(count(request()->segments()));
-        $year        = $request->year ?? date('Y');
-        $yearMonth   = $request->year_month ?? date('Y-m');
-        $data['input']     = $request->all();
-        $data['year']      = $year;
-        $data['yearMonth'] = $yearMonth;
-        $data['date']      = date('Y-m-d');
-        $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-        $data['buyers']    = collect(buyer_by_id())->map(function ($buyer) {
-            return collect($buyer)->only(['b_id', 'b_name']);
-        })->values();
-
-        $data['styles']    = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
-        $data['brands']    = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        $data['orders']    = DB::table('mr_order_entry')
-        ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-        ->pluck('order_code','order_id');
+        $data['lastSegment']    = request()->segment(count(request()->segments()));
+        $year                   = $request->year ?? date('Y');
+        $yearMonth              = $request->year_month ?? date('Y-m');
+        $data['input']          = $request->all();
+        // $data['reportType'] = ['Style Details' => 'style_details'];
+        $data['year']           = $year;
+        $data['yearMonth']      = $yearMonth;
+        $data['date']           = date('Y-m-d');
+        $data['unitList']       = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
+                                    return collect($buyer)->only(['b_id', 'b_name']);
+                                })->values();
+        // $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
+        $data['product_types']  = DB::table('mr_product_type')->select('prd_type_id','prd_type_name')->get();
+        $data['garment_types']  = DB::table('mr_garment_type')->select('gmt_id','gmt_name')->get();
+        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        $data['orders']         = DB::table('mr_order_entry')
+                                    ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+                                    ->select('order_id','order_code')
+                                    ->get();
         return view('merch.reports.index', compact('data'));
     }
 
@@ -126,7 +132,7 @@ class ReportBuilderController extends Controller
         $result['year'] = '';
         $result['month'] = '';
         $input = $request->all();
-
+        // dd($input);
         if (!isset($request->unit)) {
             $input['unit'] = [];
         }
@@ -159,7 +165,7 @@ class ReportBuilderController extends Controller
                 $data = $this->tnaReport($input);
             }
 
-            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 if (isset($input['buyer'])) {
                     $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_name'))->pluck('b_name')->all();
                 }
@@ -167,7 +173,11 @@ class ReportBuilderController extends Controller
                     $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
                 }
                 if (isset($input['style'])) {
-                    $input['style'] = DB::table('mr_style')->where('stl_id', $input['style'])->value('stl_no');
+                    $input['style'] = collect(DB::table('mr_style')->whereIn('stl_id', $input['style'])->get())->pluck('stl_no');
+                }
+                if($input['report_type'] == 'shipment_schedule' && isset($input['order']))
+                {
+                    $input['order'] = DB::table('mr_order_entry')->where('order_id', $input['order'])->value('order_code');
                 }
             }
 
@@ -254,15 +264,18 @@ class ReportBuilderController extends Controller
                 $collection = collect($collection)->whereIn('buyer', $input['buyer']);
             }
         }
-        //Style Search
-        if (isset($input['style']) && $input['report_type'] != 'po_cutting_sheet' && count(array($input['style'])) > 0) {
-            if ($input['report_type'] == 'style_details') {
-                $collection = collect($collection)->where('stl_id', $input['style']);
+
+        //Product Type && Garment Type Search
+        if ($input['report_type'] == 'style_details') {
+            if (isset($input['product_type']) && count($input['product_type']) > 0) {
+                $collection = collect($collection)->whereIn('prd_type_id', $input['product_type']);
             }
-            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
-                $collection = collect($collection)->where('style', $input['style']);
+            if (isset($input['garment_type']) && count($input['garment_type']) > 0) {
+                $collection = collect($collection)->whereIn('gmt_id', $input['garment_type']);
             }
+            
         }
+        
         //Brand Search
         if (isset($input['brand']) && count($input['brand']) > 0) {
             if ($input['report_type'] == 'style_details') {
@@ -272,6 +285,39 @@ class ReportBuilderController extends Controller
                 $collection = collect($collection)->whereIn('brand', $input['brand']);
             }
         }
+
+        // dd($input,$collection);
+        //Style Search
+        if (isset($input['style']) && $input['report_type'] != 'po_cutting_sheet' && count($input['style']) > 0) {
+            if ($input['report_type'] == 'shipment_schedule') {
+                $collection = collect($collection)->whereIn('buyer_style', $input['style']);
+            }
+            if ($input['report_type'] == 'style_details') {
+                $collection = collect($collection)->whereIn('stl_id', $input['style']);
+            }
+            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
+               
+                $collection = collect($collection)->whereIn('style', $input['style']);
+            }
+        }
+        //Order Search
+        if (isset($input['order']) && ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule')) {
+            if ($input['report_type'] == 'production_status') {
+                $collection = collect($collection)->where('mbm_order', $input['order']);
+            }
+            if ($input['report_type'] == 'shipment_schedule') {
+                $collection = collect($collection)->where('order_no', $input['order']);
+            }
+        }
+        if (isset($input['po_no'])) {
+            if ($input['report_type'] == 'production_status') {
+                $collection = collect($collection)->where('po', $input['po_no']);
+            }
+            if ($input['report_type'] == 'shipment_schedule') {
+                $collection = collect($collection)->where('po_no', $input['po_no']);
+            }
+        }
+        // dd($input,$collection);
 
         //Month/Year/Date Range Search
         if (isset($input['date_type'])) {
@@ -285,22 +331,29 @@ class ReportBuilderController extends Controller
                     $from_date = date('Y-m-01', strtotime($year_month));
                     $to_date   = date('Y-m-t', strtotime($year_month));
 
-
+                    
                     if (($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year_month'])) {
                         $year = date('Y', strtotime($year_month));
                         $month = date("M", strtotime($year_month));
                         // dd($year,$month);
+                        if($input['report_type'] == 'order_details'){
+                            $year = substr($year, 2, 2);
+                        }
                         $collection = collect($collection)->where('year', $year)->where('month', $month);
                     }
                 }
             } elseif ($input['date_type'] == 'year') {
                 if ($input['year'] != '') {
                     $year = $input['year'];
+
                     $from_date = $year . '-01-01';
                     $to_date   = $year . '-12-31';
 
-                    if (($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year'])) {
-                        // $year = substr($year, 2, 2);
+                    if (($input['report_type'] == 'style_details' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year'])) {
+                        if($input['report_type'] == 'order_details'){
+                            $year = substr($year, 2, 2);
+                        }
+                        
                         // dd($year);
                         $collection = collect($collection)->where('year', $year);
                     }
@@ -348,7 +401,7 @@ class ReportBuilderController extends Controller
 
         if(isset($input['global_search']))
         {
-      
+
             if($input['report_type'] == 'style_details' || $input['report_type'] == 'order_details' || $input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' ||
              $input['report_type'] == 'shipment_schedule')
             {
@@ -361,6 +414,9 @@ class ReportBuilderController extends Controller
                         strtolower($item->product_type) == strtolower($input['global_search']) ||
                         strtolower($item->garment_type) == strtolower($input['global_search']) ||
                         strtolower($item->season) == strtolower($input['global_search']) ||
+                        $item->cm == $input['global_search'] ||
+                        $item->wsh == $input['global_search'] ||
+                        $item->fob == $input['global_search'] ||
                         $item->smv == $input['global_search'] ||
                         $item->year == $input['global_search'] ||
                         strtolower($item->gender) == strtolower($input['global_search']);
@@ -452,15 +508,17 @@ class ReportBuilderController extends Controller
                 'a.mr_buyer_b_id',
                 'a.stl_id',
                 'g.br_id',
+                'a.prd_type_id',
+                'a.gmt_id',
                 'oc.cm as cm',
                 'oc.agent_fob as fob',
                 'wsh.unit_price as wsh',
             )
-            ->join('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
-            ->join('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
-            ->join('mr_product_type as f', 'a.prd_type_id', '=', 'f.prd_type_id')
-            ->join('mr_brand as g', 'a.mr_buyer_b_id', '=', 'g.br_id')
-            ->join('mr_garment_type as h', 'a.gmt_id', '=', 'h.gmt_id')
+            ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+            ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+            ->leftJoin('mr_product_type as f', 'a.prd_type_id', '=', 'f.prd_type_id')
+            ->leftJoin('mr_brand as g', 'a.mr_brand_br_id', '=', 'g.br_id')
+            ->leftJoin('mr_garment_type as h', 'a.gmt_id', '=', 'h.gmt_id')
             ->leftJoin("mr_stl_bom_other_costing AS oc", "a.stl_id", "=", "oc.mr_style_stl_id")
 
             ->leftJoin('mr_style_operation_n_cost as wsh', function ($join) {
@@ -553,11 +611,11 @@ class ReportBuilderController extends Controller
                 DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
                 DB::raw('null as file_no')
             )
-            ->join('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
-            ->join('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
-            ->join('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
-            ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
-            ->join('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+            ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+            ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
+            ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+            ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+            ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
             ->orderBy('a.order_year', 'desc')
             ->orderBy('a.order_month', 'desc')
             ->get();
@@ -1706,6 +1764,55 @@ class ReportBuilderController extends Controller
        return response()->json($output);
     }
 
+    public function getDependentDataList(Request $request)
+    {
+        $data = [];
+        if($request->type == 'buyer')
+        {
+            $data['brands'] = Brand::getBuyerWiseBrand($request->buyer);
+        }
+        if($request->type == 'product_type'){
+            $data['garment_types'] = GarmentsType::getProductTypeWiseGarmentTypeList($request->product_type);
+        }
+        if($request->type == 'buyer' || $request->type == 'brand' || $request->type == 'product_type' || $request->type == 'garment_type'){
 
+            if($request->report_type == 'production_status'){
+                $query = DB::table('production_infos')
+                ->leftJoin('mr_buyer','production_infos.buyer','=','mr_buyer.b_name')
+                ->select('style as stl_id','style as stl_no');
+                if(is_array($request->buyer) && count($request->buyer) > 0)
+                {
+                    $query->whereIn('mr_buyer.b_id',$request->buyer);
+                }
+                $data['styles'] = $query->distinct()->get();
+            }else{
+                $data['styles'] = Style::getDynamicFieldWiseStyleList(['buyer'=>$request->buyer ?? '','brand' => $request->brand ?? '','product_type'=>$request->product_type ?? '','garment_type'=>$request->garment_type ?? '']);
+            } 
+
+        }
+        
+        if($request->type == 'buyer' || $request->type == 'brand' || $request->type == 'style'){
+            if($request->report_type == 'production_status'){
+                $query = DB::table('production_infos')
+                ->leftJoin('mr_buyer','production_infos.buyer','=','mr_buyer.b_name')
+                ->leftJoin('mr_style','production_infos.style','=','mr_style.stl_no')
+                ->select('mbm_order as order_id','mbm_order as order_code');
+                if(is_array($request->buyer) && count($request->buyer) > 0)
+                {
+                    $query->whereIn('mr_buyer.b_id',$request->buyer);
+                }
+                if(is_array($request->style) && count($request->style) > 0)
+                {
+                    $query->whereIn('production_infos.style',$request->style);
+                }
+                $data['orders'] = $query->distinct()->get();
+            }else{
+                
+                $data['orders'] = OrderEntry::getDynamicFieldWiseOrderList(['buyer'=>$request->buyer ?? '','brand' => $request->brand ?? '','style' => $request->style ?? '']);
+            }
+        }
+
+        return response()->json($data);
+    }
 
 }

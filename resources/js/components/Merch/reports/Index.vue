@@ -205,7 +205,7 @@
                                             Year
                                         </label>
                                     </div>
-                                    <div class="custom-control custom-radio custom-control-inline">
+                                    <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type != 'shipment_schedule'">
                                         <input type="radio" id="form-month" class="date_type custom-control-input"
                                             v-model="fields.date_type" value="month" />
                                         <label class="custom-control-label cursor-pointer" for="form-month">
@@ -213,7 +213,7 @@
                                         </label>
                                     </div>
                                     <div class="custom-control custom-radio custom-control-inline"
-                                        v-if="fields.report_type != 'order_details'">
+                                        v-if="fields.report_type != 'order_details' && fields.report_type != 'shipment_schedule'">
                                         <input type="radio" id="form-range" class="date_type custom-control-input"
                                             v-model="fields.date_type" value="range" />
                                         <label class="custom-control-label cursor-pointer" for="form-range">
@@ -236,19 +236,19 @@
                                 </div>
                                 <div class="row" id="range-form" v-else>
                                     <div class="col">
-                                        <div class="form-group has-float-label has-required">
-                                            <input type="date" v-model="fields.from_date"
+                                        <div class="form-group has-float-label">
+                                            <input type="date" v-model="fields.from_date" @change="setFromDate" 
                                                 class="report_date datepicker form-control" id="from_date"
-                                                placeholder="Y-m-d" autocomplete="off" />
-                                            <label for="from_date">From Date</label>
+                                                placeholder="Y-m-d"  autocomplete="off" />
+                                            <label for="from_date">{{ fields.report_type === 'shipment_schedule' ? 'From Delivery Date' : 'From Date' }}</label>
                                         </div>
                                     </div>
                                     <div class="col">
-                                        <div class="form-group has-float-label has-required">
-                                            <input type="date" v-model="fields.to_date"
+                                        <div class="form-group has-float-label">
+                                            <input type="date" v-model="fields.to_date"  @change="setToDate" 
                                                 class="report_date datepicker form-control" id="to_date"
                                                 placeholder="Y-m-d" autocomplete="off" />
-                                            <label for="to_date">To Date</label>
+                                            <label for="to_date">{{ fields.report_type === 'shipment_schedule' ? 'To Delivery Date' : 'To Date' }}</label>
                                         </div>
                                     </div>
                                 </div>
@@ -358,7 +358,6 @@ export default {
       productTypeSection: false,
       garmentTypeSection: false,
       exFactoryDateSection: false,
-      todDateSection: false,
       columnSection: true,
       poSection: false,
       showAttributes: {
@@ -772,6 +771,7 @@ export default {
         this.orderSection = true;
         this.monthSection = true;
         this.exFactoryDateSection = true;
+         this.poSection = true;
         this.styles = styles;
         this.orders = orders;
         this.fields.columns = [
@@ -801,7 +801,8 @@ export default {
         this.styleSection   = true;
         this.orderSection   = true;
         this.poSection      = true;
-        this.todDateSection = true;
+        this.monthSection      = true;
+        this.fields.date_type = 'range';
         this.styles = styles;
         this.orders = orders;
         this.fields.columns = [
@@ -858,6 +859,23 @@ export default {
       if (this.fields.report_type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;
       }
+    },
+    setFromDate()
+    {   
+        
+      if(this.fields.from_date)
+      {
+          this.fields.to_date = this.fields.from_date;
+      }
+    },
+    setToDate()
+    {  
+        if(this.fields.from_date && this.fields.to_date){
+            if(Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date))
+            {
+                $.notify('To date must be greater than or equal from date','error');
+            }
+        }
     }
     
   },

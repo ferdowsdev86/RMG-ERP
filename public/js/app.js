@@ -17602,7 +17602,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       productTypeSection: false,
       garmentTypeSection: false,
       exFactoryDateSection: false,
-      todDateSection: false,
       columnSection: true,
       poSection: false,
       showAttributes: {
@@ -18152,6 +18151,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.orderSection = true;
         this.monthSection = true;
         this.exFactoryDateSection = true;
+        this.poSection = true;
         this.styles = styles;
         this.orders = orders;
         this.fields.columns = [{
@@ -18222,7 +18222,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.styleSection = true;
         this.orderSection = true;
         this.poSection = true;
-        this.todDateSection = true;
+        this.monthSection = true;
+        this.fields.date_type = 'range';
         this.styles = styles;
         this.orders = orders;
         this.fields.columns = [{
@@ -18336,6 +18337,18 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
       if (this.fields.report_type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;
+      }
+    },
+    setFromDate: function setFromDate() {
+      if (this.fields.from_date) {
+        this.fields.to_date = this.fields.from_date;
+      }
+    },
+    setToDate: function setToDate() {
+      if (this.fields.from_date && this.fields.to_date) {
+        if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
+          $.notify('To date must be greater than or equal from date', 'error');
+        }
       }
     }
   },
@@ -23316,6 +23329,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         from_date: '',
         to_date: ''
       },
+      reportShow: false,
       reportTypes: ['Item', 'Machine']
     };
   },
@@ -23344,6 +23358,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
   // },
   methods: {
     filter: function filter() {
+      this.reportShow = true;
       var data = $.param(this.fields);
       this.$router.push({
         name: 'report',
@@ -23353,7 +23368,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
       });
     },
     reportTypeChange: function reportTypeChange() {
-      console.log('hi');
+      this.reportShow = false;
     },
     printDiv: function printDiv() {
       console.log('hi');
@@ -23365,13 +23380,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     },
     setToDate: function setToDate() {
       if (this.fields.from_date && this.fields.to_date) {
-        var from_date = new Date(this.fields.from_date);
-        var to_date = new Date(this.fields.to_date);
-        from_date = Date.parse(from_date);
-        to_date = Date.parse(to_date);
-
-        if (to_date < from_date) {
-          this.fields.to_date = this.fields.from_date;
+        if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
           $.notify('To date must be greater than or equal from date', 'error');
         }
       }
@@ -128632,59 +128641,65 @@ var render = function () {
                             )
                           : _vm._e(),
                         _vm._v(" "),
-                        _c(
-                          "div",
-                          {
-                            staticClass:
-                              "custom-control custom-radio custom-control-inline",
-                          },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.fields.date_type,
-                                  expression: "fields.date_type",
-                                },
-                              ],
-                              staticClass: "date_type custom-control-input",
-                              attrs: {
-                                type: "radio",
-                                id: "form-month",
-                                value: "month",
-                              },
-                              domProps: {
-                                checked: _vm._q(_vm.fields.date_type, "month"),
-                              },
-                              on: {
-                                change: function ($event) {
-                                  return _vm.$set(
-                                    _vm.fields,
-                                    "date_type",
-                                    "month"
-                                  )
-                                },
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c(
-                              "label",
+                        _vm.fields.report_type != "shipment_schedule"
+                          ? _c(
+                              "div",
                               {
                                 staticClass:
-                                  "custom-control-label cursor-pointer",
-                                attrs: { for: "form-month" },
+                                  "custom-control custom-radio custom-control-inline",
                               },
                               [
-                                _vm._v(
-                                  "\n                                        Month\n                                    "
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.date_type,
+                                      expression: "fields.date_type",
+                                    },
+                                  ],
+                                  staticClass: "date_type custom-control-input",
+                                  attrs: {
+                                    type: "radio",
+                                    id: "form-month",
+                                    value: "month",
+                                  },
+                                  domProps: {
+                                    checked: _vm._q(
+                                      _vm.fields.date_type,
+                                      "month"
+                                    ),
+                                  },
+                                  on: {
+                                    change: function ($event) {
+                                      return _vm.$set(
+                                        _vm.fields,
+                                        "date_type",
+                                        "month"
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c(
+                                  "label",
+                                  {
+                                    staticClass:
+                                      "custom-control-label cursor-pointer",
+                                    attrs: { for: "form-month" },
+                                  },
+                                  [
+                                    _vm._v(
+                                      "\n                                        Month\n                                    "
+                                    ),
+                                  ]
                                 ),
                               ]
-                            ),
-                          ]
-                        ),
+                            )
+                          : _vm._e(),
                         _vm._v(" "),
-                        _vm.fields.report_type != "order_details"
+                        _vm.fields.report_type != "order_details" &&
+                        _vm.fields.report_type != "shipment_schedule"
                           ? _c(
                               "div",
                               {
@@ -128836,10 +128851,7 @@ var render = function () {
                               _c("div", { staticClass: "col" }, [
                                 _c(
                                   "div",
-                                  {
-                                    staticClass:
-                                      "form-group has-float-label has-required",
-                                  },
+                                  { staticClass: "form-group has-float-label" },
                                   [
                                     _c("input", {
                                       directives: [
@@ -128860,6 +128872,7 @@ var render = function () {
                                       },
                                       domProps: { value: _vm.fields.from_date },
                                       on: {
+                                        change: _vm.setFromDate,
                                         input: function ($event) {
                                           if ($event.target.composing) {
                                             return
@@ -128876,7 +128889,16 @@ var render = function () {
                                     _c(
                                       "label",
                                       { attrs: { for: "from_date" } },
-                                      [_vm._v("From Date")]
+                                      [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm.fields.report_type ===
+                                              "shipment_schedule"
+                                              ? "From Delivery Date"
+                                              : "From Date"
+                                          )
+                                        ),
+                                      ]
                                     ),
                                   ]
                                 ),
@@ -128885,10 +128907,7 @@ var render = function () {
                               _c("div", { staticClass: "col" }, [
                                 _c(
                                   "div",
-                                  {
-                                    staticClass:
-                                      "form-group has-float-label has-required",
-                                  },
+                                  { staticClass: "form-group has-float-label" },
                                   [
                                     _c("input", {
                                       directives: [
@@ -128909,6 +128928,7 @@ var render = function () {
                                       },
                                       domProps: { value: _vm.fields.to_date },
                                       on: {
+                                        change: _vm.setToDate,
                                         input: function ($event) {
                                           if ($event.target.composing) {
                                             return
@@ -128923,7 +128943,14 @@ var render = function () {
                                     }),
                                     _vm._v(" "),
                                     _c("label", { attrs: { for: "to_date" } }, [
-                                      _vm._v("To Date"),
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.fields.report_type ===
+                                            "shipment_schedule"
+                                            ? "To Delivery Date"
+                                            : "To Date"
+                                        )
+                                      ),
                                     ]),
                                   ]
                                 ),
@@ -139785,19 +139812,13 @@ var render = function () {
                       },
                       domProps: { value: _vm.fields.from_date },
                       on: {
-                        input: [
-                          function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.fields,
-                              "from_date",
-                              $event.target.value
-                            )
-                          },
-                          _vm.setFromDate,
-                        ],
+                        change: _vm.setFromDate,
+                        input: function ($event) {
+                          if ($event.target.composing) {
+                            return
+                          }
+                          _vm.$set(_vm.fields, "from_date", $event.target.value)
+                        },
                       },
                     }),
                     _vm._v(" "),
@@ -139831,15 +139852,13 @@ var render = function () {
                       },
                       domProps: { value: _vm.fields.to_date },
                       on: {
-                        input: [
-                          function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(_vm.fields, "to_date", $event.target.value)
-                          },
-                          _vm.setToDate,
-                        ],
+                        change: _vm.setToDate,
+                        input: function ($event) {
+                          if ($event.target.composing) {
+                            return
+                          }
+                          _vm.$set(_vm.fields, "to_date", $event.target.value)
+                        },
                       },
                     }),
                     _vm._v(" "),
@@ -139866,7 +139885,7 @@ var render = function () {
                           label: "type",
                           placeholder: "Select Type",
                         },
-                        on: { change: _vm.reportTypeChange },
+                        on: { input: _vm.reportTypeChange },
                         model: {
                           value: _vm.fields.report_type,
                           callback: function ($$v) {
@@ -139938,10 +139957,12 @@ var render = function () {
         attrs: { id: "report-section-container" },
       },
       [
-        _c("router-view", {
-          key: _vm.$route.path,
-          attrs: { fields: _vm.fields },
-        }),
+        _vm.reportShow
+          ? _c("router-view", {
+              key: _vm.$route.path,
+              attrs: { fields: _vm.fields },
+            })
+          : _vm._e(),
       ],
       1
     ),

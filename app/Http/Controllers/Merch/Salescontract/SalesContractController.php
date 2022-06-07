@@ -539,7 +539,7 @@ class SalesContractController extends Controller
 
         // dd($orderLists);
 
-        return view('merch/salescontract/salescontract_edit', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'sales_order', 'orderLists'));
+        return view('merch.salescontract.salescontract_edit', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'sales_order', 'orderLists'));
     }
 
     public function view($id)

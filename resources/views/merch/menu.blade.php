@@ -431,6 +431,11 @@
                                 Template</a>
                         </li>
                     @endif
+                    @if(auth()->user()->canany(['Team Manage', 'Team List']) || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='team') active @endif">
+                            <a href="{{ url('merch/setup/team') }}"><i class="las la-folder-plus"></i> Team</a>
+                        </li>
+                    @endif
 
                     @if($user->can('Approval Hierarchy') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='approval') active @endif">

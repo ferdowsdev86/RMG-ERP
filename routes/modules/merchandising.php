@@ -411,6 +411,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('approval_update', 'ApprovalController@approvalUpdate');
 	Route::get('approv_delete/{id}','ApprovalController@deleteApprov');
 
+	Route::resource('team', 'TeamController');
+	Route::get('buyer_wise_user_list/{buyer_id}', 'TeamController@buyer_wise_user_list');
 });
 
 

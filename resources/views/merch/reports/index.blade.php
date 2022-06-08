@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Reports')
+@section('title', 'Search')
 
 @section('main-content')
 @push('css')

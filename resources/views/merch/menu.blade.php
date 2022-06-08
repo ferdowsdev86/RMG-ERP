@@ -19,7 +19,7 @@
         @endif
         @if(auth()->user()->canany(['Reports']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
-             <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Report Search</span></a>
+             <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
         <!-- Merchandising Sub menu start -->

@@ -28,7 +28,7 @@ class SalesContractController extends Controller
         $country = Country::pluck('cnt_name', 'cnt_id');
         $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
 
-        return view('merch/salescontract/salescontract_entry', compact('buyer', 'bank', 'unit'));
+        return view('merch.salescontract.salescontract_entry', compact('buyer', 'bank', 'unit'));
     }
 
     # Contract list
@@ -48,59 +48,12 @@ class SalesContractController extends Controller
     public function getOrderList(Request $request)
     {
 
-        if (auth()->user()->hasRole('merchandiser')) {
-            $lead_asid = DB::table('hr_as_basic_info as b')
-                ->where('associate_id', auth()->user()->associate_id)
-                ->pluck('as_id');
-            $team_members = DB::table('hr_as_basic_info as b')
-                ->where('associate_id', auth()->user()->associate_id)
-                ->leftJoin('mr_excecutive_team', 'b.as_id', 'mr_excecutive_team.team_lead_id')
-                ->leftJoin('mr_excecutive_team_members', 'mr_excecutive_team.id', 'mr_excecutive_team_members.mr_excecutive_team_id')
-                ->pluck('member_id');
-            $team = array_merge($team_members->toArray(), $lead_asid->toArray());
-        } elseif (auth()->user()->hasRole('merchandising_executive')) {
-            $executive_associateId[] = auth()->user()->associate_id;
-
-            $teamid = DB::table('hr_as_basic_info as b')
-                ->where('associate_id', auth()->user()->associate_id)
-                ->leftJoin('mr_excecutive_team_members', 'b.as_id', 'mr_excecutive_team_members.member_id')
-                ->pluck('mr_excecutive_team_id');
-            $team_lead = DB::table('mr_excecutive_team')
-                ->whereIn('id', $teamid)
-                ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team.team_lead_id', 'b.as_id')
-                ->pluck('associate_id');
-            $team_members_associateId = DB::table('mr_excecutive_team_members')
-                ->whereIn('mr_excecutive_team_id', $teamid)
-                ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team_members.member_id', 'b.as_id')
-                ->pluck('associate_id');
-            //dd($team_members_associateId);exit;
-            $team = array_merge($team_members_associateId->toArray(), $team_lead->toArray());
-        } else {
-            $team = [];
-        }
-
         $list = "";
-        if (!empty($team)) {
+        
+        
             $orderList = DB::table('mr_order_entry AS m')
                 ->select(
-                    "m.order_code",
-                    "m.order_id",
-                    "m.order_qty",
-                    "m.mr_style_stl_id",
-                    "m.order_delivery_date",
-                    "st.stl_no as style_no",
-                    "b.agent_fob"
-                )
-                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-                ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
-                ->whereIn('m.created_by', $team)
-                ->where('m.mr_buyer_b_id', $request->buyer_id)
-                ->where('m.unit_id', $request->unit_id)
-                ->get();
-        } else {
-            $orderList = DB::table('mr_order_entry AS m')
-                ->select(
-                    "m.order_code",
+                    'm.order_code',
                     "m.order_id",
                     "m.order_qty",
                     "m.mr_style_stl_id",
@@ -112,57 +65,61 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->where('m.unit_id', $request->unit_id)
+                ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->pluck('mr_order_entry_order_id'))
+                ->where('m.order_qty', '>', 0)
                 ->get();
-        }
 
-        $list = '<table class="table table-responsive table-bordered table-striped" style= "width:100%;">
-                      <thead>
-                        <th width="30%" class="">
-                         Order No
-                        </th>
-                        <th width="30%" class="">
-                          Style
-                        </th>
-                        <th width="30%" class="">
-                          Order Qty
-                        </th>
-                        <th width="30%" class="">
-                        Order Delivary Date
-                        </th>
-                      </thead>
-                      <tbody>
-            ';
-        foreach ($orderList as $value) {
-            $po_last_date = DB::table("mr_purchase_order")
-                ->where('mr_order_entry_order_id', $value->order_id)
-                ->orderBy('po_ex_fty', "DESC")
-                ->pluck('po_ex_fty')
-                ->first();
+// dd($orderList);
+        // $list = '<table class="table table-responsive table-bordered table-striped" style= "width:100%;">
+        //               <thead>
+        //                 <th width="30%" class="">
+        //                  Order No
+        //                 </th>
+        //                 <th width="30%" class="">
+        //                   Style
+        //                 </th>
+        //                 <th width="30%" class="">
+        //                   Order Qty
+        //                 </th>
+        //                 <th width="30%" class="">
+        //                 Order Delivary Date
+        //                 </th>
+        //               </thead>
+        //               <tbody>
+        //     ';
+        // foreach ($orderList as $value) {
+        //     $po_last_date = DB::table("mr_purchase_order")
+        //         ->where('mr_order_entry_order_id', $value->order_id)
+        //         ->orderBy('po_ex_fty', "DESC")
+        //         ->pluck('po_ex_fty')
+        //         ->first();
 
-            $list .= '<tr>
-                          <td>
-                            <input name="selected_item[]" type="checkbox" value="' . $value->order_id . '" class="ace col-sm-2 checkbox-input">
-                            <span class="lbl">&nbsp;&nbsp;' . $value->order_code . '</span>
-                            <input type="hidden" class="qty" value="' . $value->order_qty . '">
-                            <input type="hidden" class="fob" value="' . $value->agent_fob . '">
-                            <input type="hidden" class="ord_del_date" value="' . $value->order_delivery_date . '">
-                            <input type="hidden" class="po_del_date" value="' . $po_last_date . '">
-                          </td>
-                          <td>
-                            <span class="lbl">' . $value->style_no . '</span>
-                          </td>
-                          <td>
-                            <span class="lbl">' . $value->order_qty . '</span>
-                          </td>
-                          <td>
-                             <span class="lbl">' . $value->order_delivery_date . '</span>
-                          </td>
+        //     $list .= '<tr>
+        //                   <td>
+        //                     <input name="selected_item[]" type="checkbox" value="' . $value->order_id . '" class="ace col-sm-2 checkbox-input">
+        //                     <span class="lbl">&nbsp;&nbsp;' . $value->order_code . '</span>
+        //                     <input type="hidden" class="qty" value="' . $value->order_qty . '">
+        //                     <input type="hidden" class="fob" value="' . $value->agent_fob . '">
+        //                     <input type="hidden" class="ord_del_date" value="' . $value->order_delivery_date . '">
+        //                     <input type="hidden" class="po_del_date" value="' . $po_last_date . '">
+        //                   </td>
+        //                   <td>
+        //                     <span class="lbl">' . $value->style_no . '</span>
+        //                   </td>
+        //                   <td>
+        //                     <span class="lbl">' . $value->order_qty . '</span>
+        //                   </td>
+        //                   <td>
+        //                      <span class="lbl">' . $value->order_delivery_date . '</span>
+        //                   </td>
 
-                        </tr>';
+        //                 </tr>';
 
-        }
-        $list .= '</tbody>
-                     </table>';
+        // }
+        // $list .= '</tbody>
+        //              </table>';
+        
+        $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         return $list;
     }
 
@@ -254,7 +211,7 @@ class SalesContractController extends Controller
     # Sales Store
     public function salesStore(Request $request)
     {
-        //  dd($request->all());
+         
 
         $validator = Validator::make($request->all(), [
             'buyer' => 'required|max:11',
@@ -280,6 +237,7 @@ class SalesContractController extends Controller
                 ->where('remarks', $request->remarks)
                 ->where('lc_open_bank_id', $request->lc_open_bank_id)
                 ->exists();
+                
             if ($checkExisting == false) {
                 DB::beginTransaction();
                 try {
@@ -296,9 +254,9 @@ class SalesContractController extends Controller
                     $newsales->lc_open_bank_id = $request->lc_bank;
 
                     $newsales->save();
+                    
                     $last_id = $newsales->id;
                     $last_sales_id = $last_id;
-					
                     $last_id = SalesContractAmend::insertGetId([
                         'amend_no' => 0,
                         'elc_amend_date' => $request->elc_date,
@@ -309,8 +267,9 @@ class SalesContractController extends Controller
                     ]);
 					// dd(sizeof($request->order_id));
                     if (!empty($request->order_id)) {
-
+                        
                         if ($request->new_fob) {
+                            
                             for ($i = 0; $i < sizeof($request->order_id); $i++) {
                                 SalesContractOrder::insert([
                                     'cm_sales_contract_id' => $last_sales_id,
@@ -331,6 +290,7 @@ class SalesContractController extends Controller
                             }
 							
                         } else {
+                            // dd($request->all(),$request->new_fob,sizeof($request->order_id));
                             for ($i = 0; $i < sizeof($request->order_id); $i++) {
                                 SalesContractOrder::insert([
                                     'cm_sales_contract_id' => $last_sales_id,
@@ -382,7 +342,7 @@ class SalesContractController extends Controller
         $country = Country::pluck('cnt_name', 'cnt_id');
         $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
 
-        return view('merch/salescontract/salescontract_list', compact('buyer', 'bank', 'unit'));
+        return view('merch.salescontract.salescontract_list', compact('buyer', 'bank', 'unit'));
     }
 
     # Contract Sales Data
@@ -579,7 +539,7 @@ class SalesContractController extends Controller
 
         // dd($orderLists);
 
-        return view('merch/salescontract/salescontract_edit', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'sales_order', 'orderLists'));
+        return view('merch.salescontract.salescontract_edit', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'sales_order', 'orderLists'));
     }
 
     public function view($id)

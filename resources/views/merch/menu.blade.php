@@ -19,7 +19,7 @@
         @endif
         @if(auth()->user()->canany(['Reports']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
-             <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Report Search</span></a>
+             <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
         <!-- Merchandising Sub menu start -->
@@ -226,7 +226,7 @@
         @endif --}}
         @if(auth()->user()->canany(['Manage Sales Contract', 'Create Sales Contract', 'Edit Sales Contract', 'View Sales Contract', 'Sales Contract List']) || $user->hasRole('Super Admin'))
 
-            <li class="@if($segment2 == 'sales-contract') active @endif">
+            <li class="@if($segment2 == 'sales_contract') active @endif">
                 <a href="#sales_contract" class="iq-waves-effect collapsed" data-toggle="collapse"
                    aria-expanded="false"><i class="las la-address-book"></i><span>Sales Contract</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
@@ -239,7 +239,7 @@
                         </li>
                     @endif
                     @if($user->can('Sales Contract List') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'sales_contract' && $segment3=='sales_contract_list') active @endif">
+                        <li class="@if($segment2 == 'sales_contract' && $segment3 == 'sales_contract_list') active @endif">
                             <a href="{{url('merch/sales_contract/sales_contract_list')}}"><i class="las la-list-ol"></i>
                                 Sales Contract List</a>
                         </li>

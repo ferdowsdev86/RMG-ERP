@@ -24,7 +24,7 @@ class SalesContractController extends Controller
       $country=Country::pluck('cnt_name','cnt_id');
       $unit=Unit::pluck('hr_unit_name','hr_unit_id');
 
-      return view('commercial/export/salescontract/salescontract_entry', compact('buyer','bank','unit'));
+      return view('commercial.export.salescontract.salescontract_entry', compact('buyer','bank','unit'));
     }
 
 	# Contract list
@@ -107,7 +107,9 @@ class SalesContractController extends Controller
 
             }
             $list.='</tbody>
-                     </table>';
+                     </table>
+					 ';
+		$list = view('commercial.export.salescontract.salescontract_entry', compact('buyer','bank','unit'));
         return $list;
     }
 

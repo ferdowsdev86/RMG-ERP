@@ -107,7 +107,7 @@
                                   </div>
                           </div>
     
-                          <div class="row">
+                          {{-- <div class="row">
                             <div class="col-md-12 form-horizontal">
                                 <div class="tabbable">
                                   <ul class="nav nav-tabs">
@@ -171,7 +171,7 @@
                                     </div>
                                 </div>
                             </div>
-                          </div>
+                          </div> --}}
     
                           <div class="row">
                             <div class="col-md-12" style="margin-top: 20px;">
@@ -420,7 +420,7 @@
 </div>
 <!-- End New Modal -->
 
-
+@push('js')
 
 <script type="text/javascript">
   $(document).ready(function(){
@@ -462,9 +462,8 @@
   * SHOW DATA AFTER MODAL HIDE
   * -----------------------
   */
-    var sgmodal = $("#select_item");
+    var sgmodal = $("#right_modal_item");
     $("body").on("click", "#modal_data", function(e) {
-
         order_num=0; //initialize order number
         var data= '';
         var table_head='';
@@ -519,7 +518,6 @@
             existing_orders.push(parseInt($(this).attr('id')));
 
         });
-        console.log(existing_orders);
 
         $("#table_head").html(table_head);
         $("#table_foot").html(table_foot);
@@ -767,4 +765,5 @@
 });
 
 </script>
+@endpush
 @endsection

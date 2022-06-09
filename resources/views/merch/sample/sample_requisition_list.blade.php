@@ -69,7 +69,6 @@
                                 <tr>
                                     <th>Sl.</th>
                                     <th>Buyer</th>
-                                    <th>Style</th>
                                     <th>Product</th>
                                     <th>Description</th>
                                     <th>Color</th>
@@ -77,6 +76,7 @@
                                     <th>Quantity</th>
                                     <th>Requisition Date</th>
                                     <th>Sample Delevery Date</th>
+                                    <th>Style</th>
                                     @can('Manage Employee')
                                         <th>Action</th>
                                     @endcan
@@ -86,7 +86,6 @@
                         </table>
                     </div>
                 </div>
-
 
                 <div class="modal fade" id="splTrack-modal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
                     <div class="modal-dialog modal-lg" role="document" style="margin: auto;width: auto;">
@@ -108,6 +107,24 @@
                                     <button type="button" id="splTrackDone" class="btn btn-primary btn-sm">Done</button>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="track-modal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
+                    <div class="modal-dialog modal-lg" role="document" style="margin: auto;width: auto;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title">Tracking History</h4>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body" style="padding:0 15px">
+                                <div id="trackModalBody" style="padding: 20px;">
+                                    <div id="trackingHistory"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -161,6 +178,28 @@
                         console.log(error)
                     }
                 });
+            });
+
+            $(document).on('click', '.tracking_status', function() {
+                $('#track-modal').modal('show');
+                var spl_req_id = $(this).data('spltrackingid');
+                $.ajax({
+                    url: "{{ url('merch/sample/getSampleTrackingHistory') }}",
+                    type: 'get',
+                    data: {
+                        'splid': spl_req_id
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function(data) {
+                        $('#trackingHistory').html(data);
+                    },
+                    error: function(error) {
+                        console.log(error)
+                    }
+                });
+
             });
 
 
@@ -238,11 +277,6 @@
                             name: 'buyer'
                         },
                         {
-                            data: 'style',
-                            name: 'style',
-                            orderable: false
-                        },
-                        {
                             data: 'product',
                             name: 'product'
                         },
@@ -271,13 +305,22 @@
                             name: 'sample_delevary_date'
                         },
                         {
+                            data: 'style',
+                            name: 'style',
+                            orderable: false
+                        },
+                        {
                             data: 'action',
                             name: 'action',
                             orderable: false,
                             searchable: false
                         }
 
-                    ]
+                    ],
+                    createdRow: (row, data, dataIndex, cells) => {
+                        $(cells[9]).addClass(data.status_color);
+                        $(cells[9]).addClass('text-center');
+                    },
                 });
 
             });

@@ -202,7 +202,7 @@
                                                         @if($status->status=='1')
                                                             Completed
                                                         @elseif ($status->status=='0')
-                                                            Uncompleted
+                                                            Incomplete
                                                         @else
                                                             Return
                                                         @endif
@@ -264,7 +264,7 @@
                                                 @if($status->status=='1')
                                                     Completed
                                                 @elseif ($status->status=='0')
-                                                    Uncompleted
+                                                    Incomplete
                                                 @else
                                                     Return
                                                 @endif

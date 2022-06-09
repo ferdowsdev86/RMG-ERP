@@ -120,6 +120,7 @@ class sampleRequisitionController extends Controller
                 'entry_user' => auth()->user()->associate_id,
                 'req_id' => $req_id,
                 'sample_types' => $request->s_type,
+                'tracking_status' => 0,
             ]);
             //  dd($request->all(),$splType,$splWash,$insert);
 
@@ -220,17 +221,29 @@ class sampleRequisitionController extends Controller
             ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
             ->where('a.deleted_at',null)
             ->orderBy('a.req_id','desc')
-            ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','c.sample_name as sample_name','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id')
+            ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','c.sample_name as sample_name','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status')
             ->get();
 
             // $data = DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition where deleted_at is null ORDER BY req_id DESC');
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('style', function ($data) {
-                    return '<a   class="splTrack   "
+                    $class='splTrack';
+                    if($data->tracking_status==1){
+                        $class='tracking_status';
+                    }
+                    return '<a   class="text-dark '.$class.'"
                     data-spltrackingid="' . $data->req_id . '"
 
                     >' . $data->style . '</a>';
+                })
+                ->editColumn('status_color', function ($data){
+
+                    $backgroundColor = 'bg-info';
+                    if($data->tracking_status == 1){
+                        $backgroundColor = 'bg-success';
+                    }
+                    return $backgroundColor;
                 })
                 ->addColumn('action', function ($data) {
                     $return = " <center><div class=\"btn-group \">
@@ -430,6 +443,7 @@ class sampleRequisitionController extends Controller
 
             $sampleStyle = '';
             $splWash = '';
+            $splType = '';
             if (isset($request->mr_sample_style)) {
                 $splType = implode(',', $request->mr_sample_style);
             }
@@ -694,6 +708,7 @@ class sampleRequisitionController extends Controller
     {
         DB::beginTransaction();
         try {
+            $trackin_status=false;
             if($request->sample_types=='2'||$request->sample_types=='3'){
                 $dev_query = DB::table('mr_sample_tracking_development_status_history');
                 if(isset($request->rawStatus)){
@@ -726,6 +741,14 @@ class sampleRequisitionController extends Controller
                     }
                     $dev_query->insert($insert_data);
                 }
+
+                $dev_data=$dev_query->where('req_id', $request->splid)->get();
+                $dev_data=collect($dev_data);
+                $test_status=$dev_data->where('role',5)->last()->status??null;
+                $buyer_status=$dev_data->where('role',6)->last()->status??null;
+                if($test_status=='1' && $buyer_status=='1'){
+                    $trackin_status=true;
+                }
             }
             if($request->sample_types=='1'||$request->sample_types=='3'){
                 $bulk_query = DB::table('mr_sample_tracking_bulk_status_history');
@@ -753,7 +776,25 @@ class sampleRequisitionController extends Controller
                         DB::table('mr_sample_tracking_bulk_fail_trace')->insert($trace_data);
                     }
                 }
+                $sample_ids = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first()->sample_type;
+                $sample_ids = explode(',', $sample_ids);
+                if(!empty($sample_ids)){
+                    $trackin_status=true;
+                    $bulk_data=$bulk_query->where('req_id', $request->splid)->where('role',2)->get();
+                    $bulk_data=collect($bulk_data);
+
+                    foreach($sample_ids as $sample_id){
+                        $sample_status=$bulk_data->where('sample_id',$sample_id)->last()->status??0;
+                        if($sample_status==0){
+                            $trackin_status=false;
+                        }
+                    }
+                }
             }
+            if($trackin_status){
+                DB::table('mr_sample_requisition')->where('req_id',$request->splid)->update(['tracking_status'=>1]);
+            }
+
             DB::commit();
             return ['status' => 'success', 'message' => 'sucessfully status updated'];
         } catch (Exception $e) {
@@ -820,6 +861,50 @@ class sampleRequisitionController extends Controller
             ->pluck('sample_id');
         }
         return [];
+    }
+
+    public function getSampleTrackingHistory(Request $request){
+        $dev_data = [];
+        $bulk_data = [];
+
+        $data = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first();
+        $data->sample_types=isset($data->sample_types)?$data->sample_types:1;
+
+        if($data->sample_types ==2 || $data->sample_types ==3){
+            $development_data = DB::table('mr_sample_tracking_development_status_history')->where('req_id',$data->req_id)->get();
+            $development_data = collect($development_data);
+
+            // $dev_data['material_status']=$development_data->where('role',1)->last();
+            // $dev_data['production_status']=$development_data->where('role',2)->last();
+            // $dev_data['buyer_dispatch_status']=$development_data->where('role',3)->last();
+            // $dev_data['test_send_status']=$development_data->where('role',4)->last();
+            // $dev_data['test_status']=$development_data->where('role',5)->last();
+            // $dev_data['buyer_status']=$development_data->where('role',6)->last();
+
+            $dev_data['development_data']=$development_data;
+        }
+
+        if($data->sample_types ==1 || $data->sample_types ==3){
+            $bulk = DB::table('mr_sample_tracking_bulk_status_history as a')
+            ->leftJoin('mr_sample_type as b','a.sample_id','b.sample_id')
+            ->where('a.req_id',$data->req_id)
+            ->select('a.*','b.sample_name')
+            ->get();
+            $bulk = collect($bulk);
+
+            // $sample_ids = explode(',', $data->sample_type);
+            // $bulk_data['sample_types'] = DB::table('mr_sample_type')->whereIn('sample_id', $sample_ids)->get();
+            // $bulk_data['production_status']=$bulk->where('role',1)->last();
+            // $bulk_data['other_status']=$bulk->where('role',2);
+
+            // $bulk_data['fail_sample']=DB::table('mr_sample_tracking_bulk_fail_trace')->where('req_id',$data->req_id)->get();
+
+            $bulk_data['bulk']=$bulk;
+        }
+        $html = view('merch/sample/sample_requisition_tracking_history',
+                compact('data','dev_data','bulk_data'))->render();
+
+        return  $html;
 
     }
 }

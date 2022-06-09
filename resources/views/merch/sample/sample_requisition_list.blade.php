@@ -56,47 +56,6 @@
 
             @include('inc/message')
             <div class="page-content">
-                {{-- <div class="panel ">
-
-                    <div class="panel-body pb-0">
-                        <!-- Display Erro/Success Message -->
-                        <form class="row" role="form" id="empFilter" method="get" action="#">
-                            <div class="col-3">
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    {{ Form::select('unit', $allUnit, null, ['placeholder' => 'Select Unit', 'id' => 'unit', 'class' => 'form-control']) }}
-                                    <label for="unit"> Unit </label>
-                                </div>
-                            </div>
-
-                            <div class="col-3">
-                                <div class="form-group has-float-label select-search-group">
-                                    <select name="otnonot" id="otnonot" class="form-control filter">
-                                        <option value="">Select OT/Non-OT</option>
-                                        <option value="0">Non-OT</option>
-                                        <option value="1">OT</option>
-                                    </select>
-                                    <label for="otnonot">OT/Non-OT </label>
-                                </div>
-                            </div>
-
-                            <div class="col-3">
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('emp_type', $empTypes, null, ['placeholder' => 'Select Employee Type', 'id' => 'emp_type', 'class' => 'form-control']) }}
-                                    <label for="emp_type"> Employee Type </label>
-                                </div>
-                            </div>
-
-                            <div class="col-2">
-                                <button type="button" id="" class="btn btn-primary  empFilter">
-                                    <i class="fa fa-search"></i>
-                                    Search
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div> --}}
-
-
                 <div class="panel ">
                     <div class="panel-heading">
                         <h6>Sample Requisition List</h6>
@@ -118,8 +77,6 @@
                                     <th>Quantity</th>
                                     <th>Requisition Date</th>
                                     <th>Sample Delevery Date</th>
-                                    <th>Test Send Date</th>
-                                    <th>Test Status</th>
                                     @can('Manage Employee')
                                         <th>Action</th>
                                     @endcan
@@ -132,104 +89,36 @@
 
 
                 <div class="modal fade" id="splTrack-modal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-                    <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-dialog modal-lg" role="document" style="margin: auto;width: auto;">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h4 class="modal-title">Sample Tracking</h4>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
                             </div>
                             <form id="sampleModal">
                                 <div class="modal-body" style="padding:0 15px">
                                     <div id="splTrackModalBody" style="padding: 20px;">
-                                        <input type="hidden" name="splid" id="splid">
-                                        <div class="mb-2">
-                                            <div class="row">
-                                                <label class="col-sm-4 col-form-label" for="sqltestsend">Test Send
-                                                    Date:</label>
-                                                <div class="form-group col-sm-4 select-search-group has-required">
-                                                    <input class="form-control" type="date" name="testsend"
-                                                        id="sqltestsend">
-                                                </div>
-                                            </div>
-                                            {{-- <div class="row">
-                                                <label class="col-sm-4 col-form-label" for="sqlreqdate">Requisition
-                                                    Date:</label>
-                                                <div class="form-group col-sm-4 select-search-group has-required">
-                                                    <input class="form-control" type="date" name="reqdate"
-                                                        id="sqlreqdate">
-                                                </div>
-                                            </div> --}}
-                                            <div class="row">
-                                                <label class="col-sm-4 col-form-label" for="sqlstatus">Test Status:</label>
-                                                <div class="form-group col-sm-4 select-search-group has-required">
-                                                    <select class="form-control form-select" name="sqlstatus"
-                                                        id="sqlstatus">
-                                                        <option value='0' selected>Select Test Status</option>
-                                                        <option value="Pass">Pass</option>
-                                                        <option value="Fail">Fail</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                        <hr>
                                         <div id="sampleTypes"></div>
-
                                     </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-default btn-sm"
-                                        data-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
                                     <button type="button" id="splTrackDone" class="btn btn-primary btn-sm">Done</button>
                                 </div>
                             </form>
                         </div>
                     </div>
                 </div>
-
             </div><!-- /.page-content -->
         </div>
     </div>
     @push('js')
         <script type="text/javascript">
-            $("#sqlstatus").change(function() {
-                var smpTestStatus = $("#sqlstatus").val();
-                var smpTestSendDate = $("#sqltestsend").val() ?? false;
-                var smpId = $("#splid").val();
-                if (!smpTestSendDate) {
-                    $.notify('Provide Test Send Date!', 'error');
-                }
-                if (smpTestStatus != 0) {
-                    $.ajax({
-                        url: "{{ url('merch/sample/checkTestSendDate') }}",
-                        type: 'get',
-                        data: {
-                            'smpId': smpId,
-                            'smpTestSendDate': smpTestSendDate,
-                        },
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        success: function(data) {
-                            if (data.status == 'error') {
-                                $.notify(data.message, data.status);
-                            }
-                        },
-                        error: function(error) {
-                            console.log(error)
-                        }
-                    });
-                }
-            });
             $(document).on('click', '.splTrack', function() {
                 $('#splTrack-modal').modal('show');
-                // console.log($(this).data('spltrackingid'))
                 var splid = $(this).data('spltrackingid');
-                var test_send_data = $(this).data('spltestsenddt');
-                var test_status = $(this).data('splteststatus');
-                // if (test_status) {
-                //     $("#sqlstatus").val(test_status).change();
-                // }
-                $("#sqltestsend").val(test_send_data);
                 $("#splid").val(splid);
                 $.ajax({
                     url: "{{ url('merch/sample/getSampleTypes') }}",
@@ -251,51 +140,27 @@
             })
 
             $(document).on('click', '#splTrackDone', function() {
-                var sqltestsend = $("#sqltestsend").val() ?? false;
-                var sqlstatus = $("#sqlstatus").val() ?? false;
-
-                // if (!sqltestsend || sqlstatus == 0) {
-                //     if (!sqltestsend) {
-                //         $.notify('Provide Test Send Date!', 'error');
-                //     } else {
-                //         $.notify('Provide Test Status!', 'error');
-                //     }
-                // }
-
-                if (!sqltestsend) {
-                    $.notify('Provide Test Send Date!', 'error');
-                } else {
-                    var form = $("#sampleModal");
-
-                    $.ajax({
-                        url: "{{ url('merch/sample/spltrackinsert') }}",
-                        type: 'post',
-                        data: form.serialize(),
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        // dataType: 'json',
-                        success: function(data) {
-                            if (data.status == 'success') {
-                                $.notify(data.message, data.status);
-
-                                $('#splTrack-modal').modal('hide');
-                                // toastr()->success('Sample  Updated Successfully!!');
-                                // return back();
-                                location.reload();
-                            } else {
-                                $.notify(data.message, data.status);
-                            }
-
-                            // $('#washTypeModalBody').html(data);
-                        },
-                        error: function(error) {
-                            // alert('failed...');
-                            console.log(error)
+                var form = $("#sampleModal");
+                $.ajax({
+                    url: "{{ url('merch/sample/spltrackinsert') }}",
+                    type: 'post',
+                    data: form.serialize(),
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    // dataType: 'json',
+                    success: function(data) {
+                        if (data.status == 'success') {
+                            $.notify(data.message, data.status);
+                            $('#splTrack-modal').modal('hide');
+                        } else {
+                            $.notify(data.message, data.status);
                         }
-                    });
-
-                }
+                    },
+                    error: function(error) {
+                        console.log(error)
+                    }
+                });
             });
 
 
@@ -406,14 +271,6 @@
                             name: 'sample_delevary_date'
                         },
                         {
-                            data: 'test_send_date',
-                            name: 'test_send_date'
-                        },
-                        {
-                            data: 'test_status',
-                            name: 'test_status'
-                        },
-                        {
                             data: 'action',
                             name: 'action',
                             orderable: false,
@@ -438,6 +295,22 @@
                 }
                 $($('#' + id).closest('.type').children('.comment')).html(html);
                 $('#comment-' + sample_id).focus();
+            }
+
+            function devCommentRender(name,id) {
+                var html = '';
+                if ($('#' + id).val() == 0) {
+                    html += '<div class="row">';
+                    html += '<div class="has-float-label w-100">';
+                    html += '<textarea class="form-control" id="' + name + '" name="' + name +
+                        '" rows="2"></textarea>';
+                    html += '<label for="comment">Comment</label>';
+                    html += '</div>';
+                    html += '</div>';
+                }
+
+                $('.'+name).html(html);
+                $('#' + name).focus();
             }
         </script>
     @endpush

@@ -53,8 +53,6 @@ class SampleController extends Controller
                 $data[] = [
                     'b_id' => $request->buyer,
                     'sample_name' => $this->quoteReplaceHtmlEntry($sampslename),
-                    'review_status' => $request->review[$key],
-                    'sample_types' => $request->s_type[$key],
                     'created_by' => auth()->user()->id
                 ];
             }
@@ -145,12 +143,6 @@ class SampleController extends Controller
             unset($input['sample_name']);
         }else{
             $input['sample_name'] = $this->quoteReplaceHtmlEntry($input['sample_name']);
-        }
-        if(!isset($input['review_status'])){
-            unset($input['review_status']);
-        }
-        if(!isset($input['sample_types'])){
-            unset($input['sample_types']);
         }
         $data['type'] = 'error';
 

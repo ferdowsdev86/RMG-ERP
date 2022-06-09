@@ -137853,47 +137853,66 @@ var render = function () {
               ]),
             ]),
             _vm._v(" "),
-            _c("table", { staticClass: "table table-bordered" }, [
-              _vm._m(0),
-              _vm._v(" "),
-              _c(
-                "tbody",
-                { staticClass: "text-95 text-secondary-d3" },
-                _vm._l(_vm.tableData.details, function (item, index) {
-                  return _c("tr", { key: index }, [
-                    _c("td", [_vm._v(_vm._s(item.item_id))]),
+            _c(
+              "table",
+              {
+                staticClass: "table table-bordered",
+                staticStyle: {
+                  width: "100%",
+                  border: "1px solid #ccc",
+                  "font-size": "10px",
+                  display: "block",
+                  "overflow-x": "auto",
+                  "white-space": "nowrap",
+                },
+                attrs: { cellpadding: "2", cellspacing: "0", border: "1" },
+              },
+              [
+                _vm._m(0),
+                _vm._v(" "),
+                _c(
+                  "tbody",
+                  { staticClass: "text-95 text-secondary-d3" },
+                  _vm._l(_vm.tableData.details, function (item, index) {
+                    return _c("tr", { key: index }, [
+                      _c("td", [_vm._v(_vm._s(index + 1))]),
+                      _vm._v(" "),
+                      _c("td", [
+                        _vm._v(
+                          _vm._s(item.item_id) + "-" + _vm._s(item.item_name)
+                        ),
+                      ]),
+                      _vm._v(" "),
+                      _c("td", { staticClass: "text-right" }, [
+                        _vm._v(_vm._s(item.qty)),
+                      ]),
+                      _vm._v(" "),
+                      _c("td", [_vm._v(_vm._s(item.uom_name))]),
+                    ])
+                  }),
+                  0
+                ),
+                _vm._v(" "),
+                _c("tfoot", [
+                  _c("tr", [
+                    _c(
+                      "th",
+                      { staticClass: "text-right", attrs: { colspan: "3" } },
+                      [_vm._v("Total")]
+                    ),
                     _vm._v(" "),
-                    _c("td", [_vm._v(_vm._s(item.item_name))]),
-                    _vm._v(" "),
-                    _c("td", [_vm._v(_vm._s(item.uom_name))]),
-                    _vm._v(" "),
-                    _c("td", { staticClass: "text-right" }, [
-                      _vm._v(_vm._s(item.qty)),
-                    ]),
-                  ])
-                }),
-                0
-              ),
-              _vm._v(" "),
-              _c("tfoot", [
-                _c("tr", [
-                  _c(
-                    "th",
-                    { staticClass: "text-right", attrs: { colspan: "3" } },
-                    [_vm._v("Total")]
-                  ),
-                  _vm._v(" "),
-                  _c(
-                    "th",
-                    {
-                      staticClass: "text-right",
-                      domProps: { innerHTML: _vm._s(_vm.totalQty()) },
-                    },
-                    [_vm._v("1000")]
-                  ),
+                    _c(
+                      "th",
+                      {
+                        staticClass: "text-right",
+                        domProps: { innerHTML: _vm._s(_vm.totalQty()) },
+                      },
+                      [_vm._v("1000")]
+                    ),
+                  ]),
                 ]),
-              ]),
-            ]),
+              ]
+            ),
           ]),
           _vm._v(" "),
           _c(
@@ -137932,13 +137951,13 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("thead", { staticClass: "table-head" }, [
       _c("tr", [
-        _c("th", { staticClass: "text-110 w-10" }, [_vm._v("ID")]),
+        _c("th", { staticClass: "text-110 w-10" }, [_vm._v("SL")]),
         _vm._v(" "),
         _c("th", { staticClass: "text-110 w-50" }, [_vm._v("Item")]),
         _vm._v(" "),
-        _c("th", { staticClass: "text-110 w-20" }, [_vm._v("UOM")]),
-        _vm._v(" "),
         _c("th", { staticClass: "text-110 w-20" }, [_vm._v("Qty")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-110 w-20" }, [_vm._v("UOM")]),
       ]),
     ])
   },

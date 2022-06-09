@@ -22,7 +22,7 @@
                         </tr>
                     </table>
                 </h5>
-                <table class="table table-bordered" style="width:100%;border:1px solid #ccc;font-size:10px;display: block;overflow-x: auto;white-space: nowrap;" cellpadding="2" cellspacing="0" border="1">
+                <table class="table table-bordered" style="width:100%;border:1px solid #000;font-size:10px;display: block;overflow-x: auto;white-space: nowrap;" cellpadding="2" cellspacing="0" border="1">
                     <thead class="table-head">
                         <tr>
                             <th class="text-110 w-10">SL</th>
@@ -44,7 +44,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th colspan="3" class="text-right">Total</th>
+                            <th colspan="2" class="text-right">Total</th>
                             <th class="text-right" v-html="totalQty()">1000</th>
                         </tr>
                     </tfoot>

@@ -137859,7 +137859,7 @@ var render = function () {
                 staticClass: "table table-bordered",
                 staticStyle: {
                   width: "100%",
-                  border: "1px solid #ccc",
+                  border: "1px solid #000",
                   "font-size": "10px",
                   display: "block",
                   "overflow-x": "auto",
@@ -137897,7 +137897,7 @@ var render = function () {
                   _c("tr", [
                     _c(
                       "th",
-                      { staticClass: "text-right", attrs: { colspan: "3" } },
+                      { staticClass: "text-right", attrs: { colspan: "2" } },
                       [_vm._v("Total")]
                     ),
                     _vm._v(" "),

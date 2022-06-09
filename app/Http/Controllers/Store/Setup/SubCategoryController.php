@@ -44,7 +44,7 @@ class SubCategoryController extends Controller
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[
-            'name' => "required|unique:mysql_store.mbm_store.setup_sub_categories",
+            'name' => "required",
             'category' => "required"
         ]);
 
@@ -56,6 +56,11 @@ class SubCategoryController extends Controller
         }
 
         $data['type'] = 'error';
+        $check = SubCategory::checkUniqueSubCategory($input);
+            if($check == true){
+                $data['message'] = "Sub Category Already Exists";
+                return $data;
+            }
         try {
             $sub_category = new SubCategory();
             $sub_category->category_id = $request->category;

@@ -170,6 +170,9 @@
                         if (data.status == 'success') {
                             $.notify(data.message, data.status);
                             $('#splTrack-modal').modal('hide');
+                            if (data.tracking_complete == true) {
+                                location.reload();
+                            }
                         } else {
                             $.notify(data.message, data.status);
                         }

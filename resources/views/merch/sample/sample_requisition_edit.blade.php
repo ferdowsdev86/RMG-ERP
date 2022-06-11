@@ -110,6 +110,7 @@
     width: 44px !important;
   }
 </style>
+@endpush
 
 <div class="main-content">
   <div class="main-content-inner">
@@ -207,11 +208,13 @@
                     $sample_type_val = explode(',', $req_data->sample_type);
                     @endphp
 
-                    <div class="form-group has-float-label select-search-group">
-                      {{ Form::select('mr_sample_style[]', $sampleType, $sample_type_val , ['id'=>'mr_sample_style',
-                      'class'=> 'form-control ','multiple']) }}
-                      <label for="mr_sample_style"> Sample Type </label>
-                    </div>
+                    @if ($req_data->sample_types!='2')
+                        <div class="form-group has-float-label select-search-group">
+                        {{ Form::select('mr_sample_style[]', $sampleType, $sample_type_val , ['id'=>'mr_sample_style',
+                        'class'=> 'form-control ','multiple']) }}
+                        <label for="mr_sample_style"> Sample Type </label>
+                        </div>
+                    @endif
 
                     <div class="form-group">
                       <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
@@ -349,117 +352,119 @@
     </div>
   </div>
 </div>
+@push('js')
+    <script type="text/javascript">
+        function checkQty() {
+            var quantity = $("#qty_id").val();
+            if (quantity) {
+                var sizeQty = 0;
+                $('.size').each(function() {
+                    if (!isNaN(parseInt($(this).val()))) {
+                        sizeQty += parseInt($(this).val());
+                    }
+                });
 
-<script type="text/javascript">
-    function checkQty() {
-        var quantity = $("#qty_id").val();
-        if (quantity) {
-            var sizeQty = 0;
-            $('.size').each(function() {
-                if (!isNaN(parseInt($(this).val()))) {
-                    sizeQty += parseInt($(this).val());
+                if (quantity < sizeQty) {
+                    $.notify('Total size must be equal or less than quantity!', 'error');
+                    event.preventDefault();
                 }
-            });
-
-            if (quantity < sizeQty) {
-                $.notify('Total size must be equal or less than quantity!', 'error');
-                event.preventDefault();
             }
         }
-    }
-  //Show Selected Wash Type from Modal
+    //Show Selected Wash Type from Modal
 
-    var wmodal = $("#washTypeSelectModal");
-    $("body").on("click", "#washTypeSelectModalDone", function(e) {
-        var data="";
-        var tr_end = 0;
-        //-------- modal actions ------------------
-        data += '<table class="table table-bordered" style="margin-bottom:0px;">';
+        var wmodal = $("#washTypeSelectModal");
+        $("body").on("click", "#washTypeSelectModalDone", function(e) {
+            var data="";
+            var tr_end = 0;
+            //-------- modal actions ------------------
+            data += '<table class="table table-bordered" style="margin-bottom:0px;">';
 
-        data += '<tbody>';
-        wmodal.find('.modal-body input[type=checkbox]').each(function(i,v) {
-            if ($(this).prop("checked") == true) {
-                if((i/10) % 1 === 0) {
-                    data += '<tr>';
-                    tr_end = i+9;
+            data += '<tbody>';
+            wmodal.find('.modal-body input[type=checkbox]').each(function(i,v) {
+                if ($(this).prop("checked") == true) {
+                    if((i/10) % 1 === 0) {
+                        data += '<tr>';
+                        tr_end = i+9;
+                    }
+                    data += '<td style="border-bottom: 1px solid lightgray;">'+$(this).next().text()+'</td>';
+                    data+= '<input type="hidden" name="wash[]" class="washType" value="'+$(this).val()+'"></input>';
+                    if(tr_end == 10) {
+                        data += '</tr>';
+                    }
                 }
-                data += '<td style="border-bottom: 1px solid lightgray;">'+$(this).next().text()+'</td>';
-                data+= '<input type="hidden" name="wash[]" class="washType" value="'+$(this).val()+'"></input>';
-                if(tr_end == 10) {
-                    data += '</tr>';
+            });
+            data += '</tbody>';
+            data += '</table>';
+            wmodal.modal('hide');
+            console.log(data);
+            $("#show_selected_wash_type").html(data);
+        });
+
+
+
+
+        // Data select wash
+
+        $('#washTypeModalId').on('click', function() {
+            var checkedWashList = [];
+            $('input.washType').each(function(i,v) {
+                if($(this).val()) {
+                    checkedWashList[i] = $(this).val();
                 }
-            }
-        });
-        data += '</tbody>';
-        data += '</table>';
-        wmodal.modal('hide');
-        console.log(data);
-        $("#show_selected_wash_type").html(data);
-    });
-
-
-
-
-    // Data select wash
-
-    $('#washTypeModalId').on('click', function() {
-        var checkedWashList = [];
-        $('input.washType').each(function(i,v) {
-            if($(this).val()) {
-                checkedWashList[i] = $(this).val();
-            }
-        });
-        $.ajax({
-            url : "{{ url('merch/sample/washgroup') }}",
-            // merch/sample/washgroup  //--// merch/style/fetchwashgroup
-            type: 'post',
-            data: {
-             checkedWash: checkedWashList
-         },
-         headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        dataType: 'json',
-        success: function(data)
-        {
-         $('#washTypeModalBody').html(data);
-     },
-     error: function(error)
-     {
-        // alert('failed...');
-        console.log(error)
-    }
-    });
-    });
-
-    // Supplier wise artical select
-
-     $("#Supplier_id").on("change",function(){
-
-        var sup_id = $(this).val();
-        if(sup_id != ''){
+            });
             $.ajax({
-                url : "{{ url('merch/sample/getArtical') }}",
-                type: 'get',
-                data: {sup_id: sup_id},
-                success: function(data)
-                {
-                    $("#artical_id").empty();
-                    $("#artical_id").append('<option value="">Select Artical</option>');
-                    $.each(JSON.parse(data),function(key, value)
-                    {
-                        $("#artical_id").append($('<option></option>').attr("value", key).text(value));
-                    });
-                },
-                error: function()
-                {
-                }
-            });
-        } else {
-
+                url : "{{ url('merch/sample/washgroup') }}",
+                // merch/sample/washgroup  //--// merch/style/fetchwashgroup
+                type: 'post',
+                data: {
+                checkedWash: checkedWashList
+            },
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            dataType: 'json',
+            success: function(data)
+            {
+            $('#washTypeModalBody').html(data);
+        },
+        error: function(error)
+        {
+            // alert('failed...');
+            console.log(error)
         }
-    });
+        });
+        });
+
+        // Supplier wise artical select
+
+        $("#Supplier_id").on("change",function(){
+
+            var sup_id = $(this).val();
+            if(sup_id != ''){
+                $.ajax({
+                    url : "{{ url('merch/sample/getArtical') }}",
+                    type: 'get',
+                    data: {sup_id: sup_id},
+                    success: function(data)
+                    {
+                        $("#artical_id").empty();
+                        $("#artical_id").append('<option value="">Select Artical</option>');
+                        $.each(JSON.parse(data),function(key, value)
+                        {
+                            $("#artical_id").append($('<option></option>').attr("value", key).text(value));
+                        });
+                    },
+                    error: function()
+                    {
+                    }
+                });
+            } else {
+
+            }
+        });
 
 
-</script>
+    </script>
+@endpush
+
 @endsection

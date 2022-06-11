@@ -1052,26 +1052,26 @@
                 <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
                     <template v-if="fields.tna_type === 'Style'">
                       <thead>
-                        <th class="text-center">SL</th>
-                        <th class="text-center">Buyer</th>
-                        <th class="text-center">Style</th>
-                        <th class="text-center">Style TNA</th>
+                        <th class="text-center" v-if="fields.tna_type === 'Style'">SL</th>
+                        <th class="text-center" v-if="fields.tna_type === 'Style'">Buyer</th>
+                        <th class="text-center" v-if="fields.tna_type === 'Style'">Style</th>
+                        <th class="text-center" v-if="fields.tna_type === 'Style'">Style TNA</th>
                       </thead>
                       <tbody>
-                          <tr v-if="resultData.length === 0">
+                          <tr v-if="resultData.length === 0 && fields.tna_type === 'Style'">
                               <td colspan="20">
                                   <p class="text-center text-danger">No Data Found!</p>
                               </td>
                           </tr>
                           <template v-else>
                               <tr v-for="(item,index) in resultData" :key="index">
-                                  <td class="text-center">{{index+1}}</td>
-                                  <td class="text-center">{{item.b_name}}</td>
-                                  <td class="text-center text-primary" style="cursor:pointer;" @click="showTrafficLightReport(item)">{{item.stl_no}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Style'">{{index+1}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Style'">{{item.b_name}}</td>
+                                  <td class="text-center text-primary" style="cursor:pointer;" @click="showTrafficLightReport(item)" v-if="fields.tna_type === 'Style'">{{item.stl_no}}</td>
                                   <td v-if="fields.tna_type === 'Style'">
                                     <template v-for="style_action in item.tna_actions">
                                         <template v-for="action in style_action">
-                                            <button class="btn mr-3 my-3" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
+                                            <button class="btn mr-3 my-3" v-if="fields.tna_type === 'Style'" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
                                         </template>
                                     </template>
                                   </td>
@@ -1090,22 +1090,22 @@
                         <th class="text-center">Order TNA</th>
                       </thead>
                       <tbody>
-                          <tr v-if="resultData.length === 0">
+                          <tr v-if="resultData.length === 0 && fields.tna_type === 'Order'">
                               <td colspan="20">
                                   <p class="text-center text-danger">No Data Found!</p>
                               </td>
                           </tr>
                           <template v-else>
                               <tr v-for="(item,index) in resultData" :key="index">
-                                  <td class="text-center">{{index+1}}</td>
-                                  <td class="text-center">{{item.b_name}}</td>
-                                  <td class="text-center">{{item.stl_no}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{index+1}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.b_name}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.stl_no}}</td>
                                   <td class="text-center text-primary" style="cursor:pointer;" v-if="fields.tna_type === 'Order'" @click="showTrafficLightReport(item)">{{item.order_code}}</td>
-                                  <td class="text-center">{{item.order_delivery_date}}</td>
+                                  <td class="text-center" v-if="fields.tna_type === 'Order'">{{item.order_delivery_date}}</td>
                                   <td v-if="fields.tna_type === 'Order'">
                                       <template v-for="order_action in item.tna_actions">
                                         <template v-for="action in order_action">
-                                            <button class="btn mr-3 my-3" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
+                                            <button class="btn mr-3 my-3" v-if="fields.tna_type === 'Order'" @click="tnaAction({data:action,destination:1})" data-toggle="tooltip" data-placement="top" :title="action.status" :class="action.btn_type" :key="action.id">{{ action.tna_library_name }}</button>
                                         </template>
                                       </template>
                                   </td>
@@ -1145,7 +1145,7 @@
         </div>
       </div>
       <div v-else class="row">
-        <div class="col-sm-2 pr-0">
+        <div class="pr-0" :class="availableColumnSection === true ? 'col-md-2' : ''" v-if="availableColumnSection">
           <div class="panel" style="height: 98%">
             <div class="panel-body">
               <div class="form-group mb-2 report-section-fixed">
@@ -1177,12 +1177,24 @@
             </div>
           </div>
         </div>
-        <div class="col-sm-10">
+        <div :class="availableColumnSection === true ? 'col-md-10' : 'col-md-12'">
           <div class="panel">
             <div class="panel-body" id="report-section">
               <div class="headline">
                 <div class="row">
                   <div class="col-sm-3" style="width: 25%; float: left">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-success hidden-print"
+                      @click="availableColumnSection = !availableColumnSection"
+                      data-toggle="tooltip"
+                      data-placement="top"
+                      title=""
+                      data-original-title="Available Column"
+                      style="font-size: 14px"
+                    >
+                      <i class="las la-bars"></i>
+                    </button>
                     <button
                       type="button"
                       class="btn btn-sm btn-primary hidden-print"
@@ -1209,62 +1221,50 @@
                     ></a>
                   </div>
                   <div class="col-sm-6" style="width: 50%; float: left">
-                    <h4
-                      style="
+                    <h4 style="
                         margin: 4px 10px;
                         font-weight: bold;
                         text-align: center;
                         text-transform: capitalize;
-                      "
-                    >
-                      {{ reportName }} Report
+                      ">
+                        {{ reportName }} Report
                     </h4>
-                    <h5
-                      v-if="fields.report_type === 'order_details'"
-                      style="text-align: center"
-                    >
-                      Total Order
-                      <b>: {{ getData.total_order }}</b>
+                    <h5 v-if="fields.report_type === 'order_details'" style="text-align: center">
+                        Total Order
+                        <b>: {{ getData.total_order }}</b>
                     </h5>
                   </div>
                   <div class="col-sm-3" style="width: 25%; float: left"></div>
-                  <div
-                    class="col-md-12"
-                    v-if="fields.report_type === 'shipment_schedule'"
-                  >
+                  <div class="col-md-12" v-if="fields.report_type === 'shipment_schedule'">
                     <div class="row">
                       <div class="col-md-4 text-left">
-                        <b>Unit: </b>
-                        <b v-if="getData.unit">{{ getData.unit }}</b>
-                        <b v-else>ALL Unit</b>
+                          <b>Unit: </b>
+                          <b v-if="getData.unit">{{ getData.unit }}</b>
+                          <b v-else>ALL Unit</b>
                       </div>
-                      <div
-                        v-if="getData.input.date_type === 'month'"
-                        class="col-md-4 text-center"
-                      >
-                        <b>Month: </b
-                        ><b v-if="getData.month">{{ getData.month }}</b
-                        ><b v-else>ALL Month</b>
+                      <div v-if="getData.input.date_type === 'month'" class="col-md-4 text-center">
+                          <b>Month: </b><b v-if="getData.month">{{ getData.month }}</b><b v-else>ALL Month</b>
                       </div>
                       <div v-else class="col-md-4 text-center">
-                        <b>From: </b
-                        ><b v-if="getData.input.from_date"
-                          >{{ getData.input.from_date }} , </b
-                        ><b v-else> &nbsp;&nbsp;&nbsp;&nbsp;, </b> <b>To: </b
-                        ><b v-if="getData.input.to_date">{{
+                          <template  v-if="getData.input.from_date && getData.input.to_date">
+                            <b>From: </b><b v-if="getData.input.from_date">{{ getData.input.from_date }} , </b><b v-else>
+                              &nbsp;&nbsp;&nbsp;&nbsp;, </b> <b>To: </b><b v-if="getData.input.to_date">{{
                           getData.input.to_date
-                        }}</b
-                        ><b v-else>&nbsp;&nbsp;&nbsp;&nbsp;</b>
+                        }}</b><b v-else>&nbsp;&nbsp;&nbsp;&nbsp;</b>
+                          </template>
                       </div>
-                      <div
-                        v-if="getData.input.date_type === 'month'"
-                        class="col-md-4 text-right"
-                      >
-                        <b>Year: </b
-                        ><b v-if="getData.year">{{ getData.year }}</b
-                        ><b v-else>ALL</b>
+                      <div v-if="getData.input.date_type === 'month'" class="col-md-4 text-right">
+                          <b>Year: </b><b v-if="getData.year">{{ getData.year }}</b><b v-else>ALL</b>
                       </div>
                     </div>
+                  </div>
+                  <div class="col-sm-12 mb-3" v-if="fields.report_type === 'style_details' || fields.report_type === 'production_status' || fields.report_type === 'order_details' || fields.report_type === 'shipment_schedule'">
+                    <div class="icon-input">
+                      <input class="form-control float-right" style="width:250px;" type="text"  v-model="searchValue" @input="setSearchBoxTextToUrlParam">
+                      <i class="fa fa-search"></i>
+                    </div>
+                    
+                    <!-- <input type="text" v-model="searchValue" @input="setSearchBoxTextToUrlParam" class="form-control float-right" style="width:250px;" /> -->
                   </div>
                 </div>
               </div>
@@ -1343,6 +1343,7 @@ export default {
     return {
       base_url: window.location.origin,
       loader: true,
+      availableColumnSection:false,
       trafficLightModal:false,
       tnaReportType:'',
       TnaActionFormModal:false,
@@ -1356,6 +1357,7 @@ export default {
         format: "text",
         desc: false,
       },
+      searchValue:"",
       dataCount: 0,
       dataLimit: 100,
       clientHeight: 0,
@@ -1373,13 +1375,13 @@ export default {
     sortedData: function () {
       let self = this;
       let field = self.sort.field;
-      if (field === "designation") {
-        field = "grade_sequence";
-      } else if (field === "unit") {
-        field = "unit_sequence";
-      } else if (field === "service_length") {
-        field = "service_count";
-      }
+      // if (field === "designation") {
+      //   field = "grade_sequence";
+      // } else if (field === "unit") {
+      //   field = "unit_sequence";
+      // } else if (field === "service_length") {
+      //   field = "service_count";
+      // }
       $(".app-loader").hide();
       this.$nextTick(() => {
         $('[data-toggle="tooltip"]').tooltip();
@@ -1388,6 +1390,91 @@ export default {
         let resultArray = $.map(self.resultData, function (value, index) {
           return [value];
         });
+        if (this.searchValue != '' && this.searchValue) {
+
+          
+            if (this.fields.report_type === "style_details") {
+              resultArray = resultArray.filter((item) => {
+                return item.buyer?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.style?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.brand?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.product_type?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.garment_type?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.season?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.cm)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.wsh)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.fob)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.smv)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.year?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.gender?.toLowerCase().includes(this.searchValue.toLowerCase().trim());
+              });
+            }
+            if(this.fields.report_type === "production_status")
+            {
+              resultArray = resultArray.filter((item) => {
+                return item.unit?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.month?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.year?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.order_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.buyer?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.style?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.style_description?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.po_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.ex_factory_date?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.po_quantity)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.total_cutting)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.total_sewing)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.total_wash_send)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.total_wash_receive)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.total_finishing)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.total_packing)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.total_ship)?.toLowerCase().includes(this.searchValue.toLowerCase().trim());
+              });
+            }
+            if(this.fields.report_type === "order_details")
+            {
+              resultArray = resultArray.filter((item) => {
+                return item.unit?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.order_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.file_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.month?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.year?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.buyer?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.brand?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.style?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.season?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.order_qty)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.pcd_date?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.ex_factory_date?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                JSON.stringify(item.smv)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.cm)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.wash_cm)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.total_fob)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.sah)?.toLowerCase().includes(this.searchValue.toLowerCase().trim());
+              });
+            }
+            if(this.fields.report_type === "shipment_schedule")
+            {
+              resultArray = resultArray.filter((item) => {
+                return item.unit?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.order_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.buyer?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.buyer_style?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.po_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.country?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.po_qty)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.color_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.color_qty?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.final_inspection_date?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                item.tod?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.cm)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.wsh)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.fob)?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) || 
+                JSON.stringify(item.smv)?.toLowerCase().includes(this.searchValue.toLowerCase().trim());
+                
+              });
+            }
+        }
         $(".app-loader").hide();
         return resultArray.sort((a, b) => {
           let modifier = 1;
@@ -1446,6 +1533,7 @@ export default {
                 $(".app-loader").hide();
               }
             }, 1000);
+            
           } else {
             $.notify(response.data.message, response.data.type);
           }
@@ -1458,7 +1546,7 @@ export default {
       $(".app-loader").show();
       let self = this;
       var query = $.param(self.fields);
-      self.urldata = "/merch/reports/builder/data?" + query + "&export=excel";
+      self.urldata = "/merch/reports/builder/data?" + query + "&global_search="+encodeURIComponent(this.searchValue)+"&export=excel";
     },
     columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
@@ -1878,6 +1966,12 @@ export default {
         });
       }
       
+    },
+    setSearchBoxTextToUrlParam()
+    {
+      let self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/reports/builder/data?" + query + "&global_search="+encodeURIComponent(this.searchValue)+"&export=excel";
     }
   },
   mounted() {
@@ -1953,5 +2047,23 @@ background: yellow;
 }
 .modal{
   background: rgba(0,0,0,0.5) !important;
+}
+.icon-input {
+    margin-bottom: 10px;
+    position: relative;
+    float:right;
+}
+.icon-input i{
+  position: absolute;
+  top: 0;
+  right: 0px;
+  width: 30px;
+  height: 35px;
+  background: #0796a5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 0 6px 6px 0;
+  color: white;
 }
 </style>

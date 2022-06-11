@@ -22,13 +22,13 @@
                         </tr>
                     </table>
                 </h5>
-                <table class="table table-bordered">
+                <table class="table table-bordered" style="width:100%;border:1px solid #000;font-size:10px;display: block;overflow-x: auto;white-space: nowrap;" cellpadding="2" cellspacing="0" border="1">
                     <thead class="table-head">
                         <tr>
-                            <th class="text-110 w-10">ID</th>
+                            <th class="text-110 w-10">SL</th>
                             <th class="text-110 w-50">Item</th>
-                            <th class="text-110 w-20">UOM</th>
                             <th class="text-110 w-20">Qty</th>
+                            <th class="text-110 w-20">UOM</th>
                         </tr>
                     </thead>
                     <tbody class="text-95 text-secondary-d3">
@@ -36,15 +36,15 @@
                             v-for="(item, index) in tableData.details"
                             :key="index"
                         >
-                            <td>{{ item.item_id }}</td>
-                            <td>{{ item.item_name }}</td>
-                            <td>{{ item.uom_name }}</td>
+                            <td>{{ index+1 }}</td>
+                            <td>{{ item.item_id }}-{{ item.item_name }}</td>
                             <td class="text-right">{{ item.qty }}</td>
+                            <td>{{ item.uom_name }}</td>
                         </tr>
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th colspan="3" class="text-right">Total</th>
+                            <th colspan="2" class="text-right">Total</th>
                             <th class="text-right" v-html="totalQty()">1000</th>
                         </tr>
                     </tfoot>

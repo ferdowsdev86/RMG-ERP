@@ -266,11 +266,14 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('ajax_save_buyer', 'BuyerController@ajaxSaveBuyer');
 	Route::get('buyerinfo_listdata', 'BuyerController@buyerinfoListData');
 	Route::get('buyer_profile/{buyer_id}', 'BuyerController@getBuyerProfile');
+	Route::get('buyer_profile_pdf/{buyer_id}', 'BuyerController@pdfBuyer');
 	Route::get('buyer_info_edit/{b_id}', 'BuyerController@buyerUpdate');
 	Route::post('update','BuyerController@buyerUpdateAction');
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
 
 	Route::post('buyer-style-list', 'BuyerController@buyer_style_list');
+	Route::post('buyer-sample-list', 'BuyerController@buyer_sample_list');
+	Route::post('buyer-order-list', 'BuyerController@buyer_order_list');
 
 
 	//Agent
@@ -673,7 +676,7 @@ Route::get('merch/reports/builder/tna_style_order_templates_data', 'Merch\Report
 Route::get('merch/reports/builder/style_wise_order_list', 'Merch\Reports\ReportBuilderController@style_wise_order_list');
 Route::post('merch/reports/builder/tna_traffic_light_report_data', 'Merch\Reports\ReportBuilderController@tnaTrafficLightReport');
 Route::post('merch/reports/builder/store-tna-action-data', 'Merch\Reports\ReportBuilderController@store_tna_action_data');
-// Route::get('merch/reports/traffic-light', 'Merch\Reports\ReportBuilderController@traffic_light');
+Route::post('merch/reports/builder/get_dependent_data', 'Merch\Reports\ReportBuilderController@getDependentDataList');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 
@@ -781,7 +784,7 @@ Route::get('/get_sample_types_id', 'sampleRequisitionController@getSampleTypesId
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
-Route::get('/checkTestSendDate', 'sampleRequisitionController@checkTestSendDate');
+Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
 
 
 

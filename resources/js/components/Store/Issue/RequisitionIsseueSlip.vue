@@ -63,6 +63,7 @@
                 ></barcode>
             </div>
         </div>
+        <div class="pagebreak"> </div>
     </div>
 </template>
 
@@ -101,4 +102,11 @@ export default {
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+    @media print {
+                
+        .pagebreak {
+            page-break-before: always !important;
+        }
+    }
+</style>

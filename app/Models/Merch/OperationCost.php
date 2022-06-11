@@ -8,6 +8,8 @@ use DB;
 class OperationCost extends Model
 {
     protected $table= 'mr_style_operation_n_cost';
+    protected $primaryKey = 'style_op_id';
+    protected $fillable = ['mr_style_stl_id', 'mr_operation_opr_id', 'opr_type', 'uom', 'unit_price'];
     public $timestamps= false;
 
     public static function getStyleIdWiseOperationCostName($stlId)

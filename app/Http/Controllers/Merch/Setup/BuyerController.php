@@ -199,7 +199,7 @@ class BuyerController extends BaseController
 
     public function ajaxSaveBuyer(Request $request)
     {
-        // dd($request->all());
+        
         $request->validate([
             'march_buyer_name' => 'required',
             'march_buyer_short_name' => 'required',

@@ -2,42 +2,46 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use DB;
-use Auth;
-use Image;
-use App\User;
-use Response;
-use Validator;
-use DataTables;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
-use App\Models\Merch\Style;
-use App\Models\Merch\Season;
-use Illuminate\Http\Request;
 use App\Models\Merch\Country;
-use App\Models\Merch\WashType;
-use App\Models\Merch\Operation;
-use App\Models\Merch\Spmachine;
-use App\Models\Merch\BomCosting;
-use App\Models\Merch\SampleType;
-use App\Models\Merch\StyleImage;
+use App\Models\Merch\GarmentsType;
 use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\Operation;
+use App\Models\Merch\OperationCost;
 use App\Models\Merch\ProductSize;
+use App\Models\Merch\ProductSizeGroup;
 use App\Models\Merch\ProductType;
 use App\Models\Merch\SampleStyle;
+use App\Models\Merch\SampleType;
+use App\Models\Merch\Season;
+use App\Models\Merch\Spmachine;
 use App\Models\Merch\StlWashType;
-use App\Models\Merch\GarmentsType;
-use App\Models\Merch\WashCategory;
-use App\Models\Merch\OperationCost;
-use App\Http\Controllers\Controller;
-use App\Models\Merch\StyleSizeGroup;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\ProductSizeGroup;
+use App\Models\Merch\Style;
 use App\Models\Merch\StyleCostApproval;
+use App\Models\Merch\StyleImage;
+use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\StyleSpecialMachine;
+use App\Models\Merch\WashCategory;
+use App\Models\Merch\WashType;
+use App\Services\Merch\StyleService;
+use Illuminate\Http\Request;
+use App\User;
+use Auth, DB, DataTables, Image, Response, Validator;
 
 class StyleController extends Controller
 {
+    protected $styleService;
+
+    public function __construct(StyleService $styleService)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->styleService = $styleService;
+    }
+
     public function showForm()
     {
         $data['buyer'] = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
@@ -51,6 +55,7 @@ class StyleController extends Controller
         $data['operationWiseSmv'] = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
         // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
         $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
+        $data['costingTemplate'] = DB::table('mr_cost_template')->pluck('name', 'id');
 
         return view('merch.style.style-create', $data);
     }
@@ -651,8 +656,49 @@ class StyleController extends Controller
     # store Style data
     public function store(Request $request)
     {
-        // dd($request->all());
+        $request->merge([
+            'mr_buyer_b_id' => $request->b_id,
+            'mr_season_se_id' => $request->se_id,
+            'stl_type' => $request->stl_order_type,
+        ]);
 
+        $validator = Validator::make($request->all(), [
+            "stl_smv" => "required|max:20",
+            "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+        ]);
+
+        if ($validator->fails()) {
+            $failedRules = $validator->failed();
+
+            if (isset($failedRules['stl_no']['CompositeUnique'])) {
+                toastr()->error("This value Buyer,Style Reference,Style Type, Product Type,Season already exists!");
+                return back()->withInput();
+            } else {
+                foreach ($validator->errors()->all() as $message) {
+                    toastr()->error($message);
+                }
+                return redirect()->back()->withErrors($validator)->withInput();
+            }
+        }
+
+        try {
+            $data = $this->styleService->styleStore($request);
+            if($data['type'] == 'success'){
+                toastr()->success($data['message']);
+                return redirect('merch/style/style_list');
+            }else{
+                toastr()->error($data['message']);
+                return back()->withInput();
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            toastr()->error($e->getMessage());
+            return back()->withInput();
+        }
+    }
+
+    /*public function store(Request $request)
+    {
         $request->merge([
             'mr_buyer_b_id' => $request->b_id,
             'mr_season_se_id' => $request->se_id,
@@ -706,11 +752,11 @@ class StyleController extends Controller
 
             $stl_type = $request->stl_order_type;
 
-            /* if ($request->stl_order_type == true){
-$stl_type = 'D';
-} else{
-$stl_type = 'B';
-}*/
+            // if ($request->stl_order_type == true){
+            //     $stl_type = 'D';
+            // } else{
+            //     $stl_type = 'B';
+            // }
 
             //$stl_type = 'Development';
 
@@ -858,7 +904,7 @@ $stl_type = 'B';
                             ]);
                         }
 
-                        $this->logFileWrite("Style Size Gruop Created", DB::getPdo()->lastInsertId());
+                        $this->logFileWrite("Style Size Group Created", DB::getPdo()->lastInsertId());
                     }
                 }
 
@@ -877,7 +923,7 @@ $stl_type = 'B';
                 }
 
                 DB::commit();
-                toastr()->success("Style Successfuly Created");
+                toastr()->success("Style Successfully Created");
                 return redirect('merch/style/style_list');
             } else {
                 toastr()->error("Something Wrong, Please try again");
@@ -889,7 +935,7 @@ $stl_type = 'B';
             toastr()->error($bug);
             return back()->withInput();
         }
-    }
+    }*/
 
     # show list
     public function showList()

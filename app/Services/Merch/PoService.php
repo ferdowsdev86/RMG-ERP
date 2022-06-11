@@ -925,14 +925,15 @@ class PoService
 			if($itemFlag == 1){
 				
 				$sheetHead = $multiSheets[$rowKey];
-				
-				$materialHeadKey = array_search('Material', $sheetHead);
+				$sheetHead = array_filter(array_map('trim', $sheetHead));
 
+				$materialHeadKey = array_search('Material', $sheetHead);
 				
 				$sheetData = array_slice($multiSheets, $rowKey+1);
 				$sheetData = collect($sheetData)->where($materialHeadKey, $request->style);
 				$headFlag = 0;
 				if(count($sheetData) > 0){
+					
 					$plantKey = array_search('Plant', $sheetHead);
 					
 					$styleLocKey = array_search('St.Loc.', $sheetHead);

@@ -138,15 +138,15 @@
                      </div>
 
                      <div class="col-md-5">
-                        <div class="form-group has-float-label select-search-group" data-select2-id="3">
+                        <div class="form-group col-md-12 has-float-label select-search-group" data-select2-id="3">
                            <select name="team[]" id="team" multiple class="form-control capitalize select-search select2-hidden-accessible"
                            data-select2-id="team" tabindex="-1" aria-hidden="true">
                            <option value="">Select Please </option>
                            </select>
                            <label for="team">Team <span class="text-danger">*</span></label>
                        </div>
-                        <div class="form-group has-float-label select-search-group" data-select2-id="3">
-                           <table class="table table-borderless" id="team_lead_table">
+                        <div class="form-group col-md-12" data-select2-id="3">
+                           <table class="table table-borderless" id="team_data_table">
                               <thead>
                                  <tr>
                                     <th>Team</th>
@@ -155,9 +155,8 @@
                               </thead>
                               <tbody> </tbody>
                            </table>
-                           
                        </div>
-                       <div class="form-group mt-5 text-right">
+                       <div class="form-group col-md-12 mt-5 text-right">
                            <button class="btn btn-primary btn-100" type="submit">Save</button>
                         </div>
                      </div>
@@ -170,6 +169,7 @@
    </div>
 @push('js')
 <script type="text/javascript">
+let teams_data = [];
 $(document).on('change', '#associate_id', function(){ 
    var url = '{{url("/")}}'; 
    if( $(this).val() != ''){
@@ -208,7 +208,15 @@ $(document).on('change', '.user_role', function(){
    check_all();
 });
 
+$(document).on('change', '#team', function(){ 
 
+   const teams = $('#team').val();
+   const data = teams_data.filter(function(value){
+      return teams.includes(value.id);
+   });
+   team_data(data)
+   // console.log(data);
+});
 
 function check_all() {
     if($('#select_all:checked').length == 1){
@@ -238,6 +246,7 @@ function getTeamData()
    });
    if(buyers.length > 0)
    {
+      teams_data = [];
       $.ajax({
          url : "{{ url('merch/setup/buyer_wise_team_list') }}",
          type: 'json',
@@ -249,28 +258,39 @@ function getTeamData()
             let team_html = '';
             $.each(data,function(key,value){
                html += `<option value="${key}">${value}</option>`;
-
-               team_html = `<tr>
-                  <td>${value} <input type="hidden" name="team_lead[][team_id]" /></td>
-                  <td>
-                     <select name="team_lead" id="team_lead" class="form-control capitalize select-search select2-hidden-accessible"
-                           data-select2-id="team_lead" tabindex="-1" aria-hidden="true">
-                        <option value="">Select Please </option>
-                        <option value="1">Yes</option>
-                        <option value="2">No</option>
-                     </select>
-                     <label for="team_lead">Team Lead <span class="text-danger">*</span></label></td>
-                  </tr>`;
                teams.push(key);
+               teams_data.push({id:key,name:value});
             });
             $('#team').empty().html(html).trigger('change');
             (teams.length > 0) ? $('#team').val(teams).trigger('change') : $('#team').val(null).trigger('change');
+            team_data(teams_data);
          }
       });
    }else{
+      $('#team').empty().trigger('change');
       $('#team').val('').trigger('change');
    }
 }
+function team_data(teams_data)
+{
+   let team_html = '';
+   if (team_data.length > 0) {
+      $.each(teams_data,function(key,value){
+         team_html += `<tr id="row_${value.id}">
+                     <td>${value.name} <input type="hidden" name="team_data[${key}][team_id]" value="${value.id}" /></td>
+                     <td>
+                        <select name="team_data[${key}][team_lead]" class="form-control">
+                           <option value="">Select Please </option>
+                           <option value="1">Yes</option>
+                           <option value="2" selected>No</option>
+                        </select>
+                     </td>
+                     </tr>`;
+      });
+      $('#team_data_table tbody').empty().html(team_html);
+   }
+}
+
 
 </script>
 @endpush

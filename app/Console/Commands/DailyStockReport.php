@@ -55,7 +55,7 @@ class DailyStockReport extends Command
         }
         $data['filename'] = $data['folder_name'].'.pdf';
         PDF::loadView('store.stock.pdf', compact('stock_data'))->save($data['path'].'/'.$data['filename']);
-        $users = User::whereIn('email',['mohammad.arman@mbm.group'])->get();
+        $users = User::whereIn('email',['mohammad.arman@mbm.group','ali.zinnah@mbm.group'])->get();
         if(!$users->isEmpty())
         {
             foreach ($users as $user) {

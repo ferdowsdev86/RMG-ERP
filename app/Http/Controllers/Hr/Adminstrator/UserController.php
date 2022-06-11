@@ -57,7 +57,7 @@ class UserController extends Controller
         ]);
 
         $input = $request->all();
-
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $input['unit_permissions'] = implode(",", $request->input("unit_permissions"));
@@ -70,11 +70,15 @@ class UserController extends Controller
             $input['created_by'] = auth()->user()->id;
 
             $user = User::create($input);
-            if($request->has('team') && count($request->team) > 0)
+            if($request->has('team_data') && count($request->team_data) > 0)
             {
                 $teams = [];
-                foreach ($request->team as $key => $value) {
-                    $teams[$value] = ['team_lead' => $request->team_lead];
+                foreach ($request->team_data as $key => $value) {
+                    if(!empty($value['team_id']) && !empty($value['team_lead']))
+                    {
+                        $teams[$value['team_id']] = ['team_lead' => $value['team_lead']];
+                    }
+                    
                 }
                 $user->user_team()->sync($teams);
             }

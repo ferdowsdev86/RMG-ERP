@@ -22,8 +22,8 @@ class CreateMrTeamUserTable extends Migration
                 $table->integer('serial')->nullable();
                 $table->tinyInteger('team_lead')->comment('1=Yes,2=No');
                 $table->tinyInteger('status')->default('1')->comment('0=Inactive,1=Active');
-                $table->timestamp('created_at')->default(DB::raw('CURRENT_TIMESTAMP'));
-                $table->timestamp('updated_at')->default(DB::raw('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'));
+                $table->timestamp('created_at');
+                $table->timestamp('updated_at');
             });
         }
     }

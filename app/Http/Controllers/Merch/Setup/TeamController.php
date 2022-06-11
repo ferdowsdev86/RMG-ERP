@@ -34,7 +34,9 @@ class TeamController extends Controller
             {
                 $users = [];
                 foreach ($request->team_users as $key => $value) {
-                    $users[$value['user_id']] = ['team_lead' => $value['team_lead']];
+                    if(!empty($value['user_id']) && !empty($value['team_lead'])){
+                        $users[$value['user_id']] = ['team_lead' => $value['team_lead']];
+                    }
                 }
                 $team->team_user()->sync($users);
             }
@@ -66,7 +68,9 @@ class TeamController extends Controller
             {
                 $users = [];
                 foreach ($request->team_users as $key => $value) {
-                    $users[$value['user_id']] = ['team_lead' => $value['team_lead']];
+                    if(!empty($value['user_id']) && !empty($value['team_lead'])){
+                        $users[$value['user_id']] = ['team_lead' => $value['team_lead']];
+                    }
                 }
                 $team->team_user()->sync($users);
             }

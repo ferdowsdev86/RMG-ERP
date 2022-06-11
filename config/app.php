@@ -169,7 +169,7 @@ return [
         /*
          * Package Service Providers...
          */
-
+        Barryvdh\DomPDF\ServiceProvider::class,
         /*
          * Application Service Providers...
          */
@@ -241,7 +241,7 @@ return [
         'EmployeeHelper'  => App\Helpers\EmployeeHelper::class,
         'BnConvert'  => App\Helpers\BnConvert::class,
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
-
+        'PDF' => Barryvdh\DomPDF\Facade::class,
     ],
 
 ];

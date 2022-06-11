@@ -2,17 +2,18 @@
 
 namespace App;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Contracts\Auth\Access\Gate;
-use App\Models\Employee;
-use App\Models\UserActivity;
-use App\Models\UserLog;
-use Spatie\Activitylog\Traits\LogsActivity;
 use DB;
+use App\Models\UserLog;
+use App\Models\Employee;
+use App\Models\Merch\MrTeam;
+use App\Models\UserActivity;
+use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
@@ -149,5 +150,12 @@ class User extends Authenticatable
           // if this user has access to any of the previously checked abilities, or the current ability, return true
           return $canAccess || app(Gate::class)->forUser($this)->check($ability, $arguments);
         }, false);
+    }
+
+    public function user_team()
+    {
+        return $this->belongsToMany(MrTeam::class,'mr_team_user','user_id','mr_team_id','id','id')
+        ->withPivot('id','serial','team_lead','status')
+        ->withTimestamps(); 
     }
 }

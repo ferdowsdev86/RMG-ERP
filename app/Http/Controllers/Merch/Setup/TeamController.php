@@ -117,4 +117,14 @@ class TeamController extends Controller
             return response()->json($th->getMessage());
         }
     }
+
+    public function buyer_wise_team_list(Request $request)
+    {
+        try {
+            $teams = MrTeam::toBase()->whereIn('mr_buyer_id',$request->buyers)->pluck('team_name','id');
+            return response()->json($teams);
+        } catch (\Throwable $th) {
+            return response()->json($th->getMessage());
+        }
+    }
 }

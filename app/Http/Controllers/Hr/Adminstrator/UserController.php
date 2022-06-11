@@ -51,10 +51,13 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'associate_id' => 'sometimes|unique:users,associate_id',
             'email'    => 'required|string|email|max:255|unique:users,email',
-            'role'    => 'required'
+            'role'    => 'required',
+            'team'    => 'required|array',
+            'team_lead' => 'required'
         ]);
 
         $input = $request->all();
+
         DB::beginTransaction();
         try {
             $input['unit_permissions'] = implode(",", $request->input("unit_permissions"));
@@ -67,6 +70,14 @@ class UserController extends Controller
             $input['created_by'] = auth()->user()->id;
 
             $user = User::create($input);
+            if($request->has('team') && count($request->team) > 0)
+            {
+                $teams = [];
+                foreach ($request->team as $key => $value) {
+                    $teams[$value] = ['team_lead' => $request->team_lead];
+                }
+                $user->user_team()->sync($teams);
+            }
             // roles assign
             $roles = $request->input('role') ? [$request->input('role')] : [];
             $user->assignRole($roles);
@@ -338,7 +349,7 @@ class UserController extends Controller
      */
     public function edit($id)
     {
-        $user = User::with('employee')->findOrFail($id);
+        $user = User::with('employee','user_team')->findOrFail($id);
         $roles = Role::get()->pluck('name', 'name');
         $units = Unit::get();
         $buyers = DB::table('mr_buyer')->get();

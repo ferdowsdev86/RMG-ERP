@@ -413,6 +413,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	Route::resource('team', 'TeamController');
 	Route::get('buyer_wise_user_list/{buyer_id}', 'TeamController@buyer_wise_user_list');
+	Route::post('buyer_wise_team_list', 'TeamController@buyer_wise_team_list');
 });
 
 

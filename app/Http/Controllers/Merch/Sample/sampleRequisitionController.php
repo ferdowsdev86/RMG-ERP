@@ -796,7 +796,7 @@ class sampleRequisitionController extends Controller
             }
 
             DB::commit();
-            return ['status' => 'success', 'message' => 'sucessfully status updated'];
+            return ['status' => 'success', 'message' => 'sucessfully status updated','tracking_complete' => $trackin_status];
         } catch (Exception $e) {
             toastr()->error($e->getMessage());
             return back();

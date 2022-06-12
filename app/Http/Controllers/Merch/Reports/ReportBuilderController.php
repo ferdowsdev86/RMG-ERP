@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers\Merch\Reports;
 
-use Carbon\Carbon;
-use Carbon\CarbonPeriod;
-use App\Models\Hr\Benefits;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
@@ -13,17 +10,12 @@ use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\TnaTemplate;
 use App\Models\Merch\GarmentsType;
 use App\Http\Controllers\Controller;
-use App\Exports\Hr\SalarySheetExport;
-use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\TnaActionHistory;
-use App\Repository\Hr\SalaryRepository;
-use App\Repository\Hr\EmployeeRepository;
 use App\Exports\Merch\ReportBuilderExport;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
 
 class ReportBuilderController extends Controller
 {
-
 
     public function index(Request $request)
     {

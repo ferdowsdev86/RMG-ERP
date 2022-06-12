@@ -23,6 +23,7 @@ class Kernel extends ConsoleKernel
         Commands\pullpo::class,
         Commands\pullproduction::class,
         Commands\EmailTnaReport::class,
+        Commands\DailyStockReport::class,
  ];
 
 
@@ -62,6 +63,8 @@ class Kernel extends ConsoleKernel
 
         // $schedule->command('email:order-tna')
         // ->dailyAt('8:00');
+         $schedule->command('email:stock-report')
+        ->dailyAt('8:00');
                  // ->twiceDaily(10, 15);
         // $schedule->command('queue:work')->everyMinute();
     }

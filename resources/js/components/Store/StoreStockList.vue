@@ -449,7 +449,7 @@ export default {
 .text-white{
     color:white !important;
 }
-td:nth-child(5)
+.elevation-2 td:nth-child(5)
 {
     padding: 0 !important;
 }

@@ -788,7 +788,7 @@ Route::get('/get_sample_types_id', 'sampleRequisitionController@getSampleTypesId
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
-Route::get('/checkTestSendDate', 'sampleRequisitionController@checkTestSendDate');
+Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
 
 
 

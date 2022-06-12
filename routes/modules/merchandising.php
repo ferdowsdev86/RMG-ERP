@@ -755,6 +755,7 @@ Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\Sale
 Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\SalesContractController@getData');
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');
 Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');
+Route::get('merch/sales_contract/sales_contract_report/{id}', 'Merch\Salescontract\SalesContractController@salesContractReport');
 Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\SalesContractController@salesUpdate');
 
 Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');

@@ -8,7 +8,7 @@ use App\Models\Merch\MrTeam;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-
+use Illuminate\Support\Facades\Cache;
 class TeamController extends Controller
 {
     public function index()
@@ -43,6 +43,7 @@ class TeamController extends Controller
             $data['status'] = 'success';
             $data['msg'] = 'Team Data Saved Successfully';
             $data['value'] = MrTeam::with('buyer','users')->findOrFail($team->id);
+            Cache::forget('team_permission');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -77,6 +78,7 @@ class TeamController extends Controller
             $data['status'] = 'success';
             $data['msg'] = 'Team Data Updated Successfully';
             $data['value'] = MrTeam::with('buyer','users')->findOrFail($team->id);
+            Cache::forget('team_permission');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -98,6 +100,7 @@ class TeamController extends Controller
             }
             $data['status'] = 'success';
             $data['msg'] = 'Team Data Deleted Successfully';
+            Cache::forget('team_permission');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

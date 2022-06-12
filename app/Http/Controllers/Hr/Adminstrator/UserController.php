@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers\Hr\Adminstrator;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Hr\Unit;
-use App\Models\Hr\Location;
-use App\Models\Employee;
-use App\Models\Merch\Buyer;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use App\User;
+use App\Models\Hr\Unit;
+use App\Models\Employee;
+use App\Models\Hr\Location;
+use App\Models\Merch\Buyer;
+use Illuminate\Http\Request;
+use Spatie\Permission\Models\Role;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
 use DB,DataTables,Hash,Validator,Auth;
+use Spatie\Permission\Models\Permission;
 
 class UserController extends Controller
 {
@@ -85,7 +86,7 @@ class UserController extends Controller
             // roles assign
             $roles = $request->input('role') ? [$request->input('role')] : [];
             $user->assignRole($roles);
-
+            Cache::forget('team_permission');
             DB::commit();
             toastr()->success('User created successfully');
             return redirect('hr/adminstrator/user/edit/'.$user->id);

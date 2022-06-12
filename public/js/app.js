@@ -50367,7 +50367,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.stock_regular {\n  color:white !important;\n  background:#0692a2 !important;\n}\n.text-white{\n    color:white !important;\n}\ntd:nth-child(5)\n{\n    padding: 0 !important;\n}\n", ""]);
+exports.push([module.i, "\n.stock_regular {\n  color:white !important;\n  background:#0692a2 !important;\n}\n.text-white{\n    color:white !important;\n}\n.elevation-2 td:nth-child(5)\n{\n    padding: 0 !important;\n}\n", ""]);
 
 // exports
 
@@ -221826,8 +221826,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /home/mahfuz/project/office/github/commercial_erp/resources/js/app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! /home/mahfuz/project/office/github/commercial_erp/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /home/mahfuz/project/office/github/erp/resources/js/app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! /home/mahfuz/project/office/github/erp/resources/sass/app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

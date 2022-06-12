@@ -453,8 +453,7 @@
             var contractText   = $("#c_number_by option:selected").html();
 
 
-            if(contractText == "In House"){
-                table_head='<tr>\
+            table_head='<tr>\
                       <th width="20%">Order Number</th>\
                       <th width="20%">Qty</th>\
                       <th width="20%">FOB</th>\
@@ -468,30 +467,7 @@
                             <th width="20%">\
                               <input type="text" name="total_value" readonly="readonly" id="total_value">\
                             </th>';
-            }
-            else{
-                table_head= '<tr>\
-                      <th width="20%">Order Number</th>\
-                      <th width="5%">Qty</th>\
-                      <th width="5%">FOB</th>\
-                      <th width="10%">New FOB</th>\
-                      <th width="10%">Value</th>\
-                      <th width="10%">New Value</th>\
-                      <th width="20%">Order Delivery Date</th>\
-                      <th width="20%">PO Delivery Date</th>\
-                    <tr>';
-
-                table_foot='<th width="10%" align="right"><b>Total :</b></th>\
-                            <th width="10%" colspan="3" >\
-                              <input type="text" name="total_qty" readonly="readonly" id="total_qty">\
-                            </th>\
-                            <th width="10%">\
-                              <input type="text" name="total_value" readonly="readonly" id="total_value">\
-                            </th>\
-                            <th width="10%" colspan="3">\
-                              <input type="text" name="new_total_value" readonly="readonly" id="new_total_value">\
-                            </th>';
-            }
+            
             $("#table_head").html(table_head);
             $("#table_foot").html(table_foot);
 
@@ -511,36 +487,15 @@
 
                     var cvalue=(qty*fob).toFixed(2);
 
-                    if(contractText == "In House"){
-                        data+='<tr>\
-                   <td width="20%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
-                   <input type="text" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/></td>\
-                   <td width="20%"><input type="text" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/></td>\
-                   <td width="20%"><input type="text" name="fob[]"  placeholder="" value="'+fob+'"  readonly/>\
-                   <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
+                    data+='<tr>\
+                   <td width="20%"><input type="hidden" name="order_id[]" class="text-center" value="'+id+'" readonly/>\
+                   <input type="hidden" name="order_no[]" id="items[]" placeholder="" class="text-center" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                   <td width="20%"><input type="hidden" name="qty[]" class="qty text-center" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
+                   <td width="20%"><input type="hidden" class="text-center" name="fob[]"  placeholder="" value="'+fob+'"  readonly/>'+fob+'</td>\
+                   <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
                    <td width="20%">\
-                   <input type="text" name="order_value[]" class="order_value" value="'+cvalue+'"  readonly/></td>\
+                   <input type="hidden" name="order_value[]" class="order_value text-center" value="'+cvalue+'"  readonly/>'+cvalue+'</td>\
                   </tr>';
-                    }
-                    else{
-                        data+='<tr>\
-                   <td width="10%"><input style="width:56px" type="hidden" name="order_id[]" value="'+id+'" readonly/>\
-                   <input style="width:105px" type="text" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/></td>\
-                   <td width="10%"><input style="width:50px" type="text" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/></td>\
-                   <td width="10%">\
-                   <input style="width:100px" type="text" class="fob" name="fob[]"  placeholder="" value="'+fob+'"  readonly/></td>\
-                   <td width="10%">\
-                   <input style="width:50px" type="text" class="new_fob" name="new_fob[]"  placeholder="" value=""  readonly/></td>\
-                   <td width="10%">\
-                   <input style="" type="text" name="order_value[]" class="order_value" value="'+cvalue+'"  readonly/></td>\
-                   <td width="10%">\
-                   <input style="" type="text" name="new_order_value[]" class="new_order_value" value=""  readonly/></td>\
-                   <td width="20%">\
-                   <input style="" type="text" name="order_delivery_date[]" class="order_delivery_date datepicker" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
-                   <td width="20%">\
-                   <input style="" type="text" name="po_delivery_date[]" class="po_delivery_date datepicker" placeholder="yyyy-mm-dd" value="'+po_del_date+'"  readonly/></td>\
-                  </tr>';
-                    }
 
 
 

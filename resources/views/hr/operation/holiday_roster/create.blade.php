@@ -40,7 +40,7 @@
                 <li>
                     <a href="#"> Operation </a>
                 </li>
-                <li class="active"> Holiday Roster Assign </li>
+                <li class="active"> Holiday Roster Assigndsfsf </li>
                 <li class="top-nav-btn">
                     <a href="{{ url('hr/operation/shift_assign')}}" target="_blank" class="btn btn-warning btn-sm pull-right"> <i class="fa fa-eye"></i> Shift Roster</a>
                     &nbsp;

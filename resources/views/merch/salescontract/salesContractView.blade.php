@@ -49,7 +49,6 @@
                 <!-- 1st ROW -->
                 <div class="row">
                     <div class="col-sm-12 ">
-                        
                     	<div class="panel panel-info">
 			                <div class="panel-heading page-headline-bar"><h5> Contract Information</h5> </div>
                             <div class="row">
@@ -62,7 +61,7 @@
                                                 <th class="border-right-none margin-right">Export LC / Contract No</th>
                                                 <td class="border-right-none">: {{$sales->lc_contract_no}} </td>
                                                 <th class="border-right-none">Contract Qty</th>
-                                                <td class="border-left-none">: {{$amend->contract_qty}}</td>
+                                                <td class="border-left-none">: {{$total_qty}}</td>
                                                 <th class="border-right-none">Export Type</th>
                                                 <td>: {{ $sales->lc_contract_type }} </td>  
                                             </tr>
@@ -72,9 +71,9 @@
                                                 <th class="border-right-none margin-right">Contract Source</th>
                                                 <td class="border-right-none">: {{$sales->contract_no_by}} </td>
                                                 <th class="border-right-none">Contract Value</th>
-                                                <td class="border-left-none">: {{$amend->contract_value}} </td>
+                                                <td class="border-left-none">: {{$total_value}}</td>
                                                 <th class="border-right-none"> Contract Issue Date</th>
-                                                <td>: {{$amend->elc_amend_date}}</td>
+                                                <td>: 12/06/2022</td>
                                             </tr>
                                             {{-- <tr class="border-bottom-none">
                                                 <th class="border-right-none">Supplier</th>
@@ -98,9 +97,19 @@
 	                    </div>
                     </div>
                 </div>
-
+                @foreach ($amendData as $key => $order)
                 <div class="panel panel-info" id="aaa">
-	                <div class="panel-heading page-headline-bar"><h5> Order Informaiton</h5> </div>
+	                <div class="panel-heading page-headline-bar">
+                        <table class="table borderless">
+                            <?php $amend_qty=0; $amend_order_val=0;?>
+                            <tr>
+                                <th style="border:none !important;" width="25%">Ammend No:&nbsp;{{$order->amend_no}}</th>
+                                <th style="border:none !important;" width="25%">Contract Qty:&nbsp;{{$order->contract_qty}}</th>
+                                <th style="border:none !important;" width="25%">Contract Value:&nbsp; {{$order->contract_qty}}</th>
+                                <th style="border:none !important;" width="25%">Amend Date:&nbsp;{{$order->elc_amend_date}}</th>
+                            </tr>
+                        </table>
+                    </div>
 	                <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
 		                <!-- 2nd ROW -->
 		                <div class="row">
@@ -117,24 +126,26 @@
                                     </thead>
 		                            {{-- fabric category --}}
 		                            <tbody id="order_list_des">
-                                        <?php $qty=0; $order_val=0;?>
-                                        @foreach($sales_order as $order)
-                                          <tr class="edit_rows" id="{{$order->mr_order_entry_order_id}}">
-                                            <td width="20%">{{$order->order_code}}</td>
-                                            <td width="20%">{{$order->agent_fob}}</td>
-                                            <td width="20%">{{$order->order_qty}}</td>
-                                            <td width="20%">{{$order_value=$order->agent_fob*$order->order_qty}}</td>
+                                        
+                                        @foreach($order->details as $key1 => $data)
+                                          <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
+                                            <td width="20%">{{$data->order_code}}</td>
+                                            <td width="20%">{{$data->agent_fob}}</td>
+                                            <td width="20%">{{$data->order_qty}}</td>
+                                            <td width="20%">{{$order_value=$data->agent_fob*$data->order_qty}}</td>
                                           </tr>
       
-                                          <?php $qty+=$order->order_qty;
-                                                $order_val+=$order_value; ?>
+                                          <?php $amend_qty+=$data->order_qty;
+                                                $amend_order_val+=$order_value; ?>
                                         @endforeach
                                     </tbody>
+
                                     <tfoot>
                                         <th width="20%" align="right" colspan="2" ><b>Total :</b></th>
-                                        <th >{{$qty}}</th>
+                                        <th >{{$amend_qty}}</th>
     
-                                        <th width="20%">{{$order_val}}</th>
+                                        <th width="20%">{{$amend_order_val}}</th>
+                                    
                                     </tfoot>
 		                            
 		                        </table>
@@ -142,6 +153,8 @@
 		                </div>
 		            </div>
 		        </div>
+                @endforeach
+                
         </div><!-- /.page-content -->
     </div>
 </div>

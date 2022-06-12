@@ -20642,6 +20642,458 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/setup/Team.vue?vue&type=script&lang=js&":
+/*!***************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/setup/Team.vue?vue&type=script&lang=js& ***!
+  \***************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "Team",
+  data: function data() {
+    return {
+      filterTeamNameInput: '',
+      filterBuyerNameInput: '',
+      dialogDelete: false,
+      dialog: false,
+      modalType: 'Add',
+      modalTitle: '',
+      fields: {
+        id: "",
+        team_name: "",
+        buyer_id: "",
+        team_users: [{
+          id: '',
+          mr_team_id: '',
+          user_id: '',
+          serial: '',
+          team_lead: '',
+          status: ''
+        }]
+      },
+      teamLead: [{
+        'key': 1,
+        'value': 'Yes'
+      }, {
+        'key': 2,
+        'value': 'No'
+      }],
+      search: "",
+      headers: [{
+        text: 'SL',
+        align: 'center',
+        sortable: false,
+        value: 'index',
+        width: '10%',
+        divider: true,
+        "class": 'custom-header'
+      }, {
+        text: 'Team Name',
+        value: 'team_name',
+        align: 'center',
+        width: '25%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Buyer',
+        value: 'buyer.b_name',
+        align: 'center',
+        width: '25%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Status',
+        value: 'status_text',
+        align: 'center',
+        width: '15%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Actions',
+        value: 'actions',
+        width: '25%',
+        align: 'center',
+        sortable: false,
+        divider: true
+      }],
+      tableData: [],
+      users: []
+    };
+  },
+  props: ['teams', 'buyers'],
+  mounted: function mounted() {// console.log(this.bank);
+    // this.$refs.searchbar.$v-text-field.focus();
+  },
+  created: function created() {
+    this.tableData = this.teams;
+  },
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterTeamNameInput) {
+        conditions.push(this.filterTeamName);
+      }
+
+      if (this.filterBuyerNameInput) {
+        conditions.push(this.filterBuyerName);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
+  },
+  methods: {
+    filterBuyerName: function filterBuyerName(item) {
+      var _item$buyer$b_name;
+
+      return (_item$buyer$b_name = item.buyer.b_name) === null || _item$buyer$b_name === void 0 ? void 0 : _item$buyer$b_name.toLowerCase().includes(this.filterBuyerNameInput.toLowerCase());
+    },
+    filterTeamName: function filterTeamName(item) {
+      var _item$team_name;
+
+      return (_item$team_name = item.team_name) === null || _item$team_name === void 0 ? void 0 : _item$team_name.toLowerCase().includes(this.filterTeamNameInput.toLowerCase());
+    },
+    save: function save() {
+      var _this = this;
+
+      // this.fields.alternative_name = this.tags
+      try {
+        axios.post('/merch/setup/team', this.fields).then(function (response) {
+          if (response.data.status === 'success') {
+            _this.dialog = false;
+
+            _this.filteredData.unshift(response.data.value);
+
+            _this.fields = {
+              id: "",
+              team_name: "",
+              buyer_id: "",
+              team_users: [{
+                id: '',
+                mr_team_id: '',
+                user_id: '',
+                serial: '',
+                team_lead: '',
+                status: ''
+              }]
+            };
+          }
+
+          $.notify(response.data.msg, response.data.status);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    addTeam: function addTeam() {
+      this.fields = {
+        id: "",
+        team_name: "",
+        buyer_id: "",
+        team_users: [{
+          id: '',
+          mr_team_id: '',
+          user_id: '',
+          serial: '',
+          team_lead: '',
+          status: ''
+        }]
+      };
+      this.dialog = true;
+      this.modalType = 'Add';
+      this.modalTitle = "Add New Team";
+    },
+    editTeam: function editTeam(data, k) {
+      this.fields.id = data.id;
+      this.fields.team_name = data.team_name;
+      this.fields.buyer_id = data.buyer.b_id;
+      this.fields.team_users = data.users;
+      this.fields.index = k;
+      this.getUserList();
+      this.dialog = true;
+      this.modalType = 'Edit';
+      this.modalTitle = "Edit ".concat(data.team_name);
+    },
+    update: function update() {
+      var _this2 = this;
+
+      try {
+        axios.patch('/merch/setup/team/' + this.fields.id, this.fields).then(function (response) {
+          if (response.data.status === 'success') {
+            var k = _this2.fields.index;
+            _this2.filteredData[k].team_name = response.data.value.team_name;
+            _this2.filteredData[k].buyer.b_name = response.data.value.buyer.b_name;
+            _this2.fields = {
+              id: "",
+              team_name: "",
+              buyer_id: "",
+              team_users: [{
+                id: '',
+                mr_team_id: '',
+                user_id: '',
+                serial: '',
+                team_lead: '',
+                status: ''
+              }]
+            };
+            _this2.dialog = false;
+          }
+
+          $.notify(response.data.msg, response.data.status);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    deleteItem: function deleteItem(data, k) {
+      this.dialogDelete = true;
+      this.fields.id = data.id;
+      this.fields.team_name = data.team_name;
+      this.fields.index = k;
+    },
+    deleteConfirm: function deleteConfirm() {
+      var _this3 = this;
+
+      try {
+        axios["delete"]('/merch/setup/team/' + this.fields.id).then(function (response) {
+          if (response.data.status === 'success') {
+            var k = _this3.fields.index;
+
+            _this3.filteredData.splice(k, 1);
+
+            _this3.dialogDelete = false;
+          }
+
+          $.notify(response.data.msg, response.data.status);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    addMoreUser: function addMoreUser() {
+      this.fields.team_users.push({
+        id: '',
+        mr_team_id: '',
+        user_id: '',
+        serial: '',
+        team_lead: '',
+        status: ''
+      });
+    },
+    removeUser: function removeUser(index) {
+      this.fields.team_users.splice(index, 1);
+    },
+    getUserList: function getUserList() {
+      var _this4 = this;
+
+      this.users = [];
+      axios.get('/merch/setup/buyer_wise_user_list/' + this.fields.buyer_id).then(function (response) {
+        _this4.users = response.data;
+      })["catch"](function (error) {
+        console.log(error);
+        _this4.errors = true;
+      });
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Barcode/StoreBarcodeShow.vue?vue&type=script&lang=js&":
 /*!*****************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Barcode/StoreBarcodeShow.vue?vue&type=script&lang=js& ***!
@@ -22591,6 +23043,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       items: [{
         item_name: '',
+        item_details: '',
         item_id: '',
         description: '',
         rack_id: "",
@@ -22735,6 +23188,7 @@ __webpack_require__.r(__webpack_exports__);
       if (itemLength === 0 || this.items[k] && this.items[k].item_id !== '') {
         this.items.push({
           item_name: '',
+          item_details: '',
           item_id: '',
           description: '',
           rack_id: "",
@@ -22758,30 +23212,23 @@ __webpack_require__.r(__webpack_exports__);
     onItemChange: function onItemChange(item, k) {
       var _this2 = this;
 
-      // this.$nextTick(() => {
-      //     console.log(item);
-      // });
       this.$nextTick(function () {
-        if (item.item_name.length > 0 && item.item_name !== ' ') {
-          axios.get(_this2.url + '/store/item-autocomplete', {
-            params: {
-              name: item.item_name
-            }
-          }).then(function (response) {
-            // console.log(response.data)
-            if (response.data.type === 'success') {
-              var resultArray = $.map(response.data.value, function (value, index) {
-                return [value];
-              });
-              _this2.getItems = resultArray;
-            } else {
-              $.notify(response.data.message, response.data.type);
-              _this2.getItems = [];
-            }
-          });
-        } else {
-          _this2.getItems = [];
-        }
+        axios.get(_this2.url + '/store/item-autocomplete', {
+          params: {
+            name: item.item_details
+          }
+        }).then(function (response) {
+          // console.log(response.data)
+          if (response.data.type === 'success') {
+            var resultArray = $.map(response.data.value, function (value, index) {
+              return [value];
+            });
+            _this2.getItems = resultArray;
+          } else {
+            $.notify(response.data.message, response.data.type);
+            _this2.getItems = [];
+          }
+        });
       });
     }
   },
@@ -24100,6 +24547,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       items: [{
         item_name: '',
+        item_details: '',
         item_id: '',
         description: '',
         uom_id: "",
@@ -24164,6 +24612,7 @@ __webpack_require__.r(__webpack_exports__);
       if (itemLength === 0 || this.items[k] && this.items[k].item_id !== '') {
         this.items.push({
           item_name: '',
+          item_details: '',
           item_id: '',
           description: '',
           uom_id: "",
@@ -24181,34 +24630,28 @@ __webpack_require__.r(__webpack_exports__);
     onItemChange: function onItemChange(item, k) {
       var _this = this;
 
-      console.log(item, k);
-
-      if (item.item_name.length > 0 && item.item_name !== ' ') {
-        axios.get(this.url + '/store/item-autocomplete', {
-          params: {
-            name: item.item_name
-          }
-        }).then(function (response) {
-          // console.log(response.data)
-          if (response.data.type === 'success') {
-            var resultArray = $.map(response.data.value, function (value, index) {
-              return [value];
-            });
-            _this.getItems = resultArray;
-          } else {
-            $.notify(response.data.message, response.data.type);
-            _this.getItems = [];
-          }
-        });
-      } else {
-        this.getItems = [];
-      }
+      // console.log(item,k);
+      axios.get(this.url + '/store/item-autocomplete', {
+        params: {
+          name: item.item_details
+        }
+      }).then(function (response) {
+        // console.log(response.data)
+        if (response.data.type === 'success') {
+          var resultArray = $.map(response.data.value, function (value, index) {
+            return [value];
+          });
+          _this.getItems = resultArray;
+        } else {
+          $.notify(response.data.message, response.data.type);
+          _this.getItems = [];
+        }
+      });
     }
   },
   mounted: function mounted() {
     this.fields.requisition_date = this.attributes.idate;
     this.fields.unit_id = this.attributes.selected_unit;
-    console.log(this.attributes);
   }
 });
 
@@ -50146,6 +50589,25 @@ exports.push([module.i, "\n.relative[data-v-5597eab9]{\n    position: relative;\
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css&":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css& ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.form-control[data-v-965123ec]{\n    height: 40px !important;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/Create.vue?vue&type=style&index=0&lang=css&":
 /*!************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/Create.vue?vue&type=style&index=0&lang=css& ***!
@@ -50234,7 +50696,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 1px solid #ccc;\n}\n#autosuggest__input {\n  outline: none;\n  position: relative;\n  display: block;\n  border: 1px solid #616161;\n  padding: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  -webkit-box-sizing: border-box;\n  -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n  position: relative;\n  width: 100%;\n}\n.autosuggest__results {\n  font-weight: 300;\n  margin: 0;\n  position: absolute;\n  z-index: 10000001;\n  width: 100%;\n  border: 1px solid #e0e0e0;\n  border-bottom-left-radius: 4px;\n  border-bottom-right-radius: 4px;\n  background: white;\n  padding: 0px;\n}\n.autosuggest__results ul {\n  list-style: none;\n  padding-left: 0;\n  margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n  cursor: pointer;\n  padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n  border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n  color: gray;\n  font-size: 11px;\n  margin-left: 0;\n  padding: 15px 13px 5px;\n  border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n  .autosuggest__results-item.autosuggest__results-item--highlighted {\n  background-color: #F6F6F6;\n}\n", ""]);
+exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 1px solid #ccc;\n}\n#autosuggest__input {\n  outline: none;\n  position: relative;\n  display: block;\n  border: 1px solid #616161;\n  padding: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  -webkit-box-sizing: border-box;\n  -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n  position: relative;\n  width: 100%;\n}\n.autosuggest__results {\n  font-weight: 300;\n  margin: 0;\n  position: absolute;\n  z-index: 10000001;\n  width: 100%;\n  border: 1px solid #e0e0e0;\n  border-bottom-left-radius: 4px;\n  border-bottom-right-radius: 4px;\n  background: white;\n  padding: 0px;\n}\n.autosuggest__results ul {\n  list-style: none;\n  padding-left: 0;\n  margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n  cursor: pointer;\n  padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n  border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n  color: gray;\n  font-size: 11px;\n  margin-left: 0;\n  padding: 15px 13px 5px;\n  border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n  .autosuggest__results-item.autosuggest__results-item--highlighted {\n  background-color: #F6F6F6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 
@@ -50310,7 +50772,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 1px solid #ccc;\n}\n#autosuggest__input {\n  outline: none;\n  position: relative;\n  display: block;\n  border: 1px solid #616161;\n  padding: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  -webkit-box-sizing: border-box;\n  -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n  position: relative;\n  width: 100%;\n}\n.autosuggest__results {\n  font-weight: 300;\n  margin: 0;\n  position: absolute;\n  z-index: 10000001;\n  width: 100%;\n  border: 1px solid #e0e0e0;\n  border-bottom-left-radius: 4px;\n  border-bottom-right-radius: 4px;\n  background: white;\n  padding: 0px;\n}\n.autosuggest__results ul {\n  list-style: none;\n  padding-left: 0;\n  margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n  cursor: pointer;\n  padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n  border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n  color: gray;\n  font-size: 11px;\n  margin-left: 0;\n  padding: 15px 13px 5px;\n  border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n  .autosuggest__results-item.autosuggest__results-item--highlighted {\n  background-color: #F6F6F6;\n}\n", ""]);
+exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 1px solid #ccc;\n}\n#autosuggest__input {\n  outline: none;\n  position: relative;\n  display: block;\n  border: 1px solid #616161;\n  padding: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  -webkit-box-sizing: border-box;\n  -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n  position: relative;\n  width: 100%;\n}\n.autosuggest__results {\n  font-weight: 300;\n  margin: 0;\n  position: absolute;\n  z-index: 10000001;\n  width: 100%;\n  border: 1px solid #e0e0e0;\n  border-bottom-left-radius: 4px;\n  border-bottom-right-radius: 4px;\n  background: white;\n  padding: 0px;\n}\n.autosuggest__results ul {\n  list-style: none;\n  padding-left: 0;\n  margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n  cursor: pointer;\n  padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n  border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n  color: gray;\n  font-size: 11px;\n  margin-left: 0;\n  padding: 15px 13px 5px;\n  border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n  .autosuggest__results-item.autosuggest__results-item--highlighted {\n  background-color: #F6F6F6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 
@@ -103872,6 +104334,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css&":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css& ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/Create.vue?vue&type=style&index=0&lang=css&":
 /*!****************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/Create.vue?vue&type=style&index=0&lang=css& ***!
@@ -135234,6 +135726,917 @@ render._withStripped = true
 
 /***/ }),
 
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/setup/Team.vue?vue&type=template&id=965123ec&scoped=true&":
+/*!*******************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/setup/Team.vue?vue&type=template&id=965123ec&scoped=true& ***!
+  \*******************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c(
+    "div",
+    { staticClass: "row" },
+    [
+      _c("div", { staticClass: "col-md-12" }, [
+        _c(
+          "div",
+          { staticClass: "panel panel-info" },
+          [
+            _c("div", { staticClass: "col-md-12 text-right" }, [
+              _c(
+                "button",
+                {
+                  staticClass: "btn btn-primary btn-sm",
+                  on: { click: _vm.addTeam },
+                },
+                [
+                  _c("i", { staticClass: "las la-plus-circle" }),
+                  _vm._v(" Add New"),
+                ]
+              ),
+            ]),
+            _vm._v(" "),
+            _c(
+              "v-app",
+              [
+                _c(
+                  "v-main",
+                  [
+                    _c(
+                      "v-row",
+                      [
+                        _c("v-col", [
+                          _c(
+                            "div",
+                            { staticClass: "panel-heading" },
+                            [
+                              _c(
+                                "v-card-title",
+                                { staticClass: "custom-header" },
+                                [
+                                  _vm._v(
+                                    "\n                                        Team List\n                                        "
+                                  ),
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c("v-text-field", {
+                                    staticClass: "search-modify",
+                                    attrs: {
+                                      "append-icon": "mdi-magnify",
+                                      label: "Search",
+                                      "single-line": "",
+                                      "hide-details": "",
+                                    },
+                                    model: {
+                                      value: _vm.search,
+                                      callback: function ($$v) {
+                                        _vm.search = $$v
+                                      },
+                                      expression: "search",
+                                    },
+                                  }),
+                                ],
+                                1
+                              ),
+                            ],
+                            1
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            { staticClass: "panel-body " },
+                            [
+                              _c("v-data-table", {
+                                staticClass: "elevation-2",
+                                attrs: {
+                                  headers: _vm.headers,
+                                  items: _vm.filteredData,
+                                  "items-per-page": 5,
+                                  search: _vm.search,
+                                },
+                                scopedSlots: _vm._u([
+                                  {
+                                    key: "header.team_name",
+                                    fn: function (ref) {
+                                      var header = ref.header
+                                      return [
+                                        _vm._v(
+                                          "\n                                            " +
+                                            _vm._s(header.text) +
+                                            "\n                                            "
+                                        ),
+                                        _c(
+                                          "v-menu",
+                                          {
+                                            attrs: {
+                                              "offset-y": "",
+                                              "close-on-content-click": false,
+                                            },
+                                            scopedSlots: _vm._u(
+                                              [
+                                                {
+                                                  key: "activator",
+                                                  fn: function (ref) {
+                                                    var on = ref.on
+                                                    var attrs = ref.attrs
+                                                    return [
+                                                      _c(
+                                                        "v-btn",
+                                                        _vm._g(
+                                                          _vm._b(
+                                                            {
+                                                              attrs: {
+                                                                icon: "",
+                                                              },
+                                                            },
+                                                            "v-btn",
+                                                            attrs,
+                                                            false
+                                                          ),
+                                                          on
+                                                        ),
+                                                        [
+                                                          _c(
+                                                            "v-icon",
+                                                            {
+                                                              attrs: {
+                                                                small: "",
+                                                                color:
+                                                                  _vm.filterTeamNameInput
+                                                                    ? "#089bab"
+                                                                    : "",
+                                                              },
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                "\n                                                    mdi-filter\n                                                "
+                                                              ),
+                                                            ]
+                                                          ),
+                                                        ],
+                                                        1
+                                                      ),
+                                                    ]
+                                                  },
+                                                },
+                                              ],
+                                              null,
+                                              true
+                                            ),
+                                          },
+                                          [
+                                            _vm._v(" "),
+                                            _c(
+                                              "div",
+                                              {
+                                                staticStyle: {
+                                                  "background-color": "white",
+                                                  width: "280px",
+                                                },
+                                              },
+                                              [
+                                                _c("v-text-field", {
+                                                  staticClass: "pa-4",
+                                                  attrs: {
+                                                    autofocus: "",
+                                                    type: "text",
+                                                    label:
+                                                      "Enter the search term",
+                                                  },
+                                                  model: {
+                                                    value:
+                                                      _vm.filterTeamNameInput,
+                                                    callback: function ($$v) {
+                                                      _vm.filterTeamNameInput =
+                                                        $$v
+                                                    },
+                                                    expression:
+                                                      "filterTeamNameInput",
+                                                  },
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "v-btn",
+                                                  {
+                                                    staticClass: "ml-2 mb-2",
+                                                    attrs: {
+                                                      small: "",
+                                                      text: "",
+                                                      color: "primary",
+                                                    },
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.filterTeamNameInput =
+                                                          ""
+                                                      },
+                                                    },
+                                                  },
+                                                  [_vm._v("Clean")]
+                                                ),
+                                              ],
+                                              1
+                                            ),
+                                          ]
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "header.buyer.b_name",
+                                    fn: function (ref) {
+                                      var header = ref.header
+                                      return [
+                                        _vm._v(
+                                          "\n                                            " +
+                                            _vm._s(header.text) +
+                                            "\n                                            "
+                                        ),
+                                        _c(
+                                          "v-menu",
+                                          {
+                                            attrs: {
+                                              "offset-y": "",
+                                              "close-on-content-click": false,
+                                            },
+                                            scopedSlots: _vm._u(
+                                              [
+                                                {
+                                                  key: "activator",
+                                                  fn: function (ref) {
+                                                    var on = ref.on
+                                                    var attrs = ref.attrs
+                                                    return [
+                                                      _c(
+                                                        "v-btn",
+                                                        _vm._g(
+                                                          _vm._b(
+                                                            {
+                                                              attrs: {
+                                                                icon: "",
+                                                              },
+                                                            },
+                                                            "v-btn",
+                                                            attrs,
+                                                            false
+                                                          ),
+                                                          on
+                                                        ),
+                                                        [
+                                                          _c(
+                                                            "v-icon",
+                                                            {
+                                                              attrs: {
+                                                                small: "",
+                                                                color:
+                                                                  _vm.filterBuyerNameInput
+                                                                    ? "#089bab"
+                                                                    : "",
+                                                              },
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                "\n                                                    mdi-filter\n                                                "
+                                                              ),
+                                                            ]
+                                                          ),
+                                                        ],
+                                                        1
+                                                      ),
+                                                    ]
+                                                  },
+                                                },
+                                              ],
+                                              null,
+                                              true
+                                            ),
+                                          },
+                                          [
+                                            _vm._v(" "),
+                                            _c(
+                                              "div",
+                                              {
+                                                staticStyle: {
+                                                  "background-color": "white",
+                                                  width: "280px",
+                                                },
+                                              },
+                                              [
+                                                _c("v-text-field", {
+                                                  staticClass: "pa-4",
+                                                  attrs: {
+                                                    autofocus: "",
+                                                    type: "text",
+                                                    label:
+                                                      "Enter the search term",
+                                                  },
+                                                  model: {
+                                                    value:
+                                                      _vm.filterBuyerNameInput,
+                                                    callback: function ($$v) {
+                                                      _vm.filterBuyerNameInput =
+                                                        $$v
+                                                    },
+                                                    expression:
+                                                      "filterBuyerNameInput",
+                                                  },
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "v-btn",
+                                                  {
+                                                    staticClass: "ml-2 mb-2",
+                                                    attrs: {
+                                                      small: "",
+                                                      text: "",
+                                                      color: "primary",
+                                                    },
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.filterBuyerNameInput =
+                                                          ""
+                                                      },
+                                                    },
+                                                  },
+                                                  [_vm._v("Clean")]
+                                                ),
+                                              ],
+                                              1
+                                            ),
+                                          ]
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "item.index",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _vm._v(
+                                          "\n                                            " +
+                                            _vm._s(
+                                              _vm.tableData.indexOf(item) + 1
+                                            ) +
+                                            "\n                                        "
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "item.actions",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _c(
+                                          "a",
+                                          {
+                                            staticClass:
+                                              "btn btn-xs btn-primary text-white article-update",
+                                            attrs: { type: "button" },
+                                            on: {
+                                              click: function ($event) {
+                                                _vm.editTeam(
+                                                  item,
+                                                  _vm.tableData.indexOf(item)
+                                                )
+                                              },
+                                            },
+                                          },
+                                          [
+                                            _c("i", {
+                                              staticClass:
+                                                "ace-icon fa fa-pencil bigger-120",
+                                            }),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "a",
+                                          {
+                                            staticClass:
+                                              "btn btn-xs btn-danger text-white",
+                                            on: {
+                                              click: function ($event) {
+                                                _vm.deleteItem(
+                                                  item,
+                                                  _vm.tableData.indexOf(item)
+                                                )
+                                              },
+                                            },
+                                          },
+                                          [
+                                            _c("i", {
+                                              staticClass: "fa fa-trash",
+                                            }),
+                                          ]
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                ]),
+                              }),
+                            ],
+                            1
+                          ),
+                        ]),
+                      ],
+                      1
+                    ),
+                  ],
+                  1
+                ),
+              ],
+              1
+            ),
+          ],
+          1
+        ),
+      ]),
+      _vm._v(" "),
+      _vm.dialog
+        ? _c(
+            "div",
+            {
+              staticClass: "modal fade show",
+              staticStyle: {
+                display: "block",
+                "padding-left": "0px",
+                background: "rgba(0,0,0,0.5)",
+                overflow: "scroll",
+              },
+              attrs: {
+                id: "splTrack-modal",
+                tabindex: "-1",
+                role: "dialog",
+                "aria-labelledby": "sizeLabel",
+                "aria-modal": "true",
+              },
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-dialog modal-lg",
+                  attrs: { role: "document" },
+                },
+                [
+                  _c("div", { staticClass: "modal-content" }, [
+                    _c("div", { staticClass: "modal-header" }, [
+                      _c("h4", { staticClass: "modal-title" }, [
+                        _vm._v(_vm._s(_vm.modalTitle)),
+                      ]),
+                    ]),
+                    _vm._v(" "),
+                    _c("form", { attrs: { id: "sampleModal" } }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "modal-body",
+                          staticStyle: { padding: "0px 15px" },
+                        },
+                        [
+                          _c("div", { staticClass: "container" }, [
+                            _c("div", { staticClass: "row" }, [
+                              _vm._m(0),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "form-group col-md-12 has-required has-float-label",
+                                },
+                                [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.fields.team_name,
+                                        expression: "fields.team_name",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      id: "team_name",
+                                      placeholder: "Enter Team Name",
+                                      autocomplete: "off",
+                                      required: "",
+                                    },
+                                    domProps: { value: _vm.fields.team_name },
+                                    on: {
+                                      input: function ($event) {
+                                        if ($event.target.composing) {
+                                          return
+                                        }
+                                        _vm.$set(
+                                          _vm.fields,
+                                          "team_name",
+                                          $event.target.value
+                                        )
+                                      },
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c("label", { attrs: { for: "item_name" } }, [
+                                    _vm._v("Team Name "),
+                                  ]),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "form-group col-md-12 has-required has-float-label",
+                                },
+                                [
+                                  _c("v-select", {
+                                    attrs: {
+                                      options: _vm.buyers,
+                                      disabled: _vm.modalType === "Edit",
+                                      label: "b_name",
+                                      reduce: function (buyer) {
+                                        return buyer.b_id
+                                      },
+                                      placeholder: "Select Buyer",
+                                    },
+                                    on: { input: _vm.getUserList },
+                                    model: {
+                                      value: _vm.fields.buyer_id,
+                                      callback: function ($$v) {
+                                        _vm.$set(_vm.fields, "buyer_id", $$v)
+                                      },
+                                      expression: "fields.buyer_id",
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c("label", { attrs: { for: "buyer" } }, [
+                                    _vm._v("Buyer"),
+                                  ]),
+                                ],
+                                1
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "form-group col-md-12 has-float-label",
+                                },
+                                [
+                                  _c(
+                                    "div",
+                                    { staticClass: "row" },
+                                    [
+                                      _vm._l(
+                                        _vm.fields.team_users,
+                                        function (team_user, i) {
+                                          return [
+                                            _c(
+                                              "div",
+                                              {
+                                                key: i,
+                                                staticClass: "col-md-12",
+                                              },
+                                              [
+                                                _c(
+                                                  "div",
+                                                  { staticClass: "row" },
+                                                  [
+                                                    _c(
+                                                      "div",
+                                                      {
+                                                        staticClass:
+                                                          "col-md-7 mt-3",
+                                                      },
+                                                      [
+                                                        _c("v-select", {
+                                                          attrs: {
+                                                            options: _vm.users,
+                                                            label: "user_name",
+                                                            reduce: function (
+                                                              user
+                                                            ) {
+                                                              return JSON.stringify(
+                                                                user.id
+                                                              )
+                                                            },
+                                                            placeholder:
+                                                              "Select Assiciate's ID",
+                                                          },
+                                                          model: {
+                                                            value:
+                                                              team_user.user_id,
+                                                            callback: function (
+                                                              $$v
+                                                            ) {
+                                                              _vm.$set(
+                                                                team_user,
+                                                                "user_id",
+                                                                $$v
+                                                              )
+                                                            },
+                                                            expression:
+                                                              "team_user.user_id",
+                                                          },
+                                                        }),
+                                                        _vm._v(" "),
+                                                        i === 0
+                                                          ? _c(
+                                                              "label",
+                                                              {
+                                                                attrs: {
+                                                                  for: "user_id",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "Associate's ID"
+                                                                ),
+                                                              ]
+                                                            )
+                                                          : _vm._e(),
+                                                      ],
+                                                      1
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "div",
+                                                      {
+                                                        staticClass:
+                                                          "col-md-3 mt-3",
+                                                      },
+                                                      [
+                                                        _c("v-select", {
+                                                          attrs: {
+                                                            options:
+                                                              _vm.teamLead,
+                                                            label: "value",
+                                                            reduce: function (
+                                                              lead
+                                                            ) {
+                                                              return JSON.stringify(
+                                                                lead.key
+                                                              )
+                                                            },
+                                                            placeholder:
+                                                              "Select Please",
+                                                          },
+                                                          model: {
+                                                            value:
+                                                              team_user.team_lead,
+                                                            callback: function (
+                                                              $$v
+                                                            ) {
+                                                              _vm.$set(
+                                                                team_user,
+                                                                "team_lead",
+                                                                $$v
+                                                              )
+                                                            },
+                                                            expression:
+                                                              "team_user.team_lead",
+                                                          },
+                                                        }),
+                                                        _vm._v(" "),
+                                                        i === 0
+                                                          ? _c(
+                                                              "label",
+                                                              {
+                                                                attrs: {
+                                                                  for: "team_lead",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "Team Lead"
+                                                                ),
+                                                              ]
+                                                            )
+                                                          : _vm._e(),
+                                                      ],
+                                                      1
+                                                    ),
+                                                    _vm._v(" "),
+                                                    i !== 0
+                                                      ? _c(
+                                                          "div",
+                                                          {
+                                                            staticClass:
+                                                              "col-md-2 text-center mt-3",
+                                                          },
+                                                          [
+                                                            _c(
+                                                              "button",
+                                                              {
+                                                                staticClass:
+                                                                  "btn btn-danger text-white",
+                                                                attrs: {
+                                                                  type: "button",
+                                                                },
+                                                                on: {
+                                                                  click:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      return _vm.removeUser(
+                                                                        i
+                                                                      )
+                                                                    },
+                                                                },
+                                                              },
+                                                              [
+                                                                _c("i", {
+                                                                  staticClass:
+                                                                    "las la-minus-circle",
+                                                                }),
+                                                              ]
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        { staticClass: "col-md-12 pt-3" },
+                                        [
+                                          _c(
+                                            "button",
+                                            {
+                                              staticClass:
+                                                "btn btn-success text-white",
+                                              attrs: { type: "button" },
+                                              on: { click: _vm.addMoreUser },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "las la-plus-circle",
+                                              }),
+                                            ]
+                                          ),
+                                        ]
+                                      ),
+                                    ],
+                                    2
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]),
+                        ]
+                      ),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "modal-footer" }, [
+                        _c(
+                          "button",
+                          {
+                            staticClass:
+                              "btn btn-danger btn-sm text-white mr-2",
+                            attrs: { type: "button", "data-dismiss": "modal" },
+                            on: {
+                              click: function ($event) {
+                                _vm.dialog = false
+                              },
+                            },
+                          },
+                          [_vm._v("Close")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "button",
+                          {
+                            staticClass: "btn btn-primary btn-sm text-white",
+                            attrs: { type: "button", id: "splTrackDone" },
+                            on: {
+                              click: function ($event) {
+                                _vm.modalType === "Add"
+                                  ? _vm.save()
+                                  : _vm.update()
+                              },
+                            },
+                          },
+                          [
+                            _vm._v(
+                              " " +
+                                _vm._s(
+                                  _vm.modalType === "Add" ? "Save" : "Update"
+                                )
+                            ),
+                          ]
+                        ),
+                      ]),
+                    ]),
+                  ]),
+                ]
+              ),
+            ]
+          )
+        : _vm._e(),
+      _vm._v(" "),
+      _c(
+        "v-dialog",
+        {
+          attrs: { "max-width": "500px" },
+          model: {
+            value: _vm.dialogDelete,
+            callback: function ($$v) {
+              _vm.dialogDelete = $$v
+            },
+            expression: "dialogDelete",
+          },
+        },
+        [
+          _c(
+            "v-card",
+            [
+              _c(
+                "v-card-title",
+                { staticClass: "font-weight-bold text-center" },
+                [
+                  _vm._v(
+                    "Are you sure you want to delete team " +
+                      _vm._s(_vm.fields.team_name) +
+                      "?"
+                  ),
+                ]
+              ),
+              _vm._v(" "),
+              _c(
+                "v-card-actions",
+                [
+                  _c("v-spacer"),
+                  _vm._v(" "),
+                  _c(
+                    "v-btn",
+                    {
+                      attrs: { color: "blue darken-1", text: "" },
+                      on: {
+                        click: function ($event) {
+                          _vm.dialogDelete = false
+                        },
+                      },
+                    },
+                    [_vm._v("Cancel")]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "v-btn",
+                    {
+                      attrs: { color: "blue darken-1", text: "" },
+                      on: { click: _vm.deleteConfirm },
+                    },
+                    [_vm._v("OK")]
+                  ),
+                  _vm._v(" "),
+                  _c("v-spacer"),
+                ],
+                1
+              ),
+            ],
+            1
+          ),
+        ],
+        1
+      ),
+    ],
+    1
+  )
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "form-group col-md-12" }, [
+      _c("small", { staticClass: "required-indicator-color" }, [
+        _vm._v("*indicates required field"),
+      ]),
+    ])
+  },
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Barcode/StoreBarcodeShow.vue?vue&type=template&id=2945c7f8&":
 /*!*********************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Barcode/StoreBarcodeShow.vue?vue&type=template&id=2945c7f8& ***!
@@ -138709,7 +140112,9 @@ var render = function () {
                                           },
                                           [
                                             _vm._v(
-                                              _vm._s(suggestion.item.item_name)
+                                              _vm._s(
+                                                suggestion.item.item_details
+                                              )
                                             ),
                                           ]
                                         ),
@@ -138722,32 +140127,11 @@ var render = function () {
                               true
                             ),
                             model: {
-                              value: item.item_name,
+                              value: item.item_details,
                               callback: function ($$v) {
-                                _vm.$set(item, "item_name", $$v)
+                                _vm.$set(item, "item_details", $$v)
                               },
-                              expression: "item.item_name",
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("input", {
-                            directives: [
-                              {
-                                name: "model",
-                                rawName: "v-model",
-                                value: item.item_name,
-                                expression: "item.item_name",
-                              },
-                            ],
-                            attrs: { type: "hidden" },
-                            domProps: { value: item.item_name },
-                            on: {
-                              input: function ($event) {
-                                if ($event.target.composing) {
-                                  return
-                                }
-                                _vm.$set(item, "item_name", $event.target.value)
-                              },
+                              expression: "item.item_details",
                             },
                           }),
                         ],
@@ -141353,7 +142737,9 @@ var render = function () {
                                           },
                                           [
                                             _vm._v(
-                                              _vm._s(suggestion.item.item_name)
+                                              _vm._s(
+                                                suggestion.item.item_details
+                                              )
                                             ),
                                           ]
                                         ),
@@ -141366,32 +142752,11 @@ var render = function () {
                               true
                             ),
                             model: {
-                              value: item.item_name,
+                              value: item.item_details,
                               callback: function ($$v) {
-                                _vm.$set(item, "item_name", $$v)
+                                _vm.$set(item, "item_details", $$v)
                               },
-                              expression: "item.item_name",
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("input", {
-                            directives: [
-                              {
-                                name: "model",
-                                rawName: "v-model",
-                                value: item.item_name,
-                                expression: "item.item_name",
-                              },
-                            ],
-                            attrs: { type: "hidden" },
-                            domProps: { value: item.item_name },
-                            on: {
-                              input: function ($event) {
-                                if ($event.target.composing) {
-                                  return
-                                }
-                                _vm.$set(item, "item_name", $event.target.value)
-                              },
+                              expression: "item.item_details",
                             },
                           }),
                         ],
@@ -219754,6 +221119,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Merch/setup/Team.vue":
+/*!******************************************************!*\
+  !*** ./resources/js/components/Merch/setup/Team.vue ***!
+  \******************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Team_vue_vue_type_template_id_965123ec_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Team.vue?vue&type=template&id=965123ec&scoped=true& */ "./resources/js/components/Merch/setup/Team.vue?vue&type=template&id=965123ec&scoped=true&");
+/* harmony import */ var _Team_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Team.vue?vue&type=script&lang=js& */ "./resources/js/components/Merch/setup/Team.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _Team_vue_vue_type_style_index_0_id_965123ec_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css& */ "./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _Team_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _Team_vue_vue_type_template_id_965123ec_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Team_vue_vue_type_template_id_965123ec_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "965123ec",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Merch/setup/Team.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/setup/Team.vue?vue&type=script&lang=js&":
+/*!*******************************************************************************!*\
+  !*** ./resources/js/components/Merch/setup/Team.vue?vue&type=script&lang=js& ***!
+  \*******************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Team.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/setup/Team.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css&":
+/*!***************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css& ***!
+  \***************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_style_index_0_id_965123ec_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/setup/Team.vue?vue&type=style&index=0&id=965123ec&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_style_index_0_id_965123ec_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_style_index_0_id_965123ec_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_style_index_0_id_965123ec_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_style_index_0_id_965123ec_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/setup/Team.vue?vue&type=template&id=965123ec&scoped=true&":
+/*!*************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/setup/Team.vue?vue&type=template&id=965123ec&scoped=true& ***!
+  \*************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_template_id_965123ec_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Team.vue?vue&type=template&id=965123ec&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/setup/Team.vue?vue&type=template&id=965123ec&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_template_id_965123ec_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Team_vue_vue_type_template_id_965123ec_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Store/Barcode/StoreBarcodeShow.vue":
 /*!********************************************************************!*\
   !*** ./resources/js/components/Store/Barcode/StoreBarcodeShow.vue ***!
@@ -221772,6 +223224,7 @@ Vue.component('shift-edit', __webpack_require__(/*! ./../components/Hr/shift/Shi
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
 Vue.component('merch-report', __webpack_require__(/*! ./../components/Merch/reports/Index.vue */ "./resources/js/components/Merch/reports/Index.vue")["default"]);
 Vue.component('quick-costing', __webpack_require__(/*! ./../components/Merch/quick_costing/Index.vue */ "./resources/js/components/Merch/quick_costing/Index.vue")["default"]);
+Vue.component('merch-team', __webpack_require__(/*! ./../components/Merch/setup/Team.vue */ "./resources/js/components/Merch/setup/Team.vue")["default"]);
 
 /***/ }),
 

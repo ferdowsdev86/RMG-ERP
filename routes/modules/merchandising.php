@@ -411,6 +411,9 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('approval_update', 'ApprovalController@approvalUpdate');
 	Route::get('approv_delete/{id}','ApprovalController@deleteApprov');
 
+	Route::resource('team', 'TeamController');
+	Route::get('buyer_wise_user_list/{buyer_id}', 'TeamController@buyer_wise_user_list');
+	Route::post('buyer_wise_team_list', 'TeamController@buyer_wise_team_list');
 });
 
 
@@ -752,6 +755,7 @@ Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\Sale
 Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\SalesContractController@getData');
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');
 Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');
+Route::get('merch/sales_contract/sales_contract_report/{id}', 'Merch\Salescontract\SalesContractController@salesContractReport');
 Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\SalesContractController@salesUpdate');
 
 Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');
@@ -784,7 +788,7 @@ Route::get('/get_sample_types_id', 'sampleRequisitionController@getSampleTypesId
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
-Route::get('/checkTestSendDate', 'sampleRequisitionController@checkTestSendDate');
+Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
 
 
 

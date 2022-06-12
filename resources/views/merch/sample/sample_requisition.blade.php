@@ -151,7 +151,7 @@
                                     </div>
                                 </div>
                                 <div class="col-sm-3">
-                                    <div class="form-group has-float-label select-search-group has-required">
+                                    <div class="form-group has-float-label select-search-group">
                                         <select name="product_category" id="product_category" class="form-control">
                                             <option selected="" disabled="" value=""> Select Product Category
                                             </option>
@@ -162,7 +162,7 @@
                                         <label for="product_category"> Product Category </label>
                                     </div>
                                 </div>
-                                <div class="col-sm-3">
+                                <div class="col-sm-3 sample-type">
 
                                     <div class="form-group has-float-label select-search-group has-required">
                                         {{ Form::select('mr_sample_style[]', $sampleType, null, [
@@ -264,35 +264,12 @@
                                                 ]) }}
                                                 <label for="season_id"> Season </label>
                                             </div>
-                                            {{-- <div class="form-group has-float-label select-search-group has-required">
-                                                {{ Form::select('mr_sample_style[]', $sampleType, null, [
-                                                    'id' => 'mr_sample_style',
-                                                    'class' => 'form-control ',
-                                                    'multiple',
-                                                ]) }}
-                                                <label for="mr_sample_style"> Sample Type </label>
-                                            </div> --}}
-
-
-                                            {{-- <div class="form-group has-float-label has-required">
-                                                    <input type="text" id="smv" name="smv" placeholder="Enter Value"
-                                                        class=" form-control" autocomplete="off" required="number"
-                                                        required-allowing="float" />
-                                                    <label for="svm"> Smv </label>
-                                                </div> --}}
-
-                                            {{-- <div class="form-group">
-                                                <button style="width: 100px;" class="btn btn-success" type="submit">
-                                                    Save &nbsp;
-                                                </button>
-                                            </div> --}}
-
                                         </div>
 
                                         <div class="col-sm-4 has-required" id="buyerSection">
 
                                             <div class="form-group has-float-label has-required">
-                                                <input type="text" id="stl_code" name="stl_code" placeholder="Enter Value"
+                                                <input type="number" id="stl_code" name="stl_code" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
                                                 <label for="stl_code"> Style Code </label>
@@ -300,10 +277,9 @@
 
 
 
-                                            <div class="form-group has-float-label has-required">
+                                            <div class="form-group has-float-label">
                                                 <input type="text" id="stl_des" name="stl_des" placeholder="Enter Value"
-                                                    class=" form-control" autocomplete="off" required="number"
-                                                    required-allowing="float" />
+                                                    class=" form-control" autocomplete="off" />
                                                 <label for="stl_des"> Style Description </label>
                                             </div>
 
@@ -636,6 +612,11 @@
             function getSample(){
                 var sample_type=$('#s_type').val();
                 var buyer = $('#buyer').val();
+                if(sample_type==2){
+                    $('.sample-type').hide();
+                }else{
+                    $('.sample-type').show();
+                }
                 // alert(sample_type);
                 // alert(buyer);
 

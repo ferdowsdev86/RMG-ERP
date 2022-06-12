@@ -424,6 +424,11 @@ class SalesContractController extends Controller
 
 											</a>
 											<a href=" . url('merch/sales_contract/amendment/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Amend\">
+											<a href=" . url('merch/sales_contract/sales_contract_report/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Report\">
+											<center><i class=\"ace-icon fa fa-file icon-color-bom\"></i></center>
+
+											</a>
+											<a href=" . url('merch/sales_contract/sales_contract_edit/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
 											<center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
 
 											</a>
@@ -848,5 +853,51 @@ class SalesContractController extends Controller
             }
 
         }
+    }
+
+    public function salesContractReport(int $id)
+    {
+
+        $sales = SalesContract::with('mr_buyer','mr_unit','amend')->where('id', $id)->first();
+
+
+
+        $total_dollar = 0;
+        if(!$sales->amend->isEmpty())
+        {
+            $total_dollar = collect($sales->amend)->sum('contract_value');
+        }
+        $sales->total_dollar = $total_dollar;
+
+        $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
+        ->where('amend_no', 0)
+        ->first();
+        // dd($amend);
+        $sales_order = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.order_code",
+                "m.order_id",
+                "m.order_qty",
+                "m.order_delivery_date",
+                "b.agent_fob",
+                's.stl_no','s.stl_description'
+            ])
+            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->where('co.cm_sales_contract_amend_id', $amend->id)
+            ->get();
+        foreach ($sales_order as $sales_con) {
+            $sales_con->po_delivery_date = DB::table("mr_purchase_order")
+                ->where('mr_order_entry_order_id', $sales_con->mr_order_entry_order_id)
+                ->orderBy('po_ex_fty', "DESC")
+                ->pluck('po_ex_fty')
+                ->first();
+
+        }
+        $sales->last_order_delivery_date = collect($sales_order)->last()->order_delivery_date;
+
+        return view('merch/salescontract/report',compact('sales','sales_order'));
     }
 }

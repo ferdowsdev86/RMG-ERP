@@ -2,16 +2,17 @@
 
 namespace App\Models\Store\Setup;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Store\Setup\Item;
 use App\Models\Store\Setup\SubCategory;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use DB;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 class Item extends Model
 {
     use SoftDeletes;
 	protected $table = 'mbm_store.setup_items';
 	protected $primaryKey = 'id';
-    protected $fillable = ['category_id','item_name','status'];
+    protected $fillable = ['sub_category_id','item_name','status'];
 
     protected $dates = [
         'created_at', 'updated_at'
@@ -42,5 +43,18 @@ class Item extends Model
         }else{
             return $code;
         }
+    }
+
+    public static function getItemBySearch($value='')
+    {
+        return Item::with('sub_category:id,name')
+            ->where(function($q) use($value) {
+                $q->where("item_name", "LIKE" , "{$value}%");
+            })
+            ->orWhereHas('sub_category', function ($query) use ($value) {
+                $query->where('name', "LIKE" , "{$value}%");
+            })
+            ->take(20)
+            ->get();
     }
 }

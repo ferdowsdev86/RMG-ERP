@@ -62,7 +62,7 @@
                                 <td>{{k+1}}</td>
                                 <td>
                                     <vue-autosuggest
-                                        v-model="item.item_name"
+                                        v-model="item.item_details"
                                         :suggestions="filteredOptionsItem"
                                         @focus="itemFocus(k)"
                                         @input="onItemChange(item, k)"
@@ -70,10 +70,10 @@
                                         :get-suggestion-value="getItemValue"
                                         :input-props="{id:'autosuggest__input', placeholder:'Item Name', class:'form-control', autofocus:'autofocus'}">
                                         <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
-                                          <div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_name}}</div>
+                                          <div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_details}}</div>
                                         </div>
                                     </vue-autosuggest>
-                                    <input type="hidden" v-model="item.item_name">
+                                    
                                 </td>
                                 
                                 <td>
@@ -141,6 +141,7 @@ export default {
             },
             items: [{
                 item_name: '',
+                item_details: '',
                 item_id: '',
                 description: '',
                 uom_id: "",
@@ -219,6 +220,7 @@ export default {
             if(itemLength === 0 || (this.items[k] && this.items[k].item_id !== '')){
                 this.items.push({
                     item_name: '',
+                    item_details: '',
                     item_id: '',
                     description: '',
                     uom_id: "",
@@ -233,30 +235,25 @@ export default {
             }
         },
         onItemChange(item, k){
-            console.log(item,k);
-            if(item.item_name.length > 0 && item.item_name !== ' '){
-                axios.get(this.url+'/store/item-autocomplete', {
-                    params: {name: item.item_name}
-                })
-                .then(response => {
-                    // console.log(response.data)
-                    if(response.data.type === 'success'){
-                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-                        this.getItems = resultArray;
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                        this.getItems = [];
-                    }
-                })
-            }else{
-                this.getItems = [];
-            }
+            // console.log(item,k);
+            axios.get(this.url+'/store/item-autocomplete', {
+                params: {name: item.item_details}
+            })
+            .then(response => {
+                // console.log(response.data)
+                if(response.data.type === 'success'){
+                    let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
+                    this.getItems = resultArray;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                    this.getItems = [];
+                }
+            })
         }
     },
     mounted() {
         this.fields.requisition_date = this.attributes.idate;
         this.fields.unit_id = this.attributes.selected_unit;
-        console.log(this.attributes);
     }
 };
 </script>
@@ -332,5 +329,9 @@ export default {
     .autosuggest__results
       .autosuggest__results-item.autosuggest__results-item--highlighted {
       background-color: #F6F6F6;
+    }
+    .autosuggest__results ul {
+        height: 200px;
+        overflow: auto;
     }
 </style>

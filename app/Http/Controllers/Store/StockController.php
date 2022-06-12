@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Store;
 use App\Models\Store\Stocks;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\PDF;
 
 class StockController extends Controller
 {
@@ -20,6 +21,13 @@ class StockController extends Controller
         // dd($stock_data['low']);
         return view('store.stock.list',compact('stock_data'));
     }
+
+    // public function pdf()
+    // {
+    //     $stock_data = Stocks::with(['item','rack'])->orderBy('id', 'desc')->get();
+    //     $pdf = PDF::loadView('store.stock.pdf', compact('stock_data'));
+    //     return $pdf->download('stock_report.pdf');
+    // }
 
     /**
      * Show the form for creating a new resource.

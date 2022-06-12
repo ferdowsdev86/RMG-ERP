@@ -43,6 +43,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::resource('stock', 'StockController');
+	// Route::get('stock-pdf', 'StockController@pdf');
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){

@@ -2,7 +2,9 @@
 
 namespace App\Models\Commercial;
 
+use App\Models\Hr\Unit;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Commercial\SalesContractAmend;
 
 class SalesContract extends Model
 {
@@ -12,6 +14,14 @@ class SalesContract extends Model
     public function mr_buyer()
     {
     	return $this->hasOne('App\Models\Commercial\MrBuyer', 'b_id', 'mr_buyer_b_id');
+    }
+    public function mr_unit()
+    {
+    	return $this->hasOne(Unit::class, 'hr_unit_id', 'hr_unit_id');
+    }
+    public function amend()
+    {
+    	return $this->hasMany(SalesContractAmend::class, 'cm_sales_contract_id', 'id');
     }
 
     public function cm_bank()

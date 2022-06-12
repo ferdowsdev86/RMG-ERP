@@ -17,7 +17,7 @@
         $p_status = $bulk_data['production_status']->status??null;
         $sample_types = $bulk_data['sample_types']??null;
         $other_status = $bulk_data['other_status']??null;
-        $count=count($bulk_data['bulk']);
+        $count=count(($bulk_data['bulk'])->where('role',1)->where('status',1));
     }
 @endphp
 

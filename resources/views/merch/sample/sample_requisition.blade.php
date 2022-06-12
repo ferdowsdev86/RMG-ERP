@@ -151,7 +151,7 @@
                                     </div>
                                 </div>
                                 <div class="col-sm-3">
-                                    <div class="form-group has-float-label select-search-group has-required">
+                                    <div class="form-group has-float-label select-search-group">
                                         <select name="product_category" id="product_category" class="form-control">
                                             <option selected="" disabled="" value=""> Select Product Category
                                             </option>
@@ -269,7 +269,7 @@
                                         <div class="col-sm-4 has-required" id="buyerSection">
 
                                             <div class="form-group has-float-label has-required">
-                                                <input type="text" id="stl_code" name="stl_code" placeholder="Enter Value"
+                                                <input type="number" id="stl_code" name="stl_code" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
                                                 <label for="stl_code"> Style Code </label>
@@ -277,10 +277,9 @@
 
 
 
-                                            <div class="form-group has-float-label has-required">
+                                            <div class="form-group has-float-label">
                                                 <input type="text" id="stl_des" name="stl_des" placeholder="Enter Value"
-                                                    class=" form-control" autocomplete="off" required="number"
-                                                    required-allowing="float" />
+                                                    class=" form-control" autocomplete="off" />
                                                 <label for="stl_des"> Style Description </label>
                                             </div>
 

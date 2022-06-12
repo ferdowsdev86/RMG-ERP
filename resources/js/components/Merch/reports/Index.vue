@@ -9,7 +9,8 @@
                         <div class="row" v-if="fields.report_type !== 'po_cutting_sheet' &&
                                 fields.report_type !== 'capacity_utilization' &&
                                 fields.report_type !== 'load_vs_capacity' &&
-                                fields.report_type !== 'tna'">
+                                fields.report_type !== 'tna'&&
+                                fields.report_type !== 'sample'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" :class="
                                     fields.unit.length > 0
@@ -31,7 +32,7 @@
                                                     fields.report_type == 'production_status' ||
                                                     fields.report_type == 'order_details' ||
                                                     fields.report_type == 'order_po_details' ||
-                                                    fields.report_type == 'shipment_schedule' 
+                                                    fields.report_type == 'shipment_schedule'
                                                     ? unit
                                                     : key
                                                 " />
@@ -48,7 +49,7 @@
 
                         <!-- Start :: Buyer Select Box -->
                         <div class="row pt-4" v-if="fields.report_type !== 'capacity_utilization' &&
-                                fields.report_type !== 'load_vs_capacity' && fields.report_type !== 'tna'">
+                                fields.report_type !== 'load_vs_capacity' && fields.report_type !== 'tna' && fields.report_type !== 'sample'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('buyer', 'click')"
                                     @mouseover="openNav('buyer', 'mouseover')"
@@ -122,7 +123,7 @@
                                     placeholder="Choose Style..." @input="getStyleWiseOrderData"></v-select>
                                 <label for="tna_stl_id">Style</label>
                             </div>
-                            
+
                             <div class="form-group has-float-label select-search-group capitalize" v-if="fields.tna_type == 'Order' || fields.tna_type == 'Style & Order'">
                                 <v-select v-model="fields.tna_order" :options="tna_orders"
                                     label="order_code" :reduce="(order) => order.order_id"
@@ -237,7 +238,7 @@
                                 <div class="row" id="range-form" v-else>
                                     <div class="col">
                                         <div class="form-group has-float-label">
-                                            <input type="date" v-model="fields.from_date" @change="setFromDate" 
+                                            <input type="date" v-model="fields.from_date" @change="setFromDate"
                                                 class="report_date datepicker form-control" id="from_date"
                                                 placeholder="Y-m-d"  autocomplete="off" />
                                             <label for="from_date">{{ fields.report_type === 'shipment_schedule' ? 'From Delivery Date' : 'From Date' }}</label>
@@ -245,7 +246,7 @@
                                     </div>
                                     <div class="col">
                                         <div class="form-group has-float-label">
-                                            <input type="date" v-model="fields.to_date"  @change="setToDate" 
+                                            <input type="date" v-model="fields.to_date"  @change="setToDate"
                                                 class="report_date datepicker form-control" id="to_date"
                                                 placeholder="Y-m-d" autocomplete="off" />
                                             <label for="to_date">{{ fields.report_type === 'shipment_schedule' ? 'To Delivery Date' : 'To Date' }}</label>
@@ -275,7 +276,7 @@
                                 columnSection &&
                                 fields.report_type !== 'po_cutting_sheet' &&
                                 fields.report_type !== 'capacity_utilization' &&
-                                fields.report_type !== 'load_vs_capacity' && fields.report_type !== 'tna' && fields.report_type !== 'order_po_details'
+                                fields.report_type !== 'load_vs_capacity' && fields.report_type !== 'tna' && fields.report_type !== 'order_po_details'&& fields.report_type !== 'sample'
                                 ">
                                 <hr class="mt-2" />
                                 <v-expansion-panels>
@@ -319,7 +320,7 @@
             <router-view :key="$route.path" :attributes="attributes" :fields="fields" :availcolumn="availableColumn" v-if="reportShow">
             </router-view>
         </div>
-        
+
     </div>
 
 </template>
@@ -429,6 +430,7 @@ export default {
         { key: "Capacity Utilization", value: "capacity_utilization" },
         { key: "Load Vs Capacity", value: "load_vs_capacity" },
         { key: "TNA", value: "tna" },
+        { key: "Sample", value: "sample" },
       ],
     };
   },
@@ -510,7 +512,7 @@ export default {
         type:type,
         report_type: this.fields.report_type
       })
-      .then(response => { 
+      .then(response => {
         if(type === 'buyer')
         {
             this.brands   = response.data.brands;
@@ -539,7 +541,7 @@ export default {
         console.log(error);
         this.errors = true;
       });
-      
+
     },
     getStyleOrderTemplateData(){
       this.tna_styles = [];
@@ -569,10 +571,10 @@ export default {
 
             if(this.fields.tna_template)
             {
-              
+
               this.filter();
             }
-            
+
         })
         .catch(error => {
             console.log(error);
@@ -622,7 +624,7 @@ export default {
                 $.notify('Buyer field value is required', 'error');
           }
       }else if(this.fields.report_type === 'load_vs_capacity'){
-      
+
           if(this.fields.LvCunit)
           {
               if(this.fields.year)
@@ -638,7 +640,7 @@ export default {
             }else{
                 $.notify('The unit field value is required', 'error');
           }
-          
+
       }else{
         this.reportShow = true;
         this.$router.push({
@@ -646,7 +648,7 @@ export default {
           params: { report_type: data },
         });
       }
-      
+
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange() {
@@ -861,15 +863,15 @@ export default {
       }
     },
     setFromDate()
-    {   
-        
+    {
+
       if(this.fields.from_date)
       {
           this.fields.to_date = this.fields.from_date;
       }
     },
     setToDate()
-    {  
+    {
         if(this.fields.from_date && this.fields.to_date){
             if(Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date))
             {
@@ -877,7 +879,7 @@ export default {
             }
         }
     }
-    
+
   },
   mounted() {
     // this.fields.year = this.attributes.year;
@@ -892,7 +894,7 @@ export default {
       this.attributes.input.report_type !== undefined &&
       this.attributes.input.report_type !== ""
     ) {
-      
+
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange();
       // this.filter();

@@ -709,6 +709,8 @@ class sampleRequisitionController extends Controller
         DB::beginTransaction();
         try {
             $trackin_status=false;
+            $trackin_status_for_dev=false;
+            $trackin_status_for_bulk=false;
             if($request->sample_types=='2'||$request->sample_types=='3'){
                 $dev_query = DB::table('mr_sample_tracking_development_status_history');
                 if(isset($request->rawStatus)){
@@ -748,6 +750,7 @@ class sampleRequisitionController extends Controller
                 $buyer_status=$dev_data->where('role',6)->last()->status??null;
                 if($test_status=='1' && $buyer_status=='1'){
                     $trackin_status=true;
+                    $trackin_status_for_dev=true;
                 }
             }
             if($request->sample_types=='1'||$request->sample_types=='3'){
@@ -780,6 +783,7 @@ class sampleRequisitionController extends Controller
                 $sample_ids = explode(',', $sample_ids);
                 if(!empty($sample_ids)){
                     $trackin_status=true;
+                    $trackin_status_for_bulk=true;
                     $bulk_data=$bulk_query->where('req_id', $request->splid)->where('role',2)->get();
                     $bulk_data=collect($bulk_data);
 
@@ -787,8 +791,15 @@ class sampleRequisitionController extends Controller
                         $sample_status=$bulk_data->where('sample_id',$sample_id)->last()->status??0;
                         if($sample_status==0){
                             $trackin_status=false;
+                            $trackin_status_for_bulk=false;
                         }
                     }
+                }
+            }
+            if($request->sample_types=='3'){
+                $trackin_status=false;
+                if($trackin_status_for_bulk&&$trackin_status_for_dev){
+                    $trackin_status=true;
                 }
             }
             if($trackin_status){
@@ -874,13 +885,6 @@ class sampleRequisitionController extends Controller
             $development_data = DB::table('mr_sample_tracking_development_status_history')->where('req_id',$data->req_id)->get();
             $development_data = collect($development_data);
 
-            // $dev_data['material_status']=$development_data->where('role',1)->last();
-            // $dev_data['production_status']=$development_data->where('role',2)->last();
-            // $dev_data['buyer_dispatch_status']=$development_data->where('role',3)->last();
-            // $dev_data['test_send_status']=$development_data->where('role',4)->last();
-            // $dev_data['test_status']=$development_data->where('role',5)->last();
-            // $dev_data['buyer_status']=$development_data->where('role',6)->last();
-
             $dev_data['development_data']=$development_data;
         }
 
@@ -891,13 +895,6 @@ class sampleRequisitionController extends Controller
             ->select('a.*','b.sample_name')
             ->get();
             $bulk = collect($bulk);
-
-            // $sample_ids = explode(',', $data->sample_type);
-            // $bulk_data['sample_types'] = DB::table('mr_sample_type')->whereIn('sample_id', $sample_ids)->get();
-            // $bulk_data['production_status']=$bulk->where('role',1)->last();
-            // $bulk_data['other_status']=$bulk->where('role',2);
-
-            // $bulk_data['fail_sample']=DB::table('mr_sample_tracking_bulk_fail_trace')->where('req_id',$data->req_id)->get();
 
             $bulk_data['bulk']=$bulk;
         }

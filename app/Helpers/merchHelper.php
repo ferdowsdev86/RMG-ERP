@@ -501,19 +501,22 @@ if(!function_exists('style_picture')){
     }
 }
 
-if(!function_exists('team_permission')){
-    function team_permission()
+if(!function_exists('user_team_permission')){
+    function user_team_permission()
     {
-        return Cache::remember('team_permission', Carbon::now()->addHour(12), function () {
+        return Cache::remember('user_team_permission', Carbon::now()->addHour(12), function () {
             return DB::table('mr_team_user')
             ->get()->keyBy('user_id')->toArray();
         });
     }
 }
-if(!function_exists('login_user_team_permission')){
-    function login_user_team_permission()
+if(!function_exists('mr_teams')){
+    function mr_teams()
     {
-        return auth()->user()->user_team;
+        return Cache::remember('mr_teams', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_teams')
+            ->get()->keyBy('user_id')->toArray();
+        });
     }
 }
 

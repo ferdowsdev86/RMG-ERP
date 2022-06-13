@@ -28,4 +28,17 @@ class SalesContract extends Model
     {
     	return $this->hasOne('App\Models\Commercial\Bank', 'id', 'lc_open_bank_id');
     }
+
+    public function amend_orders()
+    {
+
+        return $this->hasManyThrough(
+            SalesContractOrder::class,
+            SalesContractAmend::class,
+            'cm_sales_contract_id', // Foreign key on users table...
+            'cm_sales_contract_amend_id', // Foreign key on posts table...
+            'id', // Local key on countries table...
+            'id' // Local key on users table...
+        );
+    }
 }

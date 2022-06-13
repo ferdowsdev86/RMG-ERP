@@ -548,14 +548,29 @@ class sampleRequisitionController extends Controller
 
 
 
-        $data['splview'] = DB::table('v_style_requisition')->where('req_id', $id)->first();
+        // $data['splview'] = DB::table('v_style_requisition')->where('req_id', $id)->first();
+
+        $data['splview'] =DB::table('mr_sample_requisition as a')
+        ->join('mr_buyer as b','a.buyer','b.b_id')
+        ->leftJoin('mr_sample_type as c','a.sample_type','c.sample_id')
+        ->join('mr_style as d','a.style','d.stl_id')
+        ->join('mr_product_type as e','a.product_type','e.prd_type_id')
+        ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
+        ->join('mr_season as g','a.season','g.se_id')
+        ->join('mr_supplier as h','a.supplier','h.sup_id')
+        ->join('mr_article as i','a.artical','i.id')
+        ->join('hr_unit as j','a.hr_unit_id','j.hr_unit_id')
+        ->where('a.deleted_at',null)
+        ->where('a.req_id', $id)
+        ->select('b.b_name AS buyer', 'd.stl_no AS style', 'a.style_code AS style_code', 'a.description AS style_description', 'c.sample_name AS sample_name', 'e.prd_type_name AS prd_type_name', 'f.gmt_name AS gmt_name', 'g.se_name AS session', 'a.product_category AS product_category', 'a.color AS color', 'a.size AS size', 'h.sup_name AS suppplier', 'i.art_name AS artical', 'i.construction AS construction', 'i.composition AS composition', 'a.wash AS wash', 'a.quantity AS quantity', 'a.send_date AS send_date', 'a.requisition_date AS requisition_date', 'a.test_send_date AS test_send_date', 'a.test_status AS test_status', 'a.req_id AS req_id', 'a.sample_man_name AS sample_man', 'a.entry_user AS entry_user', 'j.hr_unit_name AS hr_unit_name', 'a.deleted_at AS deleted_at')->first();
+
         $data['requsitsize'] = DB::table('mr_stl_size_group as a')
             // ->select('b.id','c.size_qty')
             ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
             ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
             ->where('c.sql_req_id', $id)
             ->pluck('c.size_qty', 'b.mr_product_pallete_name');
-        // dd($requsitsize);
+
         $data['spl_man'] = DB::table('hr_as_basic_info as sample_man')->select('as_name')->where('associate_id', $data['splview']->sample_man)->first();
         $data['req_merchandiser'] = DB::table('hr_as_basic_info as sample_man')->select('as_name')->where('associate_id', $data['splview']->entry_user)->first();
         $data['stl'] = DB::table('mr_style as style')->select('stl_img_link', 'stl_id')->where('stl_no', $data['splview']->style)->first();
@@ -709,6 +724,8 @@ class sampleRequisitionController extends Controller
         DB::beginTransaction();
         try {
             $trackin_status=false;
+            $trackin_status_for_dev=false;
+            $trackin_status_for_bulk=false;
             if($request->sample_types=='2'||$request->sample_types=='3'){
                 $dev_query = DB::table('mr_sample_tracking_development_status_history');
                 if(isset($request->rawStatus)){
@@ -748,6 +765,7 @@ class sampleRequisitionController extends Controller
                 $buyer_status=$dev_data->where('role',6)->last()->status??null;
                 if($test_status=='1' && $buyer_status=='1'){
                     $trackin_status=true;
+                    $trackin_status_for_dev=true;
                 }
             }
             if($request->sample_types=='1'||$request->sample_types=='3'){
@@ -780,6 +798,7 @@ class sampleRequisitionController extends Controller
                 $sample_ids = explode(',', $sample_ids);
                 if(!empty($sample_ids)){
                     $trackin_status=true;
+                    $trackin_status_for_bulk=true;
                     $bulk_data=$bulk_query->where('req_id', $request->splid)->where('role',2)->get();
                     $bulk_data=collect($bulk_data);
 
@@ -787,8 +806,15 @@ class sampleRequisitionController extends Controller
                         $sample_status=$bulk_data->where('sample_id',$sample_id)->last()->status??0;
                         if($sample_status==0){
                             $trackin_status=false;
+                            $trackin_status_for_bulk=false;
                         }
                     }
+                }
+            }
+            if($request->sample_types=='3'){
+                $trackin_status=false;
+                if($trackin_status_for_bulk&&$trackin_status_for_dev){
+                    $trackin_status=true;
                 }
             }
             if($trackin_status){
@@ -874,13 +900,6 @@ class sampleRequisitionController extends Controller
             $development_data = DB::table('mr_sample_tracking_development_status_history')->where('req_id',$data->req_id)->get();
             $development_data = collect($development_data);
 
-            // $dev_data['material_status']=$development_data->where('role',1)->last();
-            // $dev_data['production_status']=$development_data->where('role',2)->last();
-            // $dev_data['buyer_dispatch_status']=$development_data->where('role',3)->last();
-            // $dev_data['test_send_status']=$development_data->where('role',4)->last();
-            // $dev_data['test_status']=$development_data->where('role',5)->last();
-            // $dev_data['buyer_status']=$development_data->where('role',6)->last();
-
             $dev_data['development_data']=$development_data;
         }
 
@@ -891,13 +910,6 @@ class sampleRequisitionController extends Controller
             ->select('a.*','b.sample_name')
             ->get();
             $bulk = collect($bulk);
-
-            // $sample_ids = explode(',', $data->sample_type);
-            // $bulk_data['sample_types'] = DB::table('mr_sample_type')->whereIn('sample_id', $sample_ids)->get();
-            // $bulk_data['production_status']=$bulk->where('role',1)->last();
-            // $bulk_data['other_status']=$bulk->where('role',2);
-
-            // $bulk_data['fail_sample']=DB::table('mr_sample_tracking_bulk_fail_trace')->where('req_id',$data->req_id)->get();
 
             $bulk_data['bulk']=$bulk;
         }

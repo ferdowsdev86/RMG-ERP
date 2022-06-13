@@ -704,7 +704,6 @@ class SalesContractController extends Controller
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
-
         $total_qty = collect($amend)->sum('contract_qty');
         $total_value = collect($amend)->sum('contract_value');
 
@@ -797,6 +796,7 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
+        // dd($request->all());
         $validator = Validator::make($request->all(), [
             'total_amend_qty' => 'required|max:45',
             'total_amend_value' => 'required|max:45',
@@ -812,37 +812,76 @@ class SalesContractController extends Controller
             DB::beginTransaction();
             try {
 
-                $previous_amend_no = SalesContractAmend::where('cm_sales_contract_id', $request->con_id)
-                    ->value(DB::raw('max(amend_no)'));
-                $amend = new SalesContractAmend();
+                if(isset($request->is_amend) && $request->is_amend == 1){
+                    $previous_amend_no = SalesContractAmend::where('cm_sales_contract_id', $request->con_id)
+                        ->value(DB::raw('max(amend_no)'));
+                    $amend = new SalesContractAmend();
 
-                $amend->amend_no = $previous_amend_no + 1;
-                $amend->elc_amend_date = date('Y-m-d');
-                $amend->contract_qty = $request->total_amend_qty;
-                $amend->contract_value = $request->total_amend_value;
-                $amend->cm_sales_contract_id = $request->con_id;
-                $amend->expire_date = $request->exp_date;
-                $amend->created_by = auth()->user()->id;
+                    $amend->amend_no = $previous_amend_no + 1;
+                    $amend->elc_amend_date = date('Y-m-d');
+                    $amend->contract_qty = $request->total_amend_qty;
+                    $amend->contract_value = $request->total_amend_value;
+                    $amend->cm_sales_contract_id = $request->con_id;
+                    $amend->expire_date = $request->exp_date;
+                    $amend->created_by = auth()->user()->id;
 
-                $amend->save();
-                $last_id = $amend->id;
-                if (!empty($request->order_id)) {
+                    $amend->save();
+                    $last_id = $amend->id;
+                    if (!empty($request->order_id)) {
 
-                    for ($i = 0; $i < sizeof($request->order_id); $i++) {
-                        SalesContractOrder::insert([
-                            'cm_sales_contract_id' => $request->con_id,
-                            'mr_order_entry_order_id' => $request->order_id[$i],
-                            'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
-                            'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
-                            'cm_sales_contract_amend_id' => $last_id,
-                        ]);
-                        
+                        for ($i = 0; $i < sizeof($request->order_id); $i++) {
+                            SalesContractOrder::insert([
+                                'cm_sales_contract_id' => $request->con_id,
+                                'mr_order_entry_order_id' => $request->order_id[$i],
+                                'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                'cm_sales_contract_amend_id' => $last_id,
+                            ]);
+                            
+                        }
                     }
+
+                    
+                    $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
+                    toastr()->success('Amendment Add Successfully');
+
+                }else{
+
+                    $prev_amend = SalesContractAmend::where('id', $request->amendment_id)->first();
+                    $prev_amend_qty = $prev_amend->contract_qty; 
+                    $prev_amend_value =$prev_amend->contract_value;
+                    $amend_qty =  $prev_amend->contract_qty + $request->total_amend_qty;
+                    $amend_value =  $prev_amend->contract_value + $request->total_amend_value;
+
+
+                    $amend = SalesContractAmend::findOrFail($request->amendment_id);
+                    $amend->contract_qty = $amend_qty;
+                    $amend->contract_value = $amend_value;
+                    $amend->updated_by = auth()->user()->id;
+
+                    $amend->save();
+                    
+                    if (!empty($request->order_id)) {
+
+                        for ($i = 0; $i < sizeof($request->order_id); $i++) {
+                            SalesContractOrder::insert([
+                                'cm_sales_contract_id' => $request->con_id,
+                                'mr_order_entry_order_id' => $request->order_id[$i],
+                                'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                'cm_sales_contract_amend_id' => $request->amendment_id,
+                            ]);
+                            
+                        }
+                    }
+
+                    
+                    $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
+                    toastr()->success('Amendment Updated');
+                    
                 }
 
                 DB::commit();
-                $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
-                toastr()->success('Amendment Add Successfully');
                 return redirect("merch/sales_contract/sales_contract_list");
 
             } catch (\Exception $e) {
@@ -858,21 +897,13 @@ class SalesContractController extends Controller
     public function salesContractReport(int $id)
     {
 
-        $sales = SalesContract::with('mr_buyer','mr_unit','amend')->where('id', $id)->first();
-
-
-
-        $total_dollar = 0;
-        if(!$sales->amend->isEmpty())
-        {
-            $total_dollar = collect($sales->amend)->sum('contract_value');
-        }
-        $sales->total_dollar = $total_dollar;
+        $sales = SalesContract::with('mr_buyer','mr_unit')->where('id', $id)->first();
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
-        ->where('amend_no', 0)
-        ->first();
-        // dd($amend);
+            ->get()->keyBy('id');
+        $sales->total_qty = collect($amend)->sum('contract_qty');
+        $sales->total_value = collect($amend)->sum('contract_value');
+
         $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([
                 "co.*",
@@ -880,24 +911,16 @@ class SalesContractController extends Controller
                 "m.order_id",
                 "m.order_qty",
                 "m.order_delivery_date",
-                "b.agent_fob",
-                's.stl_no','s.stl_description'
+                "b.agent_fob",'s.stl_no','s.stl_description'
             ])
             ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->where('co.cm_sales_contract_amend_id', $amend->id)
+            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->where('cm_sales_contract_id',$id)
             ->get();
-        foreach ($sales_order as $sales_con) {
-            $sales_con->po_delivery_date = DB::table("mr_purchase_order")
-                ->where('mr_order_entry_order_id', $sales_con->mr_order_entry_order_id)
-                ->orderBy('po_ex_fty', "DESC")
-                ->pluck('po_ex_fty')
-                ->first();
 
-        }
         $sales->last_order_delivery_date = collect($sales_order)->last()->order_delivery_date;
-
         return view('merch/salescontract/report',compact('sales','sales_order'));
     }
 }

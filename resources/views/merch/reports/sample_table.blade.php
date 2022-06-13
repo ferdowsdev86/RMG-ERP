@@ -2,11 +2,11 @@
     class="table table-bordered  table-head"
     style="
         width: 100%;
-        font-size: 14px;
+        font-size: 8px;
         text-align: center !important;
     "
     border="1"
-    cellpadding="5"
+    cellpadding="0"
 >
     <thead>
         <tr>

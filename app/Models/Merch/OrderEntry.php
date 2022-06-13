@@ -18,6 +18,7 @@ class OrderEntry extends Model
     'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id','tna_status'];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
+    protected static $costing_process = ['module'=>'Merchandising', 'name'=>'Order Costing Approval'];
 
     protected static $logAttributes = ['res_id', 'unit_id', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status','changed_unit_id'];
     protected static $logName = 'order';
@@ -111,8 +112,11 @@ class OrderEntry extends Model
 
     public static function getOrderListWithStyleResIdWise($resId=null)
     {
-        $query = OrderEntry::with(['style'])
-            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        $team = login_user_team();
+        $query = OrderEntry::whereHas('style',function($q) use ($team){
+            $q->whereIn('mr_team_id',$team);
+        });
+            // ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         if($resId != null){
             $query->where('res_id', $resId);
         }
@@ -132,6 +136,12 @@ class OrderEntry extends Model
     public static function getProcess()
     {
         $module = OrderEntry::$process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+
+    }
+    public static function getCostingProcess()
+    {
+        $module = OrderEntry::$costing_process;
         return ApprovalProcess::getApprovalProcessByNameModule($module);
 
     }

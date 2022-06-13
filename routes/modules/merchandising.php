@@ -11,6 +11,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 });
 
 Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-order-costing-approval-url','Merch\Style\OrderCostingApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-tna-email-url','Merch\TimeAction\TnaReportController@verify_approval_url')->withoutMiddleware(['auth']);
 
@@ -124,6 +125,11 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 		Route::post('/change-order-unit-approve-status', 'OrderUnitApprovalController@changeOrderUnitApproveStatus');
 		Route::post('/order-unit-bulk-process-approval', 'OrderUnitApprovalController@processBulkApproval');
 		Route::get('/order-details/{mca_id}', 'OrderUnitApprovalController@order_details');
+
+		Route::get('/costing-approval-list', 'OrderCostingApprovalController@index');
+		Route::post('/costing-approval-process-data', 'OrderCostingApprovalController@process_data');
+		Route::post('/change-costing-approve-status', 'OrderCostingApprovalController@changeOrderCostingApproveStatus');
+		Route::post('/costing-bulk-process-approval', 'OrderCostingApprovalController@processBulkApproval');
 	});
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Merch\Orders;
 
 use DB;
+use App\User;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
@@ -21,13 +22,16 @@ use App\Models\Merch\OrderTNAction;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Merch\BomOtherCosting;
+use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\MrCommonApproval;
+
 use App\Packages\QueryExtra\QueryExtra;
 use App\Exports\Merch\OrderCostingExport;
 use App\Models\Merch\OrderOperationNCost;
-
 use App\Models\Merch\StyleSpecialMachine;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\OrderCostingApprovalNotification;
 
 class CostingController extends Controller
 {
@@ -330,50 +334,76 @@ class CostingController extends Controller
 				"buyer_comission_percent" => $request->buyer_comission_percent,
 				"agent_comission_percent" => $request->agent_comission_percent
 			]);
-			$order = OrderEntry::findOrFail($input['order_id']);
-            $order->costing_status = 1;
-            $order->save();
-			if($order->costing_status == 1)
+			$order = OrderEntry::with('style')->findOrFail($input['order_id']);
+			
+			if($order)
 			{
-				MrTnaAction::where([
-					'tna_action_id'=>$input['order_id'],'tna_action_type'=>2,'mr_tna_library_id'=>3 //'tna_action_type'=>2 means order tna,'mr_tna_library_id'=>3 means order costing tna library
-				])->update([
-					'tna_action_date' => date('Y-m-d'),
-					'updated_by' => auth()->user()->id,
-				]);
+				$getBuyer = buyer_by_id();
+				if($input['costing_status'] == 2 && $order->costing_status == 0 ){
+					$order->update(['costing_status' => 2]);
+					$getProcess = OrderEntry::getCostingProcess();
+					if($getProcess != null && count($getProcess->active_process) > 0){
+						$firstStage = $getProcess->active_process[0];
+						$approval = [
+							'process_id' => $firstStage->id,
+							'approval_name' => 'order_costing',
+							'description' => 'Order Costing Approval',
+							'subject_type' => 'App\Models\Merch\OrderEntry',
+							'subject_id' => $order->order_id,
+							'causer_type' => 'App\User',
+							// 'causer_id' => auth()->user()->id,
+							'position' => 1,
+							'stage_status' => $firstStage->serial,
+							'permission' => $firstStage->permission,
+							'created_by' => auth()->user()->id,
+							'created_at' => date('Y-m-d H:i:s')
+						];
+						$buyer = (isset($getBuyer[$order->mr_buyer_b_id]) ? $getBuyer[$order->mr_buyer_b_id]->b_name : '');
+						$mail_notification_data = $approval;
+						$mail_notification_data['notifiable_type'] = 'order_costing';
+						$mail_notification_data['mail_subject'] = 'Buyer '.$buyer.' Order Costing Approval Notification - '.$order->order_code;
+						$mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$order->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
+						 pending for approval process. Please kindly click the below button to complete the approval process.';
+						
+						$notified_users = [];
+
+						// dd($mail_notification_data);
+						$users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
+							$q->where('mr_team_id',$order->style->mr_team_id);
+						})->get();
+						if(!$users->isEmpty())
+						{
+							foreach ($users as $user) {
+								array_push($notified_users,$user->id);
+								$mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
+								$user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+								
+							}
+						}
+						$approval['notified_id'] = implode(",",$notified_users);
+						MrCommonApproval::insertOrIgnore($approval);
+						$data['type'] = 'success';
+						$data['message'] = "Costing Send for Approval.";
+						Cache::forget('typewise_approval_count');
+					}
+
+					MrTnaAction::where([
+						'tna_action_id'=>$input['order_id'],'tna_action_type'=>2,'mr_tna_library_id'=>3 //'tna_action_type'=>2 means order tna,'mr_tna_library_id'=>3 means order costing tna library
+					])->update([
+						'tna_action_date' => date('Y-m-d'),
+						'updated_by' => auth()->user()->id,
+					]);
+				}else{
+					$data['type'] = 'success';
+					$data['message'] = "Partial Saved Costing Successfully.";
+				}
+				// $data['type'] = 'success';
+				// $data['message'] = "Costing Saved Successfully.";
+				
 			}
-			// $tna_id = OrderTNA::select('id')->where('order_id' , $input['order_id'])->first();
-			// $tna_lib_id = TnaLibrary::select('id')->where('type' ,2)->first();
 			
-			// $tna_status = 0;
-			// $tna_late_status=1;
-			// $tna_action_date = OrderTNAction::select('action_date')
-			// ->where([
-			// 	'mr_order_entry_order_id' => $tna_id->id,
-			// 	'mr_tna_library_id' => $tna_lib_id->id
-			// 	])->first();
-			// if(date($currentDate) >= date($tna_action_date->action_date)){
-			// 	$tna_status = 1;
-			// 	$tna_late_status=2;
-			// 	// dd($tna_action_date->action_date,$currentDate);
-			// }else{
-			// 	$tna_status = 1;
-			// 	$tna_late_status=1;
-			// }
-			
-			// OrderTNAction::where([
-			// 	'mr_order_entry_order_id' => $tna_id->id,
-			// 	'mr_tna_library_id' => $tna_lib_id->id
-			// 	])->update([
-			// 		'status' => $tna_status,
-			// 		'late_status' => $tna_late_status,
-			// 		'complete_date' => $currentDate
-			// ]);
-			
-            //log_file_write("Costing Successfully Save", $input['stl_id']);
+            log_file_write("Costing Successfully Save", $input['order_id']);
             DB::commit();
-	        $data['type'] = 'success';
-	        $data['message'] = "Costing Successfully Save.";
 	        return response()->json($data);
     	} catch (\Exception $e) {
     		DB::rollback();

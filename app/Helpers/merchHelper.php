@@ -515,8 +515,14 @@ if(!function_exists('mr_teams')){
     {
         return Cache::remember('mr_teams', Carbon::now()->addHour(12), function () {
             return DB::table('mr_teams')
-            ->get()->keyBy('user_id')->toArray();
+            ->get();
         });
+    }
+}
+if(!function_exists('login_user_team')){
+    function login_user_team()
+    {
+        return collect(auth()->user()->user_team)->pluck('id');
     }
 }
 

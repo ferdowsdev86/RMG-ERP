@@ -208,14 +208,6 @@
                     $sample_type_val = explode(',', $req_data->sample_type);
                     @endphp
 
-                    @if ($req_data->sample_types!='2')
-                        <div class="form-group has-float-label select-search-group">
-                        {{ Form::select('mr_sample_style[]', $sampleType, $sample_type_val , ['id'=>'mr_sample_style',
-                        'class'=> 'form-control ','multiple']) }}
-                        <label for="mr_sample_style"> Sample Type </label>
-                        </div>
-                    @endif
-
                     <div class="form-group">
                       <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
                         Update &nbsp;
@@ -239,8 +231,7 @@
 
                     <div class="form-group has-float-label">
                       <input type="text" id="stl_des" name="stl_des" value="{{$req_data->description}}"
-                        placeholder="Enter Value" class=" form-control" autocomplete="off" required="number"
-                        required-allowing="float" />
+                        placeholder="Enter Value" class=" form-control" autocomplete="off"/>
                       <label for="stl_des"> Style Description </label>
                     </div>
                     <div class="form-group has-float-label">
@@ -325,6 +316,15 @@
                   </div>
                 </div>
               </div>
+              @if ($req_data->sample_types!='2')
+                <div class="col-sm-3">
+                    <div class="form-group has-float-label select-search-group">
+                        {{ Form::select('mr_sample_style[]', $sampleType, $sample_type_val , ['id'=>'mr_sample_style',
+                        'class'=> 'form-control ','multiple']) }}
+                        <label for="mr_sample_style"> Sample Type </label>
+                    </div>
+                </div>
+              @endif
             </div>
           </form>
         </div>

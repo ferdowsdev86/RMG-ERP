@@ -81,11 +81,11 @@
                                       </div>
 
                                       <div class="form-group has-float-label has-required">
-                                            <input type="text" name="contract_qty" id="total_contract_qty" placeholder="Enter" class=" form-control"  data-validation ="required" value="{{$total_qty}}"  readonly />
+                                            <input type="text" name="total_contract_qty" id="total_contract_qty" placeholder="Enter" class=" form-control"  data-validation ="required" value="{{$total_qty}}"  readonly />
                                             <label for="total_contract_qty" > Contract Qty: </label>
                                       </div>
                                       <div class="form-group has-float-label has-required">
-                                            <input type="text" name="contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" />
+                                            <input type="text" name="total_contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" />
                                             <label for="total_contract_value" > Contract Value: </label>
                                       </div>
     
@@ -353,6 +353,7 @@
   */
     var sgmodal = $("#right_modal_item");
     $("body").on("click", "#modal_data", function(e) {
+
         order_num=0; //initialize order number
         var data= '';
         var table_head='';
@@ -370,10 +371,10 @@
 
             table_foot='<th width="20%" align="right"><b>Total :</b></th>\
                                 <th colspan="2" >\
-                                  <input type="text" name="total_qty" readonly="readonly" id="total_qty">\
+                                  <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty">\
                                 </th>\
                                 <th width="20%">\
-                                  <input type="text" name="total_value" readonly="readonly" id="total_value">\
+                                  <input type="text" name="total_amend_value" readonly="readonly" id="total_value">\
                                 </th>';
 
         var existing_orders= [];

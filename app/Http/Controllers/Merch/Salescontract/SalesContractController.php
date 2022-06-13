@@ -423,12 +423,12 @@ class SalesContractController extends Controller
 											<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
 											</a>
-											<a href=" . url('merch/sales_contract/amendment/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Amend\">
+											
 											<a href=" . url('merch/sales_contract/sales_contract_report/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Report\">
 											<center><i class=\"ace-icon fa fa-file icon-color-bom\"></i></center>
 
 											</a>
-											<a href=" . url('merch/sales_contract/sales_contract_edit/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+											<a href=" . url('merch/sales_contract/amendment/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Amend\">
 											<center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
 
 											</a>
@@ -797,10 +797,9 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
-         dd($request->all());
         $validator = Validator::make($request->all(), [
-            'contract_qty' => 'required|max:45',
-            'contract_value' => 'required|max:45',
+            'total_amend_qty' => 'required|max:45',
+            'total_amend_value' => 'required|max:45',
             // 'con_id' => 'required|max:11',
         ]);
 
@@ -818,11 +817,12 @@ class SalesContractController extends Controller
                 $amend = new SalesContractAmend();
 
                 $amend->amend_no = $previous_amend_no + 1;
-                $amend->elc_amend_date = $request->elc_date;
-                $amend->contract_qty = $request->contract_qty;
-                $amend->contract_value = $request->contract_value;
+                $amend->elc_amend_date = date('Y-m-d');
+                $amend->contract_qty = $request->total_amend_qty;
+                $amend->contract_value = $request->total_amend_value;
                 $amend->cm_sales_contract_id = $request->con_id;
                 $amend->expire_date = $request->exp_date;
+                $amend->created_by = auth()->user()->id;
 
                 $amend->save();
                 $last_id = $amend->id;
@@ -842,7 +842,7 @@ class SalesContractController extends Controller
 
                 DB::commit();
                 $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
-                toastr()->success('Successfully delete record');
+                toastr()->success('Amendment Add Successfully');
                 return redirect("merch/sales_contract/sales_contract_list");
 
             } catch (\Exception $e) {

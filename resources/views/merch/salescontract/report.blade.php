@@ -44,10 +44,13 @@
                                 <tr>
                                     <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>CONTRACT</b></td>
                                     <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>#  {{ $sales->lc_contract_no }}</b></td>
+                                    <td rowspan="2" style="text-align:right;">
+                                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ asset($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Date</b></td>
-                                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ date('d-m-Y',strtotime('-21 days',strtotime($sales->last_order_delivery_date))) }} </b></td>
+                                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ date('d-m-Y',strtotime('+21 days',strtotime($sales->last_order_delivery_date))) }} </b></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -95,8 +98,8 @@
                             <tr>
                                 <td>
                                     <p><b>
-                                        This contract of purchase of readymade garments is made between the buyer and the seller as above on {{ date('d-m-Y',strtotime('-21 days',strtotime($sales->last_order_delivery_date))) }}. 
-                                        Now, total contract value is  US$ {{ number_format($sales->total_dollar,2,'.',',') }}.This contract involves sale / export of readymade garments manufactured in Bangladesh for export to Buyer on DAP/DDU/							
+                                        This contract of purchase of readymade garments is made between the buyer and the seller as above on {{ date('d-m-Y',strtotime('+21 days',strtotime($sales->last_order_delivery_date))) }}. 
+                                        Now, total contract value is  US$ {{ number_format($sales->total_value,2,'.',',') }}.This contract involves sale / export of readymade garments manufactured in Bangladesh for export to Buyer on DAP/DDU/							
                                         FOB/CFR /CIF/FCA/CPT till DC basis out of the necessary fabric and trimmings to be supplied by the seller in accordance with Buyer's specification.						
                                     </b></p>
                                 </td>
@@ -151,11 +154,6 @@
                                         <td></td>
                                         <td></td>
                                     </tr>
-                                    @php
-                                    $total_qty += $item->order_qty;
-                                    $total_amount +=  $item->contract_value;
-                                    $last_date = $item->order_delivery_date;
-                                    @endphp
                                     @endforeach
                                 @else
                                 <tr><td colspan="13" class="text-center">No Data Found</td></tr>
@@ -163,9 +161,9 @@
                                 
                                 <tr>
                                     <td colspan="4" class="text-right"><b>Total Quantity in PCS</b></td>
-                                    <td class="text-right"><b>{{ number_format($total_qty,2,'.',',') }}</b></td>
+                                    <td class="text-right"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
                                     <td colspan="5" class="text-right"><b>Total Amount in US$</b></td>
-                                    <td class="text-right"><b>{{ number_format($total_amount,2,'.',',') }}</b></td>
+                                    <td class="text-right"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
                                     <td colspan="2"></td>
                                 </tr>
                             </tbody>
@@ -180,7 +178,7 @@
                                 <tr>
                                     <td>(02)</td>
                                     <td>Expiry Date</td>
-                                    <td><b>{{ $last_date ? date('d-m-Y', strtotime("+6 months", strtotime($last_date))) : '' }}</b></td>
+                                    <td><b>{{ date('d-m-Y',strtotime('+21 days',strtotime($sales->last_order_delivery_date))) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>(03)</td>

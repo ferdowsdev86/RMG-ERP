@@ -66,9 +66,11 @@
                                       </div>
     
                                       <div class="form-group">
-                                        <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_item" style="width:100%;border-radius: 5px;">Add Order</button>
-                                        
-                                    </div>
+                                        <input type="hidden" name="con_id" value="{{$sales->id}}">
+                                        <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_item" style="width:49%;border-radius: 5px;">Add Order</button>
+                                        <button type="submit" class="btn btn-sm btn-success"  style="width:49%;border-radius: 5px;">Submit</button>
+
+                                      </div>
     
                                   </div>
                                   <div class="col-md-4">
@@ -79,19 +81,19 @@
                                       </div>
 
                                       <div class="form-group has-float-label has-required">
-                                            <input type="text" name="contract_qty" id="contract_qty" placeholder="Enter" class=" form-control"  data-validation ="required" value="{{$amend->contract_qty}}" readonly />
-                                            <label for="contract_qty" > Contract Qty: </label>
+                                            <input type="text" name="total_contract_qty" id="total_contract_qty" placeholder="Enter" class=" form-control"  data-validation ="required" value="{{$total_qty}}"  readonly />
+                                            <label for="total_contract_qty" > Contract Qty: </label>
                                       </div>
                                       <div class="form-group has-float-label has-required">
-                                            <input type="text" name="contract_value" id="contract_value"  placeholder="Enter" class="contract_value form-control"  data-validation ="required" value="{{$amend->contract_value}}"/>
-                                            <!-- <strong id="contract_value_suggestion"></strong> --> 
-                                            <label for="contract_value" > Contract Value: </label>
+                                            <input type="text" name="total_contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" />
+                                            <label for="total_contract_value" > Contract Value: </label>
                                       </div>
     
                                       <div class="form-group has-float-label has-required">
-                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control datepicker" value="{{$amend->elc_amend_date}}" readonly=/>
+                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control datepicker"  readonly=/>
                                           <label for="elc_date" > Contract Issue Date: </label>
                                       </div>
+                                      
                                   </div>
                                   <div class="col-md-4 ">
     
@@ -104,136 +106,107 @@
                                             <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
                                         </div>
                                       </div>
-                                  </div>
-                          </div>
+                                      <div class="form-group ">
+                                       
+                                          <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="is_amend" >Amendment: </label>
     
-                          {{-- <div class="row">
-                            <div class="col-md-12 form-horizontal">
-                                <div class="tabbable">
-                                  <ul class="nav nav-tabs">
-                                      <li class="active">
-                                          <a data-toggle="tab" href="#merch" aria-expanded="true">Optional</a>
-                                      </li>
-    
-    
-                                  </ul>
-                                  <div class="tab-content">
-                                    <!-- merch -->
-                                      <div id="merch" class="tab-pane in active">
-    
-                                        <div class="row form-group">
-    
-                                          <div class="col-xs-6 col-sm-4">
-                                              <div class="form-group has-float-label">
-                                                  <input type="text" name="exp_date" id="exp_date" value="{{$amend->expire_date}}" placeholder="Enter" class=" form-control datepicker"/>
-                                                  <label for="exp_date" > Expire Date: </label>
-                                              </div>
-                                              
-                                              <div class="form-group has-float-label">
-                                                  <input type="text" name="remark" id="remark" placeholder="Enter" class="form-control" value="{{$sales->remarks}}"/>
-                                                  <label for="remark" > Remarks: </label>
-                                              </div>
-                                          </div>
-                                          <div class="col-xs-6 col-sm-4">
-                                              <div class="row">
-                                                <div class="col-sm-9 ">
-                                                  <div class="form-group has-float-label">
-                                                    <input type="text" class="form-control" id="initial_value" name="initial_value" value="{{$sales->initial_value}}" placeholder="Enter" style="height: 32px;"  autocomplete="off">
-                                                    <label for="initial_value"> Initial Value:  </label>
-                                                  </div>   
-                                                </div>
-                                                <div class="col-sm-3">
-                                                  <div class="form-group has-float-label select-search-group">  
-                                                    {{ Form::select('currency', array('USD'=>'$ USD', 'EUR'=>'€ EUR','GBP'=>'£ GBP','Tk'=>'৳ Tk'), $sales->currency_type, ['placeholder'=>'Select','class'=> '', 'data-validation' => 'required']) }}
-                                                  </div>   
-                                              </div>
-                                            </div> 
-                                              
-                                            <div class="form-group has-float-label select-search-group">
-                                              {{ Form::select('lc_bank', $bank, $sales->lc_open_bank_id, ['placeholder'=>'Select','class'=> 'form-control']) }}
-                                              <label for="lc_bank" >Buyer Bank: </label>
-              
-                                            </div>
-                                              
-                                          </div>
-
-
-                                          <div class="col-xs-6 col-sm-4 col-sm-offset-1">
-
-                                              <div class="form-group has-float-label select-search-group">
-                                                {{ Form::select('btb_bank', $bank, $sales->btb_bank_id, ['placeholder'=>'Select','class'=> 'form-control col-xs-12']) }}
-                                                <label for="btb_bank" >BTB Bank: </label>
-                
-                                              </div>
-                                          </div>
+                                          <div class="col-sm-6">
+                                            <input type="checkbox" name="is_amend" class="form-check-input is_amend" value="1" id="is_amend">
+                                            <input type="hidden" name="amendment_id" value="0" id="amendment_id" >
+                                            
                                         </div>
                                       </div>
-                                    </div>
-                                </div>
-                            </div>
-                          </div> --}}
-    
-                          <div class="row">
-                            <div class="col-md-12" style="margin-top: 20px;">
-                                
-                                  <table  class="table table-responsive table-bordered" >
-                                    <thead>
-                                        <tr>
-                                          <th width="30%">Order Number</th>
-                                          <th width="30%">Qty</th>
-                                          <th width="30%">FOB</th>
-                                          <th width="30%">Value</th>
-                                        <tr>
-                                    </thead>
-    
-                                    <tbody id="">
-                                      <?php $qty=0; $order_val=0;?>
-                                      @foreach($sales_order as $order)
-                                        <tr class="edit_rows" id="{{$order->mr_order_entry_order_id}}">
-                                          <td width="20%">
-                                          {{$order->order_code}}</td>
-                                          <td width="20%">{{$order->order_qty}}</td>
-                                          <td width="20%">{{$order->agent_fob}}</td>
-                                          <td width="20%">
-                                          {{$order_value=$order->agent_fob*$order->order_qty}}</td>
-                                        </tr>
-    
-                                        <?php $qty+=$order->order_qty;
-                                              $order_val+=$order_value; ?>
-                                      @endforeach
-                                    </tbody>
-                                    <tbody id="order_list_des">
                                       
-                                    </tbody>
-                                    <tfoot>
-                                        <th width="20%" align="right"><b>Total :</b></th>
-                                        <th colspan="2" >
-                                          <input type="text" name="total_qty" readonly="readonly" id="total_qty" value="{{$qty}}">
-                                        </th>
-    
-                                        <th width="20%">
-                                          <input type="text" name="total_value" readonly="readonly" id="total_value" value="{{$order_val}}">
-                                        </th>
-                                    </tfoot>
-                                  </table>
-    
-                                
+                                  </div>
+                          </div>
+                          <br>
+                          <div class="row">
+                            <div class="col-md-12 form-horizontal table-responsive">
+                              <table class="table table-bordered table-striped">
+                                <thead id="table_head" ></thead>
+                                <tbody id="order_list_des"></tbody>
+                                <tfoot id="table_foot"></tfoot>
+
+                              </table>
                             </div>
                           </div>
-    
-                          <div class="clearfix form-actions">
-                              <div class="col-sm-offset-4 col-sm-4">
-                                <input type="hidden" name="con_id" value="{{$sales->id}}">
-                                  <button class="btn btn-sm btn-success" type="submit">
-                                      <i class="ace-icon fa fa-check bigger-110"></i> Submit
-                                  </button>
-    
-                                  &nbsp; &nbsp; &nbsp;
-                                  {{-- <button class="btn btn-sm" type="reset">
-                                      <i class="ace-icon fa fa-undo bigger-110"></i> Reset
-                                  </button> --}}
+                          <br>
+                          <div class="row">
+                            <div class="col-md-12 form-horizontal">
+                              
+                              <div class="p-3">
+  						
+                                  <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
+                                    @foreach ($amend as $key => $info)
+                                    <li class="nav-item" >
+                                      <a data-toggle="tab" data-amendment-no="{{$info->amend_no}}" data-amend_id="{{$info->id}}"  class="amend-active-tav nav-link {{ $info->amend_no == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info->amend_no}}">
+                                        <i class="green ace-icon fa fa-list bigger-120"></i>
+                                      Amend No: <span style="font-weight: 600">{{ $info->amend_no}}</span>
+                                      </a>
+                                    </li>
+                                    @endforeach
+                                  </ul>
+                                <hr>
+                                <div class="tabbable">
+                                  
+                                  <div class="tab-content no-border" >
+                                    
+                                    @foreach ($amendData as $key1 => $order)
+                                      <div id="tab_{{$order->amend_no}}" class="tab-pane{{ $order->amend_no == 0 ? ' in active' : '' }}">
+                                        <div class="col-sm-12 table-responsive p-0">
+                                          <table class="table table-bordered table-striped">
+                                              <thead>
+                                                      <tr>
+                                                        <th width="30%">Order Number</th>
+                                                        <th width="30%">FOB</th>
+                                                        <th width="30%">Qty</th>
+                                                        <th width="30%">Value</th>
+                                                      <tr>
+                                                  </thead>
+                                              <tbody id="">
+                                                <?php $amend_qty=0; $amend_order_val=0;?>
+                                                      @foreach($order->details as $key1 => $data)
+                                                        <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
+                                                          <td width="20%">{{$data->order_code}}</td>
+                                                          <td width="20%">{{$data->agent_fob}}</td>
+                                                          <td width="20%">{{$data->order_qty}}</td>
+                                                          <td width="20%">{{$order_value=$data->agent_fob*$data->order_qty}}</td>
+                                                        </tr>
+                    
+                                                        <?php $amend_qty+=$data->order_qty;
+                                                              $amend_order_val+=$order_value; ?>
+                                                      @endforeach
+                                                  </tbody>
+                                              
+              
+                                                  <tfoot>
+                                                      <th width="20%" align="right" colspan="2" ><b>Total :</b></th>
+                                                      <th >{{$amend_qty}}</th>
+                  
+                                                      <th width="20%">{{$amend_order_val}}</th>
+                                                  
+                                                  </tfoot>
+                                              
+                                          </table>
+                                        </div>
+                                    </div>
+                                    @endforeach<!-- /#home -->
+                                  </div>
+                                </div>
                               </div>
+
+                            </div>
                           </div>
+                          {{-- <div class="clearfix form-actions">
+                            <div class="col-sm-offset-4 col-sm-4">
+                              <input type="hidden" name="con_id" value="{{$sales->id}}">
+                                <button class="btn btn-sm btn-success" type="submit">
+                                    <i class="ace-icon fa fa-check bigger-110"></i> Submit
+                                </button>
+  
+                                
+                            </div>
+                        </div> --}}
             </form>
             </div>
 
@@ -270,10 +243,6 @@
 
             </div>
 
-            {{--       <div class="modal-footer">--}}
-            {{--        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>--}}
-            {{--        <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>--}}
-            {{--      </div>--}}
 
         </div>
     </div>
@@ -283,7 +252,17 @@
 
 <script type="text/javascript">
   $(document).ready(function(){
+    // console.log($('#pills-tab li.active').data('amend_id'));
 
+    var amendment_id = $('#pills-tab li a.active').data('amend_id');
+    $("#amendment_id").val(amendment_id);
+
+    
+    $(".amend-active-tav").on("click", function(e){
+      amendment_id = $(this).data('amend_id');
+      $("#amendment_id").val(amendment_id);
+    });
+    
     var order_num=0;
 
     function makeReadOnly(){
@@ -311,6 +290,7 @@
       * -----------------------
       */
     $("#add_order_button").on("click", function(e){
+
         var selected_option= $("#c_number_by option:selected").text();
 
             $("#order_list_des").html("");
@@ -401,10 +381,10 @@
 
             table_foot='<th width="20%" align="right"><b>Total :</b></th>\
                                 <th colspan="2" >\
-                                  <input type="text" name="total_qty" readonly="readonly" id="total_qty">\
+                                  <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty">\
                                 </th>\
                                 <th width="20%">\
-                                  <input type="text" name="total_value" readonly="readonly" id="total_value">\
+                                  <input type="text" name="total_amend_value" readonly="readonly" id="total_value">\
                                 </th>';
 
         var existing_orders= [];
@@ -461,6 +441,7 @@
         $("#order_list_des").html(data);
         $("#total_qty").val(sum_qty);
         $("#total_value").val(sum_value);
+
 
         if(contractText == "In House"){
             $("#contract_qty").val(sum_qty);
@@ -638,6 +619,8 @@
         }
     }
 });
+
+
 
 </script>
 @endpush

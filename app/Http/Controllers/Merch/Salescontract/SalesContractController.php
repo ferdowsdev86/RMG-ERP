@@ -432,15 +432,15 @@ class SalesContractController extends Controller
 											<center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
 
 											</a>
-											<a href=" . url('merch/sales_contract/sales_contract_delete/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
-											<center><i class=\"ace-icon fa fa-trash icon-color-delete\"></i></center>
-
-											</a>
+											
 
 										</div>
 
 									</div></center>";
+                // <a href=" . url('merch/sales_contract/sales_contract_delete/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
+                // <center><i class=\"ace-icon fa fa-trash icon-color-delete\"></i></center>
 
+                // </a>
                 // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
                 // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
 
@@ -520,38 +520,6 @@ class SalesContractController extends Controller
         // dd($orderLists);
 
         return view('merch.salescontract.salescontract_edit', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'sales_order', 'orderLists'));
-    }
-
-    public function view1($id)
-    {
-        $buyer = Buyer::pluck('b_name', 'b_id');
-        $country = Country::pluck('cnt_name', 'cnt_id');
-        $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
-        $sales = SalesContract::where('id', $id)->first();
-        // dd($sales);
-
-        $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
-            ->where('amend_no', 0)
-            ->first();
-        // dd($amend);
-        $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",
-            ])
-            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->where('co.cm_sales_contract_amend_id', $amend->id)
-            ->get();
-        
-
-        // dd($orderLists);
-
-        return view('merch.salescontract.salesContractView', compact('buyer', 'unit', 'sales', 'amend', 'sales_order'));
     }
 
     public function view($id)
@@ -728,70 +696,10 @@ class SalesContractController extends Controller
             return $q;
         });
 
-        return view('merch.salescontract.salescontract_amend_old', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value'));
+        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value'));
     }
 
-    public function amendmentForm2($id)
-    {
-        $buyer = Buyer::pluck('b_name', 'b_id');
-        $bank = Bank::pluck('bank_name', 'id');
-        $country = Country::pluck('cnt_name', 'cnt_id');
-        $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
-        $sales = SalesContract::where('id', $id)->first();
-        // dd($sales);
-
-        $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
-            ->where('amend_no', 0)
-            ->first();
-        // dd($amend);
-        $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",
-            ])
-            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->where('co.cm_sales_contract_amend_id', $amend->id)
-            ->get();
-        foreach ($sales_order as $sales_con) {
-            $sales_con->po_delivery_date = DB::table("mr_purchase_order")
-                ->where('mr_order_entry_order_id', $sales_con->mr_order_entry_order_id)
-                ->orderBy('po_ex_fty', "DESC")
-                ->pluck('po_ex_fty')
-                ->first();
-
-        }
-
-        $orderLists = DB::table('cm_sales_contract_order AS sco')
-            ->select(
-                "sco.*",
-                "o.order_code",
-                "o.order_id",
-                "o.order_qty",
-                "b.agent_fob",
-                "st.stl_no as style_no",
-                "o.order_delivery_date"
-            )
-            ->leftJoin('mr_order_entry AS o', 'o.order_id', 'sco.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'sco.mr_order_entry_order_id')
-            ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'o.mr_style_stl_id')
-            ->where('sco.cm_sales_contract_amend_id', $amend->id)
-            ->get();
-        foreach ($orderLists as $eachOrder) {
-            $eachOrder->po_delivery_date = DB::table("mr_purchase_order")
-                ->where('mr_order_entry_order_id', $eachOrder->order_id)
-                ->orderBy('po_ex_fty', "DESC")
-                ->pluck('po_ex_fty')
-                ->first();
-
-        }
-
-        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'sales_order', 'orderLists'));
-    }
+    
 
     //amendment store
     public function amendmentStore(Request $request)
@@ -882,7 +790,7 @@ class SalesContractController extends Controller
                 }
 
                 DB::commit();
-                return redirect("merch/sales_contract/sales_contract_list");
+                return redirect()->back();
 
             } catch (\Exception $e) {
                 DB::rollback();

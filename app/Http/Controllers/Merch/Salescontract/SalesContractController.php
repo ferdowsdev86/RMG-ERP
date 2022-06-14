@@ -82,7 +82,62 @@ class SalesContractController extends Controller
     # Order list
     public function getOrderListForAmendment(Request $request)
     {
+        $list = "";
+        $amendmentId = $request->amendment_id;
+        $amendOderList = DB::table('cm_sales_contract_order')
+        ->where('cm_sales_contract_amend_id',$amendmentId)
+        ->pluck('mr_order_entry_order_id')
+        ->toArray();
 
+        
+        if($request->is_amend != 1){
+            $orderList = DB::table('mr_order_entry AS m')
+                ->select(
+                    'm.order_code',
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.mr_style_stl_id",
+                    "m.order_delivery_date",
+                    "st.stl_no as style_no",
+                    "b.agent_fob"
+                )
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+                ->where('m.mr_buyer_b_id', $request->buyer_id)
+                ->where('m.unit_id', $request->unit_id)
+                ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
+                ->where('m.order_qty', '>', 0)
+                ->get();
+            
+            $list = view('merch.salescontract.order_list_amend', compact('orderList','amendOderList'))->render();
+        }else{
+            $orderList = DB::table('mr_order_entry AS m')
+                ->select(
+                    'm.order_code',
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.mr_style_stl_id",
+                    "m.order_delivery_date",
+                    "st.stl_no as style_no",
+                    "b.agent_fob"
+                )
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+                ->where('m.mr_buyer_b_id', $request->buyer_id)
+                ->where('m.unit_id', $request->unit_id)
+                ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->pluck('mr_order_entry_order_id'))
+                ->where('m.order_qty', '>', 0)
+                ->get();
+
+            $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
+        }
+            
+
+        return $list;
+    }
+
+    public function getOrderListForAmendment1(Request $request)
+    {
         $pre_amended_order = DB::table('cm_sales_contract AS sc')
             ->leftJoin('cm_sales_contract_order AS sco', 'sco.cm_sales_contract_id', 'sc.id')
             ->where('sco.cm_sales_contract_id', '=', $request->sales_contract_id)

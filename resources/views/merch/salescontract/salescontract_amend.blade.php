@@ -229,17 +229,19 @@
                     <i class="las la-chevron-left"></i>
                 </a>
                 <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <div>
+                  <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Cancel</button>
+                  
+              </div>
+                
+                
             </div>
             <div class="modal-body">
+              
                 <div class="modal-content-result" id="content-result"></div>
 
-                <div>
-                    <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                    <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
-                </div>
+                
 
             </div>
 
@@ -262,7 +264,22 @@
       amendment_id = $(this).data('amend_id');
       $("#amendment_id").val(amendment_id);
     });
+
+
     
+    var is_amend = 0;
+    $("#is_amend").on("click", function(e){
+        if($('#is_amend').prop('checked')) {
+          is_amend = 1;
+          console.log('checked '+is_amend)
+      } else {
+        is_amend = 0;
+        console.log('not checked '+is_amend)
+      }
+    });
+
+    var base_url = $("#base_url").val();
+
     var order_num=0;
 
     function makeReadOnly(){
@@ -297,12 +314,20 @@
 
             var b_id = $('#buyer').val();
             var unit  = $("#unit").val();
+
+            
+
             if(b_id != '' && unit!=''){
                 // Action Element list
                 $.ajax({
-                    url : "{{ url('merch/sales_contract/getorderlist') }}",
+                    url : "{{ url('merch/sales_contract/getorderlist_for_amend') }}",
                     type: 'get',
-                    data: {buyer_id:b_id,unit_id:unit},
+                    data: {
+                      buyer_id:b_id,
+                      unit_id:unit,
+                      is_amend:is_amend,
+                      amendment_id:amendment_id
+                    },
                     success: function(data)
                     {
                         if(data!=""){
@@ -323,41 +348,7 @@
     });
 
 
-    /*
-         * MODAL ITEM BASED ON BUYER & UNIT
-         * -----------------------
-         */
-         $("#buyer,#unit").on("click",function(){
-
-            $("#content-result").html("<span>No Order Found, Please select Buyer and Unit</span>");
-            $("#order_list_des").html("");
-
-            var b_id = $('#buyer').val();
-            var unit  = $("#unit").val();
-            if(b_id != '' && unit!=''){
-                // Action Element list
-                $.ajax({
-                    url : "{{ url('merch/sales_contract/getorderlist') }}",
-                    type: 'get',
-                    data: {buyer_id:b_id,unit_id:unit},
-                    success: function(data)
-                    {
-                        if(data!=""){
-                            $("#content-result").html(data);
-                        }
-
-                    },
-                    error: function()
-                    {
-                        $("#content-result").html("<span>No Order, Please select Buyer and Unit</span>");
-                    }
-                });
-            }
-            else{
-                $("#content-result").html("<span>No Order, Please select Buyer and Unit </span>");
-                $("#order_list_des").html("");
-            }
-        });
+    
  /*
   * SHOW DATA AFTER MODAL HIDE
   * -----------------------

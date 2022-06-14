@@ -111,7 +111,8 @@
                                           <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="is_amend" >Amendment: </label>
     
                                           <div class="col-sm-6">
-                                            <input type="checkbox" class="form-check-input" id="is_amend" checked>
+                                            <input type="checkbox" name="is_amend" class="form-check-input is_amend" value="1" id="is_amend">
+                                            <input type="hidden" name="amendment_id" value="0" id="amendment_id" >
                                             
                                         </div>
                                       </div>
@@ -137,8 +138,8 @@
   						
                                   <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                     @foreach ($amend as $key => $info)
-                                    <li class="nav-item" class="active">
-                                      <a data-toggle="tab" class="nav-link {{ $info->amend_no == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info->amend_no}}">
+                                    <li class="nav-item" >
+                                      <a data-toggle="tab" data-amendment-no="{{$info->amend_no}}" data-amend_id="{{$info->id}}"  class="amend-active-tav nav-link {{ $info->amend_no == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info->amend_no}}">
                                         <i class="green ace-icon fa fa-list bigger-120"></i>
                                       Amend No: <span style="font-weight: 600">{{ $info->amend_no}}</span>
                                       </a>
@@ -149,7 +150,7 @@
                                 <div class="tabbable">
                                   
                                   <div class="tab-content no-border" >
-                                    <?php $amend_qty=0; $amend_order_val=0;?>
+                                    
                                     @foreach ($amendData as $key1 => $order)
                                       <div id="tab_{{$order->amend_no}}" class="tab-pane{{ $order->amend_no == 0 ? ' in active' : '' }}">
                                         <div class="col-sm-12 table-responsive p-0">
@@ -163,7 +164,7 @@
                                                       <tr>
                                                   </thead>
                                               <tbody id="">
-                                                      
+                                                <?php $amend_qty=0; $amend_order_val=0;?>
                                                       @foreach($order->details as $key1 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
                                                           <td width="20%">{{$data->order_code}}</td>
@@ -228,17 +229,19 @@
                     <i class="las la-chevron-left"></i>
                 </a>
                 <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <div>
+                  <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Cancel</button>
+                  
+              </div>
+                
+                
             </div>
             <div class="modal-body">
+              
                 <div class="modal-content-result" id="content-result"></div>
 
-                <div>
-                    <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                    <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
-                </div>
+                
 
             </div>
 
@@ -251,6 +254,31 @@
 
 <script type="text/javascript">
   $(document).ready(function(){
+    // console.log($('#pills-tab li.active').data('amend_id'));
+
+    var amendment_id = $('#pills-tab li a.active').data('amend_id');
+    $("#amendment_id").val(amendment_id);
+
+    
+    $(".amend-active-tav").on("click", function(e){
+      amendment_id = $(this).data('amend_id');
+      $("#amendment_id").val(amendment_id);
+    });
+
+
+    
+    var is_amend = 0;
+    $("#is_amend").on("click", function(e){
+        if($('#is_amend').prop('checked')) {
+          is_amend = 1;
+          console.log('checked '+is_amend)
+      } else {
+        is_amend = 0;
+        console.log('not checked '+is_amend)
+      }
+    });
+
+    var base_url = $("#base_url").val();
 
     var order_num=0;
 
@@ -286,12 +314,20 @@
 
             var b_id = $('#buyer').val();
             var unit  = $("#unit").val();
+
+            
+
             if(b_id != '' && unit!=''){
                 // Action Element list
                 $.ajax({
-                    url : "{{ url('merch/sales_contract/getorderlist') }}",
+                    url : "{{ url('merch/sales_contract/getorderlist_for_amend') }}",
                     type: 'get',
-                    data: {buyer_id:b_id,unit_id:unit},
+                    data: {
+                      buyer_id:b_id,
+                      unit_id:unit,
+                      is_amend:is_amend,
+                      amendment_id:amendment_id
+                    },
                     success: function(data)
                     {
                         if(data!=""){
@@ -312,48 +348,13 @@
     });
 
 
-    /*
-         * MODAL ITEM BASED ON BUYER & UNIT
-         * -----------------------
-         */
-         $("#buyer,#unit").on("click",function(){
-
-            $("#content-result").html("<span>No Order Found, Please select Buyer and Unit</span>");
-            $("#order_list_des").html("");
-
-            var b_id = $('#buyer').val();
-            var unit  = $("#unit").val();
-            if(b_id != '' && unit!=''){
-                // Action Element list
-                $.ajax({
-                    url : "{{ url('merch/sales_contract/getorderlist') }}",
-                    type: 'get',
-                    data: {buyer_id:b_id,unit_id:unit},
-                    success: function(data)
-                    {
-                        if(data!=""){
-                            $("#content-result").html(data);
-                        }
-
-                    },
-                    error: function()
-                    {
-                        $("#content-result").html("<span>No Order, Please select Buyer and Unit</span>");
-                    }
-                });
-            }
-            else{
-                $("#content-result").html("<span>No Order, Please select Buyer and Unit </span>");
-                $("#order_list_des").html("");
-            }
-        });
+    
  /*
   * SHOW DATA AFTER MODAL HIDE
   * -----------------------
   */
     var sgmodal = $("#right_modal_item");
     $("body").on("click", "#modal_data", function(e) {
-
         order_num=0; //initialize order number
         var data= '';
         var table_head='';
@@ -431,6 +432,7 @@
         $("#order_list_des").html(data);
         $("#total_qty").val(sum_qty);
         $("#total_value").val(sum_value);
+
 
         if(contractText == "In House"){
             $("#contract_qty").val(sum_qty);

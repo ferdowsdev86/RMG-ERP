@@ -163,7 +163,6 @@
                                     </div>
                                 </div>
                                 <div class="col-sm-3 sample-type">
-
                                     <div class="form-group has-float-label select-search-group has-required">
                                         {{ Form::select('mr_sample_style[]', $sampleType, null, [
                                             'id' => 'mr_sample_style',
@@ -173,12 +172,6 @@
                                         <label for="mr_sample_style"> Sample Type </label>
                                     </div>
                                 </div>
-
-                                {{-- <div class="col-sm-3">
-                                        <button type="display" class="btn btn-primary btn-sm "><i class="fa fa-search"></i>
-                                            Style Search</button>
-
-                                    </div> --}}
                             </div>
                             <div class="row">
                                 <div class="col-sm-9">
@@ -196,7 +189,7 @@
                                                     dd($buyer);
                                                 @endphp --}}
                                             <div class="form-group has-required has-float-label select-search-group">
-                                                {{ Form::select('s_type', [1 => 'Bulk', 2 => 'Development', 3 => 'Bulk & Development'], null, ['placeholder' => 'Select Sample', 'id' => 's_type', 'class' => 'form-control', 'required' ,  'onchange' => "getSample()"]) }}
+                                                {{ Form::select('s_type', [1 => 'Bulk', 2 => 'Development', 3 => 'Bulk & Development'], null, ['placeholder' => 'Select Sample', 'id' => 's_type', 'class' => 'form-control', 'required' => 'required' ,  'onchange' => "getSample()"]) }}
                                                 <label for="s_type"> Sample</label>
                                             </div>
 
@@ -269,7 +262,7 @@
                                         <div class="col-sm-4 has-required" id="buyerSection">
 
                                             <div class="form-group has-float-label has-required">
-                                                <input type="number" id="stl_code" name="stl_code" placeholder="Enter Value"
+                                                <input type="text" id="stl_code" name="stl_code" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
                                                 <label for="stl_code"> Style Code </label>

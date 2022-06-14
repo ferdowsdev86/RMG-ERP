@@ -111,7 +111,8 @@
                                           <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="is_amend" >Amendment: </label>
     
                                           <div class="col-sm-6">
-                                            <input type="checkbox" class="form-check-input" id="is_amend" checked>
+                                            <input type="checkbox" name="is_amend" class="form-check-input is_amend" value="1" id="is_amend">
+                                            <input type="hidden" name="amendment_id" value="0" id="amendment_id" >
                                             
                                         </div>
                                       </div>
@@ -137,8 +138,8 @@
   						
                                   <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                     @foreach ($amend as $key => $info)
-                                    <li class="nav-item" class="active">
-                                      <a data-toggle="tab" class="nav-link {{ $info->amend_no == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info->amend_no}}">
+                                    <li class="nav-item" >
+                                      <a data-toggle="tab" data-amendment-no="{{$info->amend_no}}" data-amend_id="{{$info->id}}"  class="amend-active-tav nav-link {{ $info->amend_no == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info->amend_no}}">
                                         <i class="green ace-icon fa fa-list bigger-120"></i>
                                       Amend No: <span style="font-weight: 600">{{ $info->amend_no}}</span>
                                       </a>
@@ -149,7 +150,7 @@
                                 <div class="tabbable">
                                   
                                   <div class="tab-content no-border" >
-                                    <?php $amend_qty=0; $amend_order_val=0;?>
+                                    
                                     @foreach ($amendData as $key1 => $order)
                                       <div id="tab_{{$order->amend_no}}" class="tab-pane{{ $order->amend_no == 0 ? ' in active' : '' }}">
                                         <div class="col-sm-12 table-responsive p-0">
@@ -163,7 +164,7 @@
                                                       <tr>
                                                   </thead>
                                               <tbody id="">
-                                                      
+                                                <?php $amend_qty=0; $amend_order_val=0;?>
                                                       @foreach($order->details as $key1 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
                                                           <td width="20%">{{$data->order_code}}</td>
@@ -251,7 +252,17 @@
 
 <script type="text/javascript">
   $(document).ready(function(){
+    // console.log($('#pills-tab li.active').data('amend_id'));
 
+    var amendment_id = $('#pills-tab li a.active').data('amend_id');
+    $("#amendment_id").val(amendment_id);
+
+    
+    $(".amend-active-tav").on("click", function(e){
+      amendment_id = $(this).data('amend_id');
+      $("#amendment_id").val(amendment_id);
+    });
+    
     var order_num=0;
 
     function makeReadOnly(){
@@ -353,7 +364,6 @@
   */
     var sgmodal = $("#right_modal_item");
     $("body").on("click", "#modal_data", function(e) {
-
         order_num=0; //initialize order number
         var data= '';
         var table_head='';
@@ -431,6 +441,7 @@
         $("#order_list_des").html(data);
         $("#total_qty").val(sum_qty);
         $("#total_value").val(sum_value);
+
 
         if(contractText == "In House"){
             $("#contract_qty").val(sum_qty);

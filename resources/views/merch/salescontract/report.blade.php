@@ -365,7 +365,6 @@
 <script > 
 function printReport() {
     var base_url = window.location.origin;
-    console.log(base_url + "/assets/css/your.css");
     var print = new SimplePrint({
         styles: [
             base_url + "/assets/css/bootstrap-5-2-0.css"

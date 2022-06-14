@@ -2,7 +2,9 @@
 
 namespace App\Models\Commercial;
 
+use App\User;
 use App\Models\Hr\Unit;
+use App\Models\Merch\BuyerContact;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\SalesContractAmend;
 
@@ -10,6 +12,8 @@ class SalesContract extends Model
 {
     protected $table= 'cm_sales_contract';
     public $timestamps= false;
+
+    protected $guarded = [];
 
     public function mr_buyer()
     {
@@ -23,7 +27,16 @@ class SalesContract extends Model
     {
     	return $this->hasMany(SalesContractAmend::class, 'cm_sales_contract_id', 'id');
     }
+    public function approver()
+    {
+    	return $this->belongsTo(User::class, 'approved_by', 'id');
+    }
+    public function buyer_contact()
+    {
+    	return $this->belongsTo(BuyerContact::class, 'mr_buyer_contact_id', 'bcont_id');
+    }
 
+    
     public function cm_bank()
     {
     	return $this->hasOne('App\Models\Commercial\Bank', 'id', 'lc_open_bank_id');

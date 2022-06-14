@@ -355,16 +355,30 @@
                                 </tr>
                                 <tr>
                                     <td class="text-left">
-                                        <p style="border-top: 1px solid black;
-                                        width: 200px;
-                                        text-align: center;
-                                        margin-top: 100px;">Authorized Signature</p>
+                                       <div style="width: 200px;text-align: center;">
+                                        <p style="border-bottom: 1px solid black; margin-top: 70px;width: 200px;">
+                                            <b>{{ optional($sales->approver)->name }}</b>
+                                            @if($sales->contract_issue_date)
+                                            <br>
+                                            {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
+                                            @endif
+                                        </p>
+                                        <p style="width: 200px;">Authorized Signature</p>
+                                       </div>
                                     </td>
                                     <td class="text-right">
-                                        <p style="border-top: 1px solid black;
-                                        width: 200px;
-                                        text-align: center;
-                                        margin-top: 100px;float:right;">Authorized Signature</p>
+                                        <div style="width: 200px;text-align: center;float:right;">
+                                            <p style="border-bottom: 1px solid black;
+                                            text-align: center;
+                                            margin-top: 70px;width: 200px;">
+                                                <b>{{ optional($sales->buyer_contact)->bcontact_person }}</b>
+                                            @if($sales->contract_issue_date)
+                                            <br>
+                                            {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
+                                            @endif
+                                            </p>
+                                            <p style="width: 200px;">Authorized Signature</p>
+                                        </div>
                                     </td>
                                 </tr>
                             </tbody>

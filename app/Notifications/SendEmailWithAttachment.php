@@ -45,7 +45,7 @@ class SendEmailWithAttachment extends Notification implements ShouldQueue
         ->greeting('Dear Sir')
         ->line($this->data['body'])
         ->line('NB: This is an automated email from MBM ERP.')
-        ->attach(public_path('/assets/files/sales-contract-report/'.$this->data['filename']), [
+        ->attach(public_path('/assets/files/sales-contract-report/'.$data['folder_name'].'/'.$this->data['filename']), [
             'as' => $this->data['filename'],
             'mime' => 'text/pdf',
         ]);

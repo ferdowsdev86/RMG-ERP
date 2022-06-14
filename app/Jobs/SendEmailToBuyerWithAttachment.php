@@ -3,10 +3,12 @@
 namespace App\Jobs;
 
 use Illuminate\Bus\Queueable;
+use App\Mail\SendEmailToBuyer;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
 
 class SendEmailToBuyerWithAttachment implements ShouldQueue
 {
@@ -17,9 +19,9 @@ class SendEmailToBuyerWithAttachment implements ShouldQueue
      *
      * @return void
      */
-    public function __construct()
+    public function __construct($data)
     {
-        //
+        $this->data = $data;
     }
 
     /**
@@ -29,6 +31,6 @@ class SendEmailToBuyerWithAttachment implements ShouldQueue
      */
     public function handle()
     {
-        //
+        Mail::to($this->data['email'])->send(new SendEmailToBuyer($this->data));
     }
 }

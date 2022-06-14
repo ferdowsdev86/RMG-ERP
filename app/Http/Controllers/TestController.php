@@ -13,6 +13,7 @@ use App\Mail\ApprovalMail;
 use Illuminate\Support\Arr;
 use App\Models\Hr\Attendace;
 use Illuminate\Http\Request;
+use App\Mail\SendEmailToBuyer;
 use App\Models\Hr\AdvanceInfo;
 use App\Models\Hr\HrLateCount;
 use App\Models\Hr\MedicalInfo;
@@ -1279,8 +1280,8 @@ class TestController extends Controller
     {
         $data = new stdClass();
         $data->email = "mohammadarman.iiuc.cse@gmail.com";
-        SendApprovalMailJob::dispatch($data)->delay(now()->addSeconds(2));
-        // Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new ApprovalMail($data));
+        // SendApprovalMailJob::dispatch($data)->delay(now()->addSeconds(2));
+        Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new SendEmailToBuyer());
         // Mail::to('rakib@mbmdhaka.com')->send(new TestMail($data));
     }
 

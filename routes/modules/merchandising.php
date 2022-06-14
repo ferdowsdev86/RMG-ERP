@@ -762,6 +762,8 @@ Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');
 Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');
 Route::get('merch/sales_contract/sales_contract_report/{id}', 'Merch\Salescontract\SalesContractController@salesContractReport');
+Route::get('merch/sales_contract/report_pdf_download/{id}', 'Merch\Salescontract\SalesContractController@download_report_pdf');
+Route::get('merch/sales_contract/send_report_via_mail/{id}/{type}', 'Merch\Salescontract\SalesContractController@send_report_via_mail');
 Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\SalesContractController@salesUpdate');
 
 Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');

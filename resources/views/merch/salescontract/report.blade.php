@@ -22,8 +22,19 @@
 
                     <li class="active">Sales Contract</li>
                     <li class="top-nav-btn">
-                        <button type="button" class="btn btn-primary btn-sm mr-3" onclick="printReport()"> <i class="fa fa-print"></i></button>
+                        <div class="btn-group mr-3">
+                            <button class="btn btn-warning btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
+                              <i class="fa fa-envelope"></i>
+                            </button>
+                            <div class="dropdown-menu">
+                              <a class="dropdown-item" onClick="send_email({{ $sales->id }},1)">Send To Team Lead & Management</a>
+                              <a class="dropdown-item" onClick="send_email({{ $sales->id }},2)">Send To Buyer</a>
+                            </div>
+                          </div>
+                        <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
+                        <button type="button" class="btn btn-primary btn-sm mr-3" data-toggle="tooltip" data-placement="top" title="Click To Print Report" onclick="printReport()"> <i class="fa fa-print"></i></button>
                         <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
+                        
                     </li>
                 </ul><!-- /.breadcrumb -->
             </div>
@@ -42,16 +53,22 @@
                             <tbody>
                                 
                                 <tr>
-                                    <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>CONTRACT</b></td>
+                                    <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
                                     <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>#  {{ $sales->lc_contract_no }}</b></td>
-                                    <td rowspan="2" style="text-align:right;">
+                                    <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
                                         @if($sales->mr_unit->hr_unit_logo)<img src="{{ asset($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
                                     </td>
                                 </tr>
                                 <tr>
                                     <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Date</b></td>
-                                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ date('d-m-Y',strtotime('+21 days',strtotime($sales->last_order_delivery_date))) }} </b></td>
+                                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->last_order_delivery_date }} </b></td>
                                 </tr>
+                                @if($sales->last_amend_no != 0)
+                                <tr>
+                                    <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Amend No.</b></td>
+                                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->last_amend_no }} </b></td>
+                                </tr>
+                                @endif
                             </tbody>
                         </table>
                         <table class="table table-borderless">
@@ -94,7 +111,10 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table class="table table-borderless my-5">
+                        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;padding:12px;">
+                            {!! $sales->buyer_terms_conditions_one !!}
+                        </div>
+                        {{-- <table class="table table-borderless my-5">
                             <tr>
                                 <td>
                                     <p><b>
@@ -104,7 +124,7 @@
                                     </b></p>
                                 </td>
                             </tr>
-                        </table>
+                        </table> --}}
                         <table class="table table-borderless">
                             <tbody>
                                 <tr>
@@ -128,8 +148,6 @@
                                     <th>FOR RFID TAG</th>
                                     <th>FOB With RFID Price (US$)</th>
                                     <th>Total Amount in (US$)</th>
-                                    <th>LC opening statues for fabrics</th>
-                                    <th>LC opening statues for trims</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -151,8 +169,6 @@
                                         <td class="text-right"></td>
                                         <td class="text-right"></td>
                                         <td class="text-right">${{ number_format($item->contract_value,2,'.',',') }}</td>
-                                        <td></td>
-                                        <td></td>
                                     </tr>
                                     @endforeach
                                 @else
@@ -164,11 +180,13 @@
                                     <td class="text-right"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
                                     <td colspan="5" class="text-right"><b>Total Amount in US$</b></td>
                                     <td class="text-right"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
-                                    <td colspan="2"></td>
                                 </tr>
                             </tbody>
                         </table>
-                        <table class="table table-borderless condition-table">
+                        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
+                            {!! $sales->buyer_terms_conditions_two !!}
+                        </div>
+                        {{-- <table class="table table-borderless condition-table">
                             <tbody>
                                 <tr>
                                     <td>(01)</td>
@@ -202,14 +220,17 @@
                                     <td colspan="3" class="text-center">(Quantity, Price & Delivery date may be changed at both Buyer & Seller’s concurrence)</td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table> --}}
                         <table class="table table-borderless mt-5 mb-3">
                             <tbody>
                                 <tr><td class="text-center"><h5 style="font-weight:bolder;text-decoration-line: underline;
-                                    text-decoration-thickness: 2px;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HEREUNDER</h5></td></tr>
+                                    text-decoration-thickness: 2px;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HERE UNDER</h5></td></tr>
                             </tbody>
                         </table>
-                        <table class="table table-borderless condition-table">
+                        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
+                            {!! $sales->buyer_terms_conditions_three !!}
+                        </div>
+                        {{-- <table class="table table-borderless condition-table">
                             <tbody>
                                 <tr>
                                     <td>(01)</td>
@@ -315,7 +336,7 @@
                                     <td></td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table> --}}
                         <table class="table table-borderless" style="margin-top:60px;">
                             <tbody>
                                 <tr>
@@ -372,6 +393,18 @@ function printReport() {
     });
 
     print.render(document.getElementById("sales_contract_report"));
+}
+
+function send_email(id,type)
+{
+    $.ajax({
+        url : "{{ url('merch/sales_contract/send_report_via_mail') }}/"+id+'/'+type,
+        type: 'get',
+        success: function(data)
+        {   
+            $.notify(data.message,data.type);
+        }
+    });
 }
 </script>
 @endpush

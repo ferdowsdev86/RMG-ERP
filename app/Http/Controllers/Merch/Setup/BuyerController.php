@@ -383,7 +383,8 @@ class BuyerController extends BaseController
             'march_buyer_short_name' => 'required|max:50',
             'country' => 'required|max:128',
             'march_buyer_address' => 'required|max:128',
-            'march_buyer_contact' => 'required|max:128'
+            'march_buyer_contact' => 'required|max:128',
+ 
         ]);
         if ($validator->fails()) {
             return back()
@@ -396,7 +397,10 @@ class BuyerController extends BaseController
                 'b_name' => $buyerName,
                 'b_shortname' => $this->quoteReplaceHtmlEntry($request->march_buyer_short_name),
                 'b_country' => $request->country,
-                'b_address' => $this->quoteReplaceHtmlEntry($request->march_buyer_address)
+                'b_address' => $this->quoteReplaceHtmlEntry($request->march_buyer_address),
+                'terms_conditions_one' => $request->terms_conditions_one,
+                'terms_conditions_two' => $request->terms_conditions_two,
+                'terms_conditions_three' => $request->terms_conditions_three,
             ]);
             //dd($request->brand_name);exit;
             //If request has Brand Name then Update brand Information

@@ -809,12 +809,8 @@ class SalesContractController extends Controller
                     toastr()->success('Amendment Add Successfully');
 
                 }else{
-
-                    $prev_amend = SalesContractAmend::where('id', $request->amendment_id)->first();
-                    $prev_amend_qty = $prev_amend->contract_qty; 
-                    $prev_amend_value =$prev_amend->contract_value;
-                    $amend_qty =  $prev_amend->contract_qty + $request->total_amend_qty;
-                    $amend_value =  $prev_amend->contract_value + $request->total_amend_value;
+                    $amend_qty =  $request->total_amend_qty;
+                    $amend_value = $request->total_amend_value;
 
 
                     $amend = SalesContractAmend::findOrFail($request->amendment_id);
@@ -825,7 +821,9 @@ class SalesContractController extends Controller
                     $amend->save();
                     
                     if (!empty($request->order_id)) {
-
+                        //delete previous data
+                        SalesContractOrder::where('cm_sales_contract_amend_id',$request->amendment_id)->delete();
+                        // insert new data
                         for ($i = 0; $i < sizeof($request->order_id); $i++) {
                             SalesContractOrder::insert([
                                 'cm_sales_contract_id' => $request->con_id,

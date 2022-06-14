@@ -64,7 +64,7 @@
   <!-- /.col -->
 </div> --}}
 
-<table class="table table-responsive table-bordered table-striped" style= "width:100%;">
+<table class="table table-responsive table-bordered table-striped" id="orderList" style= "width:100%;">
     <thead>
         
       <th width="30%" class="">

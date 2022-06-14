@@ -221,18 +221,20 @@
 </div><!-- /.page-content -->
 
 
-<div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+{{-- <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
     <div class="modal-dialog modal-lg right-modal-width" role="document" >
         <div class="modal-content">
             <div class="modal-header">
                 <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
                     <i class="las la-chevron-left"></i>
                 </a>
-                <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
                 <div>
-                  <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
+                  <input id="orderSearch" type="text" class="text form-control" placeholder="Search..">
+ 
+              </div>
+              <div>
+                <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
                   <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Cancel</button>
-                  
               </div>
                 
                 
@@ -248,12 +250,64 @@
 
         </div>
     </div>
+</div> --}}
+
+<div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+    <div class="modal-content">
+      <div class="modal-header">
+        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+            <i class="las la-chevron-left"></i>
+        </a>
+        
+        <input id="orderSearch" type="text" class="text form-control" placeholder="Search..">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-content-result content-result" id="content-result">
+            
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="inner_buttons">
+          <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
+          <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Cancel</button>
+         
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 @push('js')
 
 <script type="text/javascript">
+
+
   $(document).ready(function(){
+
+  $("body").on("keyup", "#orderSearch", function(e) {
+        if(e.keyCode == 13){
+            var value = $(this).val().toLowerCase();
+            $('#orderListTable tr').removeAttr('class');
+            $("#orderListTable #order_info tr").filter(function() {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                if($(this).text().toLowerCase().indexOf(value) > -1) {
+                    $(this).attr('class','add');
+                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                    if(numberOfChecked == numberOfCheckBox) {
+                        $('#checkAll').prop('checked', true);
+                    } else {
+                        $('#checkAll').prop('checked', false);
+                    }
+                }
+            });
+        }
+    });
+    
     // console.log($('#pills-tab li.active').data('amend_id'));
 
     var amendment_id = $('#pills-tab li a.active').data('amend_id');

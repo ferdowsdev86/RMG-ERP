@@ -12,7 +12,7 @@
 
                                                     <div class="panel-heading">
                                                         <v-card-title class="custom-header">
-                                                            Store Receive List
+                                                            Store {{ type }} Receive List
                                                             <v-spacer></v-spacer>
                                                             <v-text-field class="search-modify"
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -121,7 +121,7 @@
                                                         <template v-slot:item.actions="{ item }">
                                                             <div style="width:65px">
                                                                 <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/receive/'+item.id"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                                                <a v-if="type === ''" class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                                             </div>
                                                         </template>
                                                         </v-data-table>
@@ -323,7 +323,7 @@ export default {
             tableData:[]
         };
     },
-    props: ['dbdata'],
+    props: ['dbdata', 'type'],
     mounted() {
         // console.log('hi');
     },

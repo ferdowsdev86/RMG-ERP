@@ -81,24 +81,42 @@ $segment4 = request()->segment(4);
             </ul>
         </li>
         @endif
-        @if(auth()->user()->canany(['Manage Report']))
-        <li class="menu-level @if($segment2 == 'reports') active @endif">
-            <a href="#reports" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-share-square"></i><span>Reports</span><i
+        @if(auth()->user()->canany(['Manage Lone']))
+        <li class="menu-level @if($segment2 == 'loan-issue' || $segment2 == 'loan-receive') active @endif">
+            <a href="#store_loan" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                    class="las la-store-alt"></i><span> Loan</span><i
                     class="las la-angle-right iq-arrow-right"></i></a>
-            <ul id="reports" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('View Consumption'))
-                <li class="@if($segment2 == 'reports' && $segment3 == '') active @endif"><a
-                        href="{{ url('store/reports') }}"><i class="las la-folder-plus"></i>Consumption Report</a></li>
+            <ul id="store_loan" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Lone Issue'))
+                <li class="@if($segment2 == 'loan-issue') active @endif"><a
+                        href="{{ url('store/loan-issue/create') }}"><i class="las la-folder-plus"></i> Issue</a></li>
+                @endif
+                @if($user->can('Lone Receive'))
+                <li class="@if($segment2 == 'loan-receive') active @endif"><a
+                        href="{{ url('store/loan-receive/create') }}"><i class="las la-folder-plus"></i>  Receive</a></li>
                 @endif
             </ul>
         </li>
         @endif
 
+        
+        @if(auth()->user()->canany(['Manage Report']))
+        <li class="{{ $segment2 == 'reports'?'active':'' }}">
+            <a href="{{url('store/reports')}}" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></a>
+        </li>
+        @endif
+        
+
         @if(auth()->user()->canany(['Manage Stock','Stock List']))
         <li class="{{ $segment2 == 'stock'?'active':'' }}">
             <a href="{{url('store/stock')}}" class="iq-waves-effect"><i
                     class="las la-list-ol"></i><span>Stock</span></a>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Manage Stock','Stock List']))
+        <li class="{{ $segment2 == 'loan-stock'?'active':'' }}">
+            <a href="{{url('store/loan-stock')}}" class="iq-waves-effect"><i
+                    class="las la-list-ol"></i><span>Loan Stock</span></a>
         </li>
         @endif
         @if(auth()->user()->canany(['Manage Barcode','Create Barcode']))

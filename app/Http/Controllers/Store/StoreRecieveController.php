@@ -22,8 +22,9 @@ class StoreRecieveController extends Controller
      */
     public function index()
     {
-        $recieve_data = StoreReceive::with(['unit', 'supplier'])->orderBy('id', 'desc')->get();
-        return view('store.store_recieve.list',compact('recieve_data'));
+        $recieve_data = StoreReceive::with(['unit', 'supplier'])->where('type', 0)->orderBy('id', 'desc')->get();
+        $type = '';
+        return view('store.store_recieve.list',compact('recieve_data', 'type'));
     }
 
     /**
@@ -160,11 +161,33 @@ class StoreRecieveController extends Controller
             $item = store_item_by_id();
             $rack = store_rack_by_id();
             $receive = StoreReceive::findOrFail($id);
+            if($receive->type == 1){
+                $company = store_company_by_id();
+                $supInfo = $company[$receive->supplier_id];
+                $supData = [];
+                $supData['sup_type'] = 'Local';
+                $supData['email'] = '';
+                if($supInfo != '' && $supInfo->ref_id != ''){
+                    $getUn = collect(unit_by_id())->where('hr_unit_id', $supInfo->ref_id)->first();
+                    $supData['sup_name'] = $getUn['hr_unit_name'];
+                    $supData['sup_address'] = $getUn['hr_unit_address'];
+                    $supData['phone'] = $getUn['hr_unit_telephone'];
+                }else{
+                    $supData['sup_name'] = $supInfo->name??'';
+                    $supData['sup_address'] = $supInfo->address??'';
+                    $supData['phone'] = $supInfo->phone??'';
+                    
+                }
+                $receive->supplier = $supData;
+            }else{
+                $receive->supplier = $supplier[$receive->supplier_id]??[];
+            }
+            
             $receive->unit_name = $unit[$receive->unit_id]['hr_unit_short_name']??'';
             $receive->unit_logo = $unit[$receive->unit_id]['hr_unit_logo']??'';
             $receive->unit_telephone = $unit[$receive->unit_id]['hr_unit_telephone']??'';
             $receive->unit_address = $unit[$receive->unit_id]['hr_unit_address']??'';
-            $receive->supplier = $supplier[$receive->supplier_id]??[];
+            
             $details = collect($receive->details)->map(function($q) use ($uom,$item,$rack){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';

@@ -20,8 +20,9 @@ class StoreIssueController extends Controller
      */
     public function index()
     {
-        $issue_data = StoreIssue::with(['unit', 'department'])->orderBy('id', 'desc')->get();
-        return view('store.store_issue.list',compact('issue_data'));
+        $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 0)->orderBy('id', 'desc')->get();
+        $type = '';
+        return view('store.store_issue.list',compact('issue_data', 'type'));
     }
 
     /**

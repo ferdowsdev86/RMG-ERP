@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Cache;
+use Validator;
 class TeamController extends Controller
 {
     public function index()
@@ -22,6 +23,18 @@ class TeamController extends Controller
     public function store(Request $request)
     {
         $data['status'] = 'error';
+        $validator = Validator::make($request->all(),[
+            'team_name' => 'required|unique:mr_teams,team_name',
+            'buyer_id' => 'required'
+
+        ],['buyer_id.required' => 'The buyer field is required']);
+
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['msg'][] = $message;
+            }
+            return response()->json($data);
+        }
         DB::beginTransaction();
         try {
             $team = MrTeam::create([
@@ -56,6 +69,18 @@ class TeamController extends Controller
     {
         // dd($request->all());
         $data['status'] = 'error';
+        $validator = Validator::make($request->all(),[
+            'team_name' => 'required|unique:mr_teams,team_name,'.$id,
+            'buyer_id' => 'required'
+
+        ],['buyer_id.required' => 'The buyer field is required']);
+
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['msg'][] = $message;
+            }
+            return response()->json($data);
+        }
         DB::beginTransaction();
         try {
             $team = MrTeam::with('buyer','team_user')->findOrFail($request->id);

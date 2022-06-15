@@ -119,12 +119,12 @@
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <div class="row">
-                                    <div class="form-group col-md-12">
+                                    <div class="form-group col-md-12 py-0">
                                         <small class="required-indicator-color">*indicates required field</small>
                                     </div>
                                     <div class="form-group col-md-12 has-required has-float-label">
                                         <input type="text" id="team_name" placeholder="Enter Team Name" class="form-control" v-model="fields.team_name" autocomplete="off" required/>
-                                        <label for="item_name" >Team Name </label>
+                                        <label for="team_name" >Team Name </label>
                                     </div>
                                     <div class="form-group col-md-12 has-required has-float-label">
                                         <v-select v-model="fields.buyer_id" :options="buyers" :disabled="modalType === 'Edit'" label="b_name" @input="getUserList" :reduce="buyer=>buyer.b_id" placeholder="Select Buyer"></v-select>
@@ -197,7 +197,7 @@ export default {
                 id:"",
                 team_name:"",
                 buyer_id:"",
-                team_users:[{id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'',status:''}]
+                team_users:[{id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'2',status:''}]
             },
             teamLead:[{'key':1,'value':'Yes'},{'key':2,'value':'No'}],
             search:"",
@@ -260,7 +260,7 @@ export default {
                                 id:"",
                                 team_name:"",
                                 buyer_id:"",
-                                team_users:[{id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'',status:''}]
+                                team_users:[{id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'2',status:''}]
                             };
                             
                         }
@@ -275,7 +275,7 @@ export default {
                 id:"",
                 team_name:"",
                 buyer_id:"",
-                team_users:[{id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'',status:''}]
+                team_users:[{id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'2',status:''}]
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -304,7 +304,7 @@ export default {
                                 id:"",
                                 team_name:"",
                                 buyer_id:"",
-                                team_users:[{id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'',status:''}]
+                                team_users:[{id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'2',status:''}]
                             };
                             this.dialog = false;
                         }
@@ -338,7 +338,7 @@ export default {
         },
         addMoreUser()
         {
-            this.fields.team_users.push({id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'',status:''});
+            this.fields.team_users.push({id:'',mr_team_id:'',user_id:'',serial:'',team_lead:'2',status:''});
         },
         removeUser(index)
         {

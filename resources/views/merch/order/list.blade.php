@@ -1,6 +1,6 @@
 @extends('merch.layout')
 @section('title', 'Order List')
-@section('main-content')
+
 @push('css')
   <style>
     a[href]:after { content: none !important; }
@@ -85,6 +85,8 @@
       
 </style>
 @endpush
+@section('main-content')
+
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -122,7 +124,8 @@
                                     <th width="5%">Quantity</th>
                                     <th width="9%">Delivery Date</th>
                                     <th width="5%">FOB</th>
-                                    <th width="10%">Status</th>
+                                    <th width="10%">Costing Status</th>
+                                    <th width="10%">Unit Change Status</th>
                                     <th width="2%">Action</th>
                                 </tr>
                             </thead>
@@ -150,6 +153,9 @@
   </div>
 </div>
 @include('merch.common.right-modal')
+
+@endsection
+
 @push('js')
 
 <script type="text/javascript">
@@ -417,12 +423,14 @@ $(document).ready(function(){
             { data: 'order_qty', name: 'order_qty' },
             { data: 'order_delivery_date', name: 'order_delivery_date' },
             { data: 'fob', name: 'fob' },
+            { data: 'costing_status', name: 'costing_status' },
             { data: 'status', name: 'status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
         createdRow: (row, data, dataIndex, cells) => {
-                $(cells[11]).addClass(data.status_color);
-                $(cells[11]).addClass('text-center');
+                $(cells[11]).addClass([data.costing_status_color,'text-center']);
+                $(cells[12]).addClass([data.status_color,'text-center']);
+                $(cells[13]).addClass('text-center');
             },
 
         initComplete: function () {   
@@ -468,19 +476,20 @@ $(document).ready(function(){
    }); 
 
 }); 
-function showChangeApprovalHistory(order_id) //
+function showApprovalHistory(order_id,history_type) //
 {
-    $("#right-modal-title").html('Order Unit Change Approval History');
+    $("#right-modal-title").html('Order Costing Approval History');
     $('#right_modal_navbar').modal('show');
     $("#right_modal_navbar #content-result").html(loaderContent);
     $.ajax({
-        url: "{{ url('merch/orders/approval-history') }}/"+order_id,
+        url: "{{ url('merch/orders/approval-history') }}/"+order_id+'/'+history_type,
         type: "GET",
         success: function(response){
             $("#right_modal_navbar #content-result").empty().html(response);
         }
     });
 }
+
 @if(!empty(Request::get('view')))
 var orderId = "{{ Request::get('view') }}";
 setTimeout(function(){
@@ -489,4 +498,3 @@ setTimeout(function(){
 @endif
 </script>
 @endpush
-@endsection

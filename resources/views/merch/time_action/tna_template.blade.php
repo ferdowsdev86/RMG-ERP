@@ -80,6 +80,7 @@
                                           <th>Library Action</th>
                                           <th>Offset Day</th>
                                           {{-- <th>Logic</th> --}}
+                                          <th>Serial</th>
                                           <th>Action</th>
                                       </tr>
                                   </thead>
@@ -94,7 +95,10 @@
                                       </td>
                                       <td>
                                       <!--   <input type="text"  name="tna_lib_offset[]" placeholder="Enter Text" class="form-control Offset" value="{{$lib->tna_lib_offset}}"  disabled="disabled"/> -->
-                                        <input type="text"  name="tna_lib_offset[]" placeholder="Enter Text" class="form-control Offset" value=""   data-validation="required length custom" data-validation-length="1-11" disabled="disabled"/>
+                                        <input type="text"  name="tna_lib_offset[]" placeholder="Enter offset day" class="form-control Offset" value=""   data-validation="required length custom" data-validation-length="1-11" disabled="disabled"/>
+                                      </td>
+                                      <td>
+                                      <input type="text"  name="tna_serial[]" placeholder="Enter serial" class="form-control Offset" value=""   data-validation="required length custom" data-validation-length="1-11" disabled="disabled"/>
                                       </td>
                                       {{-- <td class="logic-box" width="25%">
                                         {{ Form::select('logic[]',array('DCD or FOB' => 'DCD or FOB', 'OK to Begin' => 'OK to Begin'), null, ['placeholder'=>'Select','class'=> 'w-100 form-control logic', 'disabled','data-validation' => 'required']) }}

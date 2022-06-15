@@ -417,9 +417,12 @@
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Last Increment Details </p>
                                 <span class="fbb-500">
-                                    @if (isset($increment_details))
-                                    : {{$increment_details->increment_amount}} (effective from {{date('d-m-Y',
-                                    strtotime($increment_details->effective_date))}})
+                                    @php
+                                        $incInfo = $increment_details[$emp->associate_id]??'';
+                                    @endphp
+                                    @if ($incInfo != '')
+                                    : {{$incInfo->increment_amount}} (effective from {{date('d-m-Y',
+                                    strtotime($incInfo->effective_date))}})
                                     @else
                                     : 
                                     @endif

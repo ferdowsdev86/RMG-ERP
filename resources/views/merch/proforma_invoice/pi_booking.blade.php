@@ -202,7 +202,7 @@
                                             <td colspan="11" style="text-align: right;">Total Fabric</td>
                                             <td id="fab_total_booking_qty">0</td>
                                             <td id="fab_total_pi_qty">0</td>
-                                            <td>0</td>
+                                            <td></td>
                                             <td id="fab_total_pi_value">0</td>
                                             {{-- <td></td> --}}
                                         </tr>
@@ -212,7 +212,7 @@
                                             </td>
                                             <td id="sw_total_booking_qty">0</td>
                                             <td id="sw_total_pi_qty">0</td>
-                                            <td>0</td>
+                                            <td></td>
                                             <td id="sw_total_pi_value">0</td>
                                             {{-- <td></td> --}}
                                         </tr>
@@ -222,7 +222,7 @@
                                             </td>
                                             <td id="fin_total_booking_qty">0</td>
                                             <td id="fin_total_pi_qty">0</td>
-                                            <td>0</td>
+                                            <td></td>
                                             <td id="fin_total_pi_value">0</td>
                                             {{-- <td></td> --}}
                                         </tr>
@@ -231,7 +231,7 @@
                                             <td colspan="11" style="text-align: right;">Grand Total</td>
                                             <td id="grand_total_booking_qty">0</td>
                                             <td id="grand_total_pi_qty">0</td>
-                                            <td>0</td>
+                                            <td></td>
                                             <td id="grand_total_pi_value">0</td>
                                             {{-- <td> --}}
                                                 <input type="hidden" id="total-pi-qty" name="total_pi_qty" value="0">

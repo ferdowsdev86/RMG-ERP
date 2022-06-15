@@ -31,7 +31,7 @@ class SendEmailToBuyer extends Mailable
     {
 
         return $this->subject($this->data['subject'])->markdown('emails.buyer-mail',['data'=>$this->data])
-        ->attach(public_path('/assets/files/sales-contract-report/'.$data['folder_name'].'/'.$this->data['filename']), [
+        ->attach(public_path('/assets/files/sales-contract-report/'.$this->data['folder_name'].'/'.$this->data['filename']), [
 
             // 'as' => 'sample.pdf',
 

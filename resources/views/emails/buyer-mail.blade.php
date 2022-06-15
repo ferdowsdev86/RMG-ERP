@@ -1,7 +1,7 @@
 @component('mail::message')
 Dear Sir,
 
-<p style="text-align: justify;">{!! $data['body'] !!}</p>
+<p>{!! $data['body'] !!}</p>
 
 <b>NB: This is an automated email from MBM ERP.</b>
 

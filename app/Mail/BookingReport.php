@@ -6,21 +6,21 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use PDF;
+use Barryvdh\DomPDF\Facade\PDF;
 
 class BookingReport extends Mailable
 {
     use Queueable, SerializesModels;
 
-    protected $details;
+    protected $data;
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($details)
+    public function __construct($data)
     {
-        $this->details = $details;
+        $this->data = $data;
     }
 
     /**
@@ -30,12 +30,11 @@ class BookingReport extends Mailable
      */
     public function build()
     {
-
-        $data=$this->details;
-
-        $pdf = PDF::loadView('merch.order_booking.order_booking_pdf', $data);
-
-        return $this->markdown('merch.order_booking.order_booking_mail')
-        ->attach($pdf->output());
+        return $this->subject($this->data['subject'])->markdown('merch.order_booking.order_booking_mail',['data'=>$this->data])
+        ->attach(public_path('/assets/files/order-booking/'.$this->data['folder_name'].'/'.$this->data['filename']), [
+            // 'as' => 'sample.pdf',
+            'mime' => 'application/pdf',
+       ]);
+        // ->attachData($pdf->output(),'order_booking.pdf');
     }
 }

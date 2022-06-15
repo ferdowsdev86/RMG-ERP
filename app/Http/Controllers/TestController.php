@@ -10,6 +10,7 @@ use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Absent;
 use App\Mail\ApprovalMail;
+use App\Mail\BookingReport;
 use Illuminate\Support\Arr;
 use App\Models\Hr\Attendace;
 use Illuminate\Http\Request;
@@ -1278,10 +1279,12 @@ class TestController extends Controller
 
     public function testMail()
     {
-        $data = new stdClass();
-        $data->email = "mohammadarman.iiuc.cse@gmail.com";
+        // $data = new stdClass();
+        // $data->email = "mohammadarman.iiuc.cse@gmail.com";
+        $data['subject'] = 'Test Mail';
+        $data['body'] = 'Lorem Ipsum';
         // SendApprovalMailJob::dispatch($data)->delay(now()->addSeconds(2));
-        Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new SendEmailToBuyer());
+        Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new BookingReport($data));
         // Mail::to('rakib@mbmdhaka.com')->send(new TestMail($data));
     }
 

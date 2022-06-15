@@ -105,21 +105,15 @@
 
                 <div class="worker-list">
                     <table id="dataTables" class="table table-striped table-bordered table-responsive"
-                        style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
+                        style="display: table; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th width="15%">Sl</th>
-                                <th width="15%">Booking Reference</th>
-                                <th width="15%">Buyer</th>
-                                <th width="15%">Supplier</th>
-                                {{-- <th width="15%">Order & PO</th> --}}
-                                {{-- <th width="15%">Item</th> --}}
-                                {{-- <th width="15%">Required <br>Quantity</th> --}}
-                                <th width="15%">Booking <br>Quantity</th>
-                                {{-- <th width="15%">Booking <br>Unit Price</th>
-                                <th width="15%">Booking <br>Value</th> --}}
-                                <th width="15%">Delivery Date</th>
-
+                                <th>Sl</th>
+                                <th>Booking Reference</th>
+                                <th>Buyer</th>
+                                <th>Supplier</th>
+                                <th>Booking <br>Quantity</th>
+                                <th>Delivery Date</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -140,6 +134,7 @@
         })
         var searchable = [1,2,3];
         // var selectable = [2];
+
         $('#dataTables').DataTable({
             order: [], //reset auto order
             processing: true,
@@ -221,16 +216,19 @@
             ],
             initComplete: function () {
                 var api =  this.api();
+
                 // Apply the search
                 api.columns(searchable).every(function () {
                     var column = this;
                     var input = document.createElement("input");
                     input.setAttribute('placeholder', $(column.header()).text());
                     input.setAttribute('style', 'width: 110px; height:40px; border:1px solid whitesmoke;');
+
                     $(input).appendTo($(column.header()).empty())
                     .on('keyup', function () {
                         column.search($(this).val(), false, false, true).draw();
                     });
+
                     $('input', this.column(column).header()).on('click', function(e) {
                         e.stopPropagation();
                     });
@@ -252,6 +250,7 @@
                 // });
             }
         });
+
         $("#booking_view").click(function(){
             if (!$("#booking_no").val()) {
                 alert('Please select any booking no');
@@ -259,6 +258,7 @@
                 var booking_no = $("#booking_no").val();
                 window.location.href = "{{ url('merch/order_po_booking/booking_report/')}}"+'/'+booking_no;
             }
+
         });
         $("#booking_edit").click(function(){
             if (!$("#booking_no").val()) {

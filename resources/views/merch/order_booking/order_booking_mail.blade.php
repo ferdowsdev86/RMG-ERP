@@ -1,11 +1,10 @@
 @component('mail::message')
-# Introduction
 
-The body of your message.
+Dear Sir,
 
-@component('mail::button', ['url' => ''])
-Button Text
-@endcomponent
+<p>{!! $data['body'] !!}</p>
+
+<b>NB: This is an automated email from MBM ERP.</b>
 
 Thanks,<br>
 {{ config('app.name') }}

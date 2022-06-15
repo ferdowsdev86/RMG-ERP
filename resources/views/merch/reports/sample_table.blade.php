@@ -15,7 +15,6 @@
             <th>Product</th>
             <th>Description</th>
             <th>Color</th>
-            <th>Sample Type</th>
             <th>Quantity</th>
             <th>Requisition Date</th>
             <th>Sample Delevery Date</th>
@@ -53,7 +52,6 @@
                     <td rowspan="{{$rowspan}}">{{$item1->product}}</td>
                     <td rowspan="{{$rowspan}}">{{$item1->garment_description}}</td>
                     <td rowspan="{{$rowspan}}">{{$item1->color}}</td>
-                    <td rowspan="{{$rowspan}}">{{$item1->sample_type}}</td>
                     <td rowspan="{{$rowspan}}">{{$item1->quantity}}</td>
                     <td rowspan="{{$rowspan}}">{{$item1->requisition_date}}</td>
                     <td rowspan="{{$rowspan}}">{{$item1->sample_delevary_date}}</td>

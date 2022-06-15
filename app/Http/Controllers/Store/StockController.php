@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use PDF;
 use App\Models\Store\CompanyLoan;
 use App\Models\Store\Stocks;
-use Barryvdh\DomPDF\Facade\PDF;
-use Illuminate\Http\Request;
 
 class StockController extends Controller
 {

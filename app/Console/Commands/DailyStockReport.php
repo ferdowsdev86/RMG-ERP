@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\User;
 use App\Models\Store\Stocks;
-use Barryvdh\DomPDF\Facade\PDF;
+use PDF;
 use Illuminate\Console\Command;
 use App\Notifications\Store\DailyStockReportNotification;
 use File;

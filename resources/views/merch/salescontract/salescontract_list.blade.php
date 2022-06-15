@@ -42,6 +42,15 @@
                 width: 100% !important;
             }
 
+            .custom-label-warning{
+                background: orange !important;
+                color: #fff !important;
+            }
+            .custom-label-success{
+                background: #2fa360 !important;
+                color: #fff !important;
+            }
+
             .text-warning {
                 color: #c49090 !important;
             }
@@ -57,6 +66,8 @@
             display: none;
             content: "none";
         }
+
+
         </style>
     @endpush
 

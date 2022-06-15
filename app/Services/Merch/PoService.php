@@ -1132,6 +1132,14 @@ class PoService
                     
                     preg_match_all("/\d+(.*),[ ]\d{4}/",$timeDelivery,$plannedDates);
                     $exFactDates = $plannedDates[0];
+                    $checkDate = preg_replace('/([\t\n\r\0\x0B\xc2\xa0])/', '', $timeDelivery);
+                    if($checkDate == null){
+                    	$timeDelivery = substr($deliveryExport[0], 0, strpos($deliveryExport[0], "Invoice Average Price"));
+                    	preg_match_all("/\d+(.*),[ ]\d{4}/",$timeDelivery,$plannedDates);
+                    	$exFactDates = $plannedDates[0];
+                    	
+                    }
+                    
                     $totalExFact = count($exFactDates);
                     // country code
                     

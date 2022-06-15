@@ -8,7 +8,7 @@
    
     <style>
         body{
-            font-family: Poppins,sans-serif;
+            font-family: Poppins,sans-serif !important;
         }
         .table-heading th,.table-heading td{
             font-size: 12px;
@@ -28,6 +28,9 @@
         .text-right{text-align: right;}
         .text-justify{text-align: justify;}
         .terms_conditions{
+            font-size: 12px;
+        }
+        .terms_conditions table {
             font-size: 12px;
         }
         .finish-goods th,.finish-goods td{
@@ -198,14 +201,14 @@
         <table class="table table-borderless mt-5 mb-3" style="width:100%;">
             <tbody>
                 <tr><td class="text-center"><h5 style="font-weight:bolder;text-decoration: underline;
-                    text-decoration-thickness: 2px;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HERE UNDER</h5></td></tr>
+                    text-decoration-thickness: 2px;font-weight:bold;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HERE UNDER</h5></td></tr>
             </tbody>
         </table>
         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:20px;">
             {!! $sales->buyer_terms_conditions_three !!}
         </div>
 
-        <table class="table table-borderless table-authorize" style="margin-top:60px;width:100%;">
+        <table class="table table-borderless table-authorize" style="margin-top:30px;width:100%;">
             <tbody>
                 <tr>
                     <td class="text-left">
@@ -223,29 +226,39 @@
                 </tr>
                 <tr>
                     <td class="text-left">
-                       <div style="width: 200px;text-align: center;">
-                        <p style="border-bottom: 1px solid black; margin-top: 70px;width: 200px;">
-                            <b>{{ optional($sales->approver)->name }}</b>
-                            @if($sales->contract_issue_date)
-                            <br>
-                            {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
-                            @endif
-                        </p>
-                        <p style="width: 200px;">Authorized Signature</p>
-                       </div>
+                        <div>
+                            <table class="table table-borderless" style="width:200px;">
+                                <tbody>
+                                    <tr><td style="text-align: center;height: 100px;vertical-align: bottom;">
+                                        <p style="width:100%;margin:0;"><b>{{ optional($sales->approver)->name }}</b>
+                                            @if($sales->contract_issue_date)
+                                            <br>
+                                            {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
+                                            @endif</p>    
+                                    </td></tr>
+                                    <tr><td style="text-align: center;border-top: 1px solid black;">
+                                        Authorized Signature
+                                    </td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </td>
                     <td class="text-right">
-                        <div style="width: 200px;text-align: center;float:right;">
-                            <p style="border-bottom: 1px solid black;
-                            text-align: center;
-                            margin-top: 70px;width: 200px;">
-                                <b>{{ optional($sales->buyer_contact)->bcontact_person }}</b>
-                            @if($sales->contract_issue_date)
-                            <br>
-                            {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
-                            @endif
-                            </p>
-                            <p style="width: 200px;">Authorized Signature</p>
+                        <div style="float:right;">
+                            <table class="table table-borderless" style="width:200px;">
+                                <tbody>
+                                    <tr><td style="text-align: center;height: 100px;vertical-align: bottom;">
+                                        <p style="width:100%;margin:0;"><b>{{ optional($sales->buyer_contact)->bcontact_person }}</b>
+                                            @if($sales->contract_issue_date)
+                                            <br>
+                                            {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
+                                            @endif</p>    
+                                    </td></tr>
+                                    <tr><td style="text-align: center;border-top: 1px solid black;">
+                                        Authorized Signature
+                                    </td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </td>
                 </tr>

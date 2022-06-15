@@ -144,10 +144,6 @@ class FileController extends Controller
 		    	$emp->where('as_gender','Female');
 		    }
 
-			$increment_details = DB::table('hr_increment')
-			->where('associate_id',$input['as_id'])
-			->orderby('effective_date','desc')
-			->first();
 
 		    $data['employees'] = $emp->get();
 			// dd($increment_details);
@@ -162,7 +158,6 @@ class FileController extends Controller
             $data['location'] = location_by_id();
             $data['emp_type'] = emp_type_by_id();
 			
-			$data['increment_details'] = $increment_details;
 			// dd($data['emp_type']);
             $view = '';
             if($input['files'] == 'increment'){
@@ -199,10 +194,25 @@ class FileController extends Controller
 		    }else if($input['files'] == 'rocket_requisition'){
 		        $view = view('hr.employee.files.rocket_requisition', $data)->render();
 		    }else if($input['files'] == 'performance_appraisal_form'){
-		    	$data['educations'] = DB::table('hr_education AS e')
-	            ->select(DB::raw('t.*'))
-	            ->from(DB::raw('(SELECT * FROM hr_education ORDER BY education_passing_year DESC) t'))
-	            ->pluck('education_degree_id_1', 'education_as_id');
+		    	$increment_details = DB::table('hr_increment')
+					->whereIn('associate_id',$input['as_id'])
+					->orderBy('effective_date','desc')
+					->get()
+					->groupBy('associate_id', true);
+				$data['increment_details'] = collect($increment_details)
+		            ->map(function($q){
+		            	return $q->first();
+		            });
+		    	$educations = DB::table('hr_education AS e')
+		            ->select('education_degree_id_1', 'education_as_id')
+		            ->orderBy('education_passing_year', 'desc')
+		            ->get()
+		            ->groupBy('education_as_id', true);
+	            $data['educations'] = collect($educations)
+		            ->map(function($q){
+		            	$dataFirst = $q->first();
+		            	return $dataFirst->education_degree_id_1;
+		            });
 	            $data['educationDegree'] = DB::table('hr_education_degree_title')
 	            ->select('education_degree_title', 'id')
 	            ->pluck('education_degree_title', 'id');

@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Models\Store\Stocks;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\PDF;
+use PDF;
+use App\Models\Store\CompanyLoan;
+use App\Models\Store\Stocks;
 
 class StockController extends Controller
 {
@@ -20,6 +21,23 @@ class StockController extends Controller
         $stock_data['low'] = Stocks::where('total_qty','<',10)->with(['item','rack'])->orderBy('id', 'desc')->get();
         // dd($stock_data['low']);
         return view('store.stock.list',compact('stock_data'));
+    }
+
+    public function loan()
+    {
+        $data = CompanyLoan::with(['company', 'item'])->where('loan_qty', '!=', 0)->orderBy('company_id', 'asc')->get();
+        $stock_data = collect($data)->map(function($q){
+            $q->advance_qty = 0;
+            $q->due_qty = 0;
+            if($q->loan_qty > 0){
+                $q->advance_qty = $q->loan_qty;
+            }
+            if($q->loan_qty < 0){
+                $q->due_qty = abs($q->loan_qty);
+            }
+            return $q;
+        });
+        return view('store.stock.loan',compact('stock_data'));
     }
 
     // public function pdf()

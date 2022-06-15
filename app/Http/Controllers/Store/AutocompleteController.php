@@ -53,8 +53,9 @@ class AutocompleteController extends Controller
             $getItem = Item::getItemBySearch($input['name']);
             // return ($getItem);
             if(count($getItem) > 0){
-                $itemIds = array_keys($getItem->toArray());
+                $itemIds = array_column($getItem->toArray(), 'id');
                 $getStock = Stocks::getItemIdWiseStocksList($itemIds);
+                
                 $getItem = collect($getItem)->map(function($q) use ($getStock){
                     $rackId = isset($getStock[$q->id]['rack_id'])?(int)$getStock[$q->id]['rack_id']:'';
                     $p = (object)[];

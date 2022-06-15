@@ -3,7 +3,7 @@ namespace App\Http\Controllers\Merch\Salescontract;
 
 use DB;
 use Auth;
-use File;
+use File, PDF;
 use App\User;
 use Validator;
 use DataTables;
@@ -12,7 +12,6 @@ use App\Models\Merch\Buyer;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
-use Barryvdh\DomPDF\Facade\PDF;
 use App\Models\Merch\MrTnaAction;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\SalesContract;
@@ -470,7 +469,7 @@ class SalesContractController extends Controller
                     ->value(DB::raw("max(elc_amend_date)"));
             })
             ->addColumn('buyer_status', function ($data) {
-                return $data->buyer_status == 1 ? '<span class="label label-success">Approved</span>' : '';
+                return $data->buyer_status == 1 ? '<span class="label custom-label-success">Approved</span>' : '<span class="label custom-label-warning">Pending</span>';
             })
             ->addColumn('action', function ($data) {
                 $return = " <center><div class=\"btn-group \">

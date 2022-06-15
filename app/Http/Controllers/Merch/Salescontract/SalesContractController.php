@@ -1,20 +1,26 @@
 <?php
 namespace App\Http\Controllers\Merch\Salescontract;
 
-use App\Http\Controllers\Controller;
-use App\Models\Commercial\Bank;
-use App\Models\Commercial\SalesContract;
-use App\Models\Commercial\SalesContractAmend;
-use App\Models\Commercial\SalesContractOrder;
+use DB;
+use Auth;
+use File;
+use App\User;
+use Validator;
+use DataTables;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
-use App\Models\Merch\Country;
-use Auth;
-use DataTables;
-use DB;
 use Illuminate\Http\Request;
-use Validator;
+use App\Models\Merch\Country;
+use App\Models\Commercial\Bank;
+use Barryvdh\DomPDF\Facade\PDF;
 use App\Models\Merch\MrTnaAction;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\SalesContract;
+use App\Jobs\SendEmailToBuyerWithAttachment;
+use App\Models\Commercial\SalesContractAmend;
+use App\Models\Commercial\SalesContractOrder;
+use App\Notifications\SendEmailWithAttachment;
+use App\Notifications\Merch\NotifyEmailWithAttachment;
 
 class SalesContractController extends Controller
 {
@@ -463,6 +469,9 @@ class SalesContractController extends Controller
                 return SalesContractAmend::where('cm_sales_contract_id', $data->id)
                     ->value(DB::raw("max(elc_amend_date)"));
             })
+            ->addColumn('buyer_status', function ($data) {
+                return $data->buyer_status == 1 ? '<span class="label label-success">Approved</span>' : '';
+            })
             ->addColumn('action', function ($data) {
                 $return = " <center><div class=\"btn-group \">
 
@@ -471,16 +480,20 @@ class SalesContractController extends Controller
 											</a>
 
 
-										<div class=\"dropdown-menu \">
+										<div class=\"dropdown-menu \">";
 
-
-											<a href=" . url('merch/sales_contract/sales_contract_view/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+                if($data->buyer_status != 1){
+                    $return .= "<a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Approve and Send to Commercial\">
+											<center><i class=\"ace-icon fa fa-check-circle text-success\"></i></center>
+											</a>";
+                }
+                $return .= "<a href=" . url('merch/sales_contract/sales_contract_view/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
 											<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
 											</a>
 											
 											<a href=" . url('merch/sales_contract/sales_contract_report/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Report\">
-											<center><i class=\"ace-icon fa fa-file icon-color-bom\"></i></center>
+											<center><i class=\"ace-icon fa fa-file text-primary\"></i></center>
 
 											</a>
 											<a href=" . url('merch/sales_contract/amendment/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Amend\">
@@ -506,7 +519,7 @@ class SalesContractController extends Controller
                 'serial_no',
                 'action',
                 'contract_qty',
-                'elc_date',
+                'elc_date','buyer_status'
             ])
             ->toJson();
     }
@@ -754,8 +767,6 @@ class SalesContractController extends Controller
         return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value'));
     }
 
-    
-
     //amendment store
     public function amendmentStore(Request $request)
     {
@@ -858,8 +869,46 @@ class SalesContractController extends Controller
     public function salesContractReport(int $id)
     {
 
-        $sales = SalesContract::with('mr_buyer','mr_unit')->where('id', $id)->first();
+        $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
+        $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
+            ->get()->keyBy('id');
+        $sales->total_qty = collect($amend)->sum('contract_qty');
+        $sales->total_value = collect($amend)->sum('contract_value');
 
+        
+
+        $sales_order = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.order_code",
+                "m.order_id",
+                "m.order_qty",
+                "m.order_delivery_date",
+                "b.agent_fob",'s.stl_no','s.stl_description'
+            ])
+            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->where('cm_sales_contract_id',$id)
+            ->get();
+
+        $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
+        $sales->last_amend_no = collect($amend)->last()->amend_no;
+
+        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}'];
+        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date];
+
+        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
+        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
+        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+        
+        return view('merch/salescontract/report',compact('sales','sales_order'));
+    }
+
+    public function download_report_pdf(int $id)
+    {
+        $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
         $sales->total_qty = collect($amend)->sum('contract_qty');
@@ -881,7 +930,232 @@ class SalesContractController extends Controller
             ->where('cm_sales_contract_id',$id)
             ->get();
 
-        $sales->last_order_delivery_date = collect($sales_order)->last()->order_delivery_date;
-        return view('merch/salescontract/report',compact('sales','sales_order'));
+        $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
+        $sales->last_amend_no = collect($amend)->last()->amend_no;
+
+        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}'];
+        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date];
+
+        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
+        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
+        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+        
+        $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
+        return $pdf->download('sales-contract-'.$sales->lc_contract_no.'.pdf');
+    }
+
+    public function amendment_report_pdf_download($sales_id,$amendment_id)
+    {
+        $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $sales_id)->first();
+        $amend = SalesContractAmend::find($amendment_id);
+        $sales->total_qty = $amend->contract_qty;
+        $sales->total_value = $amend->contract_value;
+
+        $sales_order = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.order_code",
+                "m.order_id",
+                "m.order_qty",
+                "m.order_delivery_date",
+                "b.agent_fob",'s.stl_no','s.stl_description'
+            ])
+            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->where([['cm_sales_contract_id',$sales_id],['cm_sales_contract_amend_id',$amendment_id]])
+            ->get();
+
+        $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
+        $sales->last_amend_no = $amend->amend_no;
+
+        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}'];
+        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date];
+
+        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
+        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
+        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+        $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
+        return $pdf->download('sales-contract-'.$sales->lc_contract_no.'-amendment-'.$amend->amend_no.'.pdf');
+    }
+
+    public function send_report_via_mail(int $id,int $type)
+    {
+        $data['type'] = 'error';
+        try {
+            $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
+            $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
+                ->get()->keyBy('id');
+            $sales->total_qty = collect($amend)->sum('contract_qty');
+            $sales->total_value = collect($amend)->sum('contract_value');
+
+            $sales_order = DB::table('cm_sales_contract_order AS co')
+                ->select([
+                    "co.*",
+                    "m.order_code",
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.order_delivery_date",
+                    "b.agent_fob",'s.stl_no','s.stl_description'
+                ])
+                ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+                ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+                ->where('cm_sales_contract_id',$id)
+                ->get();
+
+            $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
+            $sales->last_amend_no = collect($amend)->last()->amend_no;
+
+            $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}'];
+            $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date];
+
+            $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
+            $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
+            $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+            
+            $data['filename'] = str_replace('--','-',str_replace([' ','&'],['-'],strtolower($sales->mr_buyer->b_name))).'-sales-contract.pdf';
+            $data['folder_name'] = date('d-m-Y');
+            $old_file =  public_path('/assets/files/sales-contract-report/'.date("d-m-Y",strtotime(date('Y-m-d')." -1 day")));
+            if(File::exists($old_file)) {
+                File::deleteDirectory($old_file);
+            }
+            // dd($data);
+            $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
+            if(!File::exists($data['path'])) {
+
+                File::makeDirectory($data['path'], 0777,true);
+            }
+
+            PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'))->save($data['path'].'/'.$data['filename']);
+            
+            if($type == 1)
+            {
+                $data['subject'] = $sales->mr_buyer->b_name.' Sales Contract '.$sales->lc_contract_no;
+                $data['body'] = 'This is to inform you that buyer <b>'.$sales->mr_buyer->b_name.'</b> new sales contract <b>"'.$sales->lc_contract_no.'"</b> file is attached.';
+
+                $teams = collect(DB::table('mr_team_user')
+                ->join('mr_teams','mr_team_user.mr_team_id','=','mr_teams.id')
+                ->select('user_id')
+                ->where([['mr_teams.mr_buyer_id',$sales->mr_buyer->b_id],['team_lead',1]])
+                ->get())->pluck('user_id');
+                $management_users = collect(User::permission('Sales Contract Report')->get())->pluck('id');
+                $notified_users = collect($management_users)->merge($teams);
+                $users = User::whereIn('id',$notified_users)->get();
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $user->notify((new SendEmailWithAttachment($data))->delay(now()->addSeconds(2)));  
+                    }
+                }
+            }else{
+                $data['sales'] = $sales;
+                $data['sales_order'] = $sales_order;
+                $data['subject'] = 'Sales Contract '.$sales->lc_contract_no;
+                $data['body'] = 'This is to inform you that your new sales contract <b>"'.$sales->lc_contract_no.'"</b> file is attached.';
+                $buyer = Buyer::find($sales->mr_buyer->b_id);
+                $data['email'] = $buyer->buyer_email;
+                SendEmailToBuyerWithAttachment::dispatch($data)->delay(now()->addSeconds(2));
+            }
+
+            $data['type'] = 'success';
+            $data['message'] = 'Email Sent Successfully';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+        
+    }
+    public function transfer_to_commercial($id)
+    {
+        $data['type']= 'error';
+        DB::beginTransaction();
+        try {
+            $sales = SalesContract::with('mr_buyer','mr_unit')->find($id);
+            $buyer_contact = DB::table('mr_buyer_contact')->where('b_id',$sales->mr_buyer->b_id)->first();
+            if($buyer_contact)
+            {
+                $sales->update([
+                    'buyer_status' => 1,
+                    'contract_issue_date' => date('Y-m-d'),
+                    'approved_by' => auth()->user()->id,
+                    'mr_buyer_contact_id' => $buyer_contact ? $buyer_contact->bcont_id : null
+                ]);
+                
+                if($sales->buyer_status == 1)
+                {
+                    $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->find($id);
+                    $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
+                        ->get()->keyBy('id');
+                    $sales->total_qty = collect($amend)->sum('contract_qty');
+                    $sales->total_value = collect($amend)->sum('contract_value');
+    
+                    $sales_order = DB::table('cm_sales_contract_order AS co')
+                        ->select([
+                            "co.*",
+                            "m.order_code",
+                            "m.order_id",
+                            "m.order_qty",
+                            "m.order_delivery_date",
+                            "b.agent_fob",'s.stl_no','s.stl_description'
+                        ])
+                        ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+                        ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                        ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+                        ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+                        ->where('cm_sales_contract_id',$id)
+                        ->get();
+    
+                    $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
+                    $sales->last_amend_no = collect($amend)->last()->amend_no;
+    
+                    $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}'];
+                    $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date];
+    
+                    $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
+                    $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
+                    $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+                    
+                    $data['filename'] = str_replace('--','-',str_replace([' ','&'],['-'],strtolower($sales->mr_buyer->b_name))).'-sales-contract.pdf';
+                    $data['folder_name'] = date('d-m-Y');
+                    $old_file =  public_path('/assets/files/sales-contract-report/'.date("d-m-Y",strtotime(date('Y-m-d')." -1 day")));
+                    if(File::exists($old_file)) {
+                        File::deleteDirectory($old_file);
+                    }
+                    // dd($data);
+                    $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
+                    if(!File::exists($data['path'])) {
+
+                        File::makeDirectory($data['path'], 0777,true);
+                    }
+    
+                    PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'))->save($data['path'].'/'.$data['filename']);
+                    $data['btn_link'] = url('merch/sales_contract/sales_contract_report/' . $sales->id);
+                    $data['subject'] = $sales->mr_buyer->b_name.' Approved Sales Contract '.$sales->lc_contract_no;
+                    $data['body'] = 'This is to inform you that buyer <b>'.$sales->mr_buyer->b_name.'</b> approved sales contract <b>"'.$sales->lc_contract_no.'"</b> file is attached.';
+                    $users = User::permission('Sales Contract Approval Notification')->get();
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            $user->notify((new NotifyEmailWithAttachment($data))->delay(now()->addSeconds(2)));  
+                        }
+                    }
+                    $data['type'] = 'success';
+                    $data['message'] = 'Sales contract approved successfully';
+                }else{
+                    $data['message'] = 'Failed to approve';
+                }
+            }else{
+                $data['message'] = 'Buyer has no contact person. Please create contact person first!';
+            }
+            
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

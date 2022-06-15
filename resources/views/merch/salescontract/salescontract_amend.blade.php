@@ -36,6 +36,7 @@
                 
                 <li class="active">Sales Contract Amend</li>
                 <li class="top-nav-btn">
+                  <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Active Amendment PDF Report" onClick="download_report()"><i class="las la-file-pdf"></i></a>
                   <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
               </li>
             </ul><!-- /.breadcrumb -->
@@ -709,7 +710,22 @@ function check_all() {
 });
 
 
-
+function download_report()
+{
+  let sales_id = "{{ $sales->id }}";
+  var amendment_id = $('#pills-tab li a.active').data('amend_id');
+  window.open("{{ url('merch/sales_contract/amendment_report_pdf_download') }}/"+sales_id+'/'+amendment_id, '_blank');
+  // alert(sales_id+' == '+amendment_id);
+  // url('merch/sales_contract/amendment_report_pdf_download')
+  // $.ajax({
+  //       url : "{{ url('merch/sales_contract/amendment_report_pdf_download') }}/"+sales_id+'/'+amendment_id,
+  //       type: 'get',
+  //       success: function(data)
+  //       {   
+  //           $.notify(data.message,data.type);
+  //       }
+  //   });
+}
 </script>
 @endpush
 @endsection

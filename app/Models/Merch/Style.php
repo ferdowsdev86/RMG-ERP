@@ -45,7 +45,8 @@ class Style extends Model
     public static function getStyleInfo($selectedField)
     {
         $query = DB::table("mr_style")
-            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        ->whereIn('mr_team_id',login_user_team());
+            // ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         if($selectedField != 'all'){
             $query->select($selectedField);
         }

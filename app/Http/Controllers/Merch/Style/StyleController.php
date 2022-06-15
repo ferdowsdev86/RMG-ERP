@@ -2,34 +2,35 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use App\Http\Controllers\Controller;
-use App\Models\Merch\BomCosting;
-use App\Models\Merch\BomOtherCosting;
+use App\User;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\Style;
+use App\Models\Merch\MrTeam;
+use App\Models\Merch\Season;
+use Illuminate\Http\Request;
 use App\Models\Merch\Country;
-use App\Models\Merch\GarmentsType;
-use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\WashType;
 use App\Models\Merch\Operation;
-use App\Models\Merch\OperationCost;
+use App\Models\Merch\Spmachine;
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\SampleType;
+use App\Models\Merch\StyleImage;
+use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\ProductSize;
-use App\Models\Merch\ProductSizeGroup;
 use App\Models\Merch\ProductType;
 use App\Models\Merch\SampleStyle;
-use App\Models\Merch\SampleType;
-use App\Models\Merch\Season;
-use App\Models\Merch\Spmachine;
 use App\Models\Merch\StlWashType;
-use App\Models\Merch\Style;
-use App\Models\Merch\StyleCostApproval;
-use App\Models\Merch\StyleImage;
-use App\Models\Merch\StyleSizeGroup;
-use App\Models\Merch\StyleSpecialMachine;
+use App\Models\Merch\GarmentsType;
 use App\Models\Merch\WashCategory;
-use App\Models\Merch\WashType;
+use App\Models\Merch\OperationCost;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\StyleSizeGroup;
 use App\Services\Merch\StyleService;
-use Illuminate\Http\Request;
-use App\User;
+use App\Models\Merch\BomOtherCosting;
+use App\Models\Merch\ProductSizeGroup;
+use App\Models\Merch\StyleCostApproval;
+use App\Models\Merch\StyleSpecialMachine;
 use Auth, DB, DataTables, Image, Response, Validator;
 
 class StyleController extends Controller
@@ -56,7 +57,7 @@ class StyleController extends Controller
         // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
         $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
         $data['costingTemplate'] = DB::table('mr_cost_template')->pluck('name', 'id');
-
+        $data['mr_teams'] = collect(auth()->user()->user_team)->pluck('team_name','id');
         return view('merch.style.style-create', $data);
     }
 
@@ -343,6 +344,7 @@ class StyleController extends Controller
             ->get();
 
         $stlImageGallery = StyleImage::where('mr_stl_id', $id)->get();
+        $mr_teams = MrTeam::where('mr_buyer_id',$style->mr_buyer_b_id)->pluck('team_name','id');
 
         $style_id = $id;
         return view('merch.style.style-edit', compact(
@@ -380,7 +382,8 @@ class StyleController extends Controller
             'sewingSmv',
             'selectedOpSmvData',
             'operationTypeWiseSmv',
-            'operationSmv'
+            'operationSmv',
+            'mr_teams'
 
         ));
     }
@@ -665,6 +668,7 @@ class StyleController extends Controller
         $validator = Validator::make($request->all(), [
             "stl_smv" => "required|max:20",
             "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+            'mr_team_id' => 'required'
         ]);
 
         if ($validator->fails()) {
@@ -682,6 +686,7 @@ class StyleController extends Controller
         }
 
         try {
+
             $data = $this->styleService->styleStore($request);
             if($data['type'] == 'success'){
                 toastr()->success($data['message']);
@@ -972,7 +977,7 @@ class StyleController extends Controller
             ->pluck('order_id', 'mr_style_stl_id');
 
         // dd($getSeason);
-        
+
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('status_color', ' ')
@@ -1013,7 +1018,7 @@ class StyleController extends Controller
                 }
                 return $backgroundColor;
             })
-            
+
             ->editColumn('status', function ($data){
                 $styleStatus= 'pending';
                 $backgroundColor='';
@@ -1031,7 +1036,7 @@ class StyleController extends Controller
                      $backgroundColor = 'bg-primary';
                 }
                 return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-                
+
             })
 
             // ->editColumn('status_with_color', function ($data){
@@ -1051,12 +1056,12 @@ class StyleController extends Controller
             //          $backgroundColor = '#089bab';
             //     }
             //     return $html = '<a href="javascript::void(0);" style="color:'.$backgroundColor.' !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-                
+
             // })
-            
-            
-            
-            
+
+
+
+
 
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
@@ -1065,7 +1070,7 @@ class StyleController extends Controller
           </a>";
                 $return .= "<div class=\"dropdown-menu\">";
                 if (isset($styleOrder[$data->stl_id])) {
-                    if (auth()->user()->hasRole('Super Admin') || auth()->user()->id == 119 ) {
+                    if (auth()->user()->hasRole('Super Admin') ) {
                         $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
                   <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
             </a>";
@@ -1080,13 +1085,13 @@ class StyleController extends Controller
                   <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
             </a>";
                 }
-                if (!isset($styleOrder[$data->stl_id]) || auth()->user()->id == 119) {
+                if (!isset($styleOrder[$data->stl_id])) {
                     // BOM
                     $bomStatus = ($data->bom_status == 1) ? 'Edit Style BOM' : 'Create Style BOM';
                     $bomClass = ($data->bom_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
                     $return .= '<a href="' . url('merch/style/bom/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="' . $bomStatus . '">
-                <i class="las la-clipboard-list ' . $bomClass . '"></i>
-            </a>';
+                        <i class="las la-clipboard-list ' . $bomClass . '"></i>
+                    </a>';
 
                     //View
                     //   $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
@@ -1097,8 +1102,8 @@ class StyleController extends Controller
                     $costingStatus = ($data->costing_status == 1) ? 'Edit Style Costing' : 'Create Style Costing';
                     $costingClass = ($data->costing_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
                     $return .= '<a href="' . url('merch/style/costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="' . $costingStatus . '">
-                <i class="las la-file-invoice-dollar ' . $costingClass . '"></i>
-            </a>';
+                        <i class="las la-file-invoice-dollar ' . $costingClass . '"></i>
+                    </a>';
                 }
                 // process to order
                 if ($data->bom_status == 1 && $data->costing_status == 1) {
@@ -1126,7 +1131,7 @@ class StyleController extends Controller
     #costing History
     public function costingHistory(int $stl_id)
     {
-        
+
         $costing_history = DB::table('mr_common_approval as mca')
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
@@ -1144,14 +1149,14 @@ class StyleController extends Controller
                 $users = collect($users)->pluck('name')->all();
                 $q->notified_users = implode(', ',$users);
             }
-            
+
             return $q;
 
         });
- 
+
         return view('merch/style/style_costing_approval_history',$data)->render();
-        
-        
+
+
     }
 
     # Delete Style
@@ -1533,6 +1538,7 @@ class StyleController extends Controller
             //"wash"             => "required|max:20",
             "opr_id.*" => "max:11",
             "sp_machine_id.*" => "max:11",
+            'mr_team_id' => 'required'
             // "mr_sample_style.*" => "max:11"
         ]);
 
@@ -1623,6 +1629,7 @@ class StyleController extends Controller
                 'mr_season_se_id' => $request->se_id,
                 'stl_img_link' => $stlimg, //Image url
                 'mr_brand_br_id' => $request->mr_brand_br_id,
+                'mr_team_id' => $request->mr_team_id,
                 'updated_by' => (!empty(Auth::id()) ? (Auth::id()) : null),
                 'updated_at' => null,
                 'techpack' => $techpackimage,
@@ -2414,160 +2421,166 @@ class StyleController extends Controller
                 "s.techpack","s.costing_status"
             )
             ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
-            ->whereIn('b.b_id', auth()->user()->buyer_permissions())
+            ->whereIn('s.mr_team_id',login_user_team())
+            // ->whereIn('b.b_id', auth()->user()->buyer_permissions())
             ->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")
             ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
             ->leftJoin("mr_season AS se", "se.se_id", "=", "s.mr_season_se_id")
             ->where("s.stl_id", $stylebom_id)
             ->first();
-
-        function multiexplode($delimiters, $string)
+        if($style)
         {
-
-            $ready = str_replace($delimiters, $delimiters[0], $string);
-            $launch = explode($delimiters[0], $ready);
-            return $launch;
-        }
-
-        $text = $style->techpack;
-        $exploded = multiexplode(array("/", ".", "¿"), $text);
-        // dd (count($exploded));
-        if (count($exploded) == 1) {
-            $uploaded_techpack = null;
-        } else {
-            $uploaded_techpack = $exploded[4] . '.' . end($exploded);
-        }
-        //dd($uploaded_techpack);exit;
-
-        $styleImages = DB::table('mr_style_image')->where('mr_stl_id', $stylebom_id)->get();
-
-        //sampleTypes
-        $style_steps = $this->getStyleSteps($styleId);
-        $samples = DB::table("mr_stl_sample AS ss")
-            ->select(DB::raw("GROUP_CONCAT(st.sample_name SEPARATOR ', ') AS name"))
-            ->leftJoin("mr_sample_type AS st", "st.sample_id", "ss.sample_id")
-            ->where("ss.stl_id", $stylebom_id)
-            ->first();
-
-        //operations
-        $operations = DB::table("mr_style_operation_n_cost AS oc")
-            ->select("o.opr_name")
-            ->select(DB::raw("GROUP_CONCAT(o.opr_name SEPARATOR ', ') AS name"))
-            ->leftJoin("mr_operation AS o", "o.opr_id", "oc.mr_operation_opr_id")
-            ->where("oc.mr_style_stl_id", $stylebom_id)
-            ->first();
-
-        //machines
-        $machines = DB::table("mr_style_sp_machine AS sm")
-            ->select(DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS name"))
-            ->leftJoin("mr_special_machine AS m", "m.spmachine_id", "sm.spmachine_id")
-            ->where("sm.stl_id", $stylebom_id)
-            ->first();
-
-        //style bom information
-        $styleCatMcats = DB::table("mr_stl_bom_n_costing")
-            ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-            ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-            ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-            ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-            ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-            ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-            ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-            ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-            ->get()
-            ->groupBy('mcat_name');
-        $styleCatMcatFabs = DB::table("mr_stl_bom_n_costing")
-            ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-            ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-            ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-            ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-            ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-            ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-            ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-            ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-            ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 1)
-            ->get();
-
-        $styleCatMcatSwings = DB::table("mr_stl_bom_n_costing")
-            ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-            ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-            ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-            ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-            ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-            ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-            ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-            ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-            ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 2)
-            ->get();
-
-        $styleCatMcatFinishing = DB::table("mr_stl_bom_n_costing")
-            ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-            ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-            ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-            ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-            ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-            ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-            ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-            ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-            ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 3)
-            ->get();
-        //dd($styleCatMcats);exit;
-        $special_operations = DB::table("mr_style_operation_n_cost AS oc")
-            ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
-            ->where("oc.mr_style_stl_id", $stylebom_id)
-            ->where("oc.opr_type", 2)
-            ->get();
-
-        $other_cost = BomOtherCosting::where('mr_style_stl_id', $stylebom_id)->first();
-        // dd($other_cost);exit;
-        $orders = DB::table('mr_order_entry')
-            ->leftJoin('mr_buyer', 'mr_order_entry.mr_buyer_b_id', '=', 'mr_buyer.b_id')
-            ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
-            ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
-            ->where('mr_style_stl_id', $stylebom_id)
-            ->get();
-        // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
-
-        $styleImages = [];
-
-        $costing_history = DB::table('mr_common_approval as mca')
-        ->leftJoin('users as u','mca.causer_id','=','u.id')
-        ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
-        ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-        ->where([['mca.subject_id',$styleId],['mca.approval_name','style_costing']])
-        ->orderBy('mca.id','asc')
-        ->get();
-        $costing_history = collect($costing_history)->map(function($q){
-            $q->notified_users = '';
-            if(!empty($q->notified_id) && $q->status == 0)
+            function multiexplode($delimiters, $string)
             {
-                $notified_users = explode(',', $q->notified_id);
-                $users = User::whereIn('id',$notified_users)->get();
-                $users = collect($users)->pluck('name')->all();
-                $q->notified_users = implode(', ',$users);
-            }
-            
-            return $q;
 
-        });
-        return view('merch.style.style_profile_new', compact(
-            "style",
-            "samples",
-            "operations",
-            "machines",
-            "styleImages",
-            "stylebom_id",
-            "styleCatMcats",
-            "styleCatMcatFabs",
-            "styleCatMcatSwings",
-            "styleCatMcatFinishing",
-            "other_cost",
-            "special_operations",
-            "orders",
-            'style_steps',
-            'uploaded_techpack',
-            'costing_history'
-        ));
+                $ready = str_replace($delimiters, $delimiters[0], $string);
+                $launch = explode($delimiters[0], $ready);
+                return $launch;
+            }
+
+            $text = $style->techpack;
+            $exploded = multiexplode(array("/", ".", "¿"), $text);
+            // dd (count($exploded));
+            if (count($exploded) == 1) {
+                $uploaded_techpack = null;
+            } else {
+                $uploaded_techpack = $exploded[4] . '.' . end($exploded);
+            }
+            //dd($uploaded_techpack);exit;
+
+            $styleImages = DB::table('mr_style_image')->where('mr_stl_id', $stylebom_id)->get();
+
+            //sampleTypes
+            $style_steps = $this->getStyleSteps($styleId);
+            $samples = DB::table("mr_stl_sample AS ss")
+                ->select(DB::raw("GROUP_CONCAT(st.sample_name SEPARATOR ', ') AS name"))
+                ->leftJoin("mr_sample_type AS st", "st.sample_id", "ss.sample_id")
+                ->where("ss.stl_id", $stylebom_id)
+                ->first();
+
+            //operations
+            $operations = DB::table("mr_style_operation_n_cost AS oc")
+                ->select("o.opr_name")
+                ->select(DB::raw("GROUP_CONCAT(o.opr_name SEPARATOR ', ') AS name"))
+                ->leftJoin("mr_operation AS o", "o.opr_id", "oc.mr_operation_opr_id")
+                ->where("oc.mr_style_stl_id", $stylebom_id)
+                ->first();
+
+            //machines
+            $machines = DB::table("mr_style_sp_machine AS sm")
+                ->select(DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS name"))
+                ->leftJoin("mr_special_machine AS m", "m.spmachine_id", "sm.spmachine_id")
+                ->where("sm.stl_id", $stylebom_id)
+                ->first();
+
+            //style bom information
+            $styleCatMcats = DB::table("mr_stl_bom_n_costing")
+                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
+                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
+                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
+                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
+                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
+                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
+                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
+                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
+                ->get()
+                ->groupBy('mcat_name');
+            $styleCatMcatFabs = DB::table("mr_stl_bom_n_costing")
+                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
+                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
+                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
+                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
+                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
+                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
+                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
+                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
+                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 1)
+                ->get();
+
+            $styleCatMcatSwings = DB::table("mr_stl_bom_n_costing")
+                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
+                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
+                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
+                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
+                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
+                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
+                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
+                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
+                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 2)
+                ->get();
+
+            $styleCatMcatFinishing = DB::table("mr_stl_bom_n_costing")
+                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
+                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
+                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
+                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
+                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
+                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
+                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
+                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
+                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 3)
+                ->get();
+            //dd($styleCatMcats);exit;
+            $special_operations = DB::table("mr_style_operation_n_cost AS oc")
+                ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
+                ->where("oc.mr_style_stl_id", $stylebom_id)
+                ->where("oc.opr_type", 2)
+                ->get();
+
+            $other_cost = BomOtherCosting::where('mr_style_stl_id', $stylebom_id)->first();
+            // dd($other_cost);exit;
+            $orders = DB::table('mr_order_entry')
+                ->leftJoin('mr_buyer', 'mr_order_entry.mr_buyer_b_id', '=', 'mr_buyer.b_id')
+                ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
+                ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
+                ->where('mr_style_stl_id', $stylebom_id)
+                ->get();
+            // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+
+            $styleImages = [];
+
+            $costing_history = DB::table('mr_common_approval as mca')
+            ->leftJoin('users as u','mca.causer_id','=','u.id')
+            ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
+            ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
+            ->where([['mca.subject_id',$styleId],['mca.approval_name','style_costing']])
+            ->orderBy('mca.id','asc')
+            ->get();
+            $costing_history = collect($costing_history)->map(function($q){
+                $q->notified_users = '';
+                if(!empty($q->notified_id) && $q->status == 0)
+                {
+                    $notified_users = explode(',', $q->notified_id);
+                    $users = User::whereIn('id',$notified_users)->get();
+                    $users = collect($users)->pluck('name')->all();
+                    $q->notified_users = implode(', ',$users);
+                }
+                
+                return $q;
+
+            });
+            return view('merch.style.style_profile_new', compact(
+                "style",
+                "samples",
+                "operations",
+                "machines",
+                "styleImages",
+                "stylebom_id",
+                "styleCatMcats",
+                "styleCatMcatFabs",
+                "styleCatMcatSwings",
+                "styleCatMcatFinishing",
+                "other_cost",
+                "special_operations",
+                "orders",
+                'style_steps',
+                'uploaded_techpack',
+                'costing_history'
+            ));
+        }else{
+            return redirect('merch/style/style_list')->with('error','Permission Denied!');
+        }
+        
     }
 
     # Write Every Events in Log File

@@ -11,6 +11,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 });
 
 Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-order-costing-approval-url','Merch\Style\OrderCostingApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-tna-email-url','Merch\TimeAction\TnaReportController@verify_approval_url')->withoutMiddleware(['auth']);
 
@@ -79,7 +80,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('/costing-list', 'CostingController@index');
 	Route::get("/costing-list-data", "CostingController@getListData");
 	Route::get('costing/{id}', 'CostingController@show')->middleware(['permission:Manage Style|Create Style Costing']);
-	Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
+    Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
 	//approval
@@ -124,6 +125,11 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 		Route::post('/change-order-unit-approve-status', 'OrderUnitApprovalController@changeOrderUnitApproveStatus');
 		Route::post('/order-unit-bulk-process-approval', 'OrderUnitApprovalController@processBulkApproval');
 		Route::get('/order-details/{mca_id}', 'OrderUnitApprovalController@order_details');
+
+		Route::get('/costing-approval-list', 'OrderCostingApprovalController@index');
+		Route::post('/costing-approval-process-data', 'OrderCostingApprovalController@process_data');
+		Route::post('/change-costing-approve-status', 'OrderCostingApprovalController@changeOrderCostingApproveStatus');
+		Route::post('/costing-bulk-process-approval', 'OrderCostingApprovalController@processBulkApproval');
 	});
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
@@ -632,6 +638,7 @@ Route::get("merch/order_po_booking/edit/{poBookingId}", "Merch\OrderBooking\Orde
 Route::get("merch/order_po_booking/confirm/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirm");
 Route::post("merch/order_po_booking/confirm_store/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirmStore");
 Route::get("merch/order_po_booking/booking_report/{bookingId}", "Merch\OrderBooking\OrderPoBookingController@bookingReport");
+Route::get("merch/order_po_booking/test-pdf", "Merch\OrderBooking\OrderPoBookingController@testPdf");
 
 Route::get('merch/order_profile','Merch\OrderProfile\ProfileController@index');
 // Route::get('merch/orders/order_profile_data','Merch\OrderProfile\ProfileController@orderProfileData');
@@ -756,6 +763,10 @@ Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');
 Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');
 Route::get('merch/sales_contract/sales_contract_report/{id}', 'Merch\Salescontract\SalesContractController@salesContractReport');
+Route::get('merch/sales_contract/report_pdf_download/{id}', 'Merch\Salescontract\SalesContractController@download_report_pdf');
+Route::get('merch/sales_contract/amendment_report_pdf_download/{sales_id}/{amendment_id}', 'Merch\Salescontract\SalesContractController@amendment_report_pdf_download');
+Route::get('merch/sales_contract/send_report_via_mail/{id}/{type}', 'Merch\Salescontract\SalesContractController@send_report_via_mail');
+Route::get('merch/sales_contract/transfer_to_commercial/{id}', 'Merch\Salescontract\SalesContractController@transfer_to_commercial');
 Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\SalesContractController@salesUpdate');
 
 Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');

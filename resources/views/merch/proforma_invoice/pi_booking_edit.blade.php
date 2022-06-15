@@ -3,6 +3,11 @@
 @section('main-content')
 @push('css')
 <style type="text/css">
+td.vertical-align-center,th.vertical-align-center{
+    padding: 1px 1px!important;
+    font-size: 10px!important;
+    text-align: center;
+}
 td input[type=text], input[type=number], .text-custom-style {
     color: #000;
     font-weight: bold;
@@ -28,7 +33,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 	text-align: center;
 }
 .sum-tfoot td{
-	font-size: 12px!important; 
+	font-size: 12px!important;
 	font-weight: bold;
 }
 </style>
@@ -48,13 +53,13 @@ input[type=number]{border:1px solid #d1d1d1;}
         <div class="page-content">
             <!-- Display Erro/Success Message -->
             @include('inc/message')
-           
+
             <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/update') }}">
                 {{ csrf_field() }}
                 <input type="hidden" name="pi_id" value={{$pi_id}}>
                 <!-- 1st ROW -->
                 <div class="row">
-                    
+
 					<div class="col-sm-4">
 						<div class="panel panel-info">
 							<div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5></div>
@@ -82,7 +87,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 							<div class="form-group has-float-label has-required select-search-group">
 								{{ Form::select("mr_supplier_sup_id", $supplierList, $piMaster->mr_supplier_sup_id, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier','disabled' => 'disabled']) }}
 							<label for="mr_supplier_sup_id">Supplier</label>
-							</div>    
+							</div>
 
 								<div class="form-group has-float-label has-required">
 									<input type="text" id="pi_no" name="pi_no" placeholder="PI No" value="{{$piMaster->pi_no}}" class="form-control col-xs-12" data-validation="required length custom" data-validation-length="1-20" readonly="readonly" />
@@ -93,14 +98,14 @@ input[type=number]{border:1px solid #d1d1d1;}
 									<input type="date" class="pi_date datepicker form-control" id="pi_date"
 										   name="pi_date" placeholder="Y-m-d" required="required"
 										   value="{{$piMaster->pi_date}}" autocomplete="off"/>
-										   
+
 									<label for="pi_date">PI Date</label>
 								</div>
 
 								<div class="form-group has-float-label select-search-group  has-required">
 									<select name="pi_category" id="pi_category" class="form-control col-xs-12"  data-validation="required">
 										<option value="Foreign" @if($piMaster->pi_category=='Foreign') selected="selected"  @endif >Foreign</option>
-										<option 
+										<option
 										value="Local" @if($piMaster->pi_category=='Local') selected="selected"  @endif>Local</option>
 									</select>
 									<label for="pi_category">PI Category</label>
@@ -136,7 +141,7 @@ input[type=number]{border:1px solid #d1d1d1;}
                                         </div>
                                     </div>
 
-								
+
 							</div>
 						</div>
 					</div>
@@ -155,7 +160,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 										<th>Total Booking Qty</th>
 										<th>Remaining Booking Qty</th>
 										<th>Delivery Date</th>
-										
+
 									</tr>
 									</thead>
 									<tbody id="order">
@@ -183,45 +188,45 @@ input[type=number]{border:1px solid #d1d1d1;}
 		                    <!-- ORDERS -->
 		                    <div class="col-sm-12 table-responsive">
 		                        <table class="table table-bordered table-striped" id="boms_table" >
-		                        	
+
 		                            <thead>
 		                                <tr>
-											<th>Booking Reference</th>
-											<th>Main Category</th>
-											<th>Item</th>
-											<th>Article</th>
-											<th>Supplier</th>
-											<th>Consumption <br>
+											<th class="vertical-align-center">Booking Reference</th>
+											<th class="vertical-align-center">Main Category</th>
+											<th class="vertical-align-center">Item</th>
+											<th class="vertical-align-center">Article</th>
+											<th class="vertical-align-center">Supplier</th>
+											<th class="vertical-align-center">Consumption <br>
 											& Extra (%)</th>
-											<th>Uom</th>
-											<th>Unit Price</th>
-											
-											<th>Color</th>
-											<th>Size</th>
-		                                    <th>Currency</th>
-		                                    <th>Booking Qty</th>
-		                                    <th>PI Qty</th>
-		                                    <th>PI Unit Price</th>
-		                                    <th>PI Value</th>
+											<th class="vertical-align-center">Uom</th>
+											<th class="vertical-align-center">Unit Price</th>
+
+											<th class="vertical-align-center">Color</th>
+											<th class="vertical-align-center">Size</th>
+		                                    <th class="vertical-align-center">Currency</th>
+		                                    <th class="vertical-align-center">Booking Qty</th>
+		                                    <th class="vertical-align-center">PI Qty</th>
+		                                    <th class="vertical-align-center">PI Unit Price</th>
+		                                    <th class="vertical-align-center">PI Value</th>
 										</tr>
 		                            </thead>
 		                            {{-- fabric category --}}
 		                            <tbody id="">
 		                            	@foreach ($piDetails as $pi)
                                             <tr class="tr_pi_id_{{$pi->id}}">
-                                                <td>{{ $pi->booking_id??'' }}</td>
-                                                <td>{{ $pi->mcat_name??'' }}</td>
-                                                <td>{{ $pi->item_name??'' }}</td>
-                                                <td>{{ $pi->art_name??'' }}</td>
-                                                <td>{{ $pi->sup_name??'' }}</td>
-                                                <td>{{ $pi->consumption??'' }}</td>
-                                                <td>{{ $pi->uom??'' }}</td>
-                                                <td>{{ $pi->booking_unit_price??'' }}</td>
-                                                
-                                                <td>{{ $pi->clr_name??'' }}</td>
-                                                <td>{{ $pi->size??'' }}</td>
-                                                <td>{{ $pi->currency??'' }}</td>
-                                                <td class=" changesNoBook 
+                                                <td class="vertical-align-center">{{ $pi->booking_id??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->mcat_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->item_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->art_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->sup_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->consumption??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->uom??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->booking_unit_price??'' }}</td>
+
+                                                <td class="vertical-align-center">{{ $pi->clr_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->size??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->currency??'' }}</td>
+                                                <td class=" changesNoBook vertical-align-center
                                                     @if($pi->mcat_name == 'Fabric')
                                                         fab_booking_qty
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -239,8 +244,8 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                         fin_pi_qty
                                                     @endif
                                                     ">{{ $pi->pi_qty??'' }}</td> --}}
-													<td>
-														<input type="text" name="piQty[]" class="form-control changesNoBook  
+													<td class="vertical-align-center">
+														<input type="text" name="piQty[]" class="form-control changesNoBook
 														@if($pi->mcat_name == 'Fabric')
                                                         fab_pi_qty
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -258,8 +263,8 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                         fin_pi_value
                                                     @endif
                                                     ">{{ $pi->pi_unit_price??'' }}</td> --}}
-													<td>
-														<input type="text" name="piUnitPrice[]" class="form-control changesNoBook bookunitprice 
+													<td class="vertical-align-center">
+														<input type="text" name="piUnitPrice[]" class="form-control changesNoBook bookunitprice
 														@if($pi->mcat_name == 'Fabric')
                                                         fab_pi_value
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -268,7 +273,7 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                         fin_pi_value
                                                     @endif"  style="background:#FFFFFF;" onkeypress="return IsNumeric(event);" class="form-control" data-id = "{{ $pi->id }}"  id="piUnitPrice_{{$pi->id}}" value="{{ $pi->pi_unit_price??'' }}" onclick="this.select()">
 													</td>
-													<td  class="vertical-align-center changesNoBook 
+													<td  class="vertical-align-center changesNoBook
 													@if($pi->mcat_name == 'Fabric')
                                                         fab_pi_value
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -278,7 +283,7 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                     @endif" id="piValue_{{$pi->id}}">{{ $pi->pi_value??'' }}</td>
 													<input type="hidden" id="pi-value-input_{{$pi->id}}" name="pi_value[]" value="{{ $pi->pi_value }}">
 													<input type="hidden" name="id[]" value="{{$pi->id}}">
-                                                
+
                                             </tr>
                                         @endforeach
 		                            </tbody>
@@ -289,15 +294,15 @@ input[type=number]{border:1px solid #d1d1d1;}
 			                               <td id="fab_total_pi_qty">0</td>
 										   <td></td>
 			                               <td id="fab_total_pi_value">0</td>
-			                               
+
 			                            </tr>
-		                            	<tr class="tr_visible" style="text-align: right;"> 
+		                            	<tr class="tr_visible" style="text-align: right;">
 			                               <td colspan="11" style="text-align: right;">Total Sewing Accessories</td>
 			                               <td id="sw_total_booking_qty">0</td>
 			                               <td id="sw_total_pi_qty">0</td>
 										   <td></td>
 			                               <td id="sw_total_pi_value">0</td>
-			                               
+
 			                            </tr>
 		                            	<tr class="tr_visible" style="text-align: right;">
 			                               <td colspan="11" style="text-align: right;">Total Finishing Accessories</td>
@@ -305,7 +310,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 			                               <td id="fin_total_pi_qty">0</td>
 										   <td></td>
 			                               <td id="fin_total_pi_value">0</td>
-			                               
+
 			                            </tr>
 
 			                            <tr class="tr_visible" style="text-align: right;">
@@ -317,7 +322,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 												<input type="hidden" id="total-pi-value" name="total-pi-value" value="0">
 											</td>
 			                               <td id="grand_total_pi_value">0 </td>
-			                               
+
 			                            </tr>
 		                            </tfoot>
 		                        </table>
@@ -331,7 +336,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 		            </div>
 		        </div>
             </form>
-        		
+
         </div><!-- /.page-content -->
     </div>
 </div>
@@ -432,7 +437,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 	$(".fab_pi_value").each(function (i, v) {
 		let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
 		fab_pi_value = isNaN(fab_pi_value)? '0' :parseFloat(parseFloat(fab_pi_value) + parseFloat(thisValue)).toFixed(2);
-		
+
 	});
 
 	//sewing PI total value
@@ -478,7 +483,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 	$("#total-pi-value").val(grand_total_pi_value);
 	}
 
-	
+
 
 //for on key up  event
 // $("body").on("keyup", ".sw_pi_qty,.fin_pi_qty,.fab_pi_qty", function(){
@@ -548,17 +553,17 @@ function calculateBom(){
             // console.log(piQty);
             var piUnitprice = $(piUnitpriceId).val();
             if (isNaN(piQty) || isNaN(piUnitprice)) {
-                
+
                 bookingQty = 0;
                 piUnitprice = 0;
                 }
             var piValue = parseFloat(parseFloat(piQty)*parseFloat(piUnitprice)).toFixed(2);
             $(piValueId).html(piValue);
             $(piValueInputId).val(piValue);
-            
-            
+
+
             calculateSubTotal();
-            
+
 
 
         });

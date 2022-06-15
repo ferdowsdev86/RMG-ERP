@@ -129,7 +129,9 @@ class StyleController extends Controller
             ->leftJoin('mr_operation AS o', 'o.opr_id', 'a.mr_operation_opr_id')
             ->get();
         $sewingSmvCollection = collect($smvWiseOperation);
-        $sewingSmv = $sewingSmvCollection->where('opr_type', 1);
+
+        
+        $sewingSmv = $sewingSmvCollection->where('opr_type', 1)->first();
         $otherSmv = $sewingSmvCollection->where('opr_type', 2);
         $operationSmv = collect($otherSmv)->pluck('operation_smv', 'opr_id');
 

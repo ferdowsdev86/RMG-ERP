@@ -155,7 +155,8 @@ class TimeActionController extends Controller
                         {
                             if($request->tnalibrary[$j] !=""){
                                 $libraries[$request->tnalibrary[$j]] = [
-                                    'offset_day'         => $request->tna_lib_offset[$j]
+                                    'offset_day'         => $request->tna_lib_offset[$j],
+                                    'serial'         => $request->tna_serial[$j]
                                 ];
                             }
                         }

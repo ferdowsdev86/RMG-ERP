@@ -13,6 +13,7 @@
 			color: #fff;
 			background: #089eaf;
 		}
+		#team_data_table .select2-container{width:100% !important;}
 	</style>
 
 @endpush
@@ -63,31 +64,12 @@
 							</div>
 						</div>
 					</form>
-					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
-						@csrf
-						<div class="panel">
-							<div class="panel-heading text-center">
-								<h6>Password</h6>
-							</div>
-							<div class="panel-body"> 
-								<div class="form-group has-float-label">
-										<label  for="password">Reset Password<span class="text-danger">*</span></label>
-										<input type="text" id="password" name="password" placeholder="Change Password"  class="form-control" required  />
-										<div class="invalid-feedback">
-											Please enter password!
-										</div>
-									</div>
-									<div class="form-group text-center">
-									<button class="btn btn btn-special btn-100" type="submit">Reset</button>
-								</div>
-							</div>
-						</div>
-					</form>
 				</div>
+				
 				<div class="col-sm-3 pl-0 pr-0">
 					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
 						@csrf
-						<div class="panel" style="min-height: 400px;">
+						<div class="panel" style="min-height: 315px;">
 							<div class="panel-heading text-center">
 								<h6>Info</h6>
 							</div>
@@ -132,6 +114,29 @@
 					</form>
 				
 				
+				</div>
+
+				<div class="col-sm-3 " style="margin-top: 85px;">
+					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
+						@csrf
+						<div class="panel">
+							<div class="panel-heading text-center">
+								<h6>Password</h6>
+							</div>
+							<div class="panel-body"> 
+								<div class="form-group has-float-label">
+										<label  for="password">Reset Password<span class="text-danger">*</span></label>
+										<input type="text" id="password" name="password" placeholder="Change Password"  class="form-control" required  />
+										<div class="invalid-feedback">
+											Please enter password!
+										</div>
+									</div>
+									<div class="form-group text-center">
+									<button class="btn btn btn-special btn-100" type="submit">Reset</button>
+								</div>
+							</div>
+						</div>
+					</form>
 				</div>
 			</div>
 		</div>
@@ -218,26 +223,52 @@
 								</div>
 							</div>
 							<div class="col-md-5">
-								<div class="form-group has-float-label select-search-group" data-select2-id="3">
+								<div class="form-group col-md-12 has-float-label select-search-group" data-select2-id="3">
 								   <select name="team[]" id="team" multiple class="form-control capitalize select-search select2-hidden-accessible"
 								   data-select2-id="team" tabindex="-1" aria-hidden="true">
 								   <option value="">Select Please </option>
+								   @if (!$teams->isEmpty())
+									   @foreach ($teams as $key => $value)
+									   		@php
+												$user_teams = collect($user->user_team)->pluck('id');
+											@endphp
+										   <option value="{{ $key }}" {{ collect($user_teams)->contains($key) ? 'selected' : '' }}>{{ $value }}</option>
+									   @endforeach
+								   @endif
 								   </select>
 								   <label for="team">Team <span class="text-danger">*</span></label>
 							   </div>
-								<div class="form-group has-float-label select-search-group"  data-select2-id="3">
-								   <select name="team_lead" id="team_lead" class="form-control capitalize select-search select2-hidden-accessible"
-								   data-select2-id="team_lead" tabindex="-1" aria-hidden="true">
-								   <option value="">Select Please </option>
-								   <option value="1">Yes</option>
-								   <option value="2">No</option>
-								   </select>
-								   <label for="team_lead">Team Lead <span class="text-danger">*</span></label>
+								<div class="form-group col-md-12 px-0" data-select2-id="3">
+								   <table class="table table-bordered" id="team_data_table">
+									  <thead>
+										 <tr>
+											<th>Team</th>
+											<th>Team Lead</th>
+										 </tr>
+									  </thead>
+									  <tbody>
+										@if (!$user->user_team->isEmpty())
+										@foreach ($user->user_team as $key => $team)
+										<tr id="row_{{ $team->id }}">
+											<td>{{ $team->team_name }} <input type="hidden" name="team_data[{{ $key+1 }}][team_id]" value="{{ $team->id }}" /></td>
+											<td>
+											   <select name="team_data[{{ $key+1 }}][team_lead]" class="form-control w-100">
+												  <option value="">Select Please </option>
+												  <option value="1" {{ $team->pivot->team_lead == 1 ? 'selected' : '' }}>Yes</option>
+												  <option value="2" {{ $team->pivot->team_lead == 2 ? 'selected' : '' }}>No</option>
+											   </select>
+											</td>
+											</tr>
+										@endforeach
+									@endif
+									  </tbody>
+								   </table>
 							   </div>
-							   <div class="form-group mt-5 text-right">
-								   <button class="btn btn-special btn-100" type="submit">Update</button>
+							   <div class="form-group col-md-12 mt-5 text-right">
+								<button class="btn btn-special btn-100" type="submit">Update</button>
 								</div>
 							 </div>
+
 						</div>
 					</div>
 				</div>
@@ -250,18 +281,96 @@
 
 @push('js')
 <script type="text/javascript">
+
+$(document).on('change', '.user_role', function(){ 
+   if($(this).val() === 'Super Admin')
+   {
+      $('.unit_permissions,.location_permission').prop('checked',true); 
+      $('#select_all').prop('checked',true); 
+   }else{
+      $('.unit_permissions,.location_permission').prop('checked',false); 
+      $('#select_all').prop('checked',false); 
+   }
+   check_all();
+});
+$(document).on('change', '#team', function(){ 
+	const teams = $('#team').val();
+	const data = teams_data.filter(function(value){
+	return teams.includes(value.id);
+	});
+	team_data(data)
+// console.log(data);
+});
 function check_all() {
     if($('#select_all:checked').length == 1){
         $('.select_data').prop('checked',true); 
     }else{
         $('.select_data').prop('checked',false);
     }
+    getTeamData();
 }
 
 function on_check_all_item_checked_check_all(){
     var total = $('.select_data').length; //count total checkbox
     var total_checked =  $('.select_data:checked').length;//count total checked checkbox
     (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+    getTeamData();
+}
+
+function getTeamData()
+{
+   let buyers = [];
+   let teams = [];
+   $('.select_data').each(function() {
+      if($(this).is(':checked')){
+         buyers.push($(this).val());
+      }
+   });
+   if(buyers.length > 0)
+   {
+      teams_data = [];
+      $.ajax({
+         url : "{{ url('merch/setup/buyer_wise_team_list') }}",
+         type: 'json',
+         method: 'post',
+         data: {buyers: buyers,_token:"{{ csrf_token() }}"},
+         success: function(data)
+         {
+            let html = '<option>Select Please</option>';
+            let team_html = '';
+            $.each(data,function(key,value){
+               html += `<option value="${key}">${value}</option>`;
+               teams.push(key);
+               teams_data.push({id:key,name:value});
+            });
+            $('#team').empty().html(html).trigger('change');
+            (teams.length > 0) ? $('#team').val(teams).trigger('change') : $('#team').val(null).trigger('change');
+            team_data(teams_data);
+         }
+      });
+   }else{
+      $('#team').empty().trigger('change');
+      $('#team').val('').trigger('change');
+   }
+}
+function team_data(teams_data)
+{
+   let team_html = '';
+   if (team_data.length > 0) {
+      $.each(teams_data,function(key,value){
+         team_html += `<tr id="row_${value.id}">
+                     <td>${value.name} <input type="hidden" name="team_data[${key}][team_id]" value="${value.id}" /></td>
+                     <td>
+                        <select name="team_data[${key}][team_lead]" class="form-control">
+                           <option value="">Select Please </option>
+                           <option value="1">Yes</option>
+                           <option value="2" selected>No</option>
+                        </select>
+                     </td>
+                     </tr>`;
+      });
+      $('#team_data_table tbody').empty().html(team_html);
+   }
 }
 </script>
 @endpush

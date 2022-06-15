@@ -470,7 +470,7 @@ class SalesContractController extends Controller
                     ->value(DB::raw("max(elc_amend_date)"));
             })
             ->addColumn('buyer_status', function ($data) {
-                return $data->buyer_status == 1 ? '<span class="label label-success">Approved</span>' : '';
+                return $data->buyer_status == 1 ? '<span class="label custom-label-success">Approved</span>' : '<span class="label custom-label-warning">Pending</span>';
             })
             ->addColumn('action', function ($data) {
                 $return = " <center><div class=\"btn-group \">

@@ -627,11 +627,17 @@ class EmployeeController extends Controller
         $sal = check_permission('Salary Sheet') || check_permission('Salary Report');
         // education
         $educationDegree = DB::table('hr_education_degree_title')->pluck('education_degree_title', 'id');
+        
         $educations = DB::table('hr_education AS e')
-        ->select(DB::raw('t.*'))
-        ->from(DB::raw('(SELECT * FROM hr_education ORDER BY education_passing_year DESC) t'))
-        // ->groupBy('t.education_as_id')
-        ->pluck('education_degree_id_1', 'education_as_id');
+            ->select('education_degree_id_1', 'education_as_id')
+            ->orderBy('education_passing_year', 'desc')
+            ->get()
+            ->groupBy('education_as_id', true);
+        $educations = collect($educations)
+            ->map(function($q){
+                $dataFirst = $q->first();
+                return $dataFirst->education_degree_id_1;
+            });
         // dis
         $getDist = DB::table('hr_dist')
         ->pluck('dis_name', 'dis_id');

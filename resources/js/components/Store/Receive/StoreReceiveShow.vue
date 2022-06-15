@@ -44,7 +44,8 @@
                                                 class="font-weight-bold"
                                                 style="width: 20%"
                                             >
-                                                Supplier
+                                                <p v-if="tableData.type === 1">Supplier</p>
+                                                <p v-else>Loan Company</p>
                                             </td>
                                             <td style="width: 30%">
                                                 {{

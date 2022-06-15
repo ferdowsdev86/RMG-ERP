@@ -37,7 +37,7 @@
                                     <table class="table table-bordered">
                                         <tr>
                                             <td style="width: 20%">
-                                                Requisitoin No
+                                                Requisition No
                                             </td>
                                             <td>
                                                 {{ tableData.requisition_no }}
@@ -65,7 +65,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Requisitoin Date</td>
+                                            <td>Requisition Date</td>
                                             <td>
                                                 {{ tableData.requisition_date }}
                                             </td>

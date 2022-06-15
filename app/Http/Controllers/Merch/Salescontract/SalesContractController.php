@@ -12,7 +12,7 @@ use App\Models\Merch\Buyer;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
-use Barryvdh\DomPDF\Facade\PDF;
+use PDF;
 use App\Models\Merch\MrTnaAction;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\SalesContract;

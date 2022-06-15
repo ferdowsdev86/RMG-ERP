@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Store;
 use App\Models\Store\Stocks;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\PDF;
+use PDF;
 
 class StockController extends Controller
 {

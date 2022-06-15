@@ -15,7 +15,7 @@ use DataTables;
 use DB, File;
 use Illuminate\Http\Request;
 use App\Jobs\EmailBookingReport;
-use Barryvdh\DomPDF\Facade\PDF;
+use PDF;
 
 class OrderPoBookingController extends Controller
 {

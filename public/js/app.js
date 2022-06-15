@@ -17566,6 +17566,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -17728,6 +17729,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "TNA",
         value: "tna"
+      }, {
+        key: "Sample",
+        value: "sample"
       }]
     };
   },
@@ -19719,6 +19723,1141 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 
@@ -19734,7 +20873,7 @@ __webpack_require__.r(__webpack_exports__);
       loader: true,
       availableColumnSection: false,
       trafficLightModal: false,
-      tnaReportType: '',
+      tnaReportType: "",
       TnaActionFormModal: false,
       tnaData: [],
       tnaActionData: [],
@@ -19751,7 +20890,7 @@ __webpack_require__.r(__webpack_exports__);
       dataLimit: 100,
       clientHeight: 0,
       urldata: "",
-      staticReports: ["po_cutting_sheet", "capacity_utilization", "load_vs_capacity", "order_po_details", "tna"]
+      staticReports: ["po_cutting_sheet", "capacity_utilization", "load_vs_capacity", "order_po_details", "tna", "sample"]
     };
   },
   props: ["attributes", "fields", "availcolumn"],
@@ -19782,7 +20921,7 @@ __webpack_require__.r(__webpack_exports__);
           return [value];
         });
 
-        if (this.searchValue != '' && this.searchValue) {
+        if (this.searchValue != "" && this.searchValue) {
           if (this.fields.report_type === "style_details") {
             resultArray = resultArray.filter(function (item) {
               var _item$buyer, _item$style, _item$brand, _item$product_type, _item$garment_type, _item$season, _JSON$stringify, _JSON$stringify2, _JSON$stringify3, _JSON$stringify4, _item$year, _item$gender;
@@ -19860,6 +20999,7 @@ __webpack_require__.r(__webpack_exports__);
             self.getData = response.data; // self.resultData = response.data.data.slice(0, self.dataLimit);
 
             self.resultData = response.data.data;
+            console.log(self.getData.view);
             self.loader = false;
             self.dataCount = self.dataLimit;
             self.availableColumnChagne();
@@ -20174,6 +21314,19 @@ __webpack_require__.r(__webpack_exports__);
       return this.balanceReplace(balance);
     },
     //end Load Vs Capacity
+    //start sample
+    // sampleRowCount(sample){
+    //     var rowspan = 0;
+    //     Object.values(sample).forEach((val) => {
+    //         rowspan+=Object.keys(val).length;
+    //     });
+    //     if(rowspan===0){
+    //         rowspan=1;
+    //     }
+    //     console.log(rowspan);
+    //     return rowspan;
+    // },
+    //end sample
     printFunction: function printFunction() {
       var printWindow = window.open("", "PRINT", "height=600,width=800");
       printWindow.document.write("<html><head><title>" + document.title + "</title>");
@@ -20199,19 +21352,19 @@ __webpack_require__.r(__webpack_exports__);
       var _this4 = this;
 
       // console.log(item);
-      var stl_id = '';
-      var order_id = '';
+      var stl_id = "";
+      var order_id = "";
 
-      if (this.fields.tna_type === 'Style') {
+      if (this.fields.tna_type === "Style") {
         stl_id = item.stl_id;
-      } else if (this.fields.tna_type === 'Order') {
+      } else if (this.fields.tna_type === "Order") {
         order_id = item.order_id;
       } else {//
       }
 
       this.trafficLightModal = false;
       this.tnaData = [];
-      axios.post('builder/tna_traffic_light_report_data', {
+      axios.post("builder/tna_traffic_light_report_data", {
         stl_id: stl_id,
         order_id: order_id,
         tna_type: this.fields.tna_type,
@@ -20238,34 +21391,34 @@ __webpack_require__.r(__webpack_exports__);
       var flag = false;
 
       if (data.status) {
-        if (data.status === 'Yes') {
+        if (data.status === "Yes") {
           if (data.complete_date) {
             flag = true;
           } else {
-            $.notify('Complete date field value is required', 'error');
+            $.notify("Complete date field value is required", "error");
           }
         } else {
           if (data.new_date) {
             if (data.comment) {
               flag = true;
             } else {
-              $.notify('Comment field value is required', 'error');
+              $.notify("Comment field value is required", "error");
             }
           } else {
-            $.notify('New date field value is required', 'error');
+            $.notify("New date field value is required", "error");
           }
         }
       } else {
-        $.notify('Action Complete field value is required', 'error');
+        $.notify("Action Complete field value is required", "error");
       }
 
       if (flag === true) {
-        axios.post('builder/store-tna-action-data', {
+        axios.post("builder/store-tna-action-data", {
           data: data
         }).then(function (response) {
           $.notify(response.data.msg, response.data.status);
 
-          if (response.data.status === 'success') {
+          if (response.data.status === "success") {
             _this5.reportPreview();
 
             if (data.destination === 2) {
@@ -51690,7 +52843,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n  border: none;\n  background: white;\n}\n.total[data-v-0c6d8adf] {\n  background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n  width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n  min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n  height: calc(100vh - 185px);\n  padding-bottom: 10px;\n  overflow: auto;\n  top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n  padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n  background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n  background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n  background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap !important;\n    width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\n  white-space: nowrap;\n  width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n  width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf]{\nbackground: yellow;\n}\n.modal[data-v-0c6d8adf]{\n  background: rgba(0,0,0,0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float:right;\n}\n.icon-input i[data-v-0c6d8adf]{\n  position: absolute;\n  top: 0;\n  right: 0px;\n  width: 30px;\n  height: 35px;\n  background: #0796a5;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 0 6px 6px 0;\n  color: white;\n}\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n", ""]);
 
 // exports
 
@@ -129600,7 +130753,8 @@ var render = function () {
             _vm.fields.report_type !== "po_cutting_sheet" &&
             _vm.fields.report_type !== "capacity_utilization" &&
             _vm.fields.report_type !== "load_vs_capacity" &&
-            _vm.fields.report_type !== "tna"
+            _vm.fields.report_type !== "tna" &&
+            _vm.fields.report_type !== "sample"
               ? _c("div", { staticClass: "row" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -129784,7 +130938,8 @@ var render = function () {
             _vm._v(" "),
             _vm.fields.report_type !== "capacity_utilization" &&
             _vm.fields.report_type !== "load_vs_capacity" &&
-            _vm.fields.report_type !== "tna"
+            _vm.fields.report_type !== "tna" &&
+            _vm.fields.report_type !== "sample"
               ? _c("div", { staticClass: "row pt-4" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -130870,7 +132025,8 @@ var render = function () {
                 _vm.fields.report_type !== "capacity_utilization" &&
                 _vm.fields.report_type !== "load_vs_capacity" &&
                 _vm.fields.report_type !== "tna" &&
-                _vm.fields.report_type !== "order_po_details"
+                _vm.fields.report_type !== "order_po_details" &&
+                _vm.fields.report_type !== "sample"
                   ? _c(
                       "div",
                       { staticClass: "column_section" },
@@ -131169,9 +132325,9 @@ var render = function () {
                                       },
                                       [
                                         _vm._v(
-                                          "\n                    " +
+                                          "\n                                        " +
                                             _vm._s(_vm.reportName) +
-                                            " Report\n                  "
+                                            " Report\n                                    "
                                         ),
                                       ]
                                     ),
@@ -131193,7 +132349,7 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        "\n                    Buyer :\n                    "
+                                        "\n                                        Buyer :\n                                        "
                                       ),
                                       Object.keys(_vm.resultData.buyer_name)
                                         .length === 0
@@ -131207,7 +132363,7 @@ var render = function () {
                                             },
                                             [
                                               _vm._v(
-                                                "\n                      ALL Buyer\n                    "
+                                                "\n                                            ALL Buyer\n                                        "
                                               ),
                                             ]
                                           )
@@ -131228,7 +132384,7 @@ var render = function () {
                                                   [
                                                     _vm._v(
                                                       _vm._s(item) +
-                                                        "\n                        "
+                                                        "\n                                                "
                                                     ),
                                                     index !=
                                                     Object.keys(
@@ -131247,7 +132403,7 @@ var render = function () {
                                                           },
                                                           [
                                                             _vm._v(
-                                                              ",\n                        "
+                                                              ",\n                                                "
                                                             ),
                                                           ]
                                                         )
@@ -131280,11 +132436,11 @@ var render = function () {
                                           },
                                           [
                                             _vm._v(
-                                              "\n                    Delivery Date :\n                    " +
+                                              "\n                                        Delivery Date :\n                                        " +
                                                 _vm._s(
                                                   _vm.fields.delivery_date
                                                 ) +
-                                                "\n                  "
+                                                "\n                                    "
                                             ),
                                           ]
                                         )
@@ -131298,7 +132454,7 @@ var render = function () {
                                           },
                                           [
                                             _vm._v(
-                                              "\n                    Delivery Date : ALL\n                  "
+                                              "\n                                        Delivery Date : ALL\n                                    "
                                             ),
                                           ]
                                         ),
@@ -131319,13 +132475,13 @@ var render = function () {
                                         },
                                         [
                                           _vm._v(
-                                            "\n                    Style Description :\n                    " +
+                                            "\n                                        Style Description :\n                                        " +
                                               _vm._s(
                                                 _vm.resultData.style[
                                                   "stl_description"
                                                 ]
                                               ) +
-                                              "\n                  "
+                                              "\n                                    "
                                           ),
                                         ]
                                       )
@@ -131349,7 +132505,7 @@ var render = function () {
                                       },
                                       [
                                         _vm._v(
-                                          "\n                    Style :\n                    "
+                                          "\n                                        Style :\n                                        "
                                         ),
                                         !_vm.resultData.style
                                           ? _c(
@@ -131362,7 +132518,7 @@ var render = function () {
                                               },
                                               [
                                                 _vm._v(
-                                                  "\n                      All Style\n                    "
+                                                  "\n                                            All Style\n                                        "
                                                 ),
                                               ]
                                             )
@@ -131376,13 +132532,13 @@ var render = function () {
                                               },
                                               [
                                                 _vm._v(
-                                                  "\n                      " +
+                                                  "\n                                            " +
                                                     _vm._s(
                                                       _vm.resultData.style[
                                                         "stl_no"
                                                       ]
                                                     ) +
-                                                    "\n                    "
+                                                    "\n                                        "
                                                 ),
                                               ]
                                             ),
@@ -131426,7 +132582,11 @@ var render = function () {
                                           _c(
                                             "th",
                                             { staticClass: "delivery_date" },
-                                            [_vm._v("Delivery Date")]
+                                            [
+                                              _vm._v(
+                                                "\n                                            Delivery Date\n                                        "
+                                              ),
+                                            ]
                                           ),
                                           _vm._v(" "),
                                           _c("th", [_vm._v("Contract No")]),
@@ -131436,9 +132596,9 @@ var render = function () {
                                             function (item, index) {
                                               return _c("th", { key: index }, [
                                                 _vm._v(
-                                                  "\n                      " +
+                                                  "\n                                            " +
                                                     _vm._s(item) +
-                                                    "\n                    "
+                                                    "\n                                        "
                                                 ),
                                               ])
                                             }
@@ -131471,9 +132631,9 @@ var render = function () {
                                                           },
                                                           [
                                                             _vm._v(
-                                                              "\n                          " +
+                                                              "\n                                                    " +
                                                                 _vm._s(item1) +
-                                                                "\n                        "
+                                                                "\n                                                "
                                                             ),
                                                           ]
                                                         ),
@@ -131500,7 +132660,7 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    "\n                            " +
+                                                                    "\n                                                        " +
                                                                       _vm._s(
                                                                         _vm
                                                                           .resultData
@@ -131510,7 +132670,7 @@ var render = function () {
                                                                           "clr_name"
                                                                         ]
                                                                       ) +
-                                                                      "\n                          "
+                                                                      "\n                                                    "
                                                                   ),
                                                                 ]
                                                               )
@@ -131558,11 +132718,11 @@ var render = function () {
                                                                           },
                                                                           [
                                                                             _vm._v(
-                                                                              "\n                                " +
+                                                                              "\n                                                                " +
                                                                                 _vm._s(
                                                                                   index3
                                                                                 ) +
-                                                                                "\n                              "
+                                                                                "\n                                                            "
                                                                             ),
                                                                           ]
                                                                         ),
@@ -131793,7 +132953,7 @@ var render = function () {
                                                           },
                                                           [
                                                             _vm._v(
-                                                              "\n                          Grand Total\n                        "
+                                                              "\n                                                    Grand Total\n                                                "
                                                             ),
                                                           ]
                                                         ),
@@ -131984,9 +133144,9 @@ var render = function () {
                                       },
                                       [
                                         _vm._v(
-                                          "\n                    " +
+                                          "\n                                        " +
                                             _vm._s(_vm.reportName) +
-                                            " Report\n                  "
+                                            " Report\n                                    "
                                         ),
                                       ]
                                     ),
@@ -132005,7 +133165,7 @@ var render = function () {
                                 },
                                 [
                                   _vm._v(
-                                    "\n                ( Next 4 months )\n              "
+                                    "\n                                ( Next 4 months )\n                            "
                                   ),
                                 ]
                               ),
@@ -132043,9 +133203,9 @@ var render = function () {
                                             },
                                             [
                                               _vm._v(
-                                                "\n                    " +
+                                                "\n                                        " +
                                                   _vm._s(u) +
-                                                  "\n                  "
+                                                  "\n                                    "
                                               ),
                                             ]
                                           ),
@@ -132066,9 +133226,9 @@ var render = function () {
                                                 },
                                                 [
                                                   _vm._v(
-                                                    "\n                    " +
+                                                    "\n                                        " +
                                                       _vm._s(m) +
-                                                      "\n                  "
+                                                      "\n                                    "
                                                   ),
                                                 ]
                                               )
@@ -132086,7 +133246,11 @@ var render = function () {
                                               staticClass: "table-success",
                                               attrs: { width: "15%" },
                                             },
-                                            [_vm._v("Total / 4 Months")]
+                                            [
+                                              _vm._v(
+                                                "\n                                        Total / 4 Months\n                                    "
+                                              ),
+                                            ]
                                           ),
                                         ],
                                         2
@@ -132113,9 +133277,9 @@ var render = function () {
                                             _vm._l(d, function (bm, bmkey) {
                                               return _c("td", { key: bmkey }, [
                                                 _vm._v(
-                                                  "\n                    " +
+                                                  "\n                                        " +
                                                     _vm._s(bm.o_qty) +
-                                                    "\n                  "
+                                                    "\n                                    "
                                                 ),
                                               ])
                                             }),
@@ -132126,13 +133290,13 @@ var render = function () {
                                             _vm._v(" "),
                                             _c("td", [
                                               _vm._v(
-                                                "\n                    " +
+                                                "\n                                        " +
                                                   _vm._s(
                                                     _vm.resultData.byrTotal[u][
                                                       b
                                                     ].bTotal
                                                   ) +
-                                                  "\n                  "
+                                                  "\n                                    "
                                               ),
                                             ]),
                                           ],
@@ -132162,13 +133326,13 @@ var render = function () {
                                             function (m, mkey) {
                                               return _c("td", { key: mkey }, [
                                                 _vm._v(
-                                                  "\n                    " +
+                                                  "\n                                        " +
                                                     _vm._s(
                                                       _vm.resultData.byrmnthtot[
                                                         u
                                                       ][m].o_qty
                                                     ) +
-                                                    "\n                  "
+                                                    "\n                                    "
                                                 ),
                                               ])
                                             }
@@ -132200,7 +133364,11 @@ var render = function () {
                                           _c(
                                             "td",
                                             { staticClass: "text-left" },
-                                            [_vm._v("TOTAL CAPACITY")]
+                                            [
+                                              _vm._v(
+                                                "\n                                        TOTAL CAPACITY\n                                    "
+                                              ),
+                                            ]
                                           ),
                                           _vm._v(" "),
                                           _c("td", {
@@ -132211,13 +133379,13 @@ var render = function () {
                                             .capacityQty
                                             ? _c("td", [
                                                 _vm._v(
-                                                  "\n                    " +
+                                                  "\n                                        " +
                                                     _vm._s(
                                                       _vm.resultData
                                                         .capacityReserv1[u]
                                                         .capacityQty
                                                     ) +
-                                                    "\n                  "
+                                                    "\n                                    "
                                                 ),
                                               ])
                                             : _c("td", [_vm._v("0")]),
@@ -132226,13 +133394,13 @@ var render = function () {
                                             .capacityQty1
                                             ? _c("td", [
                                                 _vm._v(
-                                                  "\n                    " +
+                                                  "\n                                        " +
                                                     _vm._s(
                                                       _vm.resultData
                                                         .capacityReserv1[u]
                                                         .capacityQty1
                                                     ) +
-                                                    "\n                  "
+                                                    "\n                                    "
                                                 ),
                                               ])
                                             : _c("td", [_vm._v("0")]),
@@ -132241,13 +133409,13 @@ var render = function () {
                                             .capacityQty2
                                             ? _c("td", [
                                                 _vm._v(
-                                                  "\n                    " +
+                                                  "\n                                        " +
                                                     _vm._s(
                                                       _vm.resultData
                                                         .capacityReserv1[u]
                                                         .capacityQty2
                                                     ) +
-                                                    "\n                  "
+                                                    "\n                                    "
                                                 ),
                                               ])
                                             : _c("td", [_vm._v("0")]),
@@ -132256,13 +133424,13 @@ var render = function () {
                                             .capacityQty3
                                             ? _c("td", [
                                                 _vm._v(
-                                                  "\n                    " +
+                                                  "\n                                        " +
                                                     _vm._s(
                                                       _vm.resultData
                                                         .capacityReserv1[u]
                                                         .capacityQty3
                                                     ) +
-                                                    "\n                  "
+                                                    "\n                                    "
                                                 ),
                                               ])
                                             : _c("td", [_vm._v("0")]),
@@ -132294,7 +133462,11 @@ var render = function () {
                                           _c(
                                             "td",
                                             { staticClass: "text-left" },
-                                            [_vm._v("CAPACITY UTILISED")]
+                                            [
+                                              _vm._v(
+                                                "\n                                        CAPACITY UTILISED\n                                    "
+                                              ),
+                                            ]
                                           ),
                                           _vm._v(" "),
                                           _c("td", {
@@ -132306,13 +133478,13 @@ var render = function () {
                                             function (m, mkey) {
                                               return _c("td", { key: mkey }, [
                                                 _vm._v(
-                                                  "\n                    " +
+                                                  "\n                                        " +
                                                     _vm._s(
                                                       _vm.resultData.capUtilize[
                                                         u
                                                       ][m]["capUtz"]
                                                     ) +
-                                                    "\n                    %\n                  "
+                                                    "\n                                        %\n                                    "
                                                 ),
                                               ])
                                             }
@@ -132449,9 +133621,9 @@ var render = function () {
                                       },
                                       [
                                         _vm._v(
-                                          "\n                    " +
+                                          "\n                                        " +
                                             _vm._s(_vm.reportName) +
-                                            " Report\n                  "
+                                            " Report\n                                    "
                                         ),
                                       ]
                                     ),
@@ -132590,7 +133762,7 @@ var render = function () {
                                           },
                                           [
                                             _vm._v(
-                                              "\n                    Month-Year\n                  "
+                                              "\n                                        Month-Year\n                                    "
                                             ),
                                           ]
                                         ),
@@ -132605,7 +133777,7 @@ var render = function () {
                                           },
                                           [
                                             _vm._v(
-                                              "\n                    Reserv-Planed\n                  "
+                                              "\n                                        Reserv-Planed\n                                    "
                                             ),
                                           ]
                                         ),
@@ -132626,9 +133798,9 @@ var render = function () {
                                               },
                                               [
                                                 _vm._v(
-                                                  "\n                    " +
+                                                  "\n                                        " +
                                                     _vm._s(buyer) +
-                                                    "\n                  "
+                                                    "\n                                    "
                                                 ),
                                               ]
                                             )
@@ -132672,7 +133844,11 @@ var render = function () {
                                                     "font-weight": "bold",
                                                   },
                                                 },
-                                                [_vm._v("Reserve :")]
+                                                [
+                                                  _vm._v(
+                                                    "\n                                            Reserve :\n                                        "
+                                                  ),
+                                                ]
                                               ),
                                               _vm._v(" "),
                                               _vm._l(
@@ -132690,14 +133866,14 @@ var render = function () {
                                                       reservation[buyer]
                                                         ? _c("div", [
                                                             _vm._v(
-                                                              "\n                        " +
+                                                              "\n                                                " +
                                                                 _vm._s(
                                                                   reservation[
                                                                     buyer
                                                                   ]
                                                                     .total_res_qty
                                                                 ) +
-                                                                "\n                      "
+                                                                "\n                                            "
                                                             ),
                                                           ])
                                                         : _c("div", [
@@ -132723,14 +133899,14 @@ var render = function () {
                                                   ]
                                                     ? _c("div", [
                                                         _vm._v(
-                                                          "\n                        " +
+                                                          "\n                                                " +
                                                             _vm._s(
                                                               _vm.resultData
                                                                 .totalRes[
                                                                 yearmonth
                                                               ].totalQty
                                                             ) +
-                                                            "\n                      "
+                                                            "\n                                            "
                                                         ),
                                                       ])
                                                     : _c("div", [_vm._v("0")]),
@@ -132751,13 +133927,13 @@ var render = function () {
                                                     .quantity
                                                     ? _c("div", [
                                                         _vm._v(
-                                                          "\n                        " +
+                                                          "\n                                                " +
                                                             _vm._s(
                                                               _vm.resultData
                                                                 .total_capacity
                                                                 .quantity
                                                             ) +
-                                                            "\n                      "
+                                                            "\n                                            "
                                                         ),
                                                       ])
                                                     : _c("div", [_vm._v("0")]),
@@ -132794,14 +133970,14 @@ var render = function () {
                                                   ]
                                                     ? _c("div", [
                                                         _vm._v(
-                                                          "\n                        " +
+                                                          "\n                                                " +
                                                             _vm._s(
                                                               _vm.resultData
                                                                 .totalRes[
                                                                 yearmonth
                                                               ].totalsah
                                                             ) +
-                                                            "\n                      "
+                                                            "\n                                            "
                                                         ),
                                                       ])
                                                     : _c("div", [_vm._v("0")]),
@@ -132821,7 +133997,11 @@ var render = function () {
                                                     "font-weight": "bold",
                                                   },
                                                 },
-                                                [_vm._v("Placed :")]
+                                                [
+                                                  _vm._v(
+                                                    "\n                                            Placed :\n                                        "
+                                                  ),
+                                                ]
                                               ),
                                               _vm._v(" "),
                                               _vm._l(
@@ -132923,7 +134103,7 @@ var render = function () {
                                                 },
                                                 [
                                                   _vm._v(
-                                                    "\n                      Balance :\n                    "
+                                                    "\n                                            Balance :\n                                        "
                                                   ),
                                                 ]
                                               ),
@@ -133022,7 +134202,7 @@ var render = function () {
                   ),
                 ]),
           ])
-        : _vm.fields.report_type === "order_po_details"
+        : _vm.fields.report_type === "sample"
         ? _c("div", [
             _vm.loader
               ? _c("div", { staticClass: "row" }, [_vm._m(11)])
@@ -133124,37 +134304,12 @@ var render = function () {
                                       },
                                       [
                                         _vm._v(
-                                          "\n                    " +
+                                          "\n                                        " +
                                             _vm._s(_vm.reportName) +
-                                            " Report\n                  "
+                                            " Report\n                                    "
                                         ),
                                       ]
                                     ),
-                                    _vm._v(" "),
-                                    _vm.fields.report_type ===
-                                    "order_po_details"
-                                      ? _c(
-                                          "h5",
-                                          {
-                                            staticStyle: {
-                                              "text-align": "center",
-                                            },
-                                          },
-                                          [
-                                            _vm._v(
-                                              "\n                    Total Order\n                    "
-                                            ),
-                                            _c("b", [
-                                              _vm._v(
-                                                ": " +
-                                                  _vm._s(
-                                                    _vm.getData.total_order
-                                                  )
-                                              ),
-                                            ]),
-                                          ]
-                                        )
-                                      : _vm._e(),
                                   ]
                                 ),
                               ]),
@@ -133167,639 +134322,11 @@ var render = function () {
                                 on: { scroll: _vm.onScroll },
                               },
                               [
-                                _c(
-                                  "table",
-                                  {
-                                    staticClass:
-                                      "table table-bordered table-hover table-head",
-                                    attrs: { border: "1", cellpadding: "5" },
+                                _c("div", {
+                                  domProps: {
+                                    innerHTML: _vm._s(_vm.getData.view),
                                   },
-                                  [
-                                    _vm._m(12),
-                                    _vm._v(" "),
-                                    _c(
-                                      "tbody",
-                                      [
-                                        _vm.resultData.length === 0
-                                          ? _c("tr", [_vm._m(13)])
-                                          : [
-                                              _vm._l(
-                                                _vm.resultData,
-                                                function (item, itemIndex) {
-                                                  return [
-                                                    item.poList.length === 0
-                                                      ? [
-                                                          _c("tr", [
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.order_no
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.file_no
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.month
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.year
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.buyer
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.brand
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.style
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.style_ref_2
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.season
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.order_qty
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.ex_factory_date
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.pcd_date
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(item.cm)
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.wash_cm
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.orderFob
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v("0"),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v("0"),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v("0"),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v("0"),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  item.total_po
-                                                                )
-                                                              ),
-                                                            ]),
-                                                          ]),
-                                                        ]
-                                                      : _vm._e(),
-                                                    _vm._v(" "),
-                                                    _vm._l(
-                                                      item.poList,
-                                                      function (po, index) {
-                                                        return _c(
-                                                          "tr",
-                                                          { key: po.id },
-                                                          [
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.order_no
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.file_no
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.month
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.year
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.buyer
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.brand
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.style
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.style_ref_2
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.season
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.order_qty
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.ex_factory_date
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.pcd_date
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.cm
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.wash_cm
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.orderFob
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(po.po_no)
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  po.clr_name
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  po.po_ex_fty
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  po.po_qty
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        item.total_po
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                          ]
-                                                        )
-                                                      }
-                                                    ),
-                                                  ]
-                                                }
-                                              ),
-                                            ],
-                                      ],
-                                      2
-                                    ),
-                                  ]
-                                ),
+                                }),
                               ]
                             ),
                           ]
@@ -133809,10 +134336,10 @@ var render = function () {
                   ),
                 ]),
           ])
-        : _vm.fields.report_type === "tna"
+        : _vm.fields.report_type === "order_po_details"
         ? _c("div", [
             _vm.loader
-              ? _c("div", { staticClass: "row" }, [_vm._m(14)])
+              ? _c("div", { staticClass: "row" }, [_vm._m(12)])
               : _c("div", { staticClass: "row" }, [
                   _c(
                     "div",
@@ -133911,9 +134438,860 @@ var render = function () {
                                       },
                                       [
                                         _vm._v(
-                                          "\n                    " +
+                                          "\n                                        " +
                                             _vm._s(_vm.reportName) +
-                                            " Report\n                  "
+                                            " Report\n                                    "
+                                        ),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _vm.fields.report_type ===
+                                    "order_po_details"
+                                      ? _c(
+                                          "h5",
+                                          {
+                                            staticStyle: {
+                                              "text-align": "center",
+                                            },
+                                          },
+                                          [
+                                            _vm._v(
+                                              "\n                                        Total Order\n                                        "
+                                            ),
+                                            _c("b", [
+                                              _vm._v(
+                                                ": " +
+                                                  _vm._s(
+                                                    _vm.getData.total_order
+                                                  )
+                                              ),
+                                            ]),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]
+                                ),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              {
+                                staticClass: "report-section-fixed",
+                                on: { scroll: _vm.onScroll },
+                              },
+                              [
+                                _c(
+                                  "table",
+                                  {
+                                    staticClass:
+                                      "table table-bordered table-hover table-head",
+                                    attrs: { border: "1", cellpadding: "5" },
+                                  },
+                                  [
+                                    _vm._m(13),
+                                    _vm._v(" "),
+                                    _c(
+                                      "tbody",
+                                      [
+                                        _vm.resultData.length === 0
+                                          ? _c("tr", [_vm._m(14)])
+                                          : [
+                                              _vm._l(
+                                                _vm.resultData,
+                                                function (item, itemIndex) {
+                                                  return [
+                                                    item.poList.length === 0
+                                                      ? [
+                                                          _c("tr", [
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.order_no
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.file_no
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.month
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  item.year
+                                                                )
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.buyer
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.brand
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.style
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.style_ref_2
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.season
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.order_qty
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.ex_factory_date
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.pcd_date
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                _vm._s(item.cm)
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.wash_cm
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.orderFob
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v("0"),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v("0"),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v("0"),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v("0"),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    item.total_po
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                          ]),
+                                                        ]
+                                                      : _vm._e(),
+                                                    _vm._v(" "),
+                                                    _vm._l(
+                                                      item.poList,
+                                                      function (po, index) {
+                                                        return _c(
+                                                          "tr",
+                                                          { key: po.id },
+                                                          [
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.order_no
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.file_no
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.month
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.year
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.buyer
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.brand
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.style
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.style_ref_2
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.season
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.order_qty
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.ex_factory_date
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.pcd_date
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.cm
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.wash_cm
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.orderFob
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                _vm._s(po.po_no)
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    po.clr_name
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                "\n                                                        " +
+                                                                  _vm._s(
+                                                                    po.po_ex_fty
+                                                                  ) +
+                                                                  "\n                                                    "
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  po.po_qty
+                                                                )
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                        " +
+                                                                        _vm._s(
+                                                                          item.total_po
+                                                                        ) +
+                                                                        "\n                                                    "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                          ]
+                                                        )
+                                                      }
+                                                    ),
+                                                  ]
+                                                }
+                                              ),
+                                            ],
+                                      ],
+                                      2
+                                    ),
+                                  ]
+                                ),
+                              ]
+                            ),
+                          ]
+                        ),
+                      ]),
+                    ]
+                  ),
+                ]),
+          ])
+        : _vm.fields.report_type === "tna"
+        ? _c("div", [
+            _vm.loader
+              ? _c("div", { staticClass: "row" }, [_vm._m(15)])
+              : _c("div", { staticClass: "row" }, [
+                  _c(
+                    "div",
+                    { staticClass: "col-sm-12", attrs: { id: "printarea" } },
+                    [
+                      _c("div", { staticClass: "panel" }, [
+                        _c(
+                          "div",
+                          {
+                            staticClass: "panel-body",
+                            attrs: { id: "report-section" },
+                          },
+                          [
+                            _c("div", { staticClass: "headline" }, [
+                              _c("div", { staticClass: "row" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass: "col-sm-3",
+                                    staticStyle: {
+                                      width: "25%",
+                                      float: "left",
+                                    },
+                                  },
+                                  [
+                                    _c(
+                                      "button",
+                                      {
+                                        staticClass:
+                                          "btn btn-sm btn-primary hidden-print",
+                                        staticStyle: { "font-size": "14px" },
+                                        attrs: {
+                                          type: "button",
+                                          "data-toggle": "tooltip",
+                                          "data-placement": "top",
+                                          title: "",
+                                          "data-original-title": "Print Report",
+                                        },
+                                        on: {
+                                          click: function ($event) {
+                                            return _vm.printFunction()
+                                          },
+                                        },
+                                      },
+                                      [_c("i", { staticClass: "las la-print" })]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "button",
+                                      {
+                                        staticClass:
+                                          "btn btn-sm btn-info hidden-print",
+                                        staticStyle: { "font-size": "14px" },
+                                        attrs: {
+                                          type: "button",
+                                          "data-toggle": "tooltip",
+                                          "data-placement": "top",
+                                          title: "",
+                                          "data-original-title":
+                                            "Excel Download",
+                                        },
+                                        on: {
+                                          click: function ($event) {
+                                            return _vm.excelDownload()
+                                          },
+                                        },
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass: "fa fa-file-excel-o",
+                                        }),
+                                      ]
+                                    ),
+                                  ]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass: "col-sm-6",
+                                    staticStyle: {
+                                      width: "50%",
+                                      float: "left",
+                                    },
+                                  },
+                                  [
+                                    _c(
+                                      "h4",
+                                      {
+                                        staticStyle: {
+                                          margin: "4px 10px",
+                                          "font-weight": "bold",
+                                          "text-align": "center",
+                                          "text-transform": "capitalize",
+                                        },
+                                      },
+                                      [
+                                        _vm._v(
+                                          "\n                                        " +
+                                            _vm._s(_vm.reportName) +
+                                            " Report\n                                    "
                                         ),
                                       ]
                                     ),
@@ -133946,7 +135324,11 @@ var render = function () {
                                                   {
                                                     staticClass: "text-center",
                                                   },
-                                                  [_vm._v("SL")]
+                                                  [
+                                                    _vm._v(
+                                                      "\n                                            SL\n                                        "
+                                                    ),
+                                                  ]
                                                 )
                                               : _vm._e(),
                                             _vm._v(" "),
@@ -133956,7 +135338,11 @@ var render = function () {
                                                   {
                                                     staticClass: "text-center",
                                                   },
-                                                  [_vm._v("Buyer")]
+                                                  [
+                                                    _vm._v(
+                                                      "\n                                            Buyer\n                                        "
+                                                    ),
+                                                  ]
                                                 )
                                               : _vm._e(),
                                             _vm._v(" "),
@@ -133966,7 +135352,11 @@ var render = function () {
                                                   {
                                                     staticClass: "text-center",
                                                   },
-                                                  [_vm._v("Style")]
+                                                  [
+                                                    _vm._v(
+                                                      "\n                                            Style\n                                        "
+                                                    ),
+                                                  ]
                                                 )
                                               : _vm._e(),
                                             _vm._v(" "),
@@ -133976,7 +135366,11 @@ var render = function () {
                                                   {
                                                     staticClass: "text-center",
                                                   },
-                                                  [_vm._v("Style TNA")]
+                                                  [
+                                                    _vm._v(
+                                                      "\n                                            Style TNA\n                                        "
+                                                    ),
+                                                  ]
                                                 )
                                               : _vm._e(),
                                           ]),
@@ -133986,7 +135380,7 @@ var render = function () {
                                             [
                                               _vm.resultData.length === 0 &&
                                               _vm.fields.tna_type === "Style"
-                                                ? _c("tr", [_vm._m(15)])
+                                                ? _c("tr", [_vm._m(16)])
                                                 : _vm._l(
                                                     _vm.resultData,
                                                     function (item, index) {
@@ -134005,9 +135399,12 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    _vm._s(
-                                                                      index + 1
-                                                                    )
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        index +
+                                                                          1
+                                                                      ) +
+                                                                      "\n                                                "
                                                                   ),
                                                                 ]
                                                               )
@@ -134024,9 +135421,11 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    _vm._s(
-                                                                      item.b_name
-                                                                    )
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        item.b_name
+                                                                      ) +
+                                                                      "\n                                                "
                                                                   ),
                                                                 ]
                                                               )
@@ -134057,9 +135456,11 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    _vm._s(
-                                                                      item.stl_no
-                                                                    )
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        item.stl_no
+                                                                      ) +
+                                                                      "\n                                                "
                                                                   ),
                                                                 ]
                                                               )
@@ -134120,9 +135521,11 @@ var render = function () {
                                                                                     },
                                                                                     [
                                                                                       _vm._v(
-                                                                                        _vm._s(
-                                                                                          action.tna_library_name
-                                                                                        )
+                                                                                        "\n                                                                " +
+                                                                                          _vm._s(
+                                                                                            action.tna_library_name
+                                                                                          ) +
+                                                                                          "\n                                                            "
                                                                                       ),
                                                                                     ]
                                                                                   )
@@ -134149,14 +135552,14 @@ var render = function () {
                                     _vm._v(" "),
                                     _vm.fields.tna_type === "Order"
                                       ? [
-                                          _vm._m(16),
+                                          _vm._m(17),
                                           _vm._v(" "),
                                           _c(
                                             "tbody",
                                             [
                                               _vm.resultData.length === 0 &&
                                               _vm.fields.tna_type === "Order"
-                                                ? _c("tr", [_vm._m(17)])
+                                                ? _c("tr", [_vm._m(18)])
                                                 : _vm._l(
                                                     _vm.resultData,
                                                     function (item, index) {
@@ -134175,9 +135578,12 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    _vm._s(
-                                                                      index + 1
-                                                                    )
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        index +
+                                                                          1
+                                                                      ) +
+                                                                      "\n                                                "
                                                                   ),
                                                                 ]
                                                               )
@@ -134194,9 +135600,11 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    _vm._s(
-                                                                      item.b_name
-                                                                    )
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        item.b_name
+                                                                      ) +
+                                                                      "\n                                                "
                                                                   ),
                                                                 ]
                                                               )
@@ -134213,9 +135621,11 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    _vm._s(
-                                                                      item.stl_no
-                                                                    )
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        item.stl_no
+                                                                      ) +
+                                                                      "\n                                                "
                                                                   ),
                                                                 ]
                                                               )
@@ -134246,9 +135656,11 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    _vm._s(
-                                                                      item.order_code
-                                                                    )
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        item.order_code
+                                                                      ) +
+                                                                      "\n                                                "
                                                                   ),
                                                                 ]
                                                               )
@@ -134265,9 +135677,11 @@ var render = function () {
                                                                 },
                                                                 [
                                                                   _vm._v(
-                                                                    _vm._s(
-                                                                      item.order_delivery_date
-                                                                    )
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        item.order_delivery_date
+                                                                      ) +
+                                                                      "\n                                                "
                                                                   ),
                                                                 ]
                                                               )
@@ -134328,9 +135742,11 @@ var render = function () {
                                                                                     },
                                                                                     [
                                                                                       _vm._v(
-                                                                                        _vm._s(
-                                                                                          action.tna_library_name
-                                                                                        )
+                                                                                        "\n                                                                " +
+                                                                                          _vm._s(
+                                                                                            action.tna_library_name
+                                                                                          ) +
+                                                                                          "\n                                                            "
                                                                                       ),
                                                                                     ]
                                                                                   )
@@ -134368,7 +135784,7 @@ var render = function () {
           ])
         : _c("div", [
             _vm.loader
-              ? _c("div", { staticClass: "row" }, [_vm._m(18)])
+              ? _c("div", { staticClass: "row" }, [_vm._m(19)])
               : _c("div", { staticClass: "row" }, [
                   _vm.availableColumnSection
                     ? _c(
@@ -134396,7 +135812,7 @@ var render = function () {
                                       "form-group mb-2 report-section-fixed",
                                   },
                                   [
-                                    _vm._m(19),
+                                    _vm._m(20),
                                     _vm._v(" "),
                                     _c("hr", { staticClass: "mt-2" }),
                                     _vm._v(" "),
@@ -134406,7 +135822,7 @@ var render = function () {
                                         {
                                           key: column.sl,
                                           staticClass:
-                                            "\n                  custom-control custom-checkbox custom-checkbox-color-check\n                ",
+                                            "custom-control custom-checkbox custom-checkbox-color-check",
                                         },
                                         [
                                           _c("input", {
@@ -134555,7 +135971,7 @@ var render = function () {
                                       [_c("i", { staticClass: "las la-bars" })]
                                     ),
                                     _vm._v(" "),
-                                    _vm._m(20),
+                                    _vm._m(21),
                                     _vm._v(" "),
                                     _c(
                                       "a",
@@ -134604,9 +136020,9 @@ var render = function () {
                                       },
                                       [
                                         _vm._v(
-                                          "\n                      " +
+                                          "\n                                        " +
                                             _vm._s(_vm.reportName) +
-                                            " Report\n                  "
+                                            " Report\n                                    "
                                         ),
                                       ]
                                     ),
@@ -134621,7 +136037,7 @@ var render = function () {
                                           },
                                           [
                                             _vm._v(
-                                              "\n                      Total Order\n                      "
+                                              "\n                                        Total Order\n                                        "
                                             ),
                                             _c("b", [
                                               _vm._v(
@@ -134704,12 +136120,13 @@ var render = function () {
                                                                 _vm.getData
                                                                   .input
                                                                   .from_date
-                                                              ) + " , "
+                                                              ) +
+                                                                "\n                                                    , "
                                                             ),
                                                           ])
                                                         : _c("b", [
                                                             _vm._v(
-                                                              "\n                                , "
+                                                              "\n                                                        ,\n                                                "
                                                             ),
                                                           ]),
                                                       _vm._v(" "),
@@ -134903,11 +136320,11 @@ var render = function () {
                                                     [
                                                       _c("p", [
                                                         _vm._v(
-                                                          "\n                        " +
+                                                          "\n                                                " +
                                                             _vm._s(
                                                               d[col.name]
                                                             ) +
-                                                            "\n                      "
+                                                            "\n                                            "
                                                         ),
                                                       ]),
                                                     ]
@@ -134936,7 +136353,11 @@ var render = function () {
                                                       staticClass:
                                                         "text-center",
                                                     },
-                                                    [_vm._v("No Data Found!")]
+                                                    [
+                                                      _vm._v(
+                                                        "\n                                                No Data Found!\n                                            "
+                                                      ),
+                                                    ]
                                                   ),
                                                 ]
                                               ),
@@ -135018,7 +136439,11 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "5" } }, [
-      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
+      _c("p", { staticClass: "text-center" }, [
+        _vm._v(
+          "\n                                                No Data Found!\n                                            "
+        ),
+      ]),
     ])
   },
   function () {
@@ -135026,7 +136451,11 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "row border m-0" }, [
-      _c("p", [_vm._v("k-00099")]),
+      _c("p", [
+        _vm._v(
+          "\n                                                                    k-00099\n                                                                "
+        ),
+      ]),
     ])
   },
   function () {
@@ -135120,9 +136549,9 @@ var staticRenderFns = [
         },
       },
       [
-        _vm._v("\n                    G.Total "),
+        _vm._v("\n                                        G.Total "),
         _c("br"),
-        _vm._v("Quantity\n                  "),
+        _vm._v("Quantity\n                                    "),
       ]
     )
   },
@@ -135140,9 +136569,9 @@ var staticRenderFns = [
         },
       },
       [
-        _vm._v("\n                    Total "),
+        _vm._v("\n                                        Total "),
         _c("br"),
-        _vm._v("Capacity\n                  "),
+        _vm._v("Capacity\n                                    "),
       ]
     )
   },
@@ -135160,9 +136589,9 @@ var staticRenderFns = [
         },
       },
       [
-        _vm._v("\n                    Capacity "),
+        _vm._v("\n                                        Capacity "),
         _c("br"),
-        _vm._v("Utilised\n                  "),
+        _vm._v("Utilised\n                                    "),
       ]
     )
   },
@@ -135180,9 +136609,9 @@ var staticRenderFns = [
         },
       },
       [
-        _vm._v("\n                    Total "),
+        _vm._v("\n                                        Total "),
         _c("br"),
-        _vm._v("SAH\n                  "),
+        _vm._v("SAH\n                                    "),
       ]
     )
   },
@@ -135218,10 +136647,38 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
     return _c("thead", [
-      _c("th", [_vm._v("Order No ")]),
+      _c("th", [_vm._v("Order No")]),
       _vm._v(" "),
-      _c("th", [_vm._v("File No ")]),
+      _c("th", [_vm._v("File No")]),
       _vm._v(" "),
       _c("th", [_vm._v("Month")]),
       _vm._v(" "),
@@ -135265,7 +136722,11 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
-      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
+      _c("p", { staticClass: "text-center" }, [
+        _vm._v(
+          "\n                                                No Data Found!\n                                            "
+        ),
+      ]),
     ])
   },
   function () {
@@ -135302,7 +136763,9 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
       _c("p", { staticClass: "text-center text-danger" }, [
-        _vm._v("No Data Found!"),
+        _vm._v(
+          "\n                                                    No Data Found!\n                                                "
+        ),
       ]),
     ])
   },
@@ -135319,9 +136782,17 @@ var staticRenderFns = [
       _vm._v(" "),
       _c("th", { staticClass: "text-center" }, [_vm._v("Order")]),
       _vm._v(" "),
-      _c("th", { staticClass: "text-center" }, [_vm._v("Delivery Date")]),
+      _c("th", { staticClass: "text-center" }, [
+        _vm._v(
+          "\n                                            Delivery Date\n                                        "
+        ),
+      ]),
       _vm._v(" "),
-      _c("th", { staticClass: "text-center" }, [_vm._v("Order TNA")]),
+      _c("th", { staticClass: "text-center" }, [
+        _vm._v(
+          "\n                                            Order TNA\n                                        "
+        ),
+      ]),
     ])
   },
   function () {
@@ -135330,7 +136801,9 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
       _c("p", { staticClass: "text-center text-danger" }, [
-        _vm._v("No Data Found!"),
+        _vm._v(
+          "\n                                                    No Data Found!\n                                                "
+        ),
       ]),
     ])
   },

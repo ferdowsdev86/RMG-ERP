@@ -1,137 +1,138 @@
 @extends('merch.layout')
 @section('title', 'Style Create')
+@push('css')
+<style>
+    .ui-autocomplete {
+        position: absolute;
+        z-index: 2150000000 !important;
+        cursor: default;
+        border: 2px solid #ccc;
+        padding: 5px 0;
+        border-radius: 2px;
+    }
+
+    .close-button {
+        position: absolute;
+        z-index: 100;
+        right: 5px;
+        border: none;
+        padding: 4px 6px;
+        color: #fff;
+        font-size: 13px;
+        top: -10px;
+        background: rgb(8 155 171);
+        border-radius: 50%;
+        font-weight: 500;
+    }
+
+    .opr-item {
+        border: 1px solid #d1d1d1;
+        margin: 3px;
+    }
+
+
+    @media only screen and (max-width: 767px) {
+
+        .modal {
+            margin-top: 45px;
+        }
+
+        .checkbox label input[type=checkbox].ace+.lbl,
+        .radio label input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        input[type=checkbox].ace+.lbl,
+        input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+    }
+
+    @media only screen and (max-width: 480px) {
+
+        .modal {
+            margin-top: 85px;
+        }
+
+        .checkbox label input[type=checkbox].ace+.lbl,
+        .radio label input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        input[type=checkbox].ace+.lbl,
+        input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        .modalDiv .col-xs-8 {
+            width: 100% !important;
+            padding-top: 10px;
+        }
+
+        .modalDiv .col-xs-4 {
+            padding-left: 0px;
+        }
+
+    }
+
+    .slide_upload {
+        width: auto;
+        height: 80px;
+        position: relative;
+        cursor: pointer;
+        background: #eee;
+        border: 1px solid rgb(8 155 171);
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .slide_upload img {
+        width: 100%;
+        padding: 2px;
+        object-fit: cover;
+        height: 100%;
+    }
+
+    .slide_upload::before {
+        content: "+";
+        position: absolute;
+        top: 50%;
+        color: rgb(8 155 171);
+        left: 50%;
+        font-size: 50px;
+        margin-left: -17px;
+        margin-top: -38px;
+    }
+
+    span.toggle-handle.btn.btn-light {
+        width: 44px !important;
+    }
+    .close-button {
+        top: -5px;
+        line-height: 15px;
+    }
+    .opr-item span{
+        font-size:  10px;
+    }
+    .media-section{
+        width: 100%;
+        padding: 10px 17px;
+        /*height: calc(70vh);*/
+        height: 500px;
+        overflow-y: auto;
+    }
+    .panel-body {
+        padding: 20px;
+    }
+    .close-button {
+        line-height: 15px;
+    }
+
+</style>
+@endpush
 @section('main-content')
-    @push('css')
-        <style>
-            .ui-autocomplete {
-                position: absolute;
-                z-index: 2150000000 !important;
-                cursor: default;
-                border: 2px solid #ccc;
-                padding: 5px 0;
-                border-radius: 2px;
-            }
 
-            .close-button {
-                position: absolute;
-                z-index: 100;
-                right: 5px;
-                border: none;
-                padding: 4px 6px;
-                color: #fff;
-                font-size: 13px;
-                top: -10px;
-                background: rgb(8 155 171);
-                border-radius: 50%;
-                font-weight: 500;
-            }
-
-            .opr-item {
-                border: 1px solid #d1d1d1;
-                margin: 3px;
-            }
-
-
-            @media only screen and (max-width: 767px) {
-
-                .modal {
-                    margin-top: 45px;
-                }
-
-                .checkbox label input[type=checkbox].ace+.lbl,
-                .radio label input[type=radio].ace+.lbl {
-                    margin-left: 10px;
-                }
-
-                input[type=checkbox].ace+.lbl,
-                input[type=radio].ace+.lbl {
-                    margin-left: 10px;
-                }
-
-            }
-
-            @media only screen and (max-width: 480px) {
-
-                .modal {
-                    margin-top: 85px;
-                }
-
-                .checkbox label input[type=checkbox].ace+.lbl,
-                .radio label input[type=radio].ace+.lbl {
-                    margin-left: 10px;
-                }
-
-                input[type=checkbox].ace+.lbl,
-                input[type=radio].ace+.lbl {
-                    margin-left: 10px;
-                }
-
-                .modalDiv .col-xs-8 {
-                    width: 100% !important;
-                    padding-top: 10px;
-                }
-
-                .modalDiv .col-xs-4 {
-                    padding-left: 0px;
-                }
-
-            }
-
-            .slide_upload {
-                width: auto;
-                height: 80px;
-                position: relative;
-                cursor: pointer;
-                background: #eee;
-                border: 1px solid rgb(8 155 171);
-                border-radius: 5px;
-                overflow: hidden;
-            }
-
-            .slide_upload img {
-                width: 100%;
-                padding: 2px;
-                object-fit: cover;
-                height: 100%;
-            }
-
-            .slide_upload::before {
-                content: "+";
-                position: absolute;
-                top: 50%;
-                color: rgb(8 155 171);
-                left: 50%;
-                font-size: 50px;
-                margin-left: -17px;
-                margin-top: -38px;
-            }
-
-            span.toggle-handle.btn.btn-light {
-                width: 44px !important;
-            }
-            .close-button {
-                top: -5px;
-                line-height: 15px;
-            }
-            .opr-item span{
-                font-size:  10px;
-            }
-            .media-section{
-                width: 100%;
-                padding: 10px 17px;
-                /*height: calc(70vh);*/
-                height: 500px;
-                overflow-y: auto;
-            }
-            .panel-body {
-                padding: 20px;
-            }
-            .close-button {
-                line-height: 15px;
-            }
-
-        </style>
-    @endpush
     <div class="main-content">
         <div class="main-content-inner">
             <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -299,6 +300,14 @@
                                             ]) }}
                                             <label for="mr_sample_style"> Sample Type </label>
                                         </div>
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select name="mr_team_id" id="mr_team_id" class="form-control capitalize select-search select2-hidden-accessible"
+                                            data-select2-id="mr_team_id" tabindex="-1" aria-hidden="true">
+                                            <option value="">Select Please </option>
+                                            </select>
+                                            <label for="mr_team_id">Team<span class="text-danger">*</span></label>
+                                        </div>
+
                                     </div>
                                     <div class="col-sm-7 border-right">
                                         <div class="media-section">
@@ -678,6 +687,33 @@
                     }
                 });
 
+            });
+
+            $(document).on('change','#b_id',function(){
+                let buyers = [];
+                buyers.push(document.getElementById('b_id').value);
+
+                $.ajax({
+                    url: "{{ url('merch/setup/buyer_wise_team_list') }}",
+                    type: 'post',
+                    data: {
+                        buyers: buyers
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    dataType: 'json',
+                    success: function(data) {
+                        let html = '<option value="">Select Please</option>';
+                        $.each(data,function(key,value){
+                            html += `<option value="${key}">${value}</option>`;
+                        });
+                        $('#mr_team_id').empty().html(html);
+                    },
+                    error: function() {
+                        console.log('failed...');
+                    }
+                });
             });
 
 

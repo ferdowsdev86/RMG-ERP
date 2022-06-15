@@ -72,7 +72,6 @@
                                     <th>Product</th>
                                     <th>Description</th>
                                     <th>Color</th>
-                                    <th>Sample Type</th>
                                     <th>Quantity</th>
                                     <th>Requisition Date</th>
                                     <th>Sample Delevery Date</th>
@@ -238,7 +237,7 @@
                             "action": allExport,
                             exportOptions: {
                                 // columns: ':visible'
-                                columns: [0, 2, 3, 4, 5]
+                                columns: [0, 1, 2, 3, 4, 5,6,7,8]
                             }
                         },
                         {
@@ -248,7 +247,7 @@
                             "action": allExport,
                             exportOptions: {
                                 // columns: ':visible'
-                                columns: [0, 2, 3, 4, 5]
+                                columns: [0, 1, 2, 3, 4, 5,6,7,8]
                             }
                         },
                         {
@@ -258,7 +257,7 @@
                             "action": allExport,
                             exportOptions: {
                                 // columns: ':visible'
-                                columns: [0, 2, 3, 4, 5]
+                                columns: [0, 1, 2, 3, 4, 5,6,7,8]
                             }
                         },
                         {
@@ -267,7 +266,7 @@
                             title: 'Manpower Bullantin',
                             "action": allExport,
                             exportOptions: {
-                                columns: [0, 2, 3, 4, 5]
+                                columns: [0, 1, 2, 3, 4, 5,6,7,8]
                             }
                         }
                     ],
@@ -290,10 +289,6 @@
                         {
                             data: 'color',
                             name: 'color'
-                        },
-                        {
-                            data: 'sample_name',
-                            name: 'sample_name'
                         },
                         {
                             data: 'quantity',
@@ -321,8 +316,8 @@
 
                     ],
                     createdRow: (row, data, dataIndex, cells) => {
-                        $(cells[9]).addClass(data.status_color);
-                        $(cells[9]).addClass('text-center');
+                        $(cells[8]).addClass(data.status_color);
+                        $(cells[8]).addClass('text-center');
                     },
                 });
 

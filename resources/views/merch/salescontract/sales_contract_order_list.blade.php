@@ -1,4 +1,6 @@
-<table class="table table-responsive table-bordered table-striped" style= "width:100%;">
+
+
+<table class="table table-responsive table-bordered table-striped" id="orderListTable" style= "width:100%;">
     <thead>
         
       <th width="30%" class="">
@@ -18,16 +20,10 @@
       Order Delivary Date
       </th>
     </thead>
-    <tbody>
+    <tbody id="order_info">
 
 @foreach ($orderList as $value) 
-@php
-$po_last_date = DB::table("mr_purchase_order")
-->where('mr_order_entry_order_id', $value->order_id)
-->orderBy('po_ex_fty', "DESC")
-->pluck('po_ex_fty')
-->first();
-@endphp
+
 <tr>
         <td>
           <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input  select_data">
@@ -35,7 +31,7 @@ $po_last_date = DB::table("mr_purchase_order")
           <input type="hidden" class="qty" value="{{$value->order_qty}}">
           <input type="hidden" class="fob" value=" {{$value->agent_fob}} ">
           <input type="hidden" class="ord_del_date" value=" {{$value->order_delivery_date}} ">
-          <input type="hidden" class="po_del_date" value=" {{$po_last_date}} ">
+
         </td>
         <td>
           <span class="lbl"> {{$value->style_no}} </span>

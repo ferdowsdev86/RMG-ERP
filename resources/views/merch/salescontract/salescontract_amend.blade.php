@@ -1,12 +1,30 @@
-@extends('merch.index')
+@extends('merch.layout')
+@section('title', 'Sales Contract Amend')
 @push('css')
 <style>
     input[type=text], input[type=number] {
     padding: 4px !important;
 }
+
+
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit; /* [1] */
+  z-index: 1055; /* [2] */
+}
+
+.modal-footer{
+  position: sticky;
+  bottom: 0;
+  background-color: inherit; /* [1] */
+  z-index: 1055; /* [2] */
+}
+
+				
 </style>
 @endpush
-@section('content')
+@section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -16,149 +34,203 @@
                     <a href="#">Merchandising</a>
                 </li>
                 
-                <li class="active">Sales Contract Amendment</li>
+                <li class="active">Sales Contract Amend</li>
+                <li class="top-nav-btn">
+                  <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Active Amendment PDF Report" onClick="download_report()"><i class="las la-file-pdf"></i></a>
+                  <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
+              </li>
             </ul><!-- /.breadcrumb -->
         </div>
 
-          <div class="page-content">
+          <div class="panel">
+            <?php $url = explode('/',Request::url()); ?>
             {{-- <div class="page-header">
-                <h1>Commercial <small><i class="ace-icon fa fa-angle-double-right"></i> Sales Contract Amendment </small></h1>
+                <h1>Commercial <small><i class="ace-icon fa fa-angle-double-right"></i> Sales Contract Update  </small></h1>
             </div> --}}
 
-             @include('inc/message')
-             
-            <div class="text-right">
-                <div class="col-sm-12">
-                    <a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}" class="btn btn-primary btn-xs" >Contract List </a>
-                </div>
-            </div><br/>
+            
 
-            <form class="form-horizontal" role="form" method="post" action=" {{ url('commercial/export/sales_contract/amendment') }}" enctype="multipart/form-data">
-              {{ csrf_field() }}
-              <input type="hidden" name="sales_contract_id" id="sales_contract_id"  value="{{$amend->cm_sales_contract_id}}">
-                 <div class="row">
-                           
+            <div class="panel-body">
 
-                              <div class="col-md-4 ">
+              @include('inc/message')
+                <form class="form-horizontal" role="form" method="post" action=" {{ url('merch/sales_contract/amendment') }}" enctype="multipart/form-data">
+                  @csrf
+                    <div class="row">
+                                
+    
+                                  <div class="col-md-4 ">
+    
+                                      <div class="form-group has-float-label select-search-group has-required">
+                                              {{ Form::select('buyer', $buyer, $sales->mr_buyer_b_id, ['placeholder'=>'Select Buyer','id'=> 'buyer','class'=> 'form-control col-xs-10', 'data-validation' => 'required', 'disabled' => true]) }}
+                                            <label for="product" >Buyer </label>
+                                      </div>
 
-                                 <div class="form-group ">
-                                      <label class=" col-sm-6 control-label no-padding-right" for="product" >Buyer: <span style="color: red">&#42;</span></label>
+                                      
+    
+                                      <div class="form-group has-float-label select-search-group has-required">
+                                          
+    
+                                        
+                                            {{ Form::select('unit', $unit, $sales->hr_unit_id, ['placeholder'=>'Select','id'=>'unit','class'=> 'form-control col-xs-10', 'data-validation' =>'required', 'disabled' => true]) }}
+                                            <label for="unit" >Unit: </label>
+                                      </div>
+                                      <div class="form-group has-float-label select-search-group has-required">
+                                          <label class="col-sm-6 control-label no-padding-right" for="contract_no" >Contract Source:<span style="color: red">&#42;</span></label>
+                                          
+                                          {{ Form::select('contract_no', array('In House'=>'In House', 'Buyer'=>'Buyer'), $sales->contract_no_by, ['placeholder'=>'Select','id'=>'c_number_by','class'=> 'form-control col-xs-10', 'data-validation' => 'required', 'disabled' => true]) }}
+    
+                                          <label for="contract_no" >Contract Source: </label>
+    
+                                      </div>
+    
+                                      <div class="form-group">
+                                        <input type="hidden" name="con_id" value="{{$sales->id}}">
+                                        <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:49%;border-radius: 5px;">Add Order</button>
+                                        <button type="submit" class="btn btn-sm btn-success"  style="width:49%;border-radius: 5px;">Submit</button>
 
-                                       <div class="col-sm-6">
-                                           {{ Form::select('buyer', $buyer, $sales->mr_buyer_b_id, ['placeholder'=>'Select Buyer','id'=> 'buyer','class'=> 'form-control col-xs-10', 'data-validation' => 'required', 'disabled' => true]) }}
+                                      </div>
+    
+                                  </div>
+                                  <div class="col-md-4">
+    
+                                      <div class="form-group has-float-label has-required">
+                                          <input type="text" name="exlc_contract_no"  value="{{$sales->lc_contract_no}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required" value="{{$sales->lc_contract_no}}" />
+                                          <label for="exlc_contract_no" > Export LC / Contract No. </label>
+                                      </div>
+
+                                      <div class="form-group has-float-label has-required">
+                                            <input type="text" name="total_contract_qty" id="total_contract_qty" placeholder="Enter" class=" form-control"  data-validation ="required" value="{{$total_qty}}"  readonly />
+                                            <label for="total_contract_qty" > Contract Qty: </label>
+                                      </div>
+                                      <div class="form-group has-float-label has-required">
+                                            <input type="text" name="total_contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" />
+                                            <label for="total_contract_value" > Contract Value: </label>
+                                      </div>
+    
+                                      <div class="form-group has-float-label has-required">
+                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control datepicker"  readonly=/>
+                                          <label for="elc_date" > Contract Issue Date: </label>
+                                      </div>
+                                      
+                                  </div>
+                                  <div class="col-md-4 ">
+    
+                                      <div class="form-group ">
+                                        <?php  $lc=$sales->lc_contract_type;?>
+                                          <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="cmpc" >Export Type: </label>
+    
+                                          <div class="col-sm-6">
+                                            <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" <?php if($lc=='ELC'){ echo "checked=checked";}?> > ELC <br/>
+                                            <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
                                         </div>
-
+                                      </div>
+                                      <div class="form-group ">
+                                       
+                                          <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="is_amend" >Amendment: </label>
+    
+                                          <div class="col-sm-6">
+                                            <input type="checkbox" name="is_amend" class="form-check-input is_amend" value="1" id="is_amend">
+                                            <input type="hidden" name="amendment_id" value="0" id="amendment_id" >
+                                            
+                                        </div>
+                                      </div>
+                                      
                                   </div>
+                          </div>
+                          <br>
+                          <div class="row">
+                            <div class="col-md-12 form-horizontal table-responsive">
+                              <table class="table table-bordered table-striped">
+                                <thead id="table_head" ></thead>
+                                <tbody id="order_list_des"></tbody>
+                                <tfoot id="table_foot"></tfoot>
 
-                                  <div class="form-group ">
-                                      <label class="col-sm-6 control-label no-padding-right font-weight-bold" for="unit">Unit:<span style="color: red">&#42;</span> </label>
-
-                                    <div class="col-sm-6">
-                                        {{ Form::select('unit', $unit, $sales->hr_unit_id, ['placeholder'=>'Select','id'=>'unit','class'=> 'form-control col-xs-10', 'data-validation' =>'required', 'disabled' => true]) }}
+                              </table>
+                            </div>
+                          </div>
+                          <br>
+                          <div class="row">
+                            <div class="col-md-12 form-horizontal">
+                              
+                              <div class="p-3">
+  						
+                                  <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
+                                    @foreach ($amend as $key => $info)
+                                    <li class="nav-item" >
+                                      <a data-toggle="tab" data-amendment-no="{{$info->amend_no}}" data-amend_id="{{$info->id}}"  class="amend-active-tav nav-link {{ $info->amend_no == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info->amend_no}}">
+                                        <i class="green ace-icon fa fa-list bigger-120"></i>
+                                      Amend No: <span style="font-weight: 600">{{ $info->amend_no}}</span>
+                                      </a>
+                                    </li>
+                                    @endforeach
+                                  </ul>
+                                <hr>
+                                <div class="tabbable">
+                                  
+                                  <div class="tab-content no-border" >
+                                    
+                                    @foreach ($amendData as $key1 => $order)
+                                      <div id="tab_{{$order->amend_no}}" class="tab-pane{{ $order->amend_no == 0 ? ' in active' : '' }}">
+                                        <div class="col-sm-12 table-responsive p-0">
+                                          <table class="table table-bordered table-striped">
+                                              <thead>
+                                                      <tr>
+                                                        <th width="30%">Order Number</th>
+                                                        <th width="30%">FOB</th>
+                                                        <th width="30%">Qty</th>
+                                                        <th width="30%">Value</th>
+                                                      <tr>
+                                                  </thead>
+                                              <tbody id="">
+                                                <?php $amend_qty=0; $amend_order_val=0;?>
+                                                      @foreach($order->details as $key1 => $data)
+                                                        <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
+                                                          <td width="20%">{{$data->order_code}}</td>
+                                                          <td width="20%">{{$data->agent_fob}}</td>
+                                                          <td width="20%">{{$data->order_qty}}</td>
+                                                          <td width="20%">{{$order_value=$data->agent_fob*$data->order_qty}}</td>
+                                                        </tr>
+                    
+                                                        <?php $amend_qty+=$data->order_qty;
+                                                              $amend_order_val+=$order_value; ?>
+                                                      @endforeach
+                                                  </tbody>
+                                              
+              
+                                                  <tfoot>
+                                                      <th width="20%" align="right" colspan="2" ><b>Total :</b></th>
+                                                      <th >{{$amend_qty}}</th>
+                  
+                                                      <th width="20%">{{$amend_order_val}}</th>
+                                                  
+                                                  </tfoot>
+                                              
+                                          </table>
+                                        </div>
                                     </div>
+                                    @endforeach<!-- /#home -->
                                   </div>
-                                  <div class="form-group ">
-                                      <label class="col-sm-6 control-label no-padding-right" for="contract_no" >Contract Source:<span style="color: red">&#42;</span></label>
-                                      <div class="col-sm-6">
-                                      {{ Form::select('contract_no', array('In House'=>'In House', 'Buyer'=>'Buyer'), $sales->contract_no_by, ['placeholder'=>'Select','id'=>'c_number_by','class'=> 'form-control col-xs-10', 'data-validation' => 'required', 'disabled' => true]) }}
-
-                                    </div>
-
-                                  </div>
-
-                                  <div class="form-group">
-                                      <label class="col-sm-6 control-label no-padding-right" for="initial value" >Select Order:</label>
-                                      <div class="col-sm-6">
-                                        <button type="button" class="btn btn-primary btn-xs" data-toggle="modal" data-target="#select_item">Add Order</button>
-                                      </div>
-                                  </div>
-
-                              </div>
-                              <div class="col-md-4">
-
-                                  <div class="form-group">
-                                      <label class="col-sm-6 control-label no-padding-right" for="exlc_contract_no" >Export LC / Contract No.:  <span style="color: red">&#42;</span></label>
-                                      <div class="col-sm-6">
-                                       <input type="text" name="exlc_contract_no"  value="{{$sales->lc_contract_no}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required" value="{{$sales->lc_contract_no}}" />
-                                      </div>
-                                  </div>
-                                  <div class="form-group ">
-                                      <label class="col-sm-6 control-label no-padding-right" for="contract_qty" >Contract Qty: <span style="color: red">&#42;</span></label>
-                                       <div class="col-sm-6">
-                                         <input type="text" id="contract_qty" name="contract_qty"  placeholder="Enter" class=" form-control"  data-validation ="required" value="" readonly/>
-                                      </div>
-                                  </div>
-                                  <div class="form-group ">
-                                      <label class="col-sm-6 control-label no-padding-right" for="contract_value" >Contract Value: <span style="color: red">&#42;</span></label>
-                                       <div class="col-sm-6">
-                                         <input type="text" name="contract_value" id="contract_value"  placeholder="Enter" class="contract_value form-control"  data-validation ="required" value=""/>
-                                         <strong id="contract_value_suggestion"></strong>
-                                      </div>
-                                  </div>
-
-                                  <div class="form-group">
-                                      <label class="col-sm-6 control-label no-padding-right" for="elc_date" >Contract Issue Date: </label>
-                                      <div class="col-sm-6">
-                                       <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control datepicker" value=""/>
-                                      </div>
-                                  </div>
-                              </div>
-                              <div class="col-md-4 ">
-
-                                  <div class="form-group ">
-                                    <?php  $lc=$sales->lc_contract_type;?>
-                                      <label class="form-check-label col-sm-6 control-label no-padding-right" for="cmpc" >Export Type: </label>
-
-                                      <div class="col-sm-6">
-                                        <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" <?php if($lc=='ELC'){ echo "checked=checked";}?> > ELC<br/>
-                                        <input type="radio" class="form-check-input" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
-                                      </div>
-                                  </div>
-
-
-                                  <div class="form-group">
-                                    <label class="col-sm-6 control-label no-padding-right" for="exp_date" >Expire Date: </label>
-                                    <div class="col-sm-6">
-                                      <input type="text" name="exp_date" id="exp_date" value="{{$amend->expire_date}}" placeholder="Enter" class=" form-control datepicker"/>
-                                    </div>
                                 </div>
                               </div>
-                      </div>
 
-                      <div class="row">
-                        <div class="col-md-12" style="margin-top: 20px;">
-
-                          <table  class="table table-responsive table-bordered" >
-                             <thead id="table_head">
-                                <tr>
-
-                                <tr>
-                             </thead>
-
-                             <tbody id="order_list_des">
-
-                             </tbody>
-                             <tfoot id="table_foot">
-
-                             </tfoot>
-                          </table>
-                        </div>
-                      </div>
-
-                      <div class="clearfix form-actions">
-                          <div class="col-md-offset-3 col-md-9">
-                            <input type="hidden" name="con_id" value="{{$sales->id}}">
-                              <button class="btn btn-info" type="submit">
-                                  <i class="ace-icon fa fa-check bigger-110"></i> Submit
-                              </button>
-
-                              &nbsp; &nbsp; &nbsp;
-                              <button class="btn" type="reset">
-                                  <i class="ace-icon fa fa-undo bigger-110"></i> Reset
-                              </button>
+                            </div>
                           </div>
-                      </div>
-         </form>
+                          {{-- <div class="clearfix form-actions">
+                            <div class="col-sm-offset-4 col-sm-4">
+                              <input type="hidden" name="con_id" value="{{$sales->id}}">
+                                <button class="btn btn-sm btn-success" type="submit">
+                                    <i class="ace-icon fa fa-check bigger-110"></i> Submit
+                                </button>
+  
+                                
+                            </div>
+                        </div> --}}
+            </form>
+            </div>
+
+            
+
+            
 
           </div>
                 <!-- PAGE CONTENT ENDS -->
@@ -166,53 +238,142 @@
 
 </div><!-- /.page-content -->
 
-<!-- Modal Select Order -->
-{{-- <div class="modal fade" id="select_item" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">Order List</h4>
-      </div>
-      <div class="modal-body" style="padding:0 15px">
-        <div class="row" style="padding: 20px;" id="addListToModal">
 
-           {!! $list !!}
+{{-- <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+    <div class="modal-dialog modal-lg right-modal-width" role="document" >
+        <div class="modal-content">
+            <div class="modal-header">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-left"></i>
+                </a>
+                <div>
+                  <input id="orderSearch" type="text" class="text form-control" placeholder="Search..">
+ 
+              </div>
+              <div>
+                <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Cancel</button>
+              </div>
+                
+                
+            </div>
+            <div class="modal-body">
+              
+                <div class="modal-content-result" id="content-result"></div>
 
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-        <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
-      </div>
-    </div>
-  </div>
-</div>
-</div>
- --}}<!-- Modal End -->
+                
 
-<!-- Modal Select Order -->
-<div class="modal fade" id="select_item" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">Order List</h4>
-      </div>
-      <div class="modal-body" style="padding:0 15px">
-        <div class="row" style="padding: 20px;" id="addListToModal">
-            <span>No Order, Please select Buyer and Unit</span>
+            </div>
+
+
         </div>
+    </div>
+</div> --}}
 
+
+<div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
+  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+    <div class="modal-content">
+      <div class="modal-header">
+        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+            <i class="las la-chevron-left"></i>
+        </a>
+        <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group">  </h5>
+        <div class="form-group has-float-label select-search-group">                         
+          <input id="orderSearch" type="text" class="text form-control" placeholder="Search Order">
+          <label for="orderSearch" >Search: </label>
+      </div>
+      
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-content-result content-result" id="body_result_section">
+            
+        </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-        <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
+        <div class="inner_buttons">
+          
+          
+
+          <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0">
+           <i class="las la-check"></i> Done
+          </button>
+          <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+         
+        </div>
       </div>
     </div>
   </div>
 </div>
-<!-- Modal End -->
+
+@push('js')
 
 <script type="text/javascript">
+
+function check_all() {
+        if($('#select_all:checked').length == 1){
+            $('.select_data').prop('checked',true); 
+        }else{
+            $('.select_data').prop('checked',false);
+        }
+    }
+
+    function on_check_all_item_checked_check_all(){
+        var total = $('.select_data').length; //count total checkbox
+        var total_checked =  $('.select_data:checked').length;//count total checked checkbox
+        (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+    }
+
   $(document).ready(function(){
+
+  $("body").on("keyup", "#orderSearch", function(e) {
+        if(e.keyCode == 13){
+            var value = $(this).val().toLowerCase();
+            $('#orderListTable tr').removeAttr('class');
+            $("#orderListTable #order_info tr").filter(function() {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                if($(this).text().toLowerCase().indexOf(value) > -1) {
+                    $(this).attr('class','add');
+                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                    if(numberOfChecked == numberOfCheckBox) {
+                        $('#checkAll').prop('checked', true);
+                    } else {
+                        $('#checkAll').prop('checked', false);
+                    }
+                }
+            });
+        }
+    });
+    
+    // console.log($('#pills-tab li.active').data('amend_id'));
+
+    var amendment_id = $('#pills-tab li a.active').data('amend_id');
+    $("#amendment_id").val(amendment_id);
+
+    
+    $(".amend-active-tav").on("click", function(e){
+      amendment_id = $(this).data('amend_id');
+      $("#amendment_id").val(amendment_id);
+    });
+
+    $(':radio:not(:checked)').attr('disabled', true);
+    
+    var is_amend = 0;
+    $("#is_amend").on("click", function(e){
+        if($('#is_amend').prop('checked')) {
+          is_amend = 1;
+          console.log('checked '+is_amend)
+      } else {
+        is_amend = 0;
+        console.log('not checked '+is_amend)
+      }
+    });
+
+    var base_url = $("#base_url").val();
 
     var order_num=0;
 
@@ -234,65 +395,64 @@
       order_num=count;
     }
     //make readonly or show suggestion on load
-    //makeReadOnly();
+    makeReadOnly();
 
      /*
       * Restrict modal open if Contract Source is not selected
       * -----------------------
       */
     $("#add_order_button").on("click", function(e){
+
         var selected_option= $("#c_number_by option:selected").text();
-        if(selected_option == "Select"){
-            alert("Please select Contract Source!");
-            e.stopPropagation();
-        }
-    });
- /*
-  * MODAL ITEM BASED ON BUYER & UNIT
-  * -----------------------
-  */
-    // $("#buyer,#unit").on("change",function(){
 
-        $("#addListToModal").html("<span>No Order Found, Please select Buyer and Unit</span>");
-        $("#order_list_des").html("");
-
-        var b_id = $('#buyer').val();
-        var unit  = $("#unit").val();
-        var sales_contract_id  = $("#sales_contract_id" ).val();
-          if(b_id != '' && unit!=''){
-            // Action Element list
-            $.ajax({
-                url : "{{ url('commercial/export/sales_contract/getorderlist_for_amend') }}",
-                type: 'get',
-                data: {buyer_id:b_id,unit_id:unit, sales_contract_id:sales_contract_id} ,
-                success: function(data)
-                {
-                  if(data!=""){
-                   $("#addListToModal").html(data);
-                   }
-
-                },
-                error: function()
-                {
-                   $("#addListToModal").html("<span>No Order, Please select Buyer and Unit</span>");
-                }
-            });
-        }
-        else{
-            $("#addListToModal").html("<span>No Order, Please select Buyer and Unit </span>");
             $("#order_list_des").html("");
-        }
-    // });
+
+            var b_id = $('#buyer').val();
+            var unit  = $("#unit").val();
+
+            
+
+            if(b_id != '' && unit!=''){
+                // Action Element list
+                $.ajax({
+                    url : "{{ url('merch/sales_contract/getorderlist_for_amend') }}",
+                    type: 'get',
+                    data: {
+                      buyer_id:b_id,
+                      unit_id:unit,
+                      is_amend:is_amend,
+                      amendment_id:amendment_id
+                    },
+                    success: function(data)
+                    {
+                        if(data!=""){
+                            // $("#content-result").html(data);
+                            $("#body_result_section").html(data);
+                        }
+
+                    },
+                    error: function()
+                    {
+                        $("#body_result_section").html("<span>No Order, Please select Buyer and Unit</span>");
+                        // $("#content-result").html("<span>No Order, Please select Buyer and Unit</span>");
+                    }
+                });
+            }
+            else{
+                // $("#content-result").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#order_list_des").html("");
+            }
+    });
 
 
-
+    
  /*
   * SHOW DATA AFTER MODAL HIDE
   * -----------------------
   */
-    var sgmodal = $("#select_item");
+    var sgmodal = $("#right_modal_lg-group");
     $("body").on("click", "#modal_data", function(e) {
-
         order_num=0; //initialize order number
         var data= '';
         var table_head='';
@@ -301,8 +461,7 @@
         var sum_value = 0;
         var contractText   = $("#c_number_by option:selected").html();
 
-        if(contractText == "In House"){
-            table_head='<tr>\
+        table_head='<tr>\
                           <th width="20%">Order Number</th>\
                           <th width="20%">Qty</th>\
                           <th width="20%">FOB</th>\
@@ -311,35 +470,11 @@
 
             table_foot='<th width="20%" align="right"><b>Total :</b></th>\
                                 <th colspan="2" >\
-                                  <input type="text" name="total_qty" readonly="readonly" id="total_qty">\
+                                  <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty">\
                                 </th>\
                                 <th width="20%">\
-                                  <input type="text" name="total_value" readonly="readonly" id="total_value">\
+                                  <input type="text" name="total_amend_value" readonly="readonly" id="total_value">\
                                 </th>';
-        }
-        else{
-            table_head= '<tr>\
-                          <th width="10%">Order Number</th>\
-                          <th width="10%">Qty</th>\
-                          <th width="10%">FOB</th>\
-                          <th width="10%">New FOB</th>\
-                          <th width="10%">Value</th>\
-                          <th width="10%">New Value</th>\
-                          <th width="20%">Order Delivery Date</th>\
-                          <th width="20%">PO Delivery Date</th>\
-                        <tr>';
-
-            table_foot='<th width="10%" align="right"><b>Total :</b></th>\
-                                <th width="10%" colspan="3" >\
-                                  <input type="text" name="total_qty" readonly="readonly" id="total_qty">\
-                                </th>\
-                                <th width="10%">\
-                                  <input type="text" name="total_value" readonly="readonly" id="total_value">\
-                                </th>\
-                                <th width="10%" colspan="3">\
-                                  <input type="text" name="new_total_value" readonly="readonly" id="new_total_value">\
-                                </th>';
-        }
 
         var existing_orders= [];
 
@@ -347,7 +482,6 @@
             existing_orders.push(parseInt($(this).attr('id')));
 
         });
-        console.log(existing_orders);
 
         $("#table_head").html(table_head);
         $("#table_foot").html(table_foot);
@@ -374,35 +508,15 @@
                   data+= $("#order_list_des").find("#"+id)[0].outerHTML;
                 }
                 else{
-                  if(contractText == "In House"){
-                      data+='<tr class="edit_rows" id="'+id+'">\
-                         <td width="20%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
-                         <input type="text" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/></td>\
-                         <td width="20%"><input type="text" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/></td>\
-                         <td width="20%"><input type="text" name="fob[]"  placeholder="" value="'+fob+'"  readonly/></td>\
-                         <td width="20%">\
-                         <input type="text" name="order_value[]" class="order_value" value="'+cvalue+'"  readonly/></td>\
-                        </tr>';
-                  }
-                  else{
-                      data+='<tr class="edit_rows" id="'+id+'">\
-                         <td width="10%"><input style="width:56px" type="hidden" name="order_id[]" value="'+id+'" readonly/>\
-                         <input style="width:50px" type="text" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/></td>\
-                         <td width="10%"><input style="" type="text" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/></td>\
-                         <td width="10%">\
-                         <input style="width:50px" type="text" class="fob" name="fob[]"  placeholder="" value="'+fob+'"  readonly/></td>\
-                         <td width="10%">\
-                         <input style="width:50px" type="text" class="new_fob" name="new_fob[]"  placeholder="" value=""  readonly/></td>\
-                         <td width="10%">\
-                         <input style="" type="text" name="order_value[]" class="order_value" value="'+cvalue+'"  readonly/></td>\
-                         <td width="10%">\
-                         <input style="" type="text" name="new_order_value[]" class="new_order_value" value=""  readonly/></td>\
-                         <td width="20%">\
-                         <input style="" type="text" name="order_delivery_date[]" class="order_delivery_date datepicker" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
-                         <td width="20%">\
-                         <input style="" type="text" name="po_delivery_date[]" class="po_delivery_date datepicker" placeholder="yyyy-mm-dd" value="'+po_del_date+'"  readonly/></td>\
-                        </tr>';
-                  }
+                  data+='<tr>\
+                   <td width="20%"><input type="hidden" name="order_id[]" class="text-center" value="'+id+'" readonly/>\
+                   <input type="hidden" name="order_no[]" id="items[]" placeholder="" class="text-center" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                   <td width="20%"><input type="hidden" name="qty[]" class="qty text-center" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
+                   <td width="20%"><input type="hidden" class="text-center" name="fob[]"  placeholder="" value="'+fob+'"  readonly/>'+fob+'</td>\
+                   <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
+                   <td width="20%">\
+                   <input type="hidden" name="order_value[]" class="order_value text-center" value="'+cvalue+'"  readonly/>'+cvalue+'</td>\
+                  </tr>';
                 }
 
               // Calculate Total Quantity & Value
@@ -417,16 +531,16 @@
         $("#total_qty").val(sum_qty);
         $("#total_value").val(sum_value);
 
-        $("#contract_qty").val(sum_qty);
-        $("#contract_value").val(sum_value);
-
-        console.log(sum_qty);
-        console.log(sum_value);
 
         if(contractText == "In House"){
+            $("#contract_qty").val(sum_qty);
+            $("#contract_value").val(sum_value);
             $("#contract_value_suggestion").text("");
         }
         else{
+            $("#contract_qty").val(sum_qty);
+            $("#contract_value").val(sum_value);
+
             var increased_value= sum_value + getPercentage(sum_value, 5);
             var decreased_value= sum_value - getPercentage(sum_value, 5);
             calculateNewFOB(sum_value, "Buyer");
@@ -451,7 +565,6 @@
         var contract_value= $("#contract_value").val();
         checkQuantity(contract_qty,sum_qty);
         checkValue(contract_value,sum_value);
-        
     });
 
 
@@ -537,7 +650,7 @@
     function getExpireDate(){
         var date_array= [];
         $("#order_list_des").find('.po_delivery_date').each(function(){
-            if($(this).val() != null){
+            if($(this).val() != ""){
                 date_array.push($(this).val());
             }
         });
@@ -545,7 +658,7 @@
 
         if(date_array.length==0){
             date_array= [];
-            $("#order_list_des").find('.ord_del_date').each(function(){
+            $("#order_list_des").find('.order_delivery_date').each(function(){
                 if($(this).val() != null){
                     date_array.push($(this).val());
                 }
@@ -596,5 +709,23 @@
     }
 });
 
+
+function download_report()
+{
+  let sales_id = "{{ $sales->id }}";
+  var amendment_id = $('#pills-tab li a.active').data('amend_id');
+  window.open("{{ url('merch/sales_contract/amendment_report_pdf_download') }}/"+sales_id+'/'+amendment_id, '_blank');
+  // alert(sales_id+' == '+amendment_id);
+  // url('merch/sales_contract/amendment_report_pdf_download')
+  // $.ajax({
+  //       url : "{{ url('merch/sales_contract/amendment_report_pdf_download') }}/"+sales_id+'/'+amendment_id,
+  //       type: 'get',
+  //       success: function(data)
+  //       {   
+  //           $.notify(data.message,data.type);
+  //       }
+  //   });
+}
 </script>
+@endpush
 @endsection

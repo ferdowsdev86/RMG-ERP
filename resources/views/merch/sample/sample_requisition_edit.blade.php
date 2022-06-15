@@ -166,14 +166,14 @@
                       <label for="mr_brand_br_id">Brand</label>
                     </div>
 
-                    <div class="form-group has-float-label select-search-group">
+                    <div class="form-group has-float-label select-search-group has-required">
 
                       {{ Form::select('prd_type_id', $productType, $req_data->product_type, ['placeholder'=>'Select
                       Product Type', 'class'=> 'col-xs-12 form-control', 'id'=>'prd_type_id', 'required' => 'required'])
                       }}
                       <label for="prd_type_id"> Product Type </label>
                     </div>
-                    <div class="form-group has-float-label select-search-group">
+                    <div class="form-group has-float-label select-search-group has-required">
                       {{ Form::select('gmt_id', $garmentsType, $req_data->garment_type, ['placeholder'=>'Please Select
                       Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control', 'required' => 'required']) }}
                       <label for="gmt_id"> Garments Type </label>
@@ -188,33 +188,20 @@
                       @endhasanyrole
                     </div>
 
-
-                    <div class="form-group has-float-label select-search-group">
-                      <select name="product_category" id="product_category" class="form-control">
-                        <option selected="" disabled="" value=""> Select Product Category </option>
-                        <option value="1" {{$req_data->product_category=="1"?'selected':''}}>Good</option>
-                        <option value="2" {{$req_data->product_category=="2"?'selected':''}}>Batter</option>
-                        <option value="3" {{$req_data->product_category=="3"?'selected':''}}>Best</option>
-                      </select>
-                      <label for="product_category"> Product Category </label>
-                    </div>
-
                     <div class="form-group has-float-label select-search-group has-required">
                       {{ Form::select('se_id', $season, $req_data->season, ['placeholder'=>'Please Select season',
                       'id'=>'se_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
                       <label for="season_id"> Season </label>
                     </div>
+                    <div class="form-group has-float-label has-required">
+                        <input type="date" class="report_date datepicker form-control" id="report_from" name="send_date"
+                          placeholder="Y-m-d" required="required" value="{{ date($req_data->send_date) }}"
+                          autocomplete="off" />
+                        <label for="send_date">Delevery Date</label>
+                      </div>
                     @php
                     $sample_type_val = explode(',', $req_data->sample_type);
                     @endphp
-
-                    @if ($req_data->sample_types!='2')
-                        <div class="form-group has-float-label select-search-group">
-                        {{ Form::select('mr_sample_style[]', $sampleType, $sample_type_val , ['id'=>'mr_sample_style',
-                        'class'=> 'form-control ','multiple']) }}
-                        <label for="mr_sample_style"> Sample Type </label>
-                        </div>
-                    @endif
 
                     <div class="form-group">
                       <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
@@ -230,51 +217,44 @@
                       <label for="mr_style">Style</label>
                     </div>
 
-                    <div class="form-group has-float-label">
+                    <div class="form-group has-float-label has-required">
                       <input type="text" id="stl_code" name="stl_code" value="{{$req_data->style_code}}"
                         placeholder="Enter Value" class=" form-control" autocomplete="off" required="number"
                         required-allowing="float" />
                       <label for="stl_code"> Style Code </label>
                     </div>
 
-                    <div class="form-group has-float-label">
-                      <input type="text" id="stl_des" name="stl_des" value="{{$req_data->description}}"
-                        placeholder="Enter Value" class=" form-control" autocomplete="off" required="number"
-                        required-allowing="float" />
-                      <label for="stl_des"> Style Description </label>
-                    </div>
-                    <div class="form-group has-float-label">
+                    <div class="form-group has-float-label has-required">
                       <input type="text" id="color" name="color" value="{{$req_data->color}}" placeholder="Enter Value"
                         class=" form-control" autocomplete="off" required="number" required-allowing="float" />
                       <label for="color"> Color </label>
                     </div>
 
-                    <div class="form-group has-float-label">
+                    <div class="form-group has-float-label has-required">
                       <input type="text" id="size" name="size" value="{{$req_data->size}}" placeholder="Enter Value"
                         class=" form-control" autocomplete="off" required="number" required-allowing="float" />
                       <label for="size"> Size/Width </label>
                     </div>
-                    <div class="form-group has-float-label">
+                    <div class="form-group has-float-label has-required">
                       <input type="text" id="smv" name="smv" value="{{$req_data->stl_smv}}" placeholder="Enter Value"
                         class=" form-control" autocomplete="off" required="number" required-allowing="float" />
                       <label for="smv"> Smv </label>
                     </div>
 
-                    <div class="form-group has-float-label">
+                    <div class="form-group has-float-label has-required">
                       <input type="text" id="qty_id" name="qty_id" value="{{$req_data->quantity}}"
                         placeholder="Enter Value" class=" form-control" autocomplete="off" required="number"
                         required-allowing="float" />
                       <label for="qty_id"> Quantity </label>
                     </div>
+                    <div class="form-group has-float-label">
+                        <input type="text" id="stl_des" name="stl_des" value="{{$req_data->description}}"
+                          placeholder="Enter Value" class=" form-control" autocomplete="off"/>
+                        <label for="stl_des"> Style Description </label>
+                      </div>
                   </div>
 
                   <div class="col-sm-4" id="buyerSection">
-                    <div class="form-group has-float-label has-required">
-                      <input type="date" class="report_date datepicker form-control" id="report_from" name="send_date"
-                        placeholder="Y-m-d" required="required" value="{{ date($req_data->send_date) }}"
-                        autocomplete="off" />
-                      <label for="send_date">Send date</label>
-                    </div>
 
                     <div class="form-group has-float-label select-search-group has-required">
 
@@ -295,6 +275,16 @@
                       Select sample man', 'id'=>'sample_man', 'class'=> 'form-control col-xs-12 ', 'required' =>
                       'required']) }}
                       <label for="sample_man"> Responsible Sample Man </label>
+                    </div>
+
+                    <div class="form-group has-float-label select-search-group">
+                        <select name="product_category" id="product_category" class="form-control">
+                          <option selected="" disabled="" value=""> Select Product Category </option>
+                          <option value="1" {{$req_data->product_category=="1"?'selected':''}}>Good</option>
+                          <option value="2" {{$req_data->product_category=="2"?'selected':''}}>Batter</option>
+                          <option value="3" {{$req_data->product_category=="3"?'selected':''}}>Best</option>
+                        </select>
+                        <label for="product_category"> Product Category </label>
                     </div>
 
                     {{-- <div class="form-group has-float-label  wash" @if($selectedWahsData==null)style="display:none;"
@@ -325,6 +315,15 @@
                   </div>
                 </div>
               </div>
+              @if ($req_data->sample_types!='2')
+                <div class="col-sm-3">
+                    <div class="form-group has-float-label select-search-group has-required">
+                        {{ Form::select('mr_sample_style[]', $sampleType, $sample_type_val , ['id'=>'mr_sample_style',
+                        'class'=> 'form-control ','multiple']) }}
+                        <label for="mr_sample_style"> Sample Type </label>
+                    </div>
+                </div>
+              @endif
             </div>
           </form>
         </div>

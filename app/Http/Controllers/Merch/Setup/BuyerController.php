@@ -199,7 +199,7 @@ class BuyerController extends BaseController
 
     public function ajaxSaveBuyer(Request $request)
     {
-        
+
         $request->validate([
             'march_buyer_name' => 'required',
             'march_buyer_short_name' => 'required',
@@ -229,9 +229,12 @@ class BuyerController extends BaseController
             $newBuyer->b_shortname = $this->quoteReplaceHtmlEntry($request->march_buyer_short_name);
             $newBuyer->b_country = $request->country;
             $newBuyer->b_address = $this->quoteReplaceHtmlEntry($request->march_buyer_address);
+            $newBuyer->terms_conditions_one = $request->terms_conditions_one;
+            $newBuyer->terms_conditions_two = $request->terms_conditions_two;
+            $newBuyer->terms_conditions_three = $request->terms_conditions_three;
             //$newBuyer->created_by = auth()->user()->id;
             $newBuyer->save();
-            $last_id = $newBuyer->id;
+            $last_id = $newBuyer->b_id;
 
             // update buyer permission in database user table
             $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $last_id;

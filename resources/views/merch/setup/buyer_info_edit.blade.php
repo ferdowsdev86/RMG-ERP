@@ -1,7 +1,7 @@
 @extends('merch.layout')
 @section('title', 'Buyer Edit')
-@section('main-content')
 @push('css')
+<link rel="stylesheet" href="{{ asset('assets/js/summernote/summernote.min.css') }}">
 <style type="text/css">
   @media only screen and (max-width: 767px) {
       #tableDiv{padding-right: 10px !important; padding-left: 0px;}
@@ -75,6 +75,8 @@
   }
 </style>
 @endpush
+
+@section('main-content')
 
   <div class="breadcrumbs ace-save-state" id="breadcrumbs">
       <ul class="breadcrumb">
@@ -545,10 +547,11 @@
 @endsection
 
 @push('js')
-{{-- <script src="{{ asset('assets/js/ckeditor.js') }}"></script> --}}
-<script src="//cdn.ckeditor.com/4.14.1/standard/ckeditor.js"></script>
+<script src="{{ asset('assets/js/summernote/summernote.min.js') }}"></script>
 <script type="text/javascript">
-
+$('#terms_conditions_one,#terms_conditions_two,#terms_conditions_three').summernote({
+        height: 400
+    });
   
 $('body').on('click', '.RemoveBtn_bu', function(){
     $(this).parent().parent().remove();
@@ -560,15 +563,15 @@ $(document).ready(function(){
   //     toolbar : 'Basic'
   //   });
   // });
-  CKEDITOR.replace('terms_conditions_one',{
-      toolbar : 'Basic'
-    });
-  CKEDITOR.replace('terms_conditions_two',{
-      toolbar : 'Basic'
-    });
-  CKEDITOR.replace('terms_conditions_three',{
-      toolbar : 'Basic'
-    });
+  // CKEDITOR.replace('terms_conditions_one',{
+  //     toolbar : 'Basic'
+  //   });
+  // CKEDITOR.replace('terms_conditions_two',{
+  //     toolbar : 'Basic'
+  //   });
+  // CKEDITOR.replace('terms_conditions_three',{
+  //     toolbar : 'Basic'
+  //   });
 
     //Data TAble Buyer///
     $('#dataTables').DataTable();

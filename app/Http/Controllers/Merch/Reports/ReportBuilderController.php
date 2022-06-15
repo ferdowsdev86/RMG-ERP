@@ -1864,7 +1864,6 @@ class ReportBuilderController extends Controller
             return $q;
         });
         $data=$getSample;
-        // dd($data);
         return $data;
     }
 

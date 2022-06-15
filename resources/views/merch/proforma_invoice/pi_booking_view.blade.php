@@ -29,7 +29,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 	text-align: center;
 }
 .sum-tfoot td{
-	font-size: 12px!important; 
+	font-size: 12px!important;
 	font-weight: bold;
 }
 
@@ -45,7 +45,11 @@ input[type=number]{border:1px solid #d1d1d1;}
 .border-bottom-none{
     border-bottom-style: hidden !important;
 }
-
+td.vertical-align-center,th.vertical-align-center{
+    padding: 1px 1px!important;
+    font-size: 10px!important;
+    text-align: center;
+}
 </style>
 @endpush
 
@@ -57,29 +61,34 @@ input[type=number]{border:1px solid #d1d1d1;}
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Proforma Invoice </a>
                 </li>
+                <li class="top-nav-btn">
+                    <button class="btn btn-xs btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
+                        style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
+                        Print
+                    </button>
+                </li>
             </ul><!-- /.breadcrumb -->
         </div>
 
         <div class="page-content">
             <!-- Display Erro/Success Message -->
             @include('inc/message')
-           
-        
+
                 <!-- 1st ROW -->
                 <div class="row">
                     <div class="col-sm-12 ">
-                        
+
                     	<div class="panel panel-info">
 			                <div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5> </div>
                             <div class="row">
-                                <div class="col-sm-6">
+                                <div class="col-sm-12">
                                     <div class="panel-body">
                                         <table class="table table-bordered">
                                             <tr class="border-bottom-none">
                                                 <th class="border-right-none">Unit</th>
                                                 <td class="border-left-none">: {{ $unitList[$piMaster->unit_id]??'' }}</td>
                                                 <th class="border-right-none">Pi No</th>
-                                                <td class="">: {{ $piMaster->pi_no??'' }}</td>  
+                                                <td class="">: {{ $piMaster->pi_no??'' }}</td>
                                             </tr>
                                             <tr class="border-bottom-none">
                                                 <th class="border-right-none">Buyer</th>
@@ -102,9 +111,8 @@ input[type=number]{border:1px solid #d1d1d1;}
                                         </table>
                                     </div>
                                 </div>
-                                <div class="col-sm-6"></div>
                             </div>
-                            
+
 
 	                    </div>
                     </div>
@@ -120,40 +128,40 @@ input[type=number]{border:1px solid #d1d1d1;}
 		                        <table class="table table-bordered table-striped" id="boms_table" >
 		                            <thead>
 		                                <tr>
-											<th>Booking Reference</th>
-											<th>Main Category</th>
-											<th>Item</th>
-											<th>Article</th>
-											<th>Supplier</th>
-											<th>Consumption <br>
+											<th class="vertical-align-center">Booking Reference</th>
+											<th class="vertical-align-center">Main Category</th>
+											<th class="vertical-align-center">Item</th>
+											<th class="vertical-align-center">Article</th>
+											<th class="vertical-align-center">Supplier</th>
+											<th class="vertical-align-center">Consumption <br>
                                             & Extra (%)</th>
-											<th>Uom</th>
-											<th>Unit Price</th>
-											<th>Color</th>
-											<th>Size</th>
-		                                    <th>Currency</th>
-		                                    <th>Booking Qty</th>
-		                                    <th>PI Qty</th>
-		                                    <th>PI Value</th>
-		                                    <th>Ship Date</th>
+											<th class="vertical-align-center">Uom</th>
+											<th class="vertical-align-center">Unit Price</th>
+											<th class="vertical-align-center">Color</th>
+											<th class="vertical-align-center">Size</th>
+		                                    <th class="vertical-align-center">Currency</th>
+		                                    <th class="vertical-align-center">Booking Qty</th>
+		                                    <th class="vertical-align-center">PI Qty</th>
+		                                    <th class="vertical-align-center">PI Value</th>
+		                                    <th class="vertical-align-center">Shipment&nbsp;Date</th>
 										</tr>
 		                            </thead>
 		                            {{-- fabric category --}}
 		                            <tbody id="supplier_order_item_list">
 		                            	@foreach ($piDetails as $pi)
                                             <tr>
-                                                <td>{{ $pi->booking_id??'' }}</td>
-                                                <td>{{ $pi->mcat_name??'' }}</td>
-                                                <td>{{ $pi->item_name??'' }}</td>
-                                                <td>{{ $pi->art_name??'' }}</td>
-                                                <td>{{ $pi->sup_name??'' }}</td>
-                                                <td>{{ $pi->consumption??'' }}</td>
-                                                <td>{{ $pi->uom??'' }}</td>
-                                                <td>{{ $pi->booking_unit_price??'' }}</td>
-                                                <td>{{ $pi->clr_name??'' }}</td>
-                                                <td>{{ $pi->size??'' }}</td>
-                                                <td>{{ $pi->currency??'' }}</td>
-                                                <td class="
+                                                <td class="vertical-align-center">{{ $pi->booking_id??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->mcat_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->item_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->art_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->sup_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->consumption??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->uom??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->booking_unit_price??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->clr_name??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->size??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->currency??'' }}</td>
+                                                <td class="vertical-align-center
                                                     @if($pi->mcat_name == 'Fabric')
                                                         fab_booking_qty
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -162,7 +170,7 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                     fin_booking_qty
                                                     @endif
                                                     ">{{ $pi->booking_qty??'' }}</td>
-                                                <td class="
+                                                <td class="vertical-align-center
                                                     @if($pi->mcat_name == 'Fabric')
                                                         fab_pi_qty
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -170,8 +178,8 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                     @elseif ($pi->mcat_name == 'Finishing Accessories')
                                                         fin_pi_qty
                                                     @endif
-                                                    ">{{ $pi->total_booked??'' }}</td>
-                                                <td class="
+                                                    ">{{ $pi->pi_qty??'' }}</td>
+                                                <td class="vertical-align-center
                                                     @if($pi->mcat_name == 'Fabric')
                                                         fab_pi_value
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -179,8 +187,8 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                     @elseif ($pi->mcat_name == 'Finishing Accessories')
                                                         fin_pi_value
                                                     @endif
-                                                    ">{{ $pi->booking_value??'' }}</td>
-                                                <td>{{ $pi->delivery_date??'' }}</td>
+                                                    ">{{ $pi->pi_value??'' }}</td>
+                                                <td class="vertical-align-center">{{ $pi->delivery_date??'' }}</td>
                                             </tr>
                                         @endforeach
 		                            </tbody>
@@ -192,7 +200,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 			                               <td id="fab_total_pi_value">0</td>
 			                               <td></td>
 			                            </tr>
-		                            	<tr class="tr_visible" style="text-align: right;"> 
+		                            	<tr class="tr_visible" style="text-align: right;">
 			                               <td colspan="11" style="text-align: right;">Total Sewing Accessories</td>
 			                               <td id="sw_total_booking_qty">0</td>
 			                               <td id="sw_total_pi_qty">0</td>

@@ -114,17 +114,7 @@
                         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;padding:12px;">
                             {!! $sales->buyer_terms_conditions_one !!}
                         </div>
-                        {{-- <table class="table table-borderless my-5">
-                            <tr>
-                                <td>
-                                    <p><b>
-                                        This contract of purchase of readymade garments is made between the buyer and the seller as above on {{ date('d-m-Y',strtotime('+21 days',strtotime($sales->last_order_delivery_date))) }}. 
-                                        Now, total contract value is  US$ {{ number_format($sales->total_value,2,'.',',') }}.This contract involves sale / export of readymade garments manufactured in Bangladesh for export to Buyer on DAP/DDU/							
-                                        FOB/CFR /CIF/FCA/CPT till DC basis out of the necessary fabric and trimmings to be supplied by the seller in accordance with Buyer's specification.						
-                                    </b></p>
-                                </td>
-                            </tr>
-                        </table> --}}
+
                         <table class="table table-borderless">
                             <tbody>
                                 <tr>
@@ -186,41 +176,7 @@
                         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
                             {!! $sales->buyer_terms_conditions_two !!}
                         </div>
-                        {{-- <table class="table table-borderless condition-table">
-                            <tbody>
-                                <tr>
-                                    <td>(01)</td>
-                                    <td>Ex-factory Date </td>
-                                    <td><b>As Above</b></td>
-                                </tr>
-                                <tr>
-                                    <td>(02)</td>
-                                    <td>Expiry Date</td>
-                                    <td><b>{{ date('d-m-Y',strtotime('+21 days',strtotime($sales->last_order_delivery_date))) }}</b></td>
-                                </tr>
-                                <tr>
-                                    <td>(03)</td>
-                                    <td>Shipment</td>
-                                    <td>From Bangladesh to USA/CANADA/LSE/MEXICO/CHILE/PERU/PANAMA/APD/BOLIVIA by Sea/Air.</td>
-                                </tr>
-                                <tr>
-                                    <td>(04)</td>
-                                    <td>Shipping Term</td>
-                                    <td>DAP/DDU/FOB/CFR /CIF/FCA/CPT</td>
-                                </tr>
-                                <tr>
-                                    <td>(05)</td>
-                                    <td>Payment Term</td>
-                                    <td>Documents against Acceptance 90 days from the Bill of Lading date / T.T.</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3" class="text-center"></td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3" class="text-center">(Quantity, Price & Delivery date may be changed at both Buyer & Seller’s concurrence)</td>
-                                </tr>
-                            </tbody>
-                        </table> --}}
+
                         <table class="table table-borderless mt-5 mb-3">
                             <tbody>
                                 <tr><td class="text-center"><h5 style="font-weight:bolder;text-decoration-line: underline;
@@ -230,114 +186,8 @@
                         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
                             {!! $sales->buyer_terms_conditions_three !!}
                         </div>
-                        {{-- <table class="table table-borderless condition-table">
-                            <tbody>
-                                <tr>
-                                    <td>(01)</td>
-                                    <td>The Seller shall procure requisite Fabric, Trimming & packing materials from Buyer’s nominated suppliers.</td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>(02)</td>
-                                    <td>The Seller shall manufacture the Garments on Buyer’s instructions/design/specification.</td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>(03)</td>
-                                    <td>Terms of Delivery of finished goods shall be on DDU Door to Door basis.</td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>(04)</td>
-                                    <td>Mode of Delivery shall be Sea or Air.</td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>(05)</td>
-                                    <td>
-                                        Documents required:<br>
-                                        Payment Documents against Acceptance 90 days for 100% Invoice value drawn on the Bank of America N.A. Singapore  as per<br>
-                                        Sales contract <b># {{ $sales->lc_contract_no }}	</b>								
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td></td>
-                                    <td>
-                                        (A)	Commercial Invoice							
-                                    </td>
-                                    <td width="20%" class="text-right">1 Original   +    3 Copies.</td>
-                                </tr>
-                                <tr>
-                                    <td></td>
-                                    <td>
-                                        (B)	Packing List							
-                                    </td>
-                                    <td width="20%" class="text-right">1 Original   +    3 Copies.</td>
-                                </tr>
-                                <tr>
-                                    <td></td>
-                                    <td>
-                                        (C)	Inspection Certificate issued by buyer's designated representative							
-                                    </td>
-                                    <td width="20%" class="text-right">1 Original   +    2 Copies.</td>
-                                </tr>
-                                <tr>
-                                    <td></td>
-                                    <td>
-                                        (D)	Full set original on board ocean Bills of Lading/Forwarders cargo receipts issued to the order of negotiating
-                                        Bank in Bangladesh further endorsed to the Bank of America, N.A. Singapore marked <b>"Freight Prepaid"</b> and
-                                        <b>notify party</b> Levi Strauss & Co. 1155 Battery Street, San Francisco, CA 94111, USA. Attn: Inbound Logistics
-                                        Manager. Tel: (415)501-6186. Fax: (817)490-3012. and <b>also notify party</b> Carmichael International Services, 
-                                        533 Glendale, Blvd Los Angeles, CA 90026-5097 USA. Attn: Nimfa Pamulaklakin Tel # (213)353-0800, 
-                                        Fax # (213)250-0710.
-                                                                
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td></td>
-                                    <td>
-                                        (E)	Airway Bill / House Airway Bill consigned to the Bank of America, N.A. Singapore marked <b>"Freight Prepared"</b> and
-                                        <b>notify party</b> Levi Strauss & Co. 1155 Battery Street, San Francisco, CA 94111, USA. Attn: Inbound Logistics
-                                        Manager. Tel: (415)501-6186. Fax: (817)490-3012. and <b>also notify party</b> Carmichael International Services, 
-                                        1639 West Rosecrans Ave. Gardena, CA 900249 USA. Attn: Mss Debbie Chen Tel # (310)330-7676, 
-                                        Fax # (310)671-9237.            
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>(06)</td>
-                                    <td>
-                                        The Buyer undertakes to honor re-imbursement against every Draft on Document against acceptance 90 days	basis as per instruction of seller’s nominated Banker.									
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>(07)</td>
-                                    <td>
-                                        On any point both Seller & Buyer shall make alterations or additions at their mutual arrangement or understanding.									
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>(08)</td>
-                                    <td>
-                                        The Seller shall present documents within 07 days of Bill of Lading date but within the validity of this contract.																		
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>(09)</td>
-                                    <td>
-                                        Five percent (5%) more or less both in Quantity & Amount is acceptable for non-prepack orders, but no short shipment is allowed for pre-pack orders.									
-                                                                
-                                    </td>
-                                    <td></td>
-                                </tr>
-                            </tbody>
-                        </table> --}}
-                        <table class="table table-borderless" style="margin-top:60px;">
+
+                        <table class="table table-borderless table-authorize" style="margin-top:60px;width:100%;">
                             <tbody>
                                 <tr>
                                     <td class="text-left">

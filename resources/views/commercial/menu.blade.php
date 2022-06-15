@@ -319,7 +319,6 @@ $segment4 = request()->segment(4);
        
         <li class="@if($segment2 == 'query') active @endif"><a href="{{ url('commercial/query') }}"><i class="las la-folder-plus"></i>Query</a></li>
         <li class="@if($segment2 == 'shipment') active @endif"><a href="{{ url('commercial/shipment') }}"><i class="las la-folder-plus"></i>Shipment Tracking</a></li>
-        
         <li class="menu-level @if($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>

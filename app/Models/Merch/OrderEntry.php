@@ -148,7 +148,12 @@ class OrderEntry extends Model
 
     public function process()
     {
-        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id');
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id')->where('approval_name','order_unit');
+    }
+
+    public function costing_process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id')->where('approval_name','order_costing');
     }
 
     public static function unitChangeHistory($orderId)

@@ -1636,8 +1636,10 @@ if(!function_exists('merchandise_approval_notification')){
             })->sortByDesc('notification_date')->filter()->all();
         }
 
-        $orderCostingData = OrderEntry::with('process','style')
-        ->whereHas('process')
+        $orderCostingData = OrderEntry::with('costing_process','style')
+        ->whereHas('costing_process',function($q){
+            $q->where('approval_name','order_costing');
+        })
         ->whereHas('style',function($q) use ($team){
             $q->whereIn('mr_team_id',$team);
         })
@@ -1645,13 +1647,12 @@ if(!function_exists('merchandise_approval_notification')){
         ->select('order_id',  'costing_status', 'unit_change_status','order_code','mr_buyer_b_id')
         ->get();
         
-
         if(!$orderCostingData->isEmpty())
         {
             $notification->order_costing_approval = collect($orderCostingData)->map(function($q) use($getBuyer){
                 $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
-                if(count($q->process) > 0){
-                    foreach($q->process as $pp){
+                if(count($q->costing_process) > 0){
+                    foreach($q->costing_process as $pp){
                         if(auth()->user()->canany([$pp->permission])){
                             return json_decode(json_encode((object) process_details($pp,$q)), FALSE);
                         }
@@ -1662,10 +1663,14 @@ if(!function_exists('merchandise_approval_notification')){
         }
 
         $orderUnitData = OrderEntry::with('process','style')
-        ->whereHas('process')
+        ->whereHas('process',function($q){
+            $q->where('approval_name','order_unit');
+        })
         ->whereHas('style',function($q) use ($team){
             $q->whereIn('mr_team_id',$team);
-        })->where('unit_change_status', 1)->get();
+        })->where('unit_change_status', 1)
+        ->select('order_id',  'costing_status', 'unit_change_status','order_code','mr_buyer_b_id')
+        ->get();
 
         if(!$orderUnitData->isEmpty())
         {

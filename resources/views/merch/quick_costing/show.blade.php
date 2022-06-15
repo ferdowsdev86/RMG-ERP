@@ -1147,6 +1147,7 @@
         <script type="text/javascript">
             $(document).on('click', '.link_cost', function() {
                 var name = $(this).data('name');
+                console.log(name);
                 var category = $('.' + name).attr('aria-expanded');
                 console.log(name, category);
                 if (category == 'false') {

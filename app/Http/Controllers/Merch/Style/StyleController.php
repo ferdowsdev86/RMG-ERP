@@ -977,7 +977,7 @@ class StyleController extends Controller
             ->pluck('order_id', 'mr_style_stl_id');
 
         // dd($getSeason);
-        
+
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('status_color', ' ')
@@ -1018,7 +1018,7 @@ class StyleController extends Controller
                 }
                 return $backgroundColor;
             })
-            
+
             ->editColumn('status', function ($data){
                 $styleStatus= 'pending';
                 $backgroundColor='';
@@ -1036,7 +1036,7 @@ class StyleController extends Controller
                      $backgroundColor = 'bg-primary';
                 }
                 return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-                
+
             })
 
             // ->editColumn('status_with_color', function ($data){
@@ -1056,12 +1056,12 @@ class StyleController extends Controller
             //          $backgroundColor = '#089bab';
             //     }
             //     return $html = '<a href="javascript::void(0);" style="color:'.$backgroundColor.' !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-                
+
             // })
-            
-            
-            
-            
+
+
+
+
 
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
@@ -1131,7 +1131,7 @@ class StyleController extends Controller
     #costing History
     public function costingHistory(int $stl_id)
     {
-        
+
         $costing_history = DB::table('mr_common_approval as mca')
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
@@ -1149,14 +1149,14 @@ class StyleController extends Controller
                 $users = collect($users)->pluck('name')->all();
                 $q->notified_users = implode(', ',$users);
             }
-            
+
             return $q;
 
         });
- 
+
         return view('merch/style/style_costing_approval_history',$data)->render();
-        
-        
+
+
     }
 
     # Delete Style

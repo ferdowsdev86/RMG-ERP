@@ -79,9 +79,9 @@
 		                            {{ Form::select("unit_id", $unitList, null, ['class'=>'form-control disabled-input', 'id'=>'unit_id', 'placeholder'=>'Select Unit']) }}
 		                            <label for="unit_id"> Unit </label>
 		                        </div>
-		                        
+
 		                        <div class="form-group has-float-label has-required select-search-group">
-		                        	<select name="mr_buyer_b_id" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="buyer_id" required="" 
+		                        	<select name="mr_buyer_b_id" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="buyer_id" required=""
 		                        	onchange="buyerwisesupplier(this.value)">
 		                        	<option selected="" disabled="" value="">Choose...
 		                        	</option>
@@ -90,7 +90,7 @@
 			                        @endforeach
 			                        </select>
 			                        <label for="buyer_id">Buyer</label>
-			                    </div>    
+			                    </div>
 
 
 			                    <!-- <div class="form-group has-float-label has-required select-search-group">
@@ -99,7 +99,7 @@
 		                             'onchange'=>'buyerwisesupplier(this.value)']) }}
 		                            <label for="buyer_id"> Buyer </label>
 
-		                         </div> -->            
+		                         </div> -->
 
 								<div class="form-group has-float-label has-required select-search-group">
 									<select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
@@ -113,7 +113,7 @@
 			                        <label for="mr_supplier_sup_id"> Supplier </label>
 		                        </div> -->
 		                        <div class="form-group has-float-label has-required">
-	                                <input type="date" name="delivery_date" id="delivery_date" class="form-control datepicker disabled-input" placeholder="Shipment Date" data-validation='required'/>
+	                                <input type="date" name="delivery_date" id="delivery_date" class="form-control datepicker disabled-input" placeholder="Shipment Date" data-validation='required' required="required"/>
 		                            <label for="delivery_date"> Shipment Date </label>
 		                        </div>
 		                       <!--  <div class="form-group has-float-label has-required select-search-group" id="orderList" style="display: none;">
@@ -185,7 +185,7 @@
 										<th>Booking <br>Qty</th>
 										{{-- <th>Booking <br>Unit Price</th>
 										<th>Total Value</th> --}}
-										 
+
 									</tr>
 	                            </thead>
 	                            <tbody id="supplier_order_item_list"></tbody>
@@ -194,7 +194,7 @@
 						<div class="col-sm-offset-3 col-sm-9" id="submit_btn" style="display: none;">
 	                    <br>
 		                    <button class="btn btn-success" type="submit">Save</button>
-		                    
+
 	                    </div>
 	                </div>
 	            </div>
@@ -210,7 +210,7 @@
     <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 
     <script src="{{ asset('assets/js/costing.js')}}"></script>
-    
+
 	<script type="text/javascript">
 
 	// $(document).ready(function(){
@@ -482,18 +482,18 @@
                      }else{
                         $('#mr_supplier_sup_id').append('<option disabled>No Supplier Found!</option>');
                      }
-                     
+
                   }
 
                })
                .fail(function(response) {
                   console.log(response);
                });
-               
+
             }
          }
 
-         // Total price 
+         // Total price
 
 	</script>
 @endpush

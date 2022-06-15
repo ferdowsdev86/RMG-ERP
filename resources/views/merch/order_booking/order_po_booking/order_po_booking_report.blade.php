@@ -8,7 +8,7 @@
     }
     .view:hover, .view:hover{
       color: #ccc !important;
-      
+
     }
     .grid_view{
 
@@ -70,7 +70,7 @@
         top: 0;
         right: 0;
     }
-    
+
     .font-bold{
         font-weight: 600;
         font-size: 12px;
@@ -84,19 +84,19 @@
     .font-style-bold{
         font-weight: 600;
         font-size: 12px;
-        
+
     }
 
     .font-style-regular{
         font-size: 12px;
     }
-    
+
     .pl-custom{
         padding-left: 50px;
 
     }
     .pl-custom1{
-        
+
         width: 18%;
     }
     .pl-custom2{
@@ -104,13 +104,13 @@
         padding-bottom: 6px !important;
     }
 
-   
+
 
     @media print {
-                
-                
+
+
                 /*div1 */
-                
+
                 div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 13px !important;color: black !important;}
                 h1,h2,h3,h4,h5,h6{color: black !important;}
                 p{padding: 0;margin: 0;}
@@ -123,14 +123,14 @@
                 .print-padding-fix{
                     padding-left: 10px;
                     width: 18%;
-                    
+
                 }
                 .breadcrumbs,footer{
                     display: none;
                 }
             }
-    
-   
+
+
 
 </style>
 @endpush
@@ -201,34 +201,20 @@
                                     <tr>
                                         <td><b>Attn:</b></td>
                                         <td>{{ $bookingDetails[0]->scp_details??'' }}</td>
-                                        <td><b>Order No:</b></td>
-                                        <td>
-                                            @php
-                                            echo implode(',', $uniqueBooking);
-                                            @endphp
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><b>From:</b></td>
-                                        <td>{{ ucfirst($userName) }}</td>
                                         <td><b>Ref No:</b></td>
                                         <td>{{ $bookingDetails[0]->mr_booking_id??'' }}</td>
                                     </tr>
                                     <tr>
+                                        <td><b>From:</b></td>
+                                        <td>{{ ucfirst($userName) }}</td>
                                         <td><b>Buyer:</b></td>
                                         <td>{{ $bookingDetails[0]->b_name??'' }}</td>
-                                        <td><b>Order Qty:</b></td>
-                                        <td>
-                                            @php
-                                            echo implode(',', $orderQty);
-                                            @endphp
-                                        </td>
                                     </tr>
                                     <tr>
                                         <td><b>Wash:</b></td>
                                         <td>{{ $styleWash }}</td>
-                                        <td><b>Style Ref:</b></td>
-                                        <td>{{ $bookingDetails[0]->stl_no??'' }}</td>
+                                        <td></td>
+                                        <td></td>
                                     </tr>
                                 </table>
                             </div>
@@ -240,13 +226,16 @@
                                 <table class="table table-bordered" border="1">
                                     <tr class="text-center">
                                         <th width="10" style="font-weight: bold; ">SL</th>
+                                        <th width="100" style="font-weight: bold; ">Order No</th>
                                         <th width="100" style="font-weight: bold; ">Item</th>
+                                        <th width="150" style="font-weight: bold; ">Style Ref</th>
                                         <th width="100" style=" font-weight: bold;">Description</th>
                                         <th>Construction</th>
                                         <th>Cuttable Width<br> (Inch)</th>
                                         <th style="text-align: center;">GMT Color Code</th>
                                         <th style=" text-align: center;">Booking qty<br> (in
                                             {{ $bookingDetails[0]->uom??'' }})</th>
+                                        {{-- <th style="text-align: center;">Order Qty</th> --}}
                                         {{-- <th  style="width: 75px; text-align: center;">Price/Unit<br> (in {{ $currency??'' }})
                                         </th>
                                         <th style="width: 75px; text-align: center;">Total Price<br> (in
@@ -263,12 +252,18 @@
                                     @endphp
                                     <tr class="text-center">
                                         <td>{{ $i++ }}</td>
+                                        @php
+                                            // dd($booking);
+                                        @endphp
+                                        <td>{{ $booking->order_code??'' }}</td>
                                         <td>{{ $booking->item_name??'' }}</td>
+                                        <td>{{ $booking->stl_no??'' }}</td>
                                         <td>{{ $booking->stl_description??'' }}</td>
                                         <td>{{ $booking->construction??'' }}</td>
                                         <td>{{ $booking->size??'' }}</td>
                                         <td>{{ $booking->clr_name??'' }}</td>
                                         <td>{{ $booking->booking_qty??'' }}</td>
+                                        {{-- <td>{{ $booking->order_qty??'' }}</td> --}}
                                         {{-- <td>{{ $booking->booking_unit_price??'' }}</td>
                                         <td>{{ $booking->booking_value??'' }}</td> --}}
                                         <td>{{ $booking->bom_term??'' }}</td>
@@ -278,7 +273,7 @@
                                     @endforeach
 
                                     <tr class="font-bold text-center">
-                                        <td colspan="6">Total</td>
+                                        <td colspan="8">Total</td>
                                         <td>{{ $totalBooking }}</td>
                                         <td></td>
                                         {{-- <td style="border: 2px solid #fff6a1;">{{ $cuSymbol.' '.round($totalPrice, 2) }}
@@ -290,7 +285,6 @@
                             </div>
                         </div>
                         <br>
-                      
                         <div class="row fs-10">
                             @if(count($bookingTerms) >0)
                             <div class="col-sm-12 pl-custom">
@@ -316,7 +310,6 @@
                                                 class="font-style-regular"
                                                 @endif style="@if($term->status == 2) {{ 'text-color:red;' }} @elseif($term->status == 1) {{ 'font-weight:bold;' }} @else {{ 'font-weight:normal;' }} @endif text-align:justify;">&nbsp;:&nbsp;&nbsp;{{$term->term_details }}.</td>
                                         </tr>
-    
                                         @endforeach
                                     </tbody>
 

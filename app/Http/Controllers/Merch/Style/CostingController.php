@@ -290,7 +290,7 @@ class CostingController extends Controller
 			$styleData = Style::where('stl_id', $input['stl_id'])->first();
 			if($styleData)
 			{
-				
+
 				$styleData->update(['costing_status' => 1]);
 				if($styleData->costing_status != 0)
 				{
@@ -384,11 +384,11 @@ class CostingController extends Controller
 					$q->total = $extraConsum * $q->precost_unit_price;
 					return $q;
 				});
-				
+
 				$value['fabrics'] = collect($getStyleBom)->where('mcat_id', 1)->values();
 				$value['trims'] = collect($getStyleBom)->whereNotIn('mcat_id', [1])->values();
 				$spOperations = OperationCost::getStyleIdWiseOperationInfo($id, 2);
-				
+
 				$otherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting($id);
 				$summary['buyer_comission_percent'] = number_format((float)($otherCosting->net_fob * $otherCosting->buyer_comission_percent)/100, 2, '.', '');
 		    	$summary['agent_comission_percent'] = number_format((float)($otherCosting->buyer_fob * $otherCosting->agent_comission_percent)/100, 2, '.', '');
@@ -400,13 +400,13 @@ class CostingController extends Controller
     			$summary['buyer_comission_percent'] = 0;
 		    	$summary['agent_comission_percent'] = 0;
     		}
-    		
-			
+
+
 		    // summary costing
 		    $summary['fabric_cost'] = number_format((float)collect($value['fabrics'])->sum('total')??0, 4, '.', '');
 		    $summary['trims_cost'] = number_format((float)collect($value['trims'])->sum('total')??0, 4, '.', '');
 		    $embelCost = collect($spOperations)->where('opr_name', '!=', 'Wash')->keyBy('mr_operation_opr_id');
-		    
+
 		    $summary['embel_cost'] = number_format((float)($embelCost->sum('unit_price')??0), 4, '.', '');
 		    $summary['testing_cost'] = number_format((float)($otherCosting->testing_cost??0), 4, '.', '');
 		    $summary['cm'] = number_format((float)($otherCosting->cm??0), 4, '.', '');
@@ -419,8 +419,8 @@ class CostingController extends Controller
 		    $summary['tc_cost'] = number_format((float)($otherCosting->tc_cost??0), 4, '.', '');
 		    $washCost = collect($spOperations)->where('opr_name', 'Wash')->sum('unit_price')??0;
 		    $summary['wash_cost'] = number_format((float)$washCost, 4, '.', '');
-		    
-		    
+
+
 		    $actSummary = $summary;
 		    $deviSummary = collect($summary)->map(function($q){
 		    	return $q = 0;
@@ -433,13 +433,13 @@ class CostingController extends Controller
 				$q->unit_price = $embelCost[$q->opr_id]->unit_price??0;
 				return $q;
 			});
-			
+
 			$data['type'] = 'success';
 			$data['value'] = $value;
 			$data['summary'] = $summary;
 			$data['act_summary'] = $actSummary;
 			$data['devi_summary'] = $deviSummary;
-			
+
 			return response()->json($data);
 		} catch (\Exception $e) {
 			$data['message'] = $e->getMessage();

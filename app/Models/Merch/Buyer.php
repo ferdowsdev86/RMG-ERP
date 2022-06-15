@@ -7,6 +7,7 @@ use App\Models\BaseModel;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
+use App\Models\Merch\MrTeam;
 use App\Models\Merch\Season;
 use App\Models\Merch\BuyerAgent;
 use App\Models\Merch\OrderEntry;
@@ -43,6 +44,10 @@ class Buyer extends BaseModel
     public function agents()
     {
         return $this->hasMany(BuyerAgent::class,'buyer_id','b_id');
+    }
+    public function teams()
+    {
+        return $this->hasMany(MrTeam::class,'mr_buyer_id','b_id');
     }
 
     public function brands()

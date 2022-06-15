@@ -105,21 +105,15 @@
 
                 <div class="worker-list">
                     <table id="dataTables" class="table table-striped table-bordered table-responsive"
-                        style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
+                        style="display: table; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th width="15%">Sl</th>
-                                <th width="15%">Booking Reference</th>
-                                <th width="15%">Buyer</th>
-                                <th width="15%">Supplier</th>
-                                {{-- <th width="15%">Order & PO</th> --}}
-                                {{-- <th width="15%">Item</th> --}}
-                                {{-- <th width="15%">Required <br>Quantity</th> --}}
-                                <th width="15%">Booking <br>Quantity</th>
-                                {{-- <th width="15%">Booking <br>Unit Price</th>
-                                <th width="15%">Booking <br>Value</th> --}}
-                                <th width="15%">Delivery Date</th>
-
+                                <th>Sl</th>
+                                <th>Booking Reference</th>
+                                <th>Buyer</th>
+                                <th>Supplier</th>
+                                <th>Booking <br>Quantity</th>
+                                <th>Delivery Date</th>
                             </tr>
                         </thead>
                         <tbody></tbody>

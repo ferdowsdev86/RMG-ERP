@@ -93,6 +93,7 @@
                                             <th width="15%">Contract Qty</th>
                                             <th width="15%">ELC Date</th>
                                             <th width="15%">LC Type</th>
+                                            <th width="15%">Status</th>
                                             <th width="10%">Action</th>
                                         </thead>
                                     </table>
@@ -106,6 +107,7 @@
     </div>
     @push('js')
     <script type="text/javascript">
+        var table;
         $(document).ready(function () {
 
             var searchable = [1, 4, 5, 6];
@@ -118,7 +120,7 @@
                 '7': ['ELC', 'Contract'],
             };
 
-            $('#dataTables').DataTable({
+           table =  $('#dataTables').DataTable({
                 order: [], //reset auto order
                 processing: true,
                 responsive: false,
@@ -139,6 +141,7 @@
                     {data: 'contract_qty', name: 'contract_qty'},
                     {data: 'elc_date', name: 'elc_date'},
                     {data: 'lc_contract_type', name: 'lc_contract_type'},
+                    {data: 'buyer_status', name: 'buyer_status'},
                     {data: 'action', name: 'action', orderable: false, searchable: false},
                 ],
                 buttons: [
@@ -229,7 +232,21 @@
             });
         });
 
-
+        function sendToCommercial(id)
+        {
+            $.ajax({
+                url : "{{ url('merch/sales_contract/transfer_to_commercial') }}/"+id,
+                type: 'get',
+                success: function(data)
+                {   
+                    $.notify(data.message,data.type);
+                    if(data.type == 'success')
+                    {
+                        table.ajax.reload(null, false);
+                    }
+                }
+            });
+        }
     </script>
     @endpush
 @endsection

@@ -54,7 +54,7 @@ class OrderBookingController extends Controller
             ->addIndexColumn()
             ->editColumn('action', function ($orders) {
                 $return = "<div class=\"btn-group\">";
-//                if(!empty($dd)){
+		//                if(!empty($dd)){
                     $return .= "
                                   <a href=".url('merch/order_booking_edit/'.$orders->order_id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Edit\">
                                  <i class=\"ace-icon fa fa-edit \"></i>
@@ -605,7 +605,6 @@ class OrderBookingController extends Controller
 								->where('booking_qty', '!=', null)
 								->Where('delivery_date', '!=', null)
 								->exists();
-
     	return view("merch.order_booking.order_booking_form", compact(
     		"order",
     		"samples",

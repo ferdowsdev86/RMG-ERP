@@ -59,6 +59,7 @@
                                 <input type="hidden" name="order_id" value="{{ $order->order_id }}">
                                 <input type="hidden" id="order-qty" value="{{ $order->order_qty??0 }}">
                                 <input type="hidden" id="change-flag" value="0">
+                                <input type="hidden" id="costing_status" name="costing_status" value="{{ $order->costing_status}}">
                                 {{ csrf_field() }}
                                 <div class="panel-body">
                                     <div class='row'>
@@ -554,16 +555,20 @@
 
                                         </div>
                                     </div>
+                                    @if($order->costing_status == 0 || $order->costing_status == 3)
                                     <div class="row">
                                         <div class="col-sm-12">
+                                            <div class="submit-invoice invoice-save-btn pull-right" style="margin-left: 5px !important;">
+                                            <button type="button" class="btn btn-outline-primary btn-md text-center saveBom" data-toggle="tooltip" data-placement="auto" data-original-title="Save and Send for Approval"
+                                             onclick="saveCosting('approval')"><i class="fa fa-save"></i> Send for Approval</button>
+                                            </div>
                                             <div class="submit-invoice invoice-save-btn pull-right">
-                                                <button type="button"
-                                                        class="btn btn-outline-success btn-md text-center saveBom"
-                                                        onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save
-                                                </button>
+                                                <button type="button" class="btn btn-outline-success btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save" 
+                                                onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
                                             </div>
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
                             </form>
                         </div>
@@ -583,7 +588,10 @@
             let test = @json($groupBom);
             
             function saveCosting(savetype) {
-                if (savetype == 'manual') $(".app-loader").show();
+
+                if(savetype =='manual' || savetype =='approval') $(".app-loader").show();
+                if(savetype =='manual' ) $('#costing_status').val(0);
+                if(savetype =='approval' ) $('#costing_status').val(2);
                 var curStep = $(this).closest("#costingForm"),
                     curInputs = curStep.find("input[type='text'],input[type='hidden'],input[type='number'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select"),
                     isValid = true;
@@ -607,13 +615,7 @@
                         success: function (response) {
                             console.log(response);
                             if (response.type === 'success') {
-                                if (savetype == 'manual') {
                                     $.notify(response.message, response.type);
-                                }
-/*
-                                else {
-                                    $.notify('Costing Save ' + savetype, response.type);
-                                }*/
                             } else {
                                 $.notify(response.message, response.type);
                             }

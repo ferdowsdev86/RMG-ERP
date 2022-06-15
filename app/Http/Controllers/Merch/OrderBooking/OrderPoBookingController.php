@@ -12,9 +12,10 @@ use App\Models\Merch\PoBookingDetail;
 use App\Models\Merch\ProductType;
 use App\Repository\Merch\PoBomRepository;
 use DataTables;
-use DB;
+use DB, File;
 use Illuminate\Http\Request;
 use App\Jobs\EmailBookingReport;
+use Barryvdh\DomPDF\Facade\PDF;
 
 class OrderPoBookingController extends Controller
 {
@@ -449,7 +450,7 @@ class OrderPoBookingController extends Controller
             foreach($request->bookqty as $book_qty){
                 $total_booking_qty+=$book_qty;
             }
-            DB::table('mr_booking_masters')
+            $booking_master = DB::table('mr_booking_masters')
             ->insert([
                 'mr_booking_id' => $randOrder . $request->mr_supplier_sup_id,
                 'mr_buyer_b_id' => $request->mr_buyer_b_id,
@@ -458,6 +459,7 @@ class OrderPoBookingController extends Controller
                 'total_booking_qty' => $total_booking_qty,
                 'created_by' => auth()->user()->id,
             ]);
+
             for ($i = 0; $i < count($request->itemid); $i++) {
 
                 $bomId = $request->bomid[$i];
@@ -506,9 +508,30 @@ class OrderPoBookingController extends Controller
                     ]);
                 }
             }
-            $details=$this->bookingReportData($randOrder . $request->mr_supplier_sup_id);
-            $details['sup_email'] = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_sup_id)->pluck('sup_email')->first();
-            EmailBookingReport::dispatch($details);
+
+            $data=$this->bookingReportData($randOrder . $request->mr_supplier_sup_id);
+            $data['filename'] = 'sales-contract-'.$randOrder.$request->mr_supplier_sup_id.'.pdf';
+            $data['folder_name'] = date('d-m-Y');
+            $old_file =  public_path('/assets/files/order-booking/'.date("d-m-Y",strtotime(date('Y-m-d')." -1 day")));
+            if(File::exists($old_file)) {
+                File::deleteDirectory($old_file);
+            }
+            // dd($data);
+            $data['path'] = public_path('/assets/files/order-booking/'.$data['folder_name']);
+            if(!File::exists($data['path'])) {
+
+                File::makeDirectory($data['path'], 0777,true);
+            }
+            PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->save($data['path'].'/'.$data['filename']);
+            $data['email'] = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_sup_id)->pluck('sup_email')->first();
+            $data['subject'] = 'Order Booking - '.$randOrder.$request->mr_supplier_sup_id;
+            $data['body'] = 'This is to inform you that a new Order Booking No. <b>"'.$randOrder.$request->mr_supplier_sup_id.'"</b> file is attached.';
+            
+            if($data['email'])
+            {
+                EmailBookingReport::dispatch($data);
+            }
+            
             DB::commit();
             toastr()->success('Successfully Saved');
             return redirect('merch/order_po_booking/');
@@ -519,6 +542,14 @@ class OrderPoBookingController extends Controller
             return $bug;
             return redirect()->back()->with('error', $e->getMessage());
         }
+    }
+
+    public function testPdf()
+    {
+        
+        $data=$this->bookingReportData('2997590');
+        // dd($data['bookingDetails'][0]->hr_unit_name);
+        return $pdf = PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->download('invoice.pdf');
     }
 
     public function oneClickOrderWiseBookingForm($order, $boms, $colors, $sizes, $care_label, $filter, $poSizeQtyList, $poSizeQtyListC, $poSizeQtyListS, $poList, $itemUnique, $catCount, $poSizeQtyListN, $poSizeQtyListCN, $poSizeQtyListSN, $poBookingId, $poColorQtyList, $poColorQtyListC, $poColorQtyListN, $poColorQtyListCN)

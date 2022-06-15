@@ -38,7 +38,6 @@ class sampleRequisitionController extends Controller
 
         $data['unit']     = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
         $data['buyer']     = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-        // dd($data['buyer']);
         $data['productType']  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
         $data['machine']      = collect(special_machine_by_id())->pluck('spmachine_name', 'spmachine_id');
         $data['garmentsType'] = collect(garment_type_by_id())->pluck('gmt_name', 'gmt_id');
@@ -46,20 +45,15 @@ class sampleRequisitionController extends Controller
         $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
         $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name', 'sample_id');
 
-        // $data['style']=collect(DB::Select('call mrf_style("'.'41'.'")'))->pluck('stl_no','stl_id')->toArray();
         $data['style'] = DB::table('mr_style')->pluck('stl_no', 'stl_id')->toArray();
-        // $data['season']=collect(DB::Select('call mrf_season("'.'41'.'")'))->pluck('se_name','se_id')->toArray();
         $data['season'] = DB::table('mr_season')->pluck('se_name', 'se_id')->toArray();
-        // $data['supplier'] = collect(DB::Select('call mrf_supplier'))->pluck('sup_name', 'sup_id')->toArray();
         $data['supplier'] = collect(supplier_by_id())->pluck('sup_name', 'sup_id')->toArray();
-        // $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
+
         $data['artical'] = DB::table('mr_article')->pluck('art_name', 'id')->toArray();
         $data['sample_man'] = DB::table('hr_as_basic_info as spl')
             ->select('spl.as_name', 'spl.associate_id')
             ->whereIn('spl.as_section_id', array('181', '131', '173'))
             ->pluck('as_name', 'associate_id');
-
-        // $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
 
         return view('merch/sample/sample_requisition', $data);
     }
@@ -88,11 +82,11 @@ class sampleRequisitionController extends Controller
             if (isset($request->mr_sample_style)) {
                 $splType = implode(',', $request->mr_sample_style);
             }
-            // dd($request->artical_id);
+
             if (isset($request->wash)) {
                 $splWash = implode(',', $request->wash);
             }
-            // $insert = DB::table('mr_sample_requisition')->insertGetId([
+
             $req_id = DB::table('mr_sample_requisition')->max('req_id') + 1;
 
             $insert = DB::table('mr_sample_requisition')->insert([
@@ -122,13 +116,8 @@ class sampleRequisitionController extends Controller
                 'sample_types' => $request->s_type,
                 'tracking_status' => 0,
             ]);
-            //  dd($request->all(),$splType,$splWash,$insert);
 
-            // $lastid = DB::getPdo()->lastInsertId();
             $lastid = $req_id;
-
-
-            // dd($lastid);
 
             if (isset($request->size_val)) {
                 foreach ($request->size_val as $key => $value) {
@@ -143,8 +132,7 @@ class sampleRequisitionController extends Controller
             }
 
             toastr()->success('Successfully Saved');
-            // return back()->with('success', 'Successfully added');
-            // return back();
+
             return redirect('merch/sample/sample_requisition_list');
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());
@@ -221,7 +209,7 @@ class sampleRequisitionController extends Controller
             ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
             ->where('a.deleted_at',null)
             ->orderBy('a.req_id','desc')
-            ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','c.sample_name as sample_name','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status')
+            ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status')
             ->get();
 
             // $data = DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition where deleted_at is null ORDER BY req_id DESC');

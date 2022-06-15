@@ -285,7 +285,6 @@
                             </div>
                         </div>
                         <br>
-
                         <div class="row fs-10">
                             @if(count($bookingTerms) >0)
                             <div class="col-sm-12 pl-custom">
@@ -311,7 +310,6 @@
                                                 class="font-style-regular"
                                                 @endif style="@if($term->status == 2) {{ 'text-color:red;' }} @elseif($term->status == 1) {{ 'font-weight:bold;' }} @else {{ 'font-weight:normal;' }} @endif text-align:justify;">&nbsp;:&nbsp;&nbsp;{{$term->term_details }}.</td>
                                         </tr>
-
                                         @endforeach
                                     </tbody>
 

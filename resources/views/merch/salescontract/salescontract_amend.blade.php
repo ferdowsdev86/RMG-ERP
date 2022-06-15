@@ -5,6 +5,23 @@
     input[type=text], input[type=number] {
     padding: 4px !important;
 }
+
+
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit; /* [1] */
+  z-index: 1055; /* [2] */
+}
+
+.modal-footer{
+  position: sticky;
+  bottom: 0;
+  background-color: inherit; /* [1] */
+  z-index: 1055; /* [2] */
+}
+
+				
 </style>
 @endpush
 @section('main-content')
@@ -19,6 +36,7 @@
                 
                 <li class="active">Sales Contract Amend</li>
                 <li class="top-nav-btn">
+                  <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Active Amendment PDF Report" onClick="download_report()"><i class="las la-file-pdf"></i></a>
                   <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
               </li>
             </ul><!-- /.breadcrumb -->
@@ -67,7 +85,7 @@
     
                                       <div class="form-group">
                                         <input type="hidden" name="con_id" value="{{$sales->id}}">
-                                        <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_item" style="width:49%;border-radius: 5px;">Add Order</button>
+                                        <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:49%;border-radius: 5px;">Add Order</button>
                                         <button type="submit" class="btn btn-sm btn-success"  style="width:49%;border-radius: 5px;">Submit</button>
 
                                       </div>
@@ -221,18 +239,20 @@
 </div><!-- /.page-content -->
 
 
-<div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+{{-- <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
     <div class="modal-dialog modal-lg right-modal-width" role="document" >
         <div class="modal-content">
             <div class="modal-header">
                 <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
                     <i class="las la-chevron-left"></i>
                 </a>
-                <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
                 <div>
-                  <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
+                  <input id="orderSearch" type="text" class="text form-control" placeholder="Search..">
+ 
+              </div>
+              <div>
+                <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
                   <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Cancel</button>
-                  
               </div>
                 
                 
@@ -248,12 +268,87 @@
 
         </div>
     </div>
+</div> --}}
+
+
+<div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
+  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+    <div class="modal-content">
+      <div class="modal-header">
+        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+            <i class="las la-chevron-left"></i>
+        </a>
+        <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group">  </h5>
+        <div class="form-group has-float-label select-search-group">                         
+          <input id="orderSearch" type="text" class="text form-control" placeholder="Search Order">
+          <label for="orderSearch" >Search: </label>
+      </div>
+      
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-content-result content-result" id="body_result_section">
+            
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="inner_buttons">
+          
+          
+
+          <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0">
+           <i class="las la-check"></i> Done
+          </button>
+          <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+         
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 @push('js')
 
 <script type="text/javascript">
+
+function check_all() {
+        if($('#select_all:checked').length == 1){
+            $('.select_data').prop('checked',true); 
+        }else{
+            $('.select_data').prop('checked',false);
+        }
+    }
+
+    function on_check_all_item_checked_check_all(){
+        var total = $('.select_data').length; //count total checkbox
+        var total_checked =  $('.select_data:checked').length;//count total checked checkbox
+        (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+    }
+
   $(document).ready(function(){
+
+  $("body").on("keyup", "#orderSearch", function(e) {
+        if(e.keyCode == 13){
+            var value = $(this).val().toLowerCase();
+            $('#orderListTable tr').removeAttr('class');
+            $("#orderListTable #order_info tr").filter(function() {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                if($(this).text().toLowerCase().indexOf(value) > -1) {
+                    $(this).attr('class','add');
+                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                    if(numberOfChecked == numberOfCheckBox) {
+                        $('#checkAll').prop('checked', true);
+                    } else {
+                        $('#checkAll').prop('checked', false);
+                    }
+                }
+            });
+        }
+    });
+    
     // console.log($('#pills-tab li.active').data('amend_id'));
 
     var amendment_id = $('#pills-tab li a.active').data('amend_id');
@@ -265,7 +360,7 @@
       $("#amendment_id").val(amendment_id);
     });
 
-
+    $(':radio:not(:checked)').attr('disabled', true);
     
     var is_amend = 0;
     $("#is_amend").on("click", function(e){
@@ -331,18 +426,21 @@
                     success: function(data)
                     {
                         if(data!=""){
-                            $("#content-result").html(data);
+                            // $("#content-result").html(data);
+                            $("#body_result_section").html(data);
                         }
 
                     },
                     error: function()
                     {
-                        $("#content-result").html("<span>No Order, Please select Buyer and Unit</span>");
+                        $("#body_result_section").html("<span>No Order, Please select Buyer and Unit</span>");
+                        // $("#content-result").html("<span>No Order, Please select Buyer and Unit</span>");
                     }
                 });
             }
             else{
-                $("#content-result").html("<span>No Order, Please select Buyer and Unit </span>");
+                // $("#content-result").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
                 $("#order_list_des").html("");
             }
     });
@@ -353,7 +451,7 @@
   * SHOW DATA AFTER MODAL HIDE
   * -----------------------
   */
-    var sgmodal = $("#right_modal_item");
+    var sgmodal = $("#right_modal_lg-group");
     $("body").on("click", "#modal_data", function(e) {
         order_num=0; //initialize order number
         var data= '';
@@ -612,7 +710,22 @@
 });
 
 
-
+function download_report()
+{
+  let sales_id = "{{ $sales->id }}";
+  var amendment_id = $('#pills-tab li a.active').data('amend_id');
+  window.open("{{ url('merch/sales_contract/amendment_report_pdf_download') }}/"+sales_id+'/'+amendment_id, '_blank');
+  // alert(sales_id+' == '+amendment_id);
+  // url('merch/sales_contract/amendment_report_pdf_download')
+  // $.ajax({
+  //       url : "{{ url('merch/sales_contract/amendment_report_pdf_download') }}/"+sales_id+'/'+amendment_id,
+  //       type: 'get',
+  //       success: function(data)
+  //       {   
+  //           $.notify(data.message,data.type);
+  //       }
+  //   });
+}
 </script>
 @endpush
 @endsection

@@ -8,4 +8,6 @@ class SalesContractOrder extends Model
 {
     protected $table= 'cm_sales_contract_order';
     public $timestamps= false;
+
+    
 }

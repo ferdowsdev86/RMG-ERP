@@ -35,7 +35,7 @@ class EmailBookingReport implements ShouldQueue
     {
 
 
-        Mail::to($this->details['sup_email'])
+        Mail::to($this->details['email'])
             // ->cc($moreUsers)
             // ->bcc($evenMoreUsers)
             ->send(new BookingReport($this->details));

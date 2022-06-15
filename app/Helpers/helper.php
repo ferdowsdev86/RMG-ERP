@@ -1541,67 +1541,161 @@ if(!function_exists('module_name')){
     }
 }
 
-if(!function_exists('style_costing_approval_count')){
-    function style_costing_approval_count()
+// if(!function_exists('style_costing_approval_count')){
+//     function style_costing_approval_count()
+//     {
+//         $getBuyer = buyer_by_id();
+//         $queryData = Style::with('process')
+//         ->whereHas('process')
+//         ->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id')
+//         ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+//         ->where('costing_status', 2)->get();
+//         if(!$queryData->isEmpty())
+//         {
+//             $styleData = collect($queryData)->map(function($q) use($getBuyer){
+//                 $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
+//                 if(count($q->process) > 0){
+//                     foreach($q->process as $pp){
+//                         if(auth()->user()->canany([$pp->permission])){
+//                             $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($pp->id);
+//                             $q->has_process = $pp;
+//                             $q->process_details = $process_details ? $process_details->process_details : null;
+//                             $q->sender = $process_details ? $process_details->creator : null;
+//                             $q->approver = $process_details ? $process_details->approver : null;
+//                             $q->modifier = $process_details ? $process_details->modifier : null;
+//                             $q->notification_date = $pp->created_at;
+//                             return json_decode(json_encode((object) $q), FALSE);
+//                         }
+//                     }
+//                 }
+//                 return null;
+//             })->sortByDesc('notification_date')->filter()->all();
+//             return $styleData;
+//         }
+//         return null;
+//     }
+// }
+
+// if(!function_exists('order_unit_change_approval_count')){
+//     function order_unit_change_approval_count()
+//     {
+//         $getBuyer = buyer_by_id();
+//         $queryData = OrderEntry::with('process')->whereHas('process')->select('order_id', 'unit_change_status','order_code','mr_buyer_b_id')
+//         ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+//             ->where('unit_change_status', 1)->get();
+//         $orderData = collect($queryData)->map(function($q) use($getBuyer){
+//             $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
+//             if(count($q->process) > 0){
+//                 foreach($q->process as $pp){
+//                     if(auth()->user()->canany([$pp->permission])){
+//                         $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($pp->id);
+//                         $q->has_process = $pp;
+//                         $q->process_details = $process_details ? $process_details->process_details : null;
+//                         $q->sender = $process_details ? $process_details->creator : null;
+//                         $q->approver = $process_details ? $process_details->approver : null;
+//                         $q->modifier = $process_details ? $process_details->modifier : null;
+//                         $q->notification_date = $pp->created_at;
+//                         return json_decode(json_encode((object) $q), FALSE);
+//                     }
+//                 }
+//             }
+//             return null;
+//         })->sortByDesc('notification_date')->filter()->all();
+//         // dd($orderData);
+//         return $orderData;
+//     }
+// }
+
+if(!function_exists('merchandise_approval_notification')){
+    function merchandise_approval_notification()
     {
+        $team = login_user_team();
+        $notification = new \stdClass;
+        $notification->style_costing_approval = [];
+        $notification->order_costing_approval = [];
+        $notification->order_unit_approval    = [];
         $getBuyer = buyer_by_id();
-        $queryData = Style::with('process')
+        $styleData = Style::with('process')
         ->whereHas('process')
         ->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id')
-        ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+        ->whereIn('mr_team_id',$team)
         ->where('costing_status', 2)->get();
-        if(!$queryData->isEmpty())
+
+        if(!$styleData->isEmpty())
         {
-            $styleData = collect($queryData)->map(function($q) use($getBuyer){
+            $notification->style_costing_approval = collect($styleData)->map(function($q) use($getBuyer){
                 $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
                 if(count($q->process) > 0){
                     foreach($q->process as $pp){
                         if(auth()->user()->canany([$pp->permission])){
-                            $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($pp->id);
-                            $q->has_process = $pp;
-                            $q->process_details = $process_details ? $process_details->process_details : null;
-                            $q->sender = $process_details ? $process_details->creator : null;
-                            $q->approver = $process_details ? $process_details->approver : null;
-                            $q->modifier = $process_details ? $process_details->modifier : null;
-                            $q->notification_date = $pp->created_at;
-                            return json_decode(json_encode((object) $q), FALSE);
+                            return json_decode(json_encode((object) process_details($pp,$q)), FALSE);
                         }
                     }
                 }
                 return null;
             })->sortByDesc('notification_date')->filter()->all();
-            return $styleData;
         }
-        return null;
-    }
-}
 
-if(!function_exists('order_unit_change_approval_count')){
-    function order_unit_change_approval_count()
-    {
-        $getBuyer = buyer_by_id();
-        $queryData = OrderEntry::with('process')->whereHas('process')->select('order_id', 'unit_change_status','order_code','mr_buyer_b_id')
-        ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-            ->where('unit_change_status', 1)->get();
-        $orderData = collect($queryData)->map(function($q) use($getBuyer){
-            $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
-            if(count($q->process) > 0){
-                foreach($q->process as $pp){
-                    if(auth()->user()->canany([$pp->permission])){
-                        $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($pp->id);
-                        $q->has_process = $pp;
-                        $q->process_details = $process_details ? $process_details->process_details : null;
-                        $q->sender = $process_details ? $process_details->creator : null;
-                        $q->approver = $process_details ? $process_details->approver : null;
-                        $q->modifier = $process_details ? $process_details->modifier : null;
-                        $q->notification_date = $pp->created_at;
-                        return json_decode(json_encode((object) $q), FALSE);
+        $orderCostingData = OrderEntry::with('process','style')
+        ->whereHas('process')
+        ->whereHas('style',function($q) use ($team){
+            $q->whereIn('mr_team_id',$team);
+        })
+        ->where('costing_status', 2)
+        ->select('order_id',  'costing_status', 'unit_change_status','order_code','mr_buyer_b_id')
+        ->get();
+        
+
+        if(!$orderCostingData->isEmpty())
+        {
+            $notification->order_costing_approval = collect($orderCostingData)->map(function($q) use($getBuyer){
+                $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
+                if(count($q->process) > 0){
+                    foreach($q->process as $pp){
+                        if(auth()->user()->canany([$pp->permission])){
+                            return json_decode(json_encode((object) process_details($pp,$q)), FALSE);
+                        }
                     }
                 }
-            }
-            return null;
-        })->sortByDesc('notification_date')->filter()->all();
-        // dd($orderData);
-        return $orderData;
+                return null;
+            })->sortByDesc('notification_date')->filter()->all();
+        }
+
+        $orderUnitData = OrderEntry::with('process','style')
+        ->whereHas('process')
+        ->whereHas('style',function($q) use ($team){
+            $q->whereIn('mr_team_id',$team);
+        })->where('unit_change_status', 1)->get();
+
+        if(!$orderUnitData->isEmpty())
+        {
+            $notification->order_unit_approval = collect($orderUnitData)->map(function($q) use($getBuyer){
+                $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
+                if(count($q->process) > 0){
+                    foreach($q->process as $pp){
+                        if(auth()->user()->canany([$pp->permission])){
+                            return json_decode(json_encode((object) process_details($pp,$q)), FALSE);
+                        }
+                    }
+                }
+                return null;
+            })->sortByDesc('notification_date')->filter()->all();
+        }
+
+        $notification->total_notification = count($notification->style_costing_approval) + count($notification->order_costing_approval) + count($notification->order_unit_approval);
+        return $notification;
+    }
+}
+if(!function_exists('process_details')){
+    function process_details($approval_process,$q)
+    {
+        $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($approval_process->id);
+        $q->has_process = $approval_process;
+        $q->process_details = $process_details ? $process_details->process_details : null;
+        $q->sender = $process_details ? $process_details->creator : null;
+        $q->approver = $process_details ? $process_details->approver : null;
+        $q->modifier = $process_details ? $process_details->modifier : null;
+        $q->notification_date = $approval_process->created_at;
+        return $q;
     }
 }

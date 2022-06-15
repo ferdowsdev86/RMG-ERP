@@ -21,6 +21,7 @@ class StyleService
     	DB::beginTransaction();
     	try {
     		$input = $request->all();
+
     		$styleInfo = $this->styleProcess($request);
             // style create
     		$stlId = $this->styleRepository->store($styleInfo);
@@ -89,6 +90,7 @@ class StyleService
         $style['mr_season_se_id'] = $request->se_id;
         $style['stl_year'] = $request->stl_year;
         $style['mr_brand_br_id'] = $request->mr_brand_br_id;
+        $style['mr_team_id'] = $request->mr_team_id;
         $style['created_by'] = auth()->id();
         $style['gender'] = $request->gender;
 

@@ -418,8 +418,8 @@ class ProformaInvoiceController extends Controller
 
 				$piMaster = new CmPiMaster();
 				$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
-				// $piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
-				// $piMaster->unit_id = $request->unit_id;
+				$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
+				$piMaster->unit_id = $request->unit_id;
 				$piMaster->pi_no = $request->pi_no;
 				$piMaster->pi_date = $request->pi_date;
 				$piMaster->pi_category = $request->pi_category;

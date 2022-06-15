@@ -68,15 +68,15 @@
                     <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
                         <thead>
                             <tr class="text-center active">
-                                <th rowspan="2" width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
-                                <th rowspan="2" width="15" class="vertical-align">SL</th>
-                                <th rowspan="2" width="220" class="vertical-align">Item </th>
-                                <th rowspan="2" width="100" class="vertical-align">Rack No</th>
-                                <th rowspan="2" width="130" class="vertical-align">UOM</th>
-                                <th rowspan="2" width="80" class="vertical-align">Stock Qty</th>
-                                <th rowspan="2" width="80" class="vertical-align">Qty</th>
-                                <th rowspan="2" width="80" class="vertical-align">Price</th>
-                                <th rowspan="2" width="80" class="vertical-align">value</th>
+                                <th width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
+                                <th width="15" class="vertical-align">SL</th>
+                                <th width="220" class="vertical-align">Item </th>
+                                <th width="100" class="vertical-align">Rack No</th>
+                                <th width="130" class="vertical-align">UOM</th>
+                                <th width="80" class="vertical-align">Stock Qty</th>
+                                <th width="80" class="vertical-align">Qty</th>
+                                <th width="80" class="vertical-align">Price</th>
+                                <th width="80" class="vertical-align">value</th>
                             </tr>
                             
                         </thead>

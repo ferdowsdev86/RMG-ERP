@@ -3,7 +3,7 @@ namespace App\Http\Controllers\Merch\Salescontract;
 
 use DB;
 use Auth;
-use File;
+use File, PDF;
 use App\User;
 use Validator;
 use DataTables;
@@ -12,7 +12,6 @@ use App\Models\Merch\Buyer;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
-use PDF;
 use App\Models\Merch\MrTnaAction;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\SalesContract;
@@ -353,7 +352,7 @@ class SalesContractController extends Controller
                     DB::commit();
                     $this->logFileWrite("Commercial Sales Contract Saved", $last_sales_id); //log entry
                     toastr()->success('Contract Sales Saved Successfully!!');
-                    return redirect('merch/sales_contract/sales_contract_view/' . $last_sales_id);
+                    return redirect('merch/sales_contract/amendment/' . $last_sales_id);
 
                 } catch (\Exception $e) {
                     DB::rollback();
@@ -470,7 +469,7 @@ class SalesContractController extends Controller
                     ->value(DB::raw("max(elc_amend_date)"));
             })
             ->addColumn('buyer_status', function ($data) {
-                return $data->buyer_status == 1 ? '<span class="label label-success">Approved</span>' : '';
+                return $data->buyer_status == 1 ? '<span class="label custom-label-success">Approved</span>' : '<span class="label custom-label-warning">Pending</span>';
             })
             ->addColumn('action', function ($data) {
                 $return = " <center><div class=\"btn-group \">
@@ -820,12 +819,8 @@ class SalesContractController extends Controller
                     toastr()->success('Amendment Add Successfully');
 
                 }else{
-
-                    $prev_amend = SalesContractAmend::where('id', $request->amendment_id)->first();
-                    $prev_amend_qty = $prev_amend->contract_qty; 
-                    $prev_amend_value =$prev_amend->contract_value;
-                    $amend_qty =  $prev_amend->contract_qty + $request->total_amend_qty;
-                    $amend_value =  $prev_amend->contract_value + $request->total_amend_value;
+                    $amend_qty =  $request->total_amend_qty;
+                    $amend_value = $request->total_amend_value;
 
 
                     $amend = SalesContractAmend::findOrFail($request->amendment_id);
@@ -836,7 +831,9 @@ class SalesContractController extends Controller
                     $amend->save();
                     
                     if (!empty($request->order_id)) {
-
+                        //delete previous data
+                        SalesContractOrder::where('cm_sales_contract_amend_id',$request->amendment_id)->delete();
+                        // insert new data
                         for ($i = 0; $i < sizeof($request->order_id); $i++) {
                             SalesContractOrder::insert([
                                 'cm_sales_contract_id' => $request->con_id,

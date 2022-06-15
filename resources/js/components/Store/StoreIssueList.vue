@@ -12,7 +12,7 @@
 
                                                     <div class="panel-heading">
                                                         <v-card-title class="custom-header">
-                                                            Store Issue List
+                                                            Store {{ type }} Issue List
                                                             <v-spacer></v-spacer>
                                                             <v-text-field class="search-modify"
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -121,7 +121,8 @@
                                                         <template v-slot:item.actions="{ item }">
 
                                                             <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.requisition_id+'?send=issue'"><i class="ace-icon fa fa-eye bigger-120"></i></a> -->
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/issue/'+item.requisition_id+'?send=issue'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                                <a v-if="tableData.type===0" type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/issue/'+item.requisition_id+'?send=issue'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                                <a v-else type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/loan-issue/'+item.id+'?send=issue'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                                                 <!-- <a  class='btn btn-xs btn-danger text-white' @click="deleteBuyerAddress(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  -->
                                                         </template>
                                                         </v-data-table>
@@ -319,7 +320,7 @@ export default {
             tableData:[]
         };
     },
-    props: ['unit','department','dbdata'],
+    props: ['unit','department','dbdata', 'type'],
     mounted() {
         // console.log('hi');
     },

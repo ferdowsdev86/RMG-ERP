@@ -21,6 +21,19 @@
         background: #e9ecef;
 
     }
+    .modal-header {
+        position: sticky;
+        top: 0;
+        background-color: inherit; /* [1] */
+        z-index: 1055; /* [2] */
+    }
+
+    .modal-footer{
+        position: sticky;
+        bottom: 0;
+        background-color: inherit; /* [1] */
+        z-index: 1055; /* [2] */
+    }
 </style>
 @endpush
 
@@ -80,7 +93,7 @@
 
 
                                 <div class="form-group">
-                                    <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_item" style="width:100%;border-radius: 5px;">Add Order</button>
+                                    <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:100%;border-radius: 5px;">Add Order</button>
 
                                 </div>
 
@@ -273,7 +286,7 @@
     <!-- Modal End -->
     <!--New Modal Start -->
 
-    <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+    {{-- <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
         <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
                 <div class="modal-header">
@@ -295,14 +308,52 @@
 
                 </div>
 
-                {{--       <div class="modal-footer">--}}
-                {{--        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>--}}
-                {{--        <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>--}}
-                {{--      </div>--}}
+                      <div class="modal-footer">
+                       <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                       <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
+                     </div>
 
             </div>
         </div>
-    </div>
+    </div> --}}
+
+    <div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+          <div class="modal-content">
+            <div class="modal-header">
+              <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                  <i class="las la-chevron-left"></i>
+              </a>
+              <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group">  </h5>
+              <div class="form-group has-float-label select-search-group">                         
+                <input id="orderSearch" type="text" class="text form-control" placeholder="Search Order">
+                <label for="orderSearch" >Search: </label>
+            </div>
+            
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div class="modal-body">
+              <div class="modal-content-result content-result" id="body_result_section">
+                  
+              </div>
+            </div>
+            <div class="modal-footer">
+              <div class="inner_buttons">
+                
+                
+      
+                <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0">
+                 <i class="las la-check"></i> Done
+                </button>
+                <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+               
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     <!--New Modal End -->
 @endsection
 
@@ -329,6 +380,26 @@
     // #########
 
     $(document).ready(function(){
+
+        $("body").on("keyup", "#orderSearch", function(e) {
+        if(e.keyCode == 13){
+            var value = $(this).val().toLowerCase();
+            $('#orderListTable tr').removeAttr('class');
+            $("#orderListTable #order_info tr").filter(function() {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                if($(this).text().toLowerCase().indexOf(value) > -1) {
+                    $(this).attr('class','add');
+                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                    if(numberOfChecked == numberOfCheckBox) {
+                        $('#checkAll').prop('checked', true);
+                    } else {
+                        $('#checkAll').prop('checked', false);
+                    }
+                }
+            });
+        }
+    });
 
         var order_num=0;
 
@@ -407,7 +478,7 @@
          */
         $("#buyer,#unit").on("change",function(){
 
-            $("#content-result").html("<span>No Order Found, Please select Buyer and Unit</span>");
+            $("#body_result_section").html("<span>No Order Found, Please select Buyer and Unit</span>");
             $("#order_list_des").html("");
 
             var b_id = $('#buyer').val();
@@ -421,18 +492,18 @@
                     success: function(data)
                     {
                         if(data!=""){
-                            $("#content-result").html(data);
+                            $("#body_result_section").html(data);
                         }
 
                     },
                     error: function()
                     {
-                        $("#content-result").html("<span>No Order, Please select Buyer and Unit</span>");
+                        $("#body_result_section").html("<span>No Order, Please select Buyer and Unit</span>");
                     }
                 });
             }
             else{
-                $("#content-result").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
                 $("#order_list_des").html("");
             }
         });
@@ -441,7 +512,7 @@
          * SHOW DATA AFTER MODAL HIDE
          * -----------------------
          */
-        var sgmodal = $("#right_modal_item");
+        var sgmodal = $("#right_modal_lg-group");
         $("body").on("click", "#modal_data", function(e) {
 
             order_num=0; //initialize order number

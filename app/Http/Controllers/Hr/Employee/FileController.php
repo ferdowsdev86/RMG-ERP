@@ -199,10 +199,16 @@ class FileController extends Controller
 		    }else if($input['files'] == 'rocket_requisition'){
 		        $view = view('hr.employee.files.rocket_requisition', $data)->render();
 		    }else if($input['files'] == 'performance_appraisal_form'){
-		    	$data['educations'] = DB::table('hr_education AS e')
-	            ->select(DB::raw('t.*'))
-	            ->from(DB::raw('(SELECT * FROM hr_education ORDER BY education_passing_year DESC) t'))
-	            ->pluck('education_degree_id_1', 'education_as_id');
+		    	$educations = DB::table('hr_education AS e')
+		            ->select('education_degree_id_1', 'education_as_id')
+		            ->orderBy('education_passing_year', 'desc')
+		            ->get()
+		            ->groupBy('education_as_id', true);
+	            $data['educations'] = collect($educations)
+		            ->map(function($q){
+		            	$dataFirst = $q->first();
+		            	return $dataFirst->education_degree_id_1;
+		            });
 	            $data['educationDegree'] = DB::table('hr_education_degree_title')
 	            ->select('education_degree_title', 'id')
 	            ->pluck('education_degree_title', 'id');

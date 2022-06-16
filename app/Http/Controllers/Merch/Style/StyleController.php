@@ -670,7 +670,7 @@ class StyleController extends Controller
         $validator = Validator::make($request->all(), [
             "stl_smv" => "required|max:20",
             "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
-            'mr_team_id' => 'required'
+            // 'mr_team_id' => 'required'
         ]);
 
         if ($validator->fails()) {

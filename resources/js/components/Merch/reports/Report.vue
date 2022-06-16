@@ -199,269 +199,9 @@
                                 class="report-section-fixed"
                                 v-on:scroll="onScroll"
                             >
-                                <table
-                                    class="table table-bordered table-hover table-head"
-                                    style="
-                                        width: 100%;
-                                        border: 0 !important;
-                                        margin-bottom: 0;
-                                        font-size: 14px;
-                                        text-align: center !important;
-                                    "
-                                    border="1"
-                                    cellpadding="5"
-                                >
-                                    <thead>
-                                        <tr>
-                                            <th>PO NO</th>
-                                            <th>Color</th>
-                                            <th class="delivery_date">
-                                                Delivery Date
-                                            </th>
-                                            <th>Contract No</th>
+                                <div v-html="getData.view">
 
-                                            <th
-                                                v-for="(
-                                                    item, index
-                                                ) in resultData.sizes"
-                                                :key="index"
-                                            >
-                                                {{ item }}
-                                            </th>
-                                            <th>Grand Total</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr
-                                            v-if="
-                                                Object.keys(resultData.po)
-                                                    .length === 0
-                                            "
-                                        >
-                                            <td colspan="5">
-                                                <p class="text-center">
-                                                    No Data Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-
-                                        <template v-else>
-                                            <template
-                                                v-for="(
-                                                    item1, index1
-                                                ) in resultData.po_no"
-                                            >
-                                                <tr>
-                                                    <td class="p-0">
-                                                        {{ item1 }}
-                                                    </td>
-                                                    <td class="p-0">
-                                                        <div
-                                                            class="border row m-0 w-100"
-                                                            v-for="(
-                                                                item2, index2
-                                                            ) in resultData.po[
-                                                                index1
-                                                            ]"
-                                                            :key="index2"
-                                                        >
-                                                            {{
-                                                                resultData
-                                                                    .colors[
-                                                                    index2
-                                                                ]["clr_name"]
-                                                            }}
-                                                        </div>
-                                                    </td>
-                                                    <td class="p-0">
-                                                        <div
-                                                            v-for="(
-                                                                item2, index2
-                                                            ) in resultData.po[
-                                                                index1
-                                                            ]"
-                                                            :key="index2"
-                                                        >
-                                                            <div
-                                                                v-for="(
-                                                                    item3,
-                                                                    index3
-                                                                ) in resultData
-                                                                    .po[index1][
-                                                                    index2
-                                                                ]"
-                                                                :key="index3"
-                                                            >
-                                                                <div
-                                                                    class="row border m-0 delivery_date"
-                                                                >
-                                                                    {{ index3 }}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td class="p-0">
-                                                        <div
-                                                            v-for="(
-                                                                item2, index2
-                                                            ) in resultData.po[
-                                                                index1
-                                                            ]"
-                                                            :key="index2"
-                                                        >
-                                                            <div
-                                                                v-for="(
-                                                                    item3,
-                                                                    index3
-                                                                ) in resultData
-                                                                    .po[index1][
-                                                                    index2
-                                                                ]"
-                                                                :key="index3"
-                                                            >
-                                                                <div
-                                                                    class="row border m-0"
-                                                                >
-                                                                    <p>
-                                                                        k-00099
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td
-                                                        class="p-0"
-                                                        v-for="(
-                                                            size, sizeIndex
-                                                        ) in resultData.sizes"
-                                                        :key="sizeIndex"
-                                                    >
-                                                        <div
-                                                            v-for="(
-                                                                item2, index2
-                                                            ) in resultData.po[
-                                                                index1
-                                                            ]"
-                                                            :key="index2"
-                                                        >
-                                                            <div
-                                                                v-for="(
-                                                                    item3,
-                                                                    index3
-                                                                ) in resultData
-                                                                    .po[index1][
-                                                                    index2
-                                                                ]"
-                                                                :key="index3"
-                                                            >
-                                                                <div
-                                                                    class="row border m-0"
-                                                                >
-                                                                    <p
-                                                                        v-html="
-                                                                            sizeWiseQty(
-                                                                                item3,
-                                                                                size
-                                                                            )
-                                                                        "
-                                                                    ></p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td class="p-0">
-                                                        <div
-                                                            v-for="(
-                                                                item2, index2
-                                                            ) in resultData.po[
-                                                                index1
-                                                            ]"
-                                                            :key="index2"
-                                                        >
-                                                            <div
-                                                                v-for="(
-                                                                    item3,
-                                                                    index3
-                                                                ) in resultData
-                                                                    .po[index1][
-                                                                    index2
-                                                                ]"
-                                                                :key="index3"
-                                                            >
-                                                                <div
-                                                                    class="row border m-0"
-                                                                >
-                                                                    <p
-                                                                        v-html="
-                                                                            dateWiseTatalQty(
-                                                                                resultData
-                                                                                    .po[
-                                                                                    index1
-                                                                                ][
-                                                                                    index2
-                                                                                ][
-                                                                                    index3
-                                                                                ]
-                                                                            )
-                                                                        "
-                                                                    ></p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td
-                                                        colspan="4"
-                                                        style="
-                                                            background: yellow;
-                                                        "
-                                                    >
-                                                        Grand Total
-                                                    </td>
-                                                    <td
-                                                        class="p-0"
-                                                        v-for="(
-                                                            size, sizeIndex
-                                                        ) in resultData.sizes"
-                                                        :key="sizeIndex"
-                                                        style="
-                                                            background: yellow;
-                                                        "
-                                                    >
-                                                        <p
-                                                            v-html="
-                                                                columnWiseGrandTotal(
-                                                                    resultData
-                                                                        .po[
-                                                                        index1
-                                                                    ],
-                                                                    size
-                                                                )
-                                                            "
-                                                        ></p>
-                                                    </td>
-                                                    <td
-                                                        style="
-                                                            background: yellow;
-                                                        "
-                                                    >
-                                                        <p
-                                                            v-html="
-                                                                rowWiseGrandTotal(
-                                                                    resultData
-                                                                        .po[
-                                                                        index1
-                                                                    ]
-                                                                )
-                                                            "
-                                                        ></p>
-                                                    </td>
-                                                </tr>
-                                            </template>
-                                        </template>
-                                    </tbody>
-                                </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -970,8 +710,8 @@
                                     <template
                                         v-for="(
                                             reservation, yearmonth
-                                        ) in resultData.data"
-                                    >
+                                        ) in resultData.data">
+                                        <template v-if="typeof yearmonth !== 'undefined'">
                                         <tr>
                                             <td
                                                 v-html="yearMonth(yearmonth)"
@@ -1214,6 +954,7 @@
                                                 "
                                             ></td>
                                         </tr>
+                                        </template>
                                     </template>
                                 </table>
                             </div>
@@ -2917,7 +2658,7 @@ export default {
                             self.getData = response.data;
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            console.log(self.getData.view);
+                            // console.log(self.getData.view);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();
@@ -3020,57 +2761,6 @@ export default {
             // }
         },
 
-        //start po cutting sheet
-        sizeWiseQty(item, size) {
-            var total = 0;
-
-            Object.values(item).forEach((val) => {
-                if (size == val["mr_product_pallete_name"]) {
-                    total += parseInt(val["qty"]);
-                }
-            });
-
-            return total;
-        },
-        dateWiseTatalQty(item) {
-            var total = 0;
-            Object.values(item).forEach((val) => {
-                if (val["mr_product_pallete_name"] != null) {
-                    total += parseInt(val["qty"]);
-                }
-            });
-            return total;
-        },
-        columnWiseGrandTotal(item, size) {
-            var grandTotal = 0;
-
-            Object.values(item).forEach((val) => {
-                Object.values(val).forEach((val1) => {
-                    Object.values(val1).forEach((val2) => {
-                        if (val2["mr_product_pallete_name"] == size) {
-                            grandTotal += parseInt(val2["qty"]);
-                        }
-                    });
-                });
-            });
-
-            return grandTotal;
-        },
-        rowWiseGrandTotal(item) {
-            var grandTotal = 0;
-
-            Object.values(item).forEach((val) => {
-                Object.values(val).forEach((val1) => {
-                    Object.values(val1).forEach((val2) => {
-                        if (val2["mr_product_pallete_name"] != null) {
-                            grandTotal += parseInt(val2["qty"]);
-                        }
-                    });
-                });
-            });
-            return grandTotal;
-        },
-        //end po cutting sheet
         //start Capacity Utilization
         combainTotal(item) {
             var combainTotal = 0;
@@ -3125,6 +2815,7 @@ export default {
             return year + month;
         },
         capacityUtilised(yearmonth) {
+
             var capacity_utilised = 0;
 
             var total_capacity = this.resultData.total_capacity.quantity ?? 0;
@@ -3132,9 +2823,9 @@ export default {
                 var yermon = this.yrmn(yearmonth);
                 var total_buy_order_placed = 0;
                 Object.values(this.resultData.buyers).forEach((val) => {
+
                     if (this.resultData.order[yermon][val]) {
-                        var buy_order =
-                            this.resultData.order[yermon][val].order_qty ?? 0;
+                        var buy_order = this.resultData.order[yermon][val].order_qty ?? 0;
                         total_buy_order_placed += parseInt(buy_order);
                     }
                 });

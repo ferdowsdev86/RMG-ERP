@@ -1,0 +1,25 @@
+.print-bottom-part {
+    position: fixed;
+    bottom: 0;
+    width: inherit;
+}
+.container {
+    padding: 25px;
+}
+* {
+    font-family: Poppins, sans-serif;
+    font-weight: 400;
+    margin: 0;
+    line-height: 1.5;
+    font-size: 10px;
+}
+svg {
+    height: 50px;
+}
+.print_footer_address{
+    display: block;
+}
+.text-110{
+    font-weight: bold;
+}
+

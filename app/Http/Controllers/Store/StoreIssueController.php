@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Store\IssueDetails;
 use App\Models\Store\Stocks;
 use App\Models\Store\StoreIssue;
+use App\Models\Store\Requisition;
 use App\Packages\QueryExtra\QueryExtra;
 use Illuminate\Http\Request;
 use Validator, DB;
@@ -19,8 +20,9 @@ class StoreIssueController extends Controller
      */
     public function index()
     {
-        $issue_data = StoreIssue::with(['unit', 'department'])->orderBy('id', 'desc')->get();
-        return view('store.store_issue.list',compact('issue_data'));
+        $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 0)->orderBy('id', 'desc')->get();
+        $type = '';
+        return view('store.store_issue.list',compact('issue_data', 'type'));
     }
 
     /**
@@ -160,19 +162,34 @@ class StoreIssueController extends Controller
             $uom = uom_by_id();
             $unit = unit_authorization_by_id();
             $item = store_item_by_id();
-            $rack = store_rack_by_id();
             $department = department_by_id();
-            $issue = StoreIssue::findOrFail($id);
-            
-            $issue->unit_name = $unit[$issue->unit_id]['hr_unit_name']??'';
-            $issue->department_name = $department[$issue->department_id]['hr_department_name']??'';
-            $details = collect($issue->details)->map(function($q) use ($uom,$item,$rack){
+            $machine = store_machine_by_id();
+            $requisition = Requisition::findOrFail($id);
+            $user = DB::table('users')
+            ->leftJoin('mbm_store.issue as issue', 'users.id', '=', 'issue.created_by')
+            ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
+            ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
+            ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
+            ->select('users.id as id','users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name','issue.requisition_id as issue_requisition_id')
+            ->get();
+            $user =collect($user);
+            $requisition->issued_by=$user->where('issue_requisition_id', $id)->first();
+            $requisition->created_by=$user->where('id', $requisition->created_by)->first();
+            $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
+            $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
+            $requisition->unit_logo = $unit[$requisition->unit_id]['hr_unit_logo']??'';
+            $requisition->unit_address = $unit[$requisition->unit_id]['hr_unit_address']??'';
+            $requisition->unit_telephone = $unit[$requisition->unit_id]['hr_unit_telephone']??'';
+            $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$machine){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
-                $q->rack_name = $rack[$q->rack_id]['rack_name']??'';
+                $q->machine_name = $machine[$q->machine_id]['machine_name']??'';
+                $q->machine_no = $machine[$q->machine_id]['machine_no']??'';
                 return $q;
             });
-            return view('store.store_issue.show',compact('issue'));
+
+            return view('store.requisition.show',compact('requisition'));
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return response($data);

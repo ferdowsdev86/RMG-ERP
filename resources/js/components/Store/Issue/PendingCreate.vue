@@ -5,20 +5,25 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class='row'>
-                            <div class='col-xs-12 col-sm-2 pr0'>
+                            <div class='col-xs-12 col-sm-4 pr0'>
+                                <div class="form-group has-float-label mb-0">
+                                    <input type="text" class="form-control" autofocus id="bar_code" @input="addItem()" v-model="fields.bar_code" placeholder="Bar Code">
+                                    <label for="bar_code">Bar Code </label>
+                                </div>
+                            </div>
+                            <div class='col-xs-12 col-sm-2 pl-0 pr-0'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="text" class="form-control" id="unit" placeholder="Unit name" :value="attributes.requisition.unit_name" readonly>
                                     <input type="hidden" v-model="fields.requisition_id">
                                     <label for="unit">Unit </label>
                                 </div>
                             </div>
-                            <div class='col-xs-12 col-sm-4 pl-0 pr-0'>
+                            <div class="col-sm-4">
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="text" class="form-control" id="department" placeholder="department name" :value="attributes.requisition.department_name" readonly>
                                     <label for="department">Department </label>
                                 </div>
                             </div>
-                            <div class="col-sm-4"></div>
                             <div class='col-xs-12 col-sm-2'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="date" class="form-control" id="serviceDate" placeholder="Issue Date" v-model="fields.issue_date" required>
@@ -30,8 +35,8 @@
                     </div>
                 </div> 
 
-                <div class="item_section">
-                    <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
+                <div class="item_section issue-item-section">
+                    <table class="table table-bordered table-hover table-fixed table-head issue-table-section table-quick" id="itemList">
                         <thead>
                             <tr class="text-center active">
                                 <th width="15" class="vertical-align">SL</th>
@@ -47,8 +52,8 @@
                             
                         </thead>
                         
-                        <tbody class="xyz-body">
-                            <tr v-for="(item, k) in items" :key="k" class="text-center active">
+                        <tbody class="issue-xyz-body">
+                            <tr v-for="(item, k) in selectedItems" :key="k" class="text-center active">
                                 <td>{{k+1}}</td>
                                 <td>
                                     <input type="hidden" v-model="item.item_id" >
@@ -64,7 +69,7 @@
                                 </td>
                                 <td><input type="number" class="form-control" v-model="item.stock_qty" readonly></td>
                                 <td><input type="number" class="form-control" v-model="item.request_qty" readonly></td>
-                                <td><input type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0" :max="item.request_qty"></td>
+                                <td><input type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0" :max="item.request_qty" readonly></td>
                                 <td>
                                     <!-- <input type="number" class="form-control" v-model="item.price" @input="calculateValue(k)"> -->
                                     <span v-for="seq, k in item.qty_seg">
@@ -96,7 +101,7 @@
                                 </div>
                                 <br>
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" @click="saveInvoice" class="btn btn-outline-success"> <i class="fa fa-save"></i> Save</button> 
+                                    <button type="button" @click="previewInvoice" class="btn btn-outline-success"> <i class="fa fa-eye"></i> Preview</button> 
                                 </div>
                             </div>
                             
@@ -104,8 +109,132 @@
                         
                     </div>
                 </div>
-                
-                  
+                <!-- modal open -->
+                <div class="modal fade apps-modal" id="previewModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                            <div class="content-area p-4">
+                                <h4 class="font-weight-bold text-center"> Issue Preview </h4>
+                                <hr>
+                                <div class="item_section">
+                                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                        <thead>
+                                            <tr class="text-center active">
+                                               
+                                                <th rowspan="2" width="15" class="vertical-align">SL</th>
+                                                <th rowspan="2" width="150" class="vertical-align">Item Description </th>
+                                                <th rowspan="2" width="120" class="vertical-align">Rack No</th>
+                                                <th rowspan="2" width="80" class="vertical-align">UOM</th>
+                                                <th rowspan="2" width="100" class="vertical-align">Request Qty </th>
+                                                <th rowspan="2" width="100" class="vertical-align">Delivery Qty</th>
+                                                <th rowspan="2" width="80" class="vertical-align">Price*Qty</th>
+                                                <th rowspan="2" width="80" class="vertical-align">value</th>
+                                            </tr>
+                                            
+                                        </thead>
+                                        
+                                        <tbody class="">
+                                            <tr v-for="(item, k) in selectedItems" :key="k" class="text-center active">
+                                                <td>{{k+1}}</td>
+                                                <td>
+                                                    <p>{{ item.item_name }}</p>
+                                                </td>
+                                                
+                                                <td>
+                                                    <p>{{ item.rack_name }}</p>
+                                                </td>
+                                                <td>
+                                                    <p>{{ item.uom_name }}</p>
+                                                </td>
+                                                <td>{{ item.request_qty }}</td>
+                                                <td>{{ item.qty }}</td>
+                                                <td>
+                                                    
+                                                    <span v-for="seq, k in item.qty_seg">
+                                                        {{ seq.price }} * {{ seq.qty }} <span v-if="item.qty_seg.length-1 !== k"><br></span>
+                                                    </span>
+                                                    
+                                                </td>
+                                                <td>{{ item.value }}</td>
+                                            </tr>
+                                            <tr v-if="selectedItems.length === 0">
+                                                <td colspan="9" class="text-center"> No data found!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div> 
+                                
+                                <div class="row">
+                                    <div class="col-sm-8">
+                                        <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        
+                                        <div style="display: flex; justify-content: center;">
+                                            <div class="info-box1">
+
+                                                <!-- <p>Total Price</p>  -->
+                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number"> {{ fields.sub_total }}</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                            <button type="button" id="save-form" class="btn btn-outline-success" @click="saveInvoice"> <i class="fa fa-save"></i> Save &nbsp; </button> 
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div> 
+                <!-- modal requisition open -->
+                <div class="modal fade apps-modal" id="requisitionModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                            <div class="content-area p-4">
+                                <h4 class="font-weight-bold text-center"> Requisition Preview </h4>
+                                <hr>
+                                <div class="item_section">
+                                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                        <thead>
+                                            <tr class="text-center active">
+                                               
+                                                <th rowspan="2" width="15" class="vertical-align">SL</th>
+                                                <th rowspan="2" width="150" class="vertical-align">Item Description </th>
+                                                <th rowspan="2" width="120" class="vertical-align">Rack No</th>
+                                                <th rowspan="2" width="80" class="vertical-align">UOM</th>
+                                                <th rowspan="2" width="100" class="vertical-align">Request Qty </th>
+                                            </tr>
+                                            
+                                        </thead>
+                                        
+                                        <tbody class="">
+                                            <tr v-for="(item, k) in itemHistory" :key="k" class="text-center active">
+                                                <td>{{k+1}}</td>
+                                                <td>
+                                                    <p>{{ item.item_name }}</p>
+                                                </td>
+                                                
+                                                <td>
+                                                    <p>{{ item.rack_name }}</p>
+                                                </td>
+                                                <td>
+                                                    <p>{{ item.uom_name }}</p>
+                                                </td>
+                                                <td>{{ item.request_qty }}</td>
+                                                
+                                            </tr>
+                                            
+                                        </tbody>
+                                    </table>
+                                </div> 
+                            </div>
+                        </div>
+                    </div>
+                </div>  
             </div>
         </div>
     </div>
@@ -118,82 +247,27 @@ export default {
             url: window.location.origin,
             fields:{
                 unit_id: '',
-                department_id: 67,
+                bar_code: '',
+                department_id: '',
                 sub_total: 0,
             },
             items:[],
+            itemHistory:[],
             getItems: [],
+            selectedItems: [],
             selectedKey: ''
         };
     },
     props: ['attributes'],
     computed: {
-        // filteredOptions() {
-        //   return [
-        //     { 
-        //       data: this.getSupplier.filter(option => {
-        //         return option.sup_name.toLowerCase();
-        //       })
-        //     }
-        //   ];
-        // },
-        // filteredOptionsItem() {
-        //   return [
-        //     { 
-        //       data: this.getItems.filter(option => {
-        //         return option.item_name.toLowerCase();
-        //       })
-        //     }
-        //   ];
-        // }
+        
     },
     
     methods: {
-        onInputChange(text) {
-            if(this.fields.sup_name.length > 0 && this.fields.sup_name !== ' '){
-                axios.get(this.url+'/store/supplier-autocomplete', {
-                    params: {name: text}
-                })
-                .then(response => {
-                    if(response.data.type === 'success'){
-                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-                        this.getSupplier = resultArray;
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                        this.getSupplier = [];
-                    }
-                })
-            }else{
-                this.getSupplier = [];
-            }
-        },
-        getSuggestionValue(suggestion) {
-            this.fields.sup_name = suggestion.item.sup_name;
-            this.fields.supplier_id = suggestion.item.id;
-            return suggestion.item.sup_name;
-        },
-        getItemValue(suggestion) {
-            let k = this.selectedKey;
-           
-            this.items[k] = suggestion.item;
-            this.addRow();
-            this.calculateTotal();
-            return suggestion.item.item_name;
-
-        },
-        getItemSelected(suggestion, k) {
-            
-        },
-        onSelected(data) {
-            this.$refs.challanno.focus();
-            this.$refs.challanno.select(); 
-        },
-        itemFocus(k){
-            this.selectedKey = k;
-        },
         calculateValue(k){
-            let items = this.attributes.requisition.details;
+            let items = this.selectedItems;
             let stockQty = items[k].stock_qty;
+            
             let requestQty = items[k].request_qty;
             let qty = items[k].qty;
 
@@ -202,7 +276,7 @@ export default {
                 items[k].qty = items[k].stock_qty;
                 qty = items[k].qty;
             }else if(parseFloat(qty) > parseFloat(requestQty)){
-                $.notify('Quantity not grater then request quantity!', 'error');
+                $.notify('Delivery Quantity is grater then request quantity!', 'error');
                 items[k].qty = items[k].request_qty;
                 qty = items[k].qty;
             }
@@ -248,74 +322,112 @@ export default {
         },
         calculateTotal(){
             let subTotal = 0;
-            $.each(this.items, function(index, val){
+            $.each(this.selectedItems, function(index, val){
                 if(val.value !== ''){
                     subTotal += val.value;
                 }
             });
 
-            this.fields.sub_total = subTotal;
+            this.fields.sub_total = parseFloat(subTotal).toFixed(2);
         },
         saveInvoice(){
-            $('.app-loader').show();
-            this.fields.item_details = this.items;
-            axios.post(this.url+'/store/issue-pending', this.fields)
-            .then(response => {
-                $('.app-loader').hide();
-                console.log(response.data);
-                $.map(response.data.message, function(value, index) { 
-                    $.notify(value, response.data.type);
-                });
-                
-                if(response.data.type === 'success'){
-                    window.location.href = response.data.url;
-                }
-                
-                
-            })
-            .catch(error => {
-                $('.app-loader').hide();
-                $.notify("Something wrong, please try again!", 'error');
-                console.log(error)
-            })
-        },
-        
-        removeRow(index, store_recieve) {
-            var idx = this.items.indexOf(store_recieve);
-            if (idx > -1) {
-                this.items.splice(idx, 1);
-            }
-            this.calculateTotal()
-        },
-        onItemChange(item, k){
-            if(item.item_name.length > 0 && item.item_name !== ' '){
-                axios.get(this.url+'/store/item-autocomplete', {
-                    params: {name: item.item_name}
-                })
+            if(this.selectedItems.length > 0){
+                $('.app-loader').show();
+                this.fields.item_details = this.selectedItems;
+                axios.post(this.url+'/store/issue-pending', this.fields)
                 .then(response => {
-                    // console.log(response.data)
+                    $('.app-loader').hide();
+                    console.log(response.data);
+                    $.map(response.data.message, function(value, index) { 
+                        $.notify(value, response.data.type);
+                    });
+                    
                     if(response.data.type === 'success'){
-                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-                        this.getItems = resultArray;
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                        this.getItems = [];
+                        window.location.href = response.data.url;
                     }
+                    
+                    
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify("Something wrong, please try again!", 'error');
+                    console.log(error)
                 })
             }else{
-                this.getItems = [];
+                $.notify('No Item Found!', 'error');
             }
+            
+        },
+    
+        addItem(){
+            let item_length = this.fields.bar_code.length;
+            if(item_length === 12){
+                let bar_code = this.fields.bar_code;
+                let item_id = parseInt(bar_code.slice(0, 6));
+                let remainingCode = bar_code.slice(6, 11);
+                let pcs = parseInt(remainingCode);
+                let weight = parseFloat(remainingCode/1000);
+                let matchKey = '';
+                let data = [];
+                this.items.map(function(item, k) {
+                    if(parseInt(item_id) === parseInt(item.item_id)){
+                        if(item.uom_name === 'Piece'){
+                            item.qty = pcs; 
+                        }else{
+                            item.qty = weight;
+                        }
+                        matchKey = k;
+                        data = item;
+                        return ;
+                    }
+                });
+                this.fields.bar_code = '';
+                if(matchKey !== ''){
+                    this.items.splice(matchKey, 1);
+                    if(this.selectedItems.length > 0){
+                        this.selectedItems.push(data);
+                        this.calculateValue(this.selectedItems.length-1)
+                    }else{
+                        this.selectedItems = [data];
+                        this.calculateValue(0)
+                    }
+                }else{
+                    $.notify('Item Not Found!', 'error');
+                }
+            }
+        },
+        previewInvoice(){
+            $("#previewModal").modal('show');
+            $("#save-form").focus();
         }
+        
     },
     mounted() {
         this.items = this.attributes.requisition.details;
+        this.itemHistory = this.attributes.item_history;
         this.fields.issue_date = this.attributes.idate;
         this.fields.unit_id = this.attributes.requisition.unit_id;
         this.fields.department_id = this.attributes.requisition.department_id;
         this.fields.requisition_id = this.attributes.requisition.id;
-        this.calculateTotal();
     }
 };
+
+window.addEventListener('keydown', function(e) {
+    if(e.code === 'F4'){
+        $("#bar_code").val('').focus();
+    }else if(e.code === 'F8'){
+        $("#remarks").focus();
+    }else if(e.code === 'F9'){
+        $("#previewModal").modal('show');
+        $("#save-form").focus();
+    }else if(e.code === 'F2'){
+        $("#requisitionModal").modal('show');
+    }else if(e.which === 13){
+        if($('#previewModal.show').length > 0){
+            $("#save-form").click();
+        }
+    }
+});
 </script>
 
 
@@ -390,4 +502,22 @@ export default {
       .autosuggest__results-item.autosuggest__results-item--highlighted {
       background-color: #F6F6F6;
     }
+    .issue-item-section{
+        height: calc(45vh);
+        padding-bottom: 10px;
+        overflow: auto;
+        top: 0;
+    }
+    .issue-item-section{
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-bottom: 15px;
+    }
+    .issue-table-section {
+        margin-bottom: 0;
+    }
+    .table-quick thead tr th {
+        border-right: 1px solid #ccc;
+    }
+
 </style>

@@ -159,7 +159,7 @@
 	  	@endphp
 
 	  	<div class="form-group  has-float-label select-search-group" style="height:85px !important;">
-            {{ Form::select('excludes[as_department_id][]', $departments, [], ['id'=>'exclude_department', 'class'=> 'form-control', 'multiple']) }} 
+            {{ Form::select('excludes[as_department_id][]', $departments, [67], ['id'=>'exclude_department', 'class'=> 'form-control', 'multiple']) }} 
             <label  for="exclude_department"> Departments  </label>
         </div>
 

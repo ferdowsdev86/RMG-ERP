@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers\Hr\Adminstrator;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Hr\Unit;
-use App\Models\Hr\Location;
-use App\Models\Employee;
-use App\Models\Merch\Buyer;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use App\User;
+use App\Models\Hr\Unit;
+use App\Models\Employee;
+use App\Models\Hr\Location;
+use App\Models\Merch\Buyer;
+use Illuminate\Http\Request;
+use Spatie\Permission\Models\Role;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
 use DB,DataTables,Hash,Validator,Auth;
+use Spatie\Permission\Models\Permission;
 
 class UserController extends Controller
 {
@@ -51,10 +52,13 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'associate_id' => 'sometimes|unique:users,associate_id',
             'email'    => 'required|string|email|max:255|unique:users,email',
-            'role'    => 'required'
+            'role'    => 'required',
+            'team'    => 'required|array',
+            'team_lead' => 'required'
         ]);
 
         $input = $request->all();
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $input['unit_permissions'] = implode(",", $request->input("unit_permissions"));
@@ -67,10 +71,22 @@ class UserController extends Controller
             $input['created_by'] = auth()->user()->id;
 
             $user = User::create($input);
+            if($request->has('team_data') && count($request->team_data) > 0)
+            {
+                $teams = [];
+                foreach ($request->team_data as $key => $value) {
+                    if(!empty($value['team_id']) && !empty($value['team_lead']))
+                    {
+                        $teams[$value['team_id']] = ['team_lead' => $value['team_lead']];
+                    }
+                    
+                }
+                $user->user_team()->sync($teams);
+            }
             // roles assign
             $roles = $request->input('role') ? [$request->input('role')] : [];
             $user->assignRole($roles);
-
+            Cache::forget('team_permission');
             DB::commit();
             toastr()->success('User created successfully');
             return redirect('hr/adminstrator/user/edit/'.$user->id);
@@ -338,13 +354,19 @@ class UserController extends Controller
      */
     public function edit($id)
     {
-        $user = User::with('employee')->findOrFail($id);
+        $user = User::with('employee','user_team')->findOrFail($id);
         $roles = Role::get()->pluck('name', 'name');
         $units = Unit::get();
         $buyers = DB::table('mr_buyer')->get();
+        if(auth()->user()->hasRole('Super Admin'))
+        {
+            $teams = DB::table('mr_teams')->pluck('team_name','id');
+        }else{
+            $teams = DB::table('mr_teams')->whereIn('id',explode(',',$user->buyer_permissions))->pluck('team_name','id');
+        }
         $locations = Location::where('hr_location_status', 1)->get();
         $role = $user->roles()->first()->name??'';
-        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers'));
+        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers','teams'));
     }
 
     /**
@@ -359,7 +381,7 @@ class UserController extends Controller
         try{
             // dd($request->all());
             $input = $request->all();
-            $user = User::findOrFail($id);
+            $user = User::with('user_team')->findOrFail($id);
             if(isset($request->name)){
                 $input['name'] = $request->name;
             }
@@ -383,6 +405,19 @@ class UserController extends Controller
             if(isset($request->role)){
                 $roles = $request->input('role') ? [$request->input('role')] : [];
                 $user->syncRoles($roles);
+            }
+
+            if($request->has('team_data') && count($request->team_data) > 0)
+            {
+                $teams = [];
+                foreach ($request->team_data as $key => $value) {
+                    if(!empty($value['team_id']) && !empty($value['team_lead']))
+                    {
+                        $teams[$value['team_id']] = ['team_lead' => $value['team_lead']];
+                    }
+                    
+                }
+                $user->user_team()->sync($teams);
             }
 
             toastr()->success('User information updated successfully.');

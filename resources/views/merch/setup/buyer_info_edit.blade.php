@@ -1,7 +1,7 @@
 @extends('merch.layout')
 @section('title', 'Buyer Edit')
-@section('main-content')
 @push('css')
+<link rel="stylesheet" href="{{ asset('assets/js/summernote/summernote.min.css') }}">
 <style type="text/css">
   @media only screen and (max-width: 767px) {
       #tableDiv{padding-right: 10px !important; padding-left: 0px;}
@@ -75,6 +75,8 @@
   }
 </style>
 @endpush
+
+@section('main-content')
 
   <div class="breadcrumbs ace-save-state" id="breadcrumbs">
       <ul class="breadcrumb">
@@ -226,9 +228,46 @@
 
                                                   <div id="contactPersonData"></div>
                                                   @endif
-
+                                                  <div class="form-group">
+                                                    <div class="col-12">
+                                                      <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+                                                          <ul id="pills-tab" role="tablist" class="nav nav-pills mb-2 mt-2">
+                                                              <li class="nav-item"><a data-toggle="tab" role="tab" aria-controls="home"
+                                                                      aria-selected="true" href="#terms_conditions_tab_one" class="nav-link active">
+                                                                      Terms & Conditions One
+                                                                  </a></li>
+                                                              <li class="nav-item"><a data-toggle="tab" role="tab" aria-controls="home"
+                                                                      aria-selected="true" href="#terms_conditions_tab_two" class="nav-link">
+                                                                    Terms & Conditions Two
+                                                                  </a>
+                                                              </li>
+                                                              <li class="nav-item"><a data-toggle="tab" role="tab" aria-controls="home"
+                                                                      aria-selected="true" href="#terms_conditions_tab_three" class="nav-link">
+                                                                    Terms & Conditions Three
+                                                                  </a>
+                                                              </li>
+                                                          </ul>
+                                                          <hr>
+                                                          <div class="tabbable">
+                                                              <div class="tab-content no-border">
+                                                                  <div id="terms_conditions_tab_one" class="tab-pane in active">
+                                                                    <textarea name="terms_conditions_one" class="terms_conditions" id="terms_conditions_one" cols="30" rows="10">{{ $buyer->terms_conditions_one ?? '' }}</textarea>
+                                                                  </div>
+                                                                  <div id="terms_conditions_tab_two" class="tab-pane">
+                                                                    <textarea name="terms_conditions_two" class="terms_conditions" id="terms_conditions_two" cols="30" rows="10">{{ $buyer->terms_conditions_two ?? '' }}</textarea>
+                                                                  </div>
+                                                                  <div id="terms_conditions_tab_three" class="tab-pane">
+                                                                    <textarea name="terms_conditions_three" class="terms_conditions" id="terms_conditions_three" cols="30" rows="10">{{ $buyer->terms_conditions_three ?? '' }}</textarea>
+                                                                  </div>
+                                                              </div>
+                                                          </div>
+                                                      </div>
+                                                    </div>
+                                                    
+                                                  </div>
                                                   
                                                 </div>
+                                                
                                                 
                                             </div>
                                         </div>
@@ -505,196 +544,206 @@
        </div>
     </div>
   </div><!-- /.page-content -->
-
-    
-
-    @push('js')
-
-    <script type="text/javascript">
-      
-
-      
-
-        
-
-        $('body').on('click', '.RemoveBtn_bu', function(){
-            $(this).parent().parent().remove();
-        });
-
-        $(document).ready(function(){
-            //Data TAble Buyer///
-            $('#dataTables').DataTable();
-
-            //Add More Buyer Contact Person
-            var co=1;
-            $(".AddContactBtn_bu").on('click',function(){
-              cohtml = '<div class="row"><div class="col-11 pr-0"><div class="form-group has-float-label">';
-              cohtml += '<input type="text" id="contact'+co+'" name="march_buyer_contact[]" placeholder="Enter Contact Person (Name, Cell No, Email)" class="form-control march_buyer_contact"/>';
-              cohtml += '<label for="contact'+co+'"> Contact Person </label></div></div><div class="col-1">';
-              cohtml += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
-              
-              $('#contactPersonData').append(cohtml);
-              $('#contact'+co).focus();
-              co++;
-            });
-
-            //Add More Sample Type
-            var sa=1;
-            $(".AddSampleBtn_bu").on('click',function(){
-              sahtml = '<div class="row"><div class="col-10 pr-0"><div class="form-group has-required has-float-label">';
-              sahtml += '<input type="text" id="sample'+sa+'" name="sample_name[]" placeholder="Enter Sample Type" class="form-control sample_name"/>';
-              sahtml += '<label for="sample'+sa+'"> Sample Type </label>';
-              sahtml += '</div></div><div class="col-2">';
-              sahtml += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
-              
-              $('#sampleTypeData').append(sahtml);
-              $('#sample'+sa).focus();
-              sa++;
-            });
-
-            //Add more Brand Name
-            var ba=1;
-            $(".AddBtnBrand_bu").on('click',function(){
-              bahtml = '<div class="row"><div class="col-11 pr-0"><div class="form-group has-required has-float-label">';
-              bahtml += '<input type="text" id="brand'+ba+'" name="brand_name[]" placeholder="Enter Brand name" class="form-control brand_name"/>';
-              bahtml += '<label for="brand'+ba+'"> Brand name </label>';
-              bahtml += '</div></div><div class="col-1">';
-              bahtml += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
-              
-              $('#addBrand').append(bahtml);
-              $('#brand'+ba).focus();
-              ba++;
-            });
-
-            //Select Product Sizes
-            var modal = $("#sizeModal");
-            $("body").on("click", "#sizeModalDone", function(e) {
-                var data="";
-                //-------- modal actions ------------------
-                modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
-                    if ($(this).prop("checked") == true)
-                    {
-                        data+= '<button type="button" class="btn btn-sm btn-info" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
-                        data+= '<input type="hidden" name="seleted_sizes[]" value="'+$(this).next().text()+'"></input>';
-                    }
-                });
-                modal.modal('hide');
-                $("#show_selected_sizes").html(data);
-            });
-
-
-            // Sample Type 2 modal
-            var modal2 = $("#sampleTypeModal");
-            $("body").on("click", "#sampleTypeModalDone", function(e) {
-                if(modal2.find('input[name="sample_name[]"]').val()){
-                    var data="";
-                    var tr_end = 0;
-                    //-------- modal actions ------------------
-                    data += '<table class="table" style="margin-top: 0px;">';
-                    data += '<tbody>';
-                    modal2.find('input[name="sample_name[]"]').each(function(i,v) {
-                    if ($(this).val()) {
-                        if((i/4) % 1 === 0) {
-                            data += '<tr>';
-                            tr_end = i+3;
-                        }
-                        data += '<td style="border: 1px solid lightgray;" class="text-center"><strong>'+$(this).val()+'</strong></td>';
-                        data+= '<input type="hidden" name="sample_name[]" value="'+$(this).val()+'"></input>';
-                        if(tr_end == 4) {
-                            data += '</tr>';
-                        }
-                    }
-                    });
-                    data += '</tbody>';
-                    data += '</table>';
-                    $("#added_sample_type").html(data);
-                }
-                modal2.modal('hide');
-            });
-
-
-            //Product Size Modal
-            var modal3 = $("#addProductSizeModal");
-            $("body").on("click", "#addProductSizeModalDone", function(e) {
-                if(modal3.find('input[name="sg_name"]').val() ){
-                    var data="";
-                    var tr_end = 0;
-                    //-------- modal actions ------------------
-                    data += '<table class="table table-bordered">';
-                    // gender
-                    data += '<tr>';
-                    data += '<td style="font-weight:bold">Gender</td>';
-                    data += '<td>'+modal3.find('select[name="gender"]').attr('selected', true).val()+'</td>';
-                    data += '</tr>';
-                    // group name
-                    data += '<tr>';
-                    data += '<td style="font-weight:bold">Group Name</td>';
-                    modal3.find('input[name="sg_name"]').each(function(i,v) {
-                    if ($(this).val() != null) {
-                            data += '<td>'+$(this).val();
-                            data += '</td>';
-                        }
-                    });
-                    data += '</tr>';
-                    // product type
-                    data += '<tr>';
-                    data += '<td style="font-weight:bold">Product Type</td>';
-                    data += '<td>'+modal3.find('select[name="product_type"] option:selected').text()+'</td>';
-                    data += '</tr>';
-                    // size
-                    data += '<tr>';
-                    data += '<td style="font-weight:bold">Sizes</td>';
-                    data += '<td>';
-                    modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
-                        if ($(this).prop("checked") == true) {
-                            if(i == 0) {
-                                data += $(this).next().text()+', ';
-                            } else {
-                                data += $(this).next().text()+', ';
-                            }
-                        }
-                    });
-                    data += '</td>';
-                    data += '</tr>';
-
-                    data += '</table>';
-                    $("#added_product_size").html(data);
-                }
-                modal3.modal('hide');
-            });
-
-            //end of product size modal
-
-            //Add Season Modal
-            var modal5 = $("#addSeasonModal");
-            $("body").on("click", "#addSeasonModalDone", function(e) {
-                if(modal5.find('input[name="se_name"]').val() && modal5.find('input[name="se_mm_start"]').val() && modal5.find('input[name="se_mm_end"]').val()){
-
-                    var data="";
-                    var tr_end = 0;
-                    //-------- modal actions ------------------
-                    data += '<table class="table table-bordered" style="margin-top: 0px;">';
-                    data += '<thead>';
-                    data += '<tr>';
-                    data += '<td colspan="3" class="text-center">Season Name</td>';
-                    data += '<td colspan="3" class="text-center">Start</td>';
-                    data += '<td colspan="3" class="text-center">End</td>';
-                    data += '</tr>';
-                    data += '</thead>';
-                    data += '<tbody>';
-                    data += '<tr>';
-                    data += '<td style="border-bottom: 1px solid lightgray;" class="text-center" colspan="3"><strong>'+modal5.find('input[name="se_name"]').val()+'</strong></td>';
-                    data += '<td style="border-bottom: 1px solid lightgray;" class="text-center" colspan="3"><strong>'+modal5.find('input[name="se_mm_start"]').val()+'</strong></td>';
-                    data += '<td style="border-bottom: 1px solid lightgray;" class="text-center" colspan="3"><strong>'+modal5.find('input[name="se_mm_end"]').val()+'</strong></td>';
-                    data += '</tr>';
-                    data += '</tbody>';
-                    data += '</table>';
-                    $("#added_season").html(data);
-                }
-                modal5.modal('hide');
-            });
-        });
-      </script>
-    @endpush
 @endsection
 
+@push('js')
+<script src="{{ asset('assets/js/summernote/summernote.min.js') }}"></script>
+<script type="text/javascript">
+$('#terms_conditions_one,#terms_conditions_two,#terms_conditions_three').summernote({
+        height: 400
+    });
+  
+$('body').on('click', '.RemoveBtn_bu', function(){
+    $(this).parent().parent().remove();
+});
+
+$(document).ready(function(){
+  // $('.terms_conditions').each(function () {
+  //   CKEDITOR.replace($(this).prop('id'),{
+  //     toolbar : 'Basic'
+  //   });
+  // });
+  // CKEDITOR.replace('terms_conditions_one',{
+  //     toolbar : 'Basic'
+  //   });
+  // CKEDITOR.replace('terms_conditions_two',{
+  //     toolbar : 'Basic'
+  //   });
+  // CKEDITOR.replace('terms_conditions_three',{
+  //     toolbar : 'Basic'
+  //   });
+
+    //Data TAble Buyer///
+    $('#dataTables').DataTable();
+
+    //Add More Buyer Contact Person
+    var co=1;
+    $(".AddContactBtn_bu").on('click',function(){
+      cohtml = '<div class="row"><div class="col-11 pr-0"><div class="form-group has-float-label">';
+      cohtml += '<input type="text" id="contact'+co+'" name="march_buyer_contact[]" placeholder="Enter Contact Person (Name, Cell No, Email)" class="form-control march_buyer_contact"/>';
+      cohtml += '<label for="contact'+co+'"> Contact Person </label></div></div><div class="col-1">';
+      cohtml += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
+      
+      $('#contactPersonData').append(cohtml);
+      $('#contact'+co).focus();
+      co++;
+    });
+
+    //Add More Sample Type
+    var sa=1;
+    $(".AddSampleBtn_bu").on('click',function(){
+      sahtml = '<div class="row"><div class="col-10 pr-0"><div class="form-group has-required has-float-label">';
+      sahtml += '<input type="text" id="sample'+sa+'" name="sample_name[]" placeholder="Enter Sample Type" class="form-control sample_name"/>';
+      sahtml += '<label for="sample'+sa+'"> Sample Type </label>';
+      sahtml += '</div></div><div class="col-2">';
+      sahtml += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
+      
+      $('#sampleTypeData').append(sahtml);
+      $('#sample'+sa).focus();
+      sa++;
+    });
+
+    //Add more Brand Name
+    var ba=1;
+    $(".AddBtnBrand_bu").on('click',function(){
+      bahtml = '<div class="row"><div class="col-11 pr-0"><div class="form-group has-required has-float-label">';
+      bahtml += '<input type="text" id="brand'+ba+'" name="brand_name[]" placeholder="Enter Brand name" class="form-control brand_name"/>';
+      bahtml += '<label for="brand'+ba+'"> Brand name </label>';
+      bahtml += '</div></div><div class="col-1">';
+      bahtml += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
+      
+      $('#addBrand').append(bahtml);
+      $('#brand'+ba).focus();
+      ba++;
+    });
+
+    //Select Product Sizes
+    var modal = $("#sizeModal");
+    $("body").on("click", "#sizeModalDone", function(e) {
+        var data="";
+        //-------- modal actions ------------------
+        modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
+            if ($(this).prop("checked") == true)
+            {
+                data+= '<button type="button" class="btn btn-sm btn-info" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
+                data+= '<input type="hidden" name="seleted_sizes[]" value="'+$(this).next().text()+'"></input>';
+            }
+        });
+        modal.modal('hide');
+        $("#show_selected_sizes").html(data);
+    });
+
+
+    // Sample Type 2 modal
+    var modal2 = $("#sampleTypeModal");
+    $("body").on("click", "#sampleTypeModalDone", function(e) {
+        if(modal2.find('input[name="sample_name[]"]').val()){
+            var data="";
+            var tr_end = 0;
+            //-------- modal actions ------------------
+            data += '<table class="table" style="margin-top: 0px;">';
+            data += '<tbody>';
+            modal2.find('input[name="sample_name[]"]').each(function(i,v) {
+            if ($(this).val()) {
+                if((i/4) % 1 === 0) {
+                    data += '<tr>';
+                    tr_end = i+3;
+                }
+                data += '<td style="border: 1px solid lightgray;" class="text-center"><strong>'+$(this).val()+'</strong></td>';
+                data+= '<input type="hidden" name="sample_name[]" value="'+$(this).val()+'"></input>';
+                if(tr_end == 4) {
+                    data += '</tr>';
+                }
+            }
+            });
+            data += '</tbody>';
+            data += '</table>';
+            $("#added_sample_type").html(data);
+        }
+        modal2.modal('hide');
+    });
+
+
+    //Product Size Modal
+    var modal3 = $("#addProductSizeModal");
+    $("body").on("click", "#addProductSizeModalDone", function(e) {
+        if(modal3.find('input[name="sg_name"]').val() ){
+            var data="";
+            var tr_end = 0;
+            //-------- modal actions ------------------
+            data += '<table class="table table-bordered">';
+            // gender
+            data += '<tr>';
+            data += '<td style="font-weight:bold">Gender</td>';
+            data += '<td>'+modal3.find('select[name="gender"]').attr('selected', true).val()+'</td>';
+            data += '</tr>';
+            // group name
+            data += '<tr>';
+            data += '<td style="font-weight:bold">Group Name</td>';
+            modal3.find('input[name="sg_name"]').each(function(i,v) {
+            if ($(this).val() != null) {
+                    data += '<td>'+$(this).val();
+                    data += '</td>';
+                }
+            });
+            data += '</tr>';
+            // product type
+            data += '<tr>';
+            data += '<td style="font-weight:bold">Product Type</td>';
+            data += '<td>'+modal3.find('select[name="product_type"] option:selected').text()+'</td>';
+            data += '</tr>';
+            // size
+            data += '<tr>';
+            data += '<td style="font-weight:bold">Sizes</td>';
+            data += '<td>';
+            modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
+                if ($(this).prop("checked") == true) {
+                    if(i == 0) {
+                        data += $(this).next().text()+', ';
+                    } else {
+                        data += $(this).next().text()+', ';
+                    }
+                }
+            });
+            data += '</td>';
+            data += '</tr>';
+
+            data += '</table>';
+            $("#added_product_size").html(data);
+        }
+        modal3.modal('hide');
+    });
+
+    //end of product size modal
+
+    //Add Season Modal
+    var modal5 = $("#addSeasonModal");
+    $("body").on("click", "#addSeasonModalDone", function(e) {
+        if(modal5.find('input[name="se_name"]').val() && modal5.find('input[name="se_mm_start"]').val() && modal5.find('input[name="se_mm_end"]').val()){
+
+            var data="";
+            var tr_end = 0;
+            //-------- modal actions ------------------
+            data += '<table class="table table-bordered" style="margin-top: 0px;">';
+            data += '<thead>';
+            data += '<tr>';
+            data += '<td colspan="3" class="text-center">Season Name</td>';
+            data += '<td colspan="3" class="text-center">Start</td>';
+            data += '<td colspan="3" class="text-center">End</td>';
+            data += '</tr>';
+            data += '</thead>';
+            data += '<tbody>';
+            data += '<tr>';
+            data += '<td style="border-bottom: 1px solid lightgray;" class="text-center" colspan="3"><strong>'+modal5.find('input[name="se_name"]').val()+'</strong></td>';
+            data += '<td style="border-bottom: 1px solid lightgray;" class="text-center" colspan="3"><strong>'+modal5.find('input[name="se_mm_start"]').val()+'</strong></td>';
+            data += '<td style="border-bottom: 1px solid lightgray;" class="text-center" colspan="3"><strong>'+modal5.find('input[name="se_mm_end"]').val()+'</strong></td>';
+            data += '</tr>';
+            data += '</tbody>';
+            data += '</table>';
+            $("#added_season").html(data);
+        }
+        modal5.modal('hide');
+    });
+});
+</script>
+@endpush

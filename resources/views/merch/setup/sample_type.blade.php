@@ -8,26 +8,26 @@
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Merchandising </a>
-                </li> 
+                </li>
                 <li>
                     <a href="#"> Setup </a>
                 </li>
                 <li class="active"> Sample Type </li>
-            </ul><!-- /.breadcrumb --> 
+            </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
         <div class="row">
             <div class="col-sm-4">
-                
+
                 <div class="panel panel-info">
                     <div class="panel-heading">
                         <h6>Sample Type</h6>
                     </div>
                     <div class="panel-body">
                         <form class="form-horizontal" role="form" method="post" action="{{ url('merch/setup/sampletypestore')}}" enctype="multipart/form-data">
-                            {{ csrf_field() }} 
+                            {{ csrf_field() }}
                             <div class="form-group has-required has-float-label select-search-group">
-                                
+
                                 {{ Form::select('buyer', $buyer, null, ['placeholder'=>'Select Buyer','id'=>'bid','class'=> 'form-control', 'required']) }}
                                 <label for="bid"> Buyer Name  </label>
                             </div>
@@ -44,13 +44,13 @@
                               </div>
                             </div>
                             <div id="addSample"></div>
-                            
+
                             <div class="form-group">
                                 <button class="btn btn-outline-success" type="submit">
                                     <i class="fa fa-save"></i> Save
                                 </button>
-                            </div>                                 
-                        </form>  
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -97,13 +97,13 @@
                             </div>
                             <input type="hidden" id="sampleid" value="">
                             <div class="form-group has-required has-float-label">
-                              <input type="text" id="sample" name="sample_name" placeholder="Enter Sample Type" class="form-control" autocomplete="off" />
+                              <input type="text"  id="edit_sample" name="sample_name" placeholder="Enter Sample Type" class="form-control" autocomplete="off" />
                               <label for="sample" > Sample Type </label>
                               <div class="msg" style="color: red"></div>
                             </div>
                         </div>
                         <div class="popover-footer">
-                            
+
                             <button type="button" class="btn btn-outline-success btn-sm sample-change-btn" data-status="2" style="font-size: 13px; margin-left: 7px; margin-bottom: 8px;"><i class="fa fa-save"></i> Save</button>
                             <button type="button" class="btn btn-outline-danger btn-sm sample-close-btn" data-status="2" style="font-size: 13px; margin-left: 7px; margin-bottom: 8px;"><i class="fa fa-close"></i> Cancel</button>
                         </div>
@@ -163,7 +163,7 @@ $(".AddBtn_bu").on('click',function(){
   html += '<div class="msg" style="color: red"></div>';
   html += '</div></div><div class="col-2">';
   html += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
-  
+
   $('#addSample').append(html);
   $('#sample'+i).focus();
   i++;
@@ -177,22 +177,23 @@ $(document).on("click", ".simple-update", function(e) {
   var top = e.pageY-165;
   var left = e.pageX-1000;
   var id = $(this).data('id');
-  
+
   var name = $("#sample-click-"+id).attr('data-simple');
   var buyerid = $("#sample-click-"+id).attr('data-buyerid');
 
   $("#popover-header").html(name);
   $("#sample").val(name);
+  $("#edit_sample").val(name);
   $("#sampleid").val(id);
 
   $('#buyerEdit').val(buyerid).trigger('change');
-  
+
   // Show context menu
   $("#content-section-popover").toggle(100).css({
      top: top + "px",
      left: left + "px"
   });
-  
+
   return false;
 });
 $(document).on("click", ".popover-close, .sample-close-btn", function(e) {
@@ -210,7 +211,7 @@ $(document).on("click", ".sample-change-btn", function(e) {
       },
       data: {
         sample_id: $("#sampleid").val(),
-        sample_name: $("#sample").val(),
+        sample_name: $("#edit_sample").val(),
         b_id: $("#buyerEdit").val()
       },
       success: function(data)
@@ -219,10 +220,10 @@ $(document).on("click", ".sample-change-btn", function(e) {
         $.notify(data.msg, data.type);
         if(data.type === 'success'){
           $("#sample-buyer-"+sample_id).html(data.buyer_name);
-          $("#sample-name-"+sample_id).html($("#sample").val());
+          $("#sample-name-"+sample_id).html($("#edit_sample").val());
           $("#sample-click-"+sample_id).attr('data-simple', $("#sample").val());
           $("#sample-click-"+sample_id).attr('data-buyerid', $("#buyerEdit").val());
-          
+
           setTimeout(function() {
             $("#row-"+sample_id).addClass('highlight');
             $(".content-section-popover").hide();

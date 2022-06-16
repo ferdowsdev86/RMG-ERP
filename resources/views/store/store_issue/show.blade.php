@@ -10,7 +10,7 @@
                     <a href="#"> Store </a>
                 </li>
                 <li>
-                    <a href="#"> Recieve </a>
+                    <a href="#"> Receive </a>
                 </li> 
                 <li class="active"> Invoice </li>
             </ul><!-- /.breadcrumb --> 

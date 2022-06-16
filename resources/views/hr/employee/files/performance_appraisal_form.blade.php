@@ -402,16 +402,27 @@
                         <tr>
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Academic Qualification</p>
+                                @php
+                                    $edu = $educations[$emp->associate_id]??'';
+                                    if($edu != ''){
+                                        $educationDeg = $educationDegree[$edu]??'';
+                                    }else{
+                                        $educationDeg = '';
+                                    }
+                                @endphp
                                 <span class="fbb-500">
-                                    : 
+                                    : {{ $educationDeg }}
                                 </span>
                             </td>
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Last Increment Details </p>
                                 <span class="fbb-500">
-                                    @if (isset($increment_details))
-                                    : {{$increment_details->increment_amount}} (effective from {{date('d-m-Y',
-                                    strtotime($increment_details->effective_date))}})
+                                    @php
+                                        $incInfo = $increment_details[$emp->associate_id]??'';
+                                    @endphp
+                                    @if ($incInfo != '')
+                                    : {{$incInfo->increment_amount}} (effective from {{date('d-m-Y',
+                                    strtotime($incInfo->effective_date))}})
                                     @else
                                     : 
                                     @endif
@@ -425,9 +436,14 @@
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Related Experience </p>
                                 <span class="fbb-500">
-                                    : {{$emp->emp_adv_info_work_exp}}
-                                    @if($emp->emp_adv_info_work_exp != '')
-                                    {{ ($emp->emp_adv_info_work_exp == 1)?'year':'years' }}
+                                    @php
+                                        $workEx = $emp->emp_adv_info_work_exp;
+                                        $currentEx = \Carbon\Carbon::createFromFormat('Y-m-d', $emp->as_doj)->diff(\Carbon\Carbon::now())->format('%y.%m');
+                                        $workExp = (float)$workEx + (float)$currentEx;
+                                    @endphp
+                                    : {{ $workExp }}
+                                    @if($workExp != '')
+                                    {{ ($workExp == 1)?'year':'years' }}
                                     @endif
                                 </span>
                             </td>

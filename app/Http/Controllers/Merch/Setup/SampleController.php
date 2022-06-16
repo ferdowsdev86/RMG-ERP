@@ -34,11 +34,9 @@ class SampleController extends Controller
     // Sample type  Store
     public function sampletypestore(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             'sample_name' => 'required|max:50',
-            'buyer' => 'required'
-
+            'buyer' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -51,7 +49,7 @@ class SampleController extends Controller
 
         $data = array();
         try {
-            foreach ($request->sample_name as $sampslename) {
+            foreach ($request->sample_name as $key => $sampslename) {
                 $data[] = [
                     'b_id' => $request->buyer,
                     'sample_name' => $this->quoteReplaceHtmlEntry($sampslename),
@@ -141,8 +139,13 @@ class SampleController extends Controller
     public function sampletypeUpdateAjax(Request $request)
     {
         $input = $request->all();
+        if(!isset($input['sample_name'])){
+            unset($input['sample_name']);
+        }else{
+            $input['sample_name'] = $this->quoteReplaceHtmlEntry($input['sample_name']);
+        }
         $data['type'] = 'error';
-        $input['sample_name'] = $this->quoteReplaceHtmlEntry($input['sample_name']);
+
         $input['updated_by'] = auth()->user()->id;
         try {
             $getSample = SampleType::where('sample_id', $input['sample_id'])

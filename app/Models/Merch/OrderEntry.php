@@ -18,6 +18,7 @@ class OrderEntry extends Model
     'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id','tna_status'];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
+    protected static $costing_process = ['module'=>'Merchandising', 'name'=>'Order Costing Approval'];
 
     protected static $logAttributes = ['res_id', 'unit_id', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status','changed_unit_id'];
     protected static $logName = 'order';
@@ -111,8 +112,16 @@ class OrderEntry extends Model
 
     public static function getOrderListWithStyleResIdWise($resId=null)
     {
-        $query = OrderEntry::with(['style'])
-            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        $team = login_user_team();
+        $query = OrderEntry::with('style');
+        if(!$team->isEmpty())
+        {
+            $query->whereHas('style',function($q) use ($team){
+                $q->whereIn('mr_team_id',$team);
+            });
+        }else{
+            $query->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        }
         if($resId != null){
             $query->where('res_id', $resId);
         }
@@ -135,28 +144,162 @@ class OrderEntry extends Model
         return ApprovalProcess::getApprovalProcessByNameModule($module);
 
     }
+    public static function getCostingProcess()
+    {
+        $module = OrderEntry::$costing_process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+
+    }
 
     public function process()
     {
-        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id');
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id')->where('approval_name','order_unit');
     }
 
-    public static function unitChangeHistory($orderId)
+    public function costing_process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id')->where('approval_name','order_costing');
+    }
+
+    public static function approvalHistory($orderId,$type)
     {
         return DB::table('mr_common_approval as mca')
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
         ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-        ->where([['mca.subject_id',$orderId],['mca.approval_name','order_unit']])
+        ->where([['mca.subject_id',$orderId],['mca.approval_name',$type]])
         ->orderBy('mca.id','asc')
         ->get();
     }
-    // public static function getQuantityOfApprovalOrder($rId)
+
+    // public static function getBuyerWiseOrder($buyer)
     // {
-    // 	return OrderEntry::where([
-    //         'res_id' => $rId,
-            
-    
-    //     ])->select(DB::raw("SUM(order_qty) AS sum"))->first();
+    //     $query = self::toBase();
+    //     if(is_array($buyer))
+    //     {
+    //         $query->whereIn('mr_buyer_b_id',$buyer)->orderBy('mr_buyer_b_id','asc')->orderBy('order_id','asc');
+    //     }else{
+    //         $query->where('mr_buyer_b_id',$buyer)->orderBy('order_id','asc');
+    //     }
+    //     return $query->pluck('order_code','order_id');
     // }
+
+    // public static function getBrandWiseOrder($brand)
+    // {
+    //     $query = self::toBase();
+    //     if(is_array($brand))
+    //     {
+    //         $query->whereIn('mr_brand_br_id',$brand)->orderBy('mr_brand_br_id','asc')->orderBy('order_id','asc');
+    //     }else{
+    //         $query->where('mr_brand_br_id',$brand)->orderBy('order_id','asc');
+    //     }
+    //     return $query->pluck('order_code','order_id');
+    // }
+
+    // public static function getStyleWiseOrder($style)
+    // {
+    //     $query = self::toBase();
+    //     if(is_array($style))
+    //     {
+    //         $query->whereIn('mr_style_stl_id',$style)->orderBy('mr_style_stl_id','asc')->orderBy('order_id','asc');
+    //     }else{
+    //         $query->where('mr_style_stl_id',$style)->orderBy('order_id','asc');
+    //     }
+    //     return $query->pluck('order_code','order_id');
+    // }
+
+    // public static function getMonthYearWiseOrder($value)
+    // {
+    //     $value = explode('-',$value);
+    //     $query = self::toBase()->where('year', $value[0]);
+    //     if(isset($value[1]))
+    //     {
+    //         $query->where('month', $value[1]);
+    //     }
+    //     return $query->orderBy('order_id','asc')->pluck('order_code','order_id');
+    // }
+
+    // public static function getDeliveryDateWiseOrder($from_date,$to_date)
+    // {
+    //     $query = self::toBase()->whereBetween('order_delivery_date', [$from_date,$to_date])
+    //             ->orderBy('order_id','asc')
+    //             ->pluck('order_code','order_id');
+    //     return $query;
+    // }
+
+    public static function getDynamicFieldWiseOrderList(array $data)
+    {
+        $query = self::toBase();
+        if(isset($data['unit']))
+        {
+            if(is_array($data['unit']) && count($data['unit']) > 0)
+            {
+                $query->whereIn('unit_id',$data['unit'])->orderBy('unit_id','asc');
+            }else{
+                if(!is_array($data['unit']))
+                {    
+                    $query->when($data['unit'] != '',function($q) use ($data) {
+                        $q->where('unit_id',$data['unit']);
+                    });
+                }
+            }
+        }
+        if(isset($data['buyer']))
+        {
+            if(is_array($data['buyer']) && count($data['buyer']) > 0)
+            {
+                $query->whereIn('mr_buyer_b_id',$data['buyer'])->orderBy('mr_buyer_b_id','asc');
+            }else{
+                if(!is_array($data['buyer']))
+                {    
+                    $query->when($data['buyer'] != '',function($q) use ($data) {
+                        $q->where('mr_buyer_b_id',$data['buyer']);
+                    });
+                }
+            }
+        }
+        if(isset($data['brand']))
+        {
+            if(is_array($data['brand']) && count($data['brand']) > 0)
+            {
+                $query->whereIn('mr_brand_br_id',$data['brand'])->orderBy('mr_brand_br_id','asc');
+            }else{
+                if(!is_array($data['brand']))
+                {    
+                    $query->when($data['brand'] != '',function($q) use ($data) {
+                        $q->where('mr_brand_br_id',$data['brand']);
+                    });
+                }
+            }
+        }
+        if(isset($data['style']))
+        {
+            if(is_array($data['style']) && count($data['style']) > 0)
+            {
+                $query->whereIn('mr_style_stl_id',$data['style'])->orderBy('mr_style_stl_id','asc');
+            }else{
+                if(!is_array($data['style']))
+                {    
+                    $query->when($data['style'] != '',function($q) use ($data) {
+                        $q->where('mr_style_stl_id',$data['style']);
+                    });
+                }
+            }
+        }
+        if(isset($data['month_year']))
+        {
+            $month_year = explode('-',$data['month_year']);
+            $query->where('year', $month_year[0]);
+            if(isset($month_year[1]))
+            {
+                $query->where('month', $month_year[1]);
+            }
+        }
+        if(isset($data['from_delivery_date']) && isset($data['to_delivery_date']))
+        {
+            $query->whereBetween('order_delivery_date', [$data['from_delivery_date'],$data['to_delivery_date']]);
+        }
+        
+        return $query->orderBy('order_id','asc')->select('order_id','order_code')->get();
+    }
 }

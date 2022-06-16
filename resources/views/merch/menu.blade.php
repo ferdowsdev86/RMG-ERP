@@ -17,6 +17,11 @@
                 <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising Dashboard</span></a>
             </li>
         @endif
+        @if(auth()->user()->canany(['Reports']) || $user->hasRole('Super Admin'))
+            <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
+             <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
+            </li>
+        @endif
         <!-- Merchandising Sub menu start -->
 
         @if(auth()->user()->canany(['Manage Reservation','Create Reservation','Edit Reservation','Reservation List']) || $user->hasRole('Super Admin'))
@@ -221,7 +226,7 @@
         @endif --}}
         @if(auth()->user()->canany(['Manage Sales Contract', 'Create Sales Contract', 'Edit Sales Contract', 'View Sales Contract', 'Sales Contract List']) || $user->hasRole('Super Admin'))
 
-            <li class="@if($segment2 == 'sales-contract') active @endif">
+            <li class="@if($segment2 == 'sales_contract') active @endif">
                 <a href="#sales_contract" class="iq-waves-effect collapsed" data-toggle="collapse"
                    aria-expanded="false"><i class="las la-address-book"></i><span>Sales Contract</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
@@ -234,7 +239,7 @@
                         </li>
                     @endif
                     @if($user->can('Sales Contract List') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'sales_contract' && $segment3=='sales_contract_list') active @endif">
+                        <li class="@if($segment2 == 'sales_contract' && $segment3 == 'sales_contract_list') active @endif">
                             <a href="{{url('merch/sales_contract/sales_contract_list')}}"><i class="las la-list-ol"></i>
                                 Sales Contract List</a>
                         </li>
@@ -297,12 +302,6 @@
                 </ul>
             </li>
 
-        @endif
-
-        @if(auth()->user()->canany(['Reports']) || $user->hasRole('Super Admin'))
-            <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
-             <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></a>
-            </li>
         @endif
 
         @if(auth()->user()->canany(['Manage Setup', 'Buyer Manage', 'Buyer List', 'Buyer Agent Manage', 'Buyer Agent List', 'Sea Port Manage', 'Sea Port List', 'Brand Manage', 'Brand List', 'Sample Type Manage', 'Sample Type List', 'Size Group Manage', 'Size Group List', 'Product Type Manage', 'Product Type List', 'Germents Type Manage', 'Germents Type List', 'Season Manage', 'Season List', 'Supplier Manage', 'Supplier List', 'Item Manage', 'Item List', 'Color Manage', 'Color List', 'Article Manage', 'Article List', 'Operation Manage', 'Operation List', 'Special Machine Manage', 'Special Machine List', 'Wash Category Manage', 'Wash Category List', 'Wash Type Manage', 'Wash Type List', 'Booking Terms Manage', 'Booking Terms List', 'TNA Libray Manage', 'TNA Libray List', 'TNA Template Manage', 'TNA Template List']) || $user->hasRole('Super Admin'))
@@ -430,6 +429,11 @@
                         <li class="@if($segment2 == 'setup' && $segment3=='tna_template') active @endif">
                             <a href="{{ url('merch/setup/tna_template') }}"><i class="las la-folder-plus"></i> TNA
                                 Template</a>
+                        </li>
+                    @endif
+                    @if(auth()->user()->canany(['Team Manage', 'Team List']) || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='team') active @endif">
+                            <a href="{{ url('merch/setup/team') }}"><i class="las la-folder-plus"></i> Team</a>
                         </li>
                     @endif
 

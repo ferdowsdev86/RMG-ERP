@@ -16,9 +16,9 @@ class TnaActionHistory extends Model
         'created_at', 'updated_at'
     ];
 
-    public function order_tna_action()
+    public function tna_action()
     {
-        return $this->belongsTo(OrderTNAction::class,'mr_order_tna_action_id','id');
+        return $this->belongsTo(OrderTNAction::class,'mr_tna_action_id','id');
     }
     public function user()
     {

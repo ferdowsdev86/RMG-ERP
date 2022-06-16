@@ -501,5 +501,31 @@ if(!function_exists('style_picture')){
     }
 }
 
+if(!function_exists('user_team_permission')){
+    function user_team_permission()
+    {
+        return Cache::remember('user_team_permission', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_team_user')
+            ->get()->keyBy('user_id')->toArray();
+        });
+    }
+}
+if(!function_exists('mr_teams')){
+    function mr_teams()
+    {
+        return Cache::remember('mr_teams', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_teams')
+            ->get();
+        });
+    }
+}
+if(!function_exists('login_user_team')){
+    function login_user_team()
+    {
+        return collect(auth()->user()->user_team)->pluck('id');
+    }
+}
+
 
 define('TNA_TEMPLATE_TYPE',['1'=>'Style','2'=>'Order','3'=>'Style & Order']);
+define('TNA_ACTION_STATUS',['0' => 'PENDING','1'=>'DONE','2'=>'DATE CHANGED','3'=>'LATE','4' => 'DONE BUT LATE']);

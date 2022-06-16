@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
+use App\Models\Store\Requisition;
+use App\Models\Store\Setup\Item;
 use App\Models\Store\Stocks;
+use App\Notifications\Store\RequisitionAlertNotification;
+use App\User;
 use Illuminate\Http\Request;
 
 class AutocompleteController extends Controller
@@ -37,23 +41,27 @@ class AutocompleteController extends Controller
         // dd($input);
         $data['type'] = 'error';
         try {
-            $getItem = collect(store_item_by_id())->take(5);
-            if($input['name'] != ''){
-                $search = $input['name'];
-                $getItem = collect(store_item_by_id())
-                    ->filter(function($item) use ($search) {
-                        return stripos($item->item_name,$search) !== false;
-                    })->take(5);
-            }
-            
+
+            // $getItem = collect(store_item_by_id())->take(5);
+            // if($input['name'] != ''){
+            //     $search = $input['name'];
+            //     $getItem = collect(store_item_by_id())
+            //         ->filter(function($item) use ($search) {
+            //             return stripos($item->item_name,$search) !== false;
+            //         })->take(5);
+            // }
+            $getItem = Item::getItemBySearch($input['name']);
+            // return ($getItem);
             if(count($getItem) > 0){
-                $itemIds = array_keys($getItem->toArray());
+                $itemIds = array_column($getItem->toArray(), 'id');
                 $getStock = Stocks::getItemIdWiseStocksList($itemIds);
+                
                 $getItem = collect($getItem)->map(function($q) use ($getStock){
                     $rackId = isset($getStock[$q->id]['rack_id'])?(int)$getStock[$q->id]['rack_id']:'';
                     $p = (object)[];
                     $p->item_id = $q->id;
                     $p->item_name = $q->item_name;
+                    $p->item_details = $q->sub_category->name.' - '.$q->item_name;
                     $p->rack_id = $rackId;
                     $p->uom_id = $getStock[$q->id]['uom_id']??'';
                     $p->stock_qty = $getStock[$q->id]['total_qty']??0;
@@ -116,4 +124,68 @@ class AutocompleteController extends Controller
     //         return $data;
     //     }
     // }
+
+    public function requisitionCheck(Request $request)
+    {
+        $input = $request->all();
+        $req_no = $request->req_no;
+        $data['type'] = 'error';
+        try {
+            $req_no_length = strlen($req_no);;
+            if(!empty($req_no) && $req_no_length == 10){
+                $getId = Requisition::getRequisitionId($req_no);
+                if($getId != null){
+                    $data['value'] = $getId;
+                    if($getId->delivery_status == 2)
+                    {
+                        $getId->update(['delivery_status' => 3]);
+                        $mail_notification_data['subject'] = 'Requisition Ready To Deliver - '.$getId->requisition_no;
+                        $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                        $mail_notification_data['requisition_no'] = $getId->requisition_no;
+                        $mail_notification_data['btn_link'] = url('store/requisition');
+                        $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$getId->requisition_no.'"</b> is ready to deliver.';
+                        $user = User::find($getId->created_by);
+                        if($user)
+                        {
+                            $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                    $data['type'] = 'success';
+                }else{
+                    $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Requisition%20found&tl=en-US');
+                    $data['voicetext'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+                }
+            }
+            
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    
+    public function storeIssueAuto(Request $request)
+    {
+        $input = $request->all();
+        $items = $input['items'];
+        
+        $data['type'] = 'error';
+        try {
+            $value = [];
+            $barCode = $input['bar_code'];
+            $codeSplit = str_split($barCode, 6);
+            $value['item_id'] = (int)$codeSplit[0];
+            $weight = substr($codeSplit[1], 0, -1);
+            $value['pcs'] = (int)$weight;
+            $value['weight'] = (float)($weight / 1000);
+            
+            $data['value'] = $value;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = $e->getMessage();
+            return $data;
+        }
+    }
 }

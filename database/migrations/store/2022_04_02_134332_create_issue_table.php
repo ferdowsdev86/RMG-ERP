@@ -16,13 +16,15 @@ class CreateIssueTable extends Migration
         if(!Schema::connection('mysql_store')->hasTable('issue')){
             Schema::connection('mysql_store')->create('issue', function (Blueprint $table) {
                 $table->id();
+                $table->tinyInteger('type')->default(0); // 0 for issue, 1 for loan
+                $table->string('modal_type')->nullable();
                 $table->integer('unit_id');
-                $table->integer('department_id');
+                $table->integer('department_id')->nullable();
                 $table->string('issue_no');
                 $table->text('remarks');
                 $table->date('issue_date');
                 $table->tinyInteger('status');
-                $table->integer('requision_id')->nullable();
+                $table->integer('requisition_id')->nullable();
                 $table->integer('created_by');
                 $table->integer('updated_by');
                 $table->timestamps();

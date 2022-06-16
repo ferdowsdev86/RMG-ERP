@@ -52,7 +52,7 @@ table.table-head th{
                 <li>
                     <a href="{{ url('merch/orders') }}"> Order </a>
                 </li>
-                <li class="active">Approval Process</li>
+                <li class="active">Unit Change Approval Process</li>
 
                 <li class="top-nav-btn">
                     <div id="unit-summery" class="inline"></div>

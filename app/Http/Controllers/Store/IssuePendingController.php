@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Http\Controllers\Controller;
-use App\Models\Store\IssueDetails;
-use App\Models\Store\ReceiveDetails;
-use App\Models\Store\Requisition;
-use App\Models\Store\Stocks;
-use App\Models\Store\StoreIssue;
-use App\Packages\QueryExtra\QueryExtra;
-use Illuminate\Http\Request;
+use App\User;
 use Validator, DB;
+use App\Models\Store\Stocks;
+use Illuminate\Http\Request;
+use App\Models\Store\StoreIssue;
+use App\Models\Store\Requisition;
+use App\Models\Store\IssueDetails;
+use App\Http\Controllers\Controller;
+use App\Models\Store\ReceiveDetails;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Notifications\Store\RequisitionAlertNotification;
 
 class IssuePendingController extends Controller
 {
@@ -55,6 +57,7 @@ class IssuePendingController extends Controller
             return $result;
         }
         $input = $request->all();
+        
         // check item
         $totalItem = count($input['item_details']);
         if($input['item_details'][0]['item_id'] == ''){
@@ -114,7 +117,7 @@ class IssuePendingController extends Controller
                     $issueData['qty_seg'] = json_encode($singleItem['qty_seg']);
                     $issueData['total_price'] = $singleItem['value'];
                     $issueItem[] = $issueData;
-                    // receive details 
+                    // receive details
                     if(count($qtyIds) > 0){
                         array_merge($qtyIds, $singleItem['qty_seg']);
                     }else{
@@ -122,7 +125,7 @@ class IssuePendingController extends Controller
                     }
                 }
             }
-            
+
             // requisition update
             if(isset($input['requisition_id'])){
                 Requisition::where('id', $input['requisition_id'])->update(['delivery_status' => $flag]);
@@ -131,7 +134,7 @@ class IssuePendingController extends Controller
             // create issue item
             if(count($issueItem) > 0){
                 $issueChunk = collect($issueItem)->chunk(10);
-                foreach ($issueChunk as $key => $n) {        
+                foreach ($issueChunk as $key => $n) {
                     IssueDetails::insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -139,7 +142,7 @@ class IssuePendingController extends Controller
             // create stock
             if(count($stockInsert) > 0){
                 $stockInChunk = collect($stockInsert)->chunk(10);
-                foreach ($stockInChunk as $key => $n) {        
+                foreach ($stockInChunk as $key => $n) {
                     Stocks::insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -153,7 +156,8 @@ class IssuePendingController extends Controller
 
             DB::commit();
             $result['type'] = 'success';
-            $result['url'] = url("store/issue/$issueId");
+            $reqId = $input['requisition_id'];
+            $result['url'] = url("store/issue/$reqId?send=issue");
             $result['message'][] = 'Successfully Issue Create';
             return $result;
         } catch (\Exception $e) {
@@ -175,8 +179,10 @@ class IssuePendingController extends Controller
             $data['idate'] = date("Y-m-d");
             $data['selected_unit'] = auth()->user()->employee != ''?(int)auth()->user()->employee->as_unit_id:'';
             $requisition = $this->getRequisitionInfo($id);
-            
+            // $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q=No%20Item%20found&tl=en-US');
+            // $voicetext = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
             $data['requisition'] = $requisition;
+            $data['item_history'] = $requisition->details??[];
             return view('store.store_issue.pending', compact('data'));
         } catch (\Exception $e) {
             return $e->getMessage();
@@ -222,7 +228,7 @@ class IssuePendingController extends Controller
     public function stockItemUpdate($stockUpdate)
     {
         $chunkUpd = collect($stockUpdate)->chunk(10);
-        foreach ($chunkUpd as $key => $n) {      
+        foreach ($chunkUpd as $key => $n) {
             (new QueryExtra)
             ->table('mbm_store.stocks')
             ->whereKey('id')
@@ -238,7 +244,7 @@ class IssuePendingController extends Controller
         $item = store_item_by_id();
         $rack = store_rack_by_id();
         $requisition = Requisition::with(['details'])->findOrFail($id);
-            
+
         $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_short_name']??'';
         $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
         $itemIds = array_column($requisition->details->toArray(), 'item_id');
@@ -277,7 +283,7 @@ class IssuePendingController extends Controller
                     $qtyData['id'] = $value->id;
                     $qtyData['price'] = $value->price;
                     $qty_seg[] = $qtyData;
-                } 
+                }
             }
             $q->qty_price = $qtyPrice;
             $q->qty_seg = $qty_seg;
@@ -295,9 +301,48 @@ class IssuePendingController extends Controller
 
         foreach ($qtySeg as $key => $item) {
             $receive = $receiveItem[$item['id']]??'';
-            $remainingQty = floatval($receive->remaining_qty) - floatval($item['qty']); 
+            $remainingQty = floatval($receive->remaining_qty) - floatval($item['qty']);
             ReceiveDetails::where('id', $item['id'])->update(['remaining_qty'=> $remainingQty]);
         }
-        
+
+    }
+
+    public function deliveryStatusUpdate(Request $request)
+    {
+       
+        // dd($request->all());
+        try {
+            $requisition = Requisition::findOrFail($request->requisition_id);
+            if($requisition->status == 1){
+                if($requisition->delivery_status != $request->delivery_status)
+                {
+                    if($requisition->delivery_status == 0 && $request->delivery_status == 2)
+                    {
+                        $requisition->update(['delivery_status' => 2]);
+                        $mail_notification_data['subject'] = 'Requisition On Process - '.$requisition->requisition_no;
+                        $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                        $mail_notification_data['requisition_no'] = $requisition->requisition_no;
+                        $mail_notification_data['btn_link'] = url('store/requisition');
+                        $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$requisition->requisition_no.'"</b> is on process.';
+                        $user = User::find($requisition->created_by);
+                        if($user)
+                        {
+                            $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                    
+                }
+                $data['message']= 'Updated';
+            
+            }else{
+                $data['message']= 'Requisition not Approved';
+            }
+            
+            return response($data);
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

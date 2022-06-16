@@ -68,15 +68,15 @@
                     <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
                         <thead>
                             <tr class="text-center active">
-                                <th rowspan="2" width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
-                                <th rowspan="2" width="15" class="vertical-align">SL</th>
-                                <th rowspan="2" width="220" class="vertical-align">Item </th>
-                                <th rowspan="2" width="100" class="vertical-align">Rack No</th>
-                                <th rowspan="2" width="130" class="vertical-align">UOM</th>
-                                <th rowspan="2" width="80" class="vertical-align">Stock Qty</th>
-                                <th rowspan="2" width="80" class="vertical-align">Qty</th>
-                                <th rowspan="2" width="80" class="vertical-align">Price</th>
-                                <th rowspan="2" width="80" class="vertical-align">value</th>
+                                <th width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
+                                <th width="15" class="vertical-align">SL</th>
+                                <th width="220" class="vertical-align">Item </th>
+                                <th width="100" class="vertical-align">Rack No</th>
+                                <th width="130" class="vertical-align">UOM</th>
+                                <th width="80" class="vertical-align">Stock Qty</th>
+                                <th width="80" class="vertical-align">Qty</th>
+                                <th width="80" class="vertical-align">Price</th>
+                                <th width="80" class="vertical-align">value</th>
                             </tr>
                             
                         </thead>
@@ -87,18 +87,18 @@
                                 <td>{{k+1}}</td>
                                 <td>
                                     <vue-autosuggest
-                                        v-model="item.item_name"
+                                        v-model="item.item_details"
                                         :suggestions="filteredOptionsItem"
                                         @focus="itemFocus(k)"
-                                        @keypress="onItemChange(item, k)"
+                                        @input="onItemChange(item, k)"
                                         @selected="getItemSelected"
                                         :get-suggestion-value="getItemValue"
                                         :input-props="{id:'autosuggest__input', placeholder:'Item Name', class:'form-control', autofocus:'autofocus'}">
                                         <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
-                                          <div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_name}}</div>
+                                          <div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_details}}</div>
                                         </div>
                                     </vue-autosuggest>
-                                    <input type="hidden" v-model="item.item_name">
+                                    
                                 </td>
                                 <td>
                                     <v-select v-model="item.rack_id" :options="attributes.rack" label="rack_name" :reduce="rack_name=>rack_name.id" placeholder="Choose..." >
@@ -192,6 +192,7 @@ export default {
             },
             items: [{
                 item_name: '',
+                item_details: '',
                 item_id: '',
                 description: '',
                 rack_id: "",
@@ -331,14 +332,18 @@ export default {
         addRow() {
             let k = this.items.length-1;
             let itemLength = this.items.length;
-            if(this.items[k].item_id === ''){
-                itemLength = 0
-                this.removeRow(k, this.items[k]);
+            
+            if (typeof this.items[k] !== 'undefined') {
+                if(this.items[k].item_id === ''){
+                    itemLength = 0
+                    this.removeRow(k, this.items[k]);
+                }
             }
 
             if(itemLength === 0 || (this.items[k] && this.items[k].item_id !== '')){
                 this.items.push({
                     item_name: '',
+                    item_details: '',
                     item_id: '',
                     description: '',
                     rack_id: "",
@@ -358,27 +363,20 @@ export default {
             this.calculateTotal()
         },
         onItemChange(item, k){
-            // this.$nextTick(() => {
-            //     console.log(item);
-            // });
             this.$nextTick(() => {
-                if(item.item_name.length > 0 && item.item_name !== ' '){
-                    axios.get(this.url+'/store/item-autocomplete', {
-                        params: {name: item.item_name}
-                    })
-                    .then(response => {
-                        // console.log(response.data)
-                        if(response.data.type === 'success'){
-                            let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-                            this.getItems = resultArray;
-                        }else{
-                            $.notify(response.data.message, response.data.type);
-                            this.getItems = [];
-                        }
-                    })
-                }else{
-                    this.getItems = [];
-                }
+                axios.get(this.url+'/store/item-autocomplete', {
+                    params: {name: item.item_details}
+                })
+                .then(response => {
+                    // console.log(response.data)
+                    if(response.data.type === 'success'){
+                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
+                        this.getItems = resultArray;
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                        this.getItems = [];
+                    }
+                })
             })
             
         }
@@ -462,5 +460,9 @@ export default {
     .autosuggest__results
       .autosuggest__results-item.autosuggest__results-item--highlighted {
       background-color: #F6F6F6;
+    }
+    .autosuggest__results ul {
+        height: 200px;
+        overflow: auto;
     }
 </style>

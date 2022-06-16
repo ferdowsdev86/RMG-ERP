@@ -81,109 +81,111 @@
         </div><!-- /.row -->
 	</div>
 </div>
+@push('js')
 <script type="text/javascript">
-$(document).ready(function() {
-    var searchable = [1,2,3];
-    // var selectable = [2];
+    $(document).ready(function() {
+        var searchable = [1,2,3];
+        // var selectable = [2];
 
-    $('#dataTables').DataTable({
-        order: [], //reset auto order
-        processing: true,
-        responsive: true,
-        serverSide: true,
-        pagingType: "full_numbers",
-        ajax: '{!! url("merch/proforma_invoice/getPIListData") !!}',
-        // dom: "<'row'<'col-sm-2'l><'col-sm-4'i><'col-sm-3 text-center'B><'col-sm-3'f>>tp",
-        dom: 'lBfrtip',
-        buttons: [
-            {
-                extend: 'copy',
-                className: 'btn-sm btn-info',
-                title: 'Reservation List',
-                exportOptions: {
-                    // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7]
+        $('#dataTables').DataTable({
+            order: [], //reset auto order
+            processing: true,
+            responsive: true,
+            serverSide: true,
+            pagingType: "full_numbers",
+            ajax: '{!! url("merch/proforma_invoice/getPIListData") !!}',
+            // dom: "<'row'<'col-sm-2'l><'col-sm-4'i><'col-sm-3 text-center'B><'col-sm-3'f>>tp",
+            dom: 'lBfrtip',
+            buttons: [
+                {
+                    extend: 'copy',
+                    className: 'btn-sm btn-info',
+                    title: 'Reservation List',
+                    exportOptions: {
+                        // columns: ':visible'
+                        columns: [0,1,2,3,4,5,6,7]
+                    },
+                    footer:true,
+                    header:false
                 },
-                footer:true,
-                header:false
-            },
-            {
-                extend: 'csv',
-                className: 'btn-sm btn-success',
-                title: 'Reservation List',
-                exportOptions: {
-                    // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7]
+                {
+                    extend: 'csv',
+                    className: 'btn-sm btn-success',
+                    title: 'Reservation List',
+                    exportOptions: {
+                        // columns: ':visible'
+                        columns: [0,1,2,3,4,5,6,7]
+                    },
+                    footer: true,
+                    header:false
                 },
-                footer: true,
-                header:false
-            },
-            {
-                extend: 'excel',
-                className: 'btn-sm btn-warning',
-                title: 'Reservation List',
-                exportOptions: {
-                    // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7]
+                {
+                    extend: 'excel',
+                    className: 'btn-sm btn-warning',
+                    title: 'Reservation List',
+                    exportOptions: {
+                        // columns: ':visible'
+                        columns: [0,1,2,3,4,5,6,7]
+                    },
+                    footer: true,
+                    header:false
                 },
-                footer: true,
-                header:false
-            },
-            {
-                extend: 'pdf',
-                className: 'btn-sm btn-primary',
-                title: 'Reservation List',
-                exportOptions: {
-                    // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7]
+                {
+                    extend: 'pdf',
+                    className: 'btn-sm btn-primary',
+                    title: 'Reservation List',
+                    exportOptions: {
+                        // columns: ':visible'
+                        columns: [0,1,2,3,4,5,6,7]
+                    },
+                    footer: true,
+                    header:false
                 },
-                footer: true,
-                header:false
-            },
-            {
-                extend: 'print',
-                className: 'btn-sm btn-default',
-                title: 'Reservation List',
-                exportOptions: {
-                    // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7],
-                    stripHtml: false
-                },
-                footer: false
+                {
+                    extend: 'print',
+                    className: 'btn-sm btn-default',
+                    title: 'Reservation List',
+                    exportOptions: {
+                        // columns: ':visible'
+                        columns: [0,1,2,3,4,5,6,7],
+                        stripHtml: false
+                    },
+                    footer: false
+                }
+            ],
+            columns: [
+                { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+                { data: 'pi_no', name: 'pi_no' },
+                { data: 'supplier', name: 'supplier' },
+                { data: 'total_pi_qty', name: 'total_pi_qty'},
+                { data: 'pi_category', name: 'pi_category' },
+                { data: 'ship_mode', name: 'ship_mode' },
+                { data: 'pi_date', name: 'pi_date' },
+                { data: 'pi_status', name: 'pi_status' },
+                { data: 'action', name: 'action', orderable: false, searchable: false }
+            ],
+            initComplete: function () {
+                var api =  this.api();
+
+                // Apply the search
+                api.columns(searchable).every(function () {
+                    var column = this;
+                    var input = document.createElement("input");
+                    input.setAttribute('placeholder', $(column.header()).text());
+                    input.setAttribute('style', 'width: 110px; height:40px; border:1px solid whitesmoke;');
+
+                    $(input).appendTo($(column.header()).empty())
+                    .on('keyup', function () {
+                        column.search($(this).val(), false, false, true).draw();
+                    });
+
+                    $('input', this.column(column).header()).on('click', function(e) {
+                        e.stopPropagation();
+                    });
+                });
             }
-        ],
-        columns: [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
-            { data: 'pi_no', name: 'pi_no' },
-            { data: 'supplier', name: 'supplier' },
-            { data: 'total_pi_qty', name: 'total_pi_qty'},
-            { data: 'pi_category', name: 'pi_category' },
-            { data: 'ship_mode', name: 'ship_mode' },
-            { data: 'pi_date', name: 'pi_date' },
-            { data: 'pi_status', name: 'pi_status' },
-            { data: 'action', name: 'action', orderable: false, searchable: false }
-        ],
-        initComplete: function () {
-            var api =  this.api();
-
-            // Apply the search
-            api.columns(searchable).every(function () {
-                var column = this;
-                var input = document.createElement("input");
-                input.setAttribute('placeholder', $(column.header()).text());
-                input.setAttribute('style', 'width: 110px; height:40px; border:1px solid whitesmoke;');
-
-                $(input).appendTo($(column.header()).empty())
-                .on('keyup', function () {
-                    column.search($(this).val(), false, false, true).draw();
-                });
-
-                $('input', this.column(column).header()).on('click', function(e) {
-                    e.stopPropagation();
-                });
-            });
-        }
+        });
     });
-});
-</script>
+    </script>
+@endpush
 @endsection

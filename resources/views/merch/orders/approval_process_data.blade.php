@@ -9,13 +9,13 @@
                     <h3 style="font-weight: bold;">MBM Group</h3>
                 </div>
             </div>
-            <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
+            <table id="increment-table" class="table table-bordered" style="width:100%;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
                 <thead>
                     <tr>
                         <th class="text-center">SL</th>
                         <th class="text-center">Order No</th>
-                        <th class="text-center bg-danger">From</th>
-                        <th class="text-center bg-success">To</th>
+                        <th class="text-center text-white" style="background: #1b0000;">From</th>
+                        <th class="text-center text-white" style="background: #005662;">To</th>
                         <th class="text-center">Buyer</th>
                         <th class="text-center">Brand</th>
                         <th class="text-center">Season</th>
@@ -46,8 +46,8 @@
                                     </ul>
                                 </div>
                             </td>
-                            <td class="text-center">{{ $order->old_unit }}</td>
-                            <td class="text-center">{{ $order->new_unit }}</td>
+                            <td class="text-center text-white" style="background: #1b0000;"><b>{{ $order->old_unit }}</b></td>
+                            <td class="text-center text-white" style="background: #005662;"><b>{{ $order->new_unit }}</b></td>
                             <td class="text-center">{{ $order->b_name }}</td>
                             <td class="text-center">{{ $order->br_name }}</td>
                             <td class="text-center">{{ $order->se_name }}</td>
@@ -99,8 +99,8 @@
                         </td>
                         <td colspan="4" class="text-right" style="">
                             @if($i > 0)
-                                <button type="button" class="btn btn-sm btn-danger reject-btn-process process-submit mr-3" disabled data-type="reject" onclick="bulkStatusChange(2)"><i class="fa fa-save"></i> Reject</button>
-                                <button type="button" class="btn btn-sm btn-success approve-btn-process process-submit" disabled onclick="bulkStatusChange(1)" data-type="approval"><i class="fa fa-save"></i> Approve</button>
+                                <button type="button" class="btn btn-sm btn-danger reject-btn-process process-submit mr-3" disabled data-type="reject" onclick="bulkStatusChange(2)"><i class="fa fa-times-circle"></i> Reject</button>
+                                <button type="button" class="btn btn-sm btn-success approve-btn-process process-submit" disabled onclick="bulkStatusChange(1)" data-type="approval"><i class="fa fa-check-circle"></i> Approve</button>
                             @endif
                         </td>
                     </tr>

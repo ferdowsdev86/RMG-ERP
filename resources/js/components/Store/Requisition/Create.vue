@@ -47,7 +47,8 @@
                             <tr class="text-center active">
                                 <th width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
                                 <th width="10" class="vertical-align">SL</th>
-                                <th width="220" class="vertical-align">Item </th>
+                                <th width="110" class="vertical-align">Item </th>
+                                <th width="70" class="vertical-align">Machine</th>
                                 <th width="70" class="vertical-align">UOM</th>
                                 <th width="80" class="vertical-align">Qty</th>
                                 
@@ -61,7 +62,7 @@
                                 <td>{{k+1}}</td>
                                 <td>
                                     <vue-autosuggest
-                                        v-model="item.item_name"
+                                        v-model="item.item_details"
                                         :suggestions="filteredOptionsItem"
                                         @focus="itemFocus(k)"
                                         @input="onItemChange(item, k)"
@@ -69,12 +70,26 @@
                                         :get-suggestion-value="getItemValue"
                                         :input-props="{id:'autosuggest__input', placeholder:'Item Name', class:'form-control', autofocus:'autofocus'}">
                                         <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
-                                          <div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_name}}</div>
+                                          <div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_details}}</div>
                                         </div>
                                     </vue-autosuggest>
-                                    <input type="hidden" v-model="item.item_name">
+                                    
                                 </td>
                                 
+                                <td>
+                                    <v-select v-model="item.machine_id" :options="attributes.machine" label="id" :reduce="machine_name=>machine_name.id" placeholder="Choose..." >
+                                        <template slot="option" slot-scope="option">
+                                            <div class="d-center" style="display: flex; align-items: baseline">
+                                            <p>{{ option.machine_no }} -{{ option.machine_name }}</p>
+                                            </div>
+                                        </template>
+                                        <template slot="selected-option" slot-scope="option">
+                                            <div class="selected d-center">
+                                            {{ option.machine_no }} -{{ option.machine_name }}
+                                            </div>
+                                        </template>
+                                    </v-select>
+                                </td>
                                 <td>
                                     <v-select v-model="item.uom_id" :options="attributes.uom" label="measurement_name" :reduce="measurement_name=>measurement_name.id" placeholder="Choose..." >
                                         <template slot="option.id" slot-scope="option">
@@ -126,9 +141,11 @@ export default {
             },
             items: [{
                 item_name: '',
+                item_details: '',
                 item_id: '',
                 description: '',
                 uom_id: "",
+                machine_id: "",
                 qty:"0",
             }],
             getItems: [],
@@ -203,6 +220,7 @@ export default {
             if(itemLength === 0 || (this.items[k] && this.items[k].item_id !== '')){
                 this.items.push({
                     item_name: '',
+                    item_details: '',
                     item_id: '',
                     description: '',
                     uom_id: "",
@@ -217,30 +235,25 @@ export default {
             }
         },
         onItemChange(item, k){
-            console.log(item,k);
-            if(item.item_name.length > 0 && item.item_name !== ' '){
-                axios.get(this.url+'/store/item-autocomplete', {
-                    params: {name: item.item_name}
-                })
-                .then(response => {
-                    // console.log(response.data)
-                    if(response.data.type === 'success'){
-                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
-                        this.getItems = resultArray;
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                        this.getItems = [];
-                    }
-                })
-            }else{
-                this.getItems = [];
-            }
+            // console.log(item,k);
+            axios.get(this.url+'/store/item-autocomplete', {
+                params: {name: item.item_details}
+            })
+            .then(response => {
+                // console.log(response.data)
+                if(response.data.type === 'success'){
+                    let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
+                    this.getItems = resultArray;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                    this.getItems = [];
+                }
+            })
         }
     },
     mounted() {
         this.fields.requisition_date = this.attributes.idate;
         this.fields.unit_id = this.attributes.selected_unit;
-        // this.addRow()
     }
 };
 </script>
@@ -316,5 +329,9 @@ export default {
     .autosuggest__results
       .autosuggest__results-item.autosuggest__results-item--highlighted {
       background-color: #F6F6F6;
+    }
+    .autosuggest__results ul {
+        height: 200px;
+        overflow: auto;
     }
 </style>

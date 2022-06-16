@@ -898,7 +898,7 @@ class PoService
     }
 
     /**
-    * @return JCP
+    * @return G-star
     */
 
     public function gstarSizeBreakDownFormat($pages, $request)
@@ -908,6 +908,7 @@ class PoService
         
 		$multiPo = [];
 		$summeryValue = [];
+		$sheetFlag = 0;
 		foreach ($pages as $key => $sheets) {
 			$colorWise = [];
 			$multiSheets = array_filter($sheets);
@@ -922,14 +923,19 @@ class PoService
 				
 			}
 			if($itemFlag == 1){
-				$sheetHead = $multiSheets[$rowKey];
 				
-				$styleKey = array_search('Style', $sheetHead);
+				$sheetHead = $multiSheets[$rowKey];
+				$sheetHead = array_filter(array_map('trim', $sheetHead));
+
+				$materialHeadKey = array_search('Material', $sheetHead);
 				
 				$sheetData = array_slice($multiSheets, $rowKey+1);
-				$sheetData = collect($sheetData)->where($styleKey, $request->style);
+				$sheetData = collect($sheetData)->where($materialHeadKey, $request->style);
+				$headFlag = 0;
 				if(count($sheetData) > 0){
+					
 					$plantKey = array_search('Plant', $sheetHead);
+					
 					$styleLocKey = array_search('St.Loc.', $sheetHead);
 					$poKey = array_search('PO number', $sheetHead);
 					$materialKey = array_search('Material', $sheetHead);
@@ -937,74 +943,140 @@ class PoService
 					$colorKey = array_search('Color', $sheetHead);
 					$colorTexKey = array_search('Color text', $sheetHead);
 					$qtyKey = array_search('QTY - PCS', $sheetHead);
+					if($qtyKey == false){
+						$qtyKey = array_search('QTY – PCS', $sheetHead);
+					}
 					$waistKey = array_search('Waist', $sheetHead);
 					$lenghtKey = array_search('Lenght', $sheetHead)??'';
 					$sizeKey = array_search('Size', $sheetHead);
 
-					// Material wise group by
-					$sheetGroupData = collect($sheetData)->groupBy($materialKey, true);
-					// dd($sheetGroupData);
-					$summeryValue = [];
-					foreach ($sheetGroupData as $mkey => $materialData) {
-						
-						if(count($materialData) > 0){
-							$sizeQty = [];
-							foreach ($materialData as $key => $value) {
-								if($sizeKey == false){
-									if($lenghtKey == '' || $lenghtKey == false){
-										$key = $value[$waistKey];
-									}else{
-										$key = $value[$waistKey].'x'.$value[$lenghtKey];
-									}
-								}else{
-									$key = $value[$sizeKey];
-								}
-								$qty = $value[$qtyKey];
-								$sizeQty[$key] = $qty;
-							}
-							$po = $value[$poKey];
-							$countryName = $value[$plantKey];
-							$countryId = $getCountry[$countryName]??'';
-			                if($countryId == ''){
-			                    $countryId = $this->po->insertCountry($countryName, $countryName);
-			                    $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
-			                }
-			                
-							$variantDate = $value[$exFacKey];
-							$UNIX_DATE = ($variantDate - 25569) * 86400;
-							$exFactory = date("Y-m-d", $UNIX_DATE);
-							$color = $value[$colorKey];
-							$colorId = $getColor[$color]??'';
-			                if($colorId == ''){
-			                    $colorId = $this->po->insertColor($color);
-			                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-			                }
-							$remarks = $mkey.' ('.$value[$colorTexKey].')';
-							$others = $value[$plantKey];
-							
-							if(count($sizeQty) > 0){
-								$summeryValue[] = [
-									'po_no' => $value[$poKey],
-									'order_id' => $request->order_id,
-									'po_delivery_country' => $countryId,
-									'po_ex_fty' => $exFactory,
-									'country_address' => $countryName.', '.$value[$styleLocKey],
-									'color' => $color,
-									'clr_id' => $colorId,
-									'others' => $others,
-									'remarks' => $remarks,
-									'size_qty' => $sizeQty
-								];
-							}
-							
-						}
+					if($plantKey == false){
+						$msg = 'Plant';
+						$headFlag = 1;
 					}
 
+					if($styleLocKey == false){
+						$msg = 'St.Loc.';
+						$headFlag = 1;
+					}
+
+					if($poKey == false){
+						$msg = 'PO number';
+						$headFlag = 1;
+					}
+
+					if($materialKey == false){
+						$msg = 'Material';
+						$headFlag = 1;
+					}
+
+					if($exFacKey == false){
+						$msg = 'PO Ex.Fatc.Date';
+						$headFlag = 1;
+					}
+
+					if($colorKey == false){
+						$msg = 'Color';
+						$headFlag = 1;
+					}
+
+					if($colorTexKey == false){
+						$msg = 'Color text';
+						$headFlag = 1;
+					}
+
+					if($qtyKey == false){
+						$msg = 'QTY - PCS';
+						$headFlag = 1;
+					}
+
+					if($waistKey == false){
+						$msg = 'Waist';
+						$headFlag = 1;
+					}
+
+					if($lenghtKey == false){
+						$msg = 'Lenght';
+						$headFlag = 1;
+					}
+
+					if($headFlag == 1){
+						$sheetFlag = 1;
+			            $sheetErMes = $msg.' Headline not found!';
+					}
+					if($headFlag == 0){
+						// Material wise group by
+						$sheetGroupData = collect($sheetData)->groupBy($materialKey, true);
+						// dd($sheetGroupData);
+						$summeryValue = [];
+						foreach ($sheetGroupData as $mkey => $materialData) {
+							
+							if(count($materialData) > 0){
+								$sizeQty = [];
+								foreach ($materialData as $key => $value) {
+									if($sizeKey == false){
+										if($lenghtKey == '' || $lenghtKey == false){
+											$key = $value[$waistKey];
+										}else{
+											$key = $value[$waistKey].'x'.$value[$lenghtKey];
+										}
+									}else{
+										$key = $value[$sizeKey];
+									}
+									$qty = $value[$qtyKey];
+									$sizeQty[$key] = $qty;
+								}
+								$po = $value[$poKey];
+								$countryName = $value[$plantKey];
+								$countryId = $getCountry[$countryName]??'';
+				                if($countryId == ''){
+				                    $countryId = $this->po->insertCountry($countryName, $countryName);
+				                    $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
+				                }
+				                
+								$variantDate = $value[$exFacKey];
+								$UNIX_DATE = ($variantDate - 25569) * 86400;
+								$exFactory = date("Y-m-d", $UNIX_DATE);
+								$color = $value[$colorKey];
+								$colorId = $getColor[$color]??'';
+				                if($colorId == ''){
+				                    $colorId = $this->po->insertColor($color);
+				                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+				                }
+								$remarks = $mkey.' ('.$value[$colorTexKey].')';
+								$others = $value[$plantKey];
+								
+								if(count($sizeQty) > 0){
+									$summeryValue[] = [
+										'po_no' => $value[$poKey],
+										'order_id' => $request->order_id,
+										'po_delivery_country' => $countryId,
+										'po_ex_fty' => $exFactory,
+										'country_address' => $countryName.', '.$value[$styleLocKey],
+										'color' => $color,
+										'clr_id' => $colorId,
+										'others' => $others,
+										'remarks' => $remarks,
+										'size_qty' => $sizeQty
+									];
+								}
+								
+							}
+						}
+					}
+					
+
 				}else{
-					// no size color 
+					$sheetFlag = 1;
+			        $sheetErMes = $request->style.' Style Size Group Not Found!';
 				}
 			}
 			
+		}
+		if($sheetFlag == 1){
+			$resultData['type'] = 'error';
+            $resultData['message'] = $sheetErMes;
+            return $resultData;
 		}
 		// check size qty
 		
@@ -1060,9 +1132,20 @@ class PoService
                     
                     preg_match_all("/\d+(.*),[ ]\d{4}/",$timeDelivery,$plannedDates);
                     $exFactDates = $plannedDates[0];
+                    $checkDate = preg_replace('/([\t\n\r\0\x0B\xc2\xa0])/', '', $timeDelivery);
+
+                    if($checkDate == null){
+                    	$timeDelivery = substr($deliveryExport[0], 0, strpos($deliveryExport[0], "Invoice Average Price"));
+                    	$timeDelivery = preg_replace('/([\t])/', '¿', $timeDelivery);
+	                    $timeDelivery = str_replace(',¿ ', ', ', $timeDelivery);
+	                    $timeDelivery = preg_replace("/(¿)/", "\t", $timeDelivery);
+                    	preg_match_all("/\d+(.*),[ ]\d{4}/",$timeDelivery,$plannedDates);
+                    	$exFactDates = $plannedDates[0];
+                    	
+                    }
+                    
                     $totalExFact = count($exFactDates);
                     // country code
-                    
                     for ($i=0; $i < $totalExFact; $i++) {
                         $value = $exFactDates[$i]; 
                         $exDate = date('Y-m-d', strtotime($value));

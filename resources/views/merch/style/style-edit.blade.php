@@ -1,124 +1,125 @@
 @extends('merch.layout')
 @section('title', 'Style Edit')
+@push('css')
+<link href="{{ asset('assets/css/bootstrap4-toggle.min.css') }}" rel="stylesheet" media="screen, print">
+<style>
+    .ui-autocomplete {
+        position: absolute;
+        z-index: 2150000000 !important;
+        cursor: default;
+        border: 2px solid #ccc;
+        padding: 5px 0;
+        border-radius: 2px;
+    }
+
+    .close-button {
+        position: absolute;
+        z-index: 100;
+        right: 5px;
+        border: none;
+        padding: 4px 6px;
+        color: #fff;
+        font-size: 13px;
+        top: -10px;
+        background: rgb(8 155 171);
+        border-radius: 50%;
+        font-weight: 500;
+    }
+
+    .opr-item {
+        border: 1px solid #d1d1d1;
+        margin: 3px;
+    }
+
+
+    @media only screen and (max-width: 767px) {
+
+        .modal {
+            margin-top: 45px;
+        }
+
+        .checkbox label input[type=checkbox].ace+.lbl,
+        .radio label input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        input[type=checkbox].ace+.lbl,
+        input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+    }
+
+    @media only screen and (max-width: 480px) {
+
+        .modal {
+            margin-top: 85px;
+        }
+
+        .checkbox label input[type=checkbox].ace+.lbl,
+        .radio label input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        input[type=checkbox].ace+.lbl,
+        input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        .modalDiv .col-xs-8 {
+            width: 100% !important;
+            padding-top: 10px;
+        }
+
+        .modalDiv .col-xs-4 {
+            padding-left: 0px;
+        }
+
+    }
+
+    .slide_upload {
+        width: auto;
+        height: 100px;
+        position: relative;
+        cursor: pointer;
+        background: #eee;
+        border: 1px solid rgb(8 155 171);
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .slide_upload img {
+        width: 100%;
+        padding: 2px;
+        object-fit: cover;
+    }
+
+    .slide_upload::before {
+        content: "+";
+        position: absolute;
+        top: 50%;
+        color: rgb(8 155 171);
+        left: 50%;
+        font-size: 52px;
+        margin-left: -17px;
+        margin-top: -37px;
+    }
+
+
+
+    .toggle.btn {
+        width: 12.1em !important;
+    }
+
+    .slow .toggle-group {
+        transition: left 0.7s;
+        -webkit-transition: left 2s;
+    }
+
+</style>
+@endpush
 @section('main-content')
-    @push('css')
-        <link href="{{ asset('assets/css/bootstrap4-toggle.min.css') }}" rel="stylesheet" media="screen, print">
-        <style>
-            .ui-autocomplete {
-                position: absolute;
-                z-index: 2150000000 !important;
-                cursor: default;
-                border: 2px solid #ccc;
-                padding: 5px 0;
-                border-radius: 2px;
-            }
 
-            .close-button {
-                position: absolute;
-                z-index: 100;
-                right: 5px;
-                border: none;
-                padding: 4px 6px;
-                color: #fff;
-                font-size: 13px;
-                top: -10px;
-                background: rgb(8 155 171);
-                border-radius: 50%;
-                font-weight: 500;
-            }
-
-            .opr-item {
-                border: 1px solid #d1d1d1;
-                margin: 3px;
-            }
-
-
-            @media only screen and (max-width: 767px) {
-
-                .modal {
-                    margin-top: 45px;
-                }
-
-                .checkbox label input[type=checkbox].ace+.lbl,
-                .radio label input[type=radio].ace+.lbl {
-                    margin-left: 10px;
-                }
-
-                input[type=checkbox].ace+.lbl,
-                input[type=radio].ace+.lbl {
-                    margin-left: 10px;
-                }
-
-            }
-
-            @media only screen and (max-width: 480px) {
-
-                .modal {
-                    margin-top: 85px;
-                }
-
-                .checkbox label input[type=checkbox].ace+.lbl,
-                .radio label input[type=radio].ace+.lbl {
-                    margin-left: 10px;
-                }
-
-                input[type=checkbox].ace+.lbl,
-                input[type=radio].ace+.lbl {
-                    margin-left: 10px;
-                }
-
-                .modalDiv .col-xs-8 {
-                    width: 100% !important;
-                    padding-top: 10px;
-                }
-
-                .modalDiv .col-xs-4 {
-                    padding-left: 0px;
-                }
-
-            }
-
-            .slide_upload {
-                width: auto;
-                height: 100px;
-                position: relative;
-                cursor: pointer;
-                background: #eee;
-                border: 1px solid rgb(8 155 171);
-                border-radius: 5px;
-                overflow: hidden;
-            }
-
-            .slide_upload img {
-                width: 100%;
-                padding: 2px;
-                object-fit: cover;
-            }
-
-            .slide_upload::before {
-                content: "+";
-                position: absolute;
-                top: 50%;
-                color: rgb(8 155 171);
-                left: 50%;
-                font-size: 52px;
-                margin-left: -17px;
-                margin-top: -37px;
-            }
-
-
-
-            .toggle.btn {
-                width: 12.1em !important;
-            }
-
-            .slow .toggle-group {
-                transition: left 0.7s;
-                -webkit-transition: left 2s;
-            }
-
-        </style>
-    @endpush
 
     <div class="main-content">
         <div class="main-content-inner">
@@ -287,6 +288,7 @@
 
                                         </div>
 
+                                       
                                         {{-- <div class="form-group">
                                         <input type="checkbox" {{$style->stl_type == 'D' ? 'checked' : ''}}
                                         data-toggle="toggle" name="stl_order_type" data-on="Development" data-off="Bulk"
@@ -322,7 +324,7 @@
                                             required-allowing="float" value="{{ $style->stl_smv }}" />
                                         <label for="stl_smv"> Sewing SMV </label>
                                     </div> --}}
-
+                                        
                                         <div>
                                             <div class="row">
                                                 <div class="col-sm-6">
@@ -330,7 +332,7 @@
                                                         <input type="text" id="sewing_smv" name="operation_smv[]"
                                                             placeholder="Enter Value" class=" form-control smv-calculate"
                                                             autocomplete="off" required="number" required-allowing="float"
-                                                            value="{{ number_format($sewingSmv[0]->operation_smv,2)?? '' }}" />
+                                                            value="{{ number_format($sewingSmv->operation_smv,2)?? '' }}" />
                                                         <label for="sewing_smv">Sewing SMV </label>
                                                         <input type="hidden" name="smv_opr_id[]" value="2">
                                                     </div>
@@ -346,7 +348,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div id="operationWiseSmvField" class="mb-3">
+                                        <div id="operationWiseSmvField">
                                             {!! $selectedOpSmvData !!}
                                         </div>
 
@@ -365,8 +367,18 @@
                                             ]) }}
                                             <label for="mr_sample_style"> Sample Type </label>
                                         </div>
-
-
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select name="mr_team_id" id="mr_team_id" class="form-control capitalize select-search select2-hidden-accessible"
+                                            data-select2-id="mr_team_id" tabindex="-1" aria-hidden="true">
+                                            <option value="">Select Please </option>
+                                            @if (!$mr_teams->isEmpty())
+                                                @foreach ($mr_teams as $key => $value)
+                                                <option value="{{ $key }}" {{ $style->mr_team_id == $key ? 'selected' : ''}}>{{ $value }}</option>
+                                                @endforeach
+                                            @endif
+                                            </select>
+                                            <label for="mr_team_id">Team<span class="text-danger">*</span></label>
+                                        </div>
 
                                         {{-- <div class="col-sm-8"> --}}
                                         {{-- <div class="form-group file-zone notification-info ">
@@ -797,6 +809,33 @@
                     }
                 });
 
+            });
+
+            $(document).on('change','#b_id',function(){
+                let buyers = [];
+                buyers.push(document.getElementById('b_id').value);
+
+                $.ajax({
+                    url: "{{ url('merch/setup/buyer_wise_team_list') }}",
+                    type: 'post',
+                    data: {
+                        buyers: buyers
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    dataType: 'json',
+                    success: function(data) {
+                        let html = '<option value="">Select Please</option>';
+                        $.each(data,function(key,value){
+                            html += `<option value="${key}">${value}</option>`;
+                        });
+                        $('#mr_team_id').empty().html(html);
+                    },
+                    error: function() {
+                        console.log('failed...');
+                    }
+                });
             });
 
             /// buyer agent select

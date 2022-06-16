@@ -10,13 +10,13 @@
                     <a href="#"> Store </a>
                 </li>
                 <li>
-                    <a href="#"> Recieve </a>
+                    <a href="#">{{ ($type??'') }} Receive </a>
                 </li> 
                 <li class="active"> List </li>
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <store-recieve-list :dbdata="{{ json_encode($recieve_data) }}" />
+        <store-recieve-list :dbdata="{{ json_encode($recieve_data) }}" :type="{{ json_encode($type??'') }}" />
 
     </div>
 </div>

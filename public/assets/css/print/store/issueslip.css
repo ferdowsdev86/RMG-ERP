@@ -1,0 +1,11 @@
+.slippart{
+    display: block;
+}
+
+* {
+    font-family: Poppins, sans-serif;
+    font-weight: 400;
+    margin: 0;
+    line-height: 1.5;
+    font-size: 10px;
+}

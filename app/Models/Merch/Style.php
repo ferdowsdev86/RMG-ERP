@@ -44,8 +44,15 @@ class Style extends Model
 
     public static function getStyleInfo($selectedField)
     {
-        $query = DB::table("mr_style")
-            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        $query = DB::table("mr_style");
+        if(!login_user_team()->isEmpty())
+        {
+            $query->whereIn('mr_team_id',login_user_team());
+        }else{
+            $query->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        }
+        
+            // ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         if($selectedField != 'all'){
             $query->select($selectedField);
         }
@@ -90,5 +97,98 @@ class Style extends Model
     public function process()
     {
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'stl_id');
+    }
+
+
+    // public static function getBuyerWiseStyle($buyer)
+    // {
+    //     $query = self::toBase();
+    //     if(is_array($buyer))
+    //     {
+    //         $query->whereIn('mr_buyer_b_id',$buyer)->orderBy('mr_buyer_b_id','asc');
+    //     }else{
+    //         $query->where('mr_buyer_b_id',$buyer);
+    //     }
+    //     return $query->orderBy('stl_id','asc')->pluck('stl_no','stl_id');
+    // }
+
+    // public static function getBrandWiseStyle($brand)
+    // {
+    //     $query = self::toBase();
+    //     if(is_array($brand))
+    //     {
+    //         $query->whereIn('mr_brand_br_id',$brand)->orderBy('mr_brand_br_id','asc');
+    //     }else{
+    //         $query->where('mr_brand_br_id',$brand);
+    //     }
+    //     return $query->orderBy('stl_id','asc')->pluck('stl_no','stl_id');
+    // }
+
+    public static function getDynamicFieldWiseStyleList(array $data)
+    {
+        $query = self::toBase()->select('stl_id','stl_no');
+        
+        if(isset($data['buyer']))
+        {
+            if(is_array($data['buyer']) && count($data['buyer']) > 0)
+            {
+                $query->whereIn('mr_buyer_b_id',$data['buyer'])->orderBy('mr_buyer_b_id','asc');
+            }else{
+                if(!is_array($data['buyer'])){
+                    $query->when($data['buyer'] != '',function($q) use ($data) {
+                        $q->where('mr_buyer_b_id',$data['buyer']);
+                    });
+                }
+                
+            }
+        }
+        if(isset($data['brand']))
+        {
+            if(is_array($data['brand']) && count($data['brand']) > 0)
+            {
+                $query->whereIn('mr_brand_br_id',$data['brand'])->orderBy('mr_brand_br_id','asc');
+            }else{
+                if(!is_array($data['brand']))
+                {
+                    $query->when($data['brand'] != '',function($q) use ($data) {
+                        $q->where('mr_brand_br_id',$data['brand']);
+                    });
+                }
+            }
+        }
+        if(isset($data['product_type']))
+        {
+            if(is_array($data['product_type']) && count($data['product_type']) > 0)
+            {
+                $query->whereIn('prd_type_id',$data['product_type'])->orderBy('prd_type_id','asc');
+            }else{
+                if(!is_array($data['product_type'])){
+                    $query->when($data['product_type'] != '',function($q) use ($data) {
+                        $q->where('prd_type_id',$data['product_type']);
+                    });
+                }
+            }
+        }
+        if(isset($data['gmt_type']))
+        {
+            if(is_array($data['gmt_type']) && count($data['gmt_type']) > 0)
+            {
+                $query->whereIn('gmt_id',$data['gmt_type'])->orderBy('gmt_id','asc');
+            }else{
+                if(!is_array($data['gmt_type']))
+                {    
+                    $query->when($data['gmt_type'] != '',function($q) use ($data) {
+                        $q->where('gmt_id',$data['gmt_type']);
+                    });
+                }
+            }
+        }
+        if(isset($data['year']))
+        {
+            $query->when($data['year'] != '',function($q) use ($data) {
+                $q->where('stl_year',$data['year']);
+            });
+        }
+        return $query->orderBy('stl_id','asc')->get();
     }
 }

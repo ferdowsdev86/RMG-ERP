@@ -494,12 +494,12 @@ class OrderController extends Controller
                     //     'res_year' => $order->order_year,
                     //     'prd_type_id' => $order->style->prd_type_id
                     // ])->first();
-                    // $order->update([
-                    //     'unit_change_status' => 2,
-                    //     'res_id' => $reservation ? $reservation->id : $order->res_id,
-                    //     'unit_id' => $order->changed_unit_id,
-                    //     'changed_unit_id'=> NULL
-                    // ]);
+                    $ordId->update([
+                        'unit_change_status' => 2,   
+                        'changed_unit_id'=> NULL
+                    ]);
+                    $data['type'] = 'success';
+					$data['message'] = "Order Unit Changeed successfully";
                 }
             }else{
                 $data['message'] = "Order Updated Successfully!";

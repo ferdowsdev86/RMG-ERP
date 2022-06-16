@@ -95,7 +95,7 @@
                         <div class="report_format_section">
                             <hr />
 
-                            <div class="form-group has-float-label select-search-group"
+                            <div class="form-group has-float-label has-required select-search-group"
                                 v-if="fields.report_type === 'load_vs_capacity'">
                                 <v-select v-model="fields.LvCunit" :options="['MBM', 'CEIL', 'AQL']"
                                     placeholder="Choose Unit..."></v-select>
@@ -256,7 +256,7 @@
                             </div>
 
                             <!-- Start :: Year Input Box -->
-                            <div class="form-group has-float-label select-search-group" v-if="yearSection">
+                            <div class="form-group has-float-label has-required select-search-group" v-if="yearSection">
                                 <input type="year" id="year" v-model="fields.year" placeholder="Enter year"
                                     required="required" autocomplete="off" class="report_date year form-control" />
                                 <label for="year">Year</label>

@@ -336,6 +336,7 @@ class CostingController extends Controller
 						$data['message'] = "Costing Send for Approval.";
 						Cache::forget('typewise_approval_count');
 					}else{
+						$data['type'] = 'success';
 						$data['message'] = "Costing Approved.";
 						Style::where('stl_id', $getStyle->stl_id)->update(['costing_status' => 1]);
 					}

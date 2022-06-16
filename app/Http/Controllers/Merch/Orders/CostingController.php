@@ -369,7 +369,7 @@ class CostingController extends Controller
 
 						// dd($mail_notification_data);
 						$users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
-							$q->where('mr_team_id',$order->style->mr_team_id);
+							$q->where([['mr_team_id',$order->style->mr_team_id],['team_lead',1]]);
 						})->get();
 						if(!$users->isEmpty())
 						{

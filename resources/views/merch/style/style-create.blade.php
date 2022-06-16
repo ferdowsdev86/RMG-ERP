@@ -291,7 +291,13 @@
 
                                         </div>
 
-                                        
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select name="mr_team_id" id="mr_team_id" class="form-control capitalize select-search select2-hidden-accessible"
+                                            data-select2-id="mr_team_id" tabindex="-1" aria-hidden="true">
+                                            <option value="">Select Please </option>
+                                            </select>
+                                            <label for="mr_team_id">Team</label>
+                                        </div>
                                         <div class="form-group has-float-label select-search-group">
                                             {{ Form::select('mr_sample_style[]', $sampleType, null, [
                                                 'id' => 'mr_sample_style',
@@ -300,13 +306,7 @@
                                             ]) }}
                                             <label for="mr_sample_style"> Sample Type </label>
                                         </div>
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="mr_team_id" id="mr_team_id" class="form-control capitalize select-search select2-hidden-accessible"
-                                            data-select2-id="mr_team_id" tabindex="-1" aria-hidden="true">
-                                            <option value="">Select Please </option>
-                                            </select>
-                                            <label for="mr_team_id">Team<span class="text-danger">*</span></label>
-                                        </div>
+                                        
 
                                     </div>
                                     <div class="col-sm-7 border-right">

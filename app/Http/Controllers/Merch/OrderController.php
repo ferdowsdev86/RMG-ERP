@@ -486,6 +486,21 @@ class OrderController extends Controller
 					$data['message'] = "Order Unit Change Request Send for Approval.";
                     Cache::forget('typewise_approval_count');
                 }
+                else{
+                    // $reservation = Reservation::where([
+                    //     'hr_unit_id' => $input['hr_unit_id'], 
+                    //     'b_id' => $order->mr_buyer_b_id,
+                    //     'res_month' => date("m",strtotime($order->order_year.'-'.$order->order_month)), 
+                    //     'res_year' => $order->order_year,
+                    //     'prd_type_id' => $order->style->prd_type_id
+                    // ])->first();
+                    // $order->update([
+                    //     'unit_change_status' => 2,
+                    //     'res_id' => $reservation ? $reservation->id : $order->res_id,
+                    //     'unit_id' => $order->changed_unit_id,
+                    //     'changed_unit_id'=> NULL
+                    // ]);
+                }
             }else{
                 $data['message'] = "Order Updated Successfully!";
             }

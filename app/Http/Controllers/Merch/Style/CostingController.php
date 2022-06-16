@@ -335,6 +335,9 @@ class CostingController extends Controller
 						$data['type'] = 'success';
 						$data['message'] = "Costing Send for Approval.";
 						Cache::forget('typewise_approval_count');
+					}else{
+						$data['message'] = "Costing Approved.";
+						Style::where('stl_id', $getStyle->stl_id)->update(['costing_status' => 1]);
 					}
 
 					MrTnaAction::where([
@@ -344,8 +347,9 @@ class CostingController extends Controller
 						'updated_by' => auth()->user()->id,
 					]);
 				}else{
+					
 					$data['type'] = 'success';
-					$data['message'] = "Partial Saved Costing Successfully.";
+					$data['message'] = "Partial Costing Saved Successfully.";
 				}
 				// $data['type'] = 'success';
 				// $data['message'] = "Costing Saved Successfully.";

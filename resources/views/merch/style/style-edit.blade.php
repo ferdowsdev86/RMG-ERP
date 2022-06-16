@@ -324,7 +324,7 @@
                                             required-allowing="float" value="{{ $style->stl_smv }}" />
                                         <label for="stl_smv"> Sewing SMV </label>
                                     </div> --}}
-
+                                        
                                         <div>
                                             <div class="row">
                                                 <div class="col-sm-6">
@@ -332,7 +332,7 @@
                                                         <input type="text" id="sewing_smv" name="operation_smv[]"
                                                             placeholder="Enter Value" class=" form-control smv-calculate"
                                                             autocomplete="off" required="number" required-allowing="float"
-                                                            value="{{ number_format($sewingSmv[0]->operation_smv,2)?? '' }}" />
+                                                            value="{{ number_format($sewingSmv->operation_smv,2)?? '' }}" />
                                                         <label for="sewing_smv">Sewing SMV </label>
                                                         <input type="hidden" name="smv_opr_id[]" value="2">
                                                     </div>

@@ -2,9 +2,10 @@
 
 namespace App\Services\Merch;
 
-use App\Repository\Merch\StyleRepository;
 use DB, Validator, Image;
+use App\Models\Merch\MrTnaAction;
 use Illuminate\Support\Facades\Cache;
+use App\Repository\Merch\StyleRepository;
 
 class StyleService
 {
@@ -25,6 +26,8 @@ class StyleService
     		$styleInfo = $this->styleProcess($request);
             // style create
     		$stlId = $this->styleRepository->store($styleInfo);
+
+           
             // style multi image create
             $this->styleMultiImage($request->style_img_multi, $stlId);
             // t&a create
@@ -100,6 +103,16 @@ class StyleService
         }
 
         return $style;
+    }
+
+    public function updateStyleBOMTnaAction($stlId)
+    {
+        MrTnaAction::where([
+            'tna_action_id'=>$stlId,'tna_action_type'=>1,'mr_tna_library_id'=>2
+        ])->update([
+            'tna_action_date' => date('Y-m-d'),
+            'updated_by' => auth()->user()->id,
+        ]);
     }
 
     public function styleOperation($getOpr, $oprType, $stlId)
@@ -251,6 +264,8 @@ class StyleService
             $this->oprNCost($template->costTemplateOpr, $stlId);
             // process style operation n costing
             $this->bomOtherCost($template->costTemplateSummary, $stlId);
+
+            $this->updateStyleBOMTnaAction($stlId);
         }
     }
 

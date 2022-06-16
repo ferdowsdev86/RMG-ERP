@@ -369,7 +369,7 @@ class CostingController extends Controller
 
 						// dd($mail_notification_data);
 						$users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
-							$q->where('mr_team_id',$order->style->mr_team_id);
+							$q->where([['mr_team_id',$order->style->mr_team_id],['team_lead',1]]);
 						})->get();
 						if(!$users->isEmpty())
 						{
@@ -385,6 +385,8 @@ class CostingController extends Controller
 						$data['type'] = 'success';
 						$data['message'] = "Costing Send for Approval.";
 						Cache::forget('typewise_approval_count');
+					}else{
+						OrderEntry::where('order_id', $input['order_id'])->update(['costing_status' => 1]);
 					}
 
 					MrTnaAction::where([
@@ -394,6 +396,7 @@ class CostingController extends Controller
 						'updated_by' => auth()->user()->id,
 					]);
 				}else{
+					
 					$data['type'] = 'success';
 					$data['message'] = "Partial Saved Costing Successfully.";
 				}

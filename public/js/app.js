@@ -21702,7 +21702,7 @@ __webpack_require__.r(__webpack_exports__);
           mr_team_id: '',
           user_id: '',
           serial: '',
-          team_lead: '',
+          team_lead: '2',
           status: ''
         }]
       },
@@ -21816,7 +21816,7 @@ __webpack_require__.r(__webpack_exports__);
                 mr_team_id: '',
                 user_id: '',
                 serial: '',
-                team_lead: '',
+                team_lead: '2',
                 status: ''
               }]
             };
@@ -21838,7 +21838,7 @@ __webpack_require__.r(__webpack_exports__);
           mr_team_id: '',
           user_id: '',
           serial: '',
-          team_lead: '',
+          team_lead: '2',
           status: ''
         }]
       };
@@ -21875,7 +21875,7 @@ __webpack_require__.r(__webpack_exports__);
                 mr_team_id: '',
                 user_id: '',
                 serial: '',
-                team_lead: '',
+                team_lead: '2',
                 status: ''
               }]
             };
@@ -21919,7 +21919,7 @@ __webpack_require__.r(__webpack_exports__);
         mr_team_id: '',
         user_id: '',
         serial: '',
-        team_lead: '',
+        team_lead: '2',
         status: ''
       });
     },
@@ -138231,7 +138231,7 @@ var render = function () {
                                     },
                                   }),
                                   _vm._v(" "),
-                                  _c("label", { attrs: { for: "item_name" } }, [
+                                  _c("label", { attrs: { for: "team_name" } }, [
                                     _vm._v("Team Name "),
                                   ]),
                                 ]
@@ -138609,7 +138609,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "form-group col-md-12" }, [
+    return _c("div", { staticClass: "form-group col-md-12 py-0" }, [
       _c("small", { staticClass: "required-indicator-color" }, [
         _vm._v("*indicates required field"),
       ]),

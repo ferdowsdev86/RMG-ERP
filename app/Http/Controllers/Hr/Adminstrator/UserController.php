@@ -358,9 +358,15 @@ class UserController extends Controller
         $roles = Role::get()->pluck('name', 'name');
         $units = Unit::get();
         $buyers = DB::table('mr_buyer')->get();
+        if(auth()->user()->hasRole('Super Admin'))
+        {
+            $teams = DB::table('mr_teams')->pluck('team_name','id');
+        }else{
+            $teams = DB::table('mr_teams')->whereIn('id',explode(',',$user->buyer_permissions))->pluck('team_name','id');
+        }
         $locations = Location::where('hr_location_status', 1)->get();
         $role = $user->roles()->first()->name??'';
-        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers'));
+        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers','teams'));
     }
 
     /**
@@ -375,7 +381,7 @@ class UserController extends Controller
         try{
             // dd($request->all());
             $input = $request->all();
-            $user = User::findOrFail($id);
+            $user = User::with('user_team')->findOrFail($id);
             if(isset($request->name)){
                 $input['name'] = $request->name;
             }
@@ -399,6 +405,19 @@ class UserController extends Controller
             if(isset($request->role)){
                 $roles = $request->input('role') ? [$request->input('role')] : [];
                 $user->syncRoles($roles);
+            }
+
+            if($request->has('team_data') && count($request->team_data) > 0)
+            {
+                $teams = [];
+                foreach ($request->team_data as $key => $value) {
+                    if(!empty($value['team_id']) && !empty($value['team_lead']))
+                    {
+                        $teams[$value['team_id']] = ['team_lead' => $value['team_lead']];
+                    }
+                    
+                }
+                $user->user_team()->sync($teams);
             }
 
             toastr()->success('User information updated successfully.');

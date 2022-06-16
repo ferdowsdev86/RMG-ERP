@@ -1,5 +1,11 @@
 @extends('hr.layout')
 @section('title', 'Add User')
+@push('css')
+	<style type="text/css">
+		#team_data_table .select2-container{width:100% !important;}
+	</style>
+
+@endpush
 @section('main-content')
   <div class="breadcrumbs ace-save-state" id="breadcrumbs">
       <ul class="breadcrumb">
@@ -145,8 +151,8 @@
                            </select>
                            <label for="team">Team <span class="text-danger">*</span></label>
                        </div>
-                        <div class="form-group col-md-12" data-select2-id="3">
-                           <table class="table table-borderless" id="team_data_table">
+                       <div class="form-group col-md-12 px-0" data-select2-id="3">
+                        <table class="table table-bordered" id="team_data_table">
                               <thead>
                                  <tr>
                                     <th>Team</th>

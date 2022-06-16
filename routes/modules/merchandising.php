@@ -11,7 +11,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 });
 
 Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
-Route::get('verify-order-costing-approval-url','Merch\Style\OrderCostingApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-order-costing-approval-url','Merch\Orders\OrderCostingApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-tna-email-url','Merch\TimeAction\TnaReportController@verify_approval_url')->withoutMiddleware(['auth']);
 
@@ -113,7 +113,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
-	Route::get('orders/approval-history/{order_id}', 'OrderController@unitChangeHistory');
+	Route::get('orders/approval-history/{order_id}/{type}', 'OrderController@approvalHistory');
+	// Route::get('orders/costing-approval-history/{order_id}', 'OrderController@approvalHistory');
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
 	Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');

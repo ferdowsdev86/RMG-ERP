@@ -113,10 +113,15 @@ class OrderEntry extends Model
     public static function getOrderListWithStyleResIdWise($resId=null)
     {
         $team = login_user_team();
-        $query = OrderEntry::whereHas('style',function($q) use ($team){
-            $q->whereIn('mr_team_id',$team);
-        });
-            // ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        $query = OrderEntry::with('style');
+        if(!$team->isEmpty())
+        {
+            $query->whereHas('style',function($q) use ($team){
+                $q->whereIn('mr_team_id',$team);
+            });
+        }else{
+            $query->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        }
         if($resId != null){
             $query->where('res_id', $resId);
         }

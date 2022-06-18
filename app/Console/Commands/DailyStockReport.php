@@ -51,7 +51,7 @@ class DailyStockReport extends Command
         $data['path'] = public_path('/assets/files/stock-report/'.$data['folder_name']);
         if(!File::exists($data['path'])) {
 
-            File::makeDirectory($data['path'], 0777,true);
+            File::makeDirectory($data['path'], 0755,true);
         }
         $data['filename'] = $data['folder_name'].'.pdf';
         PDF::loadView('store.stock.pdf', compact('stock_data'))->save($data['path'].'/'.$data['filename']);

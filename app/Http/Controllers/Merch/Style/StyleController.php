@@ -2423,7 +2423,7 @@ class StyleController extends Controller
                 "s.techpack","s.costing_status"
             )
             ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id");
-            if(!auth()->user()->has('Super Admin'))
+            if(!auth()->user()->hasRole('Super Admin'))
             {
                 if(!login_user_team()->isEmpty())
                 {

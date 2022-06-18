@@ -11,6 +11,7 @@ class OrderCostingApprovalNotification extends Notification implements ShouldQue
 {
     use Queueable;
     private $data;
+    public $tries = 3;
     /**
      * Create a new notification instance.
      *

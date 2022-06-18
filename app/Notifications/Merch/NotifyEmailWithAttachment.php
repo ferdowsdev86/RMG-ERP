@@ -11,6 +11,7 @@ class NotifyEmailWithAttachment extends Notification implements ShouldQueue
 {
     use Queueable;
     protected $data;
+    public $tries = 3;
     /**
      * Create a new notification instance.
      *

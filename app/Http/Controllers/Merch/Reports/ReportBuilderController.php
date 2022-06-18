@@ -580,8 +580,10 @@ class ReportBuilderController extends Controller
             $q->total_wash_send    = $q->wash_send;
             $q->total_wash_receive = $q->wash_received;
             $q->total_finishing    = $q->fns_output;
-            $q->total_packing      = $q->pack_qty;
-            $q->total_ship         = $q->ship_qty;
+            $q->total_packing      = 0;
+            $q->total_ship         = 0;
+            // $q->total_packing      = $q->pack_qty;
+            // $q->total_ship         = $q->ship_qty;
             return $q;
         })->all();
     }

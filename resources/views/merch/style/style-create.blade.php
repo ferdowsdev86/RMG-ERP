@@ -694,7 +694,7 @@
                 buyers.push(document.getElementById('b_id').value);
 
                 $.ajax({
-                    url: "{{ url('merch/setup/buyer_wise_team_list') }}",
+                    url: "{{ url('merch/setup/user_wise_team_list') }}",
                     type: 'post',
                     data: {
                         buyers: buyers

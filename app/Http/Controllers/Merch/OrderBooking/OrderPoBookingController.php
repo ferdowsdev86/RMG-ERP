@@ -520,7 +520,7 @@ class OrderPoBookingController extends Controller
             $data['path'] = public_path('/assets/files/order-booking/'.$data['folder_name']);
             if(!File::exists($data['path'])) {
 
-                File::makeDirectory($data['path'], 0777,true);
+                File::makeDirectory($data['path'], 0755,true);
             }
             PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->save($data['path'].'/'.$data['filename']);
             $data['email'] = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_sup_id)->pluck('sup_email')->first();

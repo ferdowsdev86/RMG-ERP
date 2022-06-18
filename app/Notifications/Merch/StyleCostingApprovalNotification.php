@@ -11,6 +11,7 @@ class StyleCostingApprovalNotification extends Notification implements ShouldQue
 {
     use Queueable;
     private $details;
+    public $tries = 3;
     /**
      * Create a new notification instance.
      *

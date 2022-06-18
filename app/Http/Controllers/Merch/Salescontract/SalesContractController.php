@@ -1025,7 +1025,7 @@ class SalesContractController extends Controller
             $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
             if(!File::exists($data['path'])) {
 
-                File::makeDirectory($data['path'], 0777,true);
+                File::makeDirectory($data['path'], 0755,true);
             }
 
             PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'))->save($data['path'].'/'.$data['filename']);
@@ -1127,7 +1127,7 @@ class SalesContractController extends Controller
                     $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
                     if(!File::exists($data['path'])) {
 
-                        File::makeDirectory($data['path'], 0777,true);
+                        File::makeDirectory($data['path'], 0755,true);
                     }
     
                     PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'))->save($data['path'].'/'.$data['filename']);

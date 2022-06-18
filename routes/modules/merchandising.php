@@ -116,7 +116,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
-	Route::get('orders/approval-history/{order_id}', 'OrderController@unitChangeHistory');
+	Route::get('orders/approval-history/{order_id}/{type}', 'OrderController@approvalHistory');
+	// Route::get('orders/costing-approval-history/{order_id}', 'OrderController@approvalHistory');
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
 	Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
@@ -423,6 +424,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::resource('team', 'TeamController');
 	Route::get('buyer_wise_user_list/{buyer_id}', 'TeamController@buyer_wise_user_list');
 	Route::post('buyer_wise_team_list', 'TeamController@buyer_wise_team_list');
+	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
 });
 
 

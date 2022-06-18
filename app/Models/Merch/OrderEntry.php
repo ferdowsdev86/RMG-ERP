@@ -113,10 +113,15 @@ class OrderEntry extends Model
     public static function getOrderListWithStyleResIdWise($resId=null)
     {
         $team = login_user_team();
-        $query = OrderEntry::whereHas('style',function($q) use ($team){
-            $q->whereIn('mr_team_id',$team);
-        });
-            // ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        $query = OrderEntry::with('style');
+        if(!$team->isEmpty())
+        {
+            $query->whereHas('style',function($q) use ($team){
+                $q->whereIn('mr_team_id',$team);
+            });
+        }else{
+            $query->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        }
         if($resId != null){
             $query->where('res_id', $resId);
         }
@@ -156,13 +161,13 @@ class OrderEntry extends Model
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id')->where('approval_name','order_costing');
     }
 
-    public static function unitChangeHistory($orderId)
+    public static function approvalHistory($orderId,$type)
     {
         return DB::table('mr_common_approval as mca')
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
         ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-        ->where([['mca.subject_id',$orderId],['mca.approval_name','order_unit']])
+        ->where([['mca.subject_id',$orderId],['mca.approval_name',$type]])
         ->orderBy('mca.id','asc')
         ->get();
     }

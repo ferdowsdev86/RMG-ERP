@@ -486,6 +486,21 @@ class OrderController extends Controller
 					$data['message'] = "Order Unit Change Request Send for Approval.";
                     Cache::forget('typewise_approval_count');
                 }
+                else{
+                    // $reservation = Reservation::where([
+                    //     'hr_unit_id' => $input['hr_unit_id'], 
+                    //     'b_id' => $order->mr_buyer_b_id,
+                    //     'res_month' => date("m",strtotime($order->order_year.'-'.$order->order_month)), 
+                    //     'res_year' => $order->order_year,
+                    //     'prd_type_id' => $order->style->prd_type_id
+                    // ])->first();
+                    $ordId->update([
+                        'unit_change_status' => 2,   
+                        'changed_unit_id'=> NULL
+                    ]);
+                    $data['type'] = 'success';
+					$data['message'] = "Order Unit Changeed successfully";
+                }
             }else{
                 $data['message'] = "Order Updated Successfully!";
             }
@@ -533,6 +548,7 @@ class OrderController extends Controller
             ->pluck('agent_fob', 'mr_order_entry_order_id');
         return DataTables::of($data)
             ->addIndexColumn()
+            ->addColumn('costing_status_color', ' ')
             ->addColumn('status_color', ' ')
             ->addColumn('order_code', function ($data) {
                 return '<a class="add-new" id="order-view-' . $data->order_id . '" data-orderid="' . $data->order_id . '" data-type="Order View" data-toggle="tooltip" data-placement="top" title="" data-original-title="Order View">' . $data->order_code . '</a>';
@@ -559,6 +575,19 @@ class OrderController extends Controller
             ->editColumn('fob', function ($data) use ($orderFOB) {
                 return $orderFOB[$data->order_id] ?? 0;
             })
+            ->editColumn('costing_status_color', function ($data){
+                $backgroundColor='';
+                if($data->bom_status == 1 && $data->costing_status ==2){
+                    $backgroundColor = 'bg-warning';
+                }else if($data->bom_status == 1 && $data->costing_status ==1){
+                    $backgroundColor = 'bg-success';
+                }else if($data->bom_status == 1 && $data->costing_status ==3){
+                     $backgroundColor = 'bg-danger';
+                }else{
+                     $backgroundColor = 'bg-primary';
+                }
+                return $backgroundColor;
+            })
             ->editColumn('status_color', function ($data){
                 $backgroundColor='';
                 if($data->unit_change_status ==1){
@@ -572,7 +601,25 @@ class OrderController extends Controller
                 }
                 return $backgroundColor;
             })
+            ->editColumn('costing_status', function ($data){
+                $costingStatus= 'pending';
+                $backgroundColor='';
+                if($data->bom_status == 1 && $data->costing_status ==2){
+                    $costingStatus = 'Approval Process';
+                    $backgroundColor = 'bg-warning';
+                }else if($data->bom_status == 1 && $data->costing_status ==1){
+                    $costingStatus = 'Costing Approved';
+                    $backgroundColor = 'bg-success';
+                }else if($data->bom_status == 1 && $data->costing_status ==3){
+                    $costingStatus = 'Costing Rejected';
+                     $backgroundColor = 'bg-danger';
+                }else{
+                    $costingStatus = 'Incomplete';
+                     $backgroundColor = 'bg-primary';
+                }
+                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showApprovalHistory('.$data->order_id.',1)">'.$costingStatus.'</a>';
 
+            })
             ->editColumn('status', function ($data){
                 $changeStatus= 'No Change';
                 if($data->unit_change_status ==1){
@@ -584,7 +631,7 @@ class OrderController extends Controller
                 }else{
                     $changeStatus = 'No Change';
                 }
-                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showChangeApprovalHistory('.$data->order_id.')">'.$changeStatus.'</a>';
+                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showApprovalHistory('.$data->order_id.',2)">'.$changeStatus.'</a>';
 
             })
             ->addColumn('action', function ($data) {
@@ -663,14 +710,37 @@ class OrderController extends Controller
             })
 
 
-            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob','status', 'action'])
+            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob','costing_status','status', 'action'])
             ->make(true);
     }
 
+    
+
+    public function approvalHistory(int $order_id,int $type)
+    {
+        $type = ($type == 1) ? 'order_costing' : 'order_unit';
+        $approval_history = OrderEntry::approvalHistory($order_id,$type);
+        $data['approval_history'] = collect($approval_history)->map(function($q){
+            $q->notified_users = '';
+            if(!empty($q->notified_id) && $q->status == 0)
+            {
+                $notified_users = explode(',', $q->notified_id);
+                $users = User::whereIn('id',$notified_users)->get();
+                $users = collect($users)->pluck('name')->all();
+                $q->notified_users = implode(', ',$users);
+            }
+
+            return $q;
+
+        });
+        return view('merch/orders/approval_history',$data)->render();
+
+
+    }
     public function unitChangeHistory(int $order_id)
     {
 
-        $approval_history = OrderEntry::unitChangeHistory($order_id);
+        $approval_history = OrderEntry::approvalHistory($order_id,'order_unit');
         $data['approval_history'] = collect($approval_history)->map(function($q){
             $q->notified_users = '';
             if(!empty($q->notified_id) && $q->status == 0)

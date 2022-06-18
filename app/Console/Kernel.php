@@ -24,6 +24,7 @@ class Kernel extends ConsoleKernel
         Commands\pullproduction::class,
         Commands\EmailTnaReport::class,
         Commands\DailyStockReport::class,
+        Commands\InsertProductStatusReportData::class,
  ];
 
 
@@ -44,7 +45,8 @@ class Kernel extends ConsoleKernel
 
         // // dispatch daily activity job
         // $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');
-
+        $schedule->command('oracle:import-production-infos')
+        ->everyThreeHours();
         $schedule->command('samplerequestion:check')
                  ->everyMinute();
 

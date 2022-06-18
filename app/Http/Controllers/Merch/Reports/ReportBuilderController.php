@@ -148,10 +148,25 @@ class ReportBuilderController extends Controller
                 $data = $this->shipmentScheduleReport();
             } elseif ($input['report_type'] == 'po_cutting_sheet') {
                 $data = $this->poCuttingSheetReport($input);
+                $result['input']=$input;
+                $result['data']=$data;
+                $result['view'] = view('merch.reports.po_cutting_table', compact('data'))->render();
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'capacity_utilization') {
                 $data = $this->capacityUtilizationReport();
+                $result['input']=$input;
+                $result['data']=$data;
+                return response()->json($result);
             } elseif ($input['report_type'] == 'load_vs_capacity') {
                 $data = $this->loadVsCapacityReport($input);
+                $result['input']=$input;
+                $result['data']=$data;
+                return response()->json($result);
             }elseif ($input['report_type'] == 'tna') {
                 $data = $this->tnaReport($input);
             }elseif ($input['report_type'] == 'sample') {
@@ -484,7 +499,6 @@ class ReportBuilderController extends Controller
             }
         }
 
-        // dd($collection);
 
         return $collection;
     }
@@ -566,8 +580,10 @@ class ReportBuilderController extends Controller
             $q->total_wash_send    = $q->wash_send;
             $q->total_wash_receive = $q->wash_received;
             $q->total_finishing    = $q->fns_output;
-            $q->total_packing      = $q->pack_qty;
-            $q->total_ship         = $q->ship_qty;
+            $q->total_packing      = 0;
+            $q->total_ship         = 0;
+            // $q->total_packing      = $q->pack_qty;
+            // $q->total_ship         = $q->ship_qty;
             return $q;
         })->all();
     }
@@ -995,7 +1011,9 @@ class ReportBuilderController extends Controller
 
             ->select('po.po_id as po_id', 'po.po_no as po_no', 'po.clr_id as clr_id', 'po.po_qty as po_qty', 'oe.order_delivery_date as order_delivery_date', 'psq.qty as qty', 'ps.mr_product_pallete_name as mr_product_pallete_name')
             ->orderBy('oe.order_delivery_date', 'DESC')
+            ->where('oe.order_delivery_date','>=',date("Y-m-d"))
             ->get());
+
 
         $colors = [];
         $sizes = [];
@@ -1176,12 +1194,14 @@ class ReportBuilderController extends Controller
         if (!isset($input['LvCunit'])) {
             $input['LvCunit'] = null;
         }
+        $buyer_by_id=buyer_by_id();
+        $product_type_by_id=product_type_by_id();
 
         $getResvation = DB::table('mr_capacity_reservation as a')
             ->select(
                 'c.hr_unit_short_name',
-                'b.b_name',
-                'd.prd_type_name',
+                'a.b_id',
+                'a.prd_type_id',
                 'a.res_month',
                 'a.res_year',
                 DB::raw('concat(a.res_year,a.res_month) as month_yr'),
@@ -1189,35 +1209,45 @@ class ReportBuilderController extends Controller
                 'a.res_sah',
                 'a.res_sewing_smv'
             )
-            ->join('mr_buyer as b', 'a.b_id', '=', 'b.b_id')
             ->join('hr_unit as c', 'a.hr_unit_id', '=', 'c.hr_unit_id')
-            ->join('mr_product_type as d', 'a.prd_type_id', '=', 'd.prd_type_id')
             ->where('a.res_year', '=', $input['year'])
             ->where('c.hr_unit_short_name', '=', $input['LvCunit'])
             ->orderBy('a.res_month', 'asc')
             ->get();
+
+        $getResvation= $getResvation->map(function ($q) use($buyer_by_id,$product_type_by_id) {
+                $q->b_name=$buyer_by_id[$q->b_id]->b_name??null;
+                $q->prd_type_name=$product_type_by_id[$q->prd_type_id]->prd_type_name??null;
+                return $q;
+            });
 
         $buyers = collect($getResvation)->pluck('b_name')->unique();
 
         $getOrder = DB::table('mr_order_entry as a')
             ->select(
                 'c.hr_unit_short_name',
-                'b.b_name',
-                'd.prd_type_name',
+                'a.mr_buyer_b_id',
+                'x.prd_type_id',
                 'a.order_month',
                 'a.order_year',
                 DB::raw('concat(a.order_year,a.order_month) as month_yr'),
                 'a.order_qty'
             )
             ->selectRaw('CAST(x.stl_smv AS int) AS stl_smv')
-            ->join('mr_style as x', 'a.mr_style_stl_id', '=', 'x.stl_id')
-            ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
-            ->join('hr_unit as c', 'a.unit_id', '=', 'c.hr_unit_id')
-            ->join('mr_product_type as d', 'x.prd_type_id', '=', 'd.prd_type_id')
+            ->leftJoin('mr_style as x', 'a.mr_style_stl_id', '=', 'x.stl_id')
+            ->leftJoin('hr_unit as c', 'a.unit_id', '=', 'c.hr_unit_id')
             ->where('a.order_year', '=', $input['year'])
             ->where('c.hr_unit_short_name', '=', $input['LvCunit'])
             ->orderBy('a.order_month', 'asc')
             ->get();
+
+        $getOrder= $getOrder->map(function ($q) use($buyer_by_id,$product_type_by_id) {
+            $q->b_name=$buyer_by_id[$q->mr_buyer_b_id]->b_name??null;
+            $q->prd_type_name=$product_type_by_id[$q->prd_type_id]->prd_type_name??null;
+            return $q;
+        });
+
+        // dd($getOrder);
 
 
 

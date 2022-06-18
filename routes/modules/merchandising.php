@@ -83,6 +83,9 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
     Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
+	// bom & costing
+	Route::get('bom-costing/{id}', 'BomCostingController@show')->middleware(['permission:Manage Style|Create Style BOM|Create Style Costing']);
+
 	//approval
 	Route::get('/style-approval-list', 'StyleApprovalController@list');
 	Route::post('/style-approval-process-data', 'StyleApprovalController@process_data');

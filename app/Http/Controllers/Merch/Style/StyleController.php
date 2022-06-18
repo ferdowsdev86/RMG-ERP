@@ -2422,10 +2422,19 @@ class StyleController extends Controller
                 "s.stl_status",
                 "s.techpack","s.costing_status"
             )
-            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
-            ->whereIn('s.mr_team_id',login_user_team())
+            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id");
+            if(!auth()->user()->has('Super Admin'))
+            {
+                if(!login_user_team()->isEmpty())
+                {
+                    $style->whereIn('s.mr_team_id',login_user_team());
+                }else{
+                    $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
+                }
+            }
+            
             // ->whereIn('b.b_id', auth()->user()->buyer_permissions())
-            ->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")
+            $style = $style->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")
             ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
             ->leftJoin("mr_season AS se", "se.se_id", "=", "s.mr_season_se_id")
             ->where("s.stl_id", $stylebom_id)

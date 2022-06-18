@@ -148,15 +148,23 @@ class TeamController extends Controller
         }
     }
 
-    public function buyer_wise_team_list(Request $request)
+    public function user_wise_team_list(Request $request)
     {
         try {
-            // $teams = MrTeam::toBase()->whereIn('mr_buyer_id',$request->buyers)->pluck('team_name','id');
             $teams = collect(DB::table('mr_team_user')
                     ->join('mr_teams', 'mr_team_user.mr_team_id', '=', 'mr_teams.id')
                     ->where('mr_team_user.user_id', auth()->user()->id)
                     ->select('mr_teams.id', 'mr_teams.team_name')
                     ->get())->pluck('team_name', 'id');
+            return response()->json($teams);
+        } catch (\Throwable $th) {
+            return response()->json($th->getMessage());
+        }
+    }
+    public function buyer_wise_team_list(Request $request)
+    {
+        try {
+            $teams = MrTeam::toBase()->whereIn('mr_buyer_id',$request->buyers)->pluck('team_name','id');
             return response()->json($teams);
         } catch (\Throwable $th) {
             return response()->json($th->getMessage());

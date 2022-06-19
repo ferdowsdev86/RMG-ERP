@@ -316,7 +316,7 @@ class sampleRequisitionController extends Controller
         $selectedWashes = explode(',', $req->wash);
         // dd($selectedWashes);
         $tr_end1           = 0;
-        $data['selectedWahsData'] .= '<table class="table">';
+        $data['selectedWahsData'] .= '<table class="table table-bordered" style="margin-bottom:0px;  display: table;">';
         $data['selectedWahsData'] .= '<tbody>';
 
         foreach ($selectedWashes as $k => $selW) {

@@ -100,14 +100,29 @@
 		                            <label for="buyer_id"> Buyer </label>
 
 		                         </div> -->
+								 @if (!$teams->isEmpty())
+								<div class="form-group has-float-label has-required select-search-group">
+									<select name="mr_team_id" class="form-control capitalize select-search @error('mr_team_id') is-invalid @enderror" id="mr_team_id" required=""  >
+									<option selected="" disabled="" value="">Choose...</option>
+									@if (!$teams->isEmpty())
+										@foreach ($teams as $item)
+											<option value="{{ $item->id }}">{{ $item->team_name }}</option>
+										@endforeach
+									@endif
+									</select>
+								<label for="mr_team_id">Team</label>
+								</div>
+								@endif
 
 								<div class="form-group has-float-label has-required select-search-group">
 									<select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
 									<option selected="" disabled="" value="">Choose...</option>
-
+									
 									</select>
 								<label for="mr_supplier_sup_id">Supplier</label>
 								</div>
+
+								
 		                       <!--  <div class="form-group has-float-label has-required select-search-group">
 		                            {{ Form::select("mr_supplier_sup_id", $supplierList, null, ['class'=>'form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier']) }}
 			                        <label for="mr_supplier_sup_id"> Supplier </label>
@@ -259,16 +274,27 @@
 		var order_list = [];
 
 		// $('#buyer_id, #unit_id, #mr_supplier_sup_id, #order_id').on('change', function() {
-		$('#buyer_id, #unit_id, #mr_supplier_sup_id').on('change', function() {
+		$('#buyer_id, #unit_id, #mr_team_id, #mr_supplier_sup_id').on('change', function() {
 			var buyerId = $('#buyer_id').val();
 			var unitId = $('#unit_id').val();
+			var team_id = $('#mr_team_id').val() ?? '';
 			// var orderId = $('#order_id').val();
 			var supId = $('#mr_supplier_sup_id').val();
 			var currentAttrId = $(this).attr('id');
 			// if(currentAttrId == 'buyer_id') {
 			// 	orderId = null;
 			// }
-			if(buyerId != '' && unitId != '') {
+			let flag = 0;
+			@if(count($teams) > 0)
+			if(buyerId && unitId && team_id) {
+				flag = 1;
+			}
+			@else   
+			if(buyerId && unitId) {
+				flag=2;
+			}
+			@endif
+			if(flag == 1 || flag == 2) {
 				// order div empty
 			    $("#order_list2").html('');
 			    $("#supplier_order_item_list").html('');
@@ -283,6 +309,7 @@
 					data: {
 						buyer_id: buyerId,
 						unit_id: unitId,
+						team_id:team_id,
 						sup_id: supId
 						// order_id: orderId
 					},
@@ -489,6 +516,7 @@
                .fail(function(response) {
                   console.log(response);
                });
+
 
             }
          }

@@ -185,7 +185,8 @@ class OrderController extends Controller
                 $data['message'] = "Order Already Exists";
                 return response()->json($data);
             }
-
+            $style = Style::find($input['mr_style_stl_id']);
+            $input['mr_team_id'] = $style->mr_team_id ?? null;
             $orderId = OrderEntry::create($input)->order_id;
 
             $tna_libraries = TnaLibrary::whereBetween('id',[2,11])->get();

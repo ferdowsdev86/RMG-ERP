@@ -21963,6 +21963,29 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 
@@ -22229,10 +22252,10 @@ __webpack_require__.r(__webpack_exports__);
         var yermon = this.yrmn(yearmonth);
         var total_buy_order_placed = 0;
         Object.values(this.resultData.buyers).forEach(function (val) {
-          if (_this2.resultData.order[yermon][val]) {
+          if (typeof _this2.resultData.order[yermon] !== "undefined") {
             var _this2$resultData$ord;
 
-            var buy_order = (_this2$resultData$ord = _this2.resultData.order[yermon][val].order_qty) !== null && _this2$resultData$ord !== void 0 ? _this2$resultData$ord : 0;
+            var buy_order = typeof _this2.resultData.order[yermon][val] !== "undefined" ? (_this2$resultData$ord = _this2.resultData.order[yermon][val].order_qty) !== null && _this2$resultData$ord !== void 0 ? _this2$resultData$ord : 0 : 0;
             total_buy_order_placed += parseInt(buy_order);
           }
         });
@@ -22245,10 +22268,10 @@ __webpack_require__.r(__webpack_exports__);
       var yermon = this.yrmn(yearmonth);
       var buy_order = 0;
 
-      if (this.resultData.order[yermon][buyer]) {
+      if (typeof this.resultData.order[yermon] !== "undefined") {
         var _this$resultData$orde;
 
-        buy_order = (_this$resultData$orde = this.resultData.order[yermon][buyer].order_qty) !== null && _this$resultData$orde !== void 0 ? _this$resultData$orde : 0;
+        buy_order = typeof this.resultData.order[yermon][buyer] !== "undefined" ? (_this$resultData$orde = this.resultData.order[yermon][buyer].order_qty) !== null && _this$resultData$orde !== void 0 ? _this$resultData$orde : 0 : 0;
       }
 
       return buy_order;
@@ -22259,10 +22282,10 @@ __webpack_require__.r(__webpack_exports__);
       var yermon = this.yrmn(yearmonth);
       var total_buy_order = 0;
       Object.values(this.resultData.buyers).forEach(function (val) {
-        if (_this3.resultData.order[yermon][val]) {
+        if (typeof _this3.resultData.order[yermon] !== "undefined") {
           var _this3$resultData$ord;
 
-          var buy_order = (_this3$resultData$ord = _this3.resultData.order[yermon][val].order_qty) !== null && _this3$resultData$ord !== void 0 ? _this3$resultData$ord : 0;
+          var buy_order = typeof _this3.resultData.order[yermon][val] !== "undefined" ? (_this3$resultData$ord = _this3.resultData.order[yermon][val].order_qty) !== null && _this3$resultData$ord !== void 0 ? _this3$resultData$ord : 0 : 0;
           total_buy_order += parseInt(buy_order);
         }
       });
@@ -22311,10 +22334,10 @@ __webpack_require__.r(__webpack_exports__);
 
       var yermon = this.yrmn(yearmonth);
 
-      if (this.resultData.order[yermon][buyer]) {
+      if (typeof this.resultData.order[yermon] !== "undefined") {
         var _this$resultData$orde2;
 
-        buy_order = (_this$resultData$orde2 = this.resultData.order[yermon][buyer].order_qty) !== null && _this$resultData$orde2 !== void 0 ? _this$resultData$orde2 : 0;
+        buy_order = typeof this.resultData.order[yermon][buyer] !== "undefined" ? (_this$resultData$orde2 = this.resultData.order[yermon][buyer].order_qty) !== null && _this$resultData$orde2 !== void 0 ? _this$resultData$orde2 : 0 : 0;
       }
 
       balance = total_res_qty - buy_order;
@@ -136524,7 +136547,7 @@ var render = function () {
                                                       },
                                                       [
                                                         _vm._v(
-                                                          "\n                                            Reserve :\n                                        "
+                                                          "\n                                                Reserve :\n                                            "
                                                         ),
                                                       ]
                                                     ),
@@ -136545,14 +136568,14 @@ var render = function () {
                                                             reservation[buyer]
                                                               ? _c("div", [
                                                                   _vm._v(
-                                                                    "\n                                                " +
+                                                                    "\n                                                    " +
                                                                       _vm._s(
                                                                         reservation[
                                                                           buyer
                                                                         ]
                                                                           .total_res_qty
                                                                       ) +
-                                                                      "\n                                            "
+                                                                      "\n                                                "
                                                                   ),
                                                                 ])
                                                               : _c("div", [
@@ -136579,7 +136602,7 @@ var render = function () {
                                                         ]
                                                           ? _c("div", [
                                                               _vm._v(
-                                                                "\n                                                " +
+                                                                "\n                                                    " +
                                                                   _vm._s(
                                                                     _vm
                                                                       .resultData
@@ -136587,7 +136610,7 @@ var render = function () {
                                                                       yearmonth
                                                                     ].totalQty
                                                                   ) +
-                                                                  "\n                                            "
+                                                                  "\n                                                "
                                                               ),
                                                             ])
                                                           : _c("div", [
@@ -136612,14 +136635,14 @@ var render = function () {
                                                           .quantity
                                                           ? _c("div", [
                                                               _vm._v(
-                                                                "\n                                                " +
+                                                                "\n                                                    " +
                                                                   _vm._s(
                                                                     _vm
                                                                       .resultData
                                                                       .total_capacity
                                                                       .quantity
                                                                   ) +
-                                                                  "\n                                            "
+                                                                  "\n                                                "
                                                               ),
                                                             ])
                                                           : _c("div", [
@@ -136659,7 +136682,7 @@ var render = function () {
                                                         ]
                                                           ? _c("div", [
                                                               _vm._v(
-                                                                "\n                                                " +
+                                                                "\n                                                    " +
                                                                   _vm._s(
                                                                     _vm
                                                                       .resultData
@@ -136667,7 +136690,7 @@ var render = function () {
                                                                       yearmonth
                                                                     ].totalsah
                                                                   ) +
-                                                                  "\n                                            "
+                                                                  "\n                                                "
                                                               ),
                                                             ])
                                                           : _c("div", [
@@ -136691,7 +136714,7 @@ var render = function () {
                                                       },
                                                       [
                                                         _vm._v(
-                                                          "\n                                            Placed :\n                                        "
+                                                          "\n                                                Placed :\n                                            "
                                                         ),
                                                       ]
                                                     ),
@@ -136802,7 +136825,7 @@ var render = function () {
                                                       },
                                                       [
                                                         _vm._v(
-                                                          "\n                                            Balance :\n                                        "
+                                                          "\n                                                Balance :\n                                            "
                                                         ),
                                                       ]
                                                     ),

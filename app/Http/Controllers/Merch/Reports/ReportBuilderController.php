@@ -1209,7 +1209,7 @@ class ReportBuilderController extends Controller
                 'a.res_sah',
                 'a.res_sewing_smv'
             )
-            ->join('hr_unit as c', 'a.hr_unit_id', '=', 'c.hr_unit_id')
+            ->leftJoin('hr_unit as c', 'a.hr_unit_id', '=', 'c.hr_unit_id')
             ->where('a.res_year', '=', $input['year'])
             ->where('c.hr_unit_short_name', '=', $input['LvCunit'])
             ->orderBy('a.res_month', 'asc')
@@ -1247,7 +1247,6 @@ class ReportBuilderController extends Controller
             return $q;
         });
 
-        // dd($getOrder);
 
 
 
@@ -1272,6 +1271,7 @@ class ReportBuilderController extends Controller
                         ];
                     });
             });
+
         $totalRes = collect($getResvation)->groupBy('month_yr')
             ->map(function ($q) {
                 return (object)[
@@ -1305,6 +1305,7 @@ class ReportBuilderController extends Controller
         $data['totalOrder'] = $totalOrder;
         $data['total_capacity'] = $total_capacity;
         $data['LvCunit'] = $input['LvCunit'];
+// dd($data);
         return $data;
     }
 

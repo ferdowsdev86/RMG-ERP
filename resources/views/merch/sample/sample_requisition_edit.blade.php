@@ -4,6 +4,16 @@
 @push('css')
 
 <style>
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        /* display: none; <- Crashes Chrome on hover */
+        -webkit-appearance: none;
+        margin: 0; /* <-- Apparently some margin are still there even though it's hidden */
+    }
+
+    input[type=number] {
+        -moz-appearance:textfield; /* Firefox */
+    }
   .ui-autocomplete {
     position: absolute;
     z-index: 2150000000 !important;
@@ -145,9 +155,6 @@
                     $bNewId = request()->bNewId;
                     }
                     @endphp
-                    {{-- @php
-                    dd($req_data->hr_unit_id);
-                    @endphp --}}
 
                     <div class="form-group has-float-label select-search-group has-required">
                       {{ Form::select('unit', $unit, $req_data->hr_unit_id, ['id'=> 'unit', 'placeholder' => 'Select
@@ -193,21 +200,11 @@
                       'id'=>'se_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
                       <label for="season_id"> Season </label>
                     </div>
-                    <div class="form-group has-float-label has-required">
-                        <input type="date" class="report_date datepicker form-control" id="report_from" name="send_date"
-                          placeholder="Y-m-d" required="required" value="{{ date($req_data->send_date) }}"
-                          autocomplete="off" />
-                        <label for="send_date">Delevery Date</label>
-                      </div>
                     @php
                     $sample_type_val = explode(',', $req_data->sample_type);
                     @endphp
 
-                    <div class="form-group">
-                      <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
-                        Update &nbsp;
-                      </button>
-                    </div>
+
                   </div>
                   <div class="col-sm-4" id="buyerSection">
 
@@ -217,12 +214,6 @@
                       <label for="mr_style">Style</label>
                     </div>
 
-                    <div class="form-group has-float-label has-required">
-                      <input type="text" id="stl_code" name="stl_code" value="{{$req_data->style_code}}"
-                        placeholder="Enter Value" class=" form-control" autocomplete="off" required="number"
-                        required-allowing="float" />
-                      <label for="stl_code"> Style Code </label>
-                    </div>
 
                     <div class="form-group has-float-label has-required">
                       <input type="text" id="color" name="color" value="{{$req_data->color}}" placeholder="Enter Value"
@@ -247,11 +238,12 @@
                         required-allowing="float" />
                       <label for="qty_id"> Quantity </label>
                     </div>
-                    <div class="form-group has-float-label">
-                        <input type="text" id="stl_des" name="stl_des" value="{{$req_data->description}}"
-                          placeholder="Enter Value" class=" form-control" autocomplete="off"/>
-                        <label for="stl_des"> Style Description </label>
-                      </div>
+                    <div class="form-group has-float-label has-required">
+                        <input type="date" class="report_date datepicker form-control" id="report_from" name="send_date"
+                          placeholder="Y-m-d" required="required" value="{{ date($req_data->send_date) }}"
+                          autocomplete="off" />
+                        <label for="send_date">Delevery Date</label>
+                    </div>
                   </div>
 
                   <div class="col-sm-4" id="buyerSection">
@@ -286,37 +278,23 @@
                         </select>
                         <label for="product_category"> Product Category </label>
                     </div>
-
-                    {{-- <div class="form-group has-float-label  wash" @if($selectedWahsData==null)style="display:none;"
-                      @endif>
-                      <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" id="washTypeModalId"
-                        data-target="#washTypeSelectModal" style="border-radius: 5px;">Select Wash Type</button>
-                      @hasanyrole("Super Admin|Merch Admin")
-                      <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info" target="_blank"><i
-                          class="fa fa-plus"></i></a>
-                      @endhasanyrole
-                    </div> --}}
-                    <div id="show_selected_wash_type" class="mb-3">
-                      {!! $selectedWahsData !!}
+                    <div class="form-group has-float-label has-required">
+                        <input type="text" id="stl_code" name="stl_code" value="{{$req_data->style_code}}"
+                          placeholder="Enter Value" class=" form-control" autocomplete="off" required="number"
+                          required-allowing="float" />
+                        <label for="stl_code"> Style Code </label>
                     </div>
-
-                    {{-- <div class="form-group ">
-                      <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" id="sizeGroupModalId"
-                        data-target="#sizeGroupModal" style="border-radius: 5px;">Select Size Group</button>
-                      @hasanyrole("Super Admin|Merch Admin")
-                      <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}"
-                        target="_blank" class="addart btn btn-sm btn-info"><i class="fa fa-plus"></i></a>
-                      @endhasanyrole
-                    </div> --}}
-                    <div id="show_selected_size_group">
-                      {!! $sizeGroupDatatoShow !!}
+                    <div class="form-group has-float-label">
+                        <input type="text" id="stl_des" name="stl_des" value="{{$req_data->description}}"
+                          placeholder="Enter Value" class=" form-control" autocomplete="off"/>
+                        <label for="stl_des"> Style Description </label>
                     </div>
 
                   </div>
                 </div>
               </div>
               @if ($req_data->sample_types!='2')
-                <div class="col-sm-3">
+                <div class="col-sm-3" style="padding-top: 15px;">
                     <div class="form-group has-float-label select-search-group has-required">
                         {{ Form::select('mr_sample_style[]', $sampleType, $sample_type_val , ['id'=>'mr_sample_style',
                         'class'=> 'form-control ','multiple']) }}
@@ -324,6 +302,19 @@
                     </div>
                 </div>
               @endif
+            </div>
+            <label for="show_selected_wash_type" style="font-weight: bold;">Wash type:</label>
+            <div id="show_selected_wash_type" class="mb-3 row  table-responsive  overflow-auto" style="max-height: 150px;padding: 0px 15px;">
+                {!! $selectedWahsData !!}
+            </div>
+            <label for="show_selected_size_group" style="font-weight: bold;">Size Group:</label>
+            <div class="row  table-responsive  overflow-auto" id="show_selected_size_group" style="max-height: 150px;padding: 0px 15px;">
+                {!! $sizeGroupDatatoShow !!}
+            </div>
+            <div class="form-group">
+                <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
+                  Update &nbsp;
+                </button>
             </div>
           </form>
         </div>

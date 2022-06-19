@@ -201,14 +201,24 @@ class sampleRequisitionController extends Controller
     {
 
         if ($request->ajax()) {
+            $team = login_user_team();
             $data = DB::table('mr_sample_requisition as a')
             ->join('mr_buyer as b','a.buyer','b.b_id')
             ->leftJoin('mr_sample_type as c','a.sample_type','c.sample_id')
             ->join('mr_style as d','a.style','d.stl_id')
             ->join('mr_product_type as e','a.product_type','e.prd_type_id')
             ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
-            ->where('a.deleted_at',null)
-            ->orderBy('a.req_id','desc')
+            ->where('a.deleted_at',null);
+            if(!auth()->user()->hasRole('Super Admin'))
+            {
+                if(!$team->isEmpty())
+                {
+                    $data->whereIn('d.mr_team_id',$team);
+                }else{
+                    $data->whereIn('b.b_id', auth()->user()->buyer_permissions());
+                }
+            }
+            $data = $data->orderBy('a.req_id','desc')
             ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status')
             ->get();
 

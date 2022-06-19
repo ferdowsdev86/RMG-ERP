@@ -17,7 +17,11 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Commarcial
                     Dashboard</span></a>
         </li>
-
+        @if(auth()->user()->canany(['Reports']) || $user->hasRole('Super Admin'))
+            <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
+            <a href="{{ url('commercial/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
+            </li>
+        @endif
         <li class="menu-level @if($segment2 == 'export') active @endif">
             <a href="#export" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Export</span><i class="las la-angle-right iq-arrow-right"></i></a>

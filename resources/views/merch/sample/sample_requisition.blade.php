@@ -3,6 +3,10 @@
 @section('main-content')
     @push('css')
         <style>
+            .size-group-content {
+                max-height: 75vh;
+                overflow: auto;
+            }
             .ui-autocomplete {
                 position: absolute;
                 z-index: 2150000000 !important;
@@ -352,8 +356,7 @@
 
 
                                 <div class="row wash ">
-                                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
-                                        id="" data-target=""
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="fatchSizeGroup()"
                                         style="border-radius: 5px;    padding-left: 31px;padding-right: 31px;">Size Group</button>
                                     @hasanyrole('Super Admin|Merch Admin')
                                         <a href="{{ url('merch/setup/productsize') }}"
@@ -376,7 +379,7 @@
         </div>
     </div>
 
-    <!-- Select Wash Data  -->
+    <!-- start Select Wash Data  -->
 
     <div class="modal fade" id="washTypeSelectModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
         <div class="modal-dialog modal-lg" role="document">
@@ -394,8 +397,88 @@
             </div>
         </div>
     </div>
+    <!-- End Select Wash Data  -->
+
+    <!-- Start Select size Group  -->
+    <div class="modal fade" id="sizeGroupSelectModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Size Group Add</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" >
+                    <div class="row" id="sizeGroupModalBody" ></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Select size Group  -->
     @push('js')
         <script type="text/javascript">
+            function fatchSizeGroup(){
+                var buyer = $("#buyer").val();
+                var mr_style_stl_id=$("#mr_style").val();
+                if (buyer == ""&&mr_style_stl_id=="") {
+                    $.notify("select Buyer and style!", 'error');
+                } else {
+                    var prd_type_id = $("#prd_type_id").val();
+                    if (prd_type_id == "") {
+                        $.notify("Please select Product Type first!", 'error');
+                    } else {
+                        $('#sizeGroupSelectModal').modal('show');
+                        $.ajax({
+                            url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
+                                prd_type_id,
+                            type: 'get',
+                            dataType: 'json',
+                            success: function(data) {
+                                $('#sizeGroupModalBody').html(data);
+                            },
+                            error: function() {
+                                console.log('failed...');
+                            }
+                        });
+                    }
+                }
+
+            }
+            var sgmodal = $("#sizeGroupSelectModal");
+            $("body").on("click", "#sizeGroupModalDone", function(e) {
+                //-------- modal actions ------------------
+
+                var s = sgmodal.find('.modal-body input[type=radio]:checked').val();
+                if(typeof s !== "undefined"){
+                    var mr_style_stl_id=$("#mr_style").val();
+                    var selected_sizes = sgmodal.find('.modal-body input[type=radio]:checked').val();
+                    var selected_size_names = sgmodal.find('.modal-body input[type=radio]:checked').next().text();
+                    console.log(selected_sizes,'fuad',mr_style_stl_id);
+                    $.ajax({
+                        type: 'POST',
+                        url: '{{ url("merch/orders/sizeGroupAdd") }}',
+                        data: {'mr_product_size_group_id':selected_sizes,'mr_style_stl_id':mr_style_stl_id},
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        success: function(response)
+                        {
+                            $.notify(response.message, response.type);
+                            if(response.type === 'success'){
+                                sgmodal.modal('hide');
+                                Consumption_data(mr_style_stl_id)
+                            }
+
+                        },
+                        error: function (reject) {
+                            alert('failed...');
+                        }
+                    });
+                }else{
+                $.notify('Please select size group', 'error');
+                }
+            });
             function checkQty() {
                 var quantity = $("#qty_id").val();
                 if (quantity) {
@@ -474,6 +557,39 @@
 
             // Consumption
 
+            function Consumption_data(mr_style){
+
+                $.ajax({
+                    url: '{{ url('merch/sample/sample_requisition_consumption') }}',
+                    type: 'get',
+                    dataType: 'json',
+                    data: {
+                        mr_style: mr_style
+                    },
+                    success: function(data) {
+                        $("#buyer").val(data.mr_buyer_b_id).change();
+                        $("#mr_brand_br_id").val(data.mr_brand_br_id).change();
+                        $("#prd_type_id").val(data.prd_type_id).change();
+                        $("#gmt_id").val(data.gmt_id).change();
+                        $("#se_id").val(data.mr_season_se_id).change();
+                        $("#smv").val(data.stl_smv).change();
+                        $("input[name=color]").val(data.color);
+                        $("input[name=size]").val(data.size);
+                        $("#Supplier_id").val(data.supplier).change();
+                        $("#artical_id").val(data.artical).change();
+                        $("#artical_id").val(data.artical).change();
+                        $("#s_type").val('').change();
+                        $('.sample-type').hide();
+                        $("#show_selected_wash_type").html(data.viewRender);
+                        $("#show_selected_size").html(data.viewRendersize);
+                    },
+                    error: function(xhr) {
+                        console.log(xhr);
+                    }
+                });
+
+            }
+
             $(document).ready(function() {
 
                 $('#dataTables').DataTable({
@@ -482,34 +598,7 @@
 
                 //Composition search
                 $("body").on('change', ".styles", function() {
-                    $.ajax({
-                        url: '{{ url('merch/sample/sample_requisition_consumption') }}',
-                        type: 'get',
-                        dataType: 'json',
-                        data: {
-                            mr_style: $(this).val()
-                        },
-                        success: function(data) {
-                            $("#buyer").val(data.mr_buyer_b_id).change();
-                            $("#mr_brand_br_id").val(data.mr_brand_br_id).change();
-                            $("#prd_type_id").val(data.prd_type_id).change();
-                            $("#gmt_id").val(data.gmt_id).change();
-                            $("#se_id").val(data.mr_season_se_id).change();
-                            $("#smv").val(data.stl_smv).change();
-                            $("input[name=color]").val(data.color);
-                            $("input[name=size]").val(data.size);
-                            $("#Supplier_id").val(data.supplier).change();
-                            $("#artical_id").val(data.artical).change();
-                            $("#artical_id").val(data.artical).change();
-                            $("#s_type").val('').change();
-                            $('.sample-type').hide();
-                            $("#show_selected_wash_type").html(data.viewRender);
-                            $("#show_selected_size").html(data.viewRendersize);
-                        },
-                        error: function(xhr) {
-                            console.log(xhr);
-                        }
-                    });
+                    Consumption_data($(this).val())
                 });
 
                 // Supplier wise artical select

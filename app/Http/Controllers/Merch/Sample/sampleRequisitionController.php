@@ -917,4 +917,25 @@ class sampleRequisitionController extends Controller
         return  $html;
 
     }
+    public function sizeGroupAdd(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            DB::table('mr_stl_size_group')->updateOrInsert(
+                ['mr_style_stl_id' => $request->mr_style_stl_id],
+                ['mr_product_size_group_id' => $request->mr_product_size_group_id]
+            );
+
+            $data['message'] = "Size Group add Successfully.";
+            $data['type'] = 'success';
+            DB::commit();
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            $data['message'] = $bug;
+            $data['type'] = 'error';
+            return response()->json($data);
+        }
+    }
 }

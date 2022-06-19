@@ -317,7 +317,7 @@ $segment4 = request()->segment(4);
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Report</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li><a href="{{ url('commercial/report/bankform') }}"><i class="las la-folder-plus"></i>Bank Form</a></li>
+                  <li class="@if($segment2 == 'report' && $segment3 == 'importduemonitor') active @endif"><a href="{{ url('commercial/report/importduemonitor') }}"><i class="las la-folder-plus"></i>Imp Due Monitor</a></li>
             </ul>
         </li>
        

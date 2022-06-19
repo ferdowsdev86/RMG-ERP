@@ -29,6 +29,7 @@
         "spatie/laravel-permission": "^3.13",
         "yajra/laravel-datatables": "^1.5",
         "yajra/laravel-datatables-oracle": "~9.0",
+        "yajra/laravel-oci8": "7",
         "yoeunes/toastr": "^1.2"
     },
     "require-dev": {

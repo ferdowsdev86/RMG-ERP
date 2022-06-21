@@ -17,3 +17,4 @@ Vue.component('lc_type', require('./../components/Commercial/Setup/LcType.vue').
 Vue.component('passbook_volume', require('./../components/Commercial/Setup/PassbookVolume.vue').default);
 Vue.component('commercial-report', require('./../components/Commercial/reports/Index.vue').default);
 Vue.component('import-due-monitoring', require('./../components/Commercial/Report/ImportDueMonitoring.vue').default);
+Vue.component('sales-contact-list', require('./../components/Commercial/export/salescontract/salescontract_list.vue').default);

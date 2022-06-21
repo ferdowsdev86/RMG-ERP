@@ -190,8 +190,8 @@ class ReportBuilderController extends Controller
                         $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_name'))->pluck('b_name')->all();
                     }
                 }
-                
-                
+
+
                 if (isset($input['brand'])) {
                     $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
                 }
@@ -286,7 +286,7 @@ class ReportBuilderController extends Controller
             }
             if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 $collection = collect($collection)->whereIn('buyer', $input['buyer']);
-                
+
             }
 
             if($input['report_type'] == 'order_details')
@@ -396,7 +396,7 @@ class ReportBuilderController extends Controller
             }
             if ($input['report_type'] == 'production_status') {
                 if ($from_date != '' && $to_date != '') {
-                   
+
                     $collection = collect($collection)->whereBetween('del_date', [$from_date, $to_date]);
                     // dd($input,$from_date,$to_date,$collection);
                 }
@@ -567,7 +567,7 @@ class ReportBuilderController extends Controller
 
     protected function productionStatusReportData()
     {
-        
+
         // dd(collect(DB::table('production_infos')->select('buyer')->distinct('buyer')->get())->pluck('buyer'));
         return collect(DB::table('production_infos as a')
             ->select(
@@ -763,12 +763,12 @@ class ReportBuilderController extends Controller
             if (!in_array($value->order_no,$monthlyOracleOrders)) {
                 $oracleOrders[] = collect($value)->all();
             }
-            
+
         }
         // dd(collect($MonthlyOracleOrders)->whereNull('unit'));
         $oracleOrders = collect($oracleOrders)->all();
         $monthlyOrder = array_merge($MonthlyOracleOrders, $oracleOrders);
-        
+
         $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->toArray();
 
         $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
@@ -797,7 +797,7 @@ class ReportBuilderController extends Controller
             //     $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
             //     $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
             // }
-            
+
             return $q;
         });
         // dd(collect($monthlyOrder));

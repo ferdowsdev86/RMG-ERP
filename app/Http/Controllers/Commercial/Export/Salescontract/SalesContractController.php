@@ -363,12 +363,22 @@ class SalesContractController extends Controller
 
         }
 
-		$buyer=Buyer::pluck('b_name','b_id');
-		$bank=Bank::pluck('bank_name','id');
-		$country=Country::pluck('cnt_name','cnt_id');
-		$unit=Unit::pluck('hr_unit_name','hr_unit_id');
+        $data=collect($data)->map(function ($q) {
+            $q->contract_qty=SalesContractAmend::where('cm_sales_contract_id', $q->id)
+                    ->value(DB::raw("SUM(contract_qty)"));
+            $q->elc_date=SalesContractAmend::where('cm_sales_contract_id', $q->id)
+                    ->value(DB::raw("max(elc_amend_date)"));
+            return $q;
+        });
 
-		return view('commercial/export/salescontract/salescontract_list', compact('buyer','bank','unit','data'));
+
+
+		// $buyer=Buyer::pluck('b_name','b_id');
+		// $bank=Bank::pluck('bank_name','id');
+		// $country=Country::pluck('cnt_name','cnt_id');
+		// $unit=Unit::pluck('hr_unit_name','hr_unit_id');
+
+		return view('commercial/export/salescontract/salescontract_list', compact('data'));
     }
 
 	# Contract Sales Data

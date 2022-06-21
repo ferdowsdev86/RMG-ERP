@@ -362,13 +362,16 @@ class SalesContractController extends Controller
                 ->get();
 
         }
+        $salesContractAmend = SalesContractAmend::get();
+        $salesContractAmend = collect($salesContractAmend);
 
-		$buyer=Buyer::pluck('b_name','b_id');
-		$bank=Bank::pluck('bank_name','id');
-		$country=Country::pluck('cnt_name','cnt_id');
-		$unit=Unit::pluck('hr_unit_name','hr_unit_id');
+        $data=collect($data)->map(function ($q) use ($salesContractAmend) {
+            $q->contract_qty=$salesContractAmend->where('cm_sales_contract_id',$q->id)->pluck('contract_qty')->sum();
+            $q->elc_date=$salesContractAmend->where('cm_sales_contract_id',$q->id)->pluck('elc_amend_date')->max();
+            return $q;
+        });
 
-		return view('commercial/export/salescontract/salescontract_list', compact('buyer','bank','unit','data'));
+		return view('commercial/export/salescontract/salescontract_list', compact('data'));
     }
 
 	# Contract Sales Data

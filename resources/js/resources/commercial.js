@@ -18,3 +18,4 @@ Vue.component('passbook_volume', require('./../components/Commercial/Setup/Passb
 Vue.component('commercial-report', require('./../components/Commercial/reports/Index.vue').default);
 Vue.component('import-due-monitoring', require('./../components/Commercial/Report/ImportDueMonitoring.vue').default);
 Vue.component('sales-contact-list', require('./../components/Commercial/export/salescontract/salescontract_list.vue').default);
+Vue.component('pi-forwarding-list', require('./../components/Commercial/import/pi/pi_forwarding_list.vue').default);

@@ -30,7 +30,7 @@
                                         class="elevation-2"
                                     >
                                         <template
-                                            v-slot:header.currency_name="{
+                                            v-slot:header.lc_contract_no="{
                                                 header,
                                             }"
                                         >
@@ -53,7 +53,7 @@
                                                         <v-icon
                                                             small
                                                             :color="
-                                                                filterName
+                                                                filterLcContractNo
                                                                     ? '#089bab'
                                                                     : ''
                                                             "
@@ -69,14 +69,14 @@
                                                     "
                                                 >
                                                     <v-text-field
-                                                        v-model="filterName"
+                                                        v-model="filterLcContractNo"
                                                         autofocus
                                                         class="pa-4"
                                                         type="text"
                                                         label="Enter the search term"
                                                     ></v-text-field>
                                                     <v-btn
-                                                        @click="filterName = ''"
+                                                        @click="filterLcContractNo = ''"
                                                         small
                                                         text
                                                         color="primary"
@@ -88,7 +88,7 @@
                                         </template>
 
                                         <template
-                                            v-slot:header.currency_symbol="{
+                                            v-slot:header.b_name="{
                                                 header,
                                             }"
                                         >
@@ -111,7 +111,7 @@
                                                         <v-icon
                                                             small
                                                             :color="
-                                                                filterSymbol
+                                                                filterBuyer
                                                                     ? '#089bab'
                                                                     : ''
                                                             "
@@ -127,7 +127,7 @@
                                                     "
                                                 >
                                                     <v-text-field
-                                                        v-model="filterSymbol"
+                                                        v-model="filterBuyer"
                                                         autofocus
                                                         class="pa-4"
                                                         type="text"
@@ -135,7 +135,7 @@
                                                     ></v-text-field>
                                                     <v-btn
                                                         @click="
-                                                            filterSymbol = ''
+                                                            filterBuyer = ''
                                                         "
                                                         small
                                                         text
@@ -267,8 +267,8 @@ export default {
     name: "SalesContract",
     data() {
         return {
-            filterName: "",
-            filterSymbol: "",
+            filterLcContractNo: "",
+            filterBuyer: "",
             dialogDelete: false,
             dialog: false,
             fields: {
@@ -287,23 +287,63 @@ export default {
                     align: "center",
                     sortable: false,
                     value: "index",
-                    width: "10%",
+
                     divider: true,
                     class: "custom-header",
                 },
                 {
-                    text: "Name",
-                    value: "currency_name",
+                    text: "Export LC / Contract No",
+                    value: "lc_contract_no",
                     align: "center",
-                    width: "45%",
+
                     filterable: true,
                     divider: true,
                 },
                 {
-                    text: "Short Name",
-                    value: "currency_symbol",
+                    text: "Buyer",
+                    value: "b_name",
                     align: "center",
-                    width: "30%",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Unit",
+                    value: "hr_unit_name",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Contract No By",
+                    value: "contract_no_by",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Contract Qty",
+                    value: "contract_qty",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Elc Date",
+                    value: "elc_date",
+                    align: "center",
+                    width: '110px',
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "LC Type",
+                    value: "lc_contract_type",
+                    align: "center",
+
                     filterable: true,
                     divider: true,
                 },
@@ -327,17 +367,17 @@ export default {
     },
     created() {
         this.tableData = this.dbdata;
-        console.log(this.tableData);
+        // console.log(this.tableData);
     },
     computed: {
         filteredData() {
             let conditions = [];
 
-            if (this.filterName) {
-                conditions.push(this.filterCurrencyName);
+            if (this.filterLcContractNo) {
+                conditions.push(this.filterLcContractNoData);
             }
-            if (this.filterSymbol) {
-                conditions.push(this.filterCurrencySymbol);
+            if (this.filterBuyer) {
+                conditions.push(this.filterBuyerData);
             }
 
             if (conditions.length > 0) {
@@ -352,100 +392,100 @@ export default {
         },
     },
     methods: {
-        filterCurrencyName(item) {
-            return item.currency_name
+        filterLcContractNoData(item) {
+            return item.lc_contract_no
                 .toLowerCase()
-                .includes(this.filterName.toLowerCase());
+                .includes(this.filterLcContractNo.toLowerCase());
         },
-        filterCurrencySymbol(item) {
-            return item.currency_symbol
+        filterBuyerData(item) {
+            return item.b_name
                 .toLowerCase()
-                .includes(this.filterSymbol.toLowerCase());
+                .includes(this.filterBuyer.toLowerCase());
         },
-        save() {
-            try {
-                axios
-                    .post("/commercial/setup/currency", this.fields)
+        // save() {
+        //     try {
+        //         axios
+        //             .post("/commercial/setup/currency", this.fields)
 
-                    .then((response) => {
-                        //    console.log(response.data);
-                        if (response.data.type === "success") {
-                            this.filteredData.unshift(response.data.value);
-                            this.fields = {
-                                name: "",
-                                symbol: "",
-                            };
-                        }
-                        $.notify(response.data.message, response.data.type);
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        editCurrency(data, k) {
-            // console.log(data);
-            this.fieldsEdit.name = data.currency_name;
-            this.fieldsEdit.symbol = data.currency_symbol;
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.index = k;
-            // $("#editModal").modal('show');
-            this.dialog = true;
-        },
-        update() {
-            try {
-                axios
-                    .patch(
-                        "/commercial/setup/currency/" + this.fieldsEdit.id,
-                        this.fieldsEdit
-                    )
+        //             .then((response) => {
+        //                 //    console.log(response.data);
+        //                 if (response.data.type === "success") {
+        //                     this.filteredData.unshift(response.data.value);
+        //                     this.fields = {
+        //                         name: "",
+        //                         symbol: "",
+        //                     };
+        //                 }
+        //                 $.notify(response.data.message, response.data.type);
+        //             });
+        //     } catch (e) {
+        //         console.log(e);
+        //     }
+        // },
+        // editCurrency(data, k) {
+        //     // console.log(data);
+        //     this.fieldsEdit.name = data.currency_name;
+        //     this.fieldsEdit.symbol = data.currency_symbol;
+        //     this.fieldsEdit.id = data.id;
+        //     this.fieldsEdit.index = k;
+        //     // $("#editModal").modal('show');
+        //     this.dialog = true;
+        // },
+        // update() {
+        //     try {
+        //         axios
+        //             .patch(
+        //                 "/commercial/setup/currency/" + this.fieldsEdit.id,
+        //                 this.fieldsEdit
+        //             )
 
-                    .then((response) => {
-                        // console.log(response.data);
-                        if (response.data.type === "success") {
-                            var k = this.fieldsEdit.index;
-                            this.filteredData[k].currency_name =
-                                response.data.value.currency_name;
-                            this.filteredData[k].currency_symbol =
-                                response.data.value.currency_symbol;
-                            this.fieldsEdit = {
-                                name: "",
-                                symbol: "",
-                                id: "",
-                            };
-                            this.dialog = false;
-                        }
+        //             .then((response) => {
+        //                 // console.log(response.data);
+        //                 if (response.data.type === "success") {
+        //                     var k = this.fieldsEdit.index;
+        //                     this.filteredData[k].currency_name =
+        //                         response.data.value.currency_name;
+        //                     this.filteredData[k].currency_symbol =
+        //                         response.data.value.currency_symbol;
+        //                     this.fieldsEdit = {
+        //                         name: "",
+        //                         symbol: "",
+        //                         id: "",
+        //                     };
+        //                     this.dialog = false;
+        //                 }
 
-                        $.notify(response.data.message, response.data.type);
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        deleteCurrency(data, k) {
-            this.dialogDelete = true;
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.name = data.currency_name;
-            this.fieldsEdit.index = k;
-        },
+        //                 $.notify(response.data.message, response.data.type);
+        //             });
+        //     } catch (e) {
+        //         console.log(e);
+        //     }
+        // },
+        // deleteCurrency(data, k) {
+        //     this.dialogDelete = true;
+        //     this.fieldsEdit.id = data.id;
+        //     this.fieldsEdit.name = data.currency_name;
+        //     this.fieldsEdit.index = k;
+        // },
 
-        deleteConfirm() {
-            try {
-                axios
-                    .delete("/commercial/setup/currency/" + this.fieldsEdit.id)
+        // deleteConfirm() {
+        //     try {
+        //         axios
+        //             .delete("/commercial/setup/currency/" + this.fieldsEdit.id)
 
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            var k = this.fieldsEdit.index;
-                            this.filteredData.splice(k, 1);
-                            this.dialogDelete = false;
-                        }
+        //             .then((response) => {
+        //                 if (response.data.type === "success") {
+        //                     var k = this.fieldsEdit.index;
+        //                     this.filteredData.splice(k, 1);
+        //                     this.dialogDelete = false;
+        //                 }
 
-                        $.notify(response.data.message, response.data.type);
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
+        //                 $.notify(response.data.message, response.data.type);
+        //             });
+        //     } catch (e) {
+        //         console.log(e);
+        //     }
+        // },
     },
 };
 </script>

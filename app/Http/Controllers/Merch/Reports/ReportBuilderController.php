@@ -124,7 +124,7 @@ class ReportBuilderController extends Controller
         $result['year'] = '';
         $result['month'] = '';
         $input = $request->all();
-        // dd($input);
+        dd($input);
         if (!isset($request->unit)) {
             $input['unit'] = [];
         }

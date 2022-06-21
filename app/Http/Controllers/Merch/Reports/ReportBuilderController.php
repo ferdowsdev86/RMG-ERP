@@ -153,7 +153,7 @@ class ReportBuilderController extends Controller
                 $result['view'] = view('merch.reports.po_cutting_table', compact('data'))->render();
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
-                    $filename .= '.xlsx';
+                    $filename .= '.csv';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
@@ -179,7 +179,7 @@ class ReportBuilderController extends Controller
 
             if ($input['report_type'] == 'order_details' || $input['report_type'] == 'production_status' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 if (isset($input['buyer'])) {
-                    $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_name'))->pluck('b_name')->all();
+                    $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_shortname'))->pluck('b_shortname')->all();
                 }
                 if (isset($input['brand'])) {
                     $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
@@ -242,7 +242,7 @@ class ReportBuilderController extends Controller
             $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
             if (isset($input['export']) && $input['export'] == 'excel') {
                 $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
-                $filename .= '.xlsx';
+                $filename .= '.csv';
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
         } catch (\Exception $e) {
@@ -254,7 +254,7 @@ class ReportBuilderController extends Controller
 
     protected function getFilterAll($input, $dataRow)
     {
-        // dd($input);
+       
         $collection = collect($dataRow);
         //Unit Search
         if (isset($input['unit']) && count($input['unit']) > 0) {
@@ -276,6 +276,7 @@ class ReportBuilderController extends Controller
             if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 
                 $collection = collect($collection)->whereIn('buyer', $input['buyer']);
+                // dd($input,$collection);
             }
         }
 
@@ -549,6 +550,7 @@ class ReportBuilderController extends Controller
 
     protected function productionStatusReportData()
     {
+        // dd(collect(DB::table('production_infos')->select('buyer')->distinct('buyer')->get())->pluck('buyer'));
         return collect(DB::table('production_infos as a')
             ->select(
                 'a.mbm_order',
@@ -567,6 +569,7 @@ class ReportBuilderController extends Controller
                 DB::raw('SUM(a.pack_qty) as pack_qty'),
                 DB::raw('SUM(a.ship_qty) as ship_qty')
             )
+            // ->where('buyer','LEVIS')
             ->groupBy(['a.mbm_order', 'a.unit', 'a.buyer', 'a.style', 'a.item', 'a.po', 'a.del_date', 'a.po_qty'])
             ->orderBy('a.del_date', 'desc')
             ->get())->map(function ($q) {

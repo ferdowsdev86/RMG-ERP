@@ -262,12 +262,12 @@
                       <label for="artical_id"> Artical </label>
                     </div>
 
-                    <div class="form-group has-float-label select-search-group has-required">
+                    {{-- <div class="form-group has-float-label select-search-group has-required">
                       {{ Form::select('sample_man',$sample_man, $req_data->sample_man_name, ['placeholder'=>'Please
                       Select sample man', 'id'=>'sample_man', 'class'=> 'form-control col-xs-12 ', 'required' =>
                       'required']) }}
                       <label for="sample_man"> Responsible Sample Man </label>
-                    </div>
+                    </div> --}}
 
                     <div class="form-group has-float-label select-search-group">
                         <select name="product_category" id="product_category" class="form-control">

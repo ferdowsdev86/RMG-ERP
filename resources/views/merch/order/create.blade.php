@@ -365,7 +365,7 @@
 										$('#content-result').html(data);
 									},
 									error: function() {
-										alert('failed...');
+										console.log('failed...');
 									}
 								});
 							}
@@ -395,7 +395,7 @@
 				$.notify("Some field are required", 'error');
 			}
 		}
-		
+
 	});
 
 	$(document).on('keyup', '.sah_cal', function(){

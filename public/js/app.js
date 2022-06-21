@@ -20439,16 +20439,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -138118,30 +138108,10 @@ var render = function () {
                           },
                         }),
                         _vm._v(" "),
-                        _c("v-select", {
-                          attrs: {
-                            options: _vm.getType,
-                            label: "po_no",
-                            reduce: function (report_type) {
-                              return report_type.value
-                            },
-                            placeholder: "Enter po no...",
-                          },
-                          on: { input: _vm.reportChange },
-                          model: {
-                            value: _vm.fields.po_no,
-                            callback: function ($$v) {
-                              _vm.$set(_vm.fields, "po_no", $$v)
-                            },
-                            expression: "fields.po_no",
-                          },
-                        }),
-                        _vm._v(" "),
                         _c("label", { attrs: { for: "po_no" } }, [
                           _vm._v("PO No."),
                         ]),
-                      ],
-                      1
+                      ]
                     )
                   : _vm._e(),
                 _vm._v(" "),

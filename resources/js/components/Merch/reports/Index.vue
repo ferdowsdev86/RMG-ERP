@@ -192,16 +192,6 @@
                             <div class="form-group has-float-label select-search-group" :class="fields.report_type === 'po_cutting_sheet' ? 'has-required' : ''" v-if="poSection">
                                 <input type="po_no" id="po_no" v-model="fields.po_no" placeholder="Enter po no"
                                     required="required" autocomplete="off" class="po_no form-control" />
-
-
-
-
-
-                            <v-select v-model="fields.po_no" :options="getType" label="po_no"
-                                :reduce="(report_type) => report_type.value" placeholder="Enter po no..."
-                                @input="reportChange">
-                            </v-select>
-
                                 <label for="po_no">PO No.</label>
                             </div>
                             <!-- End :: PO Number Input Box -->

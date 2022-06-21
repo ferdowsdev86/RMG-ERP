@@ -19701,6 +19701,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
 
         this.fields.columns = [];
+      } else if (this.fields.report_type === "sample") {
+        this.styleSection = true;
       }
 
       if (this.fields.report_type !== "shipment_schedule") {

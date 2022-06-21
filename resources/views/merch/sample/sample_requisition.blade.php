@@ -282,7 +282,7 @@
                                                 {{ Form::select('s_type', [1 => 'Bulk', 2 => 'Development', 3 => 'Bulk & Development'], null, ['placeholder' => 'Select Sample', 'id' => 's_type', 'class' => 'form-control', 'required' => 'required' ,  'onchange' => "getSample()"]) }}
                                                 <label for="s_type"> Sample</label>
                                             </div>
-                                            <div class="form-group has-float-label select-search-group has-required">
+                                            {{-- <div class="form-group has-float-label select-search-group has-required">
                                                 {{ Form::select('sample_man', $sample_man, null, [
                                                     'placeholder' => 'Please Select sample man',
                                                     'id' => 'sample_man',
@@ -290,7 +290,7 @@
                                                     'required' => 'required',
                                                 ]) }}
                                                 <label for="sample_man"> Responsible Sample Man </label>
-                                            </div>
+                                            </div> --}}
                                             <div class="form-group has-float-label select-search-group">
                                                 <select name="product_category" id="product_category" class="form-control">
                                                     <option selected="" disabled="" value=""> Select Product Category

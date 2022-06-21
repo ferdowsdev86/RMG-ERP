@@ -20439,6 +20439,16 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -20805,6 +20815,18 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           }
         } else {
           $.notify('The unit field value is required', 'error');
+        }
+      } else if (this.fields.report_type === 'po_cutting_sheet') {
+        if (this.fields.po_no) {
+          this.reportShow = true;
+          this.$router.push({
+            name: "filterReport",
+            params: {
+              report_type: data
+            }
+          });
+        } else {
+          $.notify('The PO NO field value is required', 'error');
         }
       } else {
         this.reportShow = true;
@@ -55473,7 +55495,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n  width: auto;\r\n  position: absolute;\r\n  z-index: 1;\r\n  height: auto;\r\n  top: 0;\r\n  left: 0;\r\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n  height: 355px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n  height: 278px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n  background: white;\r\n  border: 1px solid #ccc;\r\n  width: 100%;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  padding: 10px;\r\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n  content: \"*\";\r\n  color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n  width: auto;\n  position: absolute;\n  z-index: 1;\n  height: auto;\n  top: 0;\n  left: 0;\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n  height: 355px;\n  overflow: auto;\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n  height: 278px;\n  overflow: auto;\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n  background: white;\n  border: 1px solid #ccc;\n  width: 100%;\n  display: flex;\n  justify-content: space-between;\n  padding: 10px;\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n  content: \"*\";\n  color: red;\n}\n", ""]);
 
 // exports
 
@@ -138062,6 +138084,10 @@ var render = function () {
                       {
                         staticClass:
                           "form-group has-float-label select-search-group",
+                        class:
+                          _vm.fields.report_type === "po_cutting_sheet"
+                            ? "has-required"
+                            : "",
                       },
                       [
                         _c("input", {
@@ -138092,10 +138118,30 @@ var render = function () {
                           },
                         }),
                         _vm._v(" "),
+                        _c("v-select", {
+                          attrs: {
+                            options: _vm.getType,
+                            label: "po_no",
+                            reduce: function (report_type) {
+                              return report_type.value
+                            },
+                            placeholder: "Enter po no...",
+                          },
+                          on: { input: _vm.reportChange },
+                          model: {
+                            value: _vm.fields.po_no,
+                            callback: function ($$v) {
+                              _vm.$set(_vm.fields, "po_no", $$v)
+                            },
+                            expression: "fields.po_no",
+                          },
+                        }),
+                        _vm._v(" "),
                         _c("label", { attrs: { for: "po_no" } }, [
                           _vm._v("PO No."),
                         ]),
-                      ]
+                      ],
+                      1
                     )
                   : _vm._e(),
                 _vm._v(" "),

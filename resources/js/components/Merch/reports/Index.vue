@@ -189,9 +189,19 @@
                             <!-- End :: Order Delivery Date -->
 
                             <!-- Start :: PO Number Input Box -->
-                            <div class="form-group has-float-label select-search-group" v-if="poSection">
+                            <div class="form-group has-float-label select-search-group" :class="fields.report_type === 'po_cutting_sheet' ? 'has-required' : ''" v-if="poSection">
                                 <input type="po_no" id="po_no" v-model="fields.po_no" placeholder="Enter po no"
                                     required="required" autocomplete="off" class="po_no form-control" />
+
+
+
+
+
+                            <v-select v-model="fields.po_no" :options="getType" label="po_no"
+                                :reduce="(report_type) => report_type.value" placeholder="Enter po no..."
+                                @input="reportChange">
+                            </v-select>
+
                                 <label for="po_no">PO No.</label>
                             </div>
                             <!-- End :: PO Number Input Box -->
@@ -641,7 +651,19 @@ export default {
                 $.notify('The unit field value is required', 'error');
           }
 
-      }else{
+        } else if(this.fields.report_type === 'po_cutting_sheet'){
+
+            if(this.fields.po_no){
+                this.reportShow = true;
+                this.$router.push({
+                  name: "filterReport",
+                  params: { report_type: data },
+                });
+            }else{
+                $.notify('The PO NO field value is required', 'error');
+            }
+
+        } else{
         this.reportShow = true;
         this.$router.push({
           name: "filterReport",

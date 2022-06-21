@@ -39,6 +39,7 @@ class ReportBuilderController extends Controller
                                     ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
                                     ->select('order_id','order_code')
                                     ->get();
+        // dd($data['orders']);
         return view('merch.reports.index', compact('data'));
     }
 
@@ -190,7 +191,7 @@ class ReportBuilderController extends Controller
                         $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_shortname'))->pluck('b_shortname')->all();
                     }
                 }
-                
+
                 if (isset($input['brand'])) {
                     $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
                 }
@@ -284,7 +285,7 @@ class ReportBuilderController extends Controller
                 $collection = collect($collection)->whereIn('mr_buyer_b_id', $input['buyer']);
             }
             if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
-                
+
                 $collection = collect($collection)->whereIn('buyer', $input['buyer']);
             }
 

@@ -1851,6 +1851,9 @@ class ReportBuilderController extends Controller
             ->where('a.tracking_status',1)
             ->where('a.deleted_at',null)
             ->orderBy('a.req_id','desc')
+            ->when(isset($input['style']), function ($query) use ($input) {
+                return $query->whereIn('a.style', $input['style']);
+            })
             ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','c.sample_name as sample_type','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status','a.sample_types as types')
             ->get();
 

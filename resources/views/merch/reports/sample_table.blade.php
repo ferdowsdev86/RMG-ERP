@@ -10,7 +10,7 @@
 >
     <thead>
         <tr>
-            <th>SL.</th>
+            <th>Sample</th>
             <th>Buyer</th>
             <th>Product</th>
             <th>Description</th>
@@ -19,7 +19,7 @@
             <th>Requisition Date</th>
             <th>Sample Delevery Date</th>
             <th>Style</th>
-            <th>Sample</th>
+            <th>Stage</th>
             <th>Date</th>
             <th>status</th>
             <th>comment</th>
@@ -47,7 +47,7 @@
                     }
                 @endphp
                 <tr>
-                    <td rowspan="{{$rowspan}}">{{$key1+1}}</td>
+                    <td rowspan="{{$rowspan}}">SMP-{{$item1->req_id}}</td>
                     <td rowspan="{{$rowspan}}">{{$item1->buyer}}</td>
                     <td rowspan="{{$rowspan}}">{{$item1->product}}</td>
                     <td rowspan="{{$rowspan}}">{{$item1->garment_description}}</td>

@@ -857,6 +857,8 @@ export default {
             this.orderSection = true;
         }
         this.fields.columns = [];
+      }else if(this.fields.report_type === "sample"){
+            this.styleSection = true;
       }
       if (this.fields.report_type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;

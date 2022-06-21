@@ -39,7 +39,7 @@ class StyleController extends Controller
 
     public function __construct(StyleService $styleService)
     {
-        ini_set('zlib.output_compression', 1);
+        // ini_set('zlib.output_compression', 1);
         $this->styleService = $styleService;
     }
 
@@ -130,7 +130,7 @@ class StyleController extends Controller
             ->get();
         $sewingSmvCollection = collect($smvWiseOperation);
 
-        
+
         $sewingSmv = $sewingSmvCollection->where('opr_type', 1)->first();
         $otherSmv = $sewingSmvCollection->where('opr_type', 2);
         $operationSmv = collect($otherSmv)->pluck('operation_smv', 'opr_id');
@@ -2432,7 +2432,7 @@ class StyleController extends Controller
                     $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
                 }
             }
-            
+
             // ->whereIn('b.b_id', auth()->user()->buyer_permissions())
             $style = $style->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")
             ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
@@ -2566,7 +2566,7 @@ class StyleController extends Controller
                     $users = collect($users)->pluck('name')->all();
                     $q->notified_users = implode(', ',$users);
                 }
-                
+
                 return $q;
 
             });
@@ -2591,7 +2591,7 @@ class StyleController extends Controller
         }else{
             return redirect('merch/style/style_list')->with('error','Permission Denied!');
         }
-        
+
     }
 
     # Write Every Events in Log File

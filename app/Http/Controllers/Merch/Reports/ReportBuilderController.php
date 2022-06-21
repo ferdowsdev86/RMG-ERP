@@ -124,7 +124,7 @@ class ReportBuilderController extends Controller
         $result['year'] = '';
         $result['month'] = '';
         $input = $request->all();
-        // dd($input);
+        dd($input);
         if (!isset($request->unit)) {
             $input['unit'] = [];
         }
@@ -655,7 +655,7 @@ class ReportBuilderController extends Controller
 
 
 
-        $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
+        $MonthlyOracleOrders = DB::table('mbm_orders as a')
             ->select(
                 'a.company as unit',
                 'a.mbm_order as order_no',
@@ -664,7 +664,7 @@ class ReportBuilderController extends Controller
                 DB::raw('null as season'),
                 'a.br1 as style',
                 'a.smv',
-                DB::raw('null as pcd_date'),
+                'a.pcd as pcd_date',
                 'a.yr as year',
                 'a.mon as month',
                 'a.byr as buyer',
@@ -1305,7 +1305,7 @@ class ReportBuilderController extends Controller
         $data['totalOrder'] = $totalOrder;
         $data['total_capacity'] = $total_capacity;
         $data['LvCunit'] = $input['LvCunit'];
-// dd($data);
+        // dd($data);
         return $data;
     }
 

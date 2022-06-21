@@ -1,9 +1,419 @@
 <template>
     <div>
+        <!-- Start :: Import Due Summary Report -->
+        <div v-if="fields.report_type === 'import_bill_due_summary'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" id="printarea">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            @click="excelDownload()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="col-sm-6"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 4px 10px;
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="report-section-fixed" v-on:scroll="onScroll">
+                                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
+                                    <tbody>
+                                        <tr v-if="resultData.length === 0">
+                                            <td colspan="11">
+                                                <p class="text-center">
+                                                    No Data Found!
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <template v-else>
+                                            <template v-for="(file, key) in resultData">
+                                                <tr :key="key+'1'">
+                                                    <td colspan="3"><b>File No.: {{file.fno}}</b></td>
+                                                    <td colspan="8"><b>Sales Contracts: </b> {{file.sales_contracts}}</td>
+                                                </tr>
+                                                <tr :key="key+'2'">
+                                                    <td class="text-center"><b>L/C Number</b></td>
+                                                    <td class="text-center"><b>Supplier</b></td>
+                                                    <td class="text-center"><b>Item</b></td>
+                                                    <td class="text-center"><b>Fab Qty</b></td>
+                                                    <td class="text-center"><b>Inv No.</b></td>
+                                                    <td class="text-center"><b>Pkg</b></td>
+                                                    <td class="text-center"><b>MOD</b></td>
+                                                    <td class="text-center"><b>UP</b></td>
+                                                    <td class="text-center"><b>Accept Date</b></td>
+                                                    <td class="text-center"><b>Due Date</b></td>
+                                                    <td class="text-right"><b>Value</b></td>
+                                                </tr>
+                                                <template v-for="(item, lckey) in file.items">
+                                                    <tr :key="key+lckey+item.ilc_nbr">
+                                                        <td>{{item.ilc_nbr}}</td>
+                                                        <td>{{item.supplier}}</td>
+                                                        <td>{{item.item}}</td>
+                                                        <td class="text-center">{{item.fab_qty}}</td>
+                                                        <td>{{item.inv_no}}</td>
+                                                        <td class="text-center">{{item.pkg}}</td>
+                                                        <td class="text-center">{{item.s_mode}}</td>
+                                                        <td class="text-center">{{item.up}}</td>
+                                                        <td class="text-center">{{ dateFormat(item.acpdt) }}</td>
+                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td>
+                                                        <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
+                                                    </tr>
+                                                </template>
+                                                <tr :key="key+'4'" class="bg-secondary text-white">
+                                                    <td colspan="10"><b>Total Due</b></td>
+                                                    <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Import Due Summary Report -->
+
+        <!-- Start :: Export Due Summary Report -->
+        <div v-else-if="fields.report_type === 'export_bill_receive_summary'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" id="printarea">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            @click="excelDownload()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="col-sm-6"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 4px 10px;
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="report-section-fixed" v-on:scroll="onScroll">
+                                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
+                                    <tbody>
+                                        <tr v-if="resultData.length === 0">
+                                            <td colspan="14">
+                                                <p class="text-center">
+                                                    No Data Found!
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <template v-else>
+                                            <template v-for="(file, key) in resultData">
+                                                <tr :key="key+'1'">
+                                                    <td colspan="5"><b>File No.: {{file.fno}}</b></td>
+                                                    <td colspan="4"><b>Buyer: {{file.buyer}}</b></td>
+                                                    <td colspan="5"><b>Bank: {{file.bank}}</b></td>
+                                                </tr>
+                                                <tr :key="key+'2'">
+                                                    <td class="text-center"><b>Inv No.</b></td>
+                                                    <td class="text-center"><b>Inv Date</b></td>
+                                                    <td class="text-center"><b>Exp No.</b></td>
+                                                    <td class="text-center"><b>Exp Date</b></td>
+                                                    <td class="text-center"><b>E L/C No.</b></td>
+                                                    <td class="text-center"><b>Q Cat</b></td>
+                                                    <td class="text-center"><b>Item</b></td>
+                                                    <td class="text-center"><b>Pkg</b></td>
+                                                    <td class="text-center"><b>Qty</b></td>
+                                                    <td class="text-center"><b>BL Date</b></td>
+                                                    <td class="text-center"><b>Ship Bill No.</b></td>
+                                                    <td class="text-center"><b>Ship Bill Date</b></td>
+                                                    <td class="text-center"><b>Exp Estimate Date</b></td>
+                                                    <td class="text-center"><b>Value</b></td>
+                                                </tr>
+                                                <template v-for="(item, lckey) in file.items">
+                                                    <tr :key="key+lckey+item.expno">
+                                                        <td>{{item.invno}}</td>
+                                                        <td>{{dateFormat(item.invdt)}}</td>
+                                                        <td>{{item.expno}}</td>
+                                                        <td class="text-center">{{dateFormat(item.expdt)}}</td>
+                                                        <td class="text-center">{{item.elcno}}</td>
+                                                        <td class="text-center">{{item.qcat}}</td>
+                                                        <td class="text-center">{{item.item}}</td>
+                                                        <td class="text-center">{{item.pkg}}</td>
+                                                        <td class="text-center">{{item.qty}}</td>
+                                                        <td class="text-center">{{ dateFormat(item.vsl_sail) }}</td>
+                                                        <td class="text-center">{{item.ship_bill_no}}</td>
+                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td>
+                                                        <td class="text-center">{{dateFormat(item.expected_estimate_date)}}</td>
+                                                        <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
+                                                    </tr>
+                                                </template>
+                                                <tr :key="key+'4'" class="bg-secondary text-white">
+                                                    <td colspan="13"><b>Total Due</b></td>
+                                                    <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Export Due Summary Report -->
+
+        <!-- Start :: Bank Advise Monitoring Report -->
+        <div v-else-if="fields.report_type === 'bank_advise_monitoring'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" id="printarea">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            @click="excelDownload()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="col-sm-6"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 4px 10px;
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="report-section-fixed" v-on:scroll="onScroll">
+                                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
+                                    <tbody>
+                                        <tr v-if="resultData.length === 0">
+                                            <td colspan="10">
+                                                <p class="text-center">
+                                                    No Data Found!
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <template v-else>
+                                            <template v-for="(file, key) in resultData">
+                                                <tr :key="key+'1'">
+                                                    <td colspan="10"><b>File No.: {{file.fno}}</b></td>
+                                                    <!-- <td colspan="7"><b>Sales Contracts: </b> {{file.sales_contracts}}</td> -->
+                                                </tr>
+                                                <tr :key="key+'2'">
+                                                    <td class="text-center"><b>L/C Number</b></td>
+                                                    <td class="text-center"><b>Supplier</b></td>
+                                                    <td class="text-center"><b>Item</b></td>
+                                                    <td class="text-center"><b>Fab Qty</b></td>
+                                                    <td class="text-center"><b>Inv No.</b></td>
+                                                    <td class="text-center"><b>Pkg</b></td>
+                                                    <td class="text-center"><b>MOD</b></td>
+                                                    <td class="text-center"><b>UP</b></td>
+                                                    <td class="text-center"><b>NND Date</b></td>
+                                                    <!-- <td class="text-center"><b>Accept Date</b></td>
+                                                    <td class="text-center"><b>Due Date</b></td> -->
+                                                    <td class="text-right"><b>Value</b></td>
+                                                </tr>
+                                                <template v-for="(item, lckey) in file.items">
+                                                    <tr :key="key+lckey+item.ilc_nbr">
+                                                        <td>{{item.ilc_nbr}}</td>
+                                                        <td>{{item.supplier}}</td>
+                                                        <td>{{item.item}}</td>
+                                                        <td class="text-center">{{item.fab_qty}}</td>
+                                                        <td>{{item.inv_no}}</td>
+                                                        <td class="text-center">{{item.pkg}}</td>
+                                                        <td class="text-center">{{item.s_mode}}</td>
+                                                        <td class="text-center">{{item.up}}</td>
+                                                        <td class="text-center">{{ dateFormat(item.nnddt) }}</td>
+                                                        <!-- <td class="text-center">{{ dateFormat(item.acpdt) }}</td>
+                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td> -->
+                                                        <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
+                                                    </tr>
+                                                </template>
+                                                <tr :key="key+'4'" class="bg-secondary text-white">
+                                                    <td colspan="9"><b>Total Due</b></td>
+                                                    <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Bank Advise Monitoring Report -->
 
 
         <!-- Start :: Dynamic Report Builder (Arman)-->
-        <div>
+        <div v-else>
             <div class="row" v-if="loader">
                 <div class="col">
                     <div class="panel">
@@ -360,12 +770,7 @@ export default {
             clientHeight: 0,
             urldata: "",
             staticReports: [
-                "po_cutting_sheet",
-                "capacity_utilization",
-                "load_vs_capacity",
-                "order_po_details",
-                "tna",
-                "sample",
+                "import_bill_due_summary","export_bill_receive_summary","bank_advise_monitoring"
             ],
         };
     },
@@ -438,7 +843,7 @@ export default {
             self.loader = true;
 
             axios
-                .get("/merch/reports/builder/data", {
+                .get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
@@ -452,10 +857,7 @@ export default {
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();
-                            if (
-                                self.staticReports.includes(
-                                    self.getData.input.report_type
-                                )
+                            if (self.staticReports.includes(self.getData.input.report_type)
                             ) {
                                 //Check report name exist
                                 $(".app-loader").hide();
@@ -474,7 +876,7 @@ export default {
             let self = this;
             var query = $.param(self.fields);
             self.urldata =
-                "/merch/reports/builder/data?" +
+                "/commercial/reports/builder/data?" +
                 query +
                 "&global_search=" +
                 encodeURIComponent(this.searchValue) +
@@ -485,53 +887,53 @@ export default {
         },
         sortBy: function (field) {
             $(".app-loader").show();
-            if (this.fields.report_type === "style_details") {
-                if (["year", "smv"].includes(field)) {
-                    this.sort.format = "digit";
-                } else {
-                    this.sort.format = "text";
-                }
-            }
-            if (this.fields.report_type === "production_status") {
-                if (
-                    [
-                        "year",
-                        "po_no",
-                        "ex_factory_date",
-                        "po_quantity",
-                        "total_cutting",
-                        "total_sewing",
-                        "total_wash_send",
-                        "total_wash_receive",
-                        "total_finishing",
-                        "total_packing",
-                        "total_ship",
-                    ].includes(field)
-                ) {
-                    this.sort.format = "digit";
-                } else {
-                    this.sort.format = "text";
-                }
-            }
-            if (this.fields.report_type === "order_details") {
-                if (
-                    [
-                        "year",
-                        "order_qty",
-                        "pcd_date",
-                        "ex_factory_date",
-                        "smv",
-                        "cm",
-                        "wash_cm",
-                        "total_fob",
-                        "sah",
-                    ].includes(field)
-                ) {
-                    this.sort.format = "digit";
-                } else {
-                    this.sort.format = "text";
-                }
-            }
+            // if (this.fields.report_type === "style_details") {
+            //     if (["year", "smv"].includes(field)) {
+            //         this.sort.format = "digit";
+            //     } else {
+            //         this.sort.format = "text";
+            //     }
+            // }
+            // if (this.fields.report_type === "production_status") {
+            //     if (
+            //         [
+            //             "year",
+            //             "po_no",
+            //             "ex_factory_date",
+            //             "po_quantity",
+            //             "total_cutting",
+            //             "total_sewing",
+            //             "total_wash_send",
+            //             "total_wash_receive",
+            //             "total_finishing",
+            //             "total_packing",
+            //             "total_ship",
+            //         ].includes(field)
+            //     ) {
+            //         this.sort.format = "digit";
+            //     } else {
+            //         this.sort.format = "text";
+            //     }
+            // }
+            // if (this.fields.report_type === "order_details") {
+            //     if (
+            //         [
+            //             "year",
+            //             "order_qty",
+            //             "pcd_date",
+            //             "ex_factory_date",
+            //             "smv",
+            //             "cm",
+            //             "wash_cm",
+            //             "total_fob",
+            //             "sah",
+            //         ].includes(field)
+            //     ) {
+            //         this.sort.format = "digit";
+            //     } else {
+            //         this.sort.format = "text";
+            //     }
+            // }
             if (field == this.sort.field) {
                 this.sort.desc = !this.sort.desc;
             } else {
@@ -550,7 +952,17 @@ export default {
             //     this.infinityScroll();
             // }
         },
-
+        dateFormat(date = null)
+        {
+            let formatedDate = '';
+            if(date)
+            {
+                var datePart = date.match(/\d+/g), year = datePart[0], month = datePart[1], day = datePart[2];
+                formatedDate = day+'-'+month+'-'+year;
+            }
+            return formatedDate;
+            
+        },
 
         printFunction() {
             let printWindow = window.open("", "PRINT", "height=600,width=800");
@@ -582,16 +994,16 @@ export default {
             return false;
         },
 
-        setSearchBoxTextToUrlParam() {
-            let self = this;
-            var query = $.param(self.fields);
-            self.urldata =
-                "/merch/reports/builder/data?" +
-                query +
-                "&global_search=" +
-                encodeURIComponent(this.searchValue) +
-                "&export=excel";
-        },
+        // setSearchBoxTextToUrlParam() {
+        //     let self = this;
+        //     var query = $.param(self.fields);
+        //     self.urldata =
+        //         "/merch/reports/builder/data?" +
+        //         query +
+        //         "&global_search=" +
+        //         encodeURIComponent(this.searchValue) +
+        //         "&export=excel";
+        // },
     },
     mounted() {
         this.loader = true;

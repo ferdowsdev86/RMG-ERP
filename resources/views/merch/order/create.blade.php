@@ -300,7 +300,7 @@
 	$(document).on('click', '#saveBtn', function(event) {
 		if(Date.parse($('#delivery-date').val()) < Date.parse($('#pcd-date').val()))
 		{
-			$.notify('Delivery date must be greater than or equal to pcd date','error');
+			$.notify('Delivery date must be greater than to pcd date','error');
 		}else{
 			var curStep = jQuery(this).closest("#orderForm"),
 			curInputs = curStep.find("input[type='text'], input[type='number'],input[type='hidden'],input[type='date'], input[type='month'],input[type='checkbox'],input[type='radio'],textarea,select"),

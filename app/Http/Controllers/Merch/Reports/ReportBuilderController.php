@@ -655,7 +655,7 @@ class ReportBuilderController extends Controller
 
 
 
-        $MonthlyOracleOrders = DB::table('mbm_order as a')
+        $MonthlyOracleOrders = DB::table('mbm_orders as a')
             ->select(
                 'a.company as unit',
                 'a.mbm_order as order_no',

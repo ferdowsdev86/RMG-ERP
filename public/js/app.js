@@ -138484,7 +138484,11 @@ var render = function () {
                       "div",
                       {
                         staticClass:
-                          "form-group has-float-label has-required select-search-group",
+                          "form-group has-float-label select-search-group",
+                        class:
+                          _vm.fields.report_type === "load_vs_capacity"
+                            ? "has-required"
+                            : "",
                       },
                       [
                         _c("input", {

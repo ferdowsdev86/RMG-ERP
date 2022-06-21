@@ -124,7 +124,7 @@ class ReportBuilderController extends Controller
         $result['year'] = '';
         $result['month'] = '';
         $input = $request->all();
-        dd($input);
+        // dd($input);
         if (!isset($request->unit)) {
             $input['unit'] = [];
         }
@@ -177,7 +177,7 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }
 
-            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'production_status' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 if (isset($input['buyer'])) {
                     $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_name'))->pluck('b_name')->all();
                 }
@@ -254,6 +254,7 @@ class ReportBuilderController extends Controller
 
     protected function getFilterAll($input, $dataRow)
     {
+        // dd($input);
         $collection = collect($dataRow);
         //Unit Search
         if (isset($input['unit']) && count($input['unit']) > 0) {
@@ -273,6 +274,7 @@ class ReportBuilderController extends Controller
                 $collection = collect($collection)->whereIn('mr_buyer_b_id', $input['buyer']);
             }
             if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
+                
                 $collection = collect($collection)->whereIn('buyer', $input['buyer']);
             }
         }

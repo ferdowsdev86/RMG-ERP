@@ -177,7 +177,7 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }
 
-            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'production_status' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 if (isset($input['buyer'])) {
                     $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_name'))->pluck('b_name')->all();
                 }
@@ -254,6 +254,7 @@ class ReportBuilderController extends Controller
 
     protected function getFilterAll($input, $dataRow)
     {
+        // dd($input);
         $collection = collect($dataRow);
         //Unit Search
         if (isset($input['unit']) && count($input['unit']) > 0) {
@@ -273,6 +274,7 @@ class ReportBuilderController extends Controller
                 $collection = collect($collection)->whereIn('mr_buyer_b_id', $input['buyer']);
             }
             if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
+                
                 $collection = collect($collection)->whereIn('buyer', $input['buyer']);
             }
         }
@@ -655,7 +657,7 @@ class ReportBuilderController extends Controller
 
 
 
-        $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
+        $MonthlyOracleOrders = DB::table('mbm_orders as a')
             ->select(
                 'a.company as unit',
                 'a.mbm_order as order_no',
@@ -664,7 +666,7 @@ class ReportBuilderController extends Controller
                 DB::raw('null as season'),
                 'a.br1 as style',
                 'a.smv',
-                DB::raw('null as pcd_date'),
+                'a.pcd as pcd_date',
                 'a.yr as year',
                 'a.mon as month',
                 'a.byr as buyer',
@@ -1305,7 +1307,7 @@ class ReportBuilderController extends Controller
         $data['totalOrder'] = $totalOrder;
         $data['total_capacity'] = $total_capacity;
         $data['LvCunit'] = $input['LvCunit'];
-// dd($data);
+        // dd($data);
         return $data;
     }
 

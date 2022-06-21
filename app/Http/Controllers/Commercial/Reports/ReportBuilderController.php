@@ -15,22 +15,23 @@ class ReportBuilderController extends Controller
     public function index(Request $request)
     {
         $data['lastSegment']    = request()->segment(count(request()->segments()));
-        $year                   = $request->year ?? date('Y');
-        $yearMonth              = $request->year_month ?? date('Y-m');
         $data['input']          = $request->all();
-        $data['year']           = $year;
-        $data['yearMonth']      = $yearMonth;
-        $data['date']           = date('Y-m-d');
-        $data['unitList']       = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-        $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
-                                    return collect($buyer)->only(['b_id', 'b_name']);
-                                })->values();
-
-        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
-        $data['orders']         = DB::table('mr_order_entry')
-                                    ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-                                    ->select('order_id','order_code')
-                                    ->get();
+        $data['export_report_from_date']   = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
+        $data['export_report_to_date']     = date('Y-m-d');
+        $data['suppliers'] = DB::connection('oracle')->table("comp_lb")->distinct()->get();
+        $data['import_files'] = DB::connection('oracle')->table("IMPORT")->select('fno')->distinct('fno')->get();
+        $data['export_files'] = DB::connection('oracle')->table("EXPORT")->select('fno')->distinct('fno')->get();
+        // dd(collect(DB::connection('oracle')
+        // ->select(
+        //         DB::raw("SELECT DISTINCT  FNO, BYR, ILC_NBR, 
+        //                 a.SUPPLIER, ITEM, SUM(FAB_QTY) FAB_QTY, SUM(PKG)PKG, CCS6, NNDDT,
+        //                 ACPDT,DUEDT,A.COD, NEGO_DT, DISCRP_INI_P, 
+        //                 DISCRP_INI_D,DISCRP_ACP_D, SUM(VALUE) VALUE, S_MODE, TDD, PMTDT, TDNO1, b.name
+        //                 FROM IMPORT a, comp_lb b
+        //                 WHERE a.supplier=b.cod(+)  and PMTDT IS NULL AND  CCS6 IS NOT NULL AND NNDDT IS NOT NULL AND ILC_NBR<>'FOC' AND ITEM<>'MCH' 
+        //                 AND (FNO>'GA905' OR FNO LIKE 'FA%' OR FNO LIKE 'AA%' OR FNO LIKE 'CA%')
+        //                 GROUP BY FNO, BYR, ILC_NBR, SUPPLIER, ITEM, CCS6, NNDDT,ACPDT, DUEDT,A.COD,NEGO_DT,DISCRP_INI_P, DISCRP_INI_D, DISCRP_ACP_D,  S_MODE, TDD, PMTDT, TDNO1, b.name
+        //                 ORDER BY ILC_NBR, CCS6")))->whereBetween('nnddt',['2018-09-02','2018-09-03']));
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -38,126 +39,73 @@ class ReportBuilderController extends Controller
     public function report_data(Request $request)
     {
         $result['type'] = 'success';
-        $result['total_order'] = 0;
-        $result['year'] = '';
-        $result['month'] = '';
         $input = $request->all();
-        // dd($input);
-        if (!isset($request->unit)) {
-            $input['unit'] = [];
-        }
-        if (!isset($request->buyer)) {
-            $input['buyer'] = [];
-        }
-        if (!isset($request->brand)) {
-            $input['brand'] = [];
-        }
+
         try {
-            if ($input['report_type'] == 'style_details') //Style Details Report
+            
+            if ($input['report_type'] == 'import_bill_due_monitoring')
             {
-                $data = collect($this->styleDetailsReportData())->all();
-            } elseif ($input['report_type'] == 'production_status') { //Porduction Status Report
-                $data = $this->productionStatusReportData();
-            } elseif ($input['report_type'] == 'order_details') { //Order Details Report
-                $data = $this->orderDetailsReportData();
-            } elseif ($input['report_type'] == 'order_po_details') { //Order PO Details Report
-                $data = $this->orderPODetailsReportData($request);
-            } elseif ($input['report_type'] == 'shipment_schedule') {
-                $data = $this->shipmentScheduleReport();
-            } elseif ($input['report_type'] == 'po_cutting_sheet') {
-                $data = $this->poCuttingSheetReport($input);
-                $result['input']=$input;
-                $result['data']=$data;
-                $result['view'] = view('merch.reports.po_cutting_table', compact('data'))->render();
+                $data = collect($this->import_bills_due_monitoring())->all();
+            } elseif ($input['report_type'] == 'import_bill_due_summary') {
+                $data = $this->import_bill_due_summary($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'capacity_utilization') {
-                $data = $this->capacityUtilizationReport();
-                $result['input']=$input;
-                $result['data']=$data;
+            } elseif ($input['report_type'] == 'export_bill_receive') {
+                $data = $this->export_bill_receive($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'load_vs_capacity') {
-                $data = $this->loadVsCapacityReport($input);
-                $result['input']=$input;
-                $result['data']=$data;
+            }elseif ($input['report_type'] == 'export_bill_receive_summary') { 
+                $data = $this->export_bill_receive_summary($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
                 return response()->json($result);
-            }elseif ($input['report_type'] == 'tna') {
-                $data = $this->tnaReport($input);
-            }elseif ($input['report_type'] == 'sample') {
-                $data = $this->sampleReport($input);
-                $result['input']=$input;
-                $result['data']=$data;
-                $result['view'] = view('merch.reports.sample_table', compact('data'))->render();
+            } elseif ($input['report_type'] == 'bank_advise_monitoring') { 
+                $data = $this->bank_advise_monitoring($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
                 return response()->json($result);
-            }
-
-            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
-                if (isset($input['buyer'])) {
-                    $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_name'))->pluck('b_name')->all();
-                }
-                if (isset($input['brand'])) {
-                    $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
-                }
-                if (isset($input['style'])) {
-                    $input['style'] = collect(DB::table('mr_style')->whereIn('stl_id', $input['style'])->get())->pluck('stl_no');
-                }
-                if(($input['report_type'] == 'shipment_schedule' ||  $input['report_type'] == 'order_po_details') && isset($input['order']))
-                {
-                    $input['order'] = DB::table('mr_order_entry')->where('order_id', $input['order'])->value('order_code');
-                }
-            }
+            } 
 
             $getData = $this->getFilterAll($input, $data);
-            // Filter Report Data According To Search Parameters
-            if ($input['report_type'] == 'order_details') {
-                $result['total_order'] = collect($getData)->sum('order_qty');
-            }
-            if ($input['report_type'] == 'order_po_details') {
-                $Ordermap = collect($getData)->groupBy('year', true)
-                            ->map(function ($q) {
-                                return (object)[
-                                    'totalOrderQty' => collect($q)->sum('order_qty')
-                                ];
-                            });
-                $result['total_order'] = collect($Ordermap)->pluck('totalOrderQty')->first();
-            }
-
-            if ($input['report_type'] == 'shipment_schedule') {
-                if (isset($input['unit']) && count($input['unit']) > 0) {
-                    $unit = '';
-                    $count = count($input['unit']);
-                    foreach ($input['unit'] as $i => $u) {
-                        if (!(int)$u) {
-                            $unit .= $u . ($count == 1 ? '' : ', ');
-                        }
-                    }
-                    $result['unit'] = $unit;
-                }else{
-                    $result['unit'] = 'All';
-                }
-
-                if ($input['date_type'] == 'month') {
-                    if ($input['year_month'] != '') {
-                        $year_month = $input['year_month'];
-                        $result['year'] = date('Y', strtotime($year_month));
-                        $result['month'] = date('M', strtotime($year_month));
-                    }
-                }
-            }
-
-            // dd(count($result['total_order']));
-
             $urldata = http_build_query($input) . "\n";
-            if ($input['report_type'] != 'capacity_utilization' && $input['report_type'] != 'tna') {
-                $input['columns']  = collect($input['columns'])->sortBy('sl');
-            }
+            $input['columns']  = collect($input['columns'])->sortBy('sl');
             $result['data']     = $getData;
             $result['input']    = $input;
-            $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
+            $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
             if (isset($input['export']) && $input['export'] == 'excel') {
                 $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                 $filename .= '.xlsx';
@@ -173,254 +121,308 @@ class ReportBuilderController extends Controller
     protected function getFilterAll($input, $dataRow)
     {
         $collection = collect($dataRow);
-        //Unit Search
-        if (isset($input['unit']) && count($input['unit']) > 0) {
-            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
-                // $unit = $input['unit'];
-                // if (in_array('CEIL', $input['unit'])) {
-                //     array_push($unit, 'CEG');
-                // }
 
-                $collection = collect($collection)->whereIn('unit', $input['unit']);
-                // dd($collection->all());
-            }
-        }
-        //Buyer Search
-        if (isset($input['buyer']) && count($input['buyer']) > 0) {
-            if ($input['report_type'] == 'style_details') {
-                $collection = collect($collection)->whereIn('mr_buyer_b_id', $input['buyer']);
-            }
-            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
-                $collection = collect($collection)->whereIn('buyer', $input['buyer']);
-            }
-        }
-
-        //Product Type && Garment Type Search
-        if ($input['report_type'] == 'style_details') {
-            if (isset($input['product_type']) && count($input['product_type']) > 0) {
-                $collection = collect($collection)->whereIn('prd_type_id', $input['product_type']);
-            }
-            if (isset($input['garment_type']) && count($input['garment_type']) > 0) {
-                $collection = collect($collection)->whereIn('gmt_id', $input['garment_type']);
-            }
-
-        }
-
-        //Brand Search
-        if (isset($input['brand']) && count($input['brand']) > 0) {
-            if ($input['report_type'] == 'style_details') {
-                $collection = collect($collection)->whereIn('br_id', $input['brand']);
-            }
-            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
-                $collection = collect($collection)->whereIn('brand', $input['brand']);
-            }
-        }
-
-        // dd($input,$collection);
-        //Style Search
-        if (isset($input['style']) && $input['report_type'] != 'po_cutting_sheet' && count($input['style']) > 0) {
-            if ($input['report_type'] == 'shipment_schedule') {
-                $collection = collect($collection)->whereIn('buyer_style', $input['style']);
-            }
-            if ($input['report_type'] == 'style_details') {
-                $collection = collect($collection)->whereIn('stl_id', $input['style']);
-            }
-            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
-
-                $collection = collect($collection)->whereIn('style', $input['style']);
-            }
-        }
-        //Order Search
-        if (isset($input['order']) && ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule')) {
-            if ($input['report_type'] == 'production_status') {
-                $collection = collect($collection)->where('mbm_order', $input['order']);
-            }
-            if ($input['report_type'] == 'shipment_schedule') {
-                $collection = collect($collection)->where('order_no', $input['order']);
-            }
-        }
-        if (isset($input['po_no'])) {
-            if ($input['report_type'] == 'production_status') {
-                $collection = collect($collection)->where('po', $input['po_no']);
-            }
-            if ($input['report_type'] == 'shipment_schedule') {
-                $collection = collect($collection)->where('po_no', $input['po_no']);
-            }
-        }
-        // dd($input,$collection);
-
-        //Month/Year/Date Range Search
-        if (isset($input['date_type'])) {
-
-            $from_date = '';
-            $to_date   = '';
-
-            if ($input['date_type'] == 'month') {
-                if ($input['year_month'] != '') {
-                    $year_month = $input['year_month'];
-                    $from_date = date('Y-m-01', strtotime($year_month));
-                    $to_date   = date('Y-m-t', strtotime($year_month));
-
-
-                    if (($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year_month'])) {
-                        $year = date('Y', strtotime($year_month));
-                        $month = date("M", strtotime($year_month));
-                        // dd($year,$month);
-                        if($input['report_type'] == 'order_details'){
-                            $year = substr($year, 2, 2);
-                        }
-                        $collection = collect($collection)->where('year', $year)->where('month', $month);
-                    }
-                }
-            } elseif ($input['date_type'] == 'year') {
-                if ($input['year'] != '') {
-                    $year = $input['year'];
-
-                    $from_date = $year . '-01-01';
-                    $to_date   = $year . '-12-31';
-
-                    if (($input['report_type'] == 'style_details' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year'])) {
-                        if($input['report_type'] == 'order_details'){
-                            $year = substr($year, 2, 2);
-                        }
-
-                        // dd($year);
-                        $collection = collect($collection)->where('year', $year);
-                    }
-                }
-            } else {
-                if ($input['from_date'] != '' && $input['to_date'] != '') {
-                    $from_date = date('Y-m-d', strtotime($input['from_date']));
-                    $to_date   = date('Y-m-d', strtotime($input['to_date']));
-                }
-            }
-            if ($input['report_type'] == 'production_status') {
-                if ($from_date != '' && $to_date != '') {
-                    $collection = collect($collection)->whereBetween('del_date', [$from_date, $to_date]);
-                }
-            }
-            if ($input['report_type'] == 'shipment_schedule') {
-                if ($from_date != '' && $to_date != '') {
-                    $collection = collect($collection)->whereBetween('tod', [$from_date, $to_date]);
-                }
-            }
-            if ($input['report_type'] == 'order_po_details') {
-                if ($from_date != '' && $to_date != '') {
-                    $start_month    = (new DateTime($from_date))->modify('first day of this month');
-                    $end_month      = (new DateTime($to_date))->modify('first day of next month');
-                    $interval = DateInterval::createFromDateString('1 month');
-                    $period   = new DatePeriod($start_month, $interval, $end_month);
-                    $months = [];
-                    foreach ($period as $dt) {
-                        $months[] = $dt->format("M");
-                    }
-                    $year = date('Y', strtotime($from_date));
-
-                    $collection = collect($collection)->whereIn('month', $months)->where('year', $year);
-                }
-            }
-        }
-
-        //Ex Factory Date Search
-        if (isset($input['ex_factory_date'])) {
-            $ex_factory_date = $input['ex_factory_date'] ? date('Y-m-d', strtotime($input['ex_factory_date'])) : date('Y-m-d');
-            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
-                $collection = collect($collection)->where('ex_factory_date', $ex_factory_date);
-            }
-        }
-
-        if(isset($input['global_search']))
-        {
-
-            if($input['report_type'] == 'style_details' || $input['report_type'] == 'order_details' || $input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' ||
-             $input['report_type'] == 'shipment_schedule')
+        if (isset($input['from_date']) && isset($input['to_date'])) {
+            if(!empty($input['from_date']) && !empty($input['to_date']))
             {
-                // dd($input['global_search']);
-                if($input['report_type'] == 'style_details'){
-                    $collection = collect($collection)->filter(function($item) use ($input){
-                        return strtolower($item->buyer) == strtolower($input['global_search']) ||
-                        strtolower($item->style) == strtolower($input['global_search']) ||
-                        strtolower($item->brand) == strtolower($input['global_search']) ||
-                        strtolower($item->product_type) == strtolower($input['global_search']) ||
-                        strtolower($item->garment_type) == strtolower($input['global_search']) ||
-                        strtolower($item->season) == strtolower($input['global_search']) ||
-                        $item->cm == $input['global_search'] ||
-                        $item->wsh == $input['global_search'] ||
-                        $item->fob == $input['global_search'] ||
-                        $item->smv == $input['global_search'] ||
-                        $item->year == $input['global_search'] ||
-                        strtolower($item->gender) == strtolower($input['global_search']);
-                    });
+                if($input['report_type'] == 'import_bill_due_monitoring'){
+                    // dd($input['from_date'],$input['to_date']);
+                    $collection = collect($collection)->whereBetween('acpdt',[$input['from_date'],$input['to_date']]);
                 }
-                if($input['report_type'] == 'production_status'){
-                    $collection = collect($collection)->filter(function($item) use ($input){
-                        return strtolower($item->unit) == strtolower($input['global_search']) ||
-                        strtolower($item->month) == strtolower($input['global_search']) ||
-                        strtolower($item->year) == strtolower($input['global_search']) ||
-                        strtolower($item->order_no) == strtolower($input['global_search']) ||
-                        strtolower($item->buyer) == strtolower($input['global_search']) ||
-                        strtolower($item->style) == strtolower($input['global_search']) ||
-                        strtolower($item->style_description) == strtolower($input['global_search']) ||
-                        strtolower($item->po_no) == strtolower($input['global_search']) ||
-                        strtolower($item->ex_factory_date) == strtolower($input['global_search']) ||
-                        $item->po_quantity == $input['global_search'] ||
-                        $item->total_cutting == $input['global_search'] ||
-                        $item->total_sewing == $input['global_search'] ||
-                        $item->total_wash_send == $input['global_search'] ||
-                        $item->total_wash_receive == $input['global_search'] ||
-                        $item->total_finishing == $input['global_search'] ||
-                        $item->total_packing == $input['global_search'] ||
-                        $item->total_ship == $input['global_search'];
-                    });
-                }
-                if($input['report_type'] == 'order_details'){
-                    $collection = collect($collection)->filter(function($item) use ($input){
-                        return strtolower($item->unit) == strtolower($input['global_search']) ||
-                        strtolower($item->order_no) == strtolower($input['global_search']) ||
-                        strtolower($item->file_no) == strtolower($input['global_search']) ||
-                        strtolower($item->month) == strtolower($input['global_search']) ||
-                        strtolower($item->year) == strtolower($input['global_search']) ||
-                        strtolower($item->buyer) == strtolower($input['global_search']) ||
-                        strtolower($item->brand) == strtolower($input['global_search']) ||
-                        strtolower($item->style) == strtolower($input['global_search']) ||
-                        strtolower($item->season) == strtolower($input['global_search']) ||
-                        $item->order_qty == $input['global_search'] ||
-                        strtolower($item->pcd_date) == strtolower($input['global_search']) ||
-                        strtolower($item->ex_factory_date) == strtolower($input['global_search']) ||
-                        $item->smv == $input['global_search'] ||
-                        $item->cm == $input['global_search'] ||
-                        $item->wash_cm == $input['global_search'] ||
-                        $item->total_fob == $input['global_search'] ||
-                        $item->sah == $input['global_search'];
-                    });
-                }
-                if($input['report_type'] == 'shipment_schedule'){
-                    $collection = collect($collection)->filter(function($item) use ($input){
-                        return strtolower($item->unit) == strtolower($input['global_search']) ||
-                        strtolower($item->order_no) == strtolower($input['global_search']) ||
-                        strtolower($item->buyer) == strtolower($input['global_search']) ||
-                        strtolower($item->buyer_style) == strtolower($input['global_search']) ||
-                        strtolower($item->po_no) == strtolower($input['global_search']) ||
-                        $item->po_qty == $input['global_search'] ||
-                        strtolower($item->country) == strtolower($input['global_search']) ||
-                        strtolower($item->color_name) == strtolower($input['global_search']) ||
-                        strtolower($item->color_qty) == strtolower($input['global_search']) ||
-                        strtolower($item->final_inspection_date) == strtolower($input['global_search']) ||
-                        strtolower($item->tod) == strtolower($input['global_search']) ||
-                        $item->cm == $input['global_search'] ||
-                        $item->wsh == $input['global_search'] ||
-                        $item->fob == $input['global_search'] ||
-                        $item->smv == $input['global_search'];
-                    });
-                }
-
+                
             }
         }
-
+        if (isset($input['file_no']) && !empty($input['file_no'])){
+            if($input['report_type'] == 'import_bill_due_monitoring'){
+                $collection = collect($collection)->whereIn('fno',$input['file_no']);
+            }
+        }
+        if (isset($input['supplier']) && !empty($input['supplier'])){
+            if($input['report_type'] == 'import_bill_due_monitoring'){
+                $collection = collect($collection)->whereIn('supplier',$input['supplier']);
+            }
+        }
 
         return $collection;
     }
 
+    public function import_bills_due_monitoring()
+    {
+        $data = DB::connection('oracle')
+                ->select(
+                        DB::raw("SELECT DISTINCT  FNO, BYR, ILC_NBR, 
+                                a.SUPPLIER, ITEM, SUM(FAB_QTY) FAB_QTY, SUM(PKG)PKG, CCS6, 
+                                ACPDT,DUEDT,A.COD, NEGO_DT, DISCRP_INI_P, 
+                                DISCRP_INI_D,DISCRP_ACP_D, SUM(VALUE) VALUE, S_MODE, TDD, PMTDT, TDNO1, b.name
+                                FROM IMPORT a, comp_lb b
+                                WHERE a.supplier=b.cod(+)  and PMTDT IS NULL AND  CCS6 IS NOT NULL  AND ILC_NBR<>'FOC' AND ITEM<>'MCH' AND (FNO>'GA905' OR FNO LIKE 'FA%' OR FNO LIKE 'AA%' OR FNO LIKE 'CA%')
+                                GROUP BY FNO, BYR, ILC_NBR, SUPPLIER, ITEM, CCS6, ACPDT, DUEDT,A.COD,NEGO_DT,DISCRP_INI_P, DISCRP_INI_D, DISCRP_ACP_D,  S_MODE, TDD, PMTDT, TDNO1, b.name
+                                ORDER BY ILC_NBR, CCS6"));
+                // dd($DueData);
+        $data = collect($data)->map(function($q){
+            $q->file_no = $q->fno ?? '';
+            $q->import_l_c_number = $q->ilc_nbr ?? '';
+            $q->mod = $q->s_mode ?? '';
+            $q->fab_qty = $q->fab_qty ?? '';
+            $q->inv_no = $q->inv_no ?? '';
+            $q->pkg = $q->pkg ?? '';
+            $q->up = $q->up ?? '';
+            $q->acpt_date = $q->acpdt ? date('d-m-Y',strtotime($q->acpdt)) : '';
+            $q->due_date = $q->duedt ? date('d-m-Y',strtotime($q->duedt)) : '';
+            $q->ship_date = $q->tdd ? date('d-m-Y',strtotime($q->tdd)) : '';
+            $q->f_acv_dt = $q->ccs6 ? date('d-m-Y',strtotime($q->ccs6)) : '';
+            return $q;
+        });
+        return $data;
+    }
 
+    public function import_bill_due_summary($input)
+    {
+        $imports = DB::connection('oracle')
+        ->select(
+                DB::raw("SELECT DISTINCT  FNO, BYR, ILC_NBR, 
+                        a.SUPPLIER, ITEM, SUM(FAB_QTY) FAB_QTY, SUM(PKG)PKG, CCS6, 
+                        ACPDT,DUEDT,A.COD, NEGO_DT, DISCRP_INI_P, 
+                        DISCRP_INI_D,DISCRP_ACP_D, SUM(VALUE) VALUE, S_MODE, TDD, PMTDT, TDNO1, b.name
+                        FROM IMPORT a, comp_lb b
+                        WHERE a.supplier=b.cod(+)  and PMTDT IS NULL AND  CCS6 IS NOT NULL AND ACPDT IS NOT NULL AND DUEDT IS NOT NULL AND ILC_NBR<>'FOC' AND ITEM<>'MCH' AND (FNO>'GA905' OR FNO LIKE 'FA%' OR FNO LIKE 'AA%' OR FNO LIKE 'CA%')
+                        GROUP BY FNO, BYR, ILC_NBR, SUPPLIER, ITEM, CCS6, ACPDT, DUEDT,A.COD,NEGO_DT,DISCRP_INI_P, DISCRP_INI_D, DISCRP_ACP_D,  S_MODE, TDD, PMTDT, TDNO1, b.name
+                        ORDER BY ILC_NBR, CCS6"));
+        if (isset($input['from_date']) && isset($input['to_date'])) {
+            if(!empty($input['from_date']) && !empty($input['to_date']))
+            {
+                $imports = collect($imports)->whereBetween('acpdt',[$input['from_date'],$input['to_date']]);
+            }
+        }
+        if (isset($input['from_due_date']) && isset($input['to_due_date'])) {
+            if(!empty($input['from_due_date']) && !empty($input['to_due_date']))
+            {
+                $imports = collect($imports)->whereBetween('duedt',[$input['from_due_date'],$input['to_due_date']]);
+            }
+        }
+        if (isset($input['file_no']) && !empty($input['file_no'])){
+            $imports = collect($imports)->whereIn('fno',$input['file_no']);
+        }
+        if (isset($input['lc_no']) && !empty($input['lc_no'])){
+            $imports = collect($imports)->where('ilc_nbr',$input['lc_no']);
+        }
+        if (isset($input['supplier']) && !empty($input['supplier'])){
+            $imports = collect($imports)->whereIn('supplier',$input['supplier']);
+        }
+
+        $imports = collect($imports)->groupBy('fno',true);
+        $imports = $imports->map(function ($imports) {
+            $sales_contracts = DB::connection('oracle')->table("ELC_numdt")->where('fno',collect($imports)->first()->fno)->get();
+            return [
+                'fno' => collect($imports)->first()->fno,
+                'sales_contracts' => $sales_contracts ? implode(', ',collect($sales_contracts)->pluck('elcno')->all()) : '',
+                'items' => array_values(collect($imports)->all()),
+                'total_value' => $imports->sum('value'),
+            ];
+        });
+        // dd($imports);
+        return $imports;
+    }
+
+
+    public function bank_advise_monitoring($input)
+    {
+        //AND (ACPDT IS NOT NULL OR DUEDT IS NOT NULL)
+        $imports = DB::connection('oracle')
+        ->select(
+                DB::raw("SELECT DISTINCT  FNO, BYR, ILC_NBR, 
+                        a.SUPPLIER, ITEM, SUM(FAB_QTY) FAB_QTY, SUM(PKG)PKG, CCS6, NNDDT,
+                        ACPDT,DUEDT,A.COD, NEGO_DT, DISCRP_INI_P, 
+                        DISCRP_INI_D,DISCRP_ACP_D, SUM(VALUE) VALUE, S_MODE, TDD, PMTDT, TDNO1, b.name
+                        FROM IMPORT a, comp_lb b
+                        WHERE a.supplier=b.cod(+)  and PMTDT IS NULL AND  CCS6 IS NOT NULL AND NNDDT IS NOT NULL AND ILC_NBR<>'FOC' AND ITEM<>'MCH' AND (FNO>'GA905' OR FNO LIKE 'FA%' OR FNO LIKE 'AA%' OR FNO LIKE 'CA%')
+                        GROUP BY FNO, BYR, ILC_NBR, SUPPLIER, ITEM, CCS6, NNDDT,ACPDT, DUEDT,A.COD,NEGO_DT,DISCRP_INI_P, DISCRP_INI_D, DISCRP_ACP_D,  S_MODE, TDD, PMTDT, TDNO1, b.name
+                        ORDER BY ILC_NBR, CCS6"));
+
+        if (isset($input['from_date']) && isset($input['to_date'])) {
+            if(!empty($input['from_date']) && !empty($input['to_date']))
+            {
+                $imports = collect($imports)->whereBetween('nnddt',[$input['from_date'],date('Y-m-d',strtotime('+1 day',strtotime($input['to_date'])))]);
+            }
+        }
+
+        if (isset($input['file_no']) && !empty($input['file_no'])){
+            $imports = collect($imports)->whereIn('fno',$input['file_no']);
+        }
+        if (isset($input['lc_no']) && !empty($input['lc_no'])){
+            $imports = collect($imports)->where('ilc_nbr',$input['lc_no']);
+        }
+        if (isset($input['supplier']) && !empty($input['supplier'])){
+            $imports = collect($imports)->whereIn('supplier',$input['supplier']);
+        }
+
+        $imports = collect($imports)->groupBy('fno',true);
+        // dd($imports);
+        $imports = $imports->map(function ($imports) {
+            $sales_contracts = DB::connection('oracle')->table("ELC_numdt")->where('fno',collect($imports)->first()->fno)->get();
+           
+
+            $import = new stdClass;
+            $import->fno = collect($imports)->first()->fno;
+            // $import->sales_contracts = $sales_contracts ? implode(', ',collect($sales_contracts)->pluck('elcno')->all()) : '';
+            $import->total_value = $imports->sum('value');
+            $items = array_values(collect($imports)->map(function($item){
+
+                $start_date = date('Y-m-d',strtotime($item->nnddt));
+                $end_date = date('Y-m-d',strtotime('+20 days',strtotime($start_date)));
+                if($start_date >= $item->acpdt  && $item->acpdt <= $end_date)
+                {
+                    return $item;
+                }elseif($start_date >= $item->duedt  && $item->duedt <= $end_date){
+                    return $item;
+                }
+                return null;
+            })->filter()->all());
+            if(collect($items)->count() > 0)
+            {
+                $import->items =  $items;
+                $imports = $import;
+                return $imports;
+                // return [
+                //     'fno' => collect($imports)->first()->fno,
+                //     'sales_contracts' => $sales_contracts ? implode(', ',collect($sales_contracts)->pluck('elcno')->all()) : '',
+                //     'items' => array_values(collect($imports)->all()),
+                //     'total_value' => $imports->sum('value'),
+                // ];
+            }
+            return null; 
+           
+        })->filter();
+        // dd($imports);
+        return $imports;
+    }
+    
+
+    public function export_bill_receive($input)
+    {
+        // dd($input);
+        $data = DB::connection('oracle')->table('EXPORT');
+        if (isset($input['from_date']) && isset($input['to_date'])) {
+            if(!empty($input['from_date']) && !empty($input['to_date']))
+            {
+                $data->whereBetween('ship_bill_dt',[$input['from_date'],$input['to_date']]);
+            }
+        }
+        if (isset($input['file_no']) && !empty($input['file_no'])) {
+            $exports->whereIn('fno',$input['file_no']);
+        }
+        $data = collect($data->get())->map(function($q){
+            $q->file_no = $q->fno ?? ''  ;
+            $q->inv_no = $q->invno ?? ''  ;
+            $q->inv_dt = $q->invdt ?  date('Y-m-d',strtotime($q->invdt)) : ''  ;
+            $q->exp_no = $q->expno ?? ''  ;
+            $q->exp_dt = $q->expdt ?  date('Y-m-d',strtotime($q->expdt)) : ''  ;
+            $q->buyer = $q->byr ?? ''  ;
+            $q->bank = $q->bnk ?? ''  ;
+            $q->elc_no = $q->elcno ?? ''  ;
+            $q->qy = $q->qy ?? ''  ;
+            $q->q_cat = $q->qcat ?? ''  ;
+            $q->item = $q->item ?? ''  ;
+            $q->gdes = $q->gdes ?? ''  ;
+            $q->fb_des = $q->fbdes ?? ''  ;
+            $q->pkg = $q->pkg ?? ''  ;
+            $q->weight = $q->weight ?? ''  ;
+            $q->cbm = $q->cbm ?? ''  ;
+            $q->mode = $q->smode ?? ''  ;
+            $q->value = $q->value ?? ''  ;
+            $q->dest = $q->dest ?? ''  ;
+            $q->qty = $q->qty ?? ''  ;
+            $q->ex_fty = $q->ex_fty ?  date('Y-m-d',strtotime($q->ex_fty)) : ''  ;
+            $q->stfg = $q->stfg ?  date('Y-m-d',strtotime($q->stfg)) : ''  ;
+            $q->vsl1 = $q->vsl1 ?? ''  ;
+            $q->eta_bd = $q->eta_bd ?? ''  ;
+            $q->etd_bd = $q->etd_bd ?? ''  ;
+            $q->sco1 = $q->sco1 ?? ''  ;
+            $q->tdn1 = $q->tdn1 ?? ''  ;
+            $q->td1dt = $q->td1dt ?  date('Y-m-d',strtotime($q->td1dt)) : ''  ;
+            $q->sco2 = $q->sco2 ?? ''  ;
+            $q->tdn2 = $q->tdn2 ?? ''  ;
+            $q->td2_dt = $q->td2dt ?? ''  ;
+            $q->hub = $q->hub ?? ''  ;
+            $q->vsl2 = $q->vsl2 ?? ''  ;
+            $q->etd_hub = $q->etd_hub ?  date('Y-m-d',strtotime($q->etd_hub)) : ''  ;
+            $q->eta_dest = $q->eta_dest ?  date('Y-m-d',strtotime($q->eta_dest)) : ''  ;
+            $q->doc2consol = $q->doc2consol ?  date('Y-m-d',strtotime($q->doc2consol)) : ''  ;
+            $q->tdrdt = $q->tdrdt ?? ''  ;
+            $q->icrd = $q->icrd ?? ''  ;
+            $q->ds_la = $q->ds_la ?? ''  ;
+            $q->la_rd = $q->la_rd ?? ''  ;
+            $q->vrd = $q->vrd ?? ''  ;
+            $q->visa_no = $q->visano ?? ''  ;
+            $q->bsd = $q->bsd ?  date('Y-m-d',strtotime($q->bsd)) : ''  ;
+            $q->input_dt = $q->inputdt ?  date('Y-m-d',strtotime($q->inputdt)) : ''  ;
+            $q->user_id = $q->userid ?? ''  ;
+            $q->cus_noting = $q->cus_noting ?  date('Y-m-d',strtotime($q->cus_noting)) : ''  ;
+            $q->vsl_berth = $q->vsl_berth ?  date('Y-m-d',strtotime($q->vsl_berth)) : ''  ;
+            $q->vsl_sail = $q->vsl_sail ?  date('Y-m-d',strtotime($q->vsl_sail)) : ''  ;
+            $q->shp_dt = $q->shp_dt ?  date('Y-m-d',strtotime($q->shp_dt)) : ''  ;
+            $q->shpline = $q->shpline ?? ''  ;
+            $q->ship_bill_no = $q->ship_bill_no ?? ''  ;
+            $q->ship_bill_dt = $q->ship_bill_dt ?  date('Y-m-d',strtotime($q->ship_bill_dt)) : ''  ;
+            $q->pb_pg_no = $q->pb_pg_no ?? ''  ;
+            $q->pb_vl_no = $q->pb_vl_no ?? ''  ;
+            $q->doc_sub_2_byr = $q->doc_sub_2_byr ?  date('Y-m-d',strtotime($q->doc_sub_2_byr)) : ''  ;
+            $q->ex_dt = $q->ex_dt ?? ''  ;
+            $q->cnf_bill_rcv_dt = $q->cnf_bill_rcv_dt ?? ''  ;
+            $q->billno = $q->billno ?? ''  ;
+            $q->neg_col_dt = $q->negcoldt ?  date('Y-m-d',strtotime($q->negcoldt)) : ''  ;
+            $q->dhl_no_bnk = $q->dhlno_bnk ?? ''  ;
+            $q->dhl_dt_bnk = $q->dhldt_bnk ?  date('Y-m-d',strtotime($q->dhldt_bnk)) : ''  ;
+            $q->discrp_dt = $q->discrpdt ?  date('Y-m-d',strtotime($q->discrpdt)) : ''  ;
+            $q->rdt = $q->rdt ?  date('Y-m-d',strtotime($q->rdt)) : ''  ;
+            $q->ram = $q->ram ??  '';
+            $q->exrate = $q->exrate ?? ''  ;
+            $q->fc_amt = $q->fcamt ?? ''  ;
+            $q->st_dt = $q->st_dt ?  date('Y-m-d',strtotime($q->st_dt)) : ''  ;
+            $q->epz = $q->epz ?? ''  ;
+            $q->remrks = $q->remrks ?? ''  ;
+            return $q;
+        });
+        return $data;
+    }
+
+
+    public function export_bill_receive_summary($input)
+    {
+        // dd($input);
+        $from_date = date('Y-01-01');
+        if (isset($input['from_date']) && !empty($input['from_date'])) {
+            $from_date = $input['from_date'];
+        }
+        $exports = DB::connection('oracle')->table('EXPORT')
+        ->where('value','>',0)
+        ->whereNoTNull('vsl_sail')
+        ->whereDate('vsl_sail','>=',$from_date);
+        if (isset($input['file_no']) && !empty($input['file_no'])) {
+            $exports->whereIn('fno',$input['file_no']);
+        }
+        if (isset($input['inv_no']) && !empty($input['inv_no'])) {
+            $exports->where('invno',$input['inv_no']);
+        }
+
+        $exports = $exports->get();
+        // dd($exports);
+        $exports = collect($exports)->groupBy('fno',true);
+        $exports = $exports->map(function ($exports) {
+            return [
+                'fno' => collect($exports)->first()->fno,
+                'buyer' => collect($exports)->first()->byr,
+                'bank' => collect($exports)->first()->bnk,
+                'items' => array_values(collect($exports)->map(function($q){
+                    $buyer_ageing_day = DB::connection('oracle')->table("BYER_PAYMENT_PLAN")->where('buyer_name',$q->byr)->first();
+                    $q->expected_estimate_date = $buyer_ageing_day ? (!empty($buyer_ageing_day->ageing) ? date('Y-m-d',strtotime('+'.$buyer_ageing_day->ageing.' days',strtotime($q->vsl_sail))) : '') : '';
+                    return $q;
+                })->all()), 
+                'total_value' => $exports->sum('value'),
+            ];
+        });
+        // dd($exports);
+        return $exports;
+    }
 
 }

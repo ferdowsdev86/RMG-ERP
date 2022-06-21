@@ -256,7 +256,7 @@
                             </div>
 
                             <!-- Start :: Year Input Box -->
-                            <div class="form-group has-float-label has-required select-search-group" v-if="yearSection">
+                            <div class="form-group has-float-label select-search-group" :class="fields.report_type === 'load_vs_capacity' ? 'has-required' : ''" v-if="yearSection">
                                 <input type="year" id="year" v-model="fields.year" placeholder="Enter year"
                                     required="required" autocomplete="off" class="report_date year form-control" />
                                 <label for="year">Year</label>

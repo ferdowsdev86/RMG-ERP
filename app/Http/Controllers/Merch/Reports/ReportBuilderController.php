@@ -565,6 +565,29 @@ class ReportBuilderController extends Controller
 
     protected function productionStatusReportData()
     {
+        dd(DB::table('production_infos as a')
+        ->select(
+            'a.mbm_order',
+            'a.unit',
+            'a.buyer',
+            'a.style',
+            'a.item',
+            'a.po',
+            'a.del_date',
+            'a.po_qty',
+            DB::raw('SUM(a.day_cut) as total_cut'),
+            DB::raw('SUM(a.sew_output) as total_sew'),
+            DB::raw('SUM(a.wash_send) as wash_send'),
+            DB::raw('SUM(a.wash_received) as wash_received'),
+            DB::raw('SUM(a.fns_output) as fns_output'),
+            DB::raw('SUM(a.pack_qty) as pack_qty'),
+            DB::raw('SUM(a.ship_qty) as ship_qty')
+        )->where('buyer','H&M')
+        ->whereBetween('del_date',['2022-06-01','2022-06-30'])
+        ->groupBy(['a.mbm_order', 'a.unit', 'a.buyer', 'a.style', 'a.item', 'a.po', 'a.del_date', 'a.po_qty'])
+        ->orderBy('a.del_date', 'desc')
+        ->get());
+
         return collect(DB::table('production_infos as a')
             ->select(
                 'a.mbm_order',
@@ -725,6 +748,7 @@ class ReportBuilderController extends Controller
                             )
                             ->leftJoin('byr_info as b', 'a.byr', '=', 'b.byr')
                             ->leftJoin('style_information as s', 'a.auto_code', '=', 's.auto_code')
+                            ->whereNull('a.erp_id')
                             ->orderBy('a.yr', 'desc')
                             ->orderBy('a.mon', 'desc')
                             ->get();

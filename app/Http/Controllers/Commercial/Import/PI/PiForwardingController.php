@@ -8,11 +8,11 @@ use DB, ACL, DataTables, Auth, Validator;
 use Carbon\Carbon;
 
 class PiForwardingController extends Controller
-{    
+{
 
   public function createlist()
-    {     
-      return view ('commercial/import/pi/pi_forwarding');     
+    {
+      return view ('commercial/import/pi/pi_forwarding');
     }
 
 
@@ -48,9 +48,9 @@ class PiForwardingController extends Controller
                       // ->where('hr_unit_short_name',$data[0]->hr_unit_short_name)
                       // ->where('sup_name',$data[0]->sup_name)
                       ->pluck('pi_no', 'pi_master_id');
-                
+
                   $data = collect($data)->map(function($q) use ($GetPiNo){
-                    $q->forwarding_status=$GetPiNo[$q->id]??'NO';         
+                    $q->forwarding_status=$GetPiNo[$q->id]??'NO';
                     return $q;
                   });
             }
@@ -82,7 +82,7 @@ class PiForwardingController extends Controller
 
 
  public function showForm(Request $request,$id)
-    {  
+    {
 
 
         $paymentTypeList= DB::table('mbmcomm.setup_lc_payment_type')->orderBy('type_name','asc') ->pluck('type_name', 'id');
@@ -132,16 +132,16 @@ class PiForwardingController extends Controller
                   ->groupBy('a.pi_no','a.pi_date','a.pi_category' ,'a.ship_mode' ,'a.currency','a.id')
                   ->orderBy('a.pi_no','asc')
                   ->get();
-      // dd($PiQuantity); 
+      // dd($PiQuantity);
       return view('commercial/import/pi/pi_forwarding_create_form',compact('paymentTypeList','incoterm_List',
         'period_List','from_the_date_of','lc_type_list','PiMasterData','CurrencyId','PiQuantity'));
-      
+
     }
 
 
     public function getpidtldata(Request $request)
     {
-       
+
       if ($request->id!=='null'){
        $PiDetails= DB::table('mbm_hr_merch.mr_pi_details_view AS a')
                   ->whereIn('a.id', $request->id)
@@ -197,7 +197,7 @@ class PiForwardingController extends Controller
         $PiForChildDataCheque= DB::table('mbmcomm.pi_forwarding_child')
                               ->whereIn('pi_master_id', $request->keep)
                               ->count('id');
-                   
+
                             if ($PiForChildDataCheque>0){
                               return [
                                 'type' => 'error',
@@ -240,9 +240,9 @@ class PiForwardingController extends Controller
         $last_id=DB::getPdo()->lastInsertId();
 
 
-        foreach ($PiMasterData as $key => $value) { 
+        foreach ($PiMasterData as $key => $value) {
 
-          DB::table('mbmcomm.pi_forwarding_child')->insert([ 
+          DB::table('mbmcomm.pi_forwarding_child')->insert([
             'pi_master_id'=> $value->id,
             'pi_forwarding_master_id'=> $last_id,
             'created_by'=> auth()->user()->id,
@@ -274,7 +274,26 @@ class PiForwardingController extends Controller
 
   public function pifowdinglist()
     {
-         return view ('commercial/import/pi/pi_forwarding_list');
+        $data = DB::table('cm_pi_master as a')
+                ->leftJoin('mr_supplier as b','a.mr_supplier_sup_id','b.sup_id')
+				->select([
+					'a.id',
+					'a.pi_no',
+					'a.mr_supplier_sup_id',
+					'a.total_pi_qty',
+					'a.pi_category',
+					'a.ship_mode',
+					'a.ship_mode',
+					'a.pi_date',
+					'a.pi_status',
+                    'b.sup_name as supplier'
+				])
+
+				->orderBy('a.id','DESC')
+				->get();
+
+
+         return view ('commercial/import/pi/pi_forwarding_list', compact('data'));
     }
 
 
@@ -323,13 +342,13 @@ class PiForwardingController extends Controller
                 ->groupBy('id')
                 ->pluck('pi_no', 'id');
 
-              
+
             $data = collect($data)->map(function($q) use ($GetPiNo){
-              $q->pi_no=$GetPiNo[$q->id]??'';         
+              $q->pi_no=$GetPiNo[$q->id]??'';
               return $q;
             });
             }
-            
+
         return DataTables::of($data)
           ->addIndexColumn()
           ->editColumn('sup_name', function($data){
@@ -341,7 +360,7 @@ class PiForwardingController extends Controller
           ->rawColumns(['sup_name','ref_no'])
           ->make(true);
 
-             
+
 
 
 
@@ -416,7 +435,7 @@ class PiForwardingController extends Controller
             ->get();
 
 
-            $PiFowardingId = array_column($PiFowardingChild->toArray(), 'pi_master_id'); 
+            $PiFowardingId = array_column($PiFowardingChild->toArray(), 'pi_master_id');
 
 
             $PiQuantity= DB::table('mbm_hr_merch.mr_pi_details_view AS a')
@@ -448,7 +467,7 @@ class PiForwardingController extends Controller
             return back();
           }
 
-          
+
 
         }
 
@@ -497,7 +516,7 @@ public function updateForm (Request $request){
         // $PiForChildDataCheque= DB::table('mbmcomm.pi_forwarding_child')
         //                       ->whereIn('pi_master_id', $request->keep)
         //                       ->count('id');
-                   
+
         //                     if ($PiForChildDataCheque>0){
         //                       return [
         //                         'type' => 'error',
@@ -546,7 +565,7 @@ public function updateForm (Request $request){
                         ->delete();
 
 
-                    foreach ($PiMasterData as $key => $value) { 
+                    foreach ($PiMasterData as $key => $value) {
                                 DB::table('mbmcomm.pi_forwarding_child')
                                           ->updateOrInsert(
                                                           [
@@ -575,7 +594,7 @@ public function updateForm (Request $request){
           'msg' => $e->getMessage()
         ];
       }
-  
+
 }
 
 
@@ -589,7 +608,7 @@ public function delete($id)
                 $delete=DB::table('mbmcomm.pi_forwarding_child')
                 ->where('pi_forwarding_master_id',$id)
                 ->delete();
-     
+
 
 
                 $delete=DB::table('mbmcomm.pi_forwarding_master')
@@ -603,7 +622,7 @@ public function delete($id)
                   'msg' => 'Delete Successful'
                 ];
 
-                
+
 
               } catch (\Exception $e) {
                 DB::rollback();

@@ -362,7 +362,7 @@
                                         <template v-else>
                                             <template v-for="(file, key) in resultData">
                                                 <tr :key="key+'1'">
-                                                    <td colspan="10"><b>File No.: {{file.fno}}</b></td>
+                                                    <td colspan="12"><b>File No.: {{file.fno}}</b></td>
                                                     <!-- <td colspan="7"><b>Sales Contracts: </b> {{file.sales_contracts}}</td> -->
                                                 </tr>
                                                 <tr :key="key+'2'">
@@ -375,8 +375,8 @@
                                                     <td class="text-center"><b>MOD</b></td>
                                                     <td class="text-center"><b>UP</b></td>
                                                     <td class="text-center"><b>NND Date</b></td>
-                                                    <!-- <td class="text-center"><b>Accept Date</b></td>
-                                                    <td class="text-center"><b>Due Date</b></td> -->
+                                                    <td class="text-center"><b>Accept Date</b></td>
+                                                    <td class="text-center"><b>Due Date</b></td>
                                                     <td class="text-right"><b>Value</b></td>
                                                 </tr>
                                                 <template v-for="(item, lckey) in file.items">
@@ -390,13 +390,13 @@
                                                         <td class="text-center">{{item.s_mode}}</td>
                                                         <td class="text-center">{{item.up}}</td>
                                                         <td class="text-center">{{ dateFormat(item.nnddt) }}</td>
-                                                        <!-- <td class="text-center">{{ dateFormat(item.acpdt) }}</td>
-                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td> -->
+                                                        <td class="text-center">{{ dateFormat(item.acpdt) }}</td>
+                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td>
                                                         <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
                                                     </tr>
                                                 </template>
                                                 <tr :key="key+'4'" class="bg-secondary text-white">
-                                                    <td colspan="9"><b>Total Due</b></td>
+                                                    <td colspan="11"><b>Total Due</b></td>
                                                     <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
                                                 </tr>
                                             </template>
@@ -770,7 +770,11 @@ export default {
             clientHeight: 0,
             urldata: "",
             staticReports: [
-                "import_bill_due_summary","export_bill_receive_summary","bank_advise_monitoring"
+                "import_bill_due_summary",
+                "export_bill_receive_summary",
+                "bank_advise_monitoring",
+                "fund_position_summary",
+                "fund_position_details"
             ],
         };
     },

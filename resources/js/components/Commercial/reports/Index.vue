@@ -260,6 +260,8 @@ export default {
         { key: "Export Bill Receive", value: "export_bill_receive" },
         { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
         { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
+        { key: "Fund Position Summary", value: "fund_position_summary" },
+        { key: "Fund Position Details", value: "fund_position_details" },
       ],
     };
   },

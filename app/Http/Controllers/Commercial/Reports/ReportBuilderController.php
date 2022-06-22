@@ -32,6 +32,13 @@ class ReportBuilderController extends Controller
         //                 AND (FNO>'GA905' OR FNO LIKE 'FA%' OR FNO LIKE 'AA%' OR FNO LIKE 'CA%')
         //                 GROUP BY FNO, BYR, ILC_NBR, SUPPLIER, ITEM, CCS6, NNDDT,ACPDT, DUEDT,A.COD,NEGO_DT,DISCRP_INI_P, DISCRP_INI_D, DISCRP_ACP_D,  S_MODE, TDD, PMTDT, TDNO1, b.name
         //                 ORDER BY ILC_NBR, CCS6")))->whereBetween('nnddt',['2018-09-02','2018-09-03']));
+
+        // $exports = DB::connection('oracle')
+        // ->table('EXPORT as e')
+        // ->leftJoin('BYER_PAYMENT_PLAN as b','a.byr','=','b.buyer_name')
+        // ->where('value','>',0)
+        // ->whereNoTNull('vsl_sail')
+        // ->selectRaw('e.*,b.ageing,')
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -268,12 +275,13 @@ class ReportBuilderController extends Controller
             $import->total_value = $imports->sum('value');
             $items = array_values(collect($imports)->map(function($item){
 
-                $start_date = date('Y-m-d',strtotime($item->nnddt));
+                // $start_date = date('Y-m-d',strtotime($item->nnddt));
+                $start_date = date('Y-m-d',strtotime('+3 days',strtotime($item->nnddt)));
                 $end_date = date('Y-m-d',strtotime('+20 days',strtotime($start_date)));
-                if($start_date >= $item->acpdt  && $item->acpdt <= $end_date)
+                if(!$start_date >= $item->acpdt  && !$item->acpdt <= $end_date)
                 {
                     return $item;
-                }elseif($start_date >= $item->duedt  && $item->duedt <= $end_date){
+                }elseif(!$start_date >= $item->duedt  && !$item->duedt <= $end_date){
                     return $item;
                 }
                 return null;
@@ -423,6 +431,32 @@ class ReportBuilderController extends Controller
         });
         // dd($exports);
         return $exports;
+    }
+
+    public function fund_position_summary($input)
+    {
+
+    }
+
+    public function fund_position_details($input)
+    {
+        // $exports = DB::connection('oracle')->table('EXPORT')
+        // ->where('value','>',0)
+        // ->whereNoTNull('vsl_sail')
+        // ->whereDate('vsl_sail','>=',$from_date);
+        // $exports = $exports->map(function ($exports) {
+        //     return [
+        //         'fno' => collect($exports)->first()->fno,
+        //         'buyer' => collect($exports)->first()->byr,
+        //         'bank' => collect($exports)->first()->bnk,
+        //         'items' => array_values(collect($exports)->map(function($q){
+        //             $buyer_ageing_day = DB::connection('oracle')->table("BYER_PAYMENT_PLAN")->where('buyer_name',$q->byr)->first();
+        //             $q->expected_estimate_date = $buyer_ageing_day ? (!empty($buyer_ageing_day->ageing) ? date('Y-m-d',strtotime('+'.$buyer_ageing_day->ageing.' days',strtotime($q->vsl_sail))) : '') : '';
+        //             return $q;
+        //         })->all()), 
+        //         'total_value' => $exports->sum('value'),
+        //     ];
+        // });
     }
 
 }

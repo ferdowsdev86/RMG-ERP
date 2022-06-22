@@ -87,9 +87,16 @@
 		                        	<option value="{{ $key}}">{{ $buyerList}}</option>
 			                        @endforeach
 			                        </select> --}}
-                                    <input type="text" name="mr_buyer_b_id" id="buyer_id" class="form-control disabled-input" value="{{ reset($bookingIdWise)->b_name }}" readonly/>
+									<input type="text" name="mr_buyer_b_id" id="buyer_id" class="form-control disabled-input" value="{{ reset($bookingIdWise)->b_name }}" readonly/>
 			                        <label for="buyer_id">Buyer</label>
+                                    
 			                    </div>    
+								@if($booking_master->team_id)
+		                        <div class="form-group has-float-label has-required select-search-group">
+                                    <input type="text" name="mr_team_id" id="mr_team_id" class="form-control disabled-input" value="{{ $booking_master->team_name }}" readonly/>
+			                        <label for="buyer_id">Team</label>
+			                    </div>    
+								@endif
 
 
 			                               

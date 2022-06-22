@@ -298,99 +298,104 @@
 @push('js')
 <script type="text/javascript">
 	$(document).on('click', '#saveBtn', function(event) {
+		if(Date.parse($('#delivery-date').val()) < Date.parse($('#pcd-date').val()))
+		{
+			$.notify('Delivery date must be greater than to pcd date','error');
+		}else{
+			var curStep = jQuery(this).closest("#orderForm"),
+			curInputs = curStep.find("input[type='text'], input[type='number'],input[type='hidden'],input[type='date'], input[type='month'],input[type='checkbox'],input[type='radio'],textarea,select"),
+			isValid = true;
 
-	  var curStep = jQuery(this).closest("#orderForm"),
-	    curInputs = curStep.find("input[type='text'], input[type='number'],input[type='hidden'],input[type='date'], input[type='month'],input[type='checkbox'],input[type='radio'],textarea,select"),
-	    isValid = true;
+			$(".form-group").removeClass("has-error");
+			for (var i = 0; i < curInputs.length; i++) {
+				if (!curInputs[i].validity.valid) {
+				isValid = false;
+				$(curInputs[i]).closest(".form-group").addClass("has-error");
+				}
+			}
 
-	  $(".form-group").removeClass("has-error");
-	  for (var i = 0; i < curInputs.length; i++) {
-	    if (!curInputs[i].validity.valid) {
-	      isValid = false;
-	      $(curInputs[i]).closest(".form-group").addClass("has-error");
-	    }
-	  }
+			// check order qty
+			if($("#order-qty").val() < 1){
+				$("#order-qty").notify('Order quantity is at least more than 0', 'error');
+				return false;
+			}
 
-	  // check order qty
-	  if($("#order-qty").val() < 1){
-	  	$("#order-qty").notify('Order quantity is at least more than 0', 'error');
-	  	return false;
-	  }
+			// check reservation order qty
+			if(parseInt($("#order-qty").val()) > parseInt($("#res-quantity").val())){
+				$("#res-quantity").notify('Order quantity not longer reservation quantity', 'error');
+				return false;
+			}
 
-	  // check reservation order qty
-	  if(parseInt($("#order-qty").val()) > parseInt($("#res-quantity").val())){
-	  	$("#res-quantity").notify('Order quantity not longer reservation quantity', 'error');
-	  	return false;
-	  }
+			$("#app-loader").show();
+			if (isValid){
+				$.ajax({
+					type: 'POST',
+					url: '{{ url("merch/orders") }}',
+					data: curInputs.serialize(), // serializes the form's elements.
+					success: function(response)
+					{
+					$("#app-loader").hide();
+					$.notify(response.message, response.type);
 
-	  $("#app-loader").show();
-	  if (isValid){
-	     $.ajax({
-	        type: 'POST',
-	        url: '{{ url("merch/orders") }}',
-	        data: curInputs.serialize(), // serializes the form's elements.
-	        success: function(response)
-	        {
-	          $("#app-loader").hide();
-	          $.notify(response.message, response.type);
+					if(response.type === 'success'){
+						setTimeout(function(){
+						window.location.href=response.url;
+						}, 1000);
+					}
 
-	          if(response.type === 'success'){
-	            setTimeout(function(){
-	              window.location.href=response.url;
-	            }, 1000);
-	          }
+					if(response.type === 'error' && response.stl_size_group === 'not found'){
+						var buyer = $("#buyer_id").val();
+						if (buyer == "") {
+							$(this).notify("Buyer Not found!", 'error');
+						} else {
+							var prd_type_id = $("#product-type-id").val();
+							if (prd_type_id == "") {
+								$(this).notify("Please select Product Type first!", 'error');
+							} else {
+								$(".preview-small").addClass('right-modal-width');
+								$('#right_modal_item').modal('show');
+								$('#modal-title-right').html('Size Group');
+								$("#content-result").html(loaderContent);
+								$.ajax({
+									url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
+										prd_type_id,
+									type: 'get',
+									dataType: 'json',
+									success: function(data) {
+										$('#content-result').html(data);
+									},
+									error: function() {
+										console.log('failed...');
+									}
+								});
+							}
+						}
 
-              if(response.type === 'error' && response.stl_size_group === 'not found'){
-                var buyer = $("#buyer_id").val();
-                if (buyer == "") {
-                    $(this).notify("Buyer Not found!", 'error');
-                } else {
-                    var prd_type_id = $("#product-type-id").val();
-                    if (prd_type_id == "") {
-                        $(this).notify("Please select Product Type first!", 'error');
-                    } else {
-                        $(".preview-small").addClass('right-modal-width');
-                        $('#right_modal_item').modal('show');
-                        $('#modal-title-right').html('Size Group');
-                        $("#content-result").html(loaderContent);
-                        $.ajax({
-                            url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
-                                prd_type_id,
-                            type: 'get',
-                            dataType: 'json',
-                            success: function(data) {
-                                $('#content-result').html(data);
-                            },
-                            error: function() {
-                                alert('failed...');
-                            }
-                        });
-                    }
-                }
+					}
+					},
+					error: function (reject) {
+					$("#app-loader").hide();
+					if( reject.status === 400) {
+						var data = $.parseJSON(reject.responseText);
+						$.notify(data.message, data.type);
+					}else if(reject.status === 422){
+						var data = $.parseJSON(reject.responseText);
+						var errors = data.errors;
+						// console.log(errors);
+						for (var key in errors) {
+						var value = errors[key];
+						$.notify(value[0], 'error');
+						}
 
-	          }
-	        },
-	        error: function (reject) {
-	          $("#app-loader").hide();
-	          if( reject.status === 400) {
-	              var data = $.parseJSON(reject.responseText);
-	              $.notify(data.message, data.type);
-	          }else if(reject.status === 422){
-	            var data = $.parseJSON(reject.responseText);
-	            var errors = data.errors;
-	            // console.log(errors);
-	            for (var key in errors) {
-	              var value = errors[key];
-	              $.notify(value[0], 'error');
-	            }
+					}
+					}
+				});
+			}else{
+				$("#app-loader").hide();
+				$.notify("Some field are required", 'error');
+			}
+		}
 
-	          }
-	        }
-	     });
-	  }else{
-	      $("#app-loader").hide();
-	      $.notify("Some field are required", 'error');
-	  }
 	});
 
 	$(document).on('keyup', '.sah_cal', function(){

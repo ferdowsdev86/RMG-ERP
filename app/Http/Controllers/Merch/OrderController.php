@@ -87,7 +87,7 @@ class OrderController extends Controller
 
             return view('merch.order.create', compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList', 'reservation'));
         }
-       
+
 
         return view('merch.order.create');
     }
@@ -185,7 +185,8 @@ class OrderController extends Controller
                 $data['message'] = "Order Already Exists";
                 return response()->json($data);
             }
-
+            $style = Style::find($input['mr_style_stl_id']);
+            $input['mr_team_id'] = $style->mr_team_id ?? null;
             $orderId = OrderEntry::create($input)->order_id;
 
             $tna_libraries = TnaLibrary::whereBetween('id',[2,11])->get();
@@ -472,8 +473,8 @@ class OrderController extends Controller
 
                     $planner_mail_data = [
                     'mail_subject' => 'Buyer '.$mail_notification_data['buyer'].' Order Unit Change Approval Notification - '.$mail_notification_data['order_code'],
-                    'mail_body' => 'This is to inform you that Order No. <b>"'.$mail_notification_data['order_code'].'"</b> of the buyer 
-                    <b>'.$mail_notification_data['buyer'].'</b> requested to change the unit from <b>'.$mail_notification_data['from_unit'].'</b> to 
+                    'mail_body' => 'This is to inform you that Order No. <b>"'.$mail_notification_data['order_code'].'"</b> of the buyer
+                    <b>'.$mail_notification_data['buyer'].'</b> requested to change the unit from <b>'.$mail_notification_data['from_unit'].'</b> to
                     <b>'.$mail_notification_data['to_unit'].'</b>.'
                     ];
 
@@ -716,7 +717,7 @@ class OrderController extends Controller
             ->make(true);
     }
 
-    
+
 
     public function approvalHistory(int $order_id,int $type)
     {
@@ -938,7 +939,10 @@ class OrderController extends Controller
     {
         DB::beginTransaction();
         try {
-            DB::table('mr_stl_size_group')->insert(['mr_product_size_group_id' => $request->mr_product_size_group_id, 'mr_style_stl_id' => $request->mr_style_stl_id]);
+            DB::table('mr_stl_size_group')->updateOrInsert(
+                ['mr_style_stl_id' => $request->mr_style_stl_id],
+                ['mr_product_size_group_id' => $request->mr_product_size_group_id]
+            );
 
             $data['message'] = "Size Group add Successfully.";
             $data['type'] = 'success';
@@ -948,6 +952,7 @@ class OrderController extends Controller
             DB::rollback();
             $bug = $e->getMessage();
             $data['message'] = $bug;
+            $data['type'] = 'error';
             return response()->json($data);
         }
     }

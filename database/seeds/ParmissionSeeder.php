@@ -10,7 +10,7 @@ class ParmissionSeeder extends Seeder
      * @return void
      */
 
-     
+
     public function run()
     {
         //merchandisisn permission
@@ -528,7 +528,7 @@ class ParmissionSeeder extends Seeder
                 'created_at' => now()->toDateTimeString(),
                 'updated_at' => now()->toDateTimeString(),
             ],
-            
+
             [
                 'name' => 'Load Vs Capacity',
                 'guard_name' => 'web',
@@ -898,10 +898,10 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
-                'name' => 'TNA Template List',
+                'name' => 'Sample Production',
                 'guard_name' => 'web',
                 'module' => 'Merchandising',
-                'groups' => 'Setup',
+                'groups' => 'Sample',
                 'created_at' => now()->toDateTimeString(),
                 'updated_at' => now()->toDateTimeString(),
             ]
@@ -1075,7 +1075,7 @@ class ParmissionSeeder extends Seeder
         //         'groups' => 'Setup',
         //         'created_at' => now()->toDateTimeString(),
         //         'updated_at' => now()->toDateTimeString(),
-        //     ],            
+        //     ],
         //     [
         //         'name' => 'Store Supplier List',
         //         'guard_name' => 'web',
@@ -1091,7 +1091,7 @@ class ParmissionSeeder extends Seeder
         //         'groups' => 'Setup',
         //         'created_at' => now()->toDateTimeString(),
         //         'updated_at' => now()->toDateTimeString(),
-        //     ],            
+        //     ],
         //     [
         //         'name' => 'Store Category List',
         //         'guard_name' => 'web',
@@ -1107,7 +1107,7 @@ class ParmissionSeeder extends Seeder
         //         'groups' => 'Setup',
         //         'created_at' => now()->toDateTimeString(),
         //         'updated_at' => now()->toDateTimeString(),
-        //     ],            
+        //     ],
         //     [
         //         'name' => 'Store Sub Category List',
         //         'guard_name' => 'web',
@@ -1123,7 +1123,7 @@ class ParmissionSeeder extends Seeder
         //         'groups' => 'Setup',
         //         'created_at' => now()->toDateTimeString(),
         //         'updated_at' => now()->toDateTimeString(),
-        //     ],            
+        //     ],
         //     [
         //         'name' => 'Store Item List',
         //         'guard_name' => 'web',
@@ -1139,7 +1139,7 @@ class ParmissionSeeder extends Seeder
         //         'groups' => 'Setup',
         //         'created_at' => now()->toDateTimeString(),
         //         'updated_at' => now()->toDateTimeString(),
-        //     ],            
+        //     ],
         //     [
         //         'name' => 'Rack List',
         //         'guard_name' => 'web',
@@ -1150,10 +1150,10 @@ class ParmissionSeeder extends Seeder
         //     ]
         // ];
 
-        
+
         for($i=0;$i < count($data) ; $i++){
             DB::table('permissions')->insert($data[$i]);
-            
+
         }
     }
 }

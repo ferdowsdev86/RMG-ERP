@@ -63,9 +63,15 @@ class Style extends Model
 
     public static function getStyleIdWiseStyleInfo($id, $selectedField)
     {
-        $query = DB::table("mr_style")
-            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-            ->where("stl_id", $id);
+        $query = DB::table("mr_style");
+        if(!login_user_team()->isEmpty())
+        {
+            $query->whereIn('mr_team_id',login_user_team());
+        }else{
+            $query->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        }
+            // ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+            $query->where("stl_id", $id);
         if($selectedField != 'all'){
             $query->select($selectedField);
         }

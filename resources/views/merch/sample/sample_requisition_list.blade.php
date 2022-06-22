@@ -67,7 +67,7 @@
                             style="overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
-                                    <th>Sl.</th>
+                                    <th>Sample</th>
                                     <th>Buyer</th>
                                     <th>Product</th>
                                     <th>Description</th>
@@ -271,8 +271,8 @@
                         }
                     ],
                     columns: [{
-                            data: 'DT_RowIndex',
-                            name: 'DT_RowIndex'
+                            data: 'smp_id',
+                            name: 'smp_id'
                         },
                         {
                             data: 'buyer',

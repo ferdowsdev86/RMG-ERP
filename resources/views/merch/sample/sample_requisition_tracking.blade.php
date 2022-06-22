@@ -193,9 +193,15 @@
                                 <ul class="iq-timeline">
                                     @if(count($item) > 0)
                                         @foreach ($item as $status)
-                                            <li>
-                                                <div class="timeline-dots"></div>
-                                                <h6 class="float-left mb-1">
+                                            @php
+                                                $fail_color_status=false;
+                                                if($status->status!='1'){
+                                                    $fail_color_status=true;
+                                                }
+                                            @endphp
+                                            <li <?php print($fail_color_status?'style="color: red;"':''); ?>>
+                                                <div class="timeline-dots" <?php print($fail_color_status?'style="border: 3px solid red;"':''); ?>></div>
+                                                <h6 class="float-left mb-1" <?php print($fail_color_status?'style="color: red;"':''); ?>>
                                                     @if ($key==1)
                                                         {{($status->status=='1')?'Available':'Unavailable'}}
                                                     @elseif ($key==2)
@@ -258,9 +264,15 @@
                             <ul class="iq-timeline">
                                 @if(count($bulk_p) > 0)
                                     @foreach ($bulk_p as $status)
-                                        <li>
-                                            <div class="timeline-dots"></div>
-                                            <h6 class="float-left mb-1">
+                                        @php
+                                            $fail_color_status=false;
+                                            if($status->status!='1'){
+                                                $fail_color_status=true;
+                                            }
+                                        @endphp
+                                        <li <?php print($fail_color_status?'style="color: red;"':''); ?>>
+                                            <div class="timeline-dots" <?php print($fail_color_status?'style="border: 3px solid red;"':''); ?>></div>
+                                            <h6 class="float-left mb-1" <?php print($fail_color_status?'style="color: red;"':''); ?>>
                                                 @if($status->status=='1')
                                                     Completed
                                                 @elseif ($status->status=='0')
@@ -294,9 +306,15 @@
                                 <ul class="iq-timeline">
                                     @if(count($status) > 0)
                                         @foreach ($status as $item)
-                                            <li>
-                                                <div class="timeline-dots"></div>
-                                                <h6 class="float-left mb-1">{{$item->status=='1'?'Pass':'Fail'}}</h6>
+                                            @php
+                                                $fail_color_status=false;
+                                                if($item->status!='1'){
+                                                    $fail_color_status=true;
+                                                }
+                                            @endphp
+                                            <li <?php print($fail_color_status?'style="color: red;"':''); ?>>
+                                                <div class="timeline-dots" <?php print($fail_color_status?'style="border: 3px solid red;"':''); ?>></div>
+                                                <h6 class="float-left mb-1" <?php print($fail_color_status?'style="color: red;"':''); ?>>{{$item->status=='1'?'Pass':'Fail'}}</h6>
                                                 <small class="float-right mt-1">{{date('d F, Y',strtotime($item->created_at))}}</small>
                                                 <div class="d-inline-block w-100">
                                                     <p>{{$item->comment}}</p>

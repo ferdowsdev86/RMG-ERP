@@ -189,7 +189,7 @@
                             <!-- End :: Order Delivery Date -->
 
                             <!-- Start :: PO Number Input Box -->
-                            <div class="form-group has-float-label select-search-group" v-if="poSection">
+                            <div class="form-group has-float-label select-search-group" :class="fields.report_type === 'po_cutting_sheet' ? 'has-required' : ''" v-if="poSection">
                                 <input type="po_no" id="po_no" v-model="fields.po_no" placeholder="Enter po no"
                                     required="required" autocomplete="off" class="po_no form-control" />
                                 <label for="po_no">PO No.</label>
@@ -256,7 +256,7 @@
                             </div>
 
                             <!-- Start :: Year Input Box -->
-                            <div class="form-group has-float-label has-required select-search-group" v-if="yearSection">
+                            <div class="form-group has-float-label select-search-group" :class="fields.report_type === 'load_vs_capacity' ? 'has-required' : ''" v-if="yearSection">
                                 <input type="year" id="year" v-model="fields.year" placeholder="Enter year"
                                     required="required" autocomplete="off" class="report_date year form-control" />
                                 <label for="year">Year</label>
@@ -641,7 +641,19 @@ export default {
                 $.notify('The unit field value is required', 'error');
           }
 
-      }else{
+        } else if(this.fields.report_type === 'po_cutting_sheet'){
+
+            if(this.fields.po_no){
+                this.reportShow = true;
+                this.$router.push({
+                  name: "filterReport",
+                  params: { report_type: data },
+                });
+            }else{
+                $.notify('The PO NO field value is required', 'error');
+            }
+
+        } else{
         this.reportShow = true;
         this.$router.push({
           name: "filterReport",
@@ -857,6 +869,8 @@ export default {
             this.orderSection = true;
         }
         this.fields.columns = [];
+      }else if(this.fields.report_type === "sample"){
+            this.styleSection = true;
       }
       if (this.fields.report_type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;

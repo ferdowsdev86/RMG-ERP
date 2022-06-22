@@ -15,3 +15,7 @@ Vue.component('insurance-company-name', require('./../components/Commercial/Setu
 Vue.component('lc_payment_type', require('./../components/Commercial/Setup/LcPaymentType.vue').default);
 Vue.component('lc_type', require('./../components/Commercial/Setup/LcType.vue').default);
 Vue.component('passbook_volume', require('./../components/Commercial/Setup/PassbookVolume.vue').default);
+Vue.component('commercial-report', require('./../components/Commercial/reports/Index.vue').default);
+Vue.component('import-due-monitoring', require('./../components/Commercial/Report/ImportDueMonitoring.vue').default);
+Vue.component('sales-contact-list', require('./../components/Commercial/export/salescontract/salescontract_list.vue').default);
+Vue.component('pi-forwarding-list', require('./../components/Commercial/import/pi/pi_forwarding_list.vue').default);

@@ -1072,7 +1072,7 @@ class ReportBuilderController extends Controller
 
     public function fund_position_details($input)
     {
-        $elc_files = collect(DB::connection('oracle')->table('ELC')->whereNull('closedt')->select('fno','bbbnk as bank',DB::raw("SUBSTR(fno, 1, 1) AS unit"))->distinct()->get())->unique();
+        $elc_files = collect(DB::connection('oracle')->table('ELC')->whereNull('closedt')->select('fno','bbbnk as bank',DB::raw("SUBSTR(fno, 1, 1) AS unit"))->distinct()->orderBy('fno','asc')->get())->unique();
         $elcFiles = [];
         foreach ($elc_files as $file) {
 
@@ -1117,13 +1117,76 @@ class ReportBuilderController extends Controller
             $file->due_amount = ($btb_amount ?? 0) - ($import_amount ?? 0);
             $file->export_receive = $export_receive ?? 0;
             $file->bank_balance = $bank_balance ?? 0;
+
+            // if(isset($input['file_no']) && isset($input['bank']) && isset($input['unit'])){ // 1 1 1
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }elseif (!isset($input['file_no']) && isset($input['bank']) && isset($input['unit'])) { //0 1 1
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }elseif (isset($input['file_no']) && !isset($input['bank']) && isset($input['unit'])) {// 
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }elseif (isset($input['file_no']) && isset($input['bank']) && !isset($input['unit'])) {
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }elseif (!isset($input['file_no']) && !isset($input['bank']) && isset($input['unit'])) {
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }elseif (!isset($input['file_no']) && isset($input['bank']) && !isset($input['unit'])) {
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }elseif (isset($input['file_no']) && !isset($input['bank']) && !isset($input['unit'])) {
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }elseif (!isset($input['file_no']) && isset($input['bank']) && isset($input['unit'])) {
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }elseif (condition) {
+            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }
             if(isset($input['file_no']) && !empty($input['file_no']))
             {
                 if(collect($input['file_no'])->contains($file->fno))
                 {
                     $elcFiles[] = $file;
                 }
-            }else{
+            }
+            // if(isset($input['bank']) && !empty($input['bank']))
+            // {
+            //     if(collect($input['bank'])->contains($file->bank))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }
+            // if(isset($input['unit']) && !empty($input['unit']))
+            // {
+            //     if(collect($input['unit'])->contains($file->unit_name))
+            //     {
+            //         $elcFiles[] = $file;
+            //     }
+            // }
+            
+            else{
                 $elcFiles[] = $file;
             }
             
@@ -1131,38 +1194,79 @@ class ReportBuilderController extends Controller
         $report_data = collect($elcFiles)->groupBy('bank',true)->map(function($q,$key) use ($input){
             
             $bank = new stdClass;
-            $bank->name = $key;
-            $bank->units = collect($q)->groupBy('unit_name')->map(function($u) use ($input){
-                $unit = new stdClass;
-                $unit->unit_name = collect($u)->first()->unit_name;
-                $unit->files = collect($u)->all();
-                $unit->unit_total_due = collect($u)->sum('due_amount');
-                $unit->unit_total_receive = collect($u)->sum('export_receive');
-                $unit->unit_total_balance = collect($u)->sum('bank_balance');
-                if(isset($input['unit']) && !empty($input['unit']))
-                {
-                    if(collect($input['unit'])->contains($unit->unit_name))
-                    {
-                        return $unit;
-                    }else{
-                        return null;
-                    }
-                }
-                return $unit;
-            })->filter()->all();
-            $bank->bank_total_due = collect($q)->sum('due_amount');
-            $bank->bank_total_receive = collect($q)->sum('export_receive');
-            $bank->bank_total_balance = collect($q)->sum('bank_balance');
+           
             if(isset($input['bank']) && !empty($input['bank']))
             {
-                if(collect($input['bank'])->contains($bank->name))
+                if(collect($input['bank'])->contains($key))
                 {
+                    $bank->name = $key;
+                    $bank->units = collect($q)->groupBy('unit_name')->map(function($u) use ($input){
+                        $unit = new stdClass;
+                        
+                        if(isset($input['unit']) && !empty($input['unit']))
+                        {
+                            if(collect($input['unit'])->contains(collect($u)->first()->unit_name))
+                            {
+                                $unit->unit_name = collect($u)->first()->unit_name;
+                                $unit->files = collect($u)->all();
+                                $unit->unit_total_due = collect($u)->sum('due_amount');
+                                $unit->unit_total_receive = collect($u)->sum('export_receive');
+                                $unit->unit_total_balance = collect($u)->sum('bank_balance');
+                                return $unit;
+                            }else{
+                                return null;
+                            }
+                        }else{
+                            $unit->unit_name = collect($u)->first()->unit_name;
+                            $unit->files = collect($u)->all();
+                            $unit->unit_total_due = collect($u)->sum('due_amount');
+                            $unit->unit_total_receive = collect($u)->sum('export_receive');
+                            $unit->unit_total_balance = collect($u)->sum('bank_balance');
+                            return $unit;
+                        }
+                        
+                    })->filter()->all();
+                    $bank->bank_total_due = collect($q)->sum('due_amount');
+                    $bank->bank_total_receive = collect($q)->sum('export_receive');
+                    $bank->bank_total_balance = collect($q)->sum('bank_balance');
                     return $bank;
                 }else{
                     return null;
                 }
+            }else{
+                $bank->name = $key;
+                $bank->units = collect($q)->groupBy('unit_name')->map(function($u) use ($input){
+                    $unit = new stdClass;
+                    
+                    if(isset($input['unit']) && !empty($input['unit']))
+                    {
+                        if(collect($input['unit'])->contains(collect($u)->first()->unit_name))
+                        {
+                            $unit->unit_name = collect($u)->first()->unit_name;
+                            $unit->files = collect($u)->all();
+                            $unit->unit_total_due = collect($u)->sum('due_amount');
+                            $unit->unit_total_receive = collect($u)->sum('export_receive');
+                            $unit->unit_total_balance = collect($u)->sum('bank_balance');
+                            return $unit;
+                        }else{
+                            return null;
+                        }
+                    }else{
+                        $unit->unit_name = collect($u)->first()->unit_name;
+                        $unit->files = collect($u)->all();
+                        $unit->unit_total_due = collect($u)->sum('due_amount');
+                        $unit->unit_total_receive = collect($u)->sum('export_receive');
+                        $unit->unit_total_balance = collect($u)->sum('bank_balance');
+                        return $unit;
+                    }
+                    
+                })->filter()->all();
+                $bank->bank_total_due = collect($q)->sum('due_amount');
+                $bank->bank_total_receive = collect($q)->sum('export_receive');
+                $bank->bank_total_balance = collect($q)->sum('bank_balance');
+                return $bank;
             }
-            return $bank;
+            
 
         })->filter()->all();
         // dd($report_data);

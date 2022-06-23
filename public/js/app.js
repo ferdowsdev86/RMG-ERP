@@ -13985,6 +13985,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.monthSection = false;
       this.yearSection = false;
       this.supplierSection = false;
+      this.columnSection = true;
       this.files = [];
       this.fields.unit = [];
       this.fields.buyer = [];
@@ -14321,14 +14322,18 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }];
       } else if (this.fields.report_type === "import_bill_due_summary") {
         this.files = this.attributes.import_files;
+        this.columnSection = false;
         this.supplierSection = true;
       } else if (this.fields.report_type === "export_bill_receive_summary") {
         this.files = this.attributes.export_files;
+        this.columnSection = false;
       } else if (this.fields.report_type === "bank_advise_monitoring") {
         this.files = this.attributes.import_files;
+        this.columnSection = false;
         this.supplierSection = true;
       } else if (this.fields.report_type === "fund_position_details") {
         this.files = this.attributes.import_files;
+        this.columnSection = false;
       }
 
       if (this.fields.report_type !== "export_bill_receive") {
@@ -125160,7 +125165,7 @@ var render = function () {
                                                       [
                                                         _c("b", [
                                                           _vm._v(
-                                                            _vm._s(bankey)
+                                                            _vm._s(bank.name)
                                                           ),
                                                         ]),
                                                       ]
@@ -125228,7 +125233,7 @@ var render = function () {
                                                                       [
                                                                         _vm._v(
                                                                           _vm._s(
-                                                                            unit.unit
+                                                                            unit.unit_name
                                                                           )
                                                                         ),
                                                                       ]
@@ -125247,7 +125252,7 @@ var render = function () {
                                                                   [
                                                                     _vm._v(
                                                                       _vm._s(
-                                                                        file.file_no
+                                                                        file.fno
                                                                       )
                                                                     ),
                                                                   ]
@@ -125266,7 +125271,7 @@ var render = function () {
                                                                     _vm._v(
                                                                       _vm._s(
                                                                         parseFloat(
-                                                                          file.total_due
+                                                                          file.due_amount
                                                                         ).toFixed(
                                                                           2
                                                                         )
@@ -125288,7 +125293,7 @@ var render = function () {
                                                                     _vm._v(
                                                                       _vm._s(
                                                                         parseFloat(
-                                                                          file.total_receive
+                                                                          file.export_receive
                                                                         ).toFixed(
                                                                           2
                                                                         )
@@ -125336,10 +125341,10 @@ var render = function () {
                                                                             file.bank_balance
                                                                           ) +
                                                                           parseFloat(
-                                                                            file.total_receive
+                                                                            file.export_receive
                                                                           ) -
                                                                           parseFloat(
-                                                                            file.total_due
+                                                                            file.due_amount
                                                                           )
                                                                         ).toFixed(
                                                                           2
@@ -125374,7 +125379,7 @@ var render = function () {
                                                                 _c("b", [
                                                                   _vm._v(
                                                                     _vm._s(
-                                                                      unit.unit
+                                                                      unit.unit_name
                                                                     ) +
                                                                       " UNIT TOTAL"
                                                                   ),
@@ -125505,8 +125510,9 @@ var render = function () {
                                                         [
                                                           _c("b", [
                                                             _vm._v(
-                                                              _vm._s(bankey) +
-                                                                " BANK TOTAL"
+                                                              _vm._s(
+                                                                bank.name
+                                                              ) + " BANK TOTAL"
                                                             ),
                                                           ]),
                                                         ]
@@ -125527,7 +125533,7 @@ var render = function () {
                                                             _vm._v(
                                                               _vm._s(
                                                                 parseFloat(
-                                                                  bank.total_bank_due
+                                                                  bank.bank_total_due
                                                                 ).toFixed(2)
                                                               )
                                                             ),
@@ -125550,7 +125556,7 @@ var render = function () {
                                                             _vm._v(
                                                               _vm._s(
                                                                 parseFloat(
-                                                                  bank.total_bank_receive
+                                                                  bank.bank_total_receive
                                                                 ).toFixed(2)
                                                               )
                                                             ),
@@ -125573,7 +125579,7 @@ var render = function () {
                                                             _vm._v(
                                                               _vm._s(
                                                                 parseFloat(
-                                                                  bank.total_bank_balance
+                                                                  bank.bank_total_balance
                                                                 ).toFixed(2)
                                                               )
                                                             ),
@@ -125597,13 +125603,13 @@ var render = function () {
                                                               _vm._s(
                                                                 (
                                                                   parseFloat(
-                                                                    bank.total_bank_balance
+                                                                    bank.bank_total_balance
                                                                   ) +
                                                                   parseFloat(
-                                                                    bank.total_bank_receive
+                                                                    bank.bank_total_receive
                                                                   ) -
                                                                   parseFloat(
-                                                                    bank.total_bank_due
+                                                                    bank.bank_total_due
                                                                   )
                                                                 ).toFixed(2)
                                                               )

@@ -331,20 +331,20 @@ export default {
     filter() {
       let data = $.param(this.fields);
       let flag = true;
-      if (this.fields.report_type === "export_bill_receive")
-      {
-        let fromDate = new Date(this.formatDate(this.fields.from_date));
-        let toDate = new Date(this.formatDate(this.fields.to_date));
-        let diff = toDate.getTime() - fromDate.getTime();
-        diff = diff / (1000 * 60 * 60 * 24 * 30);
-        if(diff > 6)
-        {
-          flag = false;
-          $.notify('Date difference not more than six month!');
-        }else{
-          flag = true;
-        }
-      }
+      // if (this.fields.report_type === "export_bill_receive")
+      // {
+      //   let fromDate = new Date(this.formatDate(this.fields.from_date));
+      //   let toDate = new Date(this.formatDate(this.fields.to_date));
+      //   let diff = toDate.getTime() - fromDate.getTime();
+      //   diff = diff / (1000 * 60 * 60 * 24 * 30);
+      //   if(diff > 6)
+      //   {
+      //     flag = false;
+      //     $.notify('Date difference not more than six month!');
+      //   }else{
+      //     flag = true;
+      //   }
+      // }
       if(flag){
         this.reportShow = true;
         this.$router.push({
@@ -388,17 +388,18 @@ export default {
           { sl: 1, name: "file_no" },
           { sl: 2, name: "import_l_c_number" },
           { sl: 3, name: "supplier" },
-          { sl: 4, name: "value" },
-          { sl: 5, name: "item" },
-          { sl: 6, name: "fab_qty" },
-          { sl: 7, name: "inv_no" },
-          { sl: 8, name: "pkg" },
-          { sl: 9, name: "ship_date" },
-          { sl: 10, name: "f_acv_dt" },
-          { sl: 11, name: "mod" },
-          { sl: 12, name: "acpt_date" },
-          { sl: 13, name: "up" },
-          { sl: 14, name: "due_date" },
+          { sl: 4, name: "bank" },
+          { sl: 5, name: "value" },
+          { sl: 6, name: "item" },
+          { sl: 7, name: "fab_qty" },
+          { sl: 8, name: "inv_no" },
+          { sl: 9, name: "pkg" },
+          { sl: 10, name: "ship_date" },
+          { sl: 11, name: "f_acv_dt" },
+          { sl: 12, name: "mod" },
+          { sl: 13, name: "acpt_date" },
+          { sl: 14, name: "up" },
+          { sl: 15, name: "due_date" },
         ];
       } else if (this.fields.report_type === "export_bill_receive") {
         // this.brandSection = true;
@@ -409,8 +410,8 @@ export default {
         // this.styles = styles;
         // this.orders = orders;
         this.files = this.attributes.export_files;
-        this.fields.from_date = this.attributes.export_report_from_date;
-        this.fields.to_date = this.attributes.export_report_to_date;
+        // this.fields.from_date = this.attributes.export_report_from_date;
+        // this.fields.to_date = this.attributes.export_report_to_date;
         this.fields.columns = [
 
           { sl: 1, name: "file_no" },

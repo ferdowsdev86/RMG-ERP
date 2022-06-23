@@ -13954,21 +13954,20 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     },
     filter: function filter() {
       var data = $.param(this.fields);
-      var flag = true;
-
-      if (this.fields.report_type === "export_bill_receive") {
-        var fromDate = new Date(this.formatDate(this.fields.from_date));
-        var toDate = new Date(this.formatDate(this.fields.to_date));
-        var diff = toDate.getTime() - fromDate.getTime();
-        diff = diff / (1000 * 60 * 60 * 24 * 30);
-
-        if (diff > 6) {
-          flag = false;
-          $.notify('Date difference not more than six month!');
-        } else {
-          flag = true;
-        }
-      }
+      var flag = true; // if (this.fields.report_type === "export_bill_receive")
+      // {
+      //   let fromDate = new Date(this.formatDate(this.fields.from_date));
+      //   let toDate = new Date(this.formatDate(this.fields.to_date));
+      //   let diff = toDate.getTime() - fromDate.getTime();
+      //   diff = diff / (1000 * 60 * 60 * 24 * 30);
+      //   if(diff > 6)
+      //   {
+      //     flag = false;
+      //     $.notify('Date difference not more than six month!');
+      //   }else{
+      //     flag = true;
+      //   }
+      // }
 
       if (flag) {
         this.reportShow = true;
@@ -14020,36 +14019,39 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "supplier"
         }, {
           sl: 4,
-          name: "value"
+          name: "bank"
         }, {
           sl: 5,
-          name: "item"
+          name: "value"
         }, {
           sl: 6,
-          name: "fab_qty"
+          name: "item"
         }, {
           sl: 7,
-          name: "inv_no"
+          name: "fab_qty"
         }, {
           sl: 8,
-          name: "pkg"
+          name: "inv_no"
         }, {
           sl: 9,
-          name: "ship_date"
+          name: "pkg"
         }, {
           sl: 10,
-          name: "f_acv_dt"
+          name: "ship_date"
         }, {
           sl: 11,
-          name: "mod"
+          name: "f_acv_dt"
         }, {
           sl: 12,
-          name: "acpt_date"
+          name: "mod"
         }, {
           sl: 13,
-          name: "up"
+          name: "acpt_date"
         }, {
           sl: 14,
+          name: "up"
+        }, {
+          sl: 15,
           name: "due_date"
         }];
       } else if (this.fields.report_type === "export_bill_receive") {
@@ -14060,9 +14062,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         // this.exFactoryDateSection = true;
         // this.styles = styles;
         // this.orders = orders;
-        this.files = this.attributes.export_files;
-        this.fields.from_date = this.attributes.export_report_from_date;
-        this.fields.to_date = this.attributes.export_report_to_date;
+        this.files = this.attributes.export_files; // this.fields.from_date = this.attributes.export_report_from_date;
+        // this.fields.to_date = this.attributes.export_report_to_date;
+
         this.fields.columns = [{
           sl: 1,
           name: "file_no"
@@ -14399,6 +14401,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
 //
 //
 //
@@ -123875,7 +123879,7 @@ var render = function () {
                                                     _c(
                                                       "td",
                                                       {
-                                                        attrs: { colspan: "8" },
+                                                        attrs: { colspan: "9" },
                                                       },
                                                       [
                                                         _c("b", [
@@ -123915,6 +123919,8 @@ var render = function () {
                                                     _vm._m(11, true),
                                                     _vm._v(" "),
                                                     _vm._m(12, true),
+                                                    _vm._v(" "),
+                                                    _vm._m(13, true),
                                                   ]),
                                                   _vm._v(" "),
                                                   _vm._l(
@@ -123943,6 +123949,12 @@ var render = function () {
                                                                 _vm._s(
                                                                   item.supplier
                                                                 )
+                                                              ),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _vm._v(
+                                                                _vm._s(item.bnk)
                                                               ),
                                                             ]),
                                                             _vm._v(" "),
@@ -124086,7 +124098,7 @@ var render = function () {
                                                         "bg-secondary text-white",
                                                     },
                                                     [
-                                                      _vm._m(13, true),
+                                                      _vm._m(14, true),
                                                       _vm._v(" "),
                                                       _c(
                                                         "td",
@@ -124129,7 +124141,7 @@ var render = function () {
       : _vm.fields.report_type === "export_bill_receive_summary"
       ? _c("div", [
           _vm.loader
-            ? _c("div", { staticClass: "row" }, [_vm._m(14)])
+            ? _c("div", { staticClass: "row" }, [_vm._m(15)])
             : _c("div", { staticClass: "row" }, [
                 _c(
                   "div",
@@ -124251,7 +124263,7 @@ var render = function () {
                                     "tbody",
                                     [
                                       _vm.resultData.length === 0
-                                        ? _c("tr", [_vm._m(15)])
+                                        ? _c("tr", [_vm._m(16)])
                                         : [
                                             _vm._l(
                                               _vm.resultData,
@@ -124305,8 +124317,6 @@ var render = function () {
                                                   ]),
                                                   _vm._v(" "),
                                                   _c("tr", { key: key + "2" }, [
-                                                    _vm._m(16, true),
-                                                    _vm._v(" "),
                                                     _vm._m(17, true),
                                                     _vm._v(" "),
                                                     _vm._m(18, true),
@@ -124332,6 +124342,8 @@ var render = function () {
                                                     _vm._m(28, true),
                                                     _vm._v(" "),
                                                     _vm._m(29, true),
+                                                    _vm._v(" "),
+                                                    _vm._m(30, true),
                                                   ]),
                                                   _vm._v(" "),
                                                   _vm._l(
@@ -124561,7 +124573,7 @@ var render = function () {
                                                         "bg-secondary text-white",
                                                     },
                                                     [
-                                                      _vm._m(30, true),
+                                                      _vm._m(31, true),
                                                       _vm._v(" "),
                                                       _c(
                                                         "td",
@@ -124604,7 +124616,7 @@ var render = function () {
       : _vm.fields.report_type === "bank_advise_monitoring"
       ? _c("div", [
           _vm.loader
-            ? _c("div", { staticClass: "row" }, [_vm._m(31)])
+            ? _c("div", { staticClass: "row" }, [_vm._m(32)])
             : _c("div", { staticClass: "row" }, [
                 _c(
                   "div",
@@ -124726,7 +124738,7 @@ var render = function () {
                                     "tbody",
                                     [
                                       _vm.resultData.length === 0
-                                        ? _c("tr", [_vm._m(32)])
+                                        ? _c("tr", [_vm._m(33)])
                                         : [
                                             _vm._l(
                                               _vm.resultData,
@@ -124752,8 +124764,6 @@ var render = function () {
                                                   ]),
                                                   _vm._v(" "),
                                                   _c("tr", { key: key + "2" }, [
-                                                    _vm._m(33, true),
-                                                    _vm._v(" "),
                                                     _vm._m(34, true),
                                                     _vm._v(" "),
                                                     _vm._m(35, true),
@@ -124775,6 +124785,8 @@ var render = function () {
                                                     _vm._m(43, true),
                                                     _vm._v(" "),
                                                     _vm._m(44, true),
+                                                    _vm._v(" "),
+                                                    _vm._m(45, true),
                                                   ]),
                                                   _vm._v(" "),
                                                   _vm._l(
@@ -124963,7 +124975,7 @@ var render = function () {
                                                         "bg-secondary text-white",
                                                     },
                                                     [
-                                                      _vm._m(45, true),
+                                                      _vm._m(46, true),
                                                       _vm._v(" "),
                                                       _c(
                                                         "td",
@@ -125006,7 +125018,7 @@ var render = function () {
       : _vm.fields.report_type === "fund_position_details"
       ? _c("div", [
           _vm.loader
-            ? _c("div", { staticClass: "row" }, [_vm._m(46)])
+            ? _c("div", { staticClass: "row" }, [_vm._m(47)])
             : _c("div", { staticClass: "row" }, [
                 _c(
                   "div",
@@ -125128,7 +125140,7 @@ var render = function () {
                                     "tbody",
                                     [
                                       _vm.resultData.length === 0
-                                        ? _c("tr", [_vm._m(47)])
+                                        ? _c("tr", [_vm._m(48)])
                                         : [
                                             _vm._l(
                                               _vm.resultData,
@@ -125138,8 +125150,11 @@ var render = function () {
                                                     _c(
                                                       "td",
                                                       {
-                                                        staticClass:
-                                                          "bg-secondary",
+                                                        staticStyle: {
+                                                          "background-color":
+                                                            "#6c757d !important",
+                                                          color: "white",
+                                                        },
                                                         attrs: { colspan: "6" },
                                                       },
                                                       [
@@ -125156,8 +125171,6 @@ var render = function () {
                                                     "tr",
                                                     { key: bankey + "1" },
                                                     [
-                                                      _vm._m(48, true),
-                                                      _vm._v(" "),
                                                       _vm._m(49, true),
                                                       _vm._v(" "),
                                                       _vm._m(50, true),
@@ -125167,6 +125180,8 @@ var render = function () {
                                                       _vm._m(52, true),
                                                       _vm._v(" "),
                                                       _vm._m(53, true),
+                                                      _vm._v(" "),
+                                                      _vm._m(54, true),
                                                     ]
                                                   ),
                                                   _vm._v(" "),
@@ -125618,7 +125633,7 @@ var render = function () {
         ])
       : _c("div", [
           _vm.loader
-            ? _c("div", { staticClass: "row" }, [_vm._m(54)])
+            ? _c("div", { staticClass: "row" }, [_vm._m(55)])
             : _c("div", { staticClass: "row" }, [
                 _vm.availableColumnSection
                   ? _c(
@@ -125644,7 +125659,7 @@ var render = function () {
                                     "form-group mb-2 report-section-fixed",
                                 },
                                 [
-                                  _vm._m(55),
+                                  _vm._m(56),
                                   _vm._v(" "),
                                   _c("hr", { staticClass: "mt-2" }),
                                   _vm._v(" "),
@@ -125800,7 +125815,7 @@ var render = function () {
                                     [_c("i", { staticClass: "las la-bars" })]
                                   ),
                                   _vm._v(" "),
-                                  _vm._m(56),
+                                  _vm._m(57),
                                   _vm._v(" "),
                                   _c(
                                     "a",
@@ -126203,7 +126218,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { colspan: "11" } }, [
+    return _c("td", { attrs: { colspan: "12" } }, [
       _c("p", { staticClass: "text-center" }, [
         _vm._v(
           "\n                                                No Data Found!\n                                            "
@@ -126226,6 +126241,12 @@ var staticRenderFns = [
     return _c("td", { staticClass: "text-center" }, [
       _c("b", [_vm._v("Supplier")]),
     ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center" }, [_c("b", [_vm._v("Bank")])])
   },
   function () {
     var _vm = this
@@ -126293,7 +126314,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { colspan: "10" } }, [
+    return _c("td", { attrs: { colspan: "11" } }, [
       _c("b", [_vm._v("Total Due")]),
     ])
   },

@@ -78,7 +78,7 @@
                                 <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
                                     <tbody>
                                         <tr v-if="resultData.length === 0">
-                                            <td colspan="11">
+                                            <td colspan="12">
                                                 <p class="text-center">
                                                     No Data Found!
                                                 </p>
@@ -88,11 +88,12 @@
                                             <template v-for="(file, key) in resultData">
                                                 <tr :key="key+'1'">
                                                     <td colspan="3"><b>File No.: {{file.fno}}</b></td>
-                                                    <td colspan="8"><b>Sales Contracts: </b> {{file.sales_contracts}}</td>
+                                                    <td colspan="9"><b>Sales Contracts: </b> {{file.sales_contracts}}</td>
                                                 </tr>
                                                 <tr :key="key+'2'">
                                                     <td class="text-center"><b>L/C Number</b></td>
                                                     <td class="text-center"><b>Supplier</b></td>
+                                                    <td class="text-center"><b>Bank</b></td>
                                                     <td class="text-center"><b>Item</b></td>
                                                     <td class="text-center"><b>Fab Qty</b></td>
                                                     <td class="text-center"><b>Inv No.</b></td>
@@ -107,6 +108,7 @@
                                                     <tr :key="key+lckey+item.ilc_nbr">
                                                         <td>{{item.ilc_nbr}}</td>
                                                         <td>{{item.supplier}}</td>
+                                                        <td>{{item.bnk}}</td>
                                                         <td>{{item.item}}</td>
                                                         <td class="text-center">{{item.fab_qty}}</td>
                                                         <td>{{item.inv_no}}</td>
@@ -119,7 +121,7 @@
                                                     </tr>
                                                 </template>
                                                 <tr :key="key+'4'" class="bg-secondary text-white">
-                                                    <td colspan="10"><b>Total Due</b></td>
+                                                    <td colspan="11"><b>Total Due</b></td>
                                                     <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
                                                 </tr>
                                             </template>
@@ -499,7 +501,7 @@
                                         <template v-else>
                                             <template v-for="(bank, bankey) in resultData">
                                                 <tr :key="bankey">
-                                                    <td colspan="6" class="bg-secondary"><b>{{bankey}}</b></td>
+                                                    <td colspan="6" style="background-color: #6c757d !important;color:white;"><b>{{bankey}}</b></td>
                                                 </tr>
                                                 <tr :key="bankey+'1'">
                                                     <td style="text-align:center;"><b>Unit</b></td>

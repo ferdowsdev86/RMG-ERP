@@ -795,10 +795,10 @@ class ReportBuilderController extends Controller
             }
         }
         if (isset($input['file_no']) && !empty($input['file_no'])) {
-            $exports->whereIn('e.fno',$input['file_no']);
+            $data->whereIn('e.fno',$input['file_no']);
         }
         if (isset($input['bank']) && !empty($input['bank'])) {
-            $exports->whereIn('e.bnk',$input['bank']);
+            $data->whereIn('e.bnk',$input['bank']);
         }
         $data = collect($data->get())->map(function($q){
             $q->file_no = $q->fno ?? ''  ;
@@ -889,9 +889,11 @@ class ReportBuilderController extends Controller
         if (isset($input['from_date']) && isset($input['to_date'])) {
             if(!empty($input['from_date']) && !empty($input['to_date']))
             {
-                $exports->whereDate('e.vsl_sail','>=',[$input['from_date'],$input['to_date']]);
+                $exports->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_date'],$input['to_date']]);
             }
         }
+
+        
         
         if (isset($input['file_no']) && !empty($input['file_no'])) {
             $exports->whereIn('e.fno',$input['file_no']);
@@ -904,6 +906,7 @@ class ReportBuilderController extends Controller
         // }
 
         $exports = $exports->get();
+        // dd($exports);
         $exports = collect($exports)->groupBy('fno',true);
         $exports = $exports->map(function ($exports) {
             return [
@@ -1226,4 +1229,5 @@ class ReportBuilderController extends Controller
 
     }
 
+    
 }

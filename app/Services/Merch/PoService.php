@@ -16,7 +16,7 @@ class PoService
 
     public function __construct(PoRepository $po)
     {
-        ini_set('zlib.output_compression', 1);
+        ini_set('zlib.output_compression', 0);
         $this->po = $po;
     }
 

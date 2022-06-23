@@ -12,7 +12,7 @@ class StyleService
 	protected $styleRepository;
     public function __construct(StyleRepository $styleRepository)
     {
-        ini_set('zlib.output_compression', 1);
+        ini_set('zlib.output_compression', 0);
         $this->styleRepository = $styleRepository;
     }
 

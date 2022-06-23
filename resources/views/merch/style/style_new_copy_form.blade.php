@@ -1183,6 +1183,15 @@ $(document).ready(function()
         data += '</div>';
         $("#operationWiseSmvField").html(data);
     }
+    //calculate final smv
+    $(document).on("change", ".smv-calculate", function() {
+                    var sum = 0;
+                    $(".smv-calculate").each(function() {
+                        sum += +$(this).val();
+                    });
+                    $("#total_smv").val(sum);
+                    // console.log(sum);
+                });
 
     //Show Selected Machine from Modal
     var smodal = $("#specialMachineModal");

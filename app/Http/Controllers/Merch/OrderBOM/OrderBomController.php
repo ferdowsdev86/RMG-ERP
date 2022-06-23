@@ -37,7 +37,7 @@ class OrderBomController extends Controller
 	}
     // Order List Data for Order BOM
 	public function getListData(){
-		ini_set('zlib.output_compression', 1);
+		ini_set('zlib.output_compression', 0);
 		if(auth()->user()->hasRole('merchandiser')){
 			$lead_associateId[] = auth()->user()->associate_id;
 		 	$team_members = DB::table('hr_as_basic_info as b')

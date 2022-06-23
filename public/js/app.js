@@ -13902,10 +13902,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Bank Advise Monitoring",
         value: "bank_advise_monitoring"
-      }, {
-        key: "Fund Position Summary",
-        value: "fund_position_summary"
-      }, {
+      }, // { key: "Fund Position Summary", value: "fund_position_summary" },
+      {
         key: "Fund Position Details",
         value: "fund_position_details"
       }]
@@ -123094,7 +123092,7 @@ var render = function () {
                 ),
               ]),
               _vm._v(" "),
-              _c("div", { staticClass: "col-sm-9 input-col" }, [
+              _c("div", { staticClass: "col-sm-9 input-col z-index-2" }, [
                 _vm.showAttributes.file_no.show
                   ? _c(
                       "div",
@@ -123151,7 +123149,7 @@ var render = function () {
                 ),
               ]),
               _vm._v(" "),
-              _c("div", { staticClass: "col-sm-9 input-col" }, [
+              _c("div", { staticClass: "col-sm-9 input-col z-index-1" }, [
                 _vm.showAttributes.bank.show
                   ? _c(
                       "div",

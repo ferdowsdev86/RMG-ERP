@@ -13,7 +13,7 @@
                                     File No.
                                 </button>
                             </div>
-                            <div class="col-sm-9 input-col">
+                            <div class="col-sm-9 input-col z-index-2">
                               <div class="form-group has-float-label"  v-if="showAttributes.file_no.show">
                                   <v-select v-model="fields.file_no" multiple :options="files"
                                                     label="fno" :reduce="(file) => file.fno"
@@ -30,7 +30,7 @@
                                     Bank
                                 </button>
                             </div>
-                            <div class="col-sm-9 input-col">
+                            <div class="col-sm-9 input-col z-index-1">
                               <div class="form-group has-float-label"  v-if="showAttributes.bank.show">
                                   <v-select v-model="fields.bank" multiple :options="attributes.banks"
                                                     label="bnk" :reduce="(bank) => bank.bnk"
@@ -278,7 +278,7 @@ export default {
         { key: "Export Bill Receive", value: "export_bill_receive" },
         { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
         { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
-        { key: "Fund Position Summary", value: "fund_position_summary" },
+        // { key: "Fund Position Summary", value: "fund_position_summary" },
         { key: "Fund Position Details", value: "fund_position_details" },
       ],
     };

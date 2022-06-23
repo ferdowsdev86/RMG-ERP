@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
 use App\Http\Controllers\Controller;
 use App\Exports\Commercial\ReportBuilderExport;
-use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
+use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 use Illuminate\Support\Arr;
 
 class ReportBuilderController extends Controller
@@ -1171,38 +1171,11 @@ class ReportBuilderController extends Controller
             }else{
                 $elcFiles[] = $file;
             }
-            // if(isset($input['file_no']) && !empty($input['file_no']))
-            // {
-            //     if(collect($input['file_no'])->contains($file->fno))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
-            // }
-            // if(isset($input['bank']) && !empty($input['bank']))
-            // {
-            //     if(collect($input['bank'])->contains($file->bank))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
-            // }
-            // if(isset($input['unit']) && !empty($input['unit']))
-            // {
-            //     if(collect($input['unit'])->contains($file->unit_name))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
-            // }
-            
-            // else{
-            //     $elcFiles[] = $file;
-            // }
             
         }
         $report_data = collect($elcFiles)->groupBy('bank',true)->map(function($q,$key) use ($input){
             
             $bank = new stdClass;
-           
-  
             $bank->name = $key;
             $bank->units = collect($q)->groupBy('unit_name')->map(function($u) use ($input){
                 $unit = new stdClass;
@@ -1229,5 +1202,5 @@ class ReportBuilderController extends Controller
 
     }
 
-    
+
 }

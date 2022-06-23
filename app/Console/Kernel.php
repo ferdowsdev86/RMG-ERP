@@ -25,6 +25,7 @@ class Kernel extends ConsoleKernel
         Commands\EmailTnaReport::class,
         Commands\DailyStockReport::class,
         Commands\InsertProductStatusReportData::class,
+        Commands\FundPositionReport::class,
  ];
 
 
@@ -47,6 +48,7 @@ class Kernel extends ConsoleKernel
         // $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');
         $schedule->command('oracle:import-production-infos')
         ->everyThreeHours();
+
         $schedule->command('samplerequestion:check')
                  ->everyMinute();
 
@@ -67,6 +69,9 @@ class Kernel extends ConsoleKernel
         // ->dailyAt('8:00');
          $schedule->command('email:stock-report')
         ->dailyAt('8:00');
+
+         $schedule->command('email:fund-position-report')
+        ->dailyAt('9:00');
                  // ->twiceDaily(10, 15);
         // $schedule->command('queue:work')->everyMinute();
     }

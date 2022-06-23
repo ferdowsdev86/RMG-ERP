@@ -795,10 +795,10 @@ class ReportBuilderController extends Controller
             }
         }
         if (isset($input['file_no']) && !empty($input['file_no'])) {
-            $exports->whereIn('e.fno',$input['file_no']);
+            $data->whereIn('e.fno',$input['file_no']);
         }
         if (isset($input['bank']) && !empty($input['bank'])) {
-            $exports->whereIn('e.bnk',$input['bank']);
+            $data->whereIn('e.bnk',$input['bank']);
         }
         $data = collect($data->get())->map(function($q){
             $q->file_no = $q->fno ?? ''  ;
@@ -1226,4 +1226,5 @@ class ReportBuilderController extends Controller
 
     }
 
+    
 }

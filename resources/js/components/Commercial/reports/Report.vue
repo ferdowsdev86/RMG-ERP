@@ -78,7 +78,7 @@
                                 <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
                                     <tbody>
                                         <tr v-if="resultData.length === 0">
-                                            <td colspan="11">
+                                            <td colspan="12">
                                                 <p class="text-center">
                                                     No Data Found!
                                                 </p>
@@ -88,11 +88,12 @@
                                             <template v-for="(file, key) in resultData">
                                                 <tr :key="key+'1'">
                                                     <td colspan="3"><b>File No.: {{file.fno}}</b></td>
-                                                    <td colspan="8"><b>Sales Contracts: </b> {{file.sales_contracts}}</td>
+                                                    <td colspan="9"><b>Sales Contracts: </b> {{file.sales_contracts}}</td>
                                                 </tr>
                                                 <tr :key="key+'2'">
                                                     <td class="text-center"><b>L/C Number</b></td>
                                                     <td class="text-center"><b>Supplier</b></td>
+                                                    <td class="text-center"><b>Bank</b></td>
                                                     <td class="text-center"><b>Item</b></td>
                                                     <td class="text-center"><b>Fab Qty</b></td>
                                                     <td class="text-center"><b>Inv No.</b></td>
@@ -107,6 +108,7 @@
                                                     <tr :key="key+lckey+item.ilc_nbr">
                                                         <td>{{item.ilc_nbr}}</td>
                                                         <td>{{item.supplier}}</td>
+                                                        <td>{{item.bnk}}</td>
                                                         <td>{{item.item}}</td>
                                                         <td class="text-center">{{item.fab_qty}}</td>
                                                         <td>{{item.inv_no}}</td>
@@ -119,7 +121,7 @@
                                                     </tr>
                                                 </template>
                                                 <tr :key="key+'4'" class="bg-secondary text-white">
-                                                    <td colspan="10"><b>Total Due</b></td>
+                                                    <td colspan="11"><b>Total Due</b></td>
                                                     <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
                                                 </tr>
                                             </template>
@@ -411,6 +413,139 @@
         </div>
         <!-- End :: Bank Advise Monitoring Report -->
 
+        
+        <!-- Start :: Bank Advise Monitoring Report -->
+        <div v-else-if="fields.report_type === 'fund_position_details'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" id="printarea">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            @click="excelDownload()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="col-sm-6"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 4px 10px;
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="report-section-fixed" v-on:scroll="onScroll">
+                                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
+                                    <tbody>
+                                        <tr v-if="resultData.length === 0">
+                                            <td colspan="10">
+                                                <p class="text-center">
+                                                    No Data Found!
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <template v-else>
+                                            <template v-for="(bank, bankey) in resultData">
+                                                <tr :key="bankey">
+                                                    <td colspan="6" style="background-color: #6c757d !important;color:white;"><b>{{bank.name}}</b></td>
+                                                </tr>
+                                                <tr :key="bankey+'1'">
+                                                    <td style="text-align:center;"><b>Unit</b></td>
+                                                    <td style="text-align:center;"><b>File No.</b></td>
+                                                    <td style="text-align:center;"><b>BTB Opened</b></td>
+                                                    <td style="text-align:center;"><b>Export Done</b></td>
+                                                    <td style="text-align:center;"><b>DAD Balance</b></td>
+                                                    <td style="text-align:center;"><b>Total Fund</b></td>
+                                                </tr>
+                                                <template v-for="(unit, unitkey) in bank.units">
+                                                    <tr v-for="(file, fileKey) in unit.files" :key="bankey+unitkey+fileKey">
+                                                            <td v-if="fileKey === 0" :rowspan="unit.files.length > 0 ? unit.files.length : 1"  style="text-align:center;">{{ unit.unit_name }}</td>
+                                                            <td style="text-align:center;">{{ file.fno }}</td>
+                                                            <td style="text-align:right;">{{ parseFloat(file.due_amount).toFixed(2) }}</td>
+                                                            <td style="text-align:right;">{{ parseFloat(file.export_receive).toFixed(2) }}</td>
+                                                            <td style="text-align:right;">{{ parseFloat(file.bank_balance).toFixed(2) }}</td>
+                                                            <td style="text-align:right;">{{ (parseFloat(file.bank_balance) + parseFloat(file.export_receive) - parseFloat(file.due_amount)).toFixed(2) }}</td>
+                                                    </tr>
+                                                    <tr :key="bankey+unitkey+'1'+unit.unit_total_due">
+                                                        <td colspan="2"><b>{{ unit.unit_name }} UNIT TOTAL</b></td>
+                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_due).toFixed(2) }}</b></td>
+                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_receive).toFixed(2) }}</b></td>
+                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_balance).toFixed(2) }}</b></td>
+                                                        <td style="text-align:right;"><b>{{ (parseFloat(unit.unit_total_balance) + parseFloat(unit.unit_total_receive) - parseFloat(unit.unit_total_due)).toFixed(2) }}</b></td>
+                                                    </tr>
+                                                </template>
+                                                <tr :key="bankey+'2'">
+                                                    <td colspan="2" style="background:skyblue;"><b>{{bank.name}} BANK TOTAL</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_due).toFixed(2) }}</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_receive).toFixed(2) }}</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_balance).toFixed(2) }}</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ (parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)).toFixed(2) }}</b></td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Bank Advise Monitoring Report -->
 
         <!-- Start :: Dynamic Report Builder (Arman)-->
         <div v-else>

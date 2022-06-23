@@ -501,7 +501,7 @@
                                         <template v-else>
                                             <template v-for="(bank, bankey) in resultData">
                                                 <tr :key="bankey">
-                                                    <td colspan="6" style="background-color: #6c757d !important;color:white;"><b>{{bankey}}</b></td>
+                                                    <td colspan="6" style="background-color: #6c757d !important;color:white;"><b>{{bank.name}}</b></td>
                                                 </tr>
                                                 <tr :key="bankey+'1'">
                                                     <td style="text-align:center;"><b>Unit</b></td>
@@ -513,15 +513,15 @@
                                                 </tr>
                                                 <template v-for="(unit, unitkey) in bank.units">
                                                     <tr v-for="(file, fileKey) in unit.files" :key="bankey+unitkey+fileKey">
-                                                            <td v-if="fileKey === 0" :rowspan="unit.files.length > 0 ? unit.files.length : 1"  style="text-align:center;">{{ unit.unit }}</td>
-                                                            <td style="text-align:center;">{{ file.file_no }}</td>
-                                                            <td style="text-align:right;">{{ parseFloat(file.total_due).toFixed(2) }}</td>
-                                                            <td style="text-align:right;">{{ parseFloat(file.total_receive).toFixed(2) }}</td>
+                                                            <td v-if="fileKey === 0" :rowspan="unit.files.length > 0 ? unit.files.length : 1"  style="text-align:center;">{{ unit.unit_name }}</td>
+                                                            <td style="text-align:center;">{{ file.fno }}</td>
+                                                            <td style="text-align:right;">{{ parseFloat(file.due_amount).toFixed(2) }}</td>
+                                                            <td style="text-align:right;">{{ parseFloat(file.export_receive).toFixed(2) }}</td>
                                                             <td style="text-align:right;">{{ parseFloat(file.bank_balance).toFixed(2) }}</td>
-                                                            <td style="text-align:right;">{{ (parseFloat(file.bank_balance) + parseFloat(file.total_receive) - parseFloat(file.total_due)).toFixed(2) }}</td>
+                                                            <td style="text-align:right;">{{ (parseFloat(file.bank_balance) + parseFloat(file.export_receive) - parseFloat(file.due_amount)).toFixed(2) }}</td>
                                                     </tr>
                                                     <tr :key="bankey+unitkey+'1'+unit.unit_total_due">
-                                                        <td colspan="2"><b>{{ unit.unit }} UNIT TOTAL</b></td>
+                                                        <td colspan="2"><b>{{ unit.unit_name }} UNIT TOTAL</b></td>
                                                         <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_due).toFixed(2) }}</b></td>
                                                         <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_receive).toFixed(2) }}</b></td>
                                                         <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_balance).toFixed(2) }}</b></td>
@@ -529,11 +529,11 @@
                                                     </tr>
                                                 </template>
                                                 <tr :key="bankey+'2'">
-                                                    <td colspan="2" style="background:skyblue;"><b>{{bankey}} BANK TOTAL</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.total_bank_due).toFixed(2) }}</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.total_bank_receive).toFixed(2) }}</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.total_bank_balance).toFixed(2) }}</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ (parseFloat(bank.total_bank_balance) + parseFloat(bank.total_bank_receive) - parseFloat(bank.total_bank_due)).toFixed(2) }}</b></td>
+                                                    <td colspan="2" style="background:skyblue;"><b>{{bank.name}} BANK TOTAL</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_due).toFixed(2) }}</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_receive).toFixed(2) }}</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_balance).toFixed(2) }}</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ (parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)).toFixed(2) }}</b></td>
                                                 </tr>
                                             </template>
                                         </template>

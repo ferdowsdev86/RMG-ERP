@@ -359,6 +359,7 @@ export default {
       this.monthSection         = false;
       this.yearSection          = false;
       this.supplierSection         = false;
+      this.columnSection = true;
       this.files = [];
 
       this.fields.unit = [];
@@ -384,6 +385,7 @@ export default {
         // this.orders = orders;
         this.files = this.attributes.import_files;
         this.supplierSection = true;
+        
         this.fields.columns = [
           { sl: 1, name: "file_no" },
           { sl: 2, name: "import_l_c_number" },
@@ -410,6 +412,7 @@ export default {
         // this.styles = styles;
         // this.orders = orders;
         this.files = this.attributes.export_files;
+        
         // this.fields.from_date = this.attributes.export_report_from_date;
         // this.fields.to_date = this.attributes.export_report_to_date;
         this.fields.columns = [
@@ -505,15 +508,19 @@ export default {
         ]
       } else if (this.fields.report_type === "import_bill_due_summary") {
         this.files = this.attributes.import_files;
+        this.columnSection = false;
         this.supplierSection = true;
       }else if (this.fields.report_type === "export_bill_receive_summary") {
         this.files = this.attributes.export_files;
+        this.columnSection = false;
       }else if (this.fields.report_type === "bank_advise_monitoring") {
         this.files = this.attributes.import_files;
+        this.columnSection = false;
         this.supplierSection = true;
       }else if(this.fields.report_type === "fund_position_details")
       {
         this.files = this.attributes.import_files;
+        this.columnSection = false;
       }
       if (this.fields.report_type !== "export_bill_receive"){
         this.availableColumn = this.fields.columns;

@@ -17,11 +17,24 @@
                               <div class="form-group has-float-label"  v-if="showAttributes.file_no.show">
                                   <v-select v-model="fields.file_no" multiple :options="files"
                                                     label="fno" :reduce="(file) => file.fno"
-                                                    placeholder="Choose File..."></v-select>
-                                                <label for="fno">File No.</label>
-                                  <!-- <input type="text" v-model="fields.file_no"
-                                      class="form-control" id="file_no" placeholder="Enter File No."
-                                      autocomplete="off" /> -->
+                                                    placeholder="Choose Files..."></v-select>
+                              </div>
+                            </div>
+                        </div>
+                        <!-- End :: File No. Select Box -->
+                        <!-- Start :: Bank Select Box -->
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('bank', 'click')" @mouseover="openNav('bank', 'mouseover')"
+                                    @mouseleave="openNav('bank', 'mouseleave')">
+                                    Bank
+                                </button>
+                            </div>
+                            <div class="col-sm-9 input-col">
+                              <div class="form-group has-float-label"  v-if="showAttributes.bank.show">
+                                  <v-select v-model="fields.bank" multiple :options="attributes.banks"
+                                                    label="bnk" :reduce="(bank) => bank.bnk"
+                                                    placeholder="Choose Banks..."></v-select>
                               </div>
                             </div>
                         </div>
@@ -65,12 +78,18 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
+                            <div class="form-group has-float-label select-search-group" 
+                                v-if="fields.report_type === 'fund_position_details'">
+                                <v-select v-model="fields.unit" multiple :options="['MBM', 'CEIL', 'AQL','HO']"
+                                    placeholder="Choose Unit..."></v-select>
+                                <label for="unit"> Unit </label>
+                            </div>
                             <div class="form-group has-float-label select-search-group" v-if="supplierSection">
                                 <v-select v-model="fields.supplier" multiple :options="attributes.suppliers" label="name"
                                     :reduce="(supplier) => supplier.cod" placeholder="Choose Supplier..."></v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
-                             <div class="row mt-2" id="range-form">
+                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'fund_position_details'">
                                   <div class="col">
                                       <div class="form-group has-float-label">
                                           <input type="date" v-model="fields.from_date" @change="setFromDate"
@@ -153,18 +172,14 @@
                             </div>
                         </div>
                         <!-- End :: Available Columns Checkbox -->
-                    </div>
-                    <!-- Right Side Start:: Report Type & Table Column Selection -->
-                </div>
 
-                <div class="row">
-                    <div class="col">
-                        <div class="form-group text-center pull-right">
+                        <div class="form-group text-center pull-right mt-5">
                             <button type="button" class="btn btn-success" @click="filter()">
                                 <i class="fa fa-search"></i> Generate
                             </button>
                         </div>
                     </div>
+                    <!-- Right Side Start:: Report Type & Table Column Selection -->
                 </div>
             </div>
         </div>
@@ -209,12 +224,15 @@ export default {
       showAttributes: {
         file_no: { show: false },
         supplier: { show: false },
+        bank: { show: false },
       },
       files:[],
       fields: {
         report_type: "import_bill_due_monitoring",
         file_no:[],
         supplier: [],
+        bank: [],
+        unit:[],
         from_date: "",
         to_date: "",
         from_due_date: "",
@@ -348,6 +366,8 @@ export default {
 
       this.fields.file_no = [];
       this.fields.supplier = [];
+      this.fields.bank = [];
+      this.fields.unit = [];
       this.fields.year = "";
       this.fields.year_month = "";
       this.fields.from_date = "";
@@ -490,6 +510,9 @@ export default {
       }else if (this.fields.report_type === "bank_advise_monitoring") {
         this.files = this.attributes.import_files;
         this.supplierSection = true;
+      }else if(this.fields.report_type === "fund_position_details")
+      {
+        this.files = this.attributes.import_files;
       }
       if (this.fields.report_type !== "export_bill_receive"){
         this.availableColumn = this.fields.columns;

@@ -43,6 +43,7 @@ class EarnleavePaymentController extends Controller
 	{
 		$input = $request->all();
 		unset($input['_token']);
+		$year = $input['year'];
 		$startDate = date('Y-m-d', strtotime($input['year'].'-01-01'));
 		$endDate = date('Y-m-t', strtotime($input['year'].'-12-01'));
 		$monthYear = date('Y-m', strtotime($endDate));
@@ -164,41 +165,66 @@ class EarnleavePaymentController extends Controller
 			
 			// partial eligible list
 			$getPartialEmp = DB::table('hr_monthly_salary')
-		        ->select('as_id', 'month', 'year', 'ot_status', DB::raw("CONCAT_WS('-', year, month) as month_year"))
+		        ->select('as_id', 'month', 'year', 'ot_status', 'gross', 'basic', 'house', 'medical', 'transport', 'food', 'designation_id', DB::raw("CONCAT_WS('-', year, month) as month_year"))
 		        ->whereIn('unit_id', $unit_id)
-		        ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime($startDate)), date('Y-m', strtotime($endDate))])
+		        ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime($startDate)), date('Y-m', strtotime('-1 month'))])
 		        ->get()
 		        ->groupBy('as_id', true);
-
+		        // dd($getPartialEmp);
+		    $getPartialEmp = collect($getPartialEmp)->map(function($q, $k)use($getEmployee, $year){
+		    	if(isset($getEmployee[$k])){
+		    		$d = collect($q)->where('year', $year)->where('ot_status', 1)->first();
+		    		if($d != ''){
+		    			return $q;
+		    		}
+		    	}
+		    });
+		    $getPartialEmp = array_filter($getPartialEmp->toArray());
+		    // dd($getPartialEmp);
+		    // dd($getPartialEmp['19J500284O']);
 	        $data = [];
 	        foreach ($getPartialEmp as $key => $value) {
 	            $otStatus = collect($value)->pluck('ot_status', 'month_year')->toArray();
 	            if(count(array_unique($otStatus)) > 1) {
 	                foreach (array_unique($otStatus) as $k => $v) {
 	                    if($v == 0){
-	                        $data[$key] = [
-	                            'associate' => $key,
-	                            'month_year' => date('Y-m', strtotime($k)),
-	                            'status' => 1
-	                        ];
+
+	                    	$emp = $getEmployee[$key]??'';
+							if($emp != ''){
+								$dojCount = Carbon::parse($emp['as_doj'])->diffInDays($endDate);
+								$otMonthYear = date('Y-m', strtotime('-1 month', strtotime($k.'-01')));
+								$endMonthYear = date('Y-m-t', strtotime('-1 month', strtotime($k.'-01')));
+								if($dojCount > 364){
+									if($endMonthYear > $endDate){
+										$otMonthYear = date('Y-m', strtotime($endDate));
+									}
+			                    	$otMonth = date('m', strtotime($otMonthYear.'-01'));
+			                    	$otYear = date('Y', strtotime($otMonthYear.'-01'));
+			                    	$empData = $getPartialEmp[$key];
+			                    	$salary = collect($empData)->where('month', $otMonth)->where('year', $otYear)->first()??'';
+			                        $data[$key] = [
+			                            'associate' => $key,
+			                            // 'month_year' => date('Y-m', strtotime($k)),
+			                            'month_year' => $otMonthYear,
+			                            'gross' => $salary->gross??0,
+			                            'basic' => $salary->basic??0,
+			                            'house' => $salary->house??0,
+			                            'medical' => $salary->medical??0,
+			                            'food' => $salary->food??0,
+			                            'transport' => $salary->transport??0,
+			                            'designation_id' => $salary->designation_id??'',
+			                            'status' => 1,
+			                            'as_unit_id' => $emp['as_unit_id']
+			                        ];
+								}
+							}
 	                    }
 	                }
 	            }
 	        }
 	        
-	        $getPartialEmp = collect($data)->map(function($q, $k) use ($getEmployee, $endDate){
-				$emp = $getEmployee[$k]??'';
-				if($emp != ''){
-					$dojCount = Carbon::parse($emp['as_doj'])->diffInDays($endDate);
-					if($dojCount > 364){
-						$q['as_unit_id'] = $emp['as_unit_id'];
-						return $q;
-					}
-				}
-			});
-			$getPartialEmp = array_filter($getPartialEmp->toArray());
 			$result['input'] = $input;
-			$getEligibleEmp = array_merge($getElEmp, $getPartialEmp);
+			$getEligibleEmp = array_merge($getElEmp, $data);
 			
 			if(count($getEligibleEmp) == 0){
 				DB::rollback();

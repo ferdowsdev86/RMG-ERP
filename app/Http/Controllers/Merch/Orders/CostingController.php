@@ -37,7 +37,7 @@ class CostingController extends Controller
 {
 	public function __construct()
     {
-        ini_set('zlib.output_compression', 1);
+        ini_set('zlib.output_compression', 0);
     }
 
     public function index()

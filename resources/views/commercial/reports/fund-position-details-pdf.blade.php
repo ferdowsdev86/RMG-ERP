@@ -85,12 +85,16 @@
                         <td style="text-align:center;"><b>Total Fund</b></td>
                     </tr>
                     @foreach ($bank->units as $unit)
-                    
-                       
                         <tr>
                             <td rowspan="{{ count($unit->files) }}" style="text-align:center;">{{ $unit->unit_name }}</td>
+                            <td style="text-align:center;">{{ $unit->files[0]->fno }}</td>
+                            <td style="text-align:right;">{{ number_format($unit->files[0]->due_amount,2,'.',',') }}</td>
+                            <td style="text-align:right;">{{ number_format($unit->files[0]->export_receive,2,'.',',') }}</td>
+                            <td style="text-align:right;">{{ number_format($unit->files[0]->bank_balance,2,'.',',') }}</td>
+                            <td style="text-align:right;">{{ number_format((($unit->files[0]->bank_balance ?? 0) + ($unit->files[0]->export_receive ?? 0)) - ($unit->files[0]->due_amount ?? 0),2,'.',',') }}</td>
                         </tr>
-                        @foreach ($unit->files as $file)
+                        @foreach ($unit->files as $key => $file)
+                        @if($key != 0)
                         <tr>
                             <td style="text-align:center;">{{ $file->fno }}</td>
                             <td style="text-align:right;">{{ number_format($file->due_amount,2,'.',',') }}</td>
@@ -98,10 +102,11 @@
                             <td style="text-align:right;">{{ number_format($file->bank_balance,2,'.',',') }}</td>
                             <td style="text-align:right;">{{ number_format((($file->bank_balance ?? 0) + ($file->export_receive ?? 0)) - ($file->due_amount ?? 0),2,'.',',') }}</td>
                         </tr>
+                        @endif
                         @endforeach
                     
                         <tr>
-                            <td colspan="2"><b>{{ $unit->unit_name }} UNIT TOTAL {{ count($unit->files) }}</b></td>
+                            <td colspan="2"><b>{{ $unit->unit_name }} UNIT TOTAL</b></td>
                             <td style="text-align:right;"><b>{{ number_format($unit->unit_total_due,2,'.',',') }}</b></td>
                             <td style="text-align:right;"><b>{{ number_format($unit->unit_total_receive,2,'.',',') }}</b></td>
                             <td style="text-align:right;"><b>{{ number_format($unit->unit_total_balance,2,'.',',') }}</b></td>

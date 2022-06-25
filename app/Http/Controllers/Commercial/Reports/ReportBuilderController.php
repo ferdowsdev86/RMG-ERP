@@ -24,6 +24,12 @@ class ReportBuilderController extends Controller
         $data['export_files'] = DB::connection('oracle')->table("EXPORT")->select('fno')->distinct('fno')->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 
+        // dd(DB::connection('oracle')->table('EXPORT as e')
+        // ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
+        // ->where('e.fno','AA387')
+        // ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2022-07-01','2022-07-31'])
+        // ->select('e.*',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as receive_date"))
+        // ->get());
         // dd(DB::connection('oracle')->table('DAD')->where([['fno','GB918'],['bnk','HBC']])->get());
         // dd(DB::connection('oracle')->table('BTB_CHILD')->take(3)->get());
         // $elc_files = collect(DB::connection('oracle')->table('ELC')->whereNull('closedt')->select('fno','bbbnk as bank',DB::raw("SUBSTR(fno, 1, 1) AS unit"))->distinct()->get())->unique();
@@ -1117,13 +1123,14 @@ class ReportBuilderController extends Controller
                             a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
                             ORDER BY ILC_NBR, CCS6"))
                     )->sum('value');
-                    $export_receive =  collect(DB::connection('oracle')->table('EXPORT as e')
+                    $export_receive =  DB::connection('oracle')->table('EXPORT as e')
                     ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
                     ->where('e.fno',$file->fno)
-                    ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-                    ->select('e.*')
-                    ->get())
+                    ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_date'],$input['to_date']])
+                    ->select('e.*',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as receive_date"))
+                    // ->get()
                     ->sum('e.value');
+
                 }
             }else{
                 $btb_amount = DB::connection('oracle')->table('BTB_CHILD')->where('fno',$file->fno)->sum('amount');
@@ -1148,16 +1155,16 @@ class ReportBuilderController extends Controller
                         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
                         ORDER BY ILC_NBR, CCS6"))
                 )->sum('value');
-                $export_receive =  collect(DB::connection('oracle')->table('EXPORT')->where('fno',$file->fno)
-                    ->get())->sum('value');
+                $export_receive = DB::connection('oracle')->table('EXPORT')->where('fno',$file->fno)->sum('value');
             }  
 
             $bank_balance = DB::connection('oracle')->table('DAD')->where(['bnk' => $file->bank,'fno' => $file->fno])->sum('amount');
             $file->btb_amount = $btb_amount ?? 0;
             $file->import_amount = $import_amount ?? 0;
-            $file->due_amount = ($btb_amount ?? 0) - ($import_amount ?? 0);
-            $file->export_receive = $export_receive ?? 0;
-            $file->bank_balance = $bank_balance ?? 0;
+            $due_amount = str_replace('-','',($btb_amount ?? 0) - ($import_amount ?? 0));
+            $file->due_amount = $due_amount > 0 ? round($due_amount/1000) : 0;
+            $file->export_receive =($export_receive > 0) ? round($export_receive/1000) : 0;
+            $file->bank_balance = $bank_balance > 0 ? round($bank_balance/1000) : 0;
 
             if(isset($input['file_no']) && isset($input['bank']) && isset($input['unit'])){ // 1 1 1
                 if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))

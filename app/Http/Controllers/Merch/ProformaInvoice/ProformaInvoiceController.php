@@ -2,29 +2,31 @@
 
 namespace App\Http\Controllers\Merch\ProformaInvoice;
 
-use App\Http\Controllers\Controller;
+use App\User;
 use App\Models\Hr\Unit;
-use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\Style;
+use App\Models\Merch\Season;
+use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
-use App\Models\Merch\MrOrderBooking;
-use App\Models\Commercial\PiForwardDetails;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingPi;
-use App\Models\Merch\PoBookingDetail;
 use App\Models\Merch\ProductType;
 use App\Models\Commercial\CmPiBom;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\MrOrderBooking;
 use App\Models\Commercial\CmPiMaster;
-use App\Models\Merch\Season;
-use App\Models\Merch\Style;
+use App\Models\Merch\BomOtherCosting;
+use App\Models\Merch\PoBookingDetail;
 use App\Models\Merch\MrPiItemUnitPrice;
-use Illuminate\Support\Facades\Validator;
 use DB, ACL, DataTables, Form, stdClass;
-use Illuminate\Http\Request;
+use App\Models\Merch\OrderOperationNCost;
+use Illuminate\Support\Facades\Validator;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Commercial\PiForwardDetails;
+use App\Notifications\Merch\PINotification;
+use App\Models\Merch\OrderBomCostingBooking;
 
 class ProformaInvoiceController extends Controller
 {
@@ -499,8 +501,19 @@ class ProformaInvoiceController extends Controller
 						}
 					}
 
+					$data['url'] = url('merch/proforma_invoice/view/' . $piMaster->id);
+                    $data['subject'] = "PI $piMaster->pi_no Created";
+                    $data['body'] = 'This is to inform you a new PI <b>'.$piMaster->pi_no.'</b> has been created.';
+                    $users = User::permission('PI Created Notification')->get();
+					
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            $user->notify((new PINotification($data))->delay(now()->addSeconds(2)));
+                        }
+                    }
 
-					}
+				}
 
 
 				toastr()->success('Successfully Saved');

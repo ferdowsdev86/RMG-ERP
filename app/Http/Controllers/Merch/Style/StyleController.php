@@ -1119,7 +1119,7 @@ class StyleController extends Controller
                 //     <i class="las la-eye icon-action"></i>
                 // </a>';
                 $return .= '<a href="' . url('merch/style-costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="Style Details Costing">
-                    <i class="las la-fighter-jet icon-action"></i>
+                    <i class="las la-dollar-sign icon-action"></i>
                 </a>';
                 $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
             <i class="las la-eye icon-action"></i>

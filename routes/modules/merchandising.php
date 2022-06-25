@@ -101,6 +101,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['permission:Create Style Costing']], function(){
 	Route::get('/style-costing/{id}', 'StyleCostingController@show');
+	Route::post('/style-costing', 'StyleCostingController@store');
 	Route::get('/style-costing-by-single-style', 'StyleCostingController@sigleStyle');
 	Route::get('/style-costing-by-single-quick-costing', 'StyleCostingController@sigleTemplate');
 });

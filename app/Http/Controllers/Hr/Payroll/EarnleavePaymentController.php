@@ -194,14 +194,15 @@ class EarnleavePaymentController extends Controller
 								$dojCount = Carbon::parse($emp['as_doj'])->diffInDays($endDate);
 								$otMonthYear = date('Y-m', strtotime('-1 month', strtotime($k.'-01')));
 								$endMonthYear = date('Y-m-t', strtotime('-1 month', strtotime($k.'-01')));
+								$otMonth = date('m', strtotime($otMonthYear.'-01'));
+		                    	$otYear = date('Y', strtotime($otMonthYear.'-01'));
+		                    	$empData = $getPartialEmp[$key];
+		                    	$salary = collect($empData)->where('month', $otMonth)->where('year', $otYear)->first()??'';
 								if($dojCount > 364){
 									if($endMonthYear > $endDate){
 										$otMonthYear = date('Y-m', strtotime($endDate));
 									}
-			                    	$otMonth = date('m', strtotime($otMonthYear.'-01'));
-			                    	$otYear = date('Y', strtotime($otMonthYear.'-01'));
-			                    	$empData = $getPartialEmp[$key];
-			                    	$salary = collect($empData)->where('month', $otMonth)->where('year', $otYear)->first()??'';
+			                    	
 			                        $data[$key] = [
 			                            'associate' => $key,
 			                            // 'month_year' => date('Y-m', strtotime($k)),

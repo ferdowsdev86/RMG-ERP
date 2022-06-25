@@ -1,19 +1,11 @@
 <template>
     <div>
-        <div class="iq-accordion career-style mat-style dropdown-menu-select ">
-            <div class="overlay"></div>
-            <div class="iq-card iq-accordion-block mb-3 accordion-active job-card-accordion">
-                <div class="active-mat clearfix">
-                  <div class="container-fluid">
-                     <div class="row">
-                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;"> Search Costing </span> </a></div>
-                     </div>
-                  </div>
-                </div>
-                <div class="accordion-details pt-4 pl-4 pr-4" style="margin-left: 15%;">
+        <div class="search-costing">
+            <div class="panel">
+                <div class="panel-body">
                     <form>
                         <div class="row">
-                            <div class="col-2">
+                            <div class="col-3">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select v-model="fields.type" :options="getType" label="key"
                                 :reduce="(type) => type.value" placeholder="Choose type..." @input="typeChange">
@@ -21,22 +13,9 @@
                                     <label for="type"> Type </label>
                                 </div>
                             </div>
-                            <div class="col-6">
+                            <div class="col-5">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select v-model="fields.type_value" label="stl_no" :filterable="false" :options="searchData" @search="onSearch" id="type_value" placeholder="type to search... ">
-                                        <template slot="no-options">
-                                          type to search ...
-                                        </template>
-                                        <template slot="option" slot-scope="option">
-                                            <div class="d-center">
-                                            {{ option.stl_no }}
-                                            </div>
-                                        </template>
-                                        <template slot="selected-option" slot-scope="option">
-                                            <div class="selected d-center">
-                                            {{ option.stl_no }}
-                                            </div>
-                                        </template>
                                     </v-select>
                                     <label for="type_value"> {{ fields.type_name }} </label>
                                 </div>
@@ -48,13 +27,15 @@
                             </div>
                         </div>
                     </form>
-               </div>
+                </div>
             </div>
         </div>
-
-        <div class="page-content content-show table-section-content">
-            <router-view :key="$route.path" :params="fields" ></router-view>
+        <div class="load-costing">
+            <div class="page-content content-show table-section-content">
+                <router-view :key="$route.path" :params="fields" ></router-view>
+            </div>
         </div>
+        
     </div>
 </template>
 <script>
@@ -98,13 +79,23 @@
                 searchData:[],
                 errors: {},
                 getType: [
-                    // { key: "Quick Costing", value: "quick" },
+                    { key: "Quick Costing", value: "quick" },
                     { key: "Style", value: "style" },
                 ],
             }
         },
         props:['data', 'attributes'],
         router,
+        created() {
+            this.fields.getColor = this.data.getColor;
+            this.fields.style = this.data.style;
+            this.fields.getUom = this.data.getUom;
+            this.fields.getFabricSupplier = this.data.getFabricSupplier;
+            this.fields.getTrimsSupplier = this.data.getTrimsSupplier;
+            if(this.attributes.type_id !== undefined && this.attributes.type_id !== ''){
+                this.setInfo();
+            }
+        },
         methods:{
             onSearch(search, loading){
                 if(search.length) {
@@ -140,7 +131,6 @@
                 }
             },
             generate(){
-                
                 if(this.fields.type_value !== undefined && this.fields.type_value !== ''){
                     this.$router.push({ name: 'costing', params: { stl_id: this.data.id, type: this.fields.type,  id: this.fields.type_value.stl_id } });
                 }else {
@@ -158,13 +148,7 @@
             }
         },
         mounted(){
-            this.fields.getColor = this.data.getColor;
-            this.fields.getUom = this.data.getUom;
-            this.fields.getFabricSupplier = this.data.getFabricSupplier;
-            this.fields.getTrimsSupplier = this.data.getTrimsSupplier;
-            if(this.attributes.type_id !== undefined && this.attributes.type_id !== ''){
-                this.setInfo();
-            }
+            
         }
     }
 </script>
@@ -200,7 +184,7 @@
     }
     .dropdown-menu-select{
         position: relative;
-        z-index: 1;
+        z-index: 0;
     }
     .table-section-content{
         position: relative;

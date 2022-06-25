@@ -109,7 +109,7 @@
                                             </template>
                                       </div>
                                   </div>
-                                  <div class="col" v-if="fields.report_type !== 'export_bill_receive_summary'">
+                                  <div class="col" >
                                       <div class="form-group has-float-label">
                                           <input type="date" v-model="fields.to_date"  @change="setToDate"
                                               class="report_date datepicker form-control" id="to_date"

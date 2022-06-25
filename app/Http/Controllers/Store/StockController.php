@@ -27,7 +27,7 @@ class StockController extends Controller
         });
         
         $stock_data['regular'] = $getSotck;
-        $stock_data['low'] = collect($getSotck)->where('total_qty','<',10);
+        $stock_data['low'] = collect($getSotck)->where('total_qty','<',10)->values();
 
         // dd($stock_data['low']);
         return view('store.stock.list',compact('stock_data'));

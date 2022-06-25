@@ -1093,7 +1093,8 @@ class ReportBuilderController extends Controller
             if (isset($input['from_date']) && isset($input['to_date'])) {
                 if(!empty($input['from_date']) && !empty($input['to_date']))
                 {
-                    // $btb_amount = DB::connection('oracle')->table('BTB_CHILD')->where('fno',$file->fno)->sum('amount');
+                    $btb_amount = DB::connection('oracle')->table('BTB_CHILD')->where('fno',$file->fno)->sum('amount');
+                    $from_date = $input['from_date'];
                     $to_date = $input['to_date'];
                     $import = collect(
                         DB::connection('oracle')
@@ -1101,27 +1102,25 @@ class ReportBuilderController extends Controller
                             DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
                             a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
                             a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-                            a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, SUM(d.AMOUNT) AMOUNT,
+                            a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
                             b.name, SUBSTR(a.fno, 1, 1) AS unit
                             FROM IMPORT a, comp_lb b, ELC_F_MAIN c, BTB_CHILD d
-                            WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND a.fno=d.fno(+) AND
+                            WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND
                             a.PMTDT IS NULL AND 
                             a.CCS6 IS NOT NULL  AND 
                             a.ILC_NBR<>'FOC' AND 
                             a.ITEM<>'MCH' AND 
                             (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%') 
                             AND c.f_closedt IS NULL
-                            AND a.FNO = '$file->fno' AND a.DUEDT <= '$to_date'
+                            AND a.FNO = '$file->fno' AND a.DUEDT BETWEEN '$from_date' AND '$to_date'
                             GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
                             a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
                             ORDER BY ILC_NBR, CCS6"))
-                    );
-                    $btb_amount = $import->sum('amount');
-                    $import_amount = $import->sum('value');
+                    )->sum('value');
                     $export_receive =  collect(DB::connection('oracle')->table('EXPORT as e')
                     ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
                     ->where('e.fno',$file->fno)
-                    ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') <= ?",$input['to_date'])
+                    ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
                     ->select('e.*')
                     ->get())
                     ->sum('e.value');

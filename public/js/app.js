@@ -21316,23 +21316,26 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "final_inspection_date"
         }, {
           sl: 11,
-          name: "tod"
+          name: "po_ex_fty"
         }, {
           sl: 12,
-          name: "cm"
+          name: "tod"
         }, {
           sl: 13,
-          name: "wsh"
+          name: "cm"
         }, {
           sl: 14,
-          name: "fob"
+          name: "wsh"
         }, {
           sl: 15,
+          name: "fob"
+        }, {
+          sl: 16,
           name: "smv"
         }];
         this.availableColumn = [{
           sl: 1,
-          name: "unit"
+          name: 'unit'
         }, {
           sl: 2,
           name: "order_no"
@@ -21362,18 +21365,21 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "final_inspection_date"
         }, {
           sl: 11,
-          name: "tod"
+          name: "po_ex_fty"
         }, {
           sl: 12,
-          name: "cm"
+          name: "tod"
         }, {
           sl: 13,
-          name: "wsh"
+          name: "cm"
         }, {
           sl: 14,
-          name: "fob"
+          name: "wsh"
         }, {
           sl: 15,
+          name: "fob"
+        }, {
+          sl: 16,
           name: "smv"
         }];
       } else if (this.fields.report_type === "po_cutting_sheet") {

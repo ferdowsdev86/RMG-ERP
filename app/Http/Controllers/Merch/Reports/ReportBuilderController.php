@@ -970,6 +970,11 @@ class ReportBuilderController extends Controller
 
     public function shipmentScheduleReport()
     {
+        dd(
+            DB::connection('oracle')->table('order_po_info')->take(5)->get(),
+            DB::connection('oracle')->table('mbm_order')->take(5)->get(),
+            DB::connection('oracle')->table('mbm_order')->take(5)->get(),
+        );
         $orderList = DB::table('mr_purchase_order as a')
             ->select(
                 'e.hr_unit_short_name as unit',
@@ -1021,7 +1026,7 @@ class ReportBuilderController extends Controller
             ->get();
 
         // dd($orderList);
-        $oracleOrderList = DB::table('order_po_infos as po')
+        $oracleOrderList = DB::table('order_po_info as po')
             ->select(
                 'a.company as unit',
                 'a.mbm_order as order_no',

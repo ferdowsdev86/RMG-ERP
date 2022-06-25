@@ -197,6 +197,24 @@
                                         </div>
                                     </div>
                                 </a>
+                            @else
+                            <a href="{{ $notification->data['url'] }}" class="iq-sub-card" >
+                                <div class="media align-items-center">
+                                    <div class="bg-primary" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">
+                                        {{ $key+1 }}
+                                    </div>
+                                    <div class="media-body ml-3">
+                                        <h6 class="">{{ $notification->data['title'] }}</h6>
+                                        <div>
+                                            @if(date('Y-m-d') == date('Y-m-d',strtotime($notification->created_at)))
+                                            <small class="float-left text-muted">{{ date('h:i A',strtotime($notification->created_at)) }}</small>
+                                            @else
+                                            <small class="float-left text-muted">{{ date('d-m-Y',strtotime($notification->created_at)) }}</small>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
                             @endif
                         @endforeach
                     </div>

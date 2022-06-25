@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers\Merch\OrderBooking;
 
+use PDF;
+use App\User;
+use DB, File;
+use DataTables;
 use App\Helpers\Custom;
+use Illuminate\Http\Request;
+use App\Models\Merch\PoBooking;
+use App\Jobs\EmailBookingReport;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\ProductType;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrOrderBooking;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingDetail;
-use App\Models\Merch\ProductType;
 use App\Repository\Merch\PoBomRepository;
-use DataTables;
-use DB, File;
-use Illuminate\Http\Request;
-use App\Jobs\EmailBookingReport;
-use PDF;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\OrderBookingNotification;
 
 class OrderPoBookingController extends Controller
 {
@@ -536,13 +538,26 @@ class OrderPoBookingController extends Controller
                 File::makeDirectory($data['path'], 0777,true);
             }
             PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->save($data['path'].'/'.$data['filename']);
-            $data['email'] = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_sup_id)->pluck('sup_email')->first();
+            $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_sup_id)->first();
+            $data['email'] = $supplier->sup_email;
             $data['subject'] = 'Order Booking - '.$randOrder.$request->mr_supplier_sup_id;
             $data['body'] = 'This is to inform you that a new Order Booking No. <b>"'.$randOrder.$request->mr_supplier_sup_id.'"</b> file is attached.';
 
             if($data['email'])
             {
                 EmailBookingReport::dispatch($data);
+            }
+
+            $notification_data['url'] = url('merch/order_po_booking/booking_report/' . $randOrder.$request->mr_supplier_sup_id);
+            $notification_data['subject'] = $data['subject'];
+            $notification_data['body'] =  'This is to inform you that a new Order Booking No. <b>"'.$randOrder.$request->mr_supplier_sup_id.'"</b> has been placed to supplier <b>'.$supplier->sup_name.'</b>';
+            $users = User::permission('Order Booking Notification')->get();
+					
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    $user->notify((new OrderBookingNotification($notification_data))->delay(now()->addSeconds(2)));
+                }
             }
             
             
@@ -1571,15 +1586,14 @@ class OrderPoBookingController extends Controller
         //     ->get();
         $team = login_user_team();
         $data = DB::table('mr_booking_masters as a')
-        ->select('a.mr_booking_id', 'b.b_name', 'c.sup_name', 'a.delivery_date as order_delivery_date', 'a.total_booking_qty as booking_qty');
-        if(!auth()->user()->hasRole('Super Admin'))
+        ->select('a.mr_booking_id', 'b.b_name', 'c.sup_name', 'a.delivery_date as order_delivery_date', 'a.total_booking_qty as booking_qty')
+        ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
+        if(!login_user_team()->isEmpty())
         {
-            if(!$team->isEmpty())
-            {
-                $data->whereIn('a.mr_team_id',$team);
-            }else{
-                $data->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
-            }
+            $data->where(function ($q) {
+                $q->whereIn('a.mr_team_id',login_user_team())
+                    ->orWhere('a.mr_team_id', null);
+            });
         }
         $data = $data->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
         ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id', 'c.sup_id')

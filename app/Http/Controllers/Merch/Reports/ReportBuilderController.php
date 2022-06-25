@@ -403,7 +403,7 @@ class ReportBuilderController extends Controller
             }
             if ($input['report_type'] == 'shipment_schedule') {
                 if ($from_date != '' && $to_date != '') {
-                    $collection = collect($collection)->whereBetween('tod', [$from_date, $to_date]);
+                    $collection = collect($collection)->whereBetween('po_ex_fty', [$from_date, $to_date]);
                 }
             }
             if ($input['report_type'] == 'order_po_details') {

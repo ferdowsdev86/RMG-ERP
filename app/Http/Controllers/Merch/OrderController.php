@@ -29,7 +29,7 @@ class OrderController extends Controller
 {
     public function __construct()
     {
-        ini_set('zlib.output_compression', 1);
+        ini_set('zlib.output_compression', 0);
     }
     /**
      * Display a listing of the resource.
@@ -488,15 +488,17 @@ class OrderController extends Controller
                     Cache::forget('typewise_approval_count');
                 }
                 else{
-                    // $reservation = Reservation::where([
-                    //     'hr_unit_id' => $input['hr_unit_id'],
-                    //     'b_id' => $order->mr_buyer_b_id,
-                    //     'res_month' => date("m",strtotime($order->order_year.'-'.$order->order_month)),
-                    //     'res_year' => $order->order_year,
-                    //     'prd_type_id' => $order->style->prd_type_id
-                    // ])->first();
+                    
+                    $reservation = Reservation::where([
+                        'hr_unit_id' => $input['hr_unit_id'], 
+                        'b_id' => $ordId->style->mr_buyer_b_id,
+                        'res_month' => date("m",strtotime($input['order_year'].'-'.$input['order_month'])), 
+                        'res_year' => $input['order_year'],
+                        'prd_type_id' => $ordId->style->prd_type_id
+                    ])->first();
                     $ordId->update([
-                        'unit_change_status' => 2,
+                        'unit_change_status' => 2,   
+                        'res_id' => $reservation->id,   
                         'changed_unit_id'=> NULL
                     ]);
                     $data['type'] = 'success';

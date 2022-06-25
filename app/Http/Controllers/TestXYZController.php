@@ -4661,4 +4661,8 @@ class TestXYZController extends Controller
 
         // dd($data['21B501247O']);
     }
+
+    public function phpInfoCheck(){
+        phpinfo( );
+    }
 } 

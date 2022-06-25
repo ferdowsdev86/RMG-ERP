@@ -28,7 +28,7 @@ class POController extends Controller
 
     public function __construct(PoService $poService)
     {
-        ini_set('zlib.output_compression', 1);
+        ini_set('zlib.output_compression', 0);
         $this->poService = $poService;
     }
     /**

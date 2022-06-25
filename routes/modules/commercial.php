@@ -12,6 +12,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('builder', 'Commercial\Reports\ReportBuilderController@index');
 		Route::group(['prefix' => 'builder'], function(){
 			Route::get('data', 'Commercial\Reports\ReportBuilderController@report_data');
+			Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
 		});
 	});
 

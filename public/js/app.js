@@ -128012,10 +128012,8 @@ var render = function () {
                                                                       _vm._s(
                                                                         parseFloat(
                                                                           file.due_amount
-                                                                        ).toFixed(
-                                                                          2
                                                                         )
-                                                                      )
+                                                                      ) + " k"
                                                                     ),
                                                                   ]
                                                                 ),
@@ -128034,10 +128032,8 @@ var render = function () {
                                                                       _vm._s(
                                                                         parseFloat(
                                                                           file.export_receive
-                                                                        ).toFixed(
-                                                                          2
                                                                         )
-                                                                      )
+                                                                      ) + " k"
                                                                     ),
                                                                   ]
                                                                 ),
@@ -128056,10 +128052,8 @@ var render = function () {
                                                                       _vm._s(
                                                                         parseFloat(
                                                                           file.bank_balance
-                                                                        ).toFixed(
-                                                                          2
                                                                         )
-                                                                      )
+                                                                      ) + " k"
                                                                     ),
                                                                   ]
                                                                 ),
@@ -128076,20 +128070,16 @@ var render = function () {
                                                                   [
                                                                     _vm._v(
                                                                       _vm._s(
-                                                                        (
-                                                                          parseFloat(
-                                                                            file.bank_balance
-                                                                          ) +
+                                                                        parseFloat(
+                                                                          file.bank_balance
+                                                                        ) +
                                                                           parseFloat(
                                                                             file.export_receive
                                                                           ) -
                                                                           parseFloat(
                                                                             file.due_amount
                                                                           )
-                                                                        ).toFixed(
-                                                                          2
-                                                                        )
-                                                                      )
+                                                                      ) + " k"
                                                                     ),
                                                                   ]
                                                                 ),
@@ -128141,10 +128131,8 @@ var render = function () {
                                                                     _vm._s(
                                                                       parseFloat(
                                                                         unit.unit_total_due
-                                                                      ).toFixed(
-                                                                        2
                                                                       )
-                                                                    )
+                                                                    ) + " k"
                                                                   ),
                                                                 ]),
                                                               ]
@@ -128164,10 +128152,8 @@ var render = function () {
                                                                     _vm._s(
                                                                       parseFloat(
                                                                         unit.unit_total_receive
-                                                                      ).toFixed(
-                                                                        2
                                                                       )
-                                                                    )
+                                                                    ) + " k"
                                                                   ),
                                                                 ]),
                                                               ]
@@ -128187,10 +128173,8 @@ var render = function () {
                                                                     _vm._s(
                                                                       parseFloat(
                                                                         unit.unit_total_balance
-                                                                      ).toFixed(
-                                                                        2
                                                                       )
-                                                                    )
+                                                                    ) + " k"
                                                                   ),
                                                                 ]),
                                                               ]
@@ -128208,20 +128192,16 @@ var render = function () {
                                                                 _c("b", [
                                                                   _vm._v(
                                                                     _vm._s(
-                                                                      (
-                                                                        parseFloat(
-                                                                          unit.unit_total_balance
-                                                                        ) +
+                                                                      parseFloat(
+                                                                        unit.unit_total_balance
+                                                                      ) +
                                                                         parseFloat(
                                                                           unit.unit_total_receive
                                                                         ) -
                                                                         parseFloat(
                                                                           unit.unit_total_due
                                                                         )
-                                                                      ).toFixed(
-                                                                        2
-                                                                      )
-                                                                    )
+                                                                    ) + " k"
                                                                   ),
                                                                 ]),
                                                               ]
@@ -128274,8 +128254,8 @@ var render = function () {
                                                               _vm._s(
                                                                 parseFloat(
                                                                   bank.bank_total_due
-                                                                ).toFixed(2)
-                                                              )
+                                                                )
+                                                              ) + " k"
                                                             ),
                                                           ]),
                                                         ]
@@ -128297,8 +128277,8 @@ var render = function () {
                                                               _vm._s(
                                                                 parseFloat(
                                                                   bank.bank_total_receive
-                                                                ).toFixed(2)
-                                                              )
+                                                                )
+                                                              ) + " k"
                                                             ),
                                                           ]),
                                                         ]
@@ -128320,8 +128300,8 @@ var render = function () {
                                                               _vm._s(
                                                                 parseFloat(
                                                                   bank.bank_total_balance
-                                                                ).toFixed(2)
-                                                              )
+                                                                )
+                                                              ) + " k"
                                                             ),
                                                           ]),
                                                         ]
@@ -128341,18 +128321,16 @@ var render = function () {
                                                           _c("b", [
                                                             _vm._v(
                                                               _vm._s(
-                                                                (
-                                                                  parseFloat(
-                                                                    bank.bank_total_balance
-                                                                  ) +
+                                                                parseFloat(
+                                                                  bank.bank_total_balance
+                                                                ) +
                                                                   parseFloat(
                                                                     bank.bank_total_receive
                                                                   ) -
                                                                   parseFloat(
                                                                     bank.bank_total_due
                                                                   )
-                                                                ).toFixed(2)
-                                                              )
+                                                              ) + " k"
                                                             ),
                                                           ]),
                                                         ]

@@ -57,7 +57,8 @@
             "app/Helpers/helper.php",
             "app/Helpers/employee.php",
             "app/Helpers/merchHelper.php",
-            "app/Helpers/storeHelper.php"
+            "app/Helpers/storeHelper.php",
+            "app/Helpers/commercialHelper.php"
         ],
         "classmap": [
             "database/seeds",

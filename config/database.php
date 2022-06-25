@@ -193,7 +193,3 @@ return [
     ],
 
 ];
-
-
-
-return (((nvl(:sfp,0) + nvl(:xbd,0) + nvl(:xf,0) + nvl(:dm,0) + nvl(:export_due,0))  * .90) - 0 + nvl(:dad_balance,0));

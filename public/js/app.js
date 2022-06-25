@@ -34613,6 +34613,10 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreStockList",
   data: function data() {
@@ -34649,7 +34653,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: 'Uom',
-        value: 'uom_id',
+        value: 'uom_name',
         align: 'center',
         width: '10%',
         filterable: true,
@@ -162890,6 +162894,21 @@ var render = function () {
                                   _c(
                                     "v-btn",
                                     {
+                                      staticClass: "mb-2 btn btn-succes",
+                                      attrs: {
+                                        onclick: "printDiv('printArea')",
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                                    Print\n                                                    "
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
                                       staticClass:
                                         "mb-2 btn-warning text-white",
                                       class: { stock_regular: _vm.stockType },
@@ -162926,10 +162945,21 @@ var render = function () {
                           _vm._v(" "),
                           _c(
                             "div",
-                            { staticClass: "panel-body " },
+                            {
+                              staticClass: "panel-body ",
+                              attrs: { id: "printArea" },
+                            },
                             [
                               _c("v-data-table", {
-                                staticClass: "elevation-2",
+                                staticClass:
+                                  "elevation-2 table table-bordered table-hover table-head",
+                                staticStyle: {
+                                  width: "100%",
+                                  border: "1px solid #ccc !important",
+                                  "margin-bottom": "0",
+                                  "font-size": "14px",
+                                  "text-align": "left",
+                                },
                                 attrs: {
                                   headers: _vm.headers,
                                   items: _vm.filteredData,

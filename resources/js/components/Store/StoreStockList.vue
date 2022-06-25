@@ -18,6 +18,9 @@
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
                                                             ></v-text-field>
                                                             <v-spacer></v-spacer>
+                                                            <v-btn class="mb-2 btn btn-succes" onclick="printDiv('printArea')" >
+                                                            Print
+                                                            </v-btn>
                                                             <v-btn
                                                             color="stockType? 'active' : 'active_primary'"
                                                             class="mb-2 btn-warning text-white"
@@ -29,14 +32,15 @@
                                                         </v-card-title>
                                                     </div>
                     
-                                                    <div class="panel-body ">
+                                                    <div class="panel-body " id="printArea">
                         
                                                         <v-data-table
                                                         :headers="headers"
                                                         :items="filteredData"
                                                         :items-per-page="5"
                                                         :search="search"
-                                                        class="elevation-2"
+                                                        class="elevation-2 table table-bordered table-hover table-head"
+                                                        style="width:100%;border:1px solid #ccc !important;margin-bottom:0;font-size:14px;text-align:left"
                                                         >
 
                                                         <template v-slot:item.total_qty="{ item }">
@@ -303,7 +307,7 @@ export default {
                 },
                 { text: 'Item', value: 'item.item_name', align: 'center', width: '15%',filterable: true ,divider: true},
                 { text: 'Rack', value: 'rack.rack_name', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'Uom', value: 'uom_id', align: 'center', width: '10%',filterable: true ,divider: true},
+                { text: 'Uom', value: 'uom_name', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Total Qty', value: 'total_qty', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Loan Qty', value: 'loan_qty', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Unit Price', value: 'price', align: 'center', width: '10%',divider: true},

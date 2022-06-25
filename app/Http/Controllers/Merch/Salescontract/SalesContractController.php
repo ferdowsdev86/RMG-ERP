@@ -486,11 +486,7 @@ class SalesContractController extends Controller
 											<center><i class=\"ace-icon fa fa-check-circle text-success\"></i></center>
 											</a>";
                 }
-                $return .= "<a href=" . url('merch/sales_contract/sales_contract_view/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-											<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-
-											</a>
-											
+                $return .= "
 											<a href=" . url('merch/sales_contract/sales_contract_report/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Report\">
 											<center><i class=\"ace-icon fa fa-file text-primary\"></i></center>
 
@@ -504,14 +500,6 @@ class SalesContractController extends Controller
 										</div>
 
 									</div></center>";
-                // <a href=" . url('merch/sales_contract/sales_contract_delete/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
-                // <center><i class=\"ace-icon fa fa-trash icon-color-delete\"></i></center>
-
-                // </a>
-                // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-
-                // </a>
                 return $return;
             })
             ->rawColumns([

@@ -415,7 +415,7 @@
 
         
         <!-- Start :: Bank Advise Monitoring Report -->
-        <div v-else-if="fields.report_type === 'fund_position_details'">
+        <div v-else-if="fields.report_type === 'fund_position_summary'">
             <div class="row" v-if="loader">
                 <div class="col">
                     <div class="panel">
@@ -485,6 +485,10 @@
                                         >
                                             {{ reportName }} Report
                                         </h4>
+                                        <div v-if="getData.input.from_date && getData.input.to_date" class="text-center">
+                                            <b>Date: </b>
+                                            <b>{{getData.input.from_date}} - {{getData.input.to_date}}</b>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -909,7 +913,7 @@ export default {
                 "export_bill_receive_summary",
                 "bank_advise_monitoring",
                 "fund_position_summary",
-                "fund_position_details"
+                "fund_position_summary"
             ],
         };
     },

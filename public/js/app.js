@@ -13902,11 +13902,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Bank Advise Monitoring",
         value: "bank_advise_monitoring"
-      }, // { key: "Fund Position Summary", value: "fund_position_summary" },
-      {
-        key: "Fund Position Details",
-        value: "fund_position_details"
-      }]
+      }, {
+        key: "Fund Position Summary",
+        value: "fund_position_summary"
+      } // { key: "Fund Position Details", value: "fund_position_details" },
+      ]
     };
   },
   props: ["attributes"],
@@ -14331,7 +14331,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.files = this.attributes.import_files;
         this.columnSection = false;
         this.supplierSection = true;
-      } else if (this.fields.report_type === "fund_position_details") {
+      } else if (this.fields.report_type === "fund_position_summary") {
         this.files = this.attributes.import_files;
         this.columnSection = false;
       }
@@ -15291,6 +15291,10 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterReport",
@@ -15311,7 +15315,7 @@ __webpack_require__.r(__webpack_exports__);
       dataLimit: 100,
       clientHeight: 0,
       urldata: "",
-      staticReports: ["import_bill_due_summary", "export_bill_receive_summary", "bank_advise_monitoring", "fund_position_summary", "fund_position_details"]
+      staticReports: ["import_bill_due_summary", "export_bill_receive_summary", "bank_advise_monitoring", "fund_position_summary", "fund_position_summary"]
     };
   },
   props: ["attributes", "fields", "availcolumn"],
@@ -123239,7 +123243,7 @@ var render = function () {
             _c("div", { staticClass: "report_format_section" }, [
               _c("hr"),
               _vm._v(" "),
-              _vm.fields.report_type === "fund_position_details"
+              _vm.fields.report_type === "fund_position_summary"
                 ? _c(
                     "div",
                     {
@@ -123305,144 +123309,140 @@ var render = function () {
                   )
                 : _vm._e(),
               _vm._v(" "),
-              _vm.fields.report_type !== "fund_position_details"
-                ? _c(
-                    "div",
-                    { staticClass: "row mt-2", attrs: { id: "range-form" } },
-                    [
-                      _c("div", { staticClass: "col" }, [
-                        _c(
-                          "div",
-                          { staticClass: "form-group has-float-label" },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.fields.from_date,
-                                  expression: "fields.from_date",
-                                },
-                              ],
-                              staticClass:
-                                "report_date datepicker form-control",
-                              attrs: {
-                                type: "date",
-                                id: "from_date",
-                                placeholder: "Y-m-d",
-                                autocomplete: "off",
-                              },
-                              domProps: { value: _vm.fields.from_date },
-                              on: {
-                                change: _vm.setFromDate,
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    _vm.fields,
-                                    "from_date",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                            _vm._v(" "),
-                            _vm.fields.report_type ===
-                              "import_bill_due_monitoring" ||
-                            _vm.fields.report_type === "import_bill_due_summary"
-                              ? [
-                                  _c("label", { attrs: { for: "from_date" } }, [
-                                    _vm._v("From Accept Date"),
-                                  ]),
-                                ]
-                              : _vm.fields.report_type === "export_bill_receive"
-                              ? [
-                                  _c("label", { attrs: { for: "from_date" } }, [
-                                    _vm._v("From Ship Bill Date"),
-                                  ]),
-                                ]
-                              : _vm.fields.report_type ===
-                                "export_bill_receive_summary"
-                              ? [
-                                  _c("label", { attrs: { for: "from_date" } }, [
-                                    _vm._v("From BL Date"),
-                                  ]),
-                                ]
-                              : [
-                                  _c("label", { attrs: { for: "from_date" } }, [
-                                    _vm._v("From Date"),
-                                  ]),
-                                ],
+              _c(
+                "div",
+                { staticClass: "row mt-2", attrs: { id: "range-form" } },
+                [
+                  _c("div", { staticClass: "col" }, [
+                    _c(
+                      "div",
+                      { staticClass: "form-group has-float-label" },
+                      [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: _vm.fields.from_date,
+                              expression: "fields.from_date",
+                            },
                           ],
-                          2
-                        ),
-                      ]),
-                      _vm._v(" "),
-                      _c("div", { staticClass: "col" }, [
-                        _c(
-                          "div",
-                          { staticClass: "form-group has-float-label" },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.fields.to_date,
-                                  expression: "fields.to_date",
-                                },
-                              ],
-                              staticClass:
-                                "report_date datepicker form-control",
-                              attrs: {
-                                type: "date",
-                                id: "to_date",
-                                placeholder: "Y-m-d",
-                                autocomplete: "off",
-                              },
-                              domProps: { value: _vm.fields.to_date },
-                              on: {
-                                change: _vm.setToDate,
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    _vm.fields,
-                                    "to_date",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                            _vm._v(" "),
-                            _vm.fields.report_type ===
-                              "import_bill_due_monitoring" ||
-                            _vm.fields.report_type === "import_bill_due_summary"
-                              ? [
-                                  _c("label", { attrs: { for: "to_date" } }, [
-                                    _vm._v("To Accept Date"),
-                                  ]),
-                                ]
-                              : _vm.fields.report_type === "export_bill_receive"
-                              ? [
-                                  _c("label", { attrs: { for: "to_date" } }, [
-                                    _vm._v("To Ship Bill Date"),
-                                  ]),
-                                ]
-                              : [
-                                  _c("label", { attrs: { for: "to_date" } }, [
-                                    _vm._v("To Date"),
-                                  ]),
-                                ],
+                          staticClass: "report_date datepicker form-control",
+                          attrs: {
+                            type: "date",
+                            id: "from_date",
+                            placeholder: "Y-m-d",
+                            autocomplete: "off",
+                          },
+                          domProps: { value: _vm.fields.from_date },
+                          on: {
+                            change: _vm.setFromDate,
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(
+                                _vm.fields,
+                                "from_date",
+                                $event.target.value
+                              )
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _vm.fields.report_type ===
+                          "import_bill_due_monitoring" ||
+                        _vm.fields.report_type === "import_bill_due_summary"
+                          ? [
+                              _c("label", { attrs: { for: "from_date" } }, [
+                                _vm._v("From Accept Date"),
+                              ]),
+                            ]
+                          : _vm.fields.report_type === "export_bill_receive"
+                          ? [
+                              _c("label", { attrs: { for: "from_date" } }, [
+                                _vm._v("From Ship Bill Date"),
+                              ]),
+                            ]
+                          : _vm.fields.report_type ===
+                            "export_bill_receive_summary"
+                          ? [
+                              _c("label", { attrs: { for: "from_date" } }, [
+                                _vm._v("From BL Date"),
+                              ]),
+                            ]
+                          : [
+                              _c("label", { attrs: { for: "from_date" } }, [
+                                _vm._v("From Date"),
+                              ]),
+                            ],
+                      ],
+                      2
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "col" }, [
+                    _c(
+                      "div",
+                      { staticClass: "form-group has-float-label" },
+                      [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: _vm.fields.to_date,
+                              expression: "fields.to_date",
+                            },
                           ],
-                          2
-                        ),
-                      ]),
-                    ]
-                  )
-                : _vm._e(),
+                          staticClass: "report_date datepicker form-control",
+                          attrs: {
+                            type: "date",
+                            id: "to_date",
+                            placeholder: "Y-m-d",
+                            autocomplete: "off",
+                          },
+                          domProps: { value: _vm.fields.to_date },
+                          on: {
+                            change: _vm.setToDate,
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(
+                                _vm.fields,
+                                "to_date",
+                                $event.target.value
+                              )
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _vm.fields.report_type ===
+                          "import_bill_due_monitoring" ||
+                        _vm.fields.report_type === "import_bill_due_summary"
+                          ? [
+                              _c("label", { attrs: { for: "to_date" } }, [
+                                _vm._v("To Accept Date"),
+                              ]),
+                            ]
+                          : _vm.fields.report_type === "export_bill_receive"
+                          ? [
+                              _c("label", { attrs: { for: "to_date" } }, [
+                                _vm._v("To Ship Bill Date"),
+                              ]),
+                            ]
+                          : [
+                              _c("label", { attrs: { for: "to_date" } }, [
+                                _vm._v("To Date"),
+                              ]),
+                            ],
+                      ],
+                      2
+                    ),
+                  ]),
+                ]
+              ),
               _vm._v(" "),
               _vm.fields.report_type === "import_bill_due_summary"
                 ? _c(
@@ -125020,7 +125020,7 @@ var render = function () {
                 ),
               ]),
         ])
-      : _vm.fields.report_type === "fund_position_details"
+      : _vm.fields.report_type === "fund_position_summary"
       ? _c("div", [
           _vm.loader
             ? _c("div", { staticClass: "row" }, [_vm._m(47)])
@@ -125121,6 +125121,29 @@ var render = function () {
                                       ),
                                     ]
                                   ),
+                                  _vm._v(" "),
+                                  _vm.getData.input.from_date &&
+                                  _vm.getData.input.to_date
+                                    ? _c(
+                                        "div",
+                                        { staticClass: "text-center" },
+                                        [
+                                          _c("b", [_vm._v("Date: ")]),
+                                          _vm._v(" "),
+                                          _c("b", [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.getData.input.from_date
+                                              ) +
+                                                " - " +
+                                                _vm._s(
+                                                  _vm.getData.input.to_date
+                                                )
+                                            ),
+                                          ]),
+                                        ]
+                                      )
+                                    : _vm._e(),
                                 ]
                               ),
                             ]),

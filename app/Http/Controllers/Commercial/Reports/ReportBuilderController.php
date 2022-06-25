@@ -24,6 +24,12 @@ class ReportBuilderController extends Controller
         $data['export_files'] = DB::connection('oracle')->table("EXPORT")->select('fno')->distinct('fno')->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 
+        dd(DB::connection('oracle')->table('EXPORT as e')
+        ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
+        // ->where('e.fno',$file->fno)
+        ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2022-07-01','2022-07-31'])
+        ->select('e.*',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as receive_date"))
+        ->get());
         // dd(DB::connection('oracle')->table('DAD')->where([['fno','GB918'],['bnk','HBC']])->get());
         // dd(DB::connection('oracle')->table('BTB_CHILD')->take(3)->get());
         // $elc_files = collect(DB::connection('oracle')->table('ELC')->whereNull('closedt')->select('fno','bbbnk as bank',DB::raw("SUBSTR(fno, 1, 1) AS unit"))->distinct()->get())->unique();
@@ -1155,7 +1161,7 @@ class ReportBuilderController extends Controller
             $bank_balance = DB::connection('oracle')->table('DAD')->where(['bnk' => $file->bank,'fno' => $file->fno])->sum('amount');
             $file->btb_amount = $btb_amount ?? 0;
             $file->import_amount = $import_amount ?? 0;
-            $file->due_amount = ($btb_amount ?? 0) - ($import_amount ?? 0);
+            $file->due_amount = str_replace('-','',($btb_amount ?? 0) - ($import_amount ?? 0));
             $file->export_receive = $export_receive ?? 0;
             $file->bank_balance = $bank_balance ?? 0;
 

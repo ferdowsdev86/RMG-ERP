@@ -35486,6 +35486,9 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreStockList",
   data: function data() {
@@ -35676,6 +35679,19 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
+    },
+    currentDate: function currentDate() {
+      var current = new Date();
+      var date = "".concat(current.getDate(), "-").concat(current.getMonth() + 1, "-").concat(current.getFullYear());
+      return date;
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/stock.css"]
+      });
+      print.render(document.getElementById("printArea"));
     }
   }
 });
@@ -165614,10 +165630,8 @@ var render = function () {
                                   _c(
                                     "v-btn",
                                     {
-                                      staticClass: "mb-2 btn btn-succes",
-                                      attrs: {
-                                        onclick: "printDiv('printArea')",
-                                      },
+                                      staticClass: "mb-2 btn btn-succes mr-3",
+                                      on: { click: _vm.printReport },
                                     },
                                     [
                                       _vm._v(
@@ -165670,6 +165684,30 @@ var render = function () {
                               attrs: { id: "printArea" },
                             },
                             [
+                              _c("div", { staticClass: "col-md-12" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass: "report-header",
+                                    staticStyle: {
+                                      "text-align": "center",
+                                      width: "100%",
+                                    },
+                                  },
+                                  [
+                                    _c("h5", { staticStyle: { margin: "0" } }, [
+                                      _c("b", [_vm._v("Store Stock Report")]),
+                                    ]),
+                                    _c("br"),
+                                    _c("b", [
+                                      _vm._v(
+                                        "Date:" + _vm._s(_vm.currentDate())
+                                      ),
+                                    ]),
+                                  ]
+                                ),
+                              ]),
+                              _vm._v(" "),
                               _c("v-data-table", {
                                 staticClass:
                                   "elevation-2 table table-bordered table-hover table-head",
@@ -165685,6 +165723,7 @@ var render = function () {
                                   items: _vm.filteredData,
                                   "items-per-page": 5,
                                   search: _vm.search,
+                                  id: "printTable",
                                 },
                                 scopedSlots: _vm._u([
                                   {
@@ -238597,8 +238636,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! L:\Laravel Project\erpdevsoft\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! L:\Laravel Project\erpdevsoft\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

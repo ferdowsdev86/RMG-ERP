@@ -122,8 +122,8 @@ class ProcessEarnLeave implements ShouldQueue
 
                     if($v['status'] == 1){
                         $tableName = get_att_table($v['as_unit_id']);
-                        $endDate = date('Y-m-d', strtotime('-1 month', strtotime($v['month_year'].'-01')));
-                        $endDate = date('Y-m-t', strtotime($endDate));
+                        // $endDate = date('Y-m-d', strtotime('-1 month', strtotime($v['month_year'].'-01')));
+                        $endDate = date('Y-m-t', strtotime($v['month_year'].'-01'));
                         $currentYear = date('Y', strtotime($endDate));
                         $startDate = date('Y-m-d', strtotime($currentYear.'-01-01'));
                         $earnL = DB::table($tableName)
@@ -152,9 +152,31 @@ class ProcessEarnLeave implements ShouldQueue
                         $bankName = $emp->bank_name;
                         $bankNo = $emp->bank_no;
                     }
+                    
+                    if($v['status'] == 1){
+                        $perDayGross = $v['gross']/30;
+                        $gross = $v['gross'];
+                        $basic = $v['basic'];
+                        $house = $v['house'];
+                        $medical = $v['medical'];
+                        $transport = $v['transport'];
+                        $food = $v['food'];
+                        $designation = $v['designation_id'];
+                        $payFlag = 1;
+                    }else{
+                        $totalDay = $totalDay/2;
+                        $perDayGross = $emp->gross/30;
+                        $gross = $emp->gross;
+                        $basic = $emp->basic;
+                        $house = $emp->house;
+                        $medical = $emp->medical;
+                        $transport = $emp->transport;
+                        $food = $emp->food;
+                        $designation = $emp->as_designation_id;
+                        $payFlag = 0;
+                    }
+                    
 
-                    $totalDay = $totalDay/2;
-                    $perDayGross = $emp->gross/30;
                     $totalPayable = ($perDayGross * $totalDay) - $stamp;
                     $totalPayable = ceil($totalPayable);
 
@@ -171,12 +193,12 @@ class ProcessEarnLeave implements ShouldQueue
                         'year' => $year,
                         'process_id' => $process_id,
                         'ot_status' => $emp->as_ot,
-                        'gross' => $emp->gross,
-                        'basic' => $emp->basic,
-                        'house' => $emp->house,
-                        'medical' => $emp->medical,
-                        'transport' => $emp->transport,
-                        'food' => $emp->food,
+                        'gross' => $gross,
+                        'basic' => $basic,
+                        'house' => $house,
+                        'medical' => $medical,
+                        'transport' => $transport,
+                        'food' => $food,
                         'previous_earn' => $carried,
                         'current_earn' => $earnL,
                         'enjoy' => $enjoy,
@@ -190,9 +212,10 @@ class ProcessEarnLeave implements ShouldQueue
                         'bank_payable' => $totalBankPayable,
                         'stamp' => $stamp,
                         'unit_id' => $emp->as_unit_id,
-                        'designation_id' => $emp->as_designation_id,
+                        'designation_id' => $designation,
                         'sub_section_id' => $emp->as_subsection_id,
-                        'location_id' => $emp->as_location
+                        'location_id' => $emp->as_location,
+                        'payment_flag' => $payFlag
                     ];
 
                     if($elP != ''){

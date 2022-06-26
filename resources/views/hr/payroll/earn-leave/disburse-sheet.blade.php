@@ -142,22 +142,22 @@
                                 </td>
                                 <td>
                                     <p style="margin:0;padding:0">
-                                        <span style="text-align: left; width: 55%; float: left;  white-space: wrap;"> {{ eng_to_bn($preYear) }} 
+                                        <span style="text-align: left; width: 25%; float: left;  white-space: wrap;"> {{ eng_to_bn($preYear) }} 
                                         </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
-                                        <span style="text-align: right;width: 40%; float: right;  white-space: wrap;">
-                                            <font style="color:hotpink;" > {{ eng_to_bn($emp->previous_earn) }}</font>
+                                        <span style="text-align: right;width: 70%; float: right;  white-space: wrap;">
+                                            <font style="color:hotpink;" > {{ eng_to_bn($emp->previous_earn) }}({{ eng_to_bn((int)($emp->previous_earn * 18)) }} দিন)</font>
                                         </span>
 
                                     </p>
                                     <p style="margin:0;padding:0">
-                                        <span style="text-align: left; width: 55%; float: left;  white-space: wrap;"> {{ eng_to_bn($year) }} 
+                                        <span style="text-align: left; width: 25%; float: left;  white-space: wrap;"> {{ eng_to_bn($year) }} 
                                         </span>
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
-                                        <span style="text-align: right;width: 40%; float: right;  white-space: wrap;">
-                                            <font style="color:hotpink;" > {{ eng_to_bn($emp->current_earn) }}</font>
+                                        <span style="text-align: right;width: 70%; float: right;  white-space: wrap;">
+                                            <font style="color:hotpink;" > {{ eng_to_bn($emp->current_earn) }}({{ eng_to_bn((int)($emp->current_earn * 18)) }} দিন)</font>
                                         </span>
 
                                     </p>
@@ -176,7 +176,11 @@
                                 @endphp
                                 <td>
                                     <p style="margin:0;padding:0;text-align: center;">
+                                        @if($emp->payment_flag == 0)
                                         {{ eng_to_bn(number_format(($emp->total_day*2), 3,'.', ',')) }}
+                                        @else
+                                        {{ eng_to_bn(number_format(($emp->total_day), 3,'.', ',')) }}
+                                        @endif
                                     </p>
                                 </td>
                                 <td style="text-align: center;">

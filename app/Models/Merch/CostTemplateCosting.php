@@ -4,6 +4,7 @@ namespace App\Models\Merch;
 
 use App\Models\Merch\CostTemplateCosting;
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class CostTemplateCosting extends Model
 {
@@ -18,5 +19,12 @@ class CostTemplateCosting extends Model
     public static function deleteCostTemplateCostingByTemId($temId)
     {
         return CostTemplateCosting::where('cost_tem_id', $temId)->delete();
+    }
+
+    public static function getTemplateIdWiseTemplateCosting($temId)
+    {
+        return DB::table('mr_cost_template_costing')
+            ->where('cost_tem_id', $temId)
+            ->get();
     }
 }

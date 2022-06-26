@@ -255,7 +255,7 @@
                     <div class="content-area p-4">
                         <h4 class="font-weight-bold text-center"> {{ bom_title }}</h4>
                         <hr>
-                        <div class="item_section">
+                        <div class="item_section quick-bom-table">
 		                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
 		                        <thead>
 		                            <tr class="text-center active">
@@ -759,5 +759,11 @@
         top: 0;
         box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
         color: #000;
+        z-index: 5;
+    }
+    
+    .quick-bom-table{
+    	height:450px;
+    	overflow: auto;
     }
 </style>

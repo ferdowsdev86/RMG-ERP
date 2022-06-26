@@ -60,6 +60,28 @@ class SupportController extends Controller
 
         $fromDate = $params['from_date'];
         $toDate = $params['to_date'];
+        $unit = unit_by_id();
+        $location = location_by_id();
+        $department = department_by_id();
+        $section = section_by_id();
+        $subSection = subSection_by_id();
+        $designation = designation_by_id();
+        $getEmp = DB::table('hr_as_basic_info')
+                ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_status', 'as_ot','as_doj', 'as_emp_type')
+                ->whereIn('as_unit_id', $unit)
+                ->whereNotIn('as_status', [0])
+                ->get()
+                ->keyBy('as_id');
+
+        $getAtt = DB::table($tableName)
+                ->select()
+                ->whereBetween('in_date', [$fromDate, $toDate])
+                ->orderBy('in_date')
+                ->get();
+        // $data = collect($getAtt)->map(function($q)use($getEmp, $unit, $location, $department, $section, $subSection, $designation){
+        //     $q->
+        // });
+
 
         $data = DB::select("SELECT b.associate_id as 'Associate ID', b.as_name as 'Name', b.as_oracle_code as 'Oracle ID',
             u.hr_unit_short_name as 'Unit',
@@ -90,8 +112,8 @@ class SupportController extends Controller
             left join hr_floor as f on b.as_floor_id = f.hr_floor_id
             left join hr_line as l on b.as_line_id = l.hr_line_id
             left join hr_shift as sft on a.hr_shift_code = sft.hr_shift_code
-            where a.in_date >= $fromDate and a.in_date <= $toDate and sft.hr_shift_unit_id in (1,4,5) AND a.remarks != 'DSI'");
-        return $params;
+            where a.in_date >= $fromDate and a.in_date <= $toDate and b.as_unit_id in (1,4,5) AND a.remarks != 'DSI'");
+        return $data;
     }
 
     public function getMaternity($params)
@@ -313,7 +335,7 @@ class SupportController extends Controller
 
             $benefits = DB::table('hr_benefits')
                 ->select('ben_as_id')
-                ->
+                
                 ->get()->keyBy('ben_as_id');
 
             $query = DB::table('hr_as_basic_info')
@@ -324,7 +346,7 @@ class SupportController extends Controller
                     $query->where('as_unit_id', $params['unit']);
                 }
                 $query->whereBetween('as_status_date', [$startDate, $endDate])
-                ->whereIn('as_status', [2,5])
+                ->whereIn('as_status', [2,5]);
 
 
             

@@ -247,7 +247,6 @@ class SalesContractController extends Controller
     # Sales Store
     public function salesStore(Request $request)
     {
-        dd($request->all());
 
         $validator = Validator::make($request->all(), [
             'buyer' => 'required|max:11',
@@ -288,6 +287,7 @@ class SalesContractController extends Controller
                     $newsales->btb_bank_id = $request->btb_bank;
                     $newsales->remarks = $request->remark;
                     $newsales->lc_open_bank_id = $request->lc_bank;
+                    $newsales->created_by = auth()->user()->id;
 
                     $newsales->save();
                     
@@ -301,6 +301,34 @@ class SalesContractController extends Controller
                         'expire_date' => $request->exp_date,
                         'cm_sales_contract_id' => $last_id,
                     ]);
+
+                    if($newsales->save()){
+                        if(isset($request->upload_sales_contract)){
+        
+                            if ($request->hasfile('upload_sales_contract')) {
+                                foreach ($request->file('upload_sales_contract') as $file) {
+                                    $filOriginalName = $file->getClientOriginalName();
+                                    $fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+                                    $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
+                                        if(!is_dir($directory)){
+                                                //Create our directory.
+                                                mkdir($directory, 755, true);
+                                            }
+                                        $file->move(public_path($directory), $fileFullName);
+                                    $dataName[] = $fileFullName;
+                                }
+                            }
+                            
+                            for($i=0; $i < count($dataName); $i++){
+                                DB::table('mr_file')->insert([
+                                    'subject_id'=>$newsales->id,
+                                    'subject_type' => 'sales_contract',
+                                    'file'=>$dataName[$i],
+                                    ]);
+                            }
+        
+                        }
+                    }
 					// dd(sizeof($request->order_id));
                     if (!empty($request->order_id)) {
                         

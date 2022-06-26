@@ -427,6 +427,7 @@ class ProformaInvoiceController extends Controller
 				$piMaster->pi_status = $request->pi_status;
 				$piMaster->total_pi_qty = $request->total_pi_qty;
 				$piMaster->total_pi_value = $request->total_pi_value;
+				$piMaster->created_by = auth()->user()->id;
 				$piMaster->save();
 
 			if($piMaster->save()){

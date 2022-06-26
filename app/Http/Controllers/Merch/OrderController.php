@@ -681,6 +681,12 @@ class OrderController extends Controller
                                 <i style="' . $costingStyle . '"  class="las la-file-invoice-dollar icon-color-costing "></i>
 
                                 </a>';
+                $return .= '<a href="' . url('merch/order-costing/' . $data->order_id) . '"
+                class="dropdown-item btn  " data-toggle="tooltip"
+                title="Order Details Costing">
+                <i style="' . $costingStyle . '"  class="las la-dollar-sign icon-action"></i>
+
+                </a>';
 
 
                 if ($data->bom_status == 1 && $data->costing_status == 1) {

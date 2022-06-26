@@ -430,6 +430,34 @@ class ProformaInvoiceController extends Controller
 				$piMaster->total_pi_value = $request->total_pi_value;
 				$piMaster->save();
 
+			if($piMaster->save()){
+				if ($request->hasfile('upload_pi')) {
+					foreach ($request->file('upload_pi') as $file) {
+						$filOriginalName = $file->getClientOriginalName();
+						$fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+						$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
+							if(!is_dir($directory)){
+									//Create our directory.
+									mkdir($directory, 755, true);
+								}
+							$file->move(public_path($directory), $fileFullName);
+						$dataName[] = $fileFullName;
+					}
+				}
+
+				for($i=0; $i < count($dataName); $i++){
+
+					DB::table('mr_pi_file')->insert([
+						'pi_id'=>$piMaster->id,
+						'file'=>$dataName[$i],
+
+						]);
+				}
+			}
+
+			
+
+
 				// $piMaster->id;
 				// if (!empty($request->terms_title) && is_array($request->terms_title)) {
 				// 	for ($i = 0; $i < sizeof($request->terms_title); $i++) {

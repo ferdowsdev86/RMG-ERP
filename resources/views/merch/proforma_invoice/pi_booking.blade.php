@@ -26,7 +26,7 @@
         <div class="page-content ">
             @include('inc/message')
 
-            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/store') }}">
+            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/store') }}" enctype="multipart/form-data">
                 {{ csrf_field() }}
                 <!-- 1st ROW -->
                 <div class="row">
@@ -130,6 +130,20 @@
                                         </select>
                                         <label for="pi_last_date">PI Status</label>
                                     </div>
+                                </div>
+                                <div class="form-group file-zone ">
+
+                                    <label> Pi Upload </label>
+                                    <input type="file" name="upload_pi[]" multiple="multiple" id="upload_pi" data-validation="mime size"
+                                        data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+                                        data-validation-max-size="1M"
+                                        data-validation-error-msg-size="You can not upload file larger than 1MB"
+                                        data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                    <span id="upload_error" class="red"
+                                        style="display: none; font-size: 14px;">You
+                                        can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+                                        <1 MB).</span>
+
                                 </div>
                             </div>
                         </div>
@@ -508,42 +522,42 @@
             });
 
 
-            $("body").on("keyup", '#pi_no', function () {
-                //
-                var pi_no = $('#pi_no').val();
-                var pi_date = $('#pi_date').val();
-                var pi_last_date = $('#pi_last_date').val();
-                var _token = $('input[name="_token"]').val();
+            // $("body").on("keyup", '#pi_no', function () {
+            //     //
+            //     var pi_no = $('#pi_no').val();
+            //     var pi_date = $('#pi_date').val();
+            //     var pi_last_date = $('#pi_last_date').val();
+            //     var _token = $('input[name="_token"]').val();
 
-                if (pi_no != '' && pi_no != null) {
-                    $.ajax({
-                        url: "{{URL::to('/merch/proforma-invoice/check-pi-no')}}",
-                        method: "POST",
-                        data: {pi_no: pi_no, _token: _token},
-                        success: function (result) {
-                            if (result === 'no') {
-                                $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess">PI number is available</label>');
-                                $('#pi-form').removeClass('has-error');
-                                $('#pi-form').addClass('has-success');
-                                //$('#submit_btn').show();
-                                $('.btn-success').attr("disabled", false);
-                            } else {
-                                $('#error_stl_no').html('<label class="control-label status-label" for="inputError">PI number is not available</label>');
-                                $('#pi-form').removeClass('has-success');
-                                $('#pi-form').addClass('has-error');
-                                $('.btn-success').attr("disabled", true);
+            //     if (pi_no != '' && pi_no != null) {
+            //         $.ajax({
+            //             url: "{{URL::to('/merch/proforma-invoice/check-pi-no')}}",
+            //             method: "POST",
+            //             data: {pi_no: pi_no, _token: _token},
+            //             success: function (result) {
+            //                 if (result === 'no') {
+            //                     $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess">PI number is available</label>');
+            //                     $('#pi-form').removeClass('has-error');
+            //                     $('#pi-form').addClass('has-success');
+            //                     //$('#submit_btn').show();
+            //                     $('.btn-success').attr("disabled", false);
+            //                 } else {
+            //                     $('#error_stl_no').html('<label class="control-label status-label" for="inputError">PI number is not available</label>');
+            //                     $('#pi-form').removeClass('has-success');
+            //                     $('#pi-form').addClass('has-error');
+            //                     $('.btn-success').attr("disabled", true);
 
-                            }
+            //                 }
 
-                        }
-                    });
-                } else {
-                    $('#pi-form').removeClass('has-error');
-                    $('#pi-form').removeClass('has-success');
-                    $('#error_stl_no').html('');
-                }
+            //             }
+            //         });
+            //     } else {
+            //         $('#pi-form').removeClass('has-error');
+            //         $('#pi-form').removeClass('has-success');
+            //         $('#error_stl_no').html('');
+            //     }
 
-            });
+            // });
 
 
             $('#booking_id').on('change', function () {

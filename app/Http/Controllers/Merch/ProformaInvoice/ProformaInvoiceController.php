@@ -431,7 +431,7 @@ class ProformaInvoiceController extends Controller
 
 			if($piMaster->save()){
 				if(isset($request->upload_pi)){
-					$dataName[] = [];
+
 					if ($request->hasfile('upload_pi')) {
 						foreach ($request->file('upload_pi') as $file) {
 							$filOriginalName = $file->getClientOriginalName();
@@ -445,13 +445,12 @@ class ProformaInvoiceController extends Controller
 							$dataName[] = $fileFullName;
 						}
 					}
-
+					
 					for($i=0; $i < count($dataName); $i++){
-
-						DB::table('mr_pi_file')->insert([
-							'pi_id'=>$piMaster->id,
+						DB::table('mr_file')->insert([
+							'subject_id'=>$piMaster->id,
+							'subject_type' => 'PI',
 							'file'=>$dataName[$i],
-
 							]);
 					}
 

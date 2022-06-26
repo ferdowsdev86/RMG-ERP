@@ -485,10 +485,6 @@
                                         >
                                             {{ reportName }} Report
                                         </h4>
-                                        <div v-if="getData.input.from_date && getData.input.to_date" class="text-center">
-                                            <b>Date: </b>
-                                            <b>{{getData.input.from_date}} - {{getData.input.to_date}}</b>
-                                        </div>
                                     </div>
                                 </div>
                             </div>

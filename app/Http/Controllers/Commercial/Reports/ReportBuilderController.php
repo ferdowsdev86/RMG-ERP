@@ -25,7 +25,7 @@ class ReportBuilderController extends Controller
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 
 
-        
+// dd(DB::connection('oracle')->table('DAD')->where(['bnk' => 'HBC','fno' => 'GB952'])->sum('amount'));
 
     //     $export = collect(DB::connection('oracle')->table('EXPORT as e')
     //     ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
@@ -725,9 +725,9 @@ class ReportBuilderController extends Controller
             // $file->btb_amount = $btb_amount ?? 0;
             // $file->import_amount = $import_amount ?? 0;
             // $due_amount = str_replace('-','',($btb_amount ?? 0) - ($import_amount ?? 0));
-            $file->due_amount = $btb_amount > 0 ? round($btb_amount/1000) : 0;
-            $file->export_receive =($export_receive > 0) ? round($export_receive/1000) : 0;
-            $file->bank_balance = $bank_balance > 0 ? round($bank_balance/1000) : 0;
+            $file->due_amount =  round($btb_amount/1000);
+            $file->export_receive = round($export_receive/1000);
+            $file->bank_balance = round($bank_balance/1000);
             
             if(isset($input['file_no']) && isset($input['bank']) && isset($input['unit'])){ // 1 1 1
                 if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))

@@ -582,69 +582,97 @@ class SalesContractController extends Controller
 
 	# Edit form
     public function edit($id){
+        $data=[];
+        $buyer = buyer_by_id()->pluck('b_name', 'b_id');
+        $unit=unit_authorization_by_id()->pluck('hr_unit_name', 'hr_unit_id');
 
-		$buyer=Buyer::pluck('b_name','b_id');
-		$bank=Bank::pluck('bank_name','id');
-		$country=Country::pluck('cnt_name','cnt_id');
-		$unit=Unit::pluck('hr_unit_name','hr_unit_id');
-		$sales=SalesContract::where('id',$id)->first();
-		// dd($sales);
+        $data['sales'] = SalesContract::where('id', $id)->first();
+        if($data['sales']){
+            $data['sales']['b_name']=$buyer[$data['sales']->mr_buyer_b_id]??null;
+            $data['sales']['hr_unit_name']=$unit[$data['sales']->hr_unit_id]??null;
+        }
 
-		$amend= SalesContractAmend::where('cm_sales_contract_id', $id)
-												->where('amend_no', 0)
-												->first();
-		// dd($amend);
-      	$sales_order = DB::table('cm_sales_contract_order AS co')
-			            ->select([
-			                "co.*",
-			                "m.order_code",
-			                "m.order_id",
-			                "m.order_qty",
-			                "m.order_delivery_date",
-			                "b.agent_fob"
-			            ])
-			            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-			            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-			            ->where('co.cm_sales_contract_amend_id', $amend->id)
-			            ->get();
-			foreach ($sales_order as $sales_con) {
-				$sales_con->po_delivery_date= DB::table("mr_purchase_order")
-				            					->where('mr_order_entry_order_id', $sales_con->mr_order_entry_order_id)
-				            					->orderBy('po_ex_fty', "DESC")
-				            					->pluck('po_ex_fty')
-				            					->first();
+        $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
+            ->get()->keyBy('id');
+        $data['total_qty'] = collect($amend)->sum('contract_qty');
+        $data['total_value'] = collect($amend)->sum('contract_value');
 
-			}
+		$data['bank']=Bank::select('bank_name','id')->get();
+        $data['file']=DB::table('cm_file')->select('id','file_no')->get();
+        
+        $data['currency_mode']=collect(currency_mode())->map(function ($value,$key) {
+            $q=[];
+            $q['label']=$value;
+            $q['key']=$key;
+            return $q;
+        });
+
+		return view('commercial/export/salescontract/salescontract_edit', compact('data'));
 
 
-      	$orderLists = DB::table('cm_sales_contract_order AS sco')
-			            ->select(
-			            	"sco.*",
-			                "o.order_code",
-			                "o.order_id",
-			                "o.order_qty",
-			                "b.agent_fob",
-                      "st.stl_no as style_no",
-			                "o.order_delivery_date"
-			            )
-			            ->leftJoin('mr_order_entry AS o', 'o.order_id', 'sco.mr_order_entry_order_id')
-			            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'sco.mr_order_entry_order_id')
-                  ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'o.mr_style_stl_id')
-			            ->where('sco.cm_sales_contract_amend_id', $amend->id)
-			            ->get();
-		foreach ($orderLists as $eachOrder) {
-				$eachOrder->po_delivery_date= DB::table("mr_purchase_order")
-				            					->where('mr_order_entry_order_id', $eachOrder->order_id)
-				            					->orderBy('po_ex_fty', "DESC")
-				            					->pluck('po_ex_fty')
-				            					->first();
 
-			}
+		// $buyer=Buyer::pluck('b_name','b_id');
+		// $bank=Bank::pluck('bank_name','id');
+		// $country=Country::pluck('cnt_name','cnt_id');
+		// $unit=Unit::pluck('hr_unit_name','hr_unit_id');
+		// $sales=SalesContract::where('id',$id)->first();
+		// // dd($sales);
+
+		// $amend= SalesContractAmend::where('cm_sales_contract_id', $id)
+		// 										->where('amend_no', 0)
+		// 										->first();
+		// // dd($amend);
+      	// $sales_order = DB::table('cm_sales_contract_order AS co')
+		// 	            ->select([
+		// 	                "co.*",
+		// 	                "m.order_code",
+		// 	                "m.order_id",
+		// 	                "m.order_qty",
+		// 	                "m.order_delivery_date",
+		// 	                "b.agent_fob"
+		// 	            ])
+		// 	            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+		// 	            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+		// 	            ->where('co.cm_sales_contract_amend_id', $amend->id)
+		// 	            ->get();
+		// 	foreach ($sales_order as $sales_con) {
+		// 		$sales_con->po_delivery_date= DB::table("mr_purchase_order")
+		// 		            					->where('mr_order_entry_order_id', $sales_con->mr_order_entry_order_id)
+		// 		            					->orderBy('po_ex_fty', "DESC")
+		// 		            					->pluck('po_ex_fty')
+		// 		            					->first();
+
+		// 	}
 
 
-		// dd($orderLists);
+      	// $orderLists = DB::table('cm_sales_contract_order AS sco')
+		// 	            ->select(
+		// 	            	"sco.*",
+		// 	                "o.order_code",
+		// 	                "o.order_id",
+		// 	                "o.order_qty",
+		// 	                "b.agent_fob",
+        //               "st.stl_no as style_no",
+		// 	                "o.order_delivery_date"
+		// 	            )
+		// 	            ->leftJoin('mr_order_entry AS o', 'o.order_id', 'sco.mr_order_entry_order_id')
+		// 	            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'sco.mr_order_entry_order_id')
+        //           ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'o.mr_style_stl_id')
+		// 	            ->where('sco.cm_sales_contract_amend_id', $amend->id)
+		// 	            ->get();
+		// foreach ($orderLists as $eachOrder) {
+		// 		$eachOrder->po_delivery_date= DB::table("mr_purchase_order")
+		// 		            					->where('mr_order_entry_order_id', $eachOrder->order_id)
+		// 		            					->orderBy('po_ex_fty', "DESC")
+		// 		            					->pluck('po_ex_fty')
+		// 		            					->first();
 
-		return view('commercial/export/salescontract/salescontract_edit', compact('buyer','bank','unit','sales', 'amend', 'sales_order','orderLists'));
+		// 	}
+
+
+
+
+		// return view('commercial/export/salescontract/salescontract_edit_copy', compact('buyer','bank','unit','sales', 'amend', 'sales_order','orderLists'));
     }
 
 	# Sales Update action
@@ -920,5 +948,44 @@ class SalesContractController extends Controller
 
 
       return view('commercial/export/salescontract/salescontract_view', compact('buyer','bank','unit','sales','contractqty','contractval','elcdate','exdate','sales_order','amendList'));
+    }
+    public function insert_bank_and_file_data(Request $request){
+
+
+        $data['type'] = 'error';
+
+        $validator = Validator::make($request->all(),[
+            'id' => "required",
+            'file' => "required",
+            'supplier_bank' => "required",
+            'buyer_bank' => "required",
+            'value' => "required",
+            'currency' => "required",
+        ]);
+
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }
+        DB::beginTransaction();
+        try {
+            DB::table('cm_sales_contract')->where('id',$request->id)
+            ->update(['file_no_id' => $request->file,'btb_bank_id' => $request->supplier_bank,'lc_open_bank_id' => $request->buyer_bank,'initial_value' => $request->value,'currency_type' => $request->currency]);
+
+            $this->logFileWrite("Sales Contract bank info Save", $request->id);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+
     }
 }

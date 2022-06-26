@@ -229,24 +229,16 @@ class sampleRequisitionController extends Controller
             ->join('mr_style as d','a.style','d.stl_id')
             ->join('mr_product_type as e','a.product_type','e.prd_type_id')
             ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
-            ->where('a.deleted_at',null)
-            ->whereIn('b.b_id', auth()->user()->buyer_permissions());
-            if(!login_user_team()->isEmpty())
+            ->where('a.deleted_at',null);
+            if(!auth()->user()->hasRole('Super Admin'))
             {
-                $data->where(function ($q) {
-                    $q->whereIn('d.mr_team_id',login_user_team())
-                        ->orWhere('d.mr_team_id', null);
-                });
+                if(!$team->isEmpty())
+                {
+                    $data->whereIn('d.mr_team_id',$team);
+                }else{
+                    $data->whereIn('b.b_id', auth()->user()->buyer_permissions());
+                }
             }
-            // if(!auth()->user()->hasRole('Super Admin'))
-            // {
-            //     if(!$team->isEmpty())
-            //     {
-            //         $data->whereIn('d.mr_team_id',$team);
-            //     }else{
-            //         $data->whereIn('b.b_id', auth()->user()->buyer_permissions());
-            //     }
-            // }
             $data = $data->orderBy('a.req_id','desc')
             ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status')
             ->get();

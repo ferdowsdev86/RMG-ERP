@@ -12599,10 +12599,10 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/export/salescontract/salescontract_list.vue?vue&type=script&lang=js&":
-/*!*************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/export/salescontract/salescontract_list.vue?vue&type=script&lang=js& ***!
-  \*************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************************************************************************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -12617,6 +12617,202 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "SalesContractEdit",
+  data: function data() {
+    return {
+      resultData: [],
+      inputField: {
+        file: null,
+        buyer_bank: null,
+        supplier_bank: null,
+        value: null,
+        currency: null
+      }
+    };
+  },
+  props: ["data"],
+  mounted: function mounted() {
+    this.inputField.file = this.resultData.sales.file_no_id;
+    this.inputField.supplier_bank = this.resultData.sales.btb_bank_id ? parseInt(this.resultData.sales.btb_bank_id) : null;
+    this.inputField.buyer_bank = this.resultData.sales.lc_open_bank_id ? parseInt(this.resultData.sales.lc_open_bank_id) : null;
+    this.inputField.value = this.resultData.sales.initial_value;
+    this.inputField.currency = this.resultData.sales.currency_type;
+  },
+  created: function created() {
+    this.resultData = this.data;
+    this.inputField.id = this.resultData.sales.id;
+  },
+  computed: {},
+  methods: {
+    save: function save() {
+      try {
+        axios.post("/commercial/export/sales_contract/insert_bank_and_file_data", this.inputField).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/export/salescontract/salescontract_list.vue?vue&type=script&lang=js&":
+/*!*************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/export/salescontract/salescontract_list.vue?vue&type=script&lang=js& ***!
+  \*************************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
 //
 //
 //
@@ -12931,7 +13127,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "Elc Date",
         value: "elc_date",
         align: "center",
-        width: '110px',
+        width: "110px",
         filterable: true,
         divider: true
       }, {
@@ -12943,7 +13139,6 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Actions",
         value: "actions",
-        width: "15%",
         align: "center",
         sortable: false,
         divider: true
@@ -13834,6 +14029,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_Data_Entry",
   data: function data() {
@@ -13920,7 +14116,7 @@ __webpack_require__.r(__webpack_exports__);
     totalFabricQty: function totalFabricQty() {
       var combainTotal = 0;
       Object.values(this.inputField.fabric).forEach(function (val) {
-        combainTotal += val.qty_doc ? parseInt(val.qty_doc) : 0;
+        combainTotal += val.qty_doc ? parseFloat(val.qty_doc) : 0;
       });
       this.inputField.totalFabricQty = combainTotal;
     }
@@ -14761,11 +14957,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Bank Advise Monitoring",
         value: "bank_advise_monitoring"
-      }, {
-        key: "Fund Position Summary",
-        value: "fund_position_summary"
-      } // { key: "Fund Position Details", value: "fund_position_details" },
-      ]
+      }, // { key: "Fund Position Summary", value: "fund_position_summary" },
+      {
+        key: "Fund Position Details",
+        value: "fund_position_details"
+      }]
     };
   },
   props: ["attributes"],
@@ -15190,7 +15386,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.files = this.attributes.import_files;
         this.columnSection = false;
         this.supplierSection = true;
-      } else if (this.fields.report_type === "fund_position_summary") {
+      } else if (this.fields.report_type === "fund_position_details") {
         this.files = this.attributes.import_files;
         this.columnSection = false;
       }
@@ -16150,10 +16346,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterReport",
@@ -16174,7 +16366,7 @@ __webpack_require__.r(__webpack_exports__);
       dataLimit: 100,
       clientHeight: 0,
       urldata: "",
-      staticReports: ["import_bill_due_summary", "export_bill_receive_summary", "bank_advise_monitoring", "fund_position_summary", "fund_position_summary"]
+      staticReports: ["import_bill_due_summary", "export_bill_receive_summary", "bank_advise_monitoring", "fund_position_summary", "fund_position_details"]
     };
   },
   props: ["attributes", "fields", "availcolumn"],
@@ -35482,13 +35674,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreStockList",
   data: function data() {
@@ -35525,7 +35710,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: 'Uom',
-        value: 'uom_name',
+        value: 'uom_id',
         align: 'center',
         width: '10%',
         filterable: true,
@@ -35679,19 +35864,6 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
-    },
-    currentDate: function currentDate() {
-      var current = new Date();
-      var date = "".concat(current.getDate(), "-").concat(current.getMonth() + 1, "-").concat(current.getFullYear());
-      return date;
-    },
-    printReport: function printReport() {
-      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
-
-      var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/stock.css"]
-      });
-      print.render(document.getElementById("printArea"));
     }
   }
 });
@@ -56335,7 +56507,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\n.consignment-pi-table {\r\n    padding-top: 15px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n", ""]);
 
 // exports
 
@@ -56582,7 +56754,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n", ""]);
 
 // exports
 
@@ -123163,6 +123335,344 @@ render._withStripped = true
 
 /***/ }),
 
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=template&id=5dcb5446&":
+/*!****************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=template&id=5dcb5446& ***!
+  \****************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c("div", [
+    _c("div", { staticClass: "panel panel-info" }, [
+      _vm._m(0),
+      _vm._v(" "),
+      _c("div", { staticClass: "panel-body" }, [
+        _c("table", { staticClass: "table table-bordered" }, [
+          _c("tr", { staticClass: "border-bottom-none" }, [
+            _c("th", { staticClass: "border-right-none" }, [_vm._v("Buyer")]),
+            _vm._v(" "),
+            _c("td", { staticClass: "border-left-none" }, [
+              _vm._v(
+                "\n                        " +
+                  _vm._s(_vm.resultData.sales.b_name) +
+                  "\n                    "
+              ),
+            ]),
+            _vm._v(" "),
+            _c("th", { staticClass: "border-right-none margin-right" }, [
+              _vm._v(
+                "\n                        Export LC / Contract No\n                    "
+              ),
+            ]),
+            _vm._v(" "),
+            _c("td", { staticClass: "border-right-none" }, [
+              _vm._v(
+                "\n                        " +
+                  _vm._s(_vm.resultData.sales.lc_contract_no) +
+                  "\n                    "
+              ),
+            ]),
+            _vm._v(" "),
+            _c("th", { staticClass: "border-right-none" }, [
+              _vm._v("Contract Qty"),
+            ]),
+            _vm._v(" "),
+            _c("td", { staticClass: "border-left-none" }, [
+              _vm._v(
+                "\n                        " +
+                  _vm._s(_vm.resultData.total_qty) +
+                  "\n                    "
+              ),
+            ]),
+            _vm._v(" "),
+            _c("th", { staticClass: "border-right-none" }, [
+              _vm._v("Export Type"),
+            ]),
+            _vm._v(" "),
+            _c("td", [_vm._v(_vm._s(_vm.resultData.sales.lc_contract_type))]),
+          ]),
+          _vm._v(" "),
+          _c("tr", {}, [
+            _c("th", { staticClass: "border-right-none" }, [_vm._v("Unit")]),
+            _vm._v(" "),
+            _c("td", { staticClass: "border-left-none" }, [
+              _vm._v(
+                "\n                        " +
+                  _vm._s(_vm.resultData.sales.hr_unit_name) +
+                  "\n                    "
+              ),
+            ]),
+            _vm._v(" "),
+            _c("th", { staticClass: "border-right-none margin-right" }, [
+              _vm._v(
+                "\n                        Contract Source\n                    "
+              ),
+            ]),
+            _vm._v(" "),
+            _c("td", { staticClass: "border-right-none" }, [
+              _vm._v(
+                "\n                        " +
+                  _vm._s(_vm.resultData.sales.contract_no_by) +
+                  "\n                    "
+              ),
+            ]),
+            _vm._v(" "),
+            _c("th", { staticClass: "border-right-none" }, [
+              _vm._v("Contract Value"),
+            ]),
+            _vm._v(" "),
+            _c("td", { staticClass: "border-left-none" }, [
+              _vm._v(
+                "\n                        " +
+                  _vm._s(_vm.resultData.total_value) +
+                  "\n                    "
+              ),
+            ]),
+            _vm._v(" "),
+            _c("th", { staticClass: "border-right-none" }, [
+              _vm._v("Contract Issue Date"),
+            ]),
+            _vm._v(" "),
+            _c("td", [
+              _vm._v(_vm._s(_vm.resultData.sales.contract_issue_date)),
+            ]),
+          ]),
+        ]),
+      ]),
+    ]),
+    _vm._v(" "),
+    _c("div", { staticClass: "panel panel-info" }, [
+      _vm._m(1),
+      _vm._v(" "),
+      _c("div", { staticClass: "panel-body" }, [
+        _c("div", { staticClass: "row" }, [
+          _c("div", { staticClass: "col-sm-3" }, [
+            _c(
+              "div",
+              { staticClass: "form-group has-required has-float-label" },
+              [
+                _c("v-select", {
+                  staticClass: "select-data",
+                  attrs: {
+                    options: _vm.resultData.file,
+                    label: "file_no",
+                    reduce: function (file_no) {
+                      return file_no.id
+                    },
+                    placeholder: "Choose File...",
+                  },
+                  model: {
+                    value: _vm.inputField.file,
+                    callback: function ($$v) {
+                      _vm.$set(_vm.inputField, "file", $$v)
+                    },
+                    expression: "inputField.file",
+                  },
+                }),
+                _vm._v(" "),
+                _c("label", { attrs: { for: "file" } }, [_vm._v("File")]),
+              ],
+              1
+            ),
+          ]),
+          _vm._v(" "),
+          _c("div", { staticClass: "col-sm-3" }, [
+            _c(
+              "div",
+              { staticClass: "form-group has-required has-float-label" },
+              [
+                _c("v-select", {
+                  staticClass: "select-data",
+                  attrs: {
+                    options: _vm.resultData.bank,
+                    label: "bank_name",
+                    reduce: function (bank_name) {
+                      return bank_name.id
+                    },
+                    placeholder: "Choose Bank...",
+                  },
+                  model: {
+                    value: _vm.inputField.supplier_bank,
+                    callback: function ($$v) {
+                      _vm.$set(_vm.inputField, "supplier_bank", $$v)
+                    },
+                    expression: "inputField.supplier_bank",
+                  },
+                }),
+                _vm._v(" "),
+                _c("label", { attrs: { for: "country" } }, [
+                  _vm._v(" Supplier Bank "),
+                ]),
+              ],
+              1
+            ),
+          ]),
+          _vm._v(" "),
+          _c("div", { staticClass: "col-sm-3" }, [
+            _c(
+              "div",
+              { staticClass: "form-group has-required has-float-label" },
+              [
+                _c("v-select", {
+                  staticClass: "select-data",
+                  attrs: {
+                    options: _vm.resultData.bank,
+                    label: "bank_name",
+                    reduce: function (bank_name) {
+                      return bank_name.id
+                    },
+                    placeholder: "Choose Bank...",
+                  },
+                  model: {
+                    value: _vm.inputField.buyer_bank,
+                    callback: function ($$v) {
+                      _vm.$set(_vm.inputField, "buyer_bank", $$v)
+                    },
+                    expression: "inputField.buyer_bank",
+                  },
+                }),
+                _vm._v(" "),
+                _c("label", { attrs: { for: "country" } }, [
+                  _vm._v("Lean Bank"),
+                ]),
+              ],
+              1
+            ),
+          ]),
+          _vm._v(" "),
+          _c("div", { staticClass: "col-sm-3" }, [
+            _c("div", { staticClass: "row" }, [
+              _c("div", { staticClass: "col-6" }, [
+                _c(
+                  "div",
+                  { staticClass: "form-group has-required has-float-label" },
+                  [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.inputField.value,
+                          expression: "inputField.value",
+                        },
+                      ],
+                      staticClass: "form-control",
+                      attrs: {
+                        type: "number",
+                        autocomplete: "off",
+                        placeholder: "Enter Value",
+                      },
+                      domProps: { value: _vm.inputField.value },
+                      on: {
+                        input: function ($event) {
+                          if ($event.target.composing) {
+                            return
+                          }
+                          _vm.$set(_vm.inputField, "value", $event.target.value)
+                        },
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "country" } }, [
+                      _vm._v("Value"),
+                    ]),
+                  ]
+                ),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "col-6" }, [
+                _c(
+                  "div",
+                  { staticClass: "form-group has-required has-float-label" },
+                  [
+                    _c("v-select", {
+                      staticClass: "select-data",
+                      attrs: {
+                        options: Object.values(_vm.resultData.currency_mode),
+                        label: "label",
+                        placeholder: "Choose Currency...",
+                        reduce: function (label) {
+                          return label.key
+                        },
+                      },
+                      model: {
+                        value: _vm.inputField.currency,
+                        callback: function ($$v) {
+                          _vm.$set(_vm.inputField, "currency", $$v)
+                        },
+                        expression: "inputField.currency",
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "country" } }, [
+                      _vm._v("Currency"),
+                    ]),
+                  ],
+                  1
+                ),
+              ]),
+            ]),
+          ]),
+        ]),
+        _vm._v(" "),
+        _c("div", { staticClass: "row" }, [
+          _c("div", { staticClass: "col-sm-12" }, [
+            _c(
+              "div",
+              { staticClass: "submit-invoice invoice-save-btn pull-right" },
+              [
+                _c(
+                  "button",
+                  {
+                    staticClass: "btn btn-outline-success",
+                    attrs: { type: "button" },
+                    on: { click: _vm.save },
+                  },
+                  [
+                    _c("i", { staticClass: "fa fa-save" }),
+                    _vm._v(" Save\n                        "),
+                  ]
+                ),
+              ]
+            ),
+          ]),
+        ]),
+      ]),
+    ]),
+  ])
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "panel-heading" }, [
+      _c("b", [_vm._v("Contract Information")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "panel-heading" }, [
+      _c("b", [_vm._v("Bank Information")]),
+    ])
+  },
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/export/salescontract/salescontract_list.vue?vue&type=template&id=dcd854de&":
 /*!*****************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/export/salescontract/salescontract_list.vue?vue&type=template&id=dcd854de& ***!
@@ -123335,7 +123845,7 @@ var render = function () {
                                                     _vm.filterLcContractNo = $$v
                                                   },
                                                   expression:
-                                                    "filterLcContractNo",
+                                                    "\n                                                        filterLcContractNo\n                                                    ",
                                                 },
                                               }),
                                               _vm._v(" "),
@@ -123510,41 +124020,17 @@ var render = function () {
                                         {
                                           staticClass:
                                             "btn btn-xs btn-primary text-white article-update",
-                                          attrs: { type: "button" },
-                                          on: {
-                                            click: function ($event) {
-                                              _vm.editCurrency(
-                                                item,
-                                                _vm.tableData.indexOf(item)
-                                              )
-                                            },
+                                          attrs: {
+                                            href:
+                                              "/commercial/export/sales_contract/sales_contract_edit/" +
+                                              item.id,
+                                            type: "button",
                                           },
                                         },
                                         [
                                           _c("i", {
                                             staticClass:
                                               "ace-icon fa fa-pencil bigger-120",
-                                          }),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-danger text-white",
-                                          on: {
-                                            click: function ($event) {
-                                              _vm.deleteCurrency(
-                                                item,
-                                                _vm.tableData.indexOf(item)
-                                              )
-                                            },
-                                          },
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass: "fa fa-trash",
                                           }),
                                         ]
                                       ),
@@ -125230,6 +125716,7 @@ var render = function () {
                                       },
                                     ],
                                     staticClass: "form-control",
+                                    staticStyle: { "text-align": "end" },
                                     attrs: {
                                       type: "number",
                                       autocomplete: "off",
@@ -125277,7 +125764,7 @@ var render = function () {
                             _vm._v(" "),
                             _c("td", [_vm._v("total")]),
                             _vm._v(" "),
-                            _c("td", [
+                            _c("td", { staticStyle: { "text-align": "end" } }, [
                               _vm._v(
                                 "\n                                            " +
                                   _vm._s(_vm.inputField.totalFabricQty) +
@@ -125960,7 +126447,7 @@ var render = function () {
             _c("div", { staticClass: "report_format_section" }, [
               _c("hr"),
               _vm._v(" "),
-              _vm.fields.report_type === "fund_position_summary"
+              _vm.fields.report_type === "fund_position_details"
                 ? _c(
                     "div",
                     {
@@ -126026,140 +126513,144 @@ var render = function () {
                   )
                 : _vm._e(),
               _vm._v(" "),
-              _c(
-                "div",
-                { staticClass: "row mt-2", attrs: { id: "range-form" } },
-                [
-                  _c("div", { staticClass: "col" }, [
-                    _c(
-                      "div",
-                      { staticClass: "form-group has-float-label" },
-                      [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: _vm.fields.from_date,
-                              expression: "fields.from_date",
-                            },
+              _vm.fields.report_type !== "fund_position_details"
+                ? _c(
+                    "div",
+                    { staticClass: "row mt-2", attrs: { id: "range-form" } },
+                    [
+                      _c("div", { staticClass: "col" }, [
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.fields.from_date,
+                                  expression: "fields.from_date",
+                                },
+                              ],
+                              staticClass:
+                                "report_date datepicker form-control",
+                              attrs: {
+                                type: "date",
+                                id: "from_date",
+                                placeholder: "Y-m-d",
+                                autocomplete: "off",
+                              },
+                              domProps: { value: _vm.fields.from_date },
+                              on: {
+                                change: _vm.setFromDate,
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.fields,
+                                    "from_date",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _vm.fields.report_type ===
+                              "import_bill_due_monitoring" ||
+                            _vm.fields.report_type === "import_bill_due_summary"
+                              ? [
+                                  _c("label", { attrs: { for: "from_date" } }, [
+                                    _vm._v("From Accept Date"),
+                                  ]),
+                                ]
+                              : _vm.fields.report_type === "export_bill_receive"
+                              ? [
+                                  _c("label", { attrs: { for: "from_date" } }, [
+                                    _vm._v("From Ship Bill Date"),
+                                  ]),
+                                ]
+                              : _vm.fields.report_type ===
+                                "export_bill_receive_summary"
+                              ? [
+                                  _c("label", { attrs: { for: "from_date" } }, [
+                                    _vm._v("From BL Date"),
+                                  ]),
+                                ]
+                              : [
+                                  _c("label", { attrs: { for: "from_date" } }, [
+                                    _vm._v("From Date"),
+                                  ]),
+                                ],
                           ],
-                          staticClass: "report_date datepicker form-control",
-                          attrs: {
-                            type: "date",
-                            id: "from_date",
-                            placeholder: "Y-m-d",
-                            autocomplete: "off",
-                          },
-                          domProps: { value: _vm.fields.from_date },
-                          on: {
-                            change: _vm.setFromDate,
-                            input: function ($event) {
-                              if ($event.target.composing) {
-                                return
-                              }
-                              _vm.$set(
-                                _vm.fields,
-                                "from_date",
-                                $event.target.value
-                              )
-                            },
-                          },
-                        }),
-                        _vm._v(" "),
-                        _vm.fields.report_type ===
-                          "import_bill_due_monitoring" ||
-                        _vm.fields.report_type === "import_bill_due_summary"
-                          ? [
-                              _c("label", { attrs: { for: "from_date" } }, [
-                                _vm._v("From Accept Date"),
-                              ]),
-                            ]
-                          : _vm.fields.report_type === "export_bill_receive"
-                          ? [
-                              _c("label", { attrs: { for: "from_date" } }, [
-                                _vm._v("From Ship Bill Date"),
-                              ]),
-                            ]
-                          : _vm.fields.report_type ===
-                            "export_bill_receive_summary"
-                          ? [
-                              _c("label", { attrs: { for: "from_date" } }, [
-                                _vm._v("From BL Date"),
-                              ]),
-                            ]
-                          : [
-                              _c("label", { attrs: { for: "from_date" } }, [
-                                _vm._v("From Date"),
-                              ]),
-                            ],
-                      ],
-                      2
-                    ),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col" }, [
-                    _c(
-                      "div",
-                      { staticClass: "form-group has-float-label" },
-                      [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: _vm.fields.to_date,
-                              expression: "fields.to_date",
-                            },
+                          2
+                        ),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "col" }, [
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.fields.to_date,
+                                  expression: "fields.to_date",
+                                },
+                              ],
+                              staticClass:
+                                "report_date datepicker form-control",
+                              attrs: {
+                                type: "date",
+                                id: "to_date",
+                                placeholder: "Y-m-d",
+                                autocomplete: "off",
+                              },
+                              domProps: { value: _vm.fields.to_date },
+                              on: {
+                                change: _vm.setToDate,
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.fields,
+                                    "to_date",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _vm.fields.report_type ===
+                              "import_bill_due_monitoring" ||
+                            _vm.fields.report_type === "import_bill_due_summary"
+                              ? [
+                                  _c("label", { attrs: { for: "to_date" } }, [
+                                    _vm._v("To Accept Date"),
+                                  ]),
+                                ]
+                              : _vm.fields.report_type === "export_bill_receive"
+                              ? [
+                                  _c("label", { attrs: { for: "to_date" } }, [
+                                    _vm._v("To Ship Bill Date"),
+                                  ]),
+                                ]
+                              : [
+                                  _c("label", { attrs: { for: "to_date" } }, [
+                                    _vm._v("To Date"),
+                                  ]),
+                                ],
                           ],
-                          staticClass: "report_date datepicker form-control",
-                          attrs: {
-                            type: "date",
-                            id: "to_date",
-                            placeholder: "Y-m-d",
-                            autocomplete: "off",
-                          },
-                          domProps: { value: _vm.fields.to_date },
-                          on: {
-                            change: _vm.setToDate,
-                            input: function ($event) {
-                              if ($event.target.composing) {
-                                return
-                              }
-                              _vm.$set(
-                                _vm.fields,
-                                "to_date",
-                                $event.target.value
-                              )
-                            },
-                          },
-                        }),
-                        _vm._v(" "),
-                        _vm.fields.report_type ===
-                          "import_bill_due_monitoring" ||
-                        _vm.fields.report_type === "import_bill_due_summary"
-                          ? [
-                              _c("label", { attrs: { for: "to_date" } }, [
-                                _vm._v("To Accept Date"),
-                              ]),
-                            ]
-                          : _vm.fields.report_type === "export_bill_receive"
-                          ? [
-                              _c("label", { attrs: { for: "to_date" } }, [
-                                _vm._v("To Ship Bill Date"),
-                              ]),
-                            ]
-                          : [
-                              _c("label", { attrs: { for: "to_date" } }, [
-                                _vm._v("To Date"),
-                              ]),
-                            ],
-                      ],
-                      2
-                    ),
-                  ]),
-                ]
-              ),
+                          2
+                        ),
+                      ]),
+                    ]
+                  )
+                : _vm._e(),
               _vm._v(" "),
               _vm.fields.report_type === "import_bill_due_summary"
                 ? _c(
@@ -127737,7 +128228,7 @@ var render = function () {
                 ),
               ]),
         ])
-      : _vm.fields.report_type === "fund_position_summary"
+      : _vm.fields.report_type === "fund_position_details"
       ? _c("div", [
           _vm.loader
             ? _c("div", { staticClass: "row" }, [_vm._m(47)])
@@ -127838,29 +128329,6 @@ var render = function () {
                                       ),
                                     ]
                                   ),
-                                  _vm._v(" "),
-                                  _vm.getData.input.from_date &&
-                                  _vm.getData.input.to_date
-                                    ? _c(
-                                        "div",
-                                        { staticClass: "text-center" },
-                                        [
-                                          _c("b", [_vm._v("Date: ")]),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(
-                                                _vm.getData.input.from_date
-                                              ) +
-                                                " - " +
-                                                _vm._s(
-                                                  _vm.getData.input.to_date
-                                                )
-                                            ),
-                                          ]),
-                                        ]
-                                      )
-                                    : _vm._e(),
                                 ]
                               ),
                             ]),
@@ -128012,8 +128480,10 @@ var render = function () {
                                                                       _vm._s(
                                                                         parseFloat(
                                                                           file.due_amount
+                                                                        ).toFixed(
+                                                                          2
                                                                         )
-                                                                      ) + " k"
+                                                                      )
                                                                     ),
                                                                   ]
                                                                 ),
@@ -128032,8 +128502,10 @@ var render = function () {
                                                                       _vm._s(
                                                                         parseFloat(
                                                                           file.export_receive
+                                                                        ).toFixed(
+                                                                          2
                                                                         )
-                                                                      ) + " k"
+                                                                      )
                                                                     ),
                                                                   ]
                                                                 ),
@@ -128052,8 +128524,10 @@ var render = function () {
                                                                       _vm._s(
                                                                         parseFloat(
                                                                           file.bank_balance
+                                                                        ).toFixed(
+                                                                          2
                                                                         )
-                                                                      ) + " k"
+                                                                      )
                                                                     ),
                                                                   ]
                                                                 ),
@@ -128070,16 +128544,20 @@ var render = function () {
                                                                   [
                                                                     _vm._v(
                                                                       _vm._s(
-                                                                        parseFloat(
-                                                                          file.bank_balance
-                                                                        ) +
+                                                                        (
+                                                                          parseFloat(
+                                                                            file.bank_balance
+                                                                          ) +
                                                                           parseFloat(
                                                                             file.export_receive
                                                                           ) -
                                                                           parseFloat(
                                                                             file.due_amount
                                                                           )
-                                                                      ) + " k"
+                                                                        ).toFixed(
+                                                                          2
+                                                                        )
+                                                                      )
                                                                     ),
                                                                   ]
                                                                 ),
@@ -128131,8 +128609,10 @@ var render = function () {
                                                                     _vm._s(
                                                                       parseFloat(
                                                                         unit.unit_total_due
+                                                                      ).toFixed(
+                                                                        2
                                                                       )
-                                                                    ) + " k"
+                                                                    )
                                                                   ),
                                                                 ]),
                                                               ]
@@ -128152,8 +128632,10 @@ var render = function () {
                                                                     _vm._s(
                                                                       parseFloat(
                                                                         unit.unit_total_receive
+                                                                      ).toFixed(
+                                                                        2
                                                                       )
-                                                                    ) + " k"
+                                                                    )
                                                                   ),
                                                                 ]),
                                                               ]
@@ -128173,8 +128655,10 @@ var render = function () {
                                                                     _vm._s(
                                                                       parseFloat(
                                                                         unit.unit_total_balance
+                                                                      ).toFixed(
+                                                                        2
                                                                       )
-                                                                    ) + " k"
+                                                                    )
                                                                   ),
                                                                 ]),
                                                               ]
@@ -128192,16 +128676,20 @@ var render = function () {
                                                                 _c("b", [
                                                                   _vm._v(
                                                                     _vm._s(
-                                                                      parseFloat(
-                                                                        unit.unit_total_balance
-                                                                      ) +
+                                                                      (
+                                                                        parseFloat(
+                                                                          unit.unit_total_balance
+                                                                        ) +
                                                                         parseFloat(
                                                                           unit.unit_total_receive
                                                                         ) -
                                                                         parseFloat(
                                                                           unit.unit_total_due
                                                                         )
-                                                                    ) + " k"
+                                                                      ).toFixed(
+                                                                        2
+                                                                      )
+                                                                    )
                                                                   ),
                                                                 ]),
                                                               ]
@@ -128254,8 +128742,8 @@ var render = function () {
                                                               _vm._s(
                                                                 parseFloat(
                                                                   bank.bank_total_due
-                                                                )
-                                                              ) + " k"
+                                                                ).toFixed(2)
+                                                              )
                                                             ),
                                                           ]),
                                                         ]
@@ -128277,8 +128765,8 @@ var render = function () {
                                                               _vm._s(
                                                                 parseFloat(
                                                                   bank.bank_total_receive
-                                                                )
-                                                              ) + " k"
+                                                                ).toFixed(2)
+                                                              )
                                                             ),
                                                           ]),
                                                         ]
@@ -128300,8 +128788,8 @@ var render = function () {
                                                               _vm._s(
                                                                 parseFloat(
                                                                   bank.bank_total_balance
-                                                                )
-                                                              ) + " k"
+                                                                ).toFixed(2)
+                                                              )
                                                             ),
                                                           ]),
                                                         ]
@@ -128321,16 +128809,18 @@ var render = function () {
                                                           _c("b", [
                                                             _vm._v(
                                                               _vm._s(
-                                                                parseFloat(
-                                                                  bank.bank_total_balance
-                                                                ) +
+                                                                (
+                                                                  parseFloat(
+                                                                    bank.bank_total_balance
+                                                                  ) +
                                                                   parseFloat(
                                                                     bank.bank_total_receive
                                                                   ) -
                                                                   parseFloat(
                                                                     bank.bank_total_due
                                                                   )
-                                                              ) + " k"
+                                                                ).toFixed(2)
+                                                              )
                                                             ),
                                                           ]),
                                                         ]
@@ -165608,19 +166098,6 @@ var render = function () {
                                   _c(
                                     "v-btn",
                                     {
-                                      staticClass: "mb-2 btn btn-succes mr-3",
-                                      on: { click: _vm.printReport },
-                                    },
-                                    [
-                                      _vm._v(
-                                        "\n                                                    Print\n                                                    "
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "v-btn",
-                                    {
                                       staticClass:
                                         "mb-2 btn-warning text-white",
                                       class: { stock_regular: _vm.stockType },
@@ -165657,51 +166134,15 @@ var render = function () {
                           _vm._v(" "),
                           _c(
                             "div",
-                            {
-                              staticClass: "panel-body ",
-                              attrs: { id: "printArea" },
-                            },
+                            { staticClass: "panel-body " },
                             [
-                              _c("div", { staticClass: "col-md-12" }, [
-                                _c(
-                                  "div",
-                                  {
-                                    staticClass: "report-header",
-                                    staticStyle: {
-                                      "text-align": "center",
-                                      width: "100%",
-                                    },
-                                  },
-                                  [
-                                    _c("h5", { staticStyle: { margin: "0" } }, [
-                                      _c("b", [_vm._v("Store Stock Report")]),
-                                    ]),
-                                    _c("br"),
-                                    _c("b", [
-                                      _vm._v(
-                                        "Date:" + _vm._s(_vm.currentDate())
-                                      ),
-                                    ]),
-                                  ]
-                                ),
-                              ]),
-                              _vm._v(" "),
                               _c("v-data-table", {
-                                staticClass:
-                                  "elevation-2 table table-bordered table-hover table-head",
-                                staticStyle: {
-                                  width: "100%",
-                                  border: "1px solid #ccc !important",
-                                  "margin-bottom": "0",
-                                  "font-size": "14px",
-                                  "text-align": "left",
-                                },
+                                staticClass: "elevation-2",
                                 attrs: {
                                   headers: _vm.headers,
                                   items: _vm.filteredData,
                                   "items-per-page": 5,
                                   search: _vm.search,
-                                  id: "printTable",
                                 },
                                 scopedSlots: _vm._u([
                                   {
@@ -233981,6 +234422,75 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue":
+/*!***************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue ***!
+  \***************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _SalesContractEdit_vue_vue_type_template_id_5dcb5446___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SalesContractEdit.vue?vue&type=template&id=5dcb5446& */ "./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=template&id=5dcb5446&");
+/* harmony import */ var _SalesContractEdit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./SalesContractEdit.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _SalesContractEdit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _SalesContractEdit_vue_vue_type_template_id_5dcb5446___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _SalesContractEdit_vue_vue_type_template_id_5dcb5446___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=script&lang=js&":
+/*!****************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=script&lang=js& ***!
+  \****************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_SalesContractEdit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./SalesContractEdit.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_SalesContractEdit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=template&id=5dcb5446&":
+/*!**********************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=template&id=5dcb5446& ***!
+  \**********************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_SalesContractEdit_vue_vue_type_template_id_5dcb5446___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./SalesContractEdit.vue?vue&type=template&id=5dcb5446& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue?vue&type=template&id=5dcb5446&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_SalesContractEdit_vue_vue_type_template_id_5dcb5446___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_SalesContractEdit_vue_vue_type_template_id_5dcb5446___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Commercial/export/salescontract/salescontract_list.vue":
 /*!****************************************************************************************!*\
   !*** ./resources/js/components/Commercial/export/salescontract/salescontract_list.vue ***!
@@ -238500,6 +239010,7 @@ Vue.component('import-due-monitoring', __webpack_require__(/*! ./../components/C
 Vue.component('sales-contact-list', __webpack_require__(/*! ./../components/Commercial/export/salescontract/salescontract_list.vue */ "./resources/js/components/Commercial/export/salescontract/salescontract_list.vue")["default"]);
 Vue.component('pi-forwarding-list', __webpack_require__(/*! ./../components/Commercial/import/pi/pi_forwarding_list.vue */ "./resources/js/components/Commercial/import/pi/pi_forwarding_list.vue")["default"]);
 Vue.component('consignment-data-entry', __webpack_require__(/*! ./../components/Commercial/import/consignment_data/ConsignmentDataEntry.vue */ "./resources/js/components/Commercial/import/consignment_data/ConsignmentDataEntry.vue")["default"]);
+Vue.component('sales-contact-edit', __webpack_require__(/*! ./../components/Commercial/export/salescontract/SalesContractEdit.vue */ "./resources/js/components/Commercial/export/salescontract/SalesContractEdit.vue")["default"]);
 
 /***/ }),
 
@@ -238614,8 +239125,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

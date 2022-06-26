@@ -20,3 +20,4 @@ Vue.component('import-due-monitoring', require('./../components/Commercial/Repor
 Vue.component('sales-contact-list', require('./../components/Commercial/export/salescontract/salescontract_list.vue').default);
 Vue.component('pi-forwarding-list', require('./../components/Commercial/import/pi/pi_forwarding_list.vue').default);
 Vue.component('consignment-data-entry', require('./../components/Commercial/import/consignment_data/ConsignmentDataEntry.vue').default);
+Vue.component('sales-contact-edit', require('./../components/Commercial/export/salescontract/SalesContractEdit.vue').default);

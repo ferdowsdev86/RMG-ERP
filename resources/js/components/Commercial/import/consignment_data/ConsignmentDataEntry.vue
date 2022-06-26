@@ -712,6 +712,7 @@
                                                         fabric_data.qty_doc
                                                     "
                                                     class="form-control"
+                                                    style="text-align:end;"
                                                     autocomplete="off"
                                                     @keyup="totalFabricQty()"
                                                     min="0"
@@ -726,7 +727,7 @@
                                         <tr>
                                             <td colspan="5"></td>
                                             <td>total</td>
-                                            <td>
+                                            <td style="text-align:end;">
                                                 {{ inputField.totalFabricQty }}
                                             </td>
                                             <td></td>
@@ -846,7 +847,7 @@ export default {
         totalFabricQty() {
             var combainTotal = 0;
             Object.values(this.inputField.fabric).forEach((val) => {
-                combainTotal += (val.qty_doc)?parseInt(val.qty_doc):0;
+                combainTotal += (val.qty_doc)?parseFloat(val.qty_doc):0;
             });
             this.inputField.totalFabricQty = combainTotal;
         },

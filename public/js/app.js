@@ -14029,6 +14029,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_Data_Entry",
   data: function data() {
@@ -14115,7 +14116,7 @@ __webpack_require__.r(__webpack_exports__);
     totalFabricQty: function totalFabricQty() {
       var combainTotal = 0;
       Object.values(this.inputField.fabric).forEach(function (val) {
-        combainTotal += val.qty_doc ? parseInt(val.qty_doc) : 0;
+        combainTotal += val.qty_doc ? parseFloat(val.qty_doc) : 0;
       });
       this.inputField.totalFabricQty = combainTotal;
     }
@@ -125715,6 +125716,7 @@ var render = function () {
                                       },
                                     ],
                                     staticClass: "form-control",
+                                    staticStyle: { "text-align": "end" },
                                     attrs: {
                                       type: "number",
                                       autocomplete: "off",
@@ -125762,7 +125764,7 @@ var render = function () {
                             _vm._v(" "),
                             _c("td", [_vm._v("total")]),
                             _vm._v(" "),
-                            _c("td", [
+                            _c("td", { staticStyle: { "text-align": "end" } }, [
                               _vm._v(
                                 "\n                                            " +
                                   _vm._s(_vm.inputField.totalFabricQty) +

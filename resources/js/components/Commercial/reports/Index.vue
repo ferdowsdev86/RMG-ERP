@@ -79,7 +79,7 @@
                         <div class="report_format_section">
                             <hr />
                             <div class="form-group has-float-label select-search-group" 
-                                v-if="fields.report_type === 'fund_position_details'">
+                                v-if="fields.report_type === 'fund_position_summary'">
                                 <v-select v-model="fields.unit" multiple :options="['MBM', 'CEIL', 'AQL','HO']"
                                     placeholder="Choose Unit..."></v-select>
                                 <label for="unit"> Unit </label>
@@ -89,7 +89,7 @@
                                     :reduce="(supplier) => supplier.cod" placeholder="Choose Supplier..."></v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
-                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'fund_position_details'">
+                             <div class="row mt-2" id="range-form">
                                   <div class="col">
                                       <div class="form-group has-float-label">
                                           <input type="date" v-model="fields.from_date" @change="setFromDate"
@@ -278,8 +278,8 @@ export default {
         { key: "Export Bill Receive", value: "export_bill_receive" },
         { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
         { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
-        // { key: "Fund Position Summary", value: "fund_position_summary" },
-        { key: "Fund Position Details", value: "fund_position_details" },
+        { key: "Fund Position Summary", value: "fund_position_summary" },
+        // { key: "Fund Position Details", value: "fund_position_details" },
       ],
     };
   },
@@ -517,7 +517,7 @@ export default {
         this.files = this.attributes.import_files;
         this.columnSection = false;
         this.supplierSection = true;
-      }else if(this.fields.report_type === "fund_position_details")
+      }else if(this.fields.report_type === "fund_position_summary")
       {
         this.files = this.attributes.import_files;
         this.columnSection = false;

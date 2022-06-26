@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers\Merch\OrderBooking;
 
+use PDF;
+use App\User;
+use DB, File;
+use DataTables;
 use App\Helpers\Custom;
+use Illuminate\Http\Request;
+use App\Models\Merch\PoBooking;
+use App\Jobs\EmailBookingReport;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\ProductType;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrOrderBooking;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingDetail;
-use App\Models\Merch\ProductType;
 use App\Repository\Merch\PoBomRepository;
-use DataTables;
-use DB, File;
-use Illuminate\Http\Request;
-use App\Jobs\EmailBookingReport;
-use PDF;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\OrderBookingNotification;
 
 class OrderPoBookingController extends Controller
 {
@@ -73,6 +75,7 @@ class OrderPoBookingController extends Controller
         $unitId = $request->unit_id;
         $orderId = $request->order_id;
         $buyerId = $request->buyer_id;
+        $team_id = $request->team_id;
         $supId = $request->sup_id;
         $exOrderList = $request->ex_order_list;
 
@@ -166,6 +169,9 @@ class OrderPoBookingController extends Controller
         // ->where('b.mr_supplier_sup_id',$supId)
             ->when($buyerId != null, function ($y) use ($buyerId) {
                 return $y->where('a.mr_buyer_b_id', $buyerId);
+            })
+            ->when($team_id != null, function ($y) use ($team_id) {
+                return $y->where('a.mr_team_id', $team_id);
             })
             ->when($supId != null, function ($x) use ($supId) {
                 return $x->where('b.mr_supplier_sup_id', $supId);
@@ -383,8 +389,8 @@ class OrderPoBookingController extends Controller
                 ->pluck('order_code', 'order_id')->toArray();
 
             $poBookingList = PoBooking::pluck('booking_ref_no', 'id')->toArray();
-
-            return view("merch.order_booking.order_po_booking.order_po_booking_form", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList'));
+            $teams = auth()->user()->user_team;
+            return view("merch.order_booking.order_po_booking.order_po_booking_form", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList','teams'));
         } catch (\Exception $e) {
             return $e->getMessage();
         }
@@ -456,12 +462,12 @@ class OrderPoBookingController extends Controller
                 'mr_buyer_b_id' => $request->mr_buyer_b_id,
                 'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
                 'delivery_date' => $request->delivery_date,
+                'mr_team_id' => $request->mr_team_id,
                 'total_booking_qty' => $total_booking_qty,
                 'created_by' => auth()->user()->id,
             ]);
 
             for ($i = 0; $i < count($request->itemid); $i++) {
-
                 $bomId = $request->bomid[$i];
                 $itemid = $request->itemid[$i];
 
@@ -491,23 +497,32 @@ class OrderPoBookingController extends Controller
                     ]);
 
                 $order_booking = DB::table('mr_booking')->where('order_id', $request->orderid[$i])->get();
+               
                 if (!$order_booking->isEmpty()) {
                     $booking_qty = collect($order_booking)->sum('booking_qty');
                     $data = [
                         ['action_key' => 'Order Quantity', 'action_value' => (float) $order_booking[0]->qty],
                         ['action_key' => 'Booking Quantity', 'action_value' => (float) $booking_qty],
                     ];
-                    MrTnaAction::where([
+
+                    $tna_action = MrTnaAction::where([
                         'tna_action_id' => $request->orderid[$i], 'tna_action_type' => 2, 'mr_tna_library_id' => 4,
-                    ])->update([
-                        'tna_action_date' => date('Y-m-d'),
-                        'data' => json_encode($data),
-                        'status' => 1,
-                        'updated_by' => auth()->user()->id,
-                        'updated_by' => date('Y-m-d H:i:s'),
-                    ]);
+                    ])->first();
+                   
+                    if($tna_action)
+                    {
+                        $tna_action->update([
+                            'tna_action_date' => date('Y-m-d'),
+                            'data' => json_encode($data),
+                            'status' => 1,
+                            'updated_by' => auth()->user()->id,
+                            'updated_at' => date('Y-m-d H:i:s'),
+                        ]);
+                    }
                 }
             }
+
+            DB::commit();
 
             $data=$this->bookingReportData($randOrder . $request->mr_supplier_sup_id);
             $data['filename'] = 'sales-contract-'.$randOrder.$request->mr_supplier_sup_id.'.pdf';
@@ -520,19 +535,32 @@ class OrderPoBookingController extends Controller
             $data['path'] = public_path('/assets/files/order-booking/'.$data['folder_name']);
             if(!File::exists($data['path'])) {
 
-                File::makeDirectory($data['path'], 0755,true);
+                File::makeDirectory($data['path'], 0777,true);
             }
             PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->save($data['path'].'/'.$data['filename']);
-            $data['email'] = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_sup_id)->pluck('sup_email')->first();
+            $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_sup_id)->first();
+            $data['email'] = $supplier->sup_email;
             $data['subject'] = 'Order Booking - '.$randOrder.$request->mr_supplier_sup_id;
             $data['body'] = 'This is to inform you that a new Order Booking No. <b>"'.$randOrder.$request->mr_supplier_sup_id.'"</b> file is attached.';
-            
+
             if($data['email'])
             {
                 EmailBookingReport::dispatch($data);
             }
+
+            $notification_data['url'] = url('merch/order_po_booking/booking_report/' . $randOrder.$request->mr_supplier_sup_id);
+            $notification_data['subject'] = $data['subject'];
+            $notification_data['body'] =  'This is to inform you that a new Order Booking No. <b>"'.$randOrder.$request->mr_supplier_sup_id.'"</b> has been placed to supplier <b>'.$supplier->sup_name.'</b>';
+            $users = User::permission('Order Booking Notification')->get();
+					
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    $user->notify((new OrderBookingNotification($notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
             
-            DB::commit();
+            
             toastr()->success('Successfully Saved');
             return redirect('merch/order_po_booking/');
             // return redirect('merch/order_po_booking/booking_report/' . $bookingID);
@@ -1556,9 +1584,18 @@ class OrderPoBookingController extends Controller
         //     ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
         //     ->leftJoin('mr_buyer as f', 'b.mr_buyer_b_id', 'f.b_id')
         //     ->get();
+        $team = login_user_team();
         $data = DB::table('mr_booking_masters as a')
         ->select('a.mr_booking_id', 'b.b_name', 'c.sup_name', 'a.delivery_date as order_delivery_date', 'a.total_booking_qty as booking_qty')
-        ->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
+        ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
+        if(!login_user_team()->isEmpty())
+        {
+            $data->where(function ($q) {
+                $q->whereIn('a.mr_team_id',login_user_team())
+                    ->orWhere('a.mr_team_id', null);
+            });
+        }
+        $data = $data->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
         ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id', 'c.sup_id')
         ->orderBy('a.id', 'DESC')
         ->get();
@@ -2029,7 +2066,7 @@ class OrderPoBookingController extends Controller
                     'bu.b_id',
                 ])
                 ->whereIn('a.mr_buyer_b_id', explode(',', $buyer_permissions))
-                ->join('mr_buyer as bu', 'bu.b_id', 'a.mr_buyer_b_id')
+                ->join('mr_buyer as bu', 'a.mr_buyer_b_id', 'bu.b_id')
                 ->groupBy('bu.b_id')
                 ->pluck('bu.b_name', 'bu.b_id')->toArray();
 
@@ -2062,9 +2099,14 @@ class OrderPoBookingController extends Controller
 
             $poBookingList = PoBooking::pluck('booking_ref_no', 'id')->toArray();
 
-        //   dd($poBookingList);
+            $booking_master = DB::table('mr_booking_masters')
+            ->select('mr_booking_masters.*','mr_teams.id as team_id','mr_teams.team_name')
+            ->leftJoin('mr_teams','mr_booking_masters.mr_team_id','=','mr_teams.id')
+            ->where('mr_booking_id',$booking_id)
+            ->first();
 
-            return view("merch.order_booking.order_po_booking.order_po_booking_edit", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList', 'bookingIdWise', 'totalBookingQty'));
+
+            return view("merch.order_booking.order_po_booking.order_po_booking_edit", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList', 'bookingIdWise', 'totalBookingQty','booking_master'));
         } catch (\Exception $e) {
             return $e->getMessage();
         }

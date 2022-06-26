@@ -189,7 +189,7 @@
                             <!-- End :: Order Delivery Date -->
 
                             <!-- Start :: PO Number Input Box -->
-                            <div class="form-group has-float-label select-search-group" v-if="poSection">
+                            <div class="form-group has-float-label select-search-group" :class="fields.report_type === 'po_cutting_sheet' ? 'has-required' : ''" v-if="poSection">
                                 <input type="po_no" id="po_no" v-model="fields.po_no" placeholder="Enter po no"
                                     required="required" autocomplete="off" class="po_no form-control" />
                                 <label for="po_no">PO No.</label>
@@ -256,7 +256,7 @@
                             </div>
 
                             <!-- Start :: Year Input Box -->
-                            <div class="form-group has-float-label has-required select-search-group" v-if="yearSection">
+                            <div class="form-group has-float-label select-search-group" :class="fields.report_type === 'load_vs_capacity' ? 'has-required' : ''" v-if="yearSection">
                                 <input type="year" id="year" v-model="fields.year" placeholder="Enter year"
                                     required="required" autocomplete="off" class="report_date year form-control" />
                                 <label for="year">Year</label>
@@ -641,7 +641,19 @@ export default {
                 $.notify('The unit field value is required', 'error');
           }
 
-      }else{
+        } else if(this.fields.report_type === 'po_cutting_sheet'){
+
+            if(this.fields.po_no){
+                this.reportShow = true;
+                this.$router.push({
+                  name: "filterReport",
+                  params: { report_type: data },
+                });
+            }else{
+                $.notify('The PO NO field value is required', 'error');
+            }
+
+        } else{
         this.reportShow = true;
         this.$router.push({
           name: "filterReport",
@@ -818,14 +830,15 @@ export default {
           { sl: 8, name: "color_name" },
           { sl: 9, name: "color_qty" },
           { sl: 10, name: "final_inspection_date" },
-          { sl: 11, name: "tod" },
-          { sl: 12, name: "cm" },
-          { sl: 13, name: "wsh" },
-          { sl: 14, name: "fob" },
-          { sl: 15, name: "smv" },
+          { sl: 11, name: "po_ex_fty" },
+          { sl: 12, name: "tod" },
+          { sl: 13, name: "cm" },
+          { sl: 14, name: "wsh" },
+          { sl: 15, name: "fob" },
+          { sl: 16, name: "smv" },
         ];
         this.availableColumn = [
-          { sl: 1, name: "unit" },
+          { sl:1, name:'unit'},
           { sl: 2, name: "order_no" },
           { sl: 3, name: "buyer" },
           { sl: 4, name: "buyer_style" },
@@ -835,11 +848,12 @@ export default {
           { sl: 8, name: "color_name" },
           { sl: 9, name: "color_qty" },
           { sl: 10, name: "final_inspection_date" },
-          { sl: 11, name: "tod" },
-          { sl: 12, name: "cm" },
-          { sl: 13, name: "wsh" },
-          { sl: 14, name: "fob" },
-          { sl: 15, name: "smv" },
+          { sl: 11, name: "po_ex_fty" },
+          { sl: 12, name: "tod" },
+          { sl: 13, name: "cm" },
+          { sl: 14, name: "wsh" },
+          { sl: 15, name: "fob" },
+          { sl: 16, name: "smv" },
         ];
       } else if (this.fields.report_type === "po_cutting_sheet") {
         this.styleSection = true;
@@ -857,6 +871,8 @@ export default {
             this.orderSection = true;
         }
         this.fields.columns = [];
+      }else if(this.fields.report_type === "sample"){
+            this.styleSection = true;
       }
       if (this.fields.report_type !== "shipment_schedule") {
         this.availableColumn = this.fields.columns;

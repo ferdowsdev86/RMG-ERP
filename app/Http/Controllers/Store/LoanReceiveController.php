@@ -176,7 +176,7 @@ class LoanReceiveController extends Controller
             DB::commit();
             $result['type'] = 'success';
             
-            $result['url'] = url("store/loan-receive/$receiveId");
+            $result['url'] = url("store/receive/$receiveId");
             $result['message'][] = 'Successfully receive Create';
             return $result;
         } catch (\Exception $e) {

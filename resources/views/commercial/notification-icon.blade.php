@@ -1,4 +1,4 @@
-@if(Auth::user()->unreadNotifications->count() > 0)
+@if(Auth::user()->unreadNotifications->count() > 0 )
 <ul class="navbar-nav ml-auto navbar-list">
 
     <li class="nav-item">
@@ -19,23 +19,26 @@
                     <div class='w-100'>
                         <div class="w-100" style="height: 200px;overflow-y:scroll;">
                             @foreach (Auth::user()->unreadNotifications as $key => $notification)
-                            <a href="{{ $notification->data['url'] }}" class="iq-sub-card" >
-                                <div class="media align-items-center">
-                                    <div class="bg-primary" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">
-                                        {{ $key+1 }}
-                                    </div>
-                                    <div class="media-body ml-3">
-                                        <h6 class="">{{ $notification->data['title'] }}</h6>
-                                        <div>
-                                            @if(date('Y-m-d') == date('Y-m-d',strtotime($notification->created_at)))
-                                            <small class="float-left text-muted">{{ date('h:i A',strtotime($notification->created_at)) }}</small>
-                                            @else
-                                            <small class="float-left text-muted">{{ date('d-m-Y',strtotime($notification->created_at)) }}</small>
-                                            @endif
+                                @if (!isset($notification->data['sample']))
+                                    <a href="{{ isset($notification->data['url'])?$notification->data['url']:'#' }}" class="iq-sub-card" >
+                                        <div class="media align-items-center">
+                                            <div class="bg-primary" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">
+                                                {{ $key+1 }}
+                                            </div>
+                                            <div class="media-body ml-3">
+                                                <h6 class="">{{ isset($notification->data['title'])?$notification->data['title']:'' }}</h6>
+                                                <div>
+                                                    @if(date('Y-m-d') == date('Y-m-d',strtotime($notification->created_at)))
+                                                    <small class="float-left text-muted">{{ date('h:i A',strtotime($notification->created_at)) }}</small>
+                                                    @else
+                                                    <small class="float-left text-muted">{{ date('d-m-Y',strtotime($notification->created_at)) }}</small>
+                                                    @endif
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
-                            </a>
+                                    </a>
+
+                                @endif
                             @endforeach
                         </div>
                         <div class="p-3 d-flex align-items-center justify-content-between" style="border-top: 1px solid #ddd;

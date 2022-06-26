@@ -679,11 +679,7 @@
 	        
 	    },
 	    created(){
-          	this.loader = true;
-          	this.fields.order_id = this.data.id;
-        	setTimeout(() => this.orderCostingPreview(), 500);
-        	
-          	$('[data-toggle="tooltip"]').tooltip();
+          	
         },
         methods:{
             orderCostingPreview(){
@@ -1036,7 +1032,11 @@
             
         },
         mounted(){
-       
+       		this.loader = true;
+          	this.fields.order_id = this.data.id;
+        	setTimeout(() => this.orderCostingPreview(), 500);
+        	
+          	$('[data-toggle="tooltip"]').tooltip();
         }
     }
 </script>

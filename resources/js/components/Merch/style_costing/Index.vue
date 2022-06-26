@@ -87,14 +87,7 @@
         props:['data', 'attributes'],
         router,
         created() {
-            this.fields.getColor = this.data.getColor;
-            this.fields.style = this.data.style;
-            this.fields.getUom = this.data.getUom;
-            this.fields.getFabricSupplier = this.data.getFabricSupplier;
-            this.fields.getTrimsSupplier = this.data.getTrimsSupplier;
-            if(this.attributes.type_id !== undefined && this.attributes.type_id !== ''){
-                this.setInfo();
-            }
+            
         },
         methods:{
             onSearch(search, loading){
@@ -148,7 +141,14 @@
             }
         },
         mounted(){
-            
+            this.fields.getColor = this.data.getColor;
+            this.fields.style = this.data.style;
+            this.fields.getUom = this.data.getUom;
+            this.fields.getFabricSupplier = this.data.getFabricSupplier;
+            this.fields.getTrimsSupplier = this.data.getTrimsSupplier;
+            if(this.attributes.type_id !== undefined && this.attributes.type_id !== ''){
+                this.setInfo();
+            }
         }
     }
 </script>

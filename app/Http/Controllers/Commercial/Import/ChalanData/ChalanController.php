@@ -31,10 +31,12 @@ class ChalanController extends Controller
 
     //Show Entry Form
     public function showForm(){
-        $bankList= CommBank::pluck('bank_name', 'id');
-        $countryList= Country::pluck('cnt_name', 'cnt_id');
-        $portList= Port::pluck('port_name', 'id');
-        $vesselList= Vessel::pluck('vessel_name', 'id');
+        $data=[];
+        $data['ship_mode']=ship_mode();
+        $data['bankList']= CommBank::select('bank_name', 'id')->get();
+        $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
+        // $data['portList']= Port::pluck('port_name', 'id');
+        $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
         $fileList= DB::table('cm_pi_master AS cpm')
                         ->distinct('cpm.cm_file_id')
                         ->leftJoin('cm_file AS cf', 'cf.id', 'cpm.cm_file_id')
@@ -43,14 +45,35 @@ class ChalanController extends Controller
         $new_file_list= [];
         foreach ($fileList as $key => $value) {
             if($key && $value){
-                $new_file_list[$key]= $value;
+                $new_file_list[]= ['file_id'=>$key,'file_no'=>$value];
             }
         }
-        $fileList= $new_file_list;
+        $data['fileList']= $new_file_list;
+        $data['unit']=unit_authorization_by_id();
+        // dd($data['unit'],$data['fileList']);
+        $data['importCode']= $this->autoCode();
+        return view('commercial/import/consignment_data/consignment_data_entry', compact('data'));
 
-        $importCode= $this->autoCode();
+        // $bankList= CommBank::pluck('bank_name', 'id');
+        // $countryList= Country::pluck('cnt_name', 'cnt_id');
+        // $portList= Port::pluck('port_name', 'id');
+        // $vesselList= Vessel::pluck('vessel_name', 'id');
+        // $fileList= DB::table('cm_pi_master AS cpm')
+        //                 ->distinct('cpm.cm_file_id')
+        //                 ->leftJoin('cm_file AS cf', 'cf.id', 'cpm.cm_file_id')
+        //                 ->orderBy('cf.id', 'desc')
+        //                 ->pluck('cf.file_no', 'cf.id');
+        // $new_file_list= [];
+        // foreach ($fileList as $key => $value) {
+        //     if($key && $value){
+        //         $new_file_list[$key]= $value;
+        //     }
+        // }
+        // $fileList= $new_file_list;
 
-        return view('commercial/import/local_chalan/chalan_data_entry', compact('bankList', 'countryList', 'portList', 'vesselList', 'fileList', 'importCode'));
+        // $importCode= $this->autoCode();
+
+        // return view('commercial/import/local_chalan/chalan_data_entry', compact('bankList', 'countryList', 'portList', 'vesselList', 'fileList', 'importCode'));
     }
 
     //generate improt data auto code
@@ -78,7 +101,7 @@ class ChalanController extends Controller
         foreach ($cm_pi as $key => $pi) {
             $master = DB::table('cm_pi_bom')->where('cm_pi_master_id', $pi->id)->sum('pi_qty');
             $invoice = DB::table('cm_invoice_pi_bom')->where('cm_pi_master_id',$pi->id)->sum('shipped_qty');
-            
+
             $total_rem +=($master-$invoice);
         }
 
@@ -90,15 +113,15 @@ class ChalanController extends Controller
     public function storeForm(Request $request){
         // dd($request->all());
         if ($request->isMethod('post'))
-        { 
+        {
            DB::beginTransaction();
             try {
                 $data = $request->all();
 
                 $remaining = $this->checkPiQtyByLc($data['ilc_no']);
-                
+
                 if($data['quantity'] <= $remaining){
-                
+
                     $newimp= new ImportDataEntry();
 
                     $newimp->imp_code = $data['importcode'];
@@ -120,7 +143,7 @@ class ChalanController extends Controller
                     $newimp->save();
 
 
-                    
+
                     $new_import = [];
                     $input = $request->all();
                     $last_id = $newimp->id;
@@ -155,7 +178,7 @@ class ChalanController extends Controller
                    DB::commit();
                     return back()->with('success', "Chalan  Information Successfully Added!!!");
                 }else{
-                    return back()->with('error', 'Remaining quantity is less!');    
+                    return back()->with('error', 'Remaining quantity is less!');
                 }
             } catch (\Exception $e) {
                DB::rollback();
@@ -176,7 +199,7 @@ class ChalanController extends Controller
 
     //get Import Data List Data
     public function getChalanListData(){
-       
+
         $data = DB::table('cm_imp_data_entry as cmpde')
             ->select(
                 "cmpde.id",
@@ -239,7 +262,7 @@ class ChalanController extends Controller
             $this->logFileWrite("Chalan Data Deleted", $id);
             return redirect('commercial/import/local_chalan/list')
                     ->with('success', "Chalan Data Deleted Successfully!");
-            
+
         } catch (\Exception $e) {
             $msg= $e->getMessage();
             return redirect('commercial/import/local_chalan/list')
@@ -277,7 +300,7 @@ class ChalanController extends Controller
 
         $voyageList= VesselVoyage::where('cm_vessel_id', $importData->cm_vessel_id)
                                     ->pluck('voyage_name', 'id');
-        
+
         $suppliers = DB::table('cm_btb')
                     ->where('cm_file_id', $importData->cm_file_id)
                     ->leftJoin('mr_supplier','mr_supplier.sup_id','cm_btb.mr_supplier_sup_id')
@@ -285,19 +308,19 @@ class ChalanController extends Controller
 
         $ilcs= ImportController::ilcList($importData->cm_file_id, $importData->mr_supplier_sup_id);
 
-        
+
         //dd($ilcs);
         //get invoice information
         $invoiceInfo= DB::table('cm_imp_invoice')
                         ->where('cm_imp_data_entry_id', $id)
                         ->first();
 
-       
+
 
         //get All Pi List
         $cm_pi=DB::table('cm_invoice_pi_bom as cipb')
                 ->select(
-                    'cpm.id', 
+                    'cpm.id',
                     'cpm.pi_no',
                     'cpm.pi_date',
                     DB::raw('sum(cipb.shipped_qty) as shipped_qty')
@@ -306,15 +329,15 @@ class ChalanController extends Controller
                 ->Join('cm_pi_master as cpm', 'cpm.id', 'cipb.cm_pi_master_id')
                 ->groupBy('cipb.cm_pi_master_id')
                 ->get();
-        
 
-        
+
+
         $piBomList= $this->getPIBomListEdit($importData->cm_btb_id, $invoiceInfo->id);
         //dd($piBomList);
 
         return view('commercial/import/local_chalan/chalan_data_edit', compact('importData', 'bankList', 'countryList', 'portList', 'vesselList', 'fileList', 'voyageList', 'suppliers', 'ilcs', 'invoiceInfo',  'cm_pi', 'piBomList'));
     }
-    
+
      public function getCatItemsConsClr($where, $groupBy){
         $categories = DB::table('mr_order_booking As mob')
                         ->Join("cm_pi_bom as cpb","mob.id" ,"cpb.mr_order_booking_id")
@@ -358,7 +381,7 @@ class ChalanController extends Controller
                     $depends = $this->getCatItemsConsClr(['btb.id'=>$ilc_no,'b.mr_material_category_mcat_id'=>$category,'b.mr_cat_item_id'=>$item,'b.mr_construction_id'=>$con],'b.depends_on');
                     $bomList .= $this->getCatItemsConsClrWiseBomEdit(['btb.id'=>$ilc_no,'b.mr_material_category_mcat_id'=>$category,'b.mr_cat_item_id'=>$item,'b.mr_construction_id'=>$con,'cipb.cm_imp_invoice_id'=>$invoice_id],$ilc_no,$invoice_id);
                     //$bom[$category][$item][$con]= 'hi';
-                    
+
                 }
             }
         }
@@ -436,7 +459,7 @@ class ChalanController extends Controller
     public function updateData(Request $request){
         // dd($request->all());
         if ($request->isMethod('post'))
-        { 
+        {
            DB::beginTransaction();
             try {
                 $data = $request->all();
@@ -462,8 +485,8 @@ class ChalanController extends Controller
                         'invoice_no'    => $data['invoice_no'],
                         'invoice_date'  => $data['invoice_date']
                     ]);
-                        
-                
+
+
                 $new_import = [];
                 $input = $request->all();
 
@@ -476,7 +499,7 @@ class ChalanController extends Controller
                         $up->save();
                     }
                 }
-                
+
 
                 // $this->logFileWrite("Commercial-> Import Data Entry Saved", $last_id );
                DB::commit();

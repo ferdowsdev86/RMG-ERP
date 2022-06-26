@@ -81,17 +81,17 @@ $segment4 = request()->segment(4);
             </ul>
         </li>
         @endif
-        @if(auth()->user()->canany(['Manage Loan']))
+        @if(auth()->user()->canany(['Manage Lone']))
         <li class="menu-level @if($segment2 == 'loan-issue' || $segment2 == 'loan-receive') active @endif">
             <a href="#store_loan" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-store-alt"></i><span> Loan</span><i
                     class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_loan" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Loan Issue'))
+                @if($user->can('Lone Issue'))
                 <li class="@if($segment2 == 'loan-issue') active @endif"><a
                         href="{{ url('store/loan-issue/create') }}"><i class="las la-folder-plus"></i> Issue</a></li>
                 @endif
-                @if($user->can('Loan Receive'))
+                @if($user->can('Lone Receive'))
                 <li class="@if($segment2 == 'loan-receive') active @endif"><a
                         href="{{ url('store/loan-receive/create') }}"><i class="las la-folder-plus"></i>  Receive</a></li>
                 @endif

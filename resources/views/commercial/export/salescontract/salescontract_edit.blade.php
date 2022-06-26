@@ -19,7 +19,7 @@
                 <li class="active">Sales Contract Edit</li>
                 <li class="top-nav-btn">
                     <button type="button" onclick="location.href='/commercial/export/sales_contract/sales_contract_list'"
-                        class="inline btn btn-primary btn-xs" title="Sales Contract List">
+                        class="inline btn btn-primary btn-xs" data-toggle="tooltip" data-placement="top" title="Sales Contract List">
                         <i class="fa fa-list"></i>
                     </button>
                 </li>

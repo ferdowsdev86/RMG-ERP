@@ -38,7 +38,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	// BTB Entry
 
-	
+
 	// Route::post('import/ilc/unique_lc', 'Commercial\Import\ILC\BTBEntryController@CheckUniqueLc');
 	// Route::post('import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@saveForm');
 	// Route::get('import/ilc/pi_btb_form', 'Commercial\Import\ILC\BTBEntryController@piBtbForm');
@@ -123,7 +123,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	});
 
 
-		
+
 	/*----------- Asset Data Entry Routes -------------------*/
 	// Route::get('entry', 'AssetController@showForm');
 	// Route::get('get_voyage_by_vessel', 'AssetController@getVoyageByVessel');
@@ -155,6 +155,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 	Route::get('commercial/export/sales_contract/sales_contract_get_data', 'Commercial\Export\Salescontract\SalesContractController@getData');
 	Route::get('commercial/export/sales_contract/sales_contract_edit/{id}', 'Commercial\Export\Salescontract\SalesContractController@edit');
+	Route::post('commercial/export/sales_contract/insert_bank_and_file_data/', 'Commercial\Export\Salescontract\SalesContractController@insert_bank_and_file_data');
 	Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
 
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
@@ -233,7 +234,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	UD Routes
 	------------------------------------------------------------------------------------------*/
 	Route::get('comm/import/ud_master/list', 'Commercial\Import\UD\UdSystemController@udMasterList');
-	
+
 	Route::get('comm/import/ud_master/list_data', 'Commercial\Import\UD\UdSystemController@getUdMasterListData');
 	#form
 	Route::get('comm/import/ud_master/new', 'Commercial\Import\UD\UdSystemController@showForm');
@@ -888,7 +889,6 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/file_profile/{file_id}/{sc_id}', 'Commercial\Export\ExportLc\FileProfileController@fileProfileView');
 	Route::get('commercial/export/file_profile/btb_data', 'Commercial\Export\ExportLc\FileProfileController@btbData');
 	
-
 	// setup
 	Route::resource('commercial/setup/bank_account_type', 'Commercial\Setup\BankAccountTypeController');
     Route::resource('commercial/setup/btb_from_date', 'Commercial\Setup\BtbFromDateController');

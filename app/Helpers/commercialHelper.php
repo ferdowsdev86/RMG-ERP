@@ -11,3 +11,10 @@ if(!function_exists('ship_mode')){
     }
 }
 
+if(!function_exists('currency_mode')){
+    function currency_mode()
+    {
+       return ['USD'=>'$ USD', 'EUR'=>'€ EUR','GBP'=>'£ GBP','Tk'=>'৳ Tk'];
+
+    }
+}

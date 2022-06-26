@@ -175,6 +175,17 @@ Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function
 
 /*
 *--------------------------------------------------------------
+* Order Costing
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::get('/order-costing/{id}', 'OrderCostingController@show');
+	Route::post('/order-costing', 'OrderCostingController@store');
+	Route::get('/order-costing-by-single-order', 'OrderCostingController@sigleOrder');
+});
+
+/*
+*--------------------------------------------------------------
 * Reservation
 *--------------------------------------------------------------
 */

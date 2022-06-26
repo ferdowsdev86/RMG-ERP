@@ -1,0 +1,1094 @@
+<template>
+	<div>
+		<div class="panel">
+			<div class="panel-body pt-0">
+	          <div class="pageload" v-if="loader==true">
+	          	<div class="panel w-100">
+		          <div class="panel-body">
+		            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+		          </div>
+		        </div>
+	          </div>
+	          <div v-else class="price-quotation-section" id="price-quotation">
+	            <div class="iq-card">
+	                <div class="iq-card-header p-0 d-flex m-0 customize-header">
+	                   <div class="iq-header-title w-100">
+	                      	<h4 class="card-title capitalize inline">
+		                        Order Costing
+		                    </h4>
+	                   </div>
+	                </div>
+	                <div class="iq-card-body p-0">
+	                	<div class="row" >
+	                    	<div class="col-8 br-1">
+	                    		<div class="cost_making">
+	                    			<table class="table table-bordered table-hover table-fixed table-head">
+	                            		<thead>
+		                                    <tr>
+		                                        <th width="2%">&nbsp;</th>
+		                                        <th width="20%">Item</th>
+		                                        <th width="10%">Supplier</th>
+		                                        <th width="10%">Article</th>
+		                                        <th width="10%">Consumption</th>
+		                                        <th width="10%">UOM</th>
+		                                        <th width="10%">Unit Price</th>
+		                                        <th width="8%">Total Price</th>
+		                                    </tr>
+		                                </thead>
+		                                <tbody>
+		                                    <tr class="type-active">
+		                                    	<td colspan="8"> <h4 class="capilize">Fabric</h4> </td>
+		                                    </tr>
+		                                    <tr v-for="fab,k in fields.fabric_bom">
+		                                    	<td>
+		                                    		<button class="btn btn-sm btn-outline-danger" @click="removeRow('fabric_bom', fab)"><i class="ace-icon fa fa-trash"></i></button>
+		                                    		
+		                                    	</td>
+		                                    	<td>
+		                                    		<a class="blue" @click="updateItem(k, 'fabric')">{{ fab.item_name }}</a>
+		                                    		<br>
+		                                    		{{ fab.item_description }}
+		                                    	</td>
+		                                    	<td> {{ fab.supplier.text }} </td>
+		                                    	<td> {{ fab.article.text }} </td>
+		                                    	<td> {{ fab.unit_consumption }} </td>
+		                                    	<td> {{ fab.unit_of_measurement.measurement_name }} </td>
+		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')"> </td>
+		                                    	<td> {{ fab.total }} </td>
+		                                    </tr>
+		                                </tbody>
+		                                <tbody>
+		                                	<tr>
+		                                    	<td>
+		                                    		<p>
+		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('fabric')"><i class="ace-icon fa fa-plus"></i></button>
+		                                    		</p>
+		                                    	</td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    </tr>
+		                                </tbody>
+		                                <tbody>
+		                                    <tr class="type-active">
+		                                    	<td colspan="8"> <h4 class="capilize">Trims</h4> </td>
+		                                    </tr>
+		                                </tbody>
+		                                <tbody class="tbody-fixed-report">
+		                                    <tr v-for="trims,k in fields.trims_bom">
+		                                    	<td>
+		                                    		<button class="btn btn-sm btn-outline-danger" @click="removeRow('trims_bom', trims)"><i class="ace-icon fa fa-trash"></i></button>
+		                                    		
+		                                    	</td>
+		                                    	<td>
+		                                    		<a class="blue" @click="updateItem(k, 'trims')">{{ trims.item_name }}</a>
+		                                    		<br>
+		                                    		{{ trims.item_description }}
+		                                    	</td>
+		                                    	<td> {{ trims.supplier.text }} </td>
+		                                    	<td> {{ trims.article.text }} </td>
+		                                    	<td> {{ trims.unit_consumption }} </td>
+		                                    	<td> {{ trims.unit_of_measurement.measurement_name }} </td>
+		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')"> </td>
+		                                    	<td> {{ trims.total }} </td>
+		                                    </tr>
+		                                </tbody>
+		                                <tbody>
+		                                	<tr>
+		                                    	<td>
+		                                    		<p>
+		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('trims')"><i class="ace-icon fa fa-plus"></i></button>
+		                                    		</p>
+		                                    	</td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    	<td></td>
+		                                    </tr>
+		                                </tbody>
+		                            </table>
+	                    		</div>
+	                    	</div>
+	                    	<div class="col-4">
+	                    		<div class="other_costing cost_making">
+	                    			<table class="table table-bordered table-hover table-fixed table-head table-costing table-info">
+	                            		<thead>
+		                                    <tr class="type-active">
+		                                        <th width="15%">Name</th>
+		                                        <th width="10%">Com.(%)</th>
+		                                        <th width="10%">UOM</th>
+		                                        <th width="10%">Unit Price</th>
+		                                        <th width="20%">Total Price</th>
+		                                    </tr>
+		                                </thead>
+		                                <tbody>
+		                                	<tr>
+		                                    	<td colspan="4"><b>Fabric Cost</b></td>
+		                                    	<td><b>{{ fields.summary.fabric_bom }}</b></td>
+		                                    </tr>
+		                                    
+		                                    <tr>
+		                                    	<td colspan="4"><b>Trims Cost</b></td>
+		                                    	<td><b>{{ fields.summary.trims_bom }}</b></td>
+		                                    </tr>
+		                                    <!-- special operation -->
+		                                    <tr v-for="(spo,k) in fields.spOper" :key="k">
+		                                    	<td colspan="2"><b>{{ spo.opr_name }}</b></td>
+		                                    	<td colspan="2">
+		                                    		<p v-if="spo.uom_name !==''">{{ spo.uom_name }}</p>
+		                                    		<v-select v-else :options="data.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom">
+				                                        <template slot="option.measurement_name" slot-scope="option">
+				                                          <div style="display: flex; align-items: baseline">
+				                                            <p>{{ option.measurement_name }}</p>
+				                                          </div>
+				                                        </template>
+				                                    </v-select>
+		                                    	</td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>Testing Cost</b></td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.testing_cost" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>CM Cost</b></td>
+		                                    	
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.cm" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>Commercial Cost</b></td>
+		                                    	
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.commercial_cost" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>Inspection Cost</b></td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.inspection_cost" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>Freight Cost</b></td>
+		                                    	
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.freight_cost" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>Courier Cost</b></td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.courier_cost" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>Certificate Cost</b></td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.certificate_cost" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>Common HO Cost</b></td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.common_ho_cost" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><b>TC Cost</b></td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.summary.tc_cost" @input="summaryChange">
+		                                    	</td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><h4 class="fwb">Net FOB</h4></td>
+		                                    	<td><h4 class="fwb">{{ fields.to_summary.net_fob }}</h4></td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td><b>Buyer FOB</b></td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.commission.buyer_comission_percent" @input="toSummaryChange">
+		                                    	</td>
+		                                    	<td>%</td>
+		                                    	<td>
+		                                    		<b>{{ fields.to_summary.buyer_per_price }}</b>
+		                                    	</td>
+		                                    	<td><b>{{ fields.to_summary.buyer_fob }}</b></td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td><b>Agent FOB</b></td>
+		                                    	<td>
+		                                    		<input type="text" class="form-control" v-model="fields.commission.agent_comission_percent" @input="toSummaryChange">
+		                                    	</td>
+		                                    	<td>%</td>
+		                                    	<td><b>{{ fields.to_summary.agent_per_price }}</b></td>
+		                                    	<td><b>{{ fields.to_summary.agent_fob }}</b></td>
+		                                    </tr>
+		                                    <tr>
+		                                    	<td colspan="4"><h4 class="fwb">Total FOB</h4></td>
+		                                    	
+		                                    	<td><h4 class="fwb">{{ fields.to_summary.total_fob }}</h4></td>
+		                                    </tr>
+		                                </tbody>
+		                            </table>
+	                    		</div>
+	                    		<!-- <div class="action_section">
+	                    			<div style="display:flex;justify-content: center;">
+		                    			<div class="info-box">
+											<h4>Total FOB</h4>
+											<span class="number">
+												{{ fields.total_confirm_fob }}
+											</span>
+										</div>
+									</div>
+	                    		</div> -->
+	                    		<hr>
+	                    		<div class="action_but_section">
+	                    			
+	                    			<div v-if="data.order.costing_status === '0'" class="submit-invoice invoice-save-btn">
+	                                    <button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Draft</button> 
+	                                    <button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button> 
+	                                </div>
+	                                <div v-else>
+	                                	
+	                                </div>
+	                    		</div>
+	                    	</div>
+	                    </div>
+	                </div>
+	            </div>
+	          </div>
+	        </div>
+		</div>
+
+        <!-- add item modal -->
+        <div class="modal fade apps-modal apps-data-modal" id="addNewItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> Add New Item for {{ bom_title }}</h4>
+                        <hr>
+                        <div class="item_section">
+		                    <div class="row">
+		                    	<div class="col-2 br-1">
+		                    		<div class="form-group mb-2 report-section-fixed">
+			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
+			                            <hr class="mt-2"> 
+			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
+			                                <input type="checkbox" :value="k" :id="k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
+			                                <label :for="k" class="custom-control-label capitalize">{{ k }} Cost</label>
+			                            </div>
+			                        </div>
+		                    	</div>
+		                    	<div class="col-10">
+		                    		<div class="row">
+		                    			<div class="col">
+		                    				<div class="form-group has-float-label has-required">
+		                    					<vue-autosuggest
+		                                        v-model="newItem.item_name"
+		                                        :suggestions="filteredOptionsItem"
+		                                        @input="onItemChange('newItem')"
+		                                        @selected="onSelected"
+		                                        :get-suggestion-value="getItemValue"
+		                                        :input-props="{id:'bom_item', placeholder:'Item Name', class:'form-control'}">
+		                                        <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
+		                                          	<div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_name}}</div>
+		                                        </div>
+		                                    	</vue-autosuggest> 
+		                    					<label for="item">Item</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<textarea id="remarks" v-model="newItem.item_description" rows="2" class="form-control" placeholder="Type Item Description... "></textarea>
+		                    					<label for="description">Item Description</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<v-select v-model="newItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('newItem')" id="item-supplier">
+			                                        <template slot="option.id" slot-scope="option">
+			                                          <div style="display: flex; align-items: baseline">
+			                                            <p>{{ option.text }}</p>
+			                                          </div>
+			                                        </template>
+			                                    </v-select>
+		                    					<label for="supplier">Supplier</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<v-select v-model="newItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-article">
+			                                        <template slot="option.id" slot-scope="option">
+			                                          <div style="display: flex; align-items: baseline">
+			                                            <p>{{ option.text }}</p>
+			                                          </div>
+			                                        </template>
+			                                    </v-select>
+		                    					<label for="article">Article</label>
+		                    				</div>
+		                    				
+		                    			</div>
+		                    			<div class="col">
+		                    				<div class="form-group has-float-label">
+		                    					<v-select v-model="newItem.color" :options="data.getColor" label="text" placeholder="Choose..." >
+			                                        <template slot="option.id" slot-scope="option">
+			                                          <div style="display: flex; align-items: baseline">
+			                                            <p>{{ option.text }}</p>
+			                                          </div>
+			                                        </template>
+			                                    </v-select>
+		                    					<label for="clr_id"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<input type="text" class="form-control" v-model="newItem.size">
+		                    					<label for="size">{{ categtoryType.category === '1'?'Width':'Size' }}</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1'">
+		                    					<v-select v-model="newItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
+			                                    </v-select>
+		                    					<label for="thread_brand">Thread Brand</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<v-select v-model="newItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-uom">
+			                                        <template slot="option.id" slot-scope="option">
+			                                          <div style="display: flex; align-items: baseline">
+			                                            <p>{{ option.measurement_name }}</p>
+			                                          </div>
+			                                        </template>
+			                                    </v-select>
+		                    					<label for="uom">UOM</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="text" class="form-control" v-model="newItem.consumption" @input="calPerValue('newItem')">
+		                    					<label for="consumption">Consumption</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="text" class="form-control" v-model="newItem.extra_percent" @input="calPerValue('newItem')">
+		                    					<label for="size">Extra (%)</label>
+		                    				</div>
+		                    			</div>
+		                    			<div class="col">
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="text" class="form-control" v-model="newItem.extra_qty" readonly>
+		                    					<label for="extra_qty">Extra Quantity</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<input type="text" class="form-control" v-model="newItem.unit_consumption" readonly>
+		                    					<label for="size">Unit Consumption</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<v-select v-model="newItem.bom_term" :options="getTerms" placeholder="Choose..." >
+			                                    </v-select>
+		                    					<label for="color">Terms</label>
+		                    				</div>
+		                    				
+		                    				<div class="form-group has-float-label" v-if="availColumn.fob">
+		                    					<input type="text" class="form-control" v-model="newItem.precost_fob" @input="calPerValue('newItem')">
+		                    					<label for="size">FOB Price</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label" v-if="availColumn.lc">
+		                    					<input type="text" class="form-control" v-model="newItem.precost_lc" @input="calPerValue('newItem')">
+		                    					<label for="size">L/C Price</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label" v-if="availColumn.freight">
+		                    					<input type="text" class="form-control" v-model="newItem.precost_freight" @input="calPerValue('newItem')">
+		                    					<label for="size">Freight Price</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
+		                    					<label for="size">Unit Price</label>
+		                    				</div>
+		                    			</div>
+		                    		</div>
+		                    	</div>
+		                    </div>
+		                </div> 
+		                
+		                <div class="row">
+		                	<div class="col-sm-6"></div>
+		                    <div class="col-sm-3">
+		                        
+                                <div style="display: flex; justify-content: center;">
+                                	<div class="info-box1">
+
+                                		<!-- <p>Total Price</p>  -->
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ newItem.total }}</a>
+									</div>
+								</div>
+		                    </div>
+		                    <div class="col-sm-3">
+		                        <div class="submit-invoice invoice-save-btn pull-right">
+		                            <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+		                        </div>
+		                    </div>
+		                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- update item modal -->
+        <div class="modal fade apps-modal apps-data-modal" id="updateItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> Update Item for {{ bom_title }}</h4>
+                        <hr>
+                        <div class="item_section">
+		                    <div class="row">
+		                    	<div class="col-2 br-1">
+		                    		<div class="form-group mb-2 report-section-fixed">
+			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
+			                            <hr class="mt-2"> 
+			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
+			                                <input type="checkbox" :value="'update'+k" :id="'update'+k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
+			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ k }} Cost</label>
+			                            </div>
+			                        </div>
+		                    	</div>
+		                    	<div class="col-10">
+		                    		<div class="row">
+		                    			<div class="col">
+		                    				<div class="form-group has-float-label has-required">
+		                    					<vue-autosuggest
+		                                        v-model="upItem.item_name"
+		                                        :suggestions="filteredOptionsItem"
+		                                        @input="onItemChange('upItem')"
+		                                        @selected="onSelected"
+		                                        :get-suggestion-value="getItemValue"
+		                                        :input-props="{id:'bom_item', placeholder:'Item Name', class:'form-control'}">
+		                                        <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
+		                                          	<div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_name}}</div>
+		                                        </div>
+		                                    	</vue-autosuggest> 
+		                    					<label for="item">Item</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<textarea id="remarks" v-model="upItem.item_description" rows="2" class="form-control" placeholder="Type Item Description... "></textarea>
+		                    					<label for="description">Item Description</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<v-select v-model="upItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('upItem')" id="item-update-supplier">
+			                                        <template slot="option.id" slot-scope="option">
+			                                          <div style="display: flex; align-items: baseline">
+			                                            <p>{{ option.text }}</p>
+			                                          </div>
+			                                        </template>
+			                                    </v-select>
+		                    					<label for="supplier">Supplier</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-update-article">
+			                                        <template slot="option.id" slot-scope="option">
+			                                          <div style="display: flex; align-items: baseline">
+			                                            <p>{{ option.text }}</p>
+			                                          </div>
+			                                        </template>
+			                                    </v-select>
+		                    					<label for="article">Article</label>
+		                    				</div>
+		                    				
+		                    			</div>
+		                    			<div class="col">
+		                    				<div class="form-group has-float-label">
+		                    					<v-select v-model="upItem.color" :options="data.getColor" label="text" placeholder="Choose..." >
+			                                        <template slot="option.id" slot-scope="option">
+			                                          <div style="display: flex; align-items: baseline">
+			                                            <p>{{ option.text }}</p>
+			                                          </div>
+			                                        </template>
+			                                    </v-select>
+		                    					<label for="clr_id"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<input type="text" class="form-control" v-model="upItem.size">
+		                    					<label for="size">{{ categtoryType.category === '1'?'Width':'Size' }}</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1'">
+		                    					<v-select v-model="upItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
+			                                    </v-select>
+		                    					<label for="thread_brand">Thread Brand</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<v-select v-model="upItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-update-uom">
+			                                        <template slot="option.id" slot-scope="option">
+			                                          <div style="display: flex; align-items: baseline">
+			                                            <p>{{ option.measurement_name }}</p>
+			                                          </div>
+			                                        </template>
+			                                    </v-select>
+		                    					<label for="uom">UOM</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="text" class="form-control" v-model="upItem.consumption" @input="calPerValue('upItem')">
+		                    					<label for="consumption">Consumption</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="text" class="form-control" v-model="upItem.extra_percent" @input="calPerValue('upItem')">
+		                    					<label for="size">Extra (%)</label>
+		                    				</div>
+		                    			</div>
+		                    			<div class="col">
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="text" class="form-control" v-model="upItem.extra_qty" readonly>
+		                    					<label for="extra_qty">Extra Quantity</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<input type="text" class="form-control" v-model="upItem.unit_consumption" readonly>
+		                    					<label for="size">Unit Consumption</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<v-select v-model="upItem.bom_term" :options="getTerms" placeholder="Choose..." >
+			                                    </v-select>
+		                    					<label for="color">Terms</label>
+		                    				</div>
+		                    				
+		                    				<div class="form-group has-float-label" v-if="availColumn.fob || upItem.precost_fob > 0">
+		                    					<input type="text" class="form-control" v-model="upItem.precost_fob" @input="calPerValue('upItem')">
+		                    					<label for="size">FOB Price</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label" v-if="availColumn.lc || upItem.precost_lc > 0">
+		                    					<input type="text" class="form-control" v-model="upItem.precost_lc" @input="calPerValue('upItem')">
+		                    					<label for="size">L/C Price</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label" v-if="availColumn.freight || upItem.precost_freight > 0">
+		                    					<input type="text" class="form-control" v-model="upItem.precost_freight" @input="calPerValue('upItem')">
+		                    					<label for="size">Freight Price</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')">
+		                    					<label for="size">Unit Price</label>
+		                    				</div>
+		                    			</div>
+		                    		</div>
+		                    	</div>
+		                    </div>
+		                </div> 
+		                
+		                <div class="row">
+		                	<div class="col-sm-6"></div>
+		                    <div class="col-sm-3">
+		                        
+                                <div style="display: flex; justify-content: center;">
+                                	<div class="info-box1">
+
+                                		<!-- <p>Total Price</p>  -->
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ upItem.total }}</a>
+									</div>
+								</div>
+		                    </div>
+		                    <div class="col-sm-3">
+		                        <div class="submit-invoice invoice-save-btn pull-right">
+		                            <button type="button" class="btn btn-outline-success" @click="updateModal"> <i class="fa fa-check"></i> Update &nbsp; </button> 
+		                        </div>
+		                    </div>
+		                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+	</div>
+</template>
+
+<script>
+    import moment from 'moment'
+    
+    export default {
+        name: "Order-Costing-Report",
+        data() {
+          return {
+          	url: window.location.origin,
+            fields: {
+            	type:'draft',
+            	order_id:'',
+            	fabric_bom: [],
+            	trims_bom: [],
+            	summary: {},
+            	to_summary: {},
+            	commission: {},
+            	remove_bom: []
+            },
+            
+            bom_title: '',
+            emptyItem:{
+            	item_name: '',
+                item_description: '',
+                mr_material_category_mcat_id: '',
+                mr_cat_item_id: '',
+                clr_id: '',
+                size: '',
+                supplier: {},
+                article: {},
+                unit_of_measurement: {},
+                mr_supplier_sup_id: '',
+                mr_article_id: '',
+                uom: '',
+                extra_qty: '0',
+                unit_consumption: '0',
+                consumption: '0',
+                extra_percent: "5",
+                bom_term: "",
+                precost_fob: "0",
+                precost_lc: "0",
+                precost_freight: "0",
+                precost_req_qty: "0",
+                precost_unit_price: "0",
+                precost_value: "0",
+                thread_brand: "",
+                total:"0"
+            },
+            newItem:{},
+            upItem:{},
+            datas:[],
+            getCategorytems: [],
+            getTypeItems: [],
+            getSupplier: [],
+            getArticle: [],
+            getUom: [],
+            getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+            getTerms: ['FOB', 'C&F', 'EXW'],
+            availColumn: {
+            	'fob': false,
+            	'lc': false,
+            	'freight': false,
+            },
+            categtoryType:{},
+            loader:true
+          }
+        },
+        props:['data'],
+        
+        computed: {
+	        filteredOptionsItem() {
+		        return [{ 
+	              	data: this.getTypeItems.filter(option => {
+	                	return option.item_name.toLowerCase();
+	              	})
+	            }];
+	        },
+	        
+	    },
+	    created(){
+          	this.loader = true;
+          	this.fields.order_id = this.data.id;
+        	setTimeout(() => this.orderCostingPreview(), 500);
+        	
+          	$('[data-toggle="tooltip"]').tooltip();
+        },
+        methods:{
+            orderCostingPreview(){
+              	let showUrl = this.url+'/merch/order-costing-by-single-order';
+              	axios.get(showUrl, {
+                  params: {
+                    order_id: this.data.id
+                  }
+              	})
+              	.then(response => {
+              		// console.log(response.data);
+                  	if(response.data.type === 'success'){
+                  		// this.datas = response.data.value;
+                  		this.fields.fabric_bom = response.data.value.fabrics;
+                  		// this.fields.fabric_bom.push(this.items);
+                  		this.fields.trims_bom = response.data.value.trims;
+                  		// this.fields.trims_bom.push(this.items);
+                  		this.fields.summary = response.data.summary;
+                  		this.fields.to_summary = response.data.to_summary;
+                  		this.fields.commission = (response.data.commission);
+                  		
+                  		this.fields.spOper = response.data.value.operation;
+                  		// this.caculateTotalFob();
+                  		this.summaryChange();
+                  	}
+                  	setTimeout(() => this.loader = false, 200);
+                  	if(this.data.id !== ''){
+                  		setTimeout(function(){
+	                  		$('html, body').animate({
+			                    scrollTop: $("#price-quotation").offset().top
+			                }, 2000);
+	                  	}, 400);
+                  	}
+              	})
+              	.catch(error => {
+                  	console.log(error)
+                  	this.errors = true;
+              	})
+	            
+            },
+            catetgoryAction(type){
+            	if(type === 'fabric'){
+            		this.bom_title = "Fabric Costing";
+	            	this.categtoryType.bom = 'fabric_bom';
+	            	this.categtoryType.cost = 'fabric_cost';
+	            	this.categtoryType.category = '1';
+	            	this.getCategorytems = this.fields.fabric_bom;
+            	}else if(type === 'trims'){
+            		this.bom_title = "Trims Costing";
+	            	this.categtoryType.bom = 'trims_bom';
+	            	this.categtoryType.cost = 'trims_cost';
+	            	this.categtoryType.category = '2,3';
+	            	this.getCategorytems = this.fields.trims_bom;
+            	}
+            	this.categtoryType.name = type;
+            	this.getTypeItems = [];
+            	$("#bomModal").modal('show')
+            },
+            
+	        removeRow(field, bom) {
+
+	            var idx = this.fields[field].indexOf(bom);
+	            if (idx > -1) {
+	                this.fields[field].splice(idx, 1);
+	                if(typeof bom.id !== 'undefined'){
+		        		this.fields.remove_bom.push({ id: bom.id });
+		        	}
+	            }
+	            this.calculateCatTotal(field)
+	        },
+	        onItemChange(type){
+	            if(this[type].item_name.length > 0 && this[type].item_name !== ' '){
+	                axios.get(this.url+'/merch/search/ajax-bom-item-search', {
+	                    params: {
+	                    	keyvalue: this[type].item_name,
+		                    category: this.categtoryType.category
+	                    }
+	                })
+	                .then(response => {
+	                    if(response.data.type === 'success'){
+	                        let resultArray = $.map(response.data.value, function(value, index) { return [value]; });
+
+	                        this.getTypeItems = resultArray;
+	                        this.getSupplier = response.data.supplier;
+	                    }else{
+	                        $.notify(response.data.message, response.data.type);
+	                        this.getTypeItems = [];
+	                    }
+	                })
+	            }else{
+	                this.getTypeItems = [];
+	            }
+	        },
+	        onSelected(item) {
+	        	if(item !== null){
+	        		this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
+	        		this.newItem.mcat_id = item.item.mcat_id;
+	        		this.newItem.item_name = item.item.item_name;
+	        	}
+	        	
+		    },
+	        getItemValue(suggestion) {
+	            let k = this.selectedKey;
+	            let itemBom = this.categtoryType.bom;
+	            this.fields[itemBom][k] = suggestion.item;
+	            this.calculateTotal();
+	            return suggestion.item.item_name;
+	        },
+	        
+	        calPerValue(type){
+	        	let consumption = this[type].consumption??0;
+	        	let extraPercent = this[type].extra_percent??0;
+	        	let fob = this[type].precost_fob??0;
+	        	let lc = this[type].precost_lc??0;
+	        	let freight = this[type].precost_freight??0;
+	        	let price = this[type].precost_unit_price??0;
+
+	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
+
+	           	this[type].extra_qty = extraConsum;
+	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
+	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+	            // this.calculateTotal();
+	            // this.summaryChange();
+	        },
+	        calPriceValue(k, cat){
+	        	let type = this.fields[cat][k];
+	        	let consumption = type.consumption??0;
+	        	let extraPercent = type.extra_percent??0;
+	        	let fob = type.precost_fob??0;
+	        	let lc = type.precost_lc??0;
+	        	let freight = type.precost_freight??0;
+	        	let price = type.precost_unit_price??0;
+
+	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
+
+	           	type.extra_qty = extraConsum;
+	           	type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
+	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
+	            type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+	            this.calculateCatTotal(cat);
+	        },
+	        calculateCatTotal(itemBom){
+	        	
+	            let subTotal = 0;
+	            $.each(this.fields[itemBom], function(index, val){
+	                if(val.total !== ''){
+	                    subTotal += parseFloat(val.total);
+	                }
+	            });
+	            subTotal = parseFloat(subTotal).toFixed(4);
+	            this.fields.summary[itemBom] = subTotal;
+	            // this.caculateTotalFob()
+	            this.summaryChange()
+	        },
+	        calculateTotal(){
+	        	let itemBom = this.categtoryType.bom;
+	            let subTotal = 0;
+	            $.each(this.fields[itemBom], function(index, val){
+	                if(val.total !== ''){
+	                    subTotal += val.total;
+	                }
+	            });
+	            subTotal = parseFloat(subTotal).toFixed(4);
+	            this.fields.summary[itemBom] = subTotal;
+	            // this.caculateTotalFob();
+	            this.summaryChange()
+	        },
+	        okModal(){
+	        	let flag = 0;
+	        	if(this.newItem.mr_cat_item_id === ''){
+	        		$("#bom_item").notify('Item Not Found!', 'error');
+	        		flag = 1;
+	        	}
+	        	if(typeof this.newItem.supplier.text === 'undefined'){
+	        		$("#item-supplier").notify('Please Choose Supplier!', 'error');
+	        		flag = 1;
+	        	}
+	        	if(typeof this.newItem.article.text === 'undefined'){
+	        		$("#item-article").notify('Please Choose article!', 'error');
+	        		flag = 1;
+	        	}
+	        	if(typeof this.newItem.unit_of_measurement.measurement_name === 'undefined'){
+	        		$("#item-uom").notify('Please Choose UOM!', 'error');
+	        		flag = 1;
+	        	}
+
+	        	if(flag === 0){
+	        		if(this.categtoryType.name === 'fabric'){
+	        			this.fields.fabric_bom.push(this.newItem);
+	        		}else{
+	        			this.fields.trims_bom.push(this.newItem);
+	        		}
+	        		this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
+	        		this.calculateCatTotal(this.categtoryType.bom);
+	        		$('.close').click();
+	        	}
+	        }, 
+	        updateModal(){
+	        	let flag = 0;
+	        	if(this.upItem.mr_cat_item_id === ''){
+	        		$("#bom_item").notify('Item Not Found!', 'error');
+	        		flag = 1;
+	        	}
+	        	if(typeof this.upItem.supplier.text === 'undefined'){
+	        		$("#item-update-supplier").notify('Please Choose Supplier!', 'error');
+	        		flag = 1;
+	        	}
+	        	if(typeof this.upItem.article.text === 'undefined'){
+	        		$("#item-update-article").notify('Please Choose article!', 'error');
+	        		flag = 1;
+	        	}
+	        	if(typeof this.upItem.unit_of_measurement.measurement_name === 'undefined'){
+	        		$("#item-update-uom").notify('Please Choose UOM!', 'error');
+	        		flag = 1;
+	        	}
+
+	        	if(flag === 0){
+	        		let cat = this.categtoryType.bom;
+	        		let key = this.categtoryType.key;
+	        		this.fields[cat][key] = JSON.parse(JSON.stringify(this.upItem));
+	        		this.upItem = {};
+	        		this.calculateCatTotal(this.categtoryType.bom);
+	        		$('.close').click();
+	        	}
+	        }, 
+	        
+	        summaryChange(){
+	        	let fields = this.fields;
+	        	let spFob = 0;
+	        	$.map(fields.spOper, function(value) {
+	        		spFob += value.unit_price !== ''?parseFloat(value.unit_price):0;
+	        	});
+	        	let netFob = spFob;
+	        	$.map(fields.summary, function(value) {
+	        		netFob += value !== ''?parseFloat(value):0;
+	        	});
+	        	fields.to_summary.net_fob = parseFloat(netFob).toFixed(4);
+	        	this.toSummaryChange();
+	        },
+	        toSummaryChange(){
+	        	let fields = this.fields;
+	        	let netFob = fields.to_summary.net_fob;
+	        	// commission fob
+	        	let buyerPercent = fields.commission.buyer_comission_percent !== ''?fields.commission.buyer_comission_percent:0;
+	        	fields.to_summary.buyer_per_price = parseFloat((netFob * buyerPercent)/100).toFixed(2);
+	        	fields.to_summary.buyer_fob = parseFloat(parseFloat(netFob) + parseFloat(fields.to_summary.buyer_per_price)).toFixed(4);
+	        	let agentPercent = fields.commission.agent_comission_percent !== ''?fields.commission.agent_comission_percent:0;
+	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(2);
+	        	fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(4);
+	        	fields.to_summary.total_fob = fields.to_summary.agent_fob;
+	        },
+
+	        subTotalCost() {
+	        	if(this.categtoryType.name == 'fabric'){
+	        		return this.fields.summary.fabric_fob;
+	        	}else if(this.categtoryType.name == 'trims'){
+	        		return this.fields.summary.trims_fob;
+	        	}
+	        },
+
+	        saveCosting() {
+	        	$('.app-loader').show();
+	        	this.fields.type_value = this.data.type_value;
+	            axios.post(this.url+'/merch/order-costing', this.fields)
+	            .then(response => {
+	            	// console.log(response.data);
+	                $('.app-loader').hide();
+	                $.notify(response.data.message, response.data.type);
+	                if(response.data.type === 'success'){
+	                	if(this.fields.type === 'approval'){
+	                		this.data.order.costing_status = '1';
+	                	}
+	                }
+	            })
+	            .catch(error => {
+	                $('.app-loader').hide();
+	                $.notify("Something wrong, please try again!", 'error');
+	                console.log(error)
+	            })
+	        },
+
+	        saveAppCosting() {
+	        	this.fields.type = 'approval';
+	        	this.saveCosting();
+	        },
+	        addItem(cat){
+	        	if(this.categtoryType.name !== cat){
+	        		this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
+	        	}
+	        	this.getSupplier = [];
+	        	if(cat === 'fabric'){
+            		this.bom_title = "Fabric Costing";
+	            	this.categtoryType.bom = 'fabric_bom';
+	            	this.categtoryType.cost = 'fabric_cost';
+	            	this.categtoryType.category = '1';
+            	}else if(cat === 'trims'){
+            		this.bom_title = "Trims Costing";
+	            	this.categtoryType.bom = 'trims_bom';
+	            	this.categtoryType.cost = 'trims_cost';
+	            	this.categtoryType.category = '2,3';
+            	}
+            	this.categtoryType.name = cat;
+            	this.getTypeItems = [];
+            	
+	        	$("#addNewItemModal").modal('show');
+	        },
+	        updateItem(k, cat){
+	        	if(cat === 'fabric'){
+            		this.bom_title = "Fabric Costing";
+	            	this.categtoryType.bom = 'fabric_bom';
+	            	this.categtoryType.cost = 'fabric_cost';
+	            	this.categtoryType.category = '1';
+	            	this.getSupplier = this.data.getFabricSupplier;
+            	}else if(cat === 'trims'){
+            		this.bom_title = "Trims Costing";
+	            	this.categtoryType.bom = 'trims_bom';
+	            	this.categtoryType.cost = 'trims_cost';
+	            	this.categtoryType.category = '2,3';
+	            	this.getSupplier = this.data.getTrimsSupplier;
+            	}
+            	this.categtoryType.name = cat;
+            	this.categtoryType.key = k;
+            	let bomItem = this.fields[this.categtoryType.bom][k];
+            	this.upItem = JSON.parse(JSON.stringify(bomItem));
+            	
+            	this.getTypeItems = [];
+	        	$("#updateItemModal").modal('show');
+	        },
+	        onSupplierChange(type){
+	        	if(this[type].supplier !== null){
+	        		axios.get(this.url+'/merch/search/ajax-supplier-article-search', {
+	                    params: {
+	                    	mr_supplier_sup_id: this[type].supplier.id
+	                    }
+	                })
+	                .then(response => {
+	                    this.getArticle = response.data;
+	                })
+	        	}else{
+	        		this.getArticle = [];
+	        	}
+	        	
+	        },
+	        avaiColumnChagne(k){
+	        	this.availColumn[k] = this.availColumn[k]===true?false:true;
+	        },
+	        
+            
+        },
+        mounted(){
+       
+        }
+    }
+</script>
+<style>
+	.type-active {
+	    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+	    color: #000;
+	}
+	.info-box{
+	    width: 120px;
+	    border: 1px solid #d1d1d1;
+	    border-radius: 5px;
+	    padding: 10px;
+	    text-align: center;
+	    margin: 5px;
+	}
+	.info-box span{display: block;}
+	.info-box span.number{
+	    display: block;
+	    font-size: 24px;
+	    font-weight: 500;
+	    color: #089eaf;
+	}
+	.info-box1{
+	    width: 100px;
+	    border: 1px solid #d1d1d1;
+	    border-radius: 5px;
+	    padding: 5px;
+	    text-align: center;
+	    margin: 5px;
+	}
+	.info-box1 span{display: block;}
+	.info-box1 span.number{
+	    display: block;
+	    font-size: 16px;
+	    font-weight: 500;
+	    color: #089eaf;
+	}
+	.autosuggest__results-item{
+		text-align: left;
+	}
+	.table-quick thead tr th {
+        position: sticky;
+        top: 0;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+    }
+    .apps-data-modal{
+    	overflow-y: auto !important;
+    }
+    .cost_making{
+    	height: calc(100vh - 150px);
+    	overflow: auto;
+    }
+</style>

@@ -34,6 +34,17 @@ class OrderEntry extends Model
         return OrderEntry::all();
     }
 
+    public static function getOrderIdWiseOrderInfo($id, $selectedField)
+    {
+        $query = DB::table("mr_order_entry")
+            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->where("order_id", $id);
+        if($selectedField != 'all'){
+            $query->select($selectedField);
+        }
+        return $query->first();
+    }
+
     public  function style()
     {
         return $this->belongsTo('App\Models\Merch\Style', 'mr_style_stl_id', 'stl_id');

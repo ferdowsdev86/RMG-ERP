@@ -93,7 +93,7 @@
                     @endif
                     @if($user->can('Order List') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'orders' && $segment3=='') active @endif">
-                            <a href="{{ url('merch/orders') }}"><i class="las la-list-ol"></i> Order Bom & Costing List</a>
+                            <a href="{{ url('merch/orders') }}"><i class="las la-list-ol"></i> Order List</a>
                         </li>
                     @endif
 

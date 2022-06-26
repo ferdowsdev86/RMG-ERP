@@ -475,7 +475,7 @@
 		                    					<label for="description">Item Description</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('upItem')" id="item-supplier">
+		                    					<v-select v-model="upItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('upItem')" id="item-update-supplier">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
@@ -485,7 +485,7 @@
 		                    					<label for="supplier">Supplier</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-article">
+		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-update-article">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
@@ -512,12 +512,12 @@
 		                    					<label for="size">{{ categtoryType.category === '1'?'Width':'Size' }}</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1'">
-		                    					<v-select v-model="upItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
+		                    					<v-select v-model="upItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-update-thread-brand">
 			                                    </v-select>
 		                    					<label for="thread_brand">Thread Brand</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.unit_of_measurement" :options="params.getUom" label="measurement_name" placeholder="Choose..." required id="item-uom">
+		                    					<v-select v-model="upItem.unit_of_measurement" :options="params.getUom" label="measurement_name" placeholder="Choose..." required id="item-update-uom">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.measurement_name }}</p>
@@ -614,6 +614,7 @@
             	summary: {},
             	to_summary: {},
             	commission: {},
+            	remove_bom: []
             },
             
             bom_title: '',
@@ -749,10 +750,15 @@
             },
             
 	        removeRow(field, bom) {
+
 	            var idx = this.fields[field].indexOf(bom);
 	            if (idx > -1) {
 	                this.fields[field].splice(idx, 1);
+	                if(typeof bom.id !== 'undefined'){
+		        		this.fields.remove_bom.push({ id: bom.id });
+		        	}
 	            }
+	            
 	            this.calculateCatTotal(field)
 	        },
 	        onItemChange(type){
@@ -891,15 +897,15 @@
 	        		flag = 1;
 	        	}
 	        	if(typeof this.upItem.supplier.text === 'undefined'){
-	        		$("#item-supplier").notify('Please Choose Supplier!', 'error');
+	        		$("#item-update-supplier").notify('Please Choose Supplier!', 'error');
 	        		flag = 1;
 	        	}
 	        	if(typeof this.upItem.article.text === 'undefined'){
-	        		$("#item-article").notify('Please Choose article!', 'error');
+	        		$("#item-update-article").notify('Please Choose article!', 'error');
 	        		flag = 1;
 	        	}
 	        	if(typeof this.upItem.unit_of_measurement.measurement_name === 'undefined'){
-	        		$("#item-uom").notify('Please Choose UOM!', 'error');
+	        		$("#item-update-uom").notify('Please Choose UOM!', 'error');
 	        		flag = 1;
 	        	}
 
@@ -955,7 +961,11 @@
 	            	// console.log(response.data);
 	                $('.app-loader').hide();
 	                $.notify(response.data.message, response.data.type);
-	                
+	                if(response.data.type === 'success'){
+	                	if(this.fields.type === 'approval'){
+	                		this.params.style.costing_status = '1';
+	                	}
+	                }
 	            })
 	            .catch(error => {
 	                $('.app-loader').hide();

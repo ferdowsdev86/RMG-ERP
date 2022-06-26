@@ -297,7 +297,7 @@ class EarnleavePaymentController extends Controller
 	            $dataRow = $this->getElByFilter($request, $getEl, $getEmployee);
 
 	            $getEl = $this->employee->getEmployeeByFilter($request, $dataRow);
-	        	$getEl = collect($getEl)->sortBy('serial');
+	        	$getEl = collect($getEl)->sortBy('temp_id');
 
 	        	$getEmpIds = collect($getEl)->pluck('associate_id');
 	            $per_page = $request->perpage??6;

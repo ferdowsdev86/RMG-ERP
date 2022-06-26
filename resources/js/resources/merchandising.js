@@ -3,4 +3,5 @@ window.Vue = require('vue');
 Vue.component('merch-report', require('./../components/Merch/reports/Index.vue').default);
 Vue.component('quick-costing', require('./../components/Merch/quick_costing/Index.vue').default);
 Vue.component('style-costing', require('./../components/Merch/style_costing/Index.vue').default);
+Vue.component('order-costing', require('./../components/Merch/order_costing/Report.vue').default);
 Vue.component('merch-team', require('./../components/Merch/setup/Team.vue').default);

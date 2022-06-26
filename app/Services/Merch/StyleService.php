@@ -16,7 +16,6 @@ class StyleService
 	protected $styleRepository;
     public function __construct(StyleRepository $styleRepository)
     {
-        ini_set('zlib.output_compression', 1);
         $this->styleRepository = $styleRepository;
     }
 
@@ -405,6 +404,11 @@ class StyleService
                 $bomCosting = $request->trims_bom;
             }
             $this->stlCostingProcess($bomCosting, $request->stl_id);
+            // remove costing
+            if(isset($input['remove_bom']) && count($input['remove_bom']) > 0){
+                $costingIds = array_columninp($ut['remove_bom'], 'id');
+                $this->styleRepository->removeSingleCosting($costingIds, $request->stl_id);
+            }
             // special operation create or update
             $this->stlSpOperationProcess($request->spOper, $request->stl_id);
             // other costing create or update

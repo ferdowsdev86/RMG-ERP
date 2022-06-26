@@ -415,7 +415,7 @@
 
         
         <!-- Start :: Bank Advise Monitoring Report -->
-        <div v-else-if="fields.report_type === 'fund_position_details'">
+        <div v-else-if="fields.report_type === 'fund_position_summary'">
             <div class="row" v-if="loader">
                 <div class="col">
                     <div class="panel">
@@ -515,25 +515,25 @@
                                                     <tr v-for="(file, fileKey) in unit.files" :key="bankey+unitkey+fileKey">
                                                             <td v-if="fileKey === 0" :rowspan="unit.files.length > 0 ? unit.files.length : 1"  style="text-align:center;">{{ unit.unit_name }}</td>
                                                             <td style="text-align:center;">{{ file.fno }}</td>
-                                                            <td style="text-align:right;">{{ parseFloat(file.due_amount).toFixed(2) }}</td>
-                                                            <td style="text-align:right;">{{ parseFloat(file.export_receive).toFixed(2) }}</td>
-                                                            <td style="text-align:right;">{{ parseFloat(file.bank_balance).toFixed(2) }}</td>
-                                                            <td style="text-align:right;">{{ (parseFloat(file.bank_balance) + parseFloat(file.export_receive) - parseFloat(file.due_amount)).toFixed(2) }}</td>
+                                                            <td style="text-align:right;">{{ parseFloat(file.due_amount) }} k</td>
+                                                            <td style="text-align:right;">{{ parseFloat(file.export_receive) }} k</td>
+                                                            <td style="text-align:right;">{{ parseFloat(file.bank_balance) }} k</td>
+                                                            <td style="text-align:right;">{{ (parseFloat(file.bank_balance) + parseFloat(file.export_receive) - parseFloat(file.due_amount)) }} k</td>
                                                     </tr>
                                                     <tr :key="bankey+unitkey+'1'+unit.unit_total_due">
                                                         <td colspan="2"><b>{{ unit.unit_name }} UNIT TOTAL</b></td>
-                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_due).toFixed(2) }}</b></td>
-                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_receive).toFixed(2) }}</b></td>
-                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_balance).toFixed(2) }}</b></td>
-                                                        <td style="text-align:right;"><b>{{ (parseFloat(unit.unit_total_balance) + parseFloat(unit.unit_total_receive) - parseFloat(unit.unit_total_due)).toFixed(2) }}</b></td>
+                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_due) }} k</b></td>
+                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_receive) }} k</b></td>
+                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_balance) }} k</b></td>
+                                                        <td style="text-align:right;"><b>{{ (parseFloat(unit.unit_total_balance) + parseFloat(unit.unit_total_receive) - parseFloat(unit.unit_total_due)) }} k</b></td>
                                                     </tr>
                                                 </template>
                                                 <tr :key="bankey+'2'">
                                                     <td colspan="2" style="background:skyblue;"><b>{{bank.name}} BANK TOTAL</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_due).toFixed(2) }}</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_receive).toFixed(2) }}</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_balance).toFixed(2) }}</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ (parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)).toFixed(2) }}</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_due) }} k</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_receive) }} k</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_balance) }} k</b></td>
+                                                    <td style="background:skyblue;text-align:right;"><b>{{ (parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)) }} k</b></td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -909,7 +909,7 @@ export default {
                 "export_bill_receive_summary",
                 "bank_advise_monitoring",
                 "fund_position_summary",
-                "fund_position_details"
+                "fund_position_summary"
             ],
         };
     },

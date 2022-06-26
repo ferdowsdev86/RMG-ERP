@@ -83,12 +83,27 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
     Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
+	// bom & costing
+	Route::get('bom-costing/{id}', 'BomCostingController@show')->middleware(['permission:Manage Style|Create Style BOM|Create Style Costing']);
+
 	//approval
 	Route::get('/style-approval-list', 'StyleApprovalController@list');
 	Route::post('/style-approval-process-data', 'StyleApprovalController@process_data');
 	Route::post('/change-style-approve-status', 'StyleApprovalController@changeStyleApproveStatus');
 	Route::post('/style-bulk-process-approval', 'StyleApprovalController@processBulkApproval');
     Route::get('/style-costing-details/{mca_id}', 'StyleApprovalController@style_costing_details');
+});
+
+/*
+*--------------------------------------------------------------
+* Style Costing
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['permission:Create Style Costing']], function(){
+	Route::get('/style-costing/{id}', 'StyleCostingController@show');
+	Route::post('/style-costing', 'StyleCostingController@store');
+	Route::get('/style-costing-by-single-style', 'StyleCostingController@sigleStyle');
+	Route::get('/style-costing-by-single-quick-costing', 'StyleCostingController@sigleTemplate');
 });
 
 /*
@@ -160,6 +175,17 @@ Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function
 
 /*
 *--------------------------------------------------------------
+* Order Costing
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::get('/order-costing/{id}', 'OrderCostingController@show');
+	Route::post('/order-costing', 'OrderCostingController@store');
+	Route::get('/order-costing-by-single-order', 'OrderCostingController@sigleOrder');
+});
+
+/*
+*--------------------------------------------------------------
 * Reservation
 *--------------------------------------------------------------
 */
@@ -207,6 +233,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 */
     Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], function(){
 	Route::get('ajax-item-search', 'AjaxSearchController@item');
+	Route::get('ajax-bom-item-search', 'AjaxSearchController@bomItem');
 	Route::get('quick-item-search', 'AjaxSearchController@quickItemSearch');
 	Route::get('ajax-supplier-article-search', 'AjaxSearchController@article');
 	Route::get('ajax-buyer-wise-season-search', 'AjaxSearchController@buyerWiseSeason');
@@ -217,6 +244,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('bulk-style-no', 'AjaxSearchController@bulkStyleNo');
 	Route::get('ajax-country-port-search', 'AjaxSearchController@port');
 	Route::get('ajax-style-search', 'AjaxSearchController@styleSearch');
+	Route::get('ajax-quick-costing-search', 'AjaxSearchController@templateSearch');
 	Route::get('single-style-search', 'AjaxSearchController@singleStlSearch');
 });
 

@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Merch;
 
-
-use App\Exports\Merch\StyleBomExport;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
@@ -18,7 +16,7 @@ use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\StyleSizeGroup;
 use App\Services\Merch\PoService;
-use DB, Validator;
+use DB;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
 
@@ -28,7 +26,7 @@ class POController extends Controller
 
     public function __construct(PoService $poService)
     {
-        ini_set('zlib.output_compression', 0);
+        ini_set('zlib.output_compression', 1);
         $this->poService = $poService;
     }
     /**
@@ -36,44 +34,45 @@ class POController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(){
+    public function index()
+    {
 
         return view("merch.po.list");
     }
 
-    public function list(){
+    function list() {
 
-        if(auth()->user()->hasRole('merchandiser')){
+        if (auth()->user()->hasRole('merchandiser')) {
             $lead_associateId[] = auth()->user()->associate_id;
             $team_members = DB::table('hr_as_basic_info as b')
-                ->where('associate_id',auth()->user()->associate_id)
-                ->leftJoin('mr_excecutive_team','b.as_id','mr_excecutive_team.team_lead_id')
-                ->leftJoin('mr_excecutive_team_members','mr_excecutive_team.id','mr_excecutive_team_members.mr_excecutive_team_id')
+                ->where('associate_id', auth()->user()->associate_id)
+                ->leftJoin('mr_excecutive_team', 'b.as_id', 'mr_excecutive_team.team_lead_id')
+                ->leftJoin('mr_excecutive_team_members', 'mr_excecutive_team.id', 'mr_excecutive_team_members.mr_excecutive_team_id')
                 ->pluck('member_id');
             $team_members_associateId = DB::table('hr_as_basic_info as b')
-                ->whereIn('as_id',$team_members)
+                ->whereIn('as_id', $team_members)
                 ->pluck('associate_id');
-            $team = array_merge($team_members_associateId->toArray(),$lead_associateId);
+            $team = array_merge($team_members_associateId->toArray(), $lead_associateId);
 
-        }elseif (auth()->user()->hasRole('merchandising_executive')) {
+        } elseif (auth()->user()->hasRole('merchandising_executive')) {
             $executive_associateId[] = auth()->user()->associate_id;
 
             $teamid = DB::table('hr_as_basic_info as b')
-                ->where('associate_id',auth()->user()->associate_id)
-                ->leftJoin('mr_excecutive_team_members','b.as_id','mr_excecutive_team_members.member_id')
+                ->where('associate_id', auth()->user()->associate_id)
+                ->leftJoin('mr_excecutive_team_members', 'b.as_id', 'mr_excecutive_team_members.member_id')
                 ->pluck('mr_excecutive_team_id');
             $team_lead = DB::table('mr_excecutive_team')
-                ->whereIn('id',$teamid)
-                ->leftJoin('hr_as_basic_info as b','mr_excecutive_team.team_lead_id','b.as_id')
+                ->whereIn('id', $teamid)
+                ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team.team_lead_id', 'b.as_id')
                 ->pluck('associate_id');
             $team_members_associateId = DB::table('mr_excecutive_team_members')
-                ->whereIn('mr_excecutive_team_id',$teamid)
-                ->leftJoin('hr_as_basic_info as b','mr_excecutive_team_members.member_id','b.as_id')
+                ->whereIn('mr_excecutive_team_id', $teamid)
+                ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team_members.member_id', 'b.as_id')
                 ->pluck('associate_id');
-            $team = array_merge($team_members_associateId->toArray(),$team_lead->toArray());
+            $team = array_merge($team_members_associateId->toArray(), $team_lead->toArray());
 
-        }else{
-            $team =[];
+        } else {
+            $team = [];
         }
         $getBuyer = buyer_by_id();
         $getUnit = unit_by_id();
@@ -88,24 +87,22 @@ class POController extends Controller
         $styleSqlData = $styleData->toSql();
 
         $queryData = DB::table('mr_purchase_order AS po')
-            ->select(["o.order_id","o.order_code","o.mr_buyer_b_id","o.unit_id","o.created_by",'po.po_no',
-            'po.po_qty','po.remarks', 'po.po_ex_fty', 'po.po_delivery_country', 'po.country_fob', 'po.clr_id', 'po.po_id', 'stl.stl_no','stl.mr_team_id'
-    ]);
-            // ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions());
-        if(!empty($team)){
+            ->select(["o.order_id", "o.order_code", "o.mr_buyer_b_id", "o.unit_id", "o.created_by", 'po.po_no',
+                'po.po_qty', 'po.remarks', 'po.po_ex_fty', 'po.po_delivery_country', 'po.country_fob', 'po.clr_id', 'po.po_id', 'stl.stl_no', 'stl.mr_team_id',
+            ]);
+        // ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions());
+        if (!empty($team)) {
             $queryData->whereIn('o.created_by', $team);
         }
-        $queryData->join(DB::raw('(' . $getOrderSql. ') AS o'), function($join) use ($orderData) {
-            $join->on('o.order_id','po.mr_order_entry_order_id')->addBinding($orderData->getBindings());
-        })->join(DB::raw('(' . $styleSqlData. ') AS stl'), function($join) use ($styleData) {
+        $queryData->join(DB::raw('(' . $getOrderSql . ') AS o'), function ($join) use ($orderData) {
+            $join->on('o.order_id', 'po.mr_order_entry_order_id')->addBinding($orderData->getBindings());
+        })->join(DB::raw('(' . $styleSqlData . ') AS stl'), function ($join) use ($styleData) {
             $join->on('stl.stl_id', "o.mr_style_stl_id")->addBinding($styleData->getBindings());
         })->orderBy('o.order_id', 'DESC')->orderBy('po.po_id', 'desc');
-        if(!auth()->user()->hasRole('Super Admin'))
-        {
-            if(!$buyer_team->isEmpty())
-            {
-                $queryData->whereIn('stl.mr_team_id',$buyer_team);
-            }else{
+        if (!auth()->user()->hasRole('Super Admin')) {
+            if (!$buyer_team->isEmpty()) {
+                $queryData->whereIn('stl.mr_team_id', $buyer_team);
+            } else {
                 $queryData->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions());
             }
         }
@@ -113,39 +110,39 @@ class POController extends Controller
         // dd($data);
         return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('b_name', function ($data) use ($getBuyer){
-                return $getBuyer[$data->mr_buyer_b_id]->b_name??'';
+            ->addColumn('b_name', function ($data) use ($getBuyer) {
+                return $getBuyer[$data->mr_buyer_b_id]->b_name ?? '';
             })
-            ->addColumn('hr_unit_name', function ($data) use ($getUnit){
-                return $getUnit[$data->unit_id]['hr_unit_name']??'';
+            ->addColumn('hr_unit_name', function ($data) use ($getUnit) {
+                return $getUnit[$data->unit_id]['hr_unit_name'] ?? '';
             })
-            ->addColumn('po_color', function ($data) use ($getColor){
-                return $getColor[$data->clr_id]->clr_name??'';
+            ->addColumn('po_color', function ($data) use ($getColor) {
+                return $getColor[$data->clr_id]->clr_name ?? '';
             })
-            ->addColumn('po_country', function ($data) use ($getCountry){
-                $country =$getCountry[$data->po_delivery_country]->cnt_name??'';
-                $remarks = $data->remarks?'-'.$data->remarks:'';
-                return $country.$remarks;
+            ->addColumn('po_country', function ($data) use ($getCountry) {
+                $country = $getCountry[$data->po_delivery_country]->cnt_name ?? '';
+                $remarks = $data->remarks ? '-' . $data->remarks : '';
+                return $country . $remarks;
             })
 
-            ->editColumn('po_ex_fty', function($data){
+            ->editColumn('po_ex_fty', function ($data) {
                 return custom_date_format($data->po_ex_fty);
             })
-            // ->addColumn('action', function ($data) {
-            //     $action_buttons = "<div class=\"btn-group\">
-            //         <a href='".url('merch/po/').'/'.$data->po_id.'/edit'."' class=\"btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
-            //         <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-            //         </a>
-            //         <a href='".url("merch/po-bom/$data->po_id")."' class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"PO BOM\">
-            //         <i class=\"las la-clipboard-list\"></i>
-            //         </a>
-            //         <a href='".url("merch/po-costing/$data->po_id")."' class=\"btn btn-xs btn-primary text-white\" data-toggle=\"tooltip\" title=\"PO Costing\">
-            //         <i class=\"las la-file-invoice-dollar\"></i>
-            //         </a>
+        // ->addColumn('action', function ($data) {
+        //     $action_buttons = "<div class=\"btn-group\">
+        //         <a href='".url('merch/po/').'/'.$data->po_id.'/edit'."' class=\"btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
+        //         <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
+        //         </a>
+        //         <a href='".url("merch/po-bom/$data->po_id")."' class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"PO BOM\">
+        //         <i class=\"las la-clipboard-list\"></i>
+        //         </a>
+        //         <a href='".url("merch/po-costing/$data->po_id")."' class=\"btn btn-xs btn-primary text-white\" data-toggle=\"tooltip\" title=\"PO Costing\">
+        //         <i class=\"las la-file-invoice-dollar\"></i>
+        //         </a>
 
-            //         </div>";
-            //     return $action_buttons;
-            // })
+        //         </div>";
+        //     return $action_buttons;
+        // })
 
             ->addColumn('action', function ($data) {
 
@@ -155,22 +152,22 @@ class POController extends Controller
                 <i class=\"las la-cog\"></i>
                 </a>
                 <div class=\"dropdown-menu\">
-                <a href='".url('merch/po/').'/'.$data->po_id.'/edit'."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
+                <a href='" . url('merch/po/') . '/' . $data->po_id . '/edit' . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
                 <center>
                 <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
                 </center>
                 </a>
-                <a href='".url("merch/po-bom/$data->po_id")."' class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO BOM\">
+                <a href='" . url("merch/po-bom/$data->po_id") . "' class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO BOM\">
                 <center>
                 <i class=\"las la-clipboard-list\"></i>
                 </center>
                 </a>
-                <a href='".url("merch/po-costing/$data->po_id")."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Costing\">
+                <a href='" . url("merch/po-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Costing\">
                 <center>
                 <i class=\"las la-file-invoice-dollar\"></i>
                 </center>
                 </a>";
-                if(auth()->user()->hasRole('Super Admin')){
+                if (auth()->user()->hasRole('Super Admin')) {
                     $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
                     <center>
                     <i class=\"las la-eye icon-action\"></i>
@@ -200,35 +197,35 @@ class POController extends Controller
     public function orderWise(Request $request)
     {
         $input = $request->all();
-        
+
         try {
             $order = OrderEntry::orderInfoWithStyle($input['order_id']);
 
-            if($order == null || $order->style == null){
+            if ($order == null || $order->style == null) {
                 toastr()->error("Order Not Found!");
                 return back();
             }
 
-            $sizeGroup= StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
+            $sizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
 
             $getSizeGroup = [];
             $sizeValue = [];
-            if($sizeGroup != null){
-                $getSizeGroup= ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
-                $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
+            if ($sizeGroup != null) {
+                $getSizeGroup = ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
+                $sizeValue = collect($getSizeGroup)->pluck('value', 'mr_product_pallete_name');
             }
 
             $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks'], 'desc');
             $poIds = collect($polist)->pluck('id');
             $poFile = PoFile::getPoFileByMultiPoId($poIds);
-            
-            $polist = collect($polist)->map(function($q) use ($poFile){
-                $q->files = $poFile[$q->id]??[];
+
+            $polist = collect($polist)->map(function ($q) use ($poFile) {
+                $q->files = $poFile[$q->id] ?? [];
                 return $q;
             });
             // dd($polist);
 
-            $totalPoQty = collect($polist)->sum('po_qty')??0;
+            $totalPoQty = collect($polist)->sum('po_qty') ?? 0;
 
             $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
             $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
@@ -259,7 +256,7 @@ class POController extends Controller
         try {
             // PO create
             $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($input);
-            if($getPo == true){
+            if ($getPo == true) {
                 $data['message'] = "PO Already Exists";
                 return $data;
             }
@@ -271,22 +268,22 @@ class POController extends Controller
             $input['mr_order_entry_order_id'] = $input['order_id'];
             $poId = PurchaseOrder::create($input)->po_id;
             // purchase order file
-            if($request->file('attached_file')){
+            if ($request->file('attached_file')) {
                 $filePath = $this->poService->fileSore($request->file('attached_file'));
                 DB::table('mr_po_file')
                     ->insert([
                         'po_id' => $poId,
                         'file' => $filePath,
-                        'name' => 'size color breakdown'
+                        'name' => 'size color breakdown',
                     ]);
             }
             // mr_po_size_qty create & check
             foreach ($input['size_group'] as $key => $value) {
-                if($value != "0" || $value != 0){
+                if ($value != "0" || $value != 0) {
                     DB::table('mr_po_size_qty')->insert([
                         'po_id' => $poId,
                         'mr_product_size_id' => $key,
-                        'qty' => $value
+                        'qty' => $value,
                     ]);
                 }
             }
@@ -294,7 +291,7 @@ class POController extends Controller
             $getOrderBOMCosting = OrderBomCostingBooking::getOrderWiseItem($input['order_id'], 'all')->toArray();
 
             // PO BOM create
-            $poBOMCosting = collect($getOrderBOMCosting)->map(function($q) use ($poId) {
+            $poBOMCosting = collect($getOrderBOMCosting)->map(function ($q) use ($poId) {
                 $data = collect($q)->toArray();
                 $data['ord_bom_id'] = $data['id'];
                 $data['gmt_qty'] = $data['garments_qty'];
@@ -308,7 +305,7 @@ class POController extends Controller
             // Order Special operation
             $getOrderSP = OrderOperationNCost::getOrderIdWiseOperation($input['order_id'], 2)->toArray();
             // PO Special operation create
-            $poSP = collect($getOrderSP)->map(function($q) use ($input, $poId){
+            $poSP = collect($getOrderSP)->map(function ($q) use ($input, $poId) {
                 $data = collect($q)->toArray();
                 $data['po_id'] = $poId;
                 $data['clr_id'] = $input['clr_id'];
@@ -371,21 +368,21 @@ class POController extends Controller
             $polist = PurchaseOrder::getPOListOrderIdWise($order->order_id, ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks'], 'desc');
             $polist = collect($polist)->whereNotIn('id', [$id]);
 
-            if($order == null || $order->style == null){
+            if ($order == null || $order->style == null) {
                 toastr()->error("Order Not Found!");
                 return back();
             }
-            $sizeGroup= StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
+            $sizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
 
             $getSizeGroup = [];
-            if($sizeGroup != null){
-                $getSizeGroup= ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
+            if ($sizeGroup != null) {
+                $getSizeGroup = ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
             }
 
             $poSizeQty = PoSizeQty::getPoSizeQtyPoIdWise($id);
             $poSizeKey = collect($poSizeQty)->keyBy('mr_product_size_id');
-            $getSizeGroup = collect($getSizeGroup)->map(function($size) use ($poSizeKey){
-                if(isset($poSizeKey[$size->id])){
+            $getSizeGroup = collect($getSizeGroup)->map(function ($size) use ($poSizeKey) {
+                if (isset($poSizeKey[$size->id])) {
                     // return ($size);
                     $size->value = $poSizeKey[$size->id]->qty;
                 }
@@ -394,11 +391,11 @@ class POController extends Controller
             });
             $totalPoValue = collect($getSizeGroup)->sum('value');
 
-            $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
+            $sizeValue = collect($getSizeGroup)->pluck('value', 'mr_product_pallete_name');
             $totalPoQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($order->order_id);
-            $totalPoQty = $totalPoQty??0;
+            $totalPoQty = $totalPoQty ?? 0;
 
-            return view('merch.po.edit', compact('polist','po', 'order', 'getSizeGroup', 'sizeValue', 'totalPoQty', 'totalPoValue', 'getPorts'));
+            return view('merch.po.edit', compact('polist', 'po', 'order', 'getSizeGroup', 'sizeValue', 'totalPoQty', 'totalPoValue', 'getPorts'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             toastr()->error($bug);
@@ -423,36 +420,36 @@ class POController extends Controller
         try {
             // PO create
             $checkPo = PurchaseOrder::getPoInfoConditionWise($input);
-            if($checkPo != null){
-                if($checkPo->po_id != $id){
+            if ($checkPo != null) {
+                if ($checkPo->po_id != $id) {
                     $data['message'] = "PO Already Exists";
                     return $data;
                 }
             }
-            
+
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
             $getPo->update($input);
-            
+
             $getPoSize = DB::table('mr_po_size_qty')
-                        ->where('po_id', $id)->pluck('mr_product_size_id', 'id')->toArray();
-            
+                ->where('po_id', $id)->pluck('mr_product_size_id', 'id')->toArray();
+
             $sizeGroupKey = array_keys($input['size_group']);
             $sizeDiff = array_diff($getPoSize, $sizeGroupKey);
-            
+
             // mr_po_size_qty update, delete & check
             foreach ($input['size_group'] as $key => $value) {
-                if($value != "0" && $value != 0){
+                if ($value != "0" && $value != 0) {
                     PoSizeQty::updateOrCreate(
                         [
                             'po_id' => $id,
-                            'mr_product_size_id' => $key
+                            'mr_product_size_id' => $key,
                         ],
                         [
-                            'qty' => $value
+                            'qty' => $value,
                         ]
                     );
-                }else{
+                } else {
                     DB::table('mr_po_size_qty')
                         ->where('po_id', $id)
                         ->where('mr_product_size_id', $key)
@@ -461,13 +458,13 @@ class POController extends Controller
             }
 
             // other size remove
-            if(count($sizeDiff) > 0){
+            if (count($sizeDiff) > 0) {
                 $getPoSize = DB::table('mr_po_size_qty')
                     ->where('po_id', $id)
                     ->whereIn('mr_product_size_id', $sizeDiff)
                     ->delete();
             }
-            
+
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Update.";
             $data['url'] = url()->previous();
@@ -503,7 +500,7 @@ class POController extends Controller
             // delete po
             $purchaseOrder->delete();
             DB::commit();
-            $this->logFileWrite("Purchase Order Deleted - ".auth()->user()->id, $id);
+            $this->logFileWrite("Purchase Order Deleted - " . auth()->user()->id, $id);
             toastr()->success("Purchase Order  Deleted Successfully!!");
             return back();
         } catch (\Exception $e) {
@@ -526,7 +523,7 @@ class POController extends Controller
             $getPoList = PurchaseOrder::getPOListOrderIdWise($input['order_id']);
             $order = OrderEntry::orderInfoWithStyle($input['order_id']);
             $pagesize = 'size-breakdown';
-            $sizeGroup= StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
+            $sizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
             // $getSizeGroup = [];
             // if($sizeGroup != null){
             //     $getSizeGroup= ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
@@ -544,10 +541,10 @@ class POController extends Controller
             $getPoSizeQty = DB::table('mr_po_size_qty')
                 ->whereIn('po_id', $getPoId)
                 ->get();
-            $getPOSize = collect($getPoSizeQty)->groupBy('po_id', true)->map(function($q){
-                return collect($q)->pluck('qty','mr_product_size_id');
+            $getPOSize = collect($getPoSizeQty)->groupBy('po_id', true)->map(function ($q) {
+                return collect($q)->pluck('qty', 'mr_product_size_id');
             });
-            $uniqueSizeQty = collect($getPoSizeQty)->groupBy('mr_product_size_id', true)->map(function($q){
+            $uniqueSizeQty = collect($getPoSizeQty)->groupBy('mr_product_size_id', true)->map(function ($q) {
                 return collect($q)->sum('qty');
             });
             return view('merch.po.order_wise_list', compact('getPoList', 'order', 'pagesize', 'getPOSize', 'uniqueSizeQty'));
@@ -559,14 +556,13 @@ class POController extends Controller
         }
     }
 
-
     public function poSizeQty(Request $request)
     {
         $input = $request->all();
         try {
             $getPoSizeQty = DB::table('mr_po_size_qty')
                 ->where('po_id', $input['po_id'])
-                ->pluck('qty','mr_product_size_id');
+                ->pluck('qty', 'mr_product_size_id');
 
             // $poQty = array_sum(array_values($getPoSizeQty->toArray()));
             $productSize = size_by_id();
@@ -590,11 +586,11 @@ class POController extends Controller
             $port = DB::table('mr_port')->where('id', $po->port_id)->first();
 
             $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id');
-            $unit = collect(unit_by_id())->pluck('hr_unit_name','hr_unit_id');
+            $unit = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
             $orderData = DB::table('mr_order_entry')
                 ->join('mr_style', 'mr_order_entry.mr_style_stl_id', '=', 'mr_style.stl_id')
                 ->where('mr_order_entry.order_id', $po->mr_order_entry_order_id)
-                ->select('mr_order_entry.*',  'mr_style.stl_no as style_no')
+                ->select('mr_order_entry.*', 'mr_style.stl_no as style_no')
                 ->first();
             if ($orderData != null) {
                 $orderData->unit_name = $unit[$orderData->unit_id] ?? '';
@@ -612,15 +608,8 @@ class POController extends Controller
                 return $q;
             });
 
-
-
             //bom information
             // $poBoms = PoBOM::with('category', 'item', 'supplier', 'article', 'materialColor')->where('po_id', $po->po_id)->get();
-
-
-
-
-
 
             // bom and costing information;
             $poBomNCosting = DB::table("mr_po_bom_costing_booking")
@@ -661,14 +650,9 @@ class POController extends Controller
                     $q['clr_code'] = $materialColor[$q['clr_id']]->clr_code ?? '';
                     $q['clr_description'] = $materialColor[$q['clr_id']]->clr_description ?? '';
 
-
-
-
-
                     return $q;
                 });
             }
-
 
             $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
             $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
@@ -705,4 +689,3 @@ class POController extends Controller
         }
     }
 }
-

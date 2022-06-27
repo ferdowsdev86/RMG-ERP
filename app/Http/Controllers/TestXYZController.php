@@ -56,7 +56,7 @@ class TestXYZController extends Controller
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
-        
+
         return $this->earnLeaveBalance();
         return "";
         $data = array();
@@ -4637,7 +4637,7 @@ class TestXYZController extends Controller
 
     public function phpInfoCheck()
     {
-        ini_set('zlib.output_compression', 0);
+        ini_set('zlib.output_compression', 1);
         phpinfo();
     }
 }

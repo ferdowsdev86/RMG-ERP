@@ -166,7 +166,6 @@
                                                 class="form-control"
                                                 id="weight"
                                                 autocomplete="off"
-                                                placeholder="Enter Weight(KG)"
                                             />
                                             <label for="weight"
                                                 >Weight(KG)</label
@@ -183,7 +182,6 @@
                                                 class="form-control"
                                                 id="cbm"
                                                 autocomplete="off"
-                                                placeholder="Enter CBM"
                                             />
                                             <label for="cbm">CBM</label>
                                         </div>
@@ -199,7 +197,6 @@
                                                 v-model="inputField.plog"
                                                 class="form-control"
                                                 autocomplete="off"
-                                                placeholder="Enter Plog"
                                             />
                                             <label for="plog">Plog</label>
                                         </div>
@@ -213,7 +210,6 @@
                                                 v-model="inputField.res_no"
                                                 class="form-control"
                                                 autocomplete="off"
-                                                placeholder="Enter Res No."
                                             />
                                             <label for="res_no">Res No.</label>
                                         </div>
@@ -230,7 +226,6 @@
                                                 v-model="inputField.fab_qty"
                                                 class="form-control"
                                                 autocomplete="off"
-                                                placeholder="Enter Fab Qty"
                                             />
                                             <label for="fab_qty">Fab Qty</label>
                                         </div>
@@ -244,7 +239,6 @@
                                                 v-model="inputField.value"
                                                 class="form-control"
                                                 autocomplete="off"
-                                                placeholder="Enter Value $"
                                             />
                                             <label for="value">Value $</label>
                                         </div>
@@ -260,7 +254,6 @@
                                                 v-model="inputField.voyage_no"
                                                 class="form-control"
                                                 autocomplete="off"
-                                                placeholder="Enter voyage No."
                                             />
                                             <label for="res_no"
                                                 >voyage No.</label
@@ -276,7 +269,6 @@
                                                 v-model="inputField.rmks"
                                                 class="form-control"
                                                 autocomplete="off"
-                                                placeholder="Enter Rmks"
                                             />
                                             <label for="rmks">Rmks</label>
                                         </div>
@@ -284,7 +276,7 @@
                                 </div>
                                 <a
                                     type="button"
-                                    class="btn btn-xs btn-primary text-white col-12"
+                                    class="btn btn-sm btn-primary text-white col-12"
                                     @click="dialog = true"
                                     >Container & Vessel
                                     <i
@@ -473,10 +465,10 @@
                                                 autocomplete="off"
                                             />
                                         </td>
-                                        <td style="background: darkcyan">
+                                        <td style="background: #089eae">
                                             {{ pi_data.item }}
                                         </td>
-                                        <td style="background: darkcyan">
+                                        <td style="background: #089eae">
                                             {{ pi_data.mbm_order }}
                                         </td>
                                         <td>
@@ -488,7 +480,7 @@
                                                 style="width: 50px"
                                             />
                                         </td>
-                                        <td style="background: darkcyan">
+                                        <td style="background: #089eae">
                                             {{ pi_data.p_date }}
                                         </td>
                                         <td>
@@ -509,10 +501,10 @@
                                                 style="width: 50px"
                                             />
                                         </td>
-                                        <td style="background: darkcyan">
+                                        <td style="background: #089eae">
                                             {{ pi_data.byrRef1 }}
                                         </td>
-                                        <td style="background: darkcyan">
+                                        <td style="background: #089eae">
                                             {{ pi_data.byrRef2 }}
                                         </td>
                                         <td>
@@ -634,24 +626,24 @@
                                                 </td>
 
                                                 <td
-                                                    style="background: darkcyan"
+                                                    style="background: #089eae"
                                                 >
                                                     {{ fabric_data.color_code }}
                                                 </td>
                                                 <td
-                                                    style="background: darkcyan"
+                                                    style="background: #089eae"
                                                 >
                                                     {{ fabric_data.color_name }}
                                                 </td>
                                                 <td
-                                                    style="background: darkcyan"
+                                                    style="background: #089eae"
                                                 >
                                                     {{
                                                         fabric_data.color_patern
                                                     }}
                                                 </td>
                                                 <td
-                                                    style="background: darkcyan"
+                                                    style="background: #089eae"
                                                 >
                                                     {{ fabric_data.unit_price }}
                                                 </td>
@@ -671,7 +663,7 @@
                                                     />
                                                 </td>
                                                 <td
-                                                    style="background: darkcyan"
+                                                    style="background: #089eae"
                                                 >
                                                     {{ fabric_data.qty_s_revi }}
                                                 </td>
@@ -702,6 +694,18 @@
                             </div>
                         </div>
                         <!-- <div class="panel-heading">PI LIST</div> -->
+                    </div>
+                </div>
+                <div class="row my-0">
+                    <div class="col-sm-12 py-0">
+                        <div class="submit-invoice invoice-save-btn pull-right">
+                            <button
+                                type="button"
+                                class="btn btn-outline-success"
+                            >
+                                <i class="fa fa-save"></i> Save
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -796,7 +800,9 @@
                         >
                             Close
                         </v-btn>
-                        <v-btn color="blue darken-1"> Done </v-btn>
+                        <v-btn color="blue darken-1" @click="dialog = false">
+                            Done
+                        </v-btn>
                     </v-card-actions>
                 </v-card>
             </v-dialog>

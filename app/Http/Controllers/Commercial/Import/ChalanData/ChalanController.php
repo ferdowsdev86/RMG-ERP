@@ -33,6 +33,7 @@ class ChalanController extends Controller
     public function showForm(){
         $data=[];
         $data['ship_mode']=ship_mode();
+        $data['document_type']=document_type();
         $data['bankList']= CommBank::select('bank_name', 'id')->get();
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
         // $data['portList']= Port::pluck('port_name', 'id');

@@ -13,7 +13,7 @@
                 <div class="iq-card-header d-flex m-0 customize-header">
                    <div class="iq-header-title w-100">
                       	<h4 class="card-title capitalize inline">
-	                        Style Costing
+	                        {{ params.style.stl_no }} - Style Costing
 	                    </h4>
                    </div>
                 </div>
@@ -141,8 +141,8 @@
 	                                    <tr v-for="(spo,k) in fields.spOper" :key="k">
 	                                    	<td colspan="2"><b>{{ spo.opr_name }}</b></td>
 	                                    	<td colspan="2">
-	                                    		<p v-if="spo.uom_name !==''">{{ spo.uom_name }}</p>
-	                                    		<v-select v-else :options="params.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom">
+	                                    		<!-- <p v-if="spo.uom_name !==''">{{ spo.uom_name }}</p> -->
+	                                    		<v-select :options="params.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom">
 			                                        <template slot="option.measurement_name" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.measurement_name }}</p>

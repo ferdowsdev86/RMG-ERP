@@ -39,7 +39,7 @@ class StyleCostingController extends Controller
         try {
             $input = $request->all();
             $data['id'] = $id;
-            $data['style'] = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'costing_status']);
+            $data['style'] = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'costing_status', 'stl_no']);
             if($data['style'] == null){
                 toastr()->error("Style Not Found!");
                 return back();

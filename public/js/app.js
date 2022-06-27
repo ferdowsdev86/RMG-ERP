@@ -14407,6 +14407,97 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_Data_Entry",
   data: function data() {
@@ -59238,7 +59329,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\r\n  white-space: nowrap;\r\n  flex-wrap: nowrap;\r\n  overflow: hidden;\n}\n.consignment-pi-table {\r\n  padding-top: 15px;\r\n  padding-left: 15px;\r\n  padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n  -webkit-appearance: none;\r\n  margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n  -moz-appearance: textfield;\n}\r\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\n.consignment-pi-table {\r\n    padding-top: 15px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
 
 // exports
 
@@ -129780,7 +129871,8 @@ var render = function () {
                             name: "model",
                             rawName: "v-model",
                             value: _vm.inputField.transport_doc_no,
-                            expression: "inputField.transport_doc_no",
+                            expression:
+                              "\n                                            inputField.transport_doc_no\n                                        ",
                           },
                         ],
                         staticClass: "form-control",
@@ -129823,7 +129915,8 @@ var render = function () {
                             name: "model",
                             rawName: "v-model",
                             value: _vm.inputField.transport_doc_date,
-                            expression: "inputField.transport_doc_date",
+                            expression:
+                              "\n                                            inputField.transport_doc_date\n                                        ",
                           },
                         ],
                         staticClass: "datepicker form-control",
@@ -130632,17 +130725,17 @@ var render = function () {
                         _vm._v(" "),
                         _c("td", { staticStyle: { background: "darkcyan" } }, [
                           _vm._v(
-                            "\n                  " +
+                            "\n                                    " +
                               _vm._s(pi_data.item) +
-                              "\n                "
+                              "\n                                "
                           ),
                         ]),
                         _vm._v(" "),
                         _c("td", { staticStyle: { background: "darkcyan" } }, [
                           _vm._v(
-                            "\n                  " +
+                            "\n                                    " +
                               _vm._s(pi_data.mbm_order) +
-                              "\n                "
+                              "\n                                "
                           ),
                         ]),
                         _vm._v(" "),
@@ -130673,9 +130766,9 @@ var render = function () {
                         _vm._v(" "),
                         _c("td", { staticStyle: { background: "darkcyan" } }, [
                           _vm._v(
-                            "\n                  " +
+                            "\n                                    " +
                               _vm._s(pi_data.p_date) +
-                              "\n                "
+                              "\n                                "
                           ),
                         ]),
                         _vm._v(" "),
@@ -130731,17 +130824,17 @@ var render = function () {
                         _vm._v(" "),
                         _c("td", { staticStyle: { background: "darkcyan" } }, [
                           _vm._v(
-                            "\n                  " +
+                            "\n                                    " +
                               _vm._s(pi_data.byrRef1) +
-                              "\n                "
+                              "\n                                "
                           ),
                         ]),
                         _vm._v(" "),
                         _c("td", { staticStyle: { background: "darkcyan" } }, [
                           _vm._v(
-                            "\n                  " +
+                            "\n                                    " +
                               _vm._s(pi_data.byrRef2) +
-                              "\n                "
+                              "\n                                "
                           ),
                         ]),
                         _vm._v(" "),
@@ -130943,9 +131036,9 @@ var render = function () {
                                   { staticStyle: { background: "darkcyan" } },
                                   [
                                     _vm._v(
-                                      "\n                      " +
+                                      "\n                                            " +
                                         _vm._s(fabric_data.color_code) +
-                                        "\n                    "
+                                        "\n                                        "
                                     ),
                                   ]
                                 ),
@@ -130955,9 +131048,9 @@ var render = function () {
                                   { staticStyle: { background: "darkcyan" } },
                                   [
                                     _vm._v(
-                                      "\n                      " +
+                                      "\n                                            " +
                                         _vm._s(fabric_data.color_name) +
-                                        "\n                    "
+                                        "\n                                        "
                                     ),
                                   ]
                                 ),
@@ -130967,9 +131060,9 @@ var render = function () {
                                   { staticStyle: { background: "darkcyan" } },
                                   [
                                     _vm._v(
-                                      "\n                      " +
+                                      "\n                                            " +
                                         _vm._s(fabric_data.color_patern) +
-                                        "\n                    "
+                                        "\n                                        "
                                     ),
                                   ]
                                 ),
@@ -130979,9 +131072,9 @@ var render = function () {
                                   { staticStyle: { background: "darkcyan" } },
                                   [
                                     _vm._v(
-                                      "\n                      " +
+                                      "\n                                            " +
                                         _vm._s(fabric_data.unit_price) +
-                                        "\n                    "
+                                        "\n                                        "
                                     ),
                                   ]
                                 ),
@@ -130993,7 +131086,8 @@ var render = function () {
                                         name: "model",
                                         rawName: "v-model",
                                         value: fabric_data.qty_doc,
-                                        expression: "fabric_data.qty_doc",
+                                        expression:
+                                          "\n                                                    fabric_data.qty_doc\n                                                ",
                                       },
                                     ],
                                     staticClass: "form-control",
@@ -131027,9 +131121,9 @@ var render = function () {
                                   { staticStyle: { background: "darkcyan" } },
                                   [
                                     _vm._v(
-                                      "\n                      " +
+                                      "\n                                            " +
                                         _vm._s(fabric_data.qty_s_revi) +
-                                        "\n                    "
+                                        "\n                                        "
                                     ),
                                   ]
                                 ),
@@ -131047,9 +131141,9 @@ var render = function () {
                             _vm._v(" "),
                             _c("td", { staticStyle: { "text-align": "end" } }, [
                               _vm._v(
-                                "\n                      " +
+                                "\n                                            " +
                                   _vm._s(_vm.inputField.totalFabricQty) +
-                                  "\n                    "
+                                  "\n                                        "
                               ),
                             ]),
                             _vm._v(" "),
@@ -131071,7 +131165,11 @@ var render = function () {
                       "aria-labelledby": "nav-acc-tab",
                     },
                   },
-                  [_vm._v("\n              acc\n            ")]
+                  [
+                    _vm._v(
+                      "\n                            acc\n                        "
+                    ),
+                  ]
                 ),
               ]
             ),

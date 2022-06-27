@@ -287,6 +287,7 @@ class SalesContractController extends Controller
                     $newsales->btb_bank_id = $request->btb_bank;
                     $newsales->remarks = $request->remark;
                     $newsales->lc_open_bank_id = $request->lc_bank;
+                    $newsales->created_by = auth()->user()->id;
 
                     $newsales->save();
 
@@ -300,6 +301,34 @@ class SalesContractController extends Controller
                         'expire_date' => $request->exp_date,
                         'cm_sales_contract_id' => $last_id,
                     ]);
+
+                    if($newsales->save()){
+                        if(isset($request->upload_sales_contract)){
+        
+                            if ($request->hasfile('upload_sales_contract')) {
+                                foreach ($request->file('upload_sales_contract') as $file) {
+                                    $filOriginalName = $file->getClientOriginalName();
+                                    $fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+                                    $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
+                                        if(!is_dir($directory)){
+                                                //Create our directory.
+                                                mkdir($directory, 755, true);
+                                            }
+                                        $file->move(public_path($directory), $fileFullName);
+                                    $dataName[] = $fileFullName;
+                                }
+                            }
+                            
+                            for($i=0; $i < count($dataName); $i++){
+                                DB::table('mr_file')->insert([
+                                    'subject_id'=>$newsales->id,
+                                    'subject_type' => 'sales_contract',
+                                    'file'=>$dataName[$i],
+                                    ]);
+                            }
+        
+                        }
+                    }
 					// dd(sizeof($request->order_id));
                     if (!empty($request->order_id)) {
 
@@ -486,11 +515,7 @@ class SalesContractController extends Controller
 											<center><i class=\"ace-icon fa fa-check-circle text-success\"></i></center>
 											</a>";
                 }
-                $return .= "<a href=" . url('merch/sales_contract/sales_contract_view/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-											<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-
-											</a>
-
+                $return .= "
 											<a href=" . url('merch/sales_contract/sales_contract_report/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Report\">
 											<center><i class=\"ace-icon fa fa-file text-primary\"></i></center>
 
@@ -504,14 +529,6 @@ class SalesContractController extends Controller
 										</div>
 
 									</div></center>";
-                // <a href=" . url('merch/sales_contract/sales_contract_delete/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
-                // <center><i class=\"ace-icon fa fa-trash icon-color-delete\"></i></center>
-
-                // </a>
-                // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-
-                // </a>
                 return $return;
             })
             ->rawColumns([

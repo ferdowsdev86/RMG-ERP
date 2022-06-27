@@ -664,7 +664,44 @@
                                     <div class="col-md-9" style="padding-right:30px;">
                                         <div class="row">
                                             <div class="col-md-12">
-                                               
+                                                <div class="widget-body" style="border-radius:0;">
+
+                                                    <table class="table table-responsive custom-font-table" width="100%"
+                                                        cellpadding="0" cellspacing="0" border="0">
+                                                        <tr>
+                                                            <th width="10%">Production Type</th>
+                                                            <td width="10%">{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
+                                                            <th width="10%">Style Reference 1</th>
+                                                            <td width="10%">
+                                                                {{ !empty($style->stl_no) ? $style->stl_no : null }}</td>
+                                                            <th width="10%">Operation</th>
+                                                            <td width="10%">
+                                                                {{ !empty($operations->name) ? $operations->name : null }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Buyer</th>
+                                                            <td>{{ !empty($style->b_name) ? $style->b_name : null }}</td>
+                                                            <th>SMV/PC</th>
+                                                            <td>{{ !empty($style->stl_smv) ? $style->stl_smv : null }}
+                                                            </td>
+                                                            <th>Speacial Machine</th>
+                                                            <td>{{ !empty($machines->name) ? $machines->name : null }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Style Reference 2</th>
+                                                            <td>{{ !empty($style->stl_product_name) ? $style->stl_product_name : null }}
+                                                            </td>
+                                                            <th>Sample Type</th>
+                                                            <td>{{ !empty($samples->name) ? $samples->name : null }}</td>
+                                                            <th>Remarks</th>
+                                                            <td>{{ !empty($style->stl_description) ? $style->stl_description : null }}
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -708,56 +745,9 @@
                                             aria-expanded="true" style="">
                                             <div class="panel-body table-responsive">
                                                 <div class="">
-                                                    <div class="widget-body">
-                                                        <div class="row" id="">
-                                                            <div class="col-md-12">
-                                                                <table class="table table-responsive custom-font-table"
-                                                                    width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                                    <tr>
-                                                                        <th width="15%">Production Type</th>
-                                                                        <td width="15%">{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
-                                                                        <th width="15%">Style Reference 1</th>
-                                                                        <td width="15%">
-                                                                            {{ !empty($style->stl_no) ? $style->stl_no : null }}
-                                                                        </td>
-                                                                        <th width="15%">Operation</th>
-                                                                        <td width="15%">
-                                                                            {{ !empty($operations->name) ? $operations->name : null }}
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <th>Buyer</th>
-                                                                        <td>{{ !empty($style->b_name) ? $style->b_name : null }}
-                                                                        </td>
-                                                                        <th>SMV/PC</th>
-                                                                        <td>{{ !empty($style->stl_smv) ? $style->stl_smv : null }}
-                                                                        </td>
-                                                                        <th>Speacial Machine</th>
-                                                                        <td>{{ !empty($machines->name) ? $machines->name : null }}
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <th>Style Reference 2</th>
-                                                                        <td>{{ !empty($style->stl_product_name) ? $style->stl_product_name : null }}
-                                                                        </td>
-                                                                        <th>Sample Type</th>
-                                                                        <td>{{ !empty($samples->name) ? $samples->name : null }}
-                                                                        </td>
-                                                                        <th>Remarks</th>
-                                                                        <td>{{ !empty($style->stl_description) ? $style->stl_description : null }}
-                                                                        </td>
-                                                                    </tr>
-                                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                                   
                                                     <br>
                                                     <br>
-                                                    @php
-                                                    $x=0;
-                                                    
-                                                    @endphp
-                                                    
                                                     <div class="widget-body" id="" width="100%">
                                                         <table id="bomItemTable"
                                                             class="custom-font-table table table-bordered table-responsive"
@@ -784,6 +774,8 @@
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
+
+
                                                                 @if (count($styleCatMcats) == 0)
                                                                     <tr>
                                                                         <td colspan="15">
@@ -792,13 +784,38 @@
                                                                         </td>
                                                                     </tr>
                                                                 @else
+
+
+                                                               
+
+                                                               
+                                                             
+
                                                                     @foreach ($styleCatMcats as $catwise)
+
+                                                                           
+
+																
                                                                         @foreach ($catwise as $styleCatMcat)
+																		
+																		@php
+                                                                        
+                                                                          $rowspan = 0;
+                                                                          $rowspan = count(array($styleCatMcat));
+                                                    
+                                                                        @endphp
+
+																		        
+                                                                           {{dd()}}
+																		
+																		
+																		
+																		
+																		
+																		
+																		
                                                                             <tr>
-
-
-                                                                                <td  >{{ $styleCatMcat->mcat_name }}</td>
-																				
+                                                                                <td   rowspan="{{$rowspan}}"  > {{ $styleCatMcat->mcat_name }}</td>
                                                                                 <td>{{ $styleCatMcat->item_name }}</td>
 
                                                                                 <td>{{ $styleCatMcat->item_description }}

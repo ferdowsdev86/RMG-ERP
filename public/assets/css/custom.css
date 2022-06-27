@@ -1504,7 +1504,7 @@ font-size: 20px !important;
 color:#2fa360 ;
 }
 /*right click*/
-.context-menu ul{ 
+.context-menu ul{
     z-index: 1000;
     position: absolute;
     overflow: hidden;
@@ -1528,7 +1528,7 @@ color:#2fa360 ;
   top: -17px;
   right: -21px;
   z-index: 1;
-} 
+}
 .popover{
     position: absolute;
     will-change: transform;

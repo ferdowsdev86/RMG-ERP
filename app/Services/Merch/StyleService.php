@@ -9,30 +9,30 @@ use App\Notifications\Merch\StyleCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\StyleRepository;
 use App\User;
-use DB, Validator, Image;
+use DB;
 use Illuminate\Support\Facades\Cache;
+use Image;
 
 class StyleService
 {
-	protected $styleRepository;
+    protected $styleRepository;
     public function __construct(StyleRepository $styleRepository)
     {
-        ini_set('zlib.output_compression', 0);
+        ini_set('zlib.output_compression', 1);
         $this->styleRepository = $styleRepository;
     }
 
     public function styleStore($request)
     {
         $data['type'] = 'success';
-    	DB::beginTransaction();
-    	try {
-    		$input = $request->all();
+        DB::beginTransaction();
+        try {
+            $input = $request->all();
 
-    		$styleInfo = $this->styleProcess($request);
+            $styleInfo = $this->styleProcess($request);
             // style create
-    		$stlId = $this->styleRepository->store($styleInfo);
+            $stlId = $this->styleRepository->store($styleInfo);
 
-           
             // style multi image create
             $this->styleMultiImage($request->style_img_multi, $stlId);
             // t&a create
@@ -51,38 +51,38 @@ class StyleService
             $this->styleWashType($request->wash, $stlId);
             // costing template sync
             $this->syncCostingTemplate($request->costing_template, $stlId);
-            
+
             DB::commit();
 
             $data['message'] = "Style Successfully Created";
             return $data;
-    	} catch (\Exception $e) {
-    		DB::rollback();
+        } catch (\Exception $e) {
+            DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return $data;
-    	}
+        }
     }
 
     public function styleProcess($request)
     {
-    	$style = [];
-		// Style Image Upload
-		$style['stl_img_link'] = $request->style_img;
+        $style = [];
+        // Style Image Upload
+        $style['stl_img_link'] = $request->style_img;
         if ($request->style_img_n != "") {
-        	$dir = 'assets/files/style/';
-        	$style['stl_img_link'] = $this->fileSore($request->file('style_img_n'), $dir, 'image');
+            $dir = 'assets/files/style/';
+            $style['stl_img_link'] = $this->fileSore($request->file('style_img_n'), $dir, 'image');
         }
 
         // style tech-pack upload
         if ($request->hasFile('techpack')) {
-        	$dir = 'assets/files/techpack/';
+            $dir = 'assets/files/techpack/';
             $file = $request->file('techpack');
-        	$filOriginalName = $file->getClientOriginalName();
+            $filOriginalName = $file->getClientOriginalName();
             $fileName = explode(".", $filOriginalName);
             array_pop($fileName);
             $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
-        	$style['techpack'] = $this->fileSore($request->file('techpack'), $dir, 'file', $fileFullName);
+            $style['techpack'] = $this->fileSore($request->file('techpack'), $dir, 'file', $fileFullName);
         }
 
         $style['stl_type'] = $request->stl_order_type;
@@ -94,7 +94,7 @@ class StyleService
         $style['stl_smv'] = $this->quoteReplaceHtmlEntry($request->stl_smv);
         $style['stl_no'] = $this->quoteReplaceHtmlEntry($request->stl_no);
         $style['gmt_id'] = $request->gmt_id;
-        $style['stl_description'] = $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description));
+        $style['stl_description'] = $this->quoteReplaceHtmlEntry(preg_replace("/\r|\n/", " ", $request->stl_description));
         $style['mr_season_se_id'] = $request->se_id;
         $style['stl_year'] = $request->stl_year;
         $style['mr_brand_br_id'] = $request->mr_brand_br_id;
@@ -102,8 +102,8 @@ class StyleService
         $style['created_by'] = auth()->id();
         $style['gender'] = $request->gender;
 
-        if(isset($request->costing_template) && $request->costing_template != ''){
-        	$style['bom_status'] = 1;
+        if (isset($request->costing_template) && $request->costing_template != '') {
+            $style['bom_status'] = 1;
             $style['template_id'] = $request->costing_template;
         }
 
@@ -113,7 +113,7 @@ class StyleService
     public function updateStyleBOMTnaAction($stlId)
     {
         MrTnaAction::where([
-            'tna_action_id'=>$stlId,'tna_action_type'=>1,'mr_tna_library_id'=>2
+            'tna_action_id' => $stlId, 'tna_action_type' => 1, 'mr_tna_library_id' => 2,
         ])->update([
             'tna_action_date' => date('Y-m-d'),
             'updated_by' => auth()->user()->id,
@@ -129,13 +129,13 @@ class StyleService
                     $ins[] = [
                         "mr_style_stl_id" => $stlId,
                         "mr_operation_opr_id" => $opr,
-                        "opr_type" => $oprType[$k]
+                        "opr_type" => $oprType[$k],
                     ];
                 }
             }
-            if(count($ins) > 0){
-               // style operation create
-                $this->styleRepository->stlOprCostStore($ins); 
+            if (count($ins) > 0) {
+                // style operation create
+                $this->styleRepository->stlOprCostStore($ins);
             }
         }
     }
@@ -149,13 +149,13 @@ class StyleService
                     $ins[] = [
                         "mr_style_stl_id" => $stlId,
                         "mr_operation_opr_id" => $oprSmv,
-                        "operation_smv" => $operationSmv[$k]
+                        "operation_smv" => $operationSmv[$k],
                     ];
                 }
             }
-            if(count($ins) > 0){
+            if (count($ins) > 0) {
                 // style operation smv create
-                $this->styleRepository->stlOprSmvStore($ins); 
+                $this->styleRepository->stlOprSmvStore($ins);
             }
         }
     }
@@ -168,16 +168,16 @@ class StyleService
                 if (!empty($machine)) {
                     $ins[] = [
                         "stl_id" => $stlId,
-                        "spmachine_id" => $machine
+                        "spmachine_id" => $machine,
                     ];
                 }
             }
-            if(count($ins) > 0){
-               // style special Machine create
-                $this->styleRepository->stlMachineStore($ins); 
+            if (count($ins) > 0) {
+                // style special Machine create
+                $this->styleRepository->stlMachineStore($ins);
             }
         }
-        
+
     }
 
     public function styleSample($getSample, $stlId)
@@ -188,13 +188,13 @@ class StyleService
                 if (!empty($sample)) {
                     $ins[] = [
                         "stl_id" => $stlId,
-                        "sample_id" => $sample
+                        "sample_id" => $sample,
                     ];
                 }
             }
-            if(count($ins) > 0){
-               // style sample create
-                $this->styleRepository->stlSampleStore($ins); 
+            if (count($ins) > 0) {
+                // style sample create
+                $this->styleRepository->stlSampleStore($ins);
             }
         }
     }
@@ -207,13 +207,13 @@ class StyleService
                 if (!empty($psize)) {
                     $ins[] = [
                         "mr_style_stl_id" => $stlId,
-                        "mr_product_size_group_id" => $psize
+                        "mr_product_size_group_id" => $psize,
                     ];
                 }
             }
-            if(count($ins) > 0){
-               // style size group create
-                $this->styleRepository->stlSizeGroupStore($ins); 
+            if (count($ins) > 0) {
+                // style size group create
+                $this->styleRepository->stlSizeGroupStore($ins);
             }
         }
     }
@@ -226,13 +226,13 @@ class StyleService
                 if (!empty($swash)) {
                     $ins[] = [
                         "mr_style_stl_id" => $stlId,
-                        "mr_wash_type_id" => $swash
+                        "mr_wash_type_id" => $swash,
                     ];
                 }
             }
-            if(count($ins) > 0){
-               // style wash create
-                $this->styleRepository->stlWashStore($ins); 
+            if (count($ins) > 0) {
+                // style wash create
+                $this->styleRepository->stlWashStore($ins);
             }
         }
     }
@@ -247,21 +247,21 @@ class StyleService
                     $stlImgLink = $this->fileSore($img, $dir, 'image');
                     $ins[] = [
                         "mr_stl_id" => $stlId,
-                        "image" => $stlImgLink
+                        "image" => $stlImgLink,
                     ];
                 }
             }
-            if(count($ins) > 0){
-               // style wash create
-                $this->styleRepository->stlImageStore($ins); 
+            if (count($ins) > 0) {
+                // style wash create
+                $this->styleRepository->stlImageStore($ins);
             }
         }
     }
 
     public function syncCostingTemplate($templateId, $stlId)
     {
-        
-        if(isset($templateId) && $templateId != null){
+
+        if (isset($templateId) && $templateId != null) {
             $template = $this->styleRepository->getCostingTemplateById($templateId);
             // process bom n costing
             $this->bomNCosting($template->costTemplateCosting, $stlId);
@@ -278,11 +278,11 @@ class StyleService
     {
         $uom = uom_by_id();
 
-        if(isset($data) && count($data) > 0){
-            $bomNCost = collect($data)->map(function($q)use($stlId, $uom){
+        if (isset($data) && count($data) > 0) {
+            $bomNCost = collect($data)->map(function ($q) use ($stlId, $uom) {
                 $q->mr_style_stl_id = $stlId;
                 $q->mr_material_category_mcat_id = $q->mcat_id;
-                $q->uom = $uom[$q->uom]->measurement_name??'';
+                $q->uom = $uom[$q->uom]->measurement_name ?? '';
                 $q->precost_req_qty = $q->qty;
                 $q->precost_value = 0;
                 $q->created_by = auth()->user()->id;
@@ -291,13 +291,13 @@ class StyleService
             })->toArray();
             $this->styleRepository->bomNcostStore($bomNCost);
         }
-        
+
     }
 
     public function oprNCost($data, $stlId)
     {
-        if(isset($data) && count($data) > 0){
-            $oprNCost = collect($data)->map(function($q)use($stlId){
+        if (isset($data) && count($data) > 0) {
+            $oprNCost = collect($data)->map(function ($q) use ($stlId) {
                 $q->mr_style_stl_id = $stlId;
                 $q->mr_operation_opr_id = $q->opr_id;
                 unset($q->cost_tem_id, $q->opr_id, $q->created_at, $q->updated_at, $q->id);
@@ -310,26 +310,26 @@ class StyleService
 
     public function bomOtherCost($data, $stlId)
     {
-        if(isset($data) && count($data) > 0){
+        if (isset($data) && count($data) > 0) {
             $mainCost = collect($data)->where('status', 0)->first();
-            $headCost = ($mainCost->fabric_cost+$mainCost->trims_cost+$mainCost->embel_cost);
+            $headCost = ($mainCost->fabric_cost + $mainCost->trims_cost + $mainCost->embel_cost);
             $data = collect($data)->where('status', 1)->first();
-            if($data != ''){
+            if ($data != '') {
                 $data->net_fob = ($headCost + $data->testing_cost + $data->cm + $data->commercial_cost + $data->inspection_cost + $data->freight_cost + $data->courier_cost + $data->certificate_cost + $data->common_ho_cost);
                 $data->buyer_fob = $data->net_fob + $data->buyer_comission_percent;
-                $data->buyer_comission_percent = number_format(($data->buyer_comission_percent/$data->net_fob)*100,2);
+                $data->buyer_comission_percent = number_format(($data->buyer_comission_percent / $data->net_fob) * 100, 2);
                 $data->agent_fob = ($data->buyer_fob + $data->agent_comission_percent);
-                $data->agent_comission_percent = number_format(($data->agent_comission_percent/$data->buyer_fob)*100,2);
+                $data->agent_comission_percent = number_format(($data->agent_comission_percent / $data->buyer_fob) * 100, 2);
                 $data->mr_style_stl_id = $stlId;
                 $washCost = $data->wash_cost;
                 unset($data->cost_tem_id, $data->fabric_cost, $data->trims_cost, $data->embel_cost, $data->id, $data->wash_cost, $data->status, $data->created_at, $data->updated_at);
-                
+
                 $this->styleRepository->bomOtherCostStore($data->toArray());
 
                 // wash costing update or create
-                if($washCost > 0){
+                if ($washCost > 0) {
                     $opr = collect(operation_by_id())->where('opr_name', 'Wash')->first();
-                    if($opr != null){
+                    if ($opr != null) {
                         $this->styleRepository->washOprCostStore($opr->opr_id, $opr->opr_type, $washCost, $stlId);
                     }
                 }
@@ -339,46 +339,46 @@ class StyleService
 
     public function quoteReplaceHtmlEntry($data)
     {
-        if(strpos($data, "'") !== FALSE){
-          return str_replace("'", "&#39;", $data);
-        }elseif(strpos($data, '"') !== FALSE){
-          return str_replace('"', "&#34;", $data);
-        }else{
-          return $data;
+        if (strpos($data, "'") !== false) {
+            return str_replace("'", "&#39;", $data);
+        } elseif (strpos($data, '"') !== false) {
+            return str_replace('"', "&#34;", $data);
+        } else {
+            return $data;
         }
     }
 
-    public function fileSore($file, $dir, $fileType, $filename=null)
+    public function fileSore($file, $dir, $fileType, $filename = null)
     {
-    	$extension= $file->getClientOriginalExtension();
-    	if($filename === null){
-        	$filename = uniqid() . '.' . $file->getClientOriginalExtension();
-    	}
+        $extension = $file->getClientOriginalExtension();
+        if ($filename === null) {
+            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+        }
 
-        $directory = $dir.date("Y").'/'.date("m").'/';
+        $directory = $dir . date("Y") . '/' . date("m") . '/';
         //If the directory doesn't already exists.
-        if(!is_dir($directory)){
+        if (!is_dir($directory)) {
             //Create our directory.
             mkdir($directory, 0755, true);
         }
 
-        if($fileType == 'image'){
-        	$file = Image::make($file);
-	        if ($file->width() > 800) {
-	            $file = $file->resize(800, null, function ($constraint) {
-	                $constraint->aspectRatio();
-	            });
-	        }
+        if ($fileType == 'image') {
+            $file = Image::make($file);
+            if ($file->width() > 800) {
+                $file = $file->resize(800, null, function ($constraint) {
+                    $constraint->aspectRatio();
+                });
+            }
 
-	        $dir = $directory . $filename;
-        	$file->save($dir);
-            $dir = '/'.$dir;
-        }else{
-        	$directory = '/'.$directory;
-        	$file->move( public_path($directory) , $filename );
-        	$dir = $directory . $filename;
+            $dir = $directory . $filename;
+            $file->save($dir);
+            $dir = '/' . $dir;
+        } else {
+            $directory = '/' . $directory;
+            $file->move(public_path($directory), $filename);
+            $dir = $directory . $filename;
         }
-        
+
         return $dir;
     }
 
@@ -388,8 +388,8 @@ class StyleService
         DB::beginTransaction();
         try {
             $input = $request->all();
-            // style costing replace 
-            if($request->stl_id != $request->type_value['stl_id']){
+            // style costing replace
+            if ($request->stl_id != $request->type_value['stl_id']) {
                 // style costing remove previous info
                 $this->removeStlCosting($request->stl_id);
             }
@@ -399,16 +399,16 @@ class StyleService
             // dd($style);
             // costing create or update
             $bomCosting = [];
-            if(count($request->fabric_bom) > 0 && count($request->trims_bom) > 0){
+            if (count($request->fabric_bom) > 0 && count($request->trims_bom) > 0) {
                 $bomCosting = array_merge($request->fabric_bom, $request->trims_bom);
-            }else if(count($request->fabric_bom) > 0){
+            } else if (count($request->fabric_bom) > 0) {
                 $bomCosting = $request->fabric_bom;
-            }else if(count($request->trims_bom) > 0){
+            } else if (count($request->trims_bom) > 0) {
                 $bomCosting = $request->trims_bom;
             }
             $this->stlCostingProcess($bomCosting, $request->stl_id);
             // remove costing
-            if(isset($input['remove_bom']) && count($input['remove_bom']) > 0){
+            if (isset($input['remove_bom']) && count($input['remove_bom']) > 0) {
                 $costingIds = array_columninp($ut['remove_bom'], 'id');
                 $this->styleRepository->removeSingleCosting($costingIds, $request->stl_id);
             }
@@ -425,7 +425,7 @@ class StyleService
             $this->styleRepository->stlOtherCostStore($otherCosting, $request->stl_id);
             // type approval process
             $this->styleUpdateProcess($style, $request->type);
-            
+
             DB::commit();
             $data['message'] = "Style Successfully Created";
             return $data;
@@ -439,7 +439,7 @@ class StyleService
 
     public function stlCostingProcess($data, $stlId)
     {
-        if(count($data) > 0){
+        if (count($data) > 0) {
             $updateCosting = [];
             $insertCosting = [];
             // get style wise costing
@@ -450,119 +450,119 @@ class StyleService
 
                 // color
                 $value['clr_id'] = '';
-                if($value['color'] != null){
-                    if(isset($value['color']['id']) && $value['color']['id'] != 0 && $value['color']['id'] != ''){
+                if ($value['color'] != null) {
+                    if (isset($value['color']['id']) && $value['color']['id'] != 0 && $value['color']['id'] != '') {
                         $value['clr_id'] = $value['color']['id'];
                     }
                 }
 
                 // supplier
                 $value['mr_supplier_sup_id'] = '';
-                if($value['supplier'] != null){
-                    if(isset($value['supplier']['id']) && $value['supplier']['id'] != 0 && $value['supplier']['id'] != ''){
+                if ($value['supplier'] != null) {
+                    if (isset($value['supplier']['id']) && $value['supplier']['id'] != 0 && $value['supplier']['id'] != '') {
                         $value['mr_supplier_sup_id'] = $value['supplier']['id'];
                     }
                 }
 
                 // article
                 $value['mr_article_id'] = '';
-                if($value['article'] != null){
-                    if(isset($value['article']['id']) && $value['article']['id'] != 0 && $value['article']['id'] != ''){
+                if ($value['article'] != null) {
+                    if (isset($value['article']['id']) && $value['article']['id'] != 0 && $value['article']['id'] != '') {
                         $value['mr_article_id'] = $value['article']['id'];
                     }
                 }
 
                 // uom
                 $value['uom'] = '';
-                if($value['unit_of_measurement'] != null){
-                    if(isset($value['unit_of_measurement']['measurement_name']) && $value['unit_of_measurement']['measurement_name'] != 0 && $value['unit_of_measurement']['measurement_name'] != ''){
+                if ($value['unit_of_measurement'] != null) {
+                    if (isset($value['unit_of_measurement']['measurement_name']) && $value['unit_of_measurement']['measurement_name'] != 0 && $value['unit_of_measurement']['measurement_name'] != '') {
                         $value['uom'] = $value['unit_of_measurement']['measurement_name'];
                     }
                 }
 
-                $value['sl'] = $key+1;
+                $value['sl'] = $key + 1;
                 // $value['precost_value'] = $value['total'];
                 unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty']);
 
-                if(isset($value['id'])){
+                if (isset($value['id'])) {
                     // update
                     $value['updated_by'] = auth()->user()->id;
                     $updateCosting[] =
-                    [
+                        [
                         'data' => $value,
-                        'keyval' => $value['id']
+                        'keyval' => $value['id'],
                     ];
 
-                }else{
+                } else {
                     // insert
                     $value['created_by'] = auth()->user()->id;
-                    $insertCosting[] =$value;
+                    $insertCosting[] = $value;
                 }
             }
-            if(count($insertCosting) > 0){
+            if (count($insertCosting) > 0) {
                 $this->styleRepository->bomNcostStore($insertCosting);
             }
 
-            if(count($updateCosting) > 0){
+            if (count($updateCosting) > 0) {
                 (new QueryExtra)
-                ->table('mr_stl_bom_n_costing')
-                ->whereKey('id')
-                ->bulkup($updateCosting);
+                    ->table('mr_stl_bom_n_costing')
+                    ->whereKey('id')
+                    ->bulkup($updateCosting);
             }
         }
     }
 
     public function stlSpOperationProcess($data, $stlId)
     {
-        if(count($data) > 0){
+        if (count($data) > 0) {
             $updateOpCost = [];
             $insertOpCost = [];
             // get style wise special operation
             $getSp = $this->styleRepository->getStlOperationByStlId($stlId);
-            
+
             foreach ($data as $key => $value) {
                 $sp = [
                     'mr_style_stl_id' => $stlId,
-                    'mr_operation_opr_id' => $value['opr_id']??$value['mr_operation_opr_id'],
+                    'mr_operation_opr_id' => $value['opr_id'] ?? $value['mr_operation_opr_id'],
                     'opr_type' => $value['opr_type'],
-                    'uom' => isset($value['uom'])?$value['uom']:$value['uom_name'],
-                    'unit_price' => $value['unit_price']
+                    'uom' => isset($value['uom']) ? $value['uom'] : $value['uom_name'],
+                    'unit_price' => $value['unit_price'],
                 ];
-                
-                if(isset($getSp[$value['style_op_id']])){
+
+                if (isset($getSp[$value['style_op_id']])) {
                     // update
                     $updateOpCost[] =
-                    [
+                        [
                         'data' => $sp,
-                        'keyval' => $value['style_op_id']
+                        'keyval' => $value['style_op_id'],
                     ];
-                }else{
+                } else {
                     // insert
-                    $insertOpCost[] =$sp;
+                    $insertOpCost[] = $sp;
                 }
             }
 
-            if(count($insertOpCost) > 0){
+            if (count($insertOpCost) > 0) {
                 $this->styleRepository->oprNCostStore($insertOpCost);
             }
 
-            if(count($updateOpCost) > 0){
+            if (count($updateOpCost) > 0) {
                 (new QueryExtra)
-                ->table('mr_style_operation_n_cost')
-                ->whereKey('style_op_id')
-                ->bulkup($updateOpCost);
+                    ->table('mr_style_operation_n_cost')
+                    ->whereKey('style_op_id')
+                    ->bulkup($updateOpCost);
             }
         }
-        
+
     }
 
     public function styleUpdateProcess($style, $type)
     {
-        if($style->bom_status == null || $style->bom_status == 0){
+        if ($style->bom_status == null || $style->bom_status == 0) {
             $style->update(['bom_status' => 1]);
             $this->styleRepository->tnaBomStore($style->stl_id);
         }
-        if($type == 'approval' && $style->costing_status == 0){
+        if ($type == 'approval' && $style->costing_status == 0) {
             $this->styleProcessForApproval($style);
         }
     }
@@ -570,7 +570,7 @@ class StyleService
     public function styleProcessForApproval($style)
     {
         $getProcess = Style::getProcess();
-        if($getProcess != null && count($getProcess->active_process) > 0){
+        if ($getProcess != null && count($getProcess->active_process) > 0) {
             $style->update(['costing_status' => 2]);
             $firstStage = $getProcess->active_process[0];
             $approval = [
@@ -585,7 +585,7 @@ class StyleService
                 'stage_status' => $firstStage->serial,
                 'permission' => $firstStage->permission,
                 'created_by' => auth()->user()->id,
-                'created_at' => date('Y-m-d H:i:s')
+                'created_at' => date('Y-m-d H:i:s'),
             ];
             $mail_notification_data = $approval;
             $mail_notification_data['notifiable_type'] = 'style_costing';
@@ -594,32 +594,30 @@ class StyleService
             $notified_users = [];
 
             // dd($mail_notification_data);
-            $users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($style){
-                $q->where('mr_team_id',$style->mr_team_id);
+            $users = User::permission($firstStage->permission)->whereHas('user_team', function ($q) use ($style) {
+                $q->where('mr_team_id', $style->mr_team_id);
             })->get();
-            if(!$users->isEmpty())
-            {
+            if (!$users->isEmpty()) {
                 foreach ($users as $user) {
-                    array_push($notified_users,$user->id);
-                    $mail_notification_data['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                    array_push($notified_users, $user->id);
+                    $mail_notification_data['btn_link'] = url('verify-style-costing-approval-url?email=' . $user->email . '&&_token=' . base64_encode('style_costing'));
                     $user->notify((new StyleCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                    
+
                 }
             }
-            $approval['notified_id'] = implode(",",$notified_users);
+            $approval['notified_id'] = implode(",", $notified_users);
             MrCommonApproval::insertOrIgnore($approval);
-
 
             $data['type'] = 'success';
             $data['message'] = "Costing Send for Approval.";
             Cache::forget('typewise_approval_count');
-        }else{
+        } else {
             $data['type'] = 'success';
             $data['message'] = "Costing Approved.";
             $style->update(['costing_status' => 1]);
         }
         $this->styleRepository->tnaCostingStore($style->stl_id);
-        
+
     }
 
     public function removeStlCosting($stlId)

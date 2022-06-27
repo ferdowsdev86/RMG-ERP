@@ -17,6 +17,11 @@ use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
 class ReportBuilderController extends Controller
 {
 
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
+    
     public function index(Request $request)
     {
         $data['lastSegment']    = request()->segment(count(request()->segments()));

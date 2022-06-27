@@ -14,7 +14,7 @@
 	                <div class="iq-card-header p-0 d-flex m-0 customize-header">
 	                   <div class="iq-header-title w-100">
 	                      	<h4 class="card-title capitalize inline">
-		                        Order Costing
+		                        {{ data.order.order_code }} - Order Costing
 		                    </h4>
 	                   </div>
 	                </div>

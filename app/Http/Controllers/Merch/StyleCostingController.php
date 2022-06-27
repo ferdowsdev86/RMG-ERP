@@ -39,7 +39,7 @@ class StyleCostingController extends Controller
         try {
             $input = $request->all();
             $data['id'] = $id;
-            $data['style'] = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'costing_status']);
+            $data['style'] = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'costing_status', 'stl_no']);
             if($data['style'] == null){
                 toastr()->error("Style Not Found!");
                 return back();
@@ -173,7 +173,7 @@ class StyleCostingController extends Controller
             
             
             // $value['wash_types'] = wash_type_by_id();
-            $value['uom'] = collect($getUom)->values();
+            // $value['uom'] = collect($getUom)->values();
             $libOperation = collect(operation_by_id())->where('opr_type', 2);
             // $value['operation'] = collect($libOperation)->map(function($q)use($embelCost){
             //     $q->style_op_id = $embelCost[$q->opr_id]->style_op_id??'';

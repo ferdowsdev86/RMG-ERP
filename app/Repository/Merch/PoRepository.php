@@ -7,33 +7,29 @@ use App\Models\Merch\Country;
 use App\Models\Merch\MaterialColor;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PoBOM;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use DB;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class PoRepository implements PoInterface
 {
-   public function __construct()
-   {
-    ini_set('zlib.output_compression', 0);
-   }
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
 
     /**
-    * @return array
-    */
+     * @return array
+     */
 
     public function poAutoInsert($params, $otherInfo)
     {
         $result['type'] = 'error';
         $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($params['summery']);
-        if($getPo == true){
-            $result['message'] = "PO Already Exists - ".$params['summery']['po_no'].'-'.$params['summery']['country_address'].' - '.$params['summery']['remarks'];
+        if ($getPo == true) {
+            $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $params['summery']['remarks'];
             return $result;
         }
         DB::beginTransaction();
@@ -52,13 +48,13 @@ class PoRepository implements PoInterface
             $poId = PurchaseOrder::create($params['summery'])->po_id;
 
             // purchase file
-            if(isset($params['input']['files']) && count($params['input']['files']) > 0){
+            if (isset($params['input']['files']) && count($params['input']['files']) > 0) {
                 foreach ($params['input']['files'] as $key => $value) {
                     DB::table('mr_po_file')
                         ->insert([
                             'po_id' => $poId,
                             'file' => $value,
-                            'name' => $key
+                            'name' => $key,
                         ]);
                 }
             }
@@ -71,10 +67,10 @@ class PoRepository implements PoInterface
             $sizeIssue = [];
             foreach ($params['value'] as $key => $value) {
 
-                $sizeId = $getSize[$key]??'';
+                $sizeId = $getSize[$key] ?? '';
                 $value = (float) str_replace(',', '', $value);
-                if($value > 0){
-                    if($sizeId == ''){
+                if ($value > 0) {
+                    if ($sizeId == '') {
                         // insert create
                         $sizeId = $this->insertProductSize(0, $key);
                         $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
@@ -82,20 +78,20 @@ class PoRepository implements PoInterface
                     $sizeData[] = [
                         'po_id' => $poId,
                         'mr_product_size_id' => $sizeId,
-                        'qty' => $value
+                        'qty' => $value,
                     ];
 
                     $totalPoQty += $value;
                 }
             }
 
-            if(count($sizeIssue) > 0){
+            if (count($sizeIssue) > 0) {
                 $result['message'] = $sizeIssue;
                 DB::rollback();
                 return $result;
             }
 
-            if(count($sizeData) > 0){
+            if (count($sizeData) > 0) {
                 $chunk = collect($sizeData)->chunk(15);
                 foreach ($chunk as $key => $n) {
                     DB::table('mr_po_size_qty')->insertOrIgnore(collect($n)->toArray());
@@ -103,14 +99,14 @@ class PoRepository implements PoInterface
             }
 
             // po update
-            PurchaseOrder::where('po_id', $poId)->update(['po_qty'=>$totalPoQty]);
+            PurchaseOrder::where('po_id', $poId)->update(['po_qty' => $totalPoQty]);
 
             // Order BOM & Costing info
             // $getOrderBOMCosting = OrderBomCostingBooking::getOrderWiseItem($orderId, 'all')->toArray();
             $getOrderBOMCosting = $otherInfo['getOrderBOMCosting'];
 
             // PO BOM create
-            $poBOMCosting = collect($getOrderBOMCosting)->map(function($q) use ($poId) {
+            $poBOMCosting = collect($getOrderBOMCosting)->map(function ($q) use ($poId) {
                 $data = collect($q)->toArray();
                 $data['ord_bom_id'] = $data['id'];
                 $data['gmt_qty'] = $data['garments_qty'];
@@ -126,7 +122,7 @@ class PoRepository implements PoInterface
             $getOrderSP = $otherInfo['getOrderSP'];
             // PO Special operation create
             $colorId = $params['summery']['clr_id'];
-            $poSP = collect($getOrderSP)->map(function($q) use ($colorId, $poId){
+            $poSP = collect($getOrderSP)->map(function ($q) use ($colorId, $poId) {
                 $data = collect($q)->toArray();
                 $data['po_id'] = $poId;
                 $data['clr_id'] = $colorId;
@@ -151,7 +147,7 @@ class PoRepository implements PoInterface
             $result['type'] = 'success';
             $result['stage'] = 1;
             $result['size_issue'] = $sizeIssue;
-            $result['message'] = 'Successfully Upload PO - '.$poId;
+            $result['message'] = 'Successfully Upload PO - ' . $poId;
             return $result;
         } catch (\Exception $e) {
             DB::rollback();
@@ -163,7 +159,7 @@ class PoRepository implements PoInterface
     public function insertCountry($name, $code)
     {
         $country = Country::updateOrCreate(['cnt_name' => $name], ['cnt_code' => $code]);
-        if (Cache::has('country_by_id')){
+        if (Cache::has('country_by_id')) {
             Cache::forget('country_by_id');
         }
         return $country->cnt_id;
@@ -172,8 +168,8 @@ class PoRepository implements PoInterface
     public function insertColor($name)
     {
 
-        $id = MaterialColor::create(['clr_name'=>$name])->clr_id;
-        if (Cache::has('material_color_by_id')){
+        $id = MaterialColor::create(['clr_name' => $name])->clr_id;
+        if (Cache::has('material_color_by_id')) {
             Cache::forget('material_color_by_id');
         }
         return $id;
@@ -181,8 +177,8 @@ class PoRepository implements PoInterface
 
     public function insertProductSize($group, $key)
     {
-        $id = ProductSize::create(['mr_product_size_group_id'=>$group, 'mr_product_pallete_name'=>$key])->id;
-        if (Cache::has('size_by_id')){
+        $id = ProductSize::create(['mr_product_size_group_id' => $group, 'mr_product_pallete_name' => $key])->id;
+        if (Cache::has('size_by_id')) {
             Cache::forget('size_by_id');
         }
         return $id;

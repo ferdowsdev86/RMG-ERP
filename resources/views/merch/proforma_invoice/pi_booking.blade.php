@@ -26,7 +26,7 @@
         <div class="page-content ">
             @include('inc/message')
 
-            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/store') }}">
+            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/store') }}" enctype="multipart/form-data">
                 {{ csrf_field() }}
                 <!-- 1st ROW -->
                 <div class="row">
@@ -78,10 +78,19 @@
                                     <label for="mr_supplier_sup_id">Supplier</label>
                                 </div>
 
-                                <div class="form-group has-float-label has-required">
+                                {{-- <div class="form-group has-float-label has-required">
                                     <input required="required" type="text" class="pi_no form-control" id="pi_no"
                                         name="pi_no" value="" autocomplete="off" />
                                     <label for="pi_no">PI No</label>
+                                </div> --}}
+
+                                <div class="form-group has-float-label " id="pi-form">
+                                    <input required="required" type="text" class="pi_no form-control" id="pi_no"
+                                        name="pi_no" value="" autocomplete="off" />
+                                    <label for="pi_no">PI No</label>
+                                </div>
+                                <div class="form-group">
+                                    <span id="error_pi_no"></span>
                                 </div>
 
                                 <div class="form-group has-float-label has-required">
@@ -130,6 +139,20 @@
                                         </select>
                                         <label for="pi_last_date">PI Status</label>
                                     </div>
+                                </div>
+                                <div class="form-group file-zone ">
+
+                                    <label> Pi Upload </label>
+                                    <input type="file" name="upload_pi[]" multiple="multiple" id="upload_pi" data-validation="mime size"
+                                        data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+                                        data-validation-max-size="1M"
+                                        data-validation-error-msg-size="You can not upload file larger than 1MB"
+                                        data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                    <span id="upload_error" class="red"
+                                        style="display: none; font-size: 14px;">You
+                                        can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+                                        <1 MB).</span>
+
                                 </div>
                             </div>
                         </div>
@@ -521,14 +544,15 @@
                         method: "POST",
                         data: {pi_no: pi_no, _token: _token},
                         success: function (result) {
+                            
                             if (result === 'no') {
-                                $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess">PI number is available</label>');
+                                $('#error_pi_no').html('<label class="control-label status-label" for="inputSuccess">PI number is available</label>');
                                 $('#pi-form').removeClass('has-error');
                                 $('#pi-form').addClass('has-success');
                                 //$('#submit_btn').show();
                                 $('.btn-success').attr("disabled", false);
                             } else {
-                                $('#error_stl_no').html('<label class="control-label status-label" for="inputError">PI number is not available</label>');
+                                $('#error_pi_no').html('<label class="control-label status-label" for="inputError">PI number is not available</label>');
                                 $('#pi-form').removeClass('has-success');
                                 $('#pi-form').addClass('has-error');
                                 $('.btn-success').attr("disabled", true);
@@ -540,7 +564,7 @@
                 } else {
                     $('#pi-form').removeClass('has-error');
                     $('#pi-form').removeClass('has-success');
-                    $('#error_stl_no').html('');
+                    $('#error_pi_no').html('');
                 }
 
             });

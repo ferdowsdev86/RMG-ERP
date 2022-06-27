@@ -18,6 +18,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
+	Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
 	Route::get('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
 	Route::get('import/pi/get_order_list', 'Commercial\Import\PI\PiMasterFabricController@getOrderList');
 
@@ -888,7 +889,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::get('commercial/export/file_profile/{file_id}/{sc_id}', 'Commercial\Export\ExportLc\FileProfileController@fileProfileView');
 	Route::get('commercial/export/file_profile/btb_data', 'Commercial\Export\ExportLc\FileProfileController@btbData');
-	
+
 	// setup
 	Route::resource('commercial/setup/bank_account_type', 'Commercial\Setup\BankAccountTypeController');
     Route::resource('commercial/setup/btb_from_date', 'Commercial\Setup\BtbFromDateController');

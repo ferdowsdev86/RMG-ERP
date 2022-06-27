@@ -22,3 +22,4 @@ Vue.component('pi-forwarding-list', require('./../components/Commercial/import/p
 Vue.component('consignment-data-entry', require('./../components/Commercial/import/consignment_data/ConsignmentDataEntry.vue').default);
 Vue.component('sales-contact-edit', require('./../components/Commercial/export/salescontract/SalesContractEdit.vue').default);
 Vue.component('commercial-import-btb', require('./../components/Commercial/import/BTB/Index.vue').default);
+Vue.component('consignment-on-high-seas', require('./../components/Commercial/import/import_data_update/ConsignmentOnHighSeas.vue').default);

@@ -23,7 +23,7 @@ class OrderCostingController extends Controller
     {
         try {
             $data['id'] = $id;
-            $data['order'] = OrderEntry::getOrderIdWiseOrderInfo($id, ['order_id', 'costing_status','bom_status', 'mr_team_id', 'mr_buyer_b_id']);
+            $data['order'] = OrderEntry::getOrderIdWiseOrderInfo($id, ['order_id', 'costing_status','bom_status', 'mr_team_id', 'mr_buyer_b_id', 'order_code']);
             if($data['order'] == null){
                 toastr()->error("Order Not Found!");
                 return back();

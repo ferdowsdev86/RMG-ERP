@@ -49,6 +49,9 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('create_bulk', 'StyleController@styleBulkForm');
 	// Route::get('style_copy_search', 'StyleController@styleCopySearchForm');
 	Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile')->middleware(['permission:Manage Style|Style View']);
+	
+	//delwar
+	Route::get('style_profile_test/{stl_id}', 'StyleController@getStyleProfileTest');
 
 	// Route::get('find_bulk', 'StyleController@styleFindBulk');
 

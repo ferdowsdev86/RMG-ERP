@@ -21,11 +21,9 @@ class ItemController extends Controller
 
     public function complianceItem()
     {
-
         $subcategory = collect(compliance_sub_category_by_id())->values();
         $item = ComplianceItemModel::with('sub_category')->orderBy('id', 'desc')->get();
         return view('compliance.item',compact('subcategory','item'));
-
     }
 
     /**
@@ -46,8 +44,6 @@ class ItemController extends Controller
      */
     public function store(Request $request)
     {
-
-
         $input = $request->all();
        //dd($input);
         $data['type'] = 'error';

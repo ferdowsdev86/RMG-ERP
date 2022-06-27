@@ -8,6 +8,8 @@ use App\Models\Commercial\ImportDataEntry;
 use App\Models\Commercial\ConsignmentSeaPort;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
+use App\Models\Commercial\Vessel;
+use App\Models\Commercial\Port;
 use DB;
 
 class ImportDataUpdateController extends Controller
@@ -15,16 +17,23 @@ class ImportDataUpdateController extends Controller
   public function index($type)
   {
     if($type == 'seas' || $type == 'port'){
-      $data['type'] = $type;
-      $data['getFiles'] = ImportDataEntry::getFileWise();
-      $data['getValuePackage'] = ImportDataEntry::getValuePackageWise();
-      $data['getTransDocNo'] = ImportDataEntry::getTransportDocNoWise();
-      $data['getAgent'] = Agent::get();
-      return view('commercial.xinnah.import.data_update.index', $data);
+        $data=[];
+        $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
+        $data['portList']= Port::select('port_name', 'id')->get();
+        $data['document_type']=document_type();
+
+
+        return view('commercial/import/import_data_update/consignment_on_high_seas', compact('data'));
+    //   $data['type'] = $type;
+    //   $data['getFiles'] = ImportDataEntry::getFileWise();
+    //   $data['getValuePackage'] = ImportDataEntry::getValuePackageWise();
+    //   $data['getTransDocNo'] = ImportDataEntry::getTransportDocNoWise();
+    //   $data['getAgent'] = Agent::get();
+    //   return view('commercial.xinnah.import.data_update.index', $data);
     }
   	return redirect()->back()->with('error', 'This url not found, please try again');
 
-   	
+
   }
 
   public function fileWiseValue($fId)
@@ -80,7 +89,7 @@ class ImportDataUpdateController extends Controller
     $input = $request->except(['_token']);
     $consignmentSeaPort = ConsignmentSeaPort::checkExistsDB($input);
     //return $input;
-    
+
     try {
       if($consignmentSeaPort != null){
         $consignmentSeaPortId = $consignmentSeaPort->id;
@@ -92,7 +101,7 @@ class ImportDataUpdateController extends Controller
           $getData = ConsignmentSeaPort::updateConsignmentPortInfo($consignmentSeaPortId, $input);
           $msg = 'Successfull consignment port updated info';
         }
-        
+
       }else{
         $input = $request->except(['_token', 'page_type']);
         $consignmentSeaPortId = ConsignmentSeaPort::insertGetId($input);
@@ -108,7 +117,7 @@ class ImportDataUpdateController extends Controller
   public function list($type)
   {
     if($type == 'seas'){
-      
+
       return view('commercial.xinnah.import.data_update.list_of_sea');
     }elseif($type == 'port'){
       return view('commercial.xinnah.import.data_update.list_of_port');
@@ -120,10 +129,10 @@ class ImportDataUpdateController extends Controller
     $data = ConsignmentSeaPort::getListOfSeas();
     return DataTables::of($data)->addIndexColumn()
     ->addColumn('action', function($data){
-     $action_buttons= "<div class=\"btn-group\">  
+     $action_buttons= "<div class=\"btn-group\">
             <a href=".url('comm/import/import-data-update/consignment/seas/'.$data->id.'/edit')." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\" style=\"height:25px; width:26px;\">
                 <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-            </a> 
+            </a>
             <a onclick=\"deleteData($data->id)\" class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"Delete\" style=\"height:25px; width:26px;\">
                 <i class=\"ace-icon fa fa-trash bigger-120\"></i>
             </a> ";
@@ -139,10 +148,10 @@ class ImportDataUpdateController extends Controller
     $data = ConsignmentSeaPort::getListOfPort();
     return DataTables::of($data)->addIndexColumn()
     ->addColumn('action', function($data){
-     $action_buttons= "<div class=\"btn-group\">  
+     $action_buttons= "<div class=\"btn-group\">
             <a href=".url('comm/import/import-data-update/consignment/port/'.$data->id.'/edit')." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\" style=\"height:25px; width:26px;\">
                 <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-            </a> 
+            </a>
             <a onclick=\"deleteData($data->id)\" class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"Delete\" style=\"height:25px; width:26px;\">
                 <i class=\"ace-icon fa fa-trash bigger-120\"></i>
             </a> ";

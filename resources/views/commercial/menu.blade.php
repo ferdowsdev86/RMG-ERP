@@ -14,7 +14,7 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
         <li class="{{ $segment2 == ''?'active':'' }}">
-            <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Commarcial
+            <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Commercial
                     Dashboard</span></a>
         </li>
         @if(auth()->user()->canany(['Commercial Reports']) || $user->hasRole('Super Admin'))

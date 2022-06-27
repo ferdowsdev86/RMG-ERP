@@ -69,14 +69,19 @@
                                                     "
                                                 >
                                                     <v-text-field
-                                                        v-model="filterLcContractNo"
+                                                        v-model="
+                                                            filterLcContractNo
+                                                        "
                                                         autofocus
                                                         class="pa-4"
                                                         type="text"
                                                         label="Enter the search term"
                                                     ></v-text-field>
                                                     <v-btn
-                                                        @click="filterLcContractNo = ''"
+                                                        @click="
+                                                            filterLcContractNo =
+                                                                ''
+                                                        "
                                                         small
                                                         text
                                                         color="primary"
@@ -88,9 +93,7 @@
                                         </template>
 
                                         <template
-                                            v-slot:header.b_name="{
-                                                header,
-                                            }"
+                                            v-slot:header.b_name="{ header }"
                                         >
                                             {{ header.text }}
                                             <v-menu
@@ -154,27 +157,15 @@
                                             v-slot:item.actions="{ item }"
                                         >
                                             <a
+                                                :href="
+                                                    '/commercial/export/sales_contract/sales_contract_edit/' +
+                                                    item.id
+                                                "
                                                 type="button"
                                                 class="btn btn-xs btn-primary text-white article-update"
-                                                @click="
-                                                    editCurrency(
-                                                        item,
-                                                        tableData.indexOf(item)
-                                                    )
-                                                "
                                                 ><i
                                                     class="ace-icon fa fa-pencil bigger-120"
                                                 ></i
-                                            ></a>
-                                            <a
-                                                class="btn btn-xs btn-danger text-white"
-                                                @click="
-                                                    deleteCurrency(
-                                                        item,
-                                                        tableData.indexOf(item)
-                                                    )
-                                                "
-                                                ><i class="fa fa-trash"></i
                                             ></a>
                                         </template>
                                     </v-data-table>
@@ -335,7 +326,7 @@ export default {
                     text: "Elc Date",
                     value: "elc_date",
                     align: "center",
-                    width: '110px',
+                    width: "110px",
                     filterable: true,
                     divider: true,
                 },
@@ -350,7 +341,6 @@ export default {
                 {
                     text: "Actions",
                     value: "actions",
-                    width: "15%",
                     align: "center",
                     sortable: false,
                     divider: true,

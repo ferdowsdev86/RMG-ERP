@@ -13,13 +13,13 @@
                         <a href="#"> Import </a>
                     </li>
                     <li class="#"> Chalan Data</li>
-                    <li class="active"> Chalan Data Entry</li> 
+                    <li class="active"> Chalan Data Entry</li>
                 </ul><!-- /.breadcrumb -->
             </div>
 
             <!-- PAGE CONTENT BEGINS -->
             <div class="page-content">
-                
+
                 <!---Form -->
                 <h5 class="page-header">Add Information  </h5>
                 <form class="form-horizontal" role="form" method="post" action="{{ url('commercial/import/local_chalan/store')}}" enctype="multipart/form-data">
@@ -71,10 +71,10 @@
                             </div>
 
 
-                            
 
 
-                            
+
+
                         </div>
 
                         <div class="col-sm-4">
@@ -134,7 +134,7 @@
                                 </div>
                             </div>
 
-                            
+
 
                             <div class="form-group">
                                 <label class="col-sm-4 control-label no-padding-right" for="package" >Package: <span style="color: red">&#42;</span> </label>
@@ -149,7 +149,7 @@
                         </div>
 
                         <div class="col-sm-4"  >
-                            <div class="panel panel-default"> 
+                            <div class="panel panel-default">
                                 <div class="panel-heading">
                                     <h6>ILC</h6>
                                 </div>
@@ -188,12 +188,12 @@
                                             </select>
                                         </div>
                                     </div>
-                                    
+
                                 </div>
                             </div>
 
                             <!-- PAGE CONTENT BEGINS -->
-                            
+
 
                             <div class="space-10"></div>
                             <div class="table-responsive pi_div bck_clr2 btn_fix inp">
@@ -231,7 +231,7 @@
                         <!-- /.col -->
                     </div>
 
-                    
+
 
                     <div class="row">
                         <div class="col-md-12">
@@ -257,13 +257,13 @@
                                     </tr>
                                 </thead>
                                 <tbody id="tbody_bomitems">
-                                    
+
                                 </tbody>
-                                
-                                
+
+
                             </table>
 
-                            
+
                         </div>
                     </div>
 
@@ -325,8 +325,8 @@
                     }else{
                         $(this).val(0);
                     }
-                    
-                });            
+
+                });
             }else{
                 alert('Shipped Qty is greater than PI Qty!');
                 $(this).val(totalPi);
@@ -340,7 +340,7 @@
             var total_val = 0;
             $(".shipped_qty").each(function(e){
                 total_shipped += parseFloat($(this).val());
-                
+
             });
 
             $(this).parent().find(".shipped_qty").each(function(e){
@@ -353,7 +353,7 @@
             //var thisValue = parseFloat(thisPrice)*parseFloat($(this).val());
             $(this).parent().next().find(".pi_value").val(parseFloat(total_val.toFixed(6)));
 
-            
+
             //change total value
             var shipped_val = 0;
             $(".pi_value").each(function(e){
@@ -387,7 +387,7 @@
                     dataType: 'json',
                     data: {file_id: file_no},
                     success: function(result)
-                    {  
+                    {
                         $("#supplier_no").html(result);
                     },
                     error: function(xhr)
@@ -447,13 +447,13 @@
             }
         });
 
-    
+
 
         $('body').on('click', '.Addpi', function(){
 
             var ilc_no= $('body').find(".ilc_no option:selected").val();
             var invoice_no= $("#invoice_no").val();
-            var invoice_date= $("#invoice_date").val();           
+            var invoice_date= $("#invoice_date").val();
             //console.log(pi_row);
             $.ajax({
                 url: "{{url('commercial/import/import_data/get_pi_bom_list')}}",
@@ -461,7 +461,7 @@
                 data: {
                     ilc_no: ilc_no,
                     _token: '{{csrf_token()}}',
-                },                            
+                },
                 success: function (response) {
                     $("#tbody_bomitems" ).html(response);
                     $("#boms_table caption").show().html('Invoice No: '+invoice_no);

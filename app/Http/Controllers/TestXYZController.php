@@ -56,8 +56,8 @@ class TestXYZController extends Controller
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
-
-        return $this->salaryCheckForAbsent();
+        
+        return $this->earnLeaveBalance();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')

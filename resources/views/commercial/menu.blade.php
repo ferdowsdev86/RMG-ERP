@@ -14,10 +14,10 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
         <li class="{{ $segment2 == ''?'active':'' }}">
-            <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Commarcial
+            <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Commercial
                     Dashboard</span></a>
         </li>
-        @if(auth()->user()->canany(['Reports']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Commercial Reports']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
             <a href="{{ url('commercial/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
@@ -104,7 +104,7 @@ $segment4 = request()->segment(4);
                         </li>
                     </ul>
                 </li>
-                
+
                 <li>
                     <ul>
                         <li>
@@ -122,11 +122,11 @@ $segment4 = request()->segment(4);
                     <ul>
                         <li>
                             <a href="#chalanEntry" class="iq-waves-effect collapsed" data-toggle="collapse"
-                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Chalan Entry</span><i
+                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Consignment Data</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="chalanEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="{{ url('commercial/import/local_chalan/entry') }}"><i class="las la-folder-plus"></i>Chalan Data Entry</a></li>
-                                <li><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Chalan Data List</a></li>
+                                <li><a href="{{ url('commercial/import/local_chalan/entry') }}"><i class="las la-folder-plus"></i>Consignment Data Entry</a></li>
+                                <li><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment Data List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -320,7 +320,7 @@ $segment4 = request()->segment(4);
                   <li class="@if($segment2 == 'report' && $segment3 == 'importduemonitor') active @endif"><a href="{{ url('commercial/report/importduemonitor') }}"><i class="las la-folder-plus"></i>Imp Due Monitor</a></li>
             </ul>
         </li>
-       
+
         <li class="@if($segment2 == 'query') active @endif"><a href="{{ url('commercial/query') }}"><i class="las la-folder-plus"></i>Query</a></li>
         <li class="@if($segment2 == 'shipment') active @endif"><a href="{{ url('commercial/shipment') }}"><i class="las la-folder-plus"></i>Shipment Tracking</a></li>
         <li class="menu-level @if($segment2 == 'setup') active @endif">

@@ -6,7 +6,7 @@ use App\Models\Commercial\CmPiBom;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Commercial\CmInvoicePiBom;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller; 
+use App\Http\Controllers\Controller;
 use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
 use App\Models\Merch\Supplier;
 use App\Models\Commercial\Port;
@@ -38,6 +38,7 @@ class ImportDataController extends Controller
                         ->leftJoin('cm_file AS cf', 'cf.id', 'cpm.cm_file_id')
                         ->orderBy('cf.id', 'desc')
                         ->pluck('cf.file_no', 'cf.id');
+
         $new_file_list= [];
         foreach ($fileList as $key => $value) {
             if($key && $value){
@@ -136,7 +137,7 @@ class ImportDataController extends Controller
         //$invoiceId= $request->invoice_id;
 
         return view('commercial/import/import_data/pi_no',compact('cm_pi'));
-    } 
+    }
 
     //get selected pi date
     /*public function getPIDate(Request $request){
@@ -259,13 +260,13 @@ class ImportDataController extends Controller
                     $bomList .= $this->getCatItemsConsClrWiseBom(['btb.id'=>$request->ilc_no,'b.mr_material_category_mcat_id'=>$category,'b.mr_cat_item_id'=>$item,'b.mr_construction_id'=>$con],$request->ilc_no);
                     //$bom[$category][$item][$con]['dep'] = $depend;
                     //$bomList .= '<tr><td>'.$category.'/'.$item.'/'.$con.'<td><tr>';
-                    
+
                 }
             }
-            
+
         }
         //dd($bom);
-        
+
 
         return $bomList;
     }
@@ -281,7 +282,7 @@ class ImportDataController extends Controller
         foreach ($cm_pi as $key => $pi) {
             $master = DB::table('cm_pi_bom')->where('cm_pi_master_id', $pi->id)->sum('pi_qty');
             $invoice = DB::table('cm_invoice_pi_bom')->where('cm_pi_master_id',$pi->id)->sum('shipped_qty');
-            
+
             $total_rem +=($master-$invoice);
         }
 
@@ -293,13 +294,13 @@ class ImportDataController extends Controller
     public function storeForm(Request $request){
         //dd($request->all());
         if ($request->isMethod('post'))
-        { 
+        {
            DB::beginTransaction();
             try {
 
                 $data = $request->all();
                 $remaining = $this->checkPiQtyByLc($data['ilc_no']);
-                
+
                 if($data['quantity'] <= $remaining){
                     $newimp= new ImportDataEntry();
 
@@ -336,7 +337,7 @@ class ImportDataController extends Controller
                     $newimp->save();
 
 
-                    
+
                     $new_import = [];
                     $input = $request->all();
                     $last_id = $newimp->id;
@@ -372,9 +373,9 @@ class ImportDataController extends Controller
                     return back()->with('success', "Import Data Information Successfully Added!!!");
 
                 }else{
-                    return back()->with('error', 'Remaining quantity is less!');    
+                    return back()->with('error', 'Remaining quantity is less!');
                 }
-                
+
             } catch (\Exception $e) {
                DB::rollback();
               return back()->with('error', $e->getMessage());
@@ -421,7 +422,7 @@ class ImportDataController extends Controller
 
         $voyageList= VesselVoyage::where('cm_vessel_id', $importData->cm_vessel_id)
                                     ->pluck('voyage_name', 'id');
-        
+
         $suppliers = DB::table('cm_btb')
                     ->where('cm_file_id', $importData->cm_file_id)
                     ->leftJoin('mr_supplier','mr_supplier.sup_id','cm_btb.mr_supplier_sup_id')
@@ -430,7 +431,7 @@ class ImportDataController extends Controller
         //get ILC List
         $ilcs= $this->ilcList($importData->cm_file_id, $importData->mr_supplier_sup_id);
 
-       
+
 
         //get invoice information
         $invoiceInfo= DB::table('cm_imp_invoice')
@@ -440,7 +441,7 @@ class ImportDataController extends Controller
         //get Selected PI List
         $cm_pi=DB::table('cm_invoice_pi_bom as cipb')
                                 ->select(
-                                    'cpm.id', 
+                                    'cpm.id',
                                     'cpm.pi_no',
                                     'cpm.pi_date',
                                     DB::raw('sum(cipb.shipped_qty) as shipped_qty')
@@ -451,7 +452,7 @@ class ImportDataController extends Controller
                                 ->get();
 
 
-        
+
         $piBomList= $this->getPIBomListEdit($importData->cm_btb_id, $invoiceInfo->id);
         $piId=12;
         //dd($piBomList);
@@ -486,7 +487,7 @@ class ImportDataController extends Controller
                     $depends = $this->getCatItemsConsClr(['btb.id'=>$ilc_no,'b.mr_material_category_mcat_id'=>$category,'b.mr_cat_item_id'=>$item,'b.mr_construction_id'=>$con],'b.depends_on');
                     $bomList .= $this->getCatItemsConsClrWiseBomEdit(['btb.id'=>$ilc_no,'b.mr_material_category_mcat_id'=>$category,'b.mr_cat_item_id'=>$item,'b.mr_construction_id'=>$con,'cipb.cm_imp_invoice_id'=>$invoice_id],$ilc_no,$invoice_id);
                     //$bom[$category][$item][$con]= 'hi';
-                    
+
                 }
             }
         }
@@ -559,13 +560,13 @@ class ImportDataController extends Controller
 
     }
 
-    
+
 
     //Import Data Update
     public function updateData(Request $request){
         //dd($request->all());
         if ($request->isMethod('post'))
-        { 
+        {
            DB::beginTransaction();
             try {
                 $data = $request->all();
@@ -605,7 +606,7 @@ class ImportDataController extends Controller
                         'invoice_no'    => $data['invoice_no'],
                         'invoice_date'  => $data['invoice_date']
                     ]);
-                        
+
                 $last_invoice = $data['invoice_id'];
                 //Store Invoice Data Import Invoice Table
                 if(isset($request->shipped) && sizeof($request->shipped)>0){
@@ -628,7 +629,7 @@ class ImportDataController extends Controller
 
     //get Import Data List Data
     public function getImportListData(){
-       
+
         $data = DB::table('cm_imp_data_entry as cmpde')
             ->select(
                 "cmpde.id",
@@ -691,7 +692,7 @@ class ImportDataController extends Controller
             $this->logFileWrite("Import Data Deleted", $id);
             return redirect('commercial/import/import_data/list')
                     ->with('success', "Import Data Deleted Successfully!");
-            
+
         } catch (\Exception $e) {
             $msg= $e->getMessage();
             return redirect('commercial/import/import_data/list')
@@ -699,5 +700,5 @@ class ImportDataController extends Controller
         }
     }
 
-    
+
 }

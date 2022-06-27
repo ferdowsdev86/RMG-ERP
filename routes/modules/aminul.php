@@ -10,7 +10,6 @@
 	Route::post('commercial/import/pi/save-form-pi-for-data', 'Commercial\Import\PI\PiForwardingController@saveForm');
 
 
-	Route::get('commercial/import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
 	Route::get('commercial/import/pi/pi-forwarding-getlistdata', 'Commercial\Import\PI\PiForwardingController@pifowdinglistdata');
 	Route::get('commercial/import/pi/pi-forwarding-edit/{id}', 'Commercial\Import\PI\PiForwardingController@update');
 	Route::post('commercial/import/pi/update-form-pi-for-data', 'Commercial\Import\PI\PiForwardingController@updateForm');
@@ -20,5 +19,5 @@
 // btb start
 	Route::get('commercial/import/btb/btb_entry/{id}', 'Commercial\Import\BTB\BTBEntryController@showForm');
 // end of btb
-	
+
 // });

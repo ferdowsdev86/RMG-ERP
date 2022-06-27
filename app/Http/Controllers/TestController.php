@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        return $this->activeMaternity();
+        return $this->testMail();
         return '';
 
     }
@@ -1284,8 +1284,8 @@ class TestController extends Controller
         $data['subject'] = 'Test Mail';
         $data['body'] = 'Lorem Ipsum';
         // SendApprovalMailJob::dispatch($data)->delay(now()->addSeconds(2));
-        Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new BookingReport($data));
-        // Mail::to('rakib@mbmdhaka.com')->send(new TestMail($data));
+        // Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new BookingReport($data));
+        Mail::to('ferdows.alam@mbm.group')->send(new TestMail($data));
     }
 
     public function makeAbsent()

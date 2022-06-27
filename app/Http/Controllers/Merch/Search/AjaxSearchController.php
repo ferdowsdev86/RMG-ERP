@@ -73,6 +73,75 @@ class AjaxSearchController extends Controller
         return $data;
     }
 
+    public function bomItem(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $input = $request->all();
+            $input['category'] = explode(',', $input['category']);
+            $getItems = array();
+            if (count($input['category']) > 0) {
+                $queryData = DB::table('mr_cat_item')
+                    ->select('id as mr_cat_item_id', 'mcat_id', 'item_name')
+                    ->addSelect(DB::raw("'' as item_description"), DB::raw("'' as uom"), DB::raw("'0' as consumption"), DB::raw("'5' as extra_percent"), DB::raw("'0' as precost_unit_price"), DB::raw("'0' as total"))
+                    ->whereIn('mcat_id', $input['category'])
+                    ->when(!empty($input['keyvalue']), function ($query) use ($input) {
+                        return $query->where('item_name', 'LIKE', $input['keyvalue'] . '%')->orWhere('item_code', 'LIKE', $input['keyvalue'] . '%');
+                    });
+
+
+                $getItems = $queryData->limit(10)->get();
+
+                if (count($getItems) > 0) {
+                    $getUom = DB::table('uom')
+                        ->select('measurement_name AS id', 'measurement_name AS text')
+                        ->get();
+
+                    $uomData = DB::table('uom');
+                    $uomData_sql = $uomData->toSql();
+
+                    $itemsId = array_column($getItems->toArray(), 'id');
+
+                    $getItemUom = DB::table('mr_cat_item_uom AS iu')
+                        ->select('u.measurement_name AS id', 'u.measurement_name AS text', 'iu.mr_cat_item_id')
+                        ->whereIn('iu.mr_cat_item_id', $itemsId)
+                        ->leftjoin(DB::raw('(' . $uomData_sql . ') AS u'), function ($join) use ($uomData) {
+                            $join->on('iu.uom_id', 'u.id')->addBinding($uomData->getBindings());
+                        })
+                        ->get()
+                        ->groupBy('mr_cat_item_id', true)
+                        ->toArray();
+
+                    foreach ($getItems as $key => $item) {
+                        if (isset($getItemUom[$item->mr_cat_item_id])) {
+                            $item->uom = $getItemUom[$item->mr_cat_item_id];
+                        } else {
+                            $item->uom = $getUom;
+                        }
+                    }
+
+                    $getCatWiseSupplier = DB::table('mr_supplier_item_type')
+                        ->where('mcat_id', $input['category'])
+                        ->pluck('mr_supplier_sup_id');
+
+                    $getSupplier = DB::table('mr_supplier')
+                        ->select('sup_id AS id', 'sup_name AS text')
+                        ->whereIn('sup_id', $getCatWiseSupplier)
+                        ->get();
+                    $data['supplier'] = $getSupplier;
+                }
+            }
+            
+            $data['type'] = 'success';
+            $data['value'] = $getItems;
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+
     public function quickItemSearch(Request $request)
     {
         $data['type'] = 'error';
@@ -188,6 +257,24 @@ class AjaxSearchController extends Controller
                 ->where('costing_status', 1)
                 ->where(function ($q) use ($search) {
                     $q->orWhere("stl_no", "LIKE", "%{$search}%");
+                })
+                ->take(10)
+                ->get();
+        }
+        return response()->json($data);
+    }
+
+    public function templateSearch(Request $request)
+    {
+        $data = [];
+        if ($request->has('keyword')) {
+
+            $search = $request->keyword;
+            $data = DB::table('mr_cost_template')
+                ->select('id as stl_id', 'name as stl_no')
+                // ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->where(function ($q) use ($search) {
+                    $q->orWhere("name", "LIKE", "%{$search}%");
                 })
                 ->take(10)
                 ->get();

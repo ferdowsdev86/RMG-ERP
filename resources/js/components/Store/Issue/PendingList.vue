@@ -541,7 +541,8 @@ export default {
                         params: { req_no: req_no },
                     })
                     .then((response) => {
-                        $.notify(response.data.message, response.data.type);
+
+                        // $.notify(response.data.message, response.data.type);
                         if (typeof response.data.voicetext !== 'undefined') {
                             var SpeechRecognition =
                                 window.SpeechRecognition ||
@@ -554,6 +555,7 @@ export default {
                         }
 
                         if (response.data.type === "success") {
+                            // $.notify(response.data.message, response.data.type);
                             let req_id = response.data.value.id;
                             let req_url =
                                 this.url + "/store/issue-pending/" + req_id;
@@ -561,6 +563,7 @@ export default {
                                     window.location.href = req_url;
                                 },1000);
                         } else {
+                            $.notify(response.data.message, response.data.type);
                             this.search = "";
                         }
                     });

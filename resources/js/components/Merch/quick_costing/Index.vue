@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="iq-accordion career-style mat-style dropdown-menu-select ">
+        <!-- <div class="iq-accordion career-style mat-style dropdown-menu-select ">
             <div class="overlay"></div>
             <div class="iq-card iq-accordion-block mb-3 accordion-active job-card-accordion">
                 <div class="active-mat clearfix">
@@ -11,6 +11,14 @@
                   </div>
                 </div>
                 <div class="accordion-details pt-4 pl-4 pr-4" style="margin-left: 20%;">
+                    
+               </div>
+            </div>
+        </div> -->
+
+        <div class="search-costing">
+            <div class="panel">
+                <div class="panel-body">
                     <form>
                         <div class="row">
                             <div class="col-6">
@@ -40,12 +48,13 @@
                             </div>
                         </div>
                     </form>
-               </div>
+                </div>
             </div>
         </div>
-
-        <div class="page-content content-show table-section-content">
-            <router-view :key="$route.path" :params="fields" ></router-view>
+        <div class="load-costing">
+            <div class="page-content content-show table-section-content">
+                <router-view :key="$route.path" :params="fields" ></router-view>
+            </div>
         </div>
     </div>
 </template>

@@ -28452,11 +28452,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     avaiColumnChagne: function avaiColumnChagne(k) {
       this.availColumn[k] = this.availColumn[k] === true ? false : true;
-    } // spOnChange(k){
-    // 	setTimeout(() => $("#sp-input"+k).focus(), 500);
-    // 	console.log('hi');
-    // }
-
+    },
+    spOpChange: function spOpChange(k) {
+      return k;
+    }
   },
   mounted: function mounted() {
     var _this5 = this;
@@ -156407,6 +156406,7 @@ var render = function () {
                                             },
                                             placeholder: "Choose...",
                                           },
+                                          on: { input: _vm.spOpChange },
                                           model: {
                                             value: spo.uom,
                                             callback: function ($$v) {

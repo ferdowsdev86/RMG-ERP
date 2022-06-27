@@ -4,6 +4,7 @@ namespace App\Services\Merch;
 
 use App\Models\Merch\MrCommonApproval;
 use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\Style;
 use App\Notifications\Merch\StyleCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\StyleRepository;
@@ -393,7 +394,8 @@ class StyleService
                 $this->removeStlCosting($request->stl_id);
             }
             // style info
-            $style = $this->styleRepository->getStyle($request->stl_id, ['bom_status', 'costing_status', 'mr_team_id', 'mr_buyer_b_id']);
+            // $style = $this->styleRepository->getStyle($request->stl_id, ['bom_status', 'costing_status', 'mr_team_id', 'mr_buyer_b_id']);
+            $style = Style::findOrFail($request->stl_id);
             // dd($style);
             // costing create or update
             $bomCosting = [];
@@ -556,7 +558,7 @@ class StyleService
 
     public function styleUpdateProcess($style, $type)
     {
-        if($style->bom_status == null){
+        if($style->bom_status == null || $style->bom_status == 0){
             $style->update(['bom_status' => 1]);
             $this->styleRepository->tnaBomStore($style->stl_id);
         }

@@ -190,7 +190,7 @@ class OrderService
 
     public function orderUpdateProcess($order, $type)
     {
-        if($order->bom_status == null){
+        if($order->bom_status == null || $order->bom_status == 0){
             $order->update(['bom_status' => 1]);
             $this->orderRepository->tnaBomStore($order->order_id);
         }
@@ -201,9 +201,9 @@ class OrderService
 
     public function orderProcessForApproval($order)
     {
-        $order->update(['costing_status' => 2]);
         $getProcess = OrderEntry::getCostingProcess();
         if($getProcess != null && count($getProcess->active_process) > 0){
+            $order->update(['costing_status' => 2]);
             $firstStage = $getProcess->active_process[0];
             $approval = [
                 'process_id' => $firstStage->id,
@@ -245,7 +245,7 @@ class OrderService
             
             Cache::forget('typewise_approval_count');
         }else{
-            OrderEntry::where('order_id', $order->order_id)->update(['costing_status' => 1]);
+            $order->update(['costing_status' => 1]);
         }
         $this->orderRepository->tnaCostingStore($order->order_id);
         

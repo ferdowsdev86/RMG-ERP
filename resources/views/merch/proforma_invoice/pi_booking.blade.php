@@ -78,10 +78,19 @@
                                     <label for="mr_supplier_sup_id">Supplier</label>
                                 </div>
 
-                                <div class="form-group has-float-label has-required">
+                                {{-- <div class="form-group has-float-label has-required">
                                     <input required="required" type="text" class="pi_no form-control" id="pi_no"
                                         name="pi_no" value="" autocomplete="off" />
                                     <label for="pi_no">PI No</label>
+                                </div> --}}
+
+                                <div class="form-group has-float-label " id="pi-form">
+                                    <input required="required" type="text" class="pi_no form-control" id="pi_no"
+                                        name="pi_no" value="" autocomplete="off" />
+                                    <label for="pi_no">PI No</label>
+                                </div>
+                                <div class="form-group">
+                                    <span id="error_pi_no"></span>
                                 </div>
 
                                 <div class="form-group has-float-label has-required">
@@ -522,42 +531,43 @@
             });
 
 
-            // $("body").on("keyup", '#pi_no', function () {
-            //     //
-            //     var pi_no = $('#pi_no').val();
-            //     var pi_date = $('#pi_date').val();
-            //     var pi_last_date = $('#pi_last_date').val();
-            //     var _token = $('input[name="_token"]').val();
+            $("body").on("keyup", '#pi_no', function () {
+                //
+                var pi_no = $('#pi_no').val();
+                var pi_date = $('#pi_date').val();
+                var pi_last_date = $('#pi_last_date').val();
+                var _token = $('input[name="_token"]').val();
 
-            //     if (pi_no != '' && pi_no != null) {
-            //         $.ajax({
-            //             url: "{{URL::to('/merch/proforma-invoice/check-pi-no')}}",
-            //             method: "POST",
-            //             data: {pi_no: pi_no, _token: _token},
-            //             success: function (result) {
-            //                 if (result === 'no') {
-            //                     $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess">PI number is available</label>');
-            //                     $('#pi-form').removeClass('has-error');
-            //                     $('#pi-form').addClass('has-success');
-            //                     //$('#submit_btn').show();
-            //                     $('.btn-success').attr("disabled", false);
-            //                 } else {
-            //                     $('#error_stl_no').html('<label class="control-label status-label" for="inputError">PI number is not available</label>');
-            //                     $('#pi-form').removeClass('has-success');
-            //                     $('#pi-form').addClass('has-error');
-            //                     $('.btn-success').attr("disabled", true);
+                if (pi_no != '' && pi_no != null) {
+                    $.ajax({
+                        url: "{{URL::to('/merch/proforma-invoice/check-pi-no')}}",
+                        method: "POST",
+                        data: {pi_no: pi_no, _token: _token},
+                        success: function (result) {
+                            
+                            if (result === 'no') {
+                                $('#error_pi_no').html('<label class="control-label status-label" for="inputSuccess">PI number is available</label>');
+                                $('#pi-form').removeClass('has-error');
+                                $('#pi-form').addClass('has-success');
+                                //$('#submit_btn').show();
+                                $('.btn-success').attr("disabled", false);
+                            } else {
+                                $('#error_pi_no').html('<label class="control-label status-label" for="inputError">PI number is not available</label>');
+                                $('#pi-form').removeClass('has-success');
+                                $('#pi-form').addClass('has-error');
+                                $('.btn-success').attr("disabled", true);
 
-            //                 }
+                            }
 
-            //             }
-            //         });
-            //     } else {
-            //         $('#pi-form').removeClass('has-error');
-            //         $('#pi-form').removeClass('has-success');
-            //         $('#error_stl_no').html('');
-            //     }
+                        }
+                    });
+                } else {
+                    $('#pi-form').removeClass('has-error');
+                    $('#pi-form').removeClass('has-success');
+                    $('#error_pi_no').html('');
+                }
 
-            // });
+            });
 
 
             $('#booking_id').on('change', function () {

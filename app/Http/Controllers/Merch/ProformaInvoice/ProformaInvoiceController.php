@@ -394,7 +394,6 @@ class ProformaInvoiceController extends Controller
 
 	public function store(Request $request)
 	{
-		// dd($request->all());
 
 		$input = $request->all();
 
@@ -428,7 +427,39 @@ class ProformaInvoiceController extends Controller
 				$piMaster->pi_status = $request->pi_status;
 				$piMaster->total_pi_qty = $request->total_pi_qty;
 				$piMaster->total_pi_value = $request->total_pi_value;
+				$piMaster->created_by = auth()->user()->id;
 				$piMaster->save();
+
+			if($piMaster->save()){
+				if(isset($request->upload_pi)){
+
+					if ($request->hasfile('upload_pi')) {
+						foreach ($request->file('upload_pi') as $file) {
+							$filOriginalName = $file->getClientOriginalName();
+							$fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+							$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
+								if(!is_dir($directory)){
+										//Create our directory.
+										mkdir($directory, 755, true);
+									}
+								$file->move(public_path($directory), $fileFullName);
+							$dataName[] = $directory.$fileFullName;
+						}
+					}
+					
+					for($i=0; $i < count($dataName); $i++){
+						DB::table('mr_file')->insert([
+							'subject_id'=>$piMaster->id,
+							'subject_type' => 'PI',
+							'file'=>$dataName[$i],
+							]);
+					}
+
+				}
+			}
+
+			
+
 
 				// $piMaster->id;
 				// if (!empty($request->terms_title) && is_array($request->terms_title)) {

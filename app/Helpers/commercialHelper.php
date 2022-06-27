@@ -18,3 +18,11 @@ if(!function_exists('currency_mode')){
 
     }
 }
+
+if(!function_exists('document_type')){
+    function document_type()
+    {
+       return ['Email', 'Original', 'Phone', 'Others', 'Shipment Advice', 'Non-negotiable Partial'];
+
+    }
+}

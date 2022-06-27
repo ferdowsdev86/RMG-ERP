@@ -71,31 +71,15 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/merchandising.php');
 	include('modules/commercial.php');
 	include('modules/store.php');
+	include('modules/compliance.php');
 
 });
 
 Route::get('test-check', 'TestXYZController@rfidUpdate');
 Route::get('test-php-info', 'TestXYZController@phpInfoCheck');
-
 Route::get('test-mail', 'TestController@testMail');
 
-Route::resource('compliance-category', 'Compliance\CategoryController');
-Route::resource('compliance-subCategory', 'Compliance\SubCategoryController');
-Route::resource('compliance-item', 'Compliance\ItemController');
-Route::resource('compliance-master', 'Compliance\MasterController');
-Route::resource('compliance-report', 'Compliance\ReportController');
 
-Route::get('compliance', 'Compliance\ComplianceController@compliance');
-Route::get('complianceCategory', 'Compliance\CategoryController@complianceCategory');
-Route::get('complianceSubCategory', 'Compliance\SubCategoryController@complianceSubCategory');
-Route::get('complianceItem', 'Compliance\ItemController@complianceItem');
-Route::get('complianceMaster', 'Compliance\MasterController@complianceMaster');
-Route::get('complianceReport', 'Compliance\MasterController@complianceReport');
-Route::post('complianceMasterFileUpload', 'Compliance\MasterController@fileUpload');
-Route::post('complianceItemListSearch', 'Compliance\MasterController@complianceItemListSearch');
-
-Route::post('mbmUnit', 'Compliance\MasterController@mbmUnit');
-Route::post('masterData', 'Compliance\MasterController@masterData');
 
 
 

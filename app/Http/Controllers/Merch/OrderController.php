@@ -498,7 +498,8 @@ class OrderController extends Controller
                     ])->first();
                     $ordId->update([
                         'unit_change_status' => 2,   
-                        'res_id' => $reservation->id,   
+                        'res_id' => $reservation->id,
+                        'unit_id' => $input['hr_unit_id'],   
                         'changed_unit_id'=> NULL
                     ]);
                     $data['type'] = 'success';

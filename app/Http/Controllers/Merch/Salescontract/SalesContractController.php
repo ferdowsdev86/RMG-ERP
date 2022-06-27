@@ -315,7 +315,7 @@ class SalesContractController extends Controller
                                                 mkdir($directory, 755, true);
                                             }
                                         $file->move(public_path($directory), $fileFullName);
-                                    $dataName[] = $fileFullName;
+                                    $dataName[] = $directory.$fileFullName;
                                 }
                             }
                             

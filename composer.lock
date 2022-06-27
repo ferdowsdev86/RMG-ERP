@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cc6901d76fc63dbd3a846e93cf708552",
+    "content-hash": "a3c1c031dbbfb10968cad4f328eea49d",
     "packages": [
         {
             "name": "acaronlex/laravel-calendar",
@@ -7617,30 +7617,32 @@
         },
         {
             "name": "yajra/laravel-oci8",
-            "version": "v7.0.0",
+            "version": "v7.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yajra/laravel-oci8.git",
-                "reference": "0d0db3c21a15438ee4bd610f6a0c585cb45fd974"
+                "reference": "980c0f8ef44d4de1e6ad823b472f947ed42c3bb3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yajra/laravel-oci8/zipball/0d0db3c21a15438ee4bd610f6a0c585cb45fd974",
-                "reference": "0d0db3c21a15438ee4bd610f6a0c585cb45fd974",
+                "url": "https://api.github.com/repos/yajra/laravel-oci8/zipball/980c0f8ef44d4de1e6ad823b472f947ed42c3bb3",
+                "reference": "980c0f8ef44d4de1e6ad823b472f947ed42c3bb3",
                 "shasum": ""
             },
             "require": {
                 "ext-oci8": ">=2.0.0",
                 "ext-pdo": "*",
                 "illuminate/database": "^7",
+                "illuminate/pagination": "^7",
                 "illuminate/support": "^7",
+                "illuminate/validation": "^7",
                 "php": "^7.2.5",
                 "yajra/laravel-pdo-via-oci8": "^2"
             },
             "require-dev": {
                 "mockery/mockery": "^1.3.1",
-                "phpunit/phpunit": "^8.4|^9.0",
-                "scrutinizer/ocular": "~1.1"
+                "orchestra/testbench": "^5",
+                "phpunit/phpunit": "^8.4|^9.0"
             },
             "type": "library",
             "extra": {
@@ -7649,7 +7651,8 @@
                 },
                 "laravel": {
                     "providers": [
-                        "Yajra\\Oci8\\Oci8ServiceProvider"
+                        "Yajra\\Oci8\\Oci8ServiceProvider",
+                        "Yajra\\Oci8\\Oci8ValidationServiceProvider"
                     ]
                 }
             },
@@ -7680,7 +7683,7 @@
             ],
             "support": {
                 "issues": "https://github.com/yajra/laravel-oci8/issues",
-                "source": "https://github.com/yajra/laravel-oci8/tree/v7.0.0"
+                "source": "https://github.com/yajra/laravel-oci8/tree/v7.1.1"
             },
             "funding": [
                 {
@@ -7692,7 +7695,7 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2020-03-04T02:15:19+00:00"
+            "time": "2021-01-20T07:15:18+00:00"
         },
         {
             "name": "yajra/laravel-pdo-via-oci8",
@@ -10167,5 +10170,5 @@
         "php": "^7.2.5|^8.0.0"
     },
     "platform-dev": [],
-    "plugin-api-version": "2.3.0"
+    "plugin-api-version": "2.1.0"
 }

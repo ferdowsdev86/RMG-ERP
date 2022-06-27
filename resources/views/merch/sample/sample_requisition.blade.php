@@ -3,6 +3,10 @@
 @section('main-content')
     @push('css')
         <style>
+            .size-group-content {
+                max-height: 75vh;
+                overflow: auto;
+            }
             .ui-autocomplete {
                 position: absolute;
                 z-index: 2150000000 !important;
@@ -10,6 +14,17 @@
                 border: 2px solid #ccc;
                 padding: 5px 0;
                 border-radius: 2px;
+            }
+
+            input::-webkit-outer-spin-button,
+            input::-webkit-inner-spin-button {
+                /* display: none; <- Crashes Chrome on hover */
+                -webkit-appearance: none;
+                margin: 0; /* <-- Apparently some margin are still there even though it's hidden */
+            }
+
+            input[type=number] {
+                -moz-appearance:textfield; /* Firefox */
             }
 
             .close-button {
@@ -136,41 +151,6 @@
                         <form action="{{ url('merch/sample/sample_req_store') }}" method="post">
                             @csrf
                             <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="form-group has-float-label select-search-group has-required">
-                                        {{ Form::select('mr_style', $style, null, ['id' => 'mr_style', 'class' => 'form-control col-xs-12 styles', 'placeholder' => 'Select Style', 'required' => 'required']) }}
-                                        <label for="mr_style">Style</label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-3">
-                                    <div class="form-group has-float-label select-search-group has-required">
-                                        {{ Form::select('unit', $unit, null, [
-                                            'id' => 'unit',
-                                            'placeholder' => 'Select unit',
-                                            'required' => 'required',
-                                        ]) }}
-                                        <label for="unit">Unit</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-3">
-                                    <div class="form-group has-required has-float-label select-search-group">
-                                        {{ Form::select('s_type', [1 => 'Bulk', 2 => 'Development', 3 => 'Bulk & Development'], null, ['placeholder' => 'Select Sample', 'id' => 's_type', 'class' => 'form-control', 'required' => 'required' ,  'onchange' => "getSample()"]) }}
-                                        <label for="s_type"> Sample</label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-3 sample-type" style="display: none;">
-                                    <div class="form-group has-float-label select-search-group has-required">
-                                        {{ Form::select('mr_sample_style[]', $sampleType, null, [
-                                            'id' => 'mr_sample_style',
-                                            'class' => 'form-control ',
-                                            'multiple',
-                                        ]) }}
-                                        <label for="mr_sample_style"> Sample Type </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
                                 <div class="col-sm-9">
                                     <div class="row mt-3">
 
@@ -182,21 +162,16 @@
                                                 }
                                             @endphp
 
-                                            {{-- <div class="form-group has-float-label select-search-group has-required">
-                                                {{ Form::select('unit', $unit, null, [
-                                                    'id' => 'unit',
-                                                    'placeholder' => 'Select unit',
-                                                    'required' => 'required',
-                                                ]) }}
-                                                <label for="unit">Unit</label>
-                                            </div> --}}
+                                            <div class="form-group has-float-label select-search-group has-required">
+                                                {{ Form::select('mr_style', $style, null, ['id' => 'mr_style', 'class' => 'form-control col-xs-12 styles', 'placeholder' => 'Select Style', 'required' => 'required']) }}
+                                                <label for="mr_style">Style</label>
+                                            </div>
 
                                             <div class="form-group has-float-label select-search-group has-required">
                                                 {{ Form::select('buyer', $buyer, null, [
                                                     'id' => 'buyer',
                                                     'placeholder' => 'Select Buyer',
                                                     'required' => 'required',
-                                                    'onchange' => "getSample()"
                                                 ]) }}
                                                 <label for="buyer">Buyer</label>
                                             </div>
@@ -246,34 +221,17 @@
                                                 ]) }}
                                                 <label for="season_id"> Season </label>
                                             </div>
-
-                                            <div class="form-group has-float-label has-required">
-                                                <input type="text" id="smv" name="smv" placeholder="Enter Value"
-                                                    class=" form-control" autocomplete="off" required="number"
-                                                    required-allowing="float" />
-                                                <label for="svm"> Smv </label>
-                                            </div>
-                                            <div class="form-group has-float-label has-required">
-                                                <input type="date" class="report_date datepicker form-control"
-                                                    id="report_from" name="send_date" placeholder="Y-m-d"
-                                                    required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
-                                                <label for="send_date">Delevery Date</label>
-                                            </div>
-
-                                            <div class="form-group">
-                                                <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
-                                                    Save &nbsp;
-                                                </button>
-                                            </div>
                                         </div>
 
                                         <div class="col-sm-4 has-required" id="buyerSection">
-
-
-                                            {{-- <div class="form-group has-required has-float-label select-search-group">
-                                                {{ Form::select('s_type', [1 => 'Bulk', 2 => 'Development', 3 => 'Bulk & Development'], null, ['placeholder' => 'Select Sample', 'id' => 's_type', 'class' => 'form-control', 'required' => 'required' ,  'onchange' => "getSample()"]) }}
-                                                <label for="s_type"> Sample</label>
-                                            </div> --}}
+                                            <div class="form-group has-float-label select-search-group has-required">
+                                                {{ Form::select('unit', $unit, null, [
+                                                    'id' => 'unit',
+                                                    'placeholder' => 'Select unit',
+                                                    'required' => 'required',
+                                                ]) }}
+                                                <label for="unit">Unit</label>
+                                            </div>
 
                                             <div class="form-group has-float-label select-search-group has-required">
 
@@ -295,46 +253,12 @@
                                                 ]) }}
                                                 <label for="artical_id"> Artical </label>
                                             </div>
-
-                                            {{-- <div class="form-group has-float-label select-search-group has-required">
-
-                                                {{ Form::select('Supplier_id', $supplier, null, [
-                                                    'placeholder' => 'Select Supplier',
-                                                    'id' => 'Supplier_id',
-                                                    'class' => 'form-control col-xs-12 ',
-                                                    'required' => 'required',
-                                                ]) }}
-
-                                                <label for="Supplier_id"> Supplier </label>
-                                            </div>
-
-                                            <div class="form-group has-float-label select-search-group has-required">
-                                                {{ Form::select('artical_id', $artical, null, [
-                                                    'placeholder' => 'Please Select artical',
-                                                    'id' => 'artical_id',
-                                                    'required' => 'required',
-                                                ]) }}
-                                                <label for="artical_id"> Artical </label>
-                                            </div> --}}
 
                                             <div class="form-group has-float-label has-required">
                                                 <input type="text" id="color" name="color" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
                                                 <label for="color"> Color </label>
-                                            </div>
-                                            <div class="form-group has-float-label has-required">
-                                                <input type="text" id="size" name="size" placeholder="Enter Value"
-                                                    class=" form-control" autocomplete="off" required="number"
-                                                    required-allowing="float" />
-                                                <label for="size"> Size/Width </label>
-                                            </div>
-
-                                            <div class="form-group has-float-label has-required">
-                                                <input type="number" id="qty_id" name="qty_id" placeholder="Enter Value"
-                                                    class=" form-control" autocomplete="off" required="number"
-                                                    required-allowing="float" />
-                                                <label for="qty_id"> Quantity </label>
                                             </div>
                                             <div class="form-group has-float-label has-required">
                                                 <input type="text" id="stl_code" name="stl_code" placeholder="Enter Value"
@@ -354,15 +278,11 @@
 
                                         <div class="col-sm-4" id="buyerSection">
 
-
-                                            {{-- <div class="form-group has-float-label has-required">
-                                                <input type="date" class="report_date datepicker form-control"
-                                                    id="report_from" name="send_date" placeholder="Y-m-d"
-                                                    required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
-                                                <label for="send_date">Delevery Date</label>
-                                            </div> --}}
-
-                                            <div class="form-group has-float-label select-search-group has-required">
+                                            <div class="form-group has-required has-float-label select-search-group">
+                                                {{ Form::select('s_type', [1 => 'Bulk', 2 => 'Development', 3 => 'Bulk & Development'], null, ['placeholder' => 'Select Sample', 'id' => 's_type', 'class' => 'form-control', 'required' => 'required' ,  'onchange' => "getSample()"]) }}
+                                                <label for="s_type"> Sample</label>
+                                            </div>
+                                            {{-- <div class="form-group has-float-label select-search-group has-required">
                                                 {{ Form::select('sample_man', $sample_man, null, [
                                                     'placeholder' => 'Please Select sample man',
                                                     'id' => 'sample_man',
@@ -370,7 +290,7 @@
                                                     'required' => 'required',
                                                 ]) }}
                                                 <label for="sample_man"> Responsible Sample Man </label>
-                                            </div>
+                                            </div> --}}
                                             <div class="form-group has-float-label select-search-group">
                                                 <select name="product_category" id="product_category" class="form-control">
                                                     <option selected="" disabled="" value=""> Select Product Category
@@ -381,30 +301,75 @@
                                                 </select>
                                                 <label for="product_category"> Product Category </label>
                                             </div>
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="text" id="smv" name="smv" placeholder="Enter Value"
+                                                    class=" form-control" autocomplete="off" required="number"
+                                                    required-allowing="float" />
+                                                <label for="svm"> Smv </label>
+                                            </div>
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="text" id="size" name="size" placeholder="Enter Value"
+                                                    class=" form-control" autocomplete="off" required="number"
+                                                    required-allowing="float" />
+                                                <label for="size"> Size/Width </label>
+                                            </div>
 
-                                            <div class="form-group has-float-label  wash">
-                                                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
-                                                    id="washTypeModalId" data-target="#washTypeSelectModal"
-                                                    style="border-radius: 5px;    padding-left: 31px;padding-right: 31px;">Wash
-                                                    Type</button>
-                                                @hasanyrole('Super Admin|Merch Admin')
-                                                    <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
-                                                        target="_blank"><i class="fa fa-plus"></i></a>
-                                                @endhasanyrole
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" id="qty_id" name="qty_id" placeholder="Enter Value"
+                                                    class=" form-control" autocomplete="off" required="number"
+                                                    required-allowing="float" />
+                                                <label for="qty_id"> Quantity </label>
                                             </div>
-                                            <div class="mb-3" id="show_selected_wash_type"></div>
-                                            <div class="form-group has-float-label  wash">
-                                                <h4>Size Group :</h4>
-                                                @hasanyrole('Super Admin|Merch Admin')
-                                                    <a href="{{ url('merch/setup/productsize') }}"
-                                                        class="btn btn-sm btn-info" target="_blank"><i
-                                                            class="fa fa-plus"></i></a>
-                                                @endhasanyrole
-                                            </div>
-                                            <div class="mb-3" id="show_selected_size"></div>
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-sm-3 " style="padding-top: 10px;" >
+                                    <div class="form-group has-float-label has-required">
+                                        <input type="date" class="report_date datepicker form-control"
+                                            id="report_from" name="send_date" placeholder="Y-m-d"
+                                            required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
+                                        <label for="send_date">Delevery Date</label>
+                                    </div>
+                                    <div class="form-group has-float-label select-search-group has-required sample-type" style="display: none;">
+                                        {{ Form::select('mr_sample_style[]', $sampleType, null, [
+                                            'id' => 'mr_sample_style',
+                                            'class' => 'form-control ',
+                                            'multiple',
+                                        ]) }}
+                                        <label for="mr_sample_style"> Sample Type </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="padding: 0px 15px">
+                                <div class="row  wash">
+                                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
+                                        id="washTypeModalId" data-target="#washTypeSelectModal"
+                                        style="border-radius: 5px;    padding-left: 31px;padding-right: 31px;">Wash
+                                        Type</button>
+                                    @hasanyrole('Super Admin|Merch Admin')
+                                        <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
+                                            target="_blank"><i class="fa fa-plus"></i></a>
+                                    @endhasanyrole
+                                </div>
+                                <div class="row mb-3 table-responsive overflow-auto" style="max-height: 150px;" id="show_selected_wash_type"></div>
+
+
+                                <div class="row wash ">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="fatchSizeGroup()"
+                                        style="border-radius: 5px;    padding-left: 31px;padding-right: 31px;">Size Group</button>
+                                    @hasanyrole('Super Admin|Merch Admin')
+                                        <a href="{{ url('merch/setup/productsize') }}"
+                                            class="btn btn-sm btn-info" target="_blank"><i
+                                                class="fa fa-plus"></i></a>
+                                    @endhasanyrole
+                                </div>
+                                <div class=" row mb-3 table-responsive  overflow-auto" style="max-height: 150px;" id="show_selected_size"></div>
+                            </div>
+                            <div class="form-group">
+                                <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
+                                    Save &nbsp;
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -414,7 +379,7 @@
         </div>
     </div>
 
-    <!-- Select Wash Data  -->
+    <!-- start Select Wash Data  -->
 
     <div class="modal fade" id="washTypeSelectModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
         <div class="modal-dialog modal-lg" role="document">
@@ -422,7 +387,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title">Wash Type</h4>
                 </div>
-                <div class="modal-body" style="padding:0 15px">
+                <div class="modal-body" style="padding:0 15px;max-height: 75vh;overflow: auto;">
                     <div class="row" id="washTypeModalBody" style="padding: 20px;"></div>
                 </div>
                 <div class="modal-footer">
@@ -432,8 +397,88 @@
             </div>
         </div>
     </div>
+    <!-- End Select Wash Data  -->
+
+    <!-- Start Select size Group  -->
+    <div class="modal fade" id="sizeGroupSelectModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Size Group Add</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" >
+                    <div class="row" id="sizeGroupModalBody" ></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Select size Group  -->
     @push('js')
         <script type="text/javascript">
+            function fatchSizeGroup(){
+                var buyer = $("#buyer").val();
+                var mr_style_stl_id=$("#mr_style").val();
+                if (buyer == ""&&mr_style_stl_id=="") {
+                    $.notify("select Buyer and style!", 'error');
+                } else {
+                    var prd_type_id = $("#prd_type_id").val();
+                    if (prd_type_id == "") {
+                        $.notify("Please select Product Type first!", 'error');
+                    } else {
+                        $('#sizeGroupSelectModal').modal('show');
+                        $.ajax({
+                            url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
+                                prd_type_id,
+                            type: 'get',
+                            dataType: 'json',
+                            success: function(data) {
+                                $('#sizeGroupModalBody').html(data);
+                            },
+                            error: function() {
+                                console.log('failed...');
+                            }
+                        });
+                    }
+                }
+
+            }
+            var sgmodal = $("#sizeGroupSelectModal");
+            $("body").on("click", "#sizeGroupModalDone", function(e) {
+                //-------- modal actions ------------------
+
+                var s = sgmodal.find('.modal-body input[type=radio]:checked').val();
+                if(typeof s !== "undefined"){
+                    var mr_style_stl_id=$("#mr_style").val();
+                    var selected_sizes = sgmodal.find('.modal-body input[type=radio]:checked').val();
+                    var selected_size_names = sgmodal.find('.modal-body input[type=radio]:checked').next().text();
+                    console.log(selected_sizes,'fuad',mr_style_stl_id);
+                    $.ajax({
+                        type: 'POST',
+                        url: '{{ url("merch/orders/sizeGroupAdd") }}',
+                        data: {'mr_product_size_group_id':selected_sizes,'mr_style_stl_id':mr_style_stl_id},
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        success: function(response)
+                        {
+                            $.notify(response.message, response.type);
+                            if(response.type === 'success'){
+                                sgmodal.modal('hide');
+                                Consumption_data(mr_style_stl_id)
+                            }
+
+                        },
+                        error: function (reject) {
+                            alert('failed...');
+                        }
+                    });
+                }else{
+                $.notify('Please select size group', 'error');
+                }
+            });
             function checkQty() {
                 var quantity = $("#qty_id").val();
                 if (quantity) {
@@ -512,6 +557,39 @@
 
             // Consumption
 
+            function Consumption_data(mr_style){
+
+                $.ajax({
+                    url: '{{ url('merch/sample/sample_requisition_consumption') }}',
+                    type: 'get',
+                    dataType: 'json',
+                    data: {
+                        mr_style: mr_style
+                    },
+                    success: function(data) {
+                        $("#buyer").val(data.mr_buyer_b_id).change();
+                        $("#mr_brand_br_id").val(data.mr_brand_br_id).change();
+                        $("#prd_type_id").val(data.prd_type_id).change();
+                        $("#gmt_id").val(data.gmt_id).change();
+                        $("#se_id").val(data.mr_season_se_id).change();
+                        $("#smv").val(data.stl_smv).change();
+                        $("input[name=color]").val(data.color);
+                        $("input[name=size]").val(data.size);
+                        $("#Supplier_id").val(data.supplier).change();
+                        $("#artical_id").val(data.artical).change();
+                        $("#artical_id").val(data.artical).change();
+                        $("#s_type").val('').change();
+                        $('.sample-type').hide();
+                        $("#show_selected_wash_type").html(data.viewRender);
+                        $("#show_selected_size").html(data.viewRendersize);
+                    },
+                    error: function(xhr) {
+                        console.log(xhr);
+                    }
+                });
+
+            }
+
             $(document).ready(function() {
 
                 $('#dataTables').DataTable({
@@ -520,34 +598,7 @@
 
                 //Composition search
                 $("body").on('change', ".styles", function() {
-                    $.ajax({
-                        url: '{{ url('merch/sample/sample_requisition_consumption') }}',
-                        type: 'get',
-                        dataType: 'json',
-                        data: {
-                            mr_style: $(this).val()
-                        },
-                        success: function(data) {
-                            $("#buyer").val(data.mr_buyer_b_id).change();
-                            $("#mr_brand_br_id").val(data.mr_brand_br_id).change();
-                            $("#prd_type_id").val(data.prd_type_id).change();
-                            $("#gmt_id").val(data.gmt_id).change();
-                            $("#se_id").val(data.mr_season_se_id).change();
-                            $("#smv").val(data.stl_smv).change();
-                            $("input[name=color]").val(data.color);
-                            $("input[name=size]").val(data.size);
-                            $("#Supplier_id").val(data.supplier).change();
-                            $("#artical_id").val(data.artical).change();
-                            $("#artical_id").val(data.artical).change();
-                            $("#s_type").val('').change();
-                            $('.sample-type').hide();
-                            $("#show_selected_wash_type").html(data.viewRender);
-                            $("#show_selected_size").html(data.viewRendersize);
-                        },
-                        error: function(xhr) {
-                            console.log(xhr);
-                        }
-                    });
+                    Consumption_data($(this).val())
                 });
 
                 // Supplier wise artical select

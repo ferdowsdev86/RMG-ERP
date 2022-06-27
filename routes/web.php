@@ -67,14 +67,15 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::get('user/change-password', 'Hr\Adminstrator\UserController@password');
 	Route::post('user/change-password', 'Hr\Adminstrator\UserController@changePassword');
 
-	@include 'modules/hr.php';
-	@include 'modules/merchandising.php';
-	@include 'modules/commercial.php';
-	@include 'modules/store.php';
+	include('modules/hr.php');
+	include('modules/merchandising.php');
+	include('modules/commercial.php');
+	include('modules/store.php');
 
 });
 
 Route::get('test-check', 'TestXYZController@rfidUpdate');
+Route::get('test-php-info', 'TestXYZController@phpInfoCheck');
 
 Route::get('test-mail', 'TestController@testMail');
 

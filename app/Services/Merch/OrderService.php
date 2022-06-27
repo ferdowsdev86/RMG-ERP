@@ -1,0 +1,260 @@
+<?php
+
+namespace App\Services\Merch;
+
+use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\OrderEntry;
+use App\Notifications\Merch\StyleCostingApprovalNotification;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Repository\Merch\OrderRepository;
+use App\User;
+use DB, Validator, Image;
+use Illuminate\Support\Facades\Cache;
+
+class OrderService
+{
+	protected $orderRepository;
+    public function __construct(OrderRepository $orderRepository)
+    {
+        $this->orderRepository = $orderRepository;
+    }
+
+    public function orderCostingStore($request)
+    {
+        $data['type'] = 'success';
+        DB::beginTransaction();
+        try {
+            $input = $request->all();
+            $order = OrderEntry::findOrFail($input['order_id']);
+            // dd($input);
+            // costing create or update
+            $bomCosting = [];
+            if(count($request->fabric_bom) > 0 && count($request->trims_bom) > 0){
+                $bomCosting = array_merge($request->fabric_bom, $request->trims_bom);
+            }else if(count($request->fabric_bom) > 0){
+                $bomCosting = $request->fabric_bom;
+            }else if(count($request->trims_bom) > 0){
+                $bomCosting = $request->trims_bom;
+            }
+
+            $this->orderCostingProcess($bomCosting, $order->order_id);
+            // remove costing
+            if(isset($input['remove_bom']) && count($input['remove_bom']) > 0){
+                $costingIds = array_columninp($ut['remove_bom'], 'id');
+                $this->orderRepository->removeSingleCosting($costingIds, $order->order_id);
+            }
+            // special operation create or update
+            $this->orderSpOperationProcess($request->spOper, $order->order_id);
+            // other costing create or update
+            $otherCosting = [];
+            $otherCosting = array_merge($request->summary, $request->commission);
+            $otherCosting['net_fob'] = $request->to_summary['net_fob'];
+            $otherCosting['buyer_fob'] = $request->to_summary['buyer_fob'];
+            $otherCosting['agent_fob'] = $request->to_summary['agent_fob'];
+            $otherCosting['updated_by'] = auth()->user()->id;
+            unset($otherCosting['fabric_bom'], $otherCosting['trims_bom']);
+
+            $this->orderRepository->orderOtherCostStore($otherCosting, $order->order_id);
+            // type approval process
+            $this->orderUpdateProcess($order, $request->type);
+            
+            DB::commit();
+            $data['message'] = "Order Successfully Created";
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    public function orderCostingProcess($data, $orderId)
+    {
+        if(count($data) > 0){
+            $updateCosting = [];
+            $insertCosting = [];
+            // get style wise costing
+            foreach ($data as $key => $value) {
+                $value['order_id'] = $orderId;
+                $value['mr_material_category_mcat_id'] = $value['mcat_id'];
+
+                // color
+                $value['clr_id'] = '';
+                if($value['color'] != null){
+                    if(isset($value['color']['id']) && $value['color']['id'] != 0 && $value['color']['id'] != ''){
+                        $value['clr_id'] = $value['color']['id'];
+                    }
+                }
+
+                // supplier
+                $value['mr_supplier_sup_id'] = '';
+                if($value['supplier'] != null){
+                    if(isset($value['supplier']['id']) && $value['supplier']['id'] != 0 && $value['supplier']['id'] != ''){
+                        $value['mr_supplier_sup_id'] = $value['supplier']['id'];
+                    }
+                }
+
+                // article
+                $value['mr_article_id'] = '';
+                if($value['article'] != null){
+                    if(isset($value['article']['id']) && $value['article']['id'] != 0 && $value['article']['id'] != ''){
+                        $value['mr_article_id'] = $value['article']['id'];
+                    }
+                }
+
+                // uom
+                $value['uom'] = '';
+                if($value['unit_of_measurement'] != null){
+                    if(isset($value['unit_of_measurement']['measurement_name']) && $value['unit_of_measurement']['measurement_name'] != 0 && $value['unit_of_measurement']['measurement_name'] != ''){
+                        $value['uom'] = $value['unit_of_measurement']['measurement_name'];
+                    }
+                }
+
+                $value['sl'] = $key+1;
+                // $value['precost_value'] = $value['total'];
+                unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty']);
+
+                if(isset($value['id'])){
+                    // update
+                    $value['updated_by'] = auth()->user()->id;
+                    $updateCosting[] =
+                    [
+                        'data' => $value,
+                        'keyval' => $value['id']
+                    ];
+
+                }else{
+                    // insert
+                    $value['created_by'] = auth()->user()->id;
+                    $insertCosting[] =$value;
+                }
+            }
+            
+            if(count($insertCosting) > 0){
+                $this->orderRepository->bomNcostStore($insertCosting);
+            }
+
+            if(count($updateCosting) > 0){
+                (new QueryExtra)
+                ->table('mr_order_bom_costing_booking')
+                ->whereKey('id')
+                ->bulkup($updateCosting);
+            }
+
+        }
+    }
+
+    public function orderSpOperationProcess($data, $orderId)
+    {
+        if(count($data) > 0){
+            $updateOpCost = [];
+            $insertOpCost = [];
+            
+            foreach ($data as $key => $value) {
+                $sp = [
+                    'mr_order_entry_order_id' => $orderId,
+                    'mr_operation_opr_id' => $value['opr_id']??$value['mr_operation_opr_id'],
+                    'opr_type' => $value['opr_type'],
+                    'uom' => isset($value['uom'])?$value['uom']:$value['uom_name'],
+                    'unit_price' => $value['unit_price']
+                ];
+                
+                if(isset($value['order_op_id'])){
+                    // update
+                    $updateOpCost[] =
+                    [
+                        'data' => $sp,
+                        'keyval' => $value['order_op_id']
+                    ];
+                }else{
+                    // insert
+                    $insertOpCost[] =$sp;
+                }
+            }
+
+            if(count($insertOpCost) > 0){
+                $this->orderRepository->oprNCostStore($insertOpCost);
+            }
+
+            if(count($updateOpCost) > 0){
+                (new QueryExtra)
+                ->table('mr_order_operation_n_cost')
+                ->whereKey('order_op_id')
+                ->bulkup($updateOpCost);
+            }
+        }
+        
+    }
+
+    public function orderUpdateProcess($order, $type)
+    {
+        if($order->bom_status == null || $order->bom_status == 0){
+            $order->update(['bom_status' => 1]);
+            $this->orderRepository->tnaBomStore($order->order_id);
+        }
+        if($type == 'approval' && $order->costing_status == 0){
+            $this->orderProcessForApproval($order);
+        }
+    }
+
+    public function orderProcessForApproval($order)
+    {
+        $getProcess = OrderEntry::getCostingProcess();
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $order->update(['costing_status' => 2]);
+            $firstStage = $getProcess->active_process[0];
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'order_costing',
+                'description' => 'Order Costing Approval',
+                'subject_type' => 'App\Models\Merch\OrderEntry',
+                'subject_id' => $order->order_id,
+                'causer_type' => 'App\User',
+                // 'causer_id' => auth()->user()->id,
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+            $buyer = (isset($getBuyer[$order->mr_buyer_b_id]) ? $getBuyer[$order->mr_buyer_b_id]->b_name : '');
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'order_costing';
+            $mail_notification_data['mail_subject'] = 'Buyer '.$buyer.' Order Costing Approval Notification - '.$order->order_code;
+            $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$order->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
+             pending for approval process. Please kindly click the below button to complete the approval process.';
+            
+            $notified_users = [];
+
+            // dd($mail_notification_data);
+            $users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
+                $q->where([['mr_team_id',$order->style->mr_team_id],['team_lead',1]]);
+            })->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
+                    $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            MrCommonApproval::insertOrIgnore($approval);
+            
+            Cache::forget('typewise_approval_count');
+        }else{
+            $order->update(['costing_status' => 1]);
+        }
+        $this->orderRepository->tnaCostingStore($order->order_id);
+        
+    }
+
+    public function removeStlCosting($orderId)
+    {
+        $this->orderRepository->deleteStlCosting($orderId);
+        $this->orderRepository->deleteStlSpOpr($orderId);
+        $this->orderRepository->deleteStlOtherCosting($orderId);
+    }
+}

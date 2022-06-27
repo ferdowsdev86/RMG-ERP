@@ -40,7 +40,7 @@
         
     </style>
 </head>
-<body class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom') sidebar-main-menu @endif">
+<body class="@if(request()->segment(3) =='bom' || request()->segment(2) =='style-costing'  || request()->segment(2) =='order-costing' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom') sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">
@@ -54,7 +54,7 @@
             <!-- Sidebar  -->
             <div class="iq-sidebar">
               <input type="hidden" value="{{ url('/') }}" id="base_url">
-                <div class="iq-sidebar-logo d-flex">
+                <div class="iq-sidebar-logo d-flex justify-content-between">
                    <a href="{{ url('/') }}">
                    <img src="{{ asset('images/mbm-logo-w.png') }}" class="img-fluid" alt="MBM">
                    </a>
@@ -103,9 +103,9 @@
                             <a href="#" class="iq-waves-effect" id="btnFullscreen"  data-toggle="tooltip" data-placement="right" title="" data-original-title="Window FullScreen" ><i class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
                          </div>
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                            <ul class="navbar-nav ml-auto navbar-list">
-
-                            </ul>
+                           @if(auth()->user()->employee)
+                           @include('merch.common.notification-icon')
+                           @endif
                          </div>
 
                          <ul class="navbar-list">

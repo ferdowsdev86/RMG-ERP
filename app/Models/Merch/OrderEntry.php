@@ -15,7 +15,7 @@ class OrderEntry extends Model
     protected $primaryKey = 'order_id';
     protected $fillable = ['order_code', 'res_id', 'unit_id', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 
     'mr_season_se_id', 'mr_style_stl_id', 'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 
-    'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id','tna_status'];
+    'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id','tna_status','mr_team_id'];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
     protected static $costing_process = ['module'=>'Merchandising', 'name'=>'Order Costing Approval'];
@@ -32,6 +32,17 @@ class OrderEntry extends Model
     public static function orders()
     {
         return OrderEntry::all();
+    }
+
+    public static function getOrderIdWiseOrderInfo($id, $selectedField)
+    {
+        $query = DB::table("mr_order_entry")
+            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->where("order_id", $id);
+        if($selectedField != 'all'){
+            $query->select($selectedField);
+        }
+        return $query->first();
     }
 
     public  function style()
@@ -113,15 +124,22 @@ class OrderEntry extends Model
     public static function getOrderListWithStyleResIdWise($resId=null)
     {
         $team = login_user_team();
-        $query = OrderEntry::with('style');
+        $query = OrderEntry::with('style')
+        ->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         if(!$team->isEmpty())
         {
             $query->whereHas('style',function($q) use ($team){
-                $q->whereIn('mr_team_id',$team);
+                $q->whereIn('mr_team_id',$team)->orWhere('mr_team_id', null);
             });
-        }else{
-            $query->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         }
+        // if(!$team->isEmpty())
+        // {
+        //     $query->whereHas('style',function($q) use ($team){
+        //         $q->whereIn('mr_team_id',$team)->orWhereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        //     });
+        // }else{
+        //     $query->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        // }
         if($resId != null){
             $query->where('res_id', $resId);
         }

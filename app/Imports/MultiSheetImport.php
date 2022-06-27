@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Imports\Merch;
+namespace App\Imports;
 
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Merch\CostTemplateCosting;
 use App\Models\Merch\CostTemplateOpr;
 use App\Models\Merch\CostTemplateSummary;
+use DB;
 
 class CostTemplate extends Model
 {
@@ -45,5 +46,14 @@ class CostTemplate extends Model
             'stl_id' => $value['stl_id'],
             'created_by' => auth()->user()->id,
         ])->id;
+    }
+
+    public static function getTemplateIdWiseTemplateInfo($id)
+    {
+        $query = DB::table("mr_cost_template")
+            ->select('id as stl_id', 'name as stl_no')
+            ->where("id", $id);
+            
+        return $query->first();
     }
 }

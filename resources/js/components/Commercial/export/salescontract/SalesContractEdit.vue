@@ -1,0 +1,206 @@
+<template>
+    <div>
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <b>Contract Information</b>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered">
+                    <tr class="border-bottom-none">
+                        <th class="border-right-none">Buyer</th>
+                        <td class="border-left-none">
+                            {{ resultData.sales.b_name }}
+                        </td>
+                        <th class="border-right-none margin-right">
+                            Export LC / Contract No
+                        </th>
+                        <td class="border-right-none">
+                            {{ resultData.sales.lc_contract_no }}
+                        </td>
+                        <th class="border-right-none">Contract Qty</th>
+                        <td class="border-left-none">
+                            {{ resultData.total_qty }}
+                        </td>
+                        <th class="border-right-none">Export Type</th>
+                        <td>{{ resultData.sales.lc_contract_type }}</td>
+                    </tr>
+                    <tr class="">
+                        <th class="border-right-none">Unit</th>
+                        <td class="border-left-none">
+                            {{ resultData.sales.hr_unit_name }}
+                        </td>
+                        <th class="border-right-none margin-right">
+                            Contract Source
+                        </th>
+                        <td class="border-right-none">
+                            {{ resultData.sales.contract_no_by }}
+                        </td>
+                        <th class="border-right-none">Contract Value</th>
+                        <td class="border-left-none">
+                            {{ resultData.total_value }}
+                        </td>
+                        <th class="border-right-none">Contract Issue Date</th>
+                        <td>{{ resultData.sales.contract_issue_date }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <b>Bank Information</b>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group has-required has-float-label">
+                            <v-select
+                                class="select-data"
+                                v-model="inputField.file"
+                                :options="resultData.file"
+                                label="file_no"
+                                :reduce="(file_no) => file_no.id"
+                                placeholder="Choose File..."
+                            ></v-select>
+
+                            <label for="file">File</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group has-required has-float-label">
+                            <v-select
+                                class="select-data"
+                                v-model="inputField.supplier_bank"
+                                :options="resultData.bank"
+                                label="bank_name"
+                                :reduce="(bank_name) => bank_name.id"
+                                placeholder="Choose Bank..."
+                            ></v-select>
+
+                            <label for="country"> Supplier Bank </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group has-required has-float-label">
+                            <v-select
+                                class="select-data"
+                                v-model="inputField.buyer_bank"
+                                :options="resultData.bank"
+                                label="bank_name"
+                                :reduce="(bank_name) => bank_name.id"
+                                placeholder="Choose Bank..."
+                            ></v-select>
+                            <label for="country">Lean Bank</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="row">
+                            <div class="col-6">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <input
+                                        type="number"
+                                        v-model="inputField.value"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter Value"
+                                    />
+
+                                    <label for="country">Value</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <v-select
+                                        class="select-data"
+                                        v-model="inputField.currency"
+                                        :options="
+                                            Object.values(
+                                                resultData.currency_mode
+                                            )
+                                        "
+                                        label="label"
+                                        placeholder="Choose Currency..."
+                                        :reduce="(label) => label.key"
+                                    ></v-select>
+
+                                    <label for="country">Currency</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="submit-invoice invoice-save-btn pull-right">
+                            <button
+                                type="button"
+                                @click="save"
+                                class="btn btn-outline-success"
+                            >
+                                <i class="fa fa-save"></i> Save
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /.page-content -->
+</template>
+
+<script>
+export default {
+    name: "SalesContractEdit",
+    data() {
+        return {
+            resultData: [],
+            inputField: {
+                file: null,
+                buyer_bank: null,
+                supplier_bank: null,
+                value: null,
+                currency: null,
+            },
+        };
+    },
+
+    props: ["data"],
+
+    mounted() {
+        this.inputField.file = this.resultData.sales.file_no_id;
+        this.inputField.supplier_bank = this.resultData.sales.btb_bank_id
+            ? parseInt(this.resultData.sales.btb_bank_id)
+            : null;
+        this.inputField.buyer_bank = this.resultData.sales.lc_open_bank_id
+            ? parseInt(this.resultData.sales.lc_open_bank_id)
+            : null;
+        this.inputField.value = this.resultData.sales.initial_value;
+        this.inputField.currency = this.resultData.sales.currency_type;
+    },
+    created() {
+        this.resultData = this.data;
+        this.inputField.id = this.resultData.sales.id;
+    },
+    computed: {},
+    methods: {
+        save() {
+            try {
+                axios
+                    .post(
+                        "/commercial/export/sales_contract/insert_bank_and_file_data",
+                        this.inputField
+                    )
+                    .then((response) => {
+                        $.notify(response.data.message, response.data.type);
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+    },
+};
+</script>

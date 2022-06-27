@@ -1,0 +1,50 @@
+<div class="panel">
+    <div class="panel-body"> 
+        <div id="report_section" class="report_section">
+            <div class="top_summery_section">
+                <div class="page-header">
+
+                    <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
+                        @php
+                            $totalCol = count($input['columns']) + 1;
+                        @endphp
+                        <tr>
+                            <td colspan="{{ $totalCol }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ ucwords(str_replace('_',' ',$input['report_type'])).' Report' }} </h4> </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="content_list_section">
+                <table class="table table-bordered table-hover table-head" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+                    <thead style="font-weight: bold; font-size:14px; text-align: center;">
+                        <tr>
+                            <th style="border:1px solid #ccc !important;">SL</th>
+                            @foreach($input['columns'] as $col)
+                                <th style="border:1px solid #ccc !important;">{{ ucwords(str_replace('_',' ',$col['name'])) }}</th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @php $i = 0; @endphp
+                    @if(count($data) > 0)
+                        @foreach($data as $d)
+                            <tr>
+                                <td style="border:1px solid #ccc !important;"> {{ ++$i }} </td>
+                                @foreach($input['columns'] as $col)
+                                <td style="border:1px solid #ccc !important;">
+                                    @php
+                                        $cols = $col['name'];
+                                    @endphp
+                                    {{ $d->$cols }}
+                                </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    @endif
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

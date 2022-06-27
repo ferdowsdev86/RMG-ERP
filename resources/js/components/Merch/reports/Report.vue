@@ -199,9 +199,7 @@
                                 class="report-section-fixed"
                                 v-on:scroll="onScroll"
                             >
-                                <div v-html="getData.view">
-
-                                </div>
+                                <div v-html="getData.view"></div>
                             </div>
                         </div>
                     </div>
@@ -710,196 +708,264 @@
                                     <template
                                         v-for="(
                                             reservation, yearmonth
-                                        ) in resultData.data">
-                                        <template v-if="typeof yearmonth !== 'undefined'">
-                                        <tr>
-                                            <td
-                                                v-html="yearMonth(yearmonth)"
-                                                rowspan="3"
-                                                style="font-weight: bold"
-                                            ></td>
-                                            <td style="font-weight: bold">
-                                                Reserve&nbsp;:
-                                            </td>
-                                            <td
-                                                v-for="(
-                                                    buyer, byr
-                                                ) in resultData.buyers"
-                                                :key="byr"
-                                                style="text-align: center"
-                                            >
-                                                <div v-if="reservation[buyer]">
-                                                    {{
-                                                        reservation[buyer]
-                                                            .total_res_qty
-                                                    }}
-                                                </div>
-                                                <div v-else>0</div>
-                                            </td>
-                                            <td
-                                                style="
-                                                    font-weight: bold;
-                                                    color: red;
-                                                    text-align: center;
-                                                "
-                                            >
-                                                <div
-                                                    v-if="
-                                                        resultData.totalRes[
-                                                            yearmonth
-                                                        ]
-                                                    "
-                                                >
-                                                    {{
-                                                        resultData.totalRes[
-                                                            yearmonth
-                                                        ].totalQty
-                                                    }}
-                                                </div>
-                                                <div v-else>0</div>
-                                            </td>
-                                            <td
-                                                rowspan="3"
-                                                style="
-                                                    text-align: center;
-                                                    font-weight: bold;
-                                                "
-                                            >
-                                                <div
-                                                    v-if="
-                                                        resultData
-                                                            .total_capacity
-                                                            .quantity
-                                                    "
-                                                >
-                                                    {{
-                                                        resultData
-                                                            .total_capacity
-                                                            .quantity
-                                                    }}
-                                                </div>
-                                                <div v-else>0</div>
-                                            </td>
-                                            <td
-                                                v-html="
-                                                    capacityUtilised(yearmonth)
-                                                "
-                                                rowspan="3"
-                                                style="
-                                                    text-align: center;
-                                                    font-weight: bold;
-                                                "
-                                            ></td>
-                                            <td
-                                                style="
-                                                    font-weight: bold;
-                                                    color: red;
-                                                    text-align: center;
-                                                "
-                                            >
-                                                <div
-                                                    v-if="
-                                                        resultData.totalRes[
-                                                            yearmonth
-                                                        ]
-                                                    "
-                                                >
-                                                    {{
-                                                        resultData.totalRes[
-                                                            yearmonth
-                                                        ].totalsah
-                                                    }}
-                                                </div>
-                                                <div v-else>0</div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td style="font-weight: bold">
-                                                Placed&nbsp;:
-                                            </td>
-                                            <td
-                                                v-for="(
-                                                    buyer, byr
-                                                ) in resultData.buyers"
-                                                :key="byr"
-                                                style="text-align: center"
-                                            >
-                                                <div
+                                        ) in resultData.data"
+                                    >
+                                        <template
+                                            v-if="
+                                                typeof yearmonth !== 'undefined'
+                                            "
+                                        >
+                                            <tr>
+                                                <td
                                                     v-html="
-                                                        buyOrder(
-                                                            buyer,
-                                                            yearmonth
-                                                        )
+                                                        yearMonth(yearmonth)
                                                     "
-                                                ></div>
-                                            </td>
-                                            <td
-                                                style="
-                                                    font-weight: bold;
-                                                    color: red;
-                                                    text-align: center;
-                                                "
-                                            >
-                                                <div
-                                                    v-if="
-                                                        resultData.totalRes[
-                                                            yearmonth
-                                                        ]
+                                                    rowspan="3"
+                                                    style="font-weight: bold"
+                                                ></td>
+                                                <td style="font-weight: bold">
+                                                    Reserve&nbsp;:
+                                                </td>
+                                                <td
+                                                    v-for="(
+                                                        buyer, byr
+                                                    ) in resultData.buyers"
+                                                    :key="byr"
+                                                    style="text-align: center"
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            reservation[buyer]
+                                                        "
+                                                    >
+                                                        {{
+                                                            reservation[buyer]
+                                                                .total_res_qty
+                                                        }}
+                                                    </div>
+                                                    <div v-else>0</div>
+                                                </td>
+                                                <td
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: red;
+                                                        text-align: center;
                                                     "
                                                 >
                                                     <div
+                                                        v-if="
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ]
+                                                        "
+                                                    >
+                                                        {{
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ].totalQty
+                                                        }}
+                                                    </div>
+                                                    <div v-else>0</div>
+                                                </td>
+                                                <td
+                                                    rowspan="3"
+                                                    style="
+                                                        text-align: center;
+                                                        font-weight: bold;
+                                                    "
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            resultData
+                                                                .total_capacity
+                                                                .quantity
+                                                        "
+                                                    >
+                                                        {{
+                                                            resultData
+                                                                .total_capacity
+                                                                .quantity
+                                                        }}
+                                                    </div>
+                                                    <div v-else>0</div>
+                                                </td>
+                                                <td
+                                                    v-html="
+                                                        capacityUtilised(
+                                                            yearmonth
+                                                        )
+                                                    "
+                                                    rowspan="3"
+                                                    style="
+                                                        text-align: center;
+                                                        font-weight: bold;
+                                                    "
+                                                ></td>
+                                                <td
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: red;
+                                                        text-align: center;
+                                                    "
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ]
+                                                        "
+                                                    >
+                                                        {{
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ].totalsah
+                                                        }}
+                                                    </div>
+                                                    <div v-else>0</div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-weight: bold">
+                                                    Placed&nbsp;:
+                                                </td>
+                                                <td
+                                                    v-for="(
+                                                        buyer, byr
+                                                    ) in resultData.buyers"
+                                                    :key="byr"
+                                                    style="text-align: center"
+                                                >
+                                                    <div
                                                         v-html="
-                                                            totalBuyOrder(
+                                                            buyOrder(
+                                                                buyer,
                                                                 yearmonth
                                                             )
                                                         "
                                                     ></div>
-                                                </div>
-                                            </td>
-
-                                            <td
-                                                style="
-                                                    font-weight: bold;
-                                                    color: red;
-                                                    text-align: center;
-                                                "
-                                            >
-                                                <div
-                                                    v-html="
-                                                        totalOrderSah(yearmonth)
+                                                </td>
+                                                <td
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: red;
+                                                        text-align: center;
                                                     "
-                                                ></div>
-                                            </td>
-                                        </tr>
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ]
+                                                        "
+                                                    >
+                                                        <div
+                                                            v-html="
+                                                                totalBuyOrder(
+                                                                    yearmonth
+                                                                )
+                                                            "
+                                                        ></div>
+                                                    </div>
+                                                </td>
 
-                                        <tr style="background-color: #dedede">
-                                            <td
+                                                <td
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: red;
+                                                        text-align: center;
+                                                    "
+                                                >
+                                                    <div
+                                                        v-html="
+                                                            totalOrderSah(
+                                                                yearmonth
+                                                            )
+                                                        "
+                                                    ></div>
+                                                </td>
+                                            </tr>
+
+                                            <tr
                                                 style="
-                                                    font-weight: bold;
-                                                    color: black;
-                                                    border: 1px solid #ccc;
+                                                    background-color: #dedede;
                                                 "
-                                            >
-                                                Balance&nbsp;:
-                                            </td>
-                                            <template
-                                                v-for="(
-                                                    buyer, byr
-                                                ) in resultData.buyers"
                                             >
                                                 <td
-                                                    v-if="reservation[buyer]"
-                                                    :style="
-                                                        balanceStyleCSS(
-                                                            reservation,
-                                                            buyer,
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: black;
+                                                        border: 1px solid #ccc;
+                                                    "
+                                                >
+                                                    Balance&nbsp;:
+                                                </td>
+                                                <template
+                                                    v-for="(
+                                                        buyer, byr
+                                                    ) in resultData.buyers"
+                                                >
+                                                    <td
+                                                        v-if="
+                                                            reservation[buyer]
+                                                        "
+                                                        :style="
+                                                            balanceStyleCSS(
+                                                                reservation,
+                                                                buyer,
+                                                                yearmonth
+                                                            )
+                                                        "
+                                                        v-html="
+                                                            balanceData(
+                                                                reservation,
+                                                                buyer,
+                                                                yearmonth
+                                                            )
+                                                        "
+                                                    ></td>
+                                                    <td
+                                                        v-else
+                                                        style="
+                                                            text-align: center;
+                                                            color: black;
+                                                            font-weight: bold;
+                                                        "
+                                                    ></td>
+                                                </template>
+
+                                                <td
+                                                    v-if="
+                                                        resultData.totalRes[
                                                             yearmonth
-                                                        )
+                                                        ]
+                                                    "
+                                                    :style="
+                                                        balanceCSS(yearmonth)
                                                     "
                                                     v-html="
-                                                        balanceData(
-                                                            reservation,
-                                                            buyer,
+                                                        xbalanceData(yearmonth)
+                                                    "
+                                                ></td>
+                                                <td
+                                                    v-else
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: black;
+                                                        text-align: center;
+                                                    "
+                                                ></td>
+
+                                                <td
+                                                    v-if="
+                                                        resultData.totalRes[
+                                                            yearmonth
+                                                        ]
+                                                    "
+                                                    :style="
+                                                        SahBalanceCSS(yearmonth)
+                                                    "
+                                                    v-html="
+                                                        SahBalanceData(
                                                             yearmonth
                                                         )
                                                     "
@@ -907,53 +973,12 @@
                                                 <td
                                                     v-else
                                                     style="
-                                                        text-align: center;
-                                                        color: black;
                                                         font-weight: bold;
+                                                        color: black;
+                                                        text-align: center;
                                                     "
                                                 ></td>
-                                            </template>
-
-                                            <td
-                                                v-if="
-                                                    resultData.totalRes[
-                                                        yearmonth
-                                                    ]
-                                                "
-                                                :style="balanceCSS(yearmonth)"
-                                                v-html="xbalanceData(yearmonth)"
-                                            ></td>
-                                            <td
-                                                v-else
-                                                style="
-                                                    font-weight: bold;
-                                                    color: black;
-                                                    text-align: center;
-                                                "
-                                            ></td>
-
-                                            <td
-                                                v-if="
-                                                    resultData.totalRes[
-                                                        yearmonth
-                                                    ]
-                                                "
-                                                :style="
-                                                    SahBalanceCSS(yearmonth)
-                                                "
-                                                v-html="
-                                                    SahBalanceData(yearmonth)
-                                                "
-                                            ></td>
-                                            <td
-                                                v-else
-                                                style="
-                                                    font-weight: bold;
-                                                    color: black;
-                                                    text-align: center;
-                                                "
-                                            ></td>
-                                        </tr>
+                                            </tr>
                                         </template>
                                     </template>
                                 </table>
@@ -1042,9 +1067,7 @@
                                 class="report-section-fixed"
                                 v-on:scroll="onScroll"
                             >
-                                <div v-html="getData.view">
-
-                                </div>
+                                <div v-html="getData.view"></div>
                             </div>
                         </div>
                     </div>
@@ -2815,7 +2838,6 @@ export default {
             return year + month;
         },
         capacityUtilised(yearmonth) {
-
             var capacity_utilised = 0;
 
             var total_capacity = this.resultData.total_capacity.quantity ?? 0;
@@ -2823,9 +2845,13 @@ export default {
                 var yermon = this.yrmn(yearmonth);
                 var total_buy_order_placed = 0;
                 Object.values(this.resultData.buyers).forEach((val) => {
-
-                    if (this.resultData.order[yermon][val]) {
-                        var buy_order = this.resultData.order[yermon][val].order_qty ?? 0;
+                    if (typeof this.resultData.order[yermon] !== "undefined") {
+                        var buy_order =
+                            typeof this.resultData.order[yermon][val] !==
+                            "undefined"
+                                ? this.resultData.order[yermon][val]
+                                      .order_qty ?? 0
+                                : 0;
                         total_buy_order_placed += parseInt(buy_order);
                     }
                 });
@@ -2839,8 +2865,11 @@ export default {
         buyOrder(buyer, yearmonth) {
             var yermon = this.yrmn(yearmonth);
             var buy_order = 0;
-            if (this.resultData.order[yermon][buyer]) {
-                buy_order = this.resultData.order[yermon][buyer].order_qty ?? 0;
+            if (typeof this.resultData.order[yermon] !== "undefined") {
+                buy_order =
+                    typeof this.resultData.order[yermon][buyer] !== "undefined"
+                        ? this.resultData.order[yermon][buyer].order_qty ?? 0
+                        : 0;
             }
             return buy_order;
         },
@@ -2849,9 +2878,12 @@ export default {
 
             var total_buy_order = 0;
             Object.values(this.resultData.buyers).forEach((val) => {
-                if (this.resultData.order[yermon][val]) {
+                if (typeof this.resultData.order[yermon] !== "undefined") {
                     var buy_order =
-                        this.resultData.order[yermon][val].order_qty ?? 0;
+                        typeof this.resultData.order[yermon][val] !==
+                        "undefined"
+                            ? this.resultData.order[yermon][val].order_qty ?? 0
+                            : 0;
                     total_buy_order += parseInt(buy_order);
                 }
             });
@@ -2891,8 +2923,11 @@ export default {
                 total_res_qty = reservation[buyer].total_res_qty ?? 0;
             }
             var yermon = this.yrmn(yearmonth);
-            if (this.resultData.order[yermon][buyer]) {
-                buy_order = this.resultData.order[yermon][buyer].order_qty ?? 0;
+            if (typeof this.resultData.order[yermon] !== "undefined") {
+                buy_order =
+                    typeof this.resultData.order[yermon][buyer] !== "undefined"
+                        ? this.resultData.order[yermon][buyer].order_qty ?? 0
+                        : 0;
             }
             balance = total_res_qty - buy_order;
             return balance;

@@ -423,7 +423,7 @@
                                 <div class="form-group file-zone ">
 
                                     <label> Tech-pack Upload </label>
-                                    <input type="file" name="techpack" id="techpack" data-validation="mime size"
+                                    <input multiple type="file" name="techpack" id="techpack" data-validation="mime size"
                                         data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
                                         data-validation-max-size="1M"
                                         data-validation-error-msg-size="You can not upload file larger than 1MB"
@@ -633,7 +633,7 @@
                     <h4 class="modal-title">Wash Type</h4>
                 </div>
                 <div class="modal-body" style="padding:0 15px">
-                    <div class="row" id="washTypeModalBody" style="padding: 20px;"></div>
+                    <div class="row" id="washTypeModalBody" style="padding: 20px;height: 450px; overflow: auto;"></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
@@ -1170,16 +1170,17 @@
                         var id = $(this).val();
 
                         if ($(this).prop("checked") == true && smvOperation.includes(id)) {
-                            data +=
+                            if(name !== 'Wash'){
+                                data +=
                                 '<div class="col text-center pr-2 pl-0"><div class="form-group has-float-label"><input type="text" id="opsmv_' +
                                 $(this).val() +
                                 '" name="operation_smv[]" placeholder="SMV" class=" form-control smv-calculate" autocomplete="off"  />';
-                            data += '<label for="opsmv_' + $(this).val() + '"> ' + $(this).data(
-                                'name') + ' </label>';
-                            data += '<input type="hidden" name="smv_opr_id[]" value="' + $(this).val() +
-                                '">';
-                            data += '</div></div>';
-
+                                data += '<label for="opsmv_' + $(this).val() + '"> ' + $(this).data(
+                                    'name') + ' </label>';
+                                data += '<input type="hidden" name="smv_opr_id[]" value="' + $(this).val() +
+                                    '">';
+                                data += '</div></div>';
+                            }
                         }
                     });
                     data += '</div>';

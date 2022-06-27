@@ -1610,6 +1610,7 @@ if(!function_exists('merchandise_approval_notification')){
     function merchandise_approval_notification()
     {
         $team = login_user_team();
+        $buyer_permission = auth()->user()->buyer_permissions();
         $notification = new \stdClass;
         $notification->style_costing_approval = [];
         $notification->order_costing_approval = [];
@@ -1617,9 +1618,14 @@ if(!function_exists('merchandise_approval_notification')){
         $getBuyer = buyer_by_id();
         $styleData = Style::with('process')
         ->whereHas('process')
-        ->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id')
-        ->whereIn('mr_team_id',$team)
-        ->where('costing_status', 2)->get();
+        ->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id');
+        if(!$team->isEmpty())
+        {
+            $styleData->whereIn('mr_team_id',$team);
+        }else{
+            $styleData->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        }
+        $styleData = $styleData->where('costing_status', 2)->get();
 
         if(!$styleData->isEmpty())
         {
@@ -1640,8 +1646,13 @@ if(!function_exists('merchandise_approval_notification')){
         ->whereHas('costing_process',function($q){
             $q->where('approval_name','order_costing');
         })
-        ->whereHas('style',function($q) use ($team){
-            $q->whereIn('mr_team_id',$team);
+        ->whereHas('style',function($q) use ($team,$buyer_permission){
+            if(!$team->isEmpty())
+            {
+                $q->whereIn('mr_team_id',$team);
+            }else{
+                $q->whereIn('mr_buyer_b_id', $buyer_permission);
+            }
         })
         ->where('costing_status', 2)
         ->select('order_id',  'costing_status', 'unit_change_status','order_code','mr_buyer_b_id')
@@ -1666,8 +1677,13 @@ if(!function_exists('merchandise_approval_notification')){
         ->whereHas('process',function($q){
             $q->where('approval_name','order_unit');
         })
-        ->whereHas('style',function($q) use ($team){
-            $q->whereIn('mr_team_id',$team);
+        ->whereHas('style',function($q) use ($team,$buyer_permission){
+            if(!$team->isEmpty())
+            {
+                $q->whereIn('mr_team_id',$team);
+            }else{
+                $q->whereIn('mr_buyer_b_id', $buyer_permission);
+            }
         })->where('unit_change_status', 1)
         ->select('order_id',  'costing_status', 'unit_change_status','order_code','mr_buyer_b_id')
         ->get();

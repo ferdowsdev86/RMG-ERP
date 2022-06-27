@@ -7,12 +7,12 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Repository\Merch\PoRepository;
-use DB, Validator, Excel, FastExcel;
-use Illuminate\Support\Facades\Cache;
+use Excel;
+use Validator;
 
 class PoService
 {
-	protected $po;
+    protected $po;
 
     public function __construct(PoRepository $po)
     {
@@ -22,62 +22,62 @@ class PoService
 
     public function pdfProcessNUpload($request)
     {
-    	$result['type'] = 'error';
-        if(isset($request->multi_file)){
+        $result['type'] = 'error';
+        if (isset($request->multi_file)) {
             $validator = Validator::make($request->all(), [
                 'size_color_file' => 'required|mimes:xlsx,pdf',
                 'purchase_order_file' => 'required|mimes:xlsx,pdf',
             ]);
-        }else{
+        } else {
             $validator = Validator::make($request->all(), [
-                'size_color_file' => 'required|mimes:xlsx,pdf'
+                'size_color_file' => 'required|mimes:xlsx,pdf',
             ]);
         }
-        
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
                 $result['message'] = $message;
             }
             return $result;
         }
-        
+
         try {
             $input = $request->all();
             // dd($input);
-	        if($request->file('size_color_file')){
-	        	
-	        	$extension = $request->size_color_file->getClientOriginalExtension();
-				if(in_array($extension, ['pdf', 'PDF'])){
-					$parser = new \Smalot\PdfParser\Parser();
-		            $pdf = $parser->parseFile($request->file('size_color_file'));
-		            $pages = $pdf->getPages();
+            if ($request->file('size_color_file')) {
 
-		            if($input['b_id'] == 68){
-		            	// purchase order file
-		                return $this->levisSizeBreakDownFormat($pages, $request);
-		            }else if($input['b_id'] == 47){
-		                return $this->hnmSizeBreakDownFormat($pages, $request);
-		            }else{
-		                $result['message'] = 'This layout is under construction, please PO Save Manual!';
-		            }
-				}else if(in_array($extension, ['xlsx', 'xls', 'XLSX', 'XLS'])){
-					$importSheets = Excel::toArray(new PoFileImport, request()->file('size_color_file'));
-					
-					if($input['b_id'] == 44){
-		            	// purchase order file
-		                return $this->jcpSizeBreakDownFormat($importSheets, $request);
-		            }else if($input['b_id'] == 49){
-		            	// purchase order file
-		                return $this->gstarSizeBreakDownFormat($importSheets, $request);
-		            }
+                $extension = $request->size_color_file->getClientOriginalExtension();
+                if (in_array($extension, ['pdf', 'PDF'])) {
+                    $parser = new \Smalot\PdfParser\Parser();
+                    $pdf = $parser->parseFile($request->file('size_color_file'));
+                    $pages = $pdf->getPages();
 
-	            }else{
-					$result['message'] = 'This extension format is under construction, please PO Save Manual!';
-				}
-	            
-	        }
+                    if ($input['b_id'] == 68) {
+                        // purchase order file
+                        return $this->levisSizeBreakDownFormat($pages, $request);
+                    } else if ($input['b_id'] == 47) {
+                        return $this->hnmSizeBreakDownFormat($pages, $request);
+                    } else {
+                        $result['message'] = 'This layout is under construction, please PO Save Manual!';
+                    }
+                } else if (in_array($extension, ['xlsx', 'xls', 'XLSX', 'XLS'])) {
+                    $importSheets = Excel::toArray(new PoFileImport, request()->file('size_color_file'));
 
-	        return $result;
+                    if ($input['b_id'] == 44) {
+                        // purchase order file
+                        return $this->jcpSizeBreakDownFormat($importSheets, $request);
+                    } else if ($input['b_id'] == 49) {
+                        // purchase order file
+                        return $this->gstarSizeBreakDownFormat($importSheets, $request);
+                    }
+
+                } else {
+                    $result['message'] = 'This extension format is under construction, please PO Save Manual!';
+                }
+
+            }
+
+            return $result;
 
         } catch (\Exception $e) {
             $result['message'] = $e->getMessage();
@@ -86,54 +86,54 @@ class PoService
     }
 
     /**
-    * @return Levi's
-    */
+     * @return Levi's
+     */
 
     public function levisSizeBreakDownFormat($pages, $request)
     {
-    	// Summery for master table
-    	$summery = $this->levisSummery($pages[0]);
-    	
-    	if($summery['type'] == 'error'){
-    		return $summery;
-    	}
-    	$summery['value']['order_id'] = $request->order_id;
+        // Summery for master table
+        $summery = $this->levisSummery($pages[0]);
 
-    	// New PO format
-    	if(strpos($pages[0]->getText(), 'Purchase Order #') !== false){
+        if ($summery['type'] == 'error') {
+            return $summery;
+        }
+        $summery['value']['order_id'] = $request->order_id;
+
+        // New PO format
+        if (strpos($pages[0]->getText(), 'Purchase Order #') !== false) {
             // size breakdown for details table
-            if(!isset($summery['value']['item_description'])){
-            	$summery['value']['item_description'] = '';
+            if (!isset($summery['value']['item_description'])) {
+                $summery['value']['item_description'] = '';
             }
-    		$sizeBreakdown = $this->levNewSizeBreakdown($pages, $summery['value']['item_description']); 
-        	
-    		if($sizeBreakdown['type'] == 'error'){
-        		return $sizeBreakdown;
-        	}
-        }else if(strpos($pages[0]->getText(), 'Empresa') !== false && strpos($pages[0]->getText(), 'Cópia de') !== false){
-        	// size breakdown for details table
-    		$sizeBreakdown = $this->levEmpresaSizeBreakdown($pages); 
-        	
-    		if($sizeBreakdown['type'] == 'error'){
-        		return $sizeBreakdown;
-        	}
-        	$summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
-        }else{
-        	// size breakdown for details table
-    		$sizeBreakdown = $this->levOldSizeBreakdown($pages); 
-        	
-    		if($sizeBreakdown['type'] == 'error'){
-        		return $sizeBreakdown;
-        	}
+            $sizeBreakdown = $this->levNewSizeBreakdown($pages, $summery['value']['item_description']);
+
+            if ($sizeBreakdown['type'] == 'error') {
+                return $sizeBreakdown;
+            }
+        } else if (strpos($pages[0]->getText(), 'Empresa') !== false && strpos($pages[0]->getText(), 'Cópia de') !== false) {
+            // size breakdown for details table
+            $sizeBreakdown = $this->levEmpresaSizeBreakdown($pages);
+
+            if ($sizeBreakdown['type'] == 'error') {
+                return $sizeBreakdown;
+            }
+            $summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
+        } else {
+            // size breakdown for details table
+            $sizeBreakdown = $this->levOldSizeBreakdown($pages);
+
+            if ($sizeBreakdown['type'] == 'error') {
+                return $sizeBreakdown;
+            }
         }
 
         $input = $request->all();
-        $fname = $summery['value']['po_no'].'-size-color-breakdown.'.pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $summery['value']['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
-        
+
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
         return $this->po->poAutoInsert($dataFormat, $otherInfo);
@@ -142,441 +142,441 @@ class PoService
     public function levisSummery($page)
     {
         $dataFormat['type'] = 'error';
-    	try {
-    		$summery = [];
-	        $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-	        
-	        // basic info
-	        if(strpos($page->getText(), 'Purchase Order #') !== false){
-	        	$getPoExplode = explode('Purchase Order # ', $page->getText());
-		        $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
+        try {
+            $summery = [];
+            $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
 
-		        $summery['po_no'] = preg_replace('/([\r\n\t])/', '', $poNo);
-		        // get style no, color code, ex-factory date, country code
-		        $getRegularEx = explode('Value VAS Line Item Text', $page->getText());
-		        $getRegularInfo = $getRegularEx[1];
-		        $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
-	        }else if(strpos($page->getText(), 'Empresa') !== false && strpos($page->getText(), 'Cópia de') !== false){
-	        	
-	        	$getPoExplode = explode('approval in advance.', $page->getText());
+            // basic info
+            if (strpos($page->getText(), 'Purchase Order #') !== false) {
+                $getPoExplode = explode('Purchase Order # ', $page->getText());
+                $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
 
-		        $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "LEVIS"));
+                $summery['po_no'] = preg_replace('/([\r\n\t])/', '', $poNo);
+                // get style no, color code, ex-factory date, country code
+                $getRegularEx = explode('Value VAS Line Item Text', $page->getText());
+                $getRegularInfo = $getRegularEx[1];
+                $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
+            } else if (strpos($page->getText(), 'Empresa') !== false && strpos($page->getText(), 'Cópia de') !== false) {
 
-		        $summery['po_no'] = preg_replace('/([\r\n\t\s])/', '', $poNo);
-		        
-		        // get address, country code
-		        $getRegularEx = explode('LEVI STRAUSS DO ', $page->getText());
-		        $getRegularInfo = $getRegularEx[1];
-		        
-	        	$getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "PO NUMBER"));
-	        	$summery['country_address'] = 'LEVI STRAUSS DO '.preg_replace('/([\r\n\t])/', ' ', $getRegularInfo);
-	        	$getCountryName = explode(' ', $getRegularInfo, 2);
-	        	$countryName = $getCountryName[0];
-	        	$countryId = collect(country_by_id())->where('cnt_name', $countryName)->pluck('cnt_id')->first()??'';
-		        if($countryId == ''){
-		            $countryId = $this->po->insertCountry($countryName, null);
-		        }
+                $getPoExplode = explode('approval in advance.', $page->getText());
 
-		        $summery['po_delivery_country'] = $countryId;
-		        $dataFormat['value'] = $summery;
-		        $dataFormat['type'] = 'success';
-		        return $dataFormat;
+                $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "LEVIS"));
 
-	        }else{
-	        	$getPoExplode = explode('PO NUMBER ', $page->getText());
+                $summery['po_no'] = preg_replace('/([\r\n\t\s])/', '', $poNo);
 
-		        $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "COMPANY CODE"));
+                // get address, country code
+                $getRegularEx = explode('LEVI STRAUSS DO ', $page->getText());
+                $getRegularInfo = $getRegularEx[1];
 
-		        $summery['po_no'] = preg_replace('/([\r\n\t])/', '', $poNo);
-		        // get style no, color code, ex-factory date, country code
-		        $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $page->getText());
-		        $getRegularInfo = $getRegularEx[1];
+                $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "PO NUMBER"));
+                $summery['country_address'] = 'LEVI STRAUSS DO ' . preg_replace('/([\r\n\t])/', ' ', $getRegularInfo);
+                $getCountryName = explode(' ', $getRegularInfo, 2);
+                $countryName = $getCountryName[0];
+                $countryId = collect(country_by_id())->where('cnt_name', $countryName)->pluck('cnt_id')->first() ?? '';
+                if ($countryId == '') {
+                    $countryId = $this->po->insertCountry($countryName, null);
+                }
 
-	        	$getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
-	        }
-	        
-	        if($getRegularInfo == ''){
-	        	$getRegularInfo = $getRegularEx[1];
-	        }
-	        $styleColor = preg_split('/ /', $getRegularInfo, 3);
-	        
-	        $summery['remarks'] = $styleColor[1]??'';
-	        if($summery['remarks'] == ''){
-	            $dataFormat['message'] = 'Color Not Found!';
-	            return $dataFormat;
-	        }
-	        $getStyleColor = explode('-', $styleColor[1]);
+                $summery['po_delivery_country'] = $countryId;
+                $dataFormat['value'] = $summery;
+                $dataFormat['type'] = 'success';
+                return $dataFormat;
 
-	        $summery['style_no'] = $getStyleColor[0];
-	        $summery['color_code'] = $getStyleColor[1];
+            } else {
+                $getPoExplode = explode('PO NUMBER ', $page->getText());
 
-	        $colorId = $getColor[$getStyleColor[1]]??'';
-	        if($colorId == ''){
-	            $colorId = $this->po->insertColor($getStyleColor[1]);
-	            $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-	        }
-	        $summery['clr_id'] = $colorId;
-	        //  
-	        $regEx = '/(\d{2}[.])(\d{2}[.])(\d{4})/';
-	        preg_match_all($regEx, $getRegularInfo, $plannedDates);
-	        
-	        if(count($plannedDates[0]) > 2){
-	            $exFactoryDate = $plannedDates[0][1]??'';
-	        }else{
-	            $exFactoryDate = $plannedDates[0][0]??'';
-	        }
+                $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "COMPANY CODE"));
 
-	        if($exFactoryDate == ''){
-	            $dataFormat['message'] = 'Ex-Factory Date Not Found!';
-	            return $dataFormat;
-	        }
-	        // get description
-	        if(isset($styleColor[2])){
-	        	$getDescriptionEx = preg_replace('/([\r\n\t\s])/', ' ', $styleColor[2]);
-	        	
-	        	$getDesExp = explode($exFactoryDate, $getDescriptionEx);
-	        	
-	        	$getDes = explode(' ', $getDesExp[0]);
-	        	if(count($getDes) > 1){
-	        		$summery['item_description'] = $getDes[0];
-	        	}
-	        }
-	        $summery['po_ex_fty'] = date('Y-m-d', strtotime($exFactoryDate));
-	        // get plant and address
-	        $lastDate = end($plannedDates[0]);
-	        $plantAddress = explode($lastDate, $getRegularInfo);
-	        if(!isset($plantAddress[1])){
-	        	$dataFormat['message'] = 'Plant and Address not capture!';
-	            return $dataFormat;
-	        }
-	        $plantAddLsp = explode(" ", ltrim($plantAddress[1]), 2);
-	        
-	        $summery['others'] = $plantAddLsp[0];
-	        $getCodeExplode = $plantAddLsp[1]??'';
-	        $getCodePregExp = preg_replace('/([\r\n\t])/', ' ', $getCodeExplode);
-	        // new format replace vas
-	        $getCodePregExp = str_replace(' As per BOM ', ' ', $getCodePregExp);
+                $summery['po_no'] = preg_replace('/([\r\n\t])/', '', $poNo);
+                // get style no, color code, ex-factory date, country code
+                $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $page->getText());
+                $getRegularInfo = $getRegularEx[1];
 
-	        $getCodeExp = array_filter(explode(' ',  $getCodePregExp));
-	        $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp)-5), 5);
-	        $countryAddress = implode(' ', $getCodeExp);
-	        
-	        $summery['country_address'] = $countryAddress.' '.$getCodeSplic[0];
+                $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
+            }
 
-	        // get country id
-	        $countryId = collect(country_by_id())->where('cnt_name', $getCodeSplic[0])->pluck('cnt_id')->first()??'';
-	        if($countryId == ''){
-	            $countryId = $this->po->insertCountry($getCodeSplic[0], null);
-	        }
+            if ($getRegularInfo == '') {
+                $getRegularInfo = $getRegularEx[1];
+            }
+            $styleColor = preg_split('/ /', $getRegularInfo, 3);
 
-	        $summery['po_delivery_country'] = $countryId;
-	        $dataFormat['value'] = $summery;
-	        $dataFormat['type'] = 'success';
-	        return $dataFormat;
-    	} catch (\Exception $e) {
-    		$dataFormat['message'] = $e->getMessage();
-	        return $dataFormat;
-    	}
+            $summery['remarks'] = $styleColor[1] ?? '';
+            if ($summery['remarks'] == '') {
+                $dataFormat['message'] = 'Color Not Found!';
+                return $dataFormat;
+            }
+            $getStyleColor = explode('-', $styleColor[1]);
+
+            $summery['style_no'] = $getStyleColor[0];
+            $summery['color_code'] = $getStyleColor[1];
+
+            $colorId = $getColor[$getStyleColor[1]] ?? '';
+            if ($colorId == '') {
+                $colorId = $this->po->insertColor($getStyleColor[1]);
+                $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+            }
+            $summery['clr_id'] = $colorId;
+            //
+            $regEx = '/(\d{2}[.])(\d{2}[.])(\d{4})/';
+            preg_match_all($regEx, $getRegularInfo, $plannedDates);
+
+            if (count($plannedDates[0]) > 2) {
+                $exFactoryDate = $plannedDates[0][1] ?? '';
+            } else {
+                $exFactoryDate = $plannedDates[0][0] ?? '';
+            }
+
+            if ($exFactoryDate == '') {
+                $dataFormat['message'] = 'Ex-Factory Date Not Found!';
+                return $dataFormat;
+            }
+            // get description
+            if (isset($styleColor[2])) {
+                $getDescriptionEx = preg_replace('/([\r\n\t\s])/', ' ', $styleColor[2]);
+
+                $getDesExp = explode($exFactoryDate, $getDescriptionEx);
+
+                $getDes = explode(' ', $getDesExp[0]);
+                if (count($getDes) > 1) {
+                    $summery['item_description'] = $getDes[0];
+                }
+            }
+            $summery['po_ex_fty'] = date('Y-m-d', strtotime($exFactoryDate));
+            // get plant and address
+            $lastDate = end($plannedDates[0]);
+            $plantAddress = explode($lastDate, $getRegularInfo);
+            if (!isset($plantAddress[1])) {
+                $dataFormat['message'] = 'Plant and Address not capture!';
+                return $dataFormat;
+            }
+            $plantAddLsp = explode(" ", ltrim($plantAddress[1]), 2);
+
+            $summery['others'] = $plantAddLsp[0];
+            $getCodeExplode = $plantAddLsp[1] ?? '';
+            $getCodePregExp = preg_replace('/([\r\n\t])/', ' ', $getCodeExplode);
+            // new format replace vas
+            $getCodePregExp = str_replace(' As per BOM ', ' ', $getCodePregExp);
+
+            $getCodeExp = array_filter(explode(' ', $getCodePregExp));
+            $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 5), 5);
+            $countryAddress = implode(' ', $getCodeExp);
+
+            $summery['country_address'] = $countryAddress . ' ' . $getCodeSplic[0];
+
+            // get country id
+            $countryId = collect(country_by_id())->where('cnt_name', $getCodeSplic[0])->pluck('cnt_id')->first() ?? '';
+            if ($countryId == '') {
+                $countryId = $this->po->insertCountry($getCodeSplic[0], null);
+            }
+
+            $summery['po_delivery_country'] = $countryId;
+            $dataFormat['value'] = $summery;
+            $dataFormat['type'] = 'success';
+            return $dataFormat;
+        } catch (\Exception $e) {
+            $dataFormat['message'] = $e->getMessage();
+            return $dataFormat;
+        }
     }
 
     public function levOldSizeBreakdown($pages)
     {
-    	$dataFormat['type'] = 'error';
-	    try {
-	    	$flag = 0;
-	        $data = [];
-	        foreach ($pages as $page) {
-	            if(strpos($page->getText(), 'Comp Sizes Comp Qty') !== false){
-	        		
-	                $variable = $page->getText();
-	                $b = explode('size level', $variable);
+        $dataFormat['type'] = 'error';
+        try {
+            $flag = 0;
+            $data = [];
+            foreach ($pages as $page) {
+                if (strpos($page->getText(), 'Comp Sizes Comp Qty') !== false) {
 
-	                if(!isset($b[1])){
-	                	continue;
-	                }
-	                $d = end($b);
-	                
-	                if(strpos($d, 'This Purchase Order') !== false){
-	                    $l = substr($d, 0, strpos($d, "This Purchase Order"));
-	                }else{
-	                    $l = $d;
-	                }
-	                
-	                if($l != ' '){
-	                    $dataReplace = preg_replace('~-{2,}~', '--', $l);
-	                    $dataExlode = explode('--', $dataReplace);
-	                    $dataFilter = array_filter(array_map('trim', $dataExlode));
-	                    
-	                    if($flag == 0){
-	                        $flag = 1;
-	                        $firstIndex = explode(' ', $dataFilter[0]);
+                    $variable = $page->getText();
+                    $b = explode('size level', $variable);
 
-	                        $dataFilter[0] = end($firstIndex);
+                    if (!isset($b[1])) {
+                        continue;
+                    }
+                    $d = end($b);
 
-	                        if(count($dataFilter) > 4){
-	                            $newArray = [];
-	                            $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
-	                            $dataChunk = array_chunk($dataFilter, $firstReInd);
-	                        	// dd($dataFilter);
-	                            $otherReInd = $firstReInd * 2;
-	                            for ($i=0; $i < count($dataFilter); $i++) { 
-	                                if($i == $firstReInd){
-	                                    $firstExlop = explode(' ', $dataFilter[$i]);
-	                                    if(count($firstExlop) > 0){
-	                                    	
-	                                        if(count($firstExlop) > 3 || in_array("-", $firstExlop)){
-	                                        	$newArray[] =($firstExlop[0]);
-	                                        	array_shift($firstExlop);
-	                                        }
-	                                        $newArray[] = implode(' ',$firstExlop);
-	                                    }else{
-	                                        $newArray[] = $dataFilter[$i];
-	                                    }
-	                                    // dd($newArray);
-	                                    
-	                                }elseif($i == $otherReInd){
-	                                    $otherReInd = $otherReInd + $firstReInd;
-	                                    $otherExlop = explode(' ', $dataFilter[$i]);
+                    if (strpos($d, 'This Purchase Order') !== false) {
+                        $l = substr($d, 0, strpos($d, "This Purchase Order"));
+                    } else {
+                        $l = $d;
+                    }
 
-	                                    if(count($otherExlop) > 0){
-	                                        $lastIn = end($otherExlop);
-	                                        array_pop($otherExlop);
-	                                        if($otherExlop != null){
-	                                        	$newArray[] = implode(' ',$otherExlop);
-	                                        }
-	                                        $newArray[] = $lastIn;
-	                                    }else{
-	                                        $newArray[] = $dataFilter[$i];
-	                                    }
-	                                }else{
-	                                    $newArray[] = $dataFilter[$i];
-	                                }
-	                            }
-	                            $dataFilter = array_filter($newArray);
-	                        }
-	                        $fidata = $dataFilter;
-	                    }else{
-	                    	$fidata = $dataFilter;
-	                    }
-	                    $datasi = preg_replace('/-+/', '', $fidata);
-	                    $datarspace = array_map('rtrim', $datasi);
-	                    $datarspace = array_filter($datarspace);
-	                    
-	                    $data[] = preg_replace('/\s\s+/', 'x', $datarspace);
+                    if ($l != ' ') {
+                        $dataReplace = preg_replace('~-{2,}~', '--', $l);
+                        $dataExlode = explode('--', $dataReplace);
+                        $dataFilter = array_filter(array_map('trim', $dataExlode));
 
-	                }
-	            }
-	        }
-	        
-	        $data = array_filter($data); // remove empty array
+                        if ($flag == 0) {
+                            $flag = 1;
+                            $firstIndex = explode(' ', $dataFilter[0]);
 
-	        $result = [];
+                            $dataFilter[0] = end($firstIndex);
 
-	        foreach ($data as $key => $value) {
-	            $arrayDivision = count($value)/4;
-	            $arraySeperate = array_chunk($value, $arrayDivision);
-	            $arrayCombine = array_combine($arraySeperate[1], $arraySeperate[2]);
-	            $result = array_replace_recursive($result, $arrayCombine);
-	        }
-	        
-	        if(count($result) == 0){
-	            $dataFormat['message'] = 'Size not found!';
-	            return $dataFormat;
-	        }
+                            if (count($dataFilter) > 4) {
+                                $newArray = [];
+                                $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
+                                $dataChunk = array_chunk($dataFilter, $firstReInd);
+                                // dd($dataFilter);
+                                $otherReInd = $firstReInd * 2;
+                                for ($i = 0; $i < count($dataFilter); $i++) {
+                                    if ($i == $firstReInd) {
+                                        $firstExlop = explode(' ', $dataFilter[$i]);
+                                        if (count($firstExlop) > 0) {
 
-	        $dataFormat['type'] = 'success';
-	        $dataFormat['value'] = $result;
-	        return $dataFormat;
-	    } catch (\Exception $e) {
-	    	$dataFormat['message'] = $e->getMessage();
-	        return $dataFormat;
-	    }
+                                            if (count($firstExlop) > 3 || in_array("-", $firstExlop)) {
+                                                $newArray[] = ($firstExlop[0]);
+                                                array_shift($firstExlop);
+                                            }
+                                            $newArray[] = implode(' ', $firstExlop);
+                                        } else {
+                                            $newArray[] = $dataFilter[$i];
+                                        }
+                                        // dd($newArray);
+
+                                    } elseif ($i == $otherReInd) {
+                                        $otherReInd = $otherReInd + $firstReInd;
+                                        $otherExlop = explode(' ', $dataFilter[$i]);
+
+                                        if (count($otherExlop) > 0) {
+                                            $lastIn = end($otherExlop);
+                                            array_pop($otherExlop);
+                                            if ($otherExlop != null) {
+                                                $newArray[] = implode(' ', $otherExlop);
+                                            }
+                                            $newArray[] = $lastIn;
+                                        } else {
+                                            $newArray[] = $dataFilter[$i];
+                                        }
+                                    } else {
+                                        $newArray[] = $dataFilter[$i];
+                                    }
+                                }
+                                $dataFilter = array_filter($newArray);
+                            }
+                            $fidata = $dataFilter;
+                        } else {
+                            $fidata = $dataFilter;
+                        }
+                        $datasi = preg_replace('/-+/', '', $fidata);
+                        $datarspace = array_map('rtrim', $datasi);
+                        $datarspace = array_filter($datarspace);
+
+                        $data[] = preg_replace('/\s\s+/', 'x', $datarspace);
+
+                    }
+                }
+            }
+
+            $data = array_filter($data); // remove empty array
+
+            $result = [];
+
+            foreach ($data as $key => $value) {
+                $arrayDivision = count($value) / 4;
+                $arraySeperate = array_chunk($value, $arrayDivision);
+                $arrayCombine = array_combine($arraySeperate[1], $arraySeperate[2]);
+                $result = array_replace_recursive($result, $arrayCombine);
+            }
+
+            if (count($result) == 0) {
+                $dataFormat['message'] = 'Size not found!';
+                return $dataFormat;
+            }
+
+            $dataFormat['type'] = 'success';
+            $dataFormat['value'] = $result;
+            return $dataFormat;
+        } catch (\Exception $e) {
+            $dataFormat['message'] = $e->getMessage();
+            return $dataFormat;
+        }
     }
 
     // new format
 
-    public function levNewSizeBreakdown($pages, $itemDes=null)
+    public function levNewSizeBreakdown($pages, $itemDes = null)
     {
-    	$dataFormat['type'] = 'error';
-	    try {
-	    	$flag = 0;
-	        $data = [];
-	        $sizeQty = [];
-	        foreach ($pages as $page) {
-	            if(strpos($page->getText(), 'Location Comp') !== false){
-	        		
-	                $variable = $page->getText();
-	                $b = explode('Location Comp', $variable);
-	        		
-	                if(!isset($b[1])){
-	                	continue;
-	                }
-	                $d = end($b);
-	                
-	                if(strpos($d, 'This Purchase Order') !== false){
-	                    $l = substr($d, 0, strpos($d, "This Purchase Order"));
-	                }else{
-	                    $l = $d;
-	                }
-	                
-	                if($l != ' '){
-	                	$nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
-                		$reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
-	                    
-	                    if(in_array('Qty', $reFirstS)){
-	                    	array_shift($reFirstS);
-	                    }
-	                    $sizeQtyInfo = array();
-	                    // check exists item description
-	                    // dd($reFirstS, $itemDes);
-	                    if(count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false){
-	                    	foreach ($reFirstS as $k => $value) {
-		                    	$valueExp = explode(' ', $value);
-								$keyValue = array_filter(array_splice($valueExp,0, -3));
-								$keyValueSpli = array_filter(array_splice($keyValue,0, -3));
-								if(is_numeric($keyValue[0])){
-									if(count($keyValue) > 2){
-										$sizeQty[$keyValue[0].'x'.$keyValue[1]] = end($keyValue);
-									}else{
-										$sizeQty[$keyValue[0]] = end($keyValue);
-									}
-								}else{
-									array_shift($keyValue);
-									$sizeQty[$keyValue[0]] = end($keyValue);
-								}
-							}
-	                    }else{
-	                    	foreach ($reFirstS as $k => $value) {
-								if($k % 2){
-									$value = explode(' ', $value);
-									array_shift($value);
-									$keyValue = array_filter(array_splice($value,0, -3));
-									// count > 2 mean size multiple
-									if(count($keyValue) > 2){
-										$sizeQty[$keyValue[0].'x'.$keyValue[1]] = end($keyValue);
-									}else{
-										$sizeQty[$keyValue[0]] = end($keyValue);
-									}
-								}
-							}
-	                    }
-	                }
-	            }
-	        }
-	        
-	        $result = array_filter($sizeQty); // remove empty array
-	        
-	        if(count($result) == 0){
-	            $dataFormat['message'] = 'Size not found!';
-	            return $dataFormat;
-	        }
+        $dataFormat['type'] = 'error';
+        try {
+            $flag = 0;
+            $data = [];
+            $sizeQty = [];
+            foreach ($pages as $page) {
+                if (strpos($page->getText(), 'Location Comp') !== false) {
 
-	        $dataFormat['type'] = 'success';
-	        $dataFormat['value'] = $result;
-	        return $dataFormat;
-	    } catch (\Exception $e) {
-	    	$dataFormat['message'] = $e->getMessage();
-	        return $dataFormat;
-	    }
+                    $variable = $page->getText();
+                    $b = explode('Location Comp', $variable);
+
+                    if (!isset($b[1])) {
+                        continue;
+                    }
+                    $d = end($b);
+
+                    if (strpos($d, 'This Purchase Order') !== false) {
+                        $l = substr($d, 0, strpos($d, "This Purchase Order"));
+                    } else {
+                        $l = $d;
+                    }
+
+                    if ($l != ' ') {
+                        $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
+                        $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
+
+                        if (in_array('Qty', $reFirstS)) {
+                            array_shift($reFirstS);
+                        }
+                        $sizeQtyInfo = array();
+                        // check exists item description
+                        // dd($reFirstS, $itemDes);
+                        if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
+                            foreach ($reFirstS as $k => $value) {
+                                $valueExp = explode(' ', $value);
+                                $keyValue = array_filter(array_splice($valueExp, 0, -3));
+                                $keyValueSpli = array_filter(array_splice($keyValue, 0, -3));
+                                if (is_numeric($keyValue[0])) {
+                                    if (count($keyValue) > 2) {
+                                        $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
+                                    } else {
+                                        $sizeQty[$keyValue[0]] = end($keyValue);
+                                    }
+                                } else {
+                                    array_shift($keyValue);
+                                    $sizeQty[$keyValue[0]] = end($keyValue);
+                                }
+                            }
+                        } else {
+                            foreach ($reFirstS as $k => $value) {
+                                if ($k % 2) {
+                                    $value = explode(' ', $value);
+                                    array_shift($value);
+                                    $keyValue = array_filter(array_splice($value, 0, -3));
+                                    // count > 2 mean size multiple
+                                    if (count($keyValue) > 2) {
+                                        $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
+                                    } else {
+                                        $sizeQty[$keyValue[0]] = end($keyValue);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            $result = array_filter($sizeQty); // remove empty array
+
+            if (count($result) == 0) {
+                $dataFormat['message'] = 'Size not found!';
+                return $dataFormat;
+            }
+
+            $dataFormat['type'] = 'success';
+            $dataFormat['value'] = $result;
+            return $dataFormat;
+        } catch (\Exception $e) {
+            $dataFormat['message'] = $e->getMessage();
+            return $dataFormat;
+        }
     }
 
     // Empresa format
 
     public function levEmpresaSizeBreakdown($pages)
     {
-    	$dataFormat['type'] = 'error';
-	    try {
-	    	$getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-	    	$flag = 0;
-	        $data = [];
-	        $sizeQty = [];
-	        $exFactory = '';
-	        $color = '';
-	        foreach ($pages as $page) {
-	            if(strpos($page->getText(), 'Tarif Code') !== false){
-	        		
-	                $variable = $page->getText();
-	                $b = explode('Tarif Code', $variable);
-	        		
-	                if(!isset($b[1])){
-	                	continue;
-	                }
-	                $d = end($b);
-	                
-	                if(strpos($d, 'Pg: ') !== false && strpos($d, 'TRANS MODE') !== false){
-	                    $l = substr($d, 0, strpos($d, "TRANS MODE"));
-	                }else{
-	                    $l = substr($d, 0, strpos($d, "Pg: "));
-	                }
-	                
-	                if($l != ' '){
-	                	$nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
-                		$reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
-	                    $sizeQtyInfo = array();
+        $dataFormat['type'] = 'error';
+        try {
+            $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+            $flag = 0;
+            $data = [];
+            $sizeQty = [];
+            $exFactory = '';
+            $color = '';
+            foreach ($pages as $page) {
+                if (strpos($page->getText(), 'Tarif Code') !== false) {
 
-						foreach ($reFirstS as $k => $value) {
-							$value = array_filter(explode("\t", $value));
-							$qty = $value[1];
-							$keyValue = array_splice($value,0, -3);
-							if($color == ''){
-								$color = array_slice($keyValue, -2, 1);
-								$color = $color[0];
-							}
-							$key = end($keyValue);
-							if(strlen($key) > 3){
-								$key = str_replace('X', 'x', $key);
-							}
-							$sizeQty[$key] = $qty;
-							if($exFactory == ''){
-								$exFactory = str_replace(".", "-", $value[0]);
-	        					$exFactory = date('Y-m-d', strtotime($exFactory));
-							}
-						}
-	                }
-	            }
-	        }
-	        
-	        $summery['po_ex_fty'] = $exFactory;
-	        $summery['color_code'] = $color;
-	        $summery['remarks'] = $color;
-	        $summery['others'] = '';
-	        if($color != ''){
-	        	$colorId = $getColor[$color]??'';
-		        if($colorId == ''){
-		            $colorId = $this->po->insertColor($color);
-		        }
-		        $summery['clr_id'] = $colorId;
-	        }
+                    $variable = $page->getText();
+                    $b = explode('Tarif Code', $variable);
 
-	        $result = array_filter($sizeQty); // remove empty array
+                    if (!isset($b[1])) {
+                        continue;
+                    }
+                    $d = end($b);
 
-	        if(count($result) == 0){
-	            $dataFormat['message'] = 'Size not found!';
-	            return $dataFormat;
-	        }
+                    if (strpos($d, 'Pg: ') !== false && strpos($d, 'TRANS MODE') !== false) {
+                        $l = substr($d, 0, strpos($d, "TRANS MODE"));
+                    } else {
+                        $l = substr($d, 0, strpos($d, "Pg: "));
+                    }
 
-	        $dataFormat['type'] = 'success';
-	        $dataFormat['value'] = $result;
-	        $dataFormat['summery'] = $summery;
-	        return $dataFormat;
-	    } catch (\Exception $e) {
-	    	$dataFormat['message'] = $e->getMessage();
-	        return $dataFormat;
-	    }
+                    if ($l != ' ') {
+                        $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
+                        $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
+                        $sizeQtyInfo = array();
+
+                        foreach ($reFirstS as $k => $value) {
+                            $value = array_filter(explode("\t", $value));
+                            $qty = $value[1];
+                            $keyValue = array_splice($value, 0, -3);
+                            if ($color == '') {
+                                $color = array_slice($keyValue, -2, 1);
+                                $color = $color[0];
+                            }
+                            $key = end($keyValue);
+                            if (strlen($key) > 3) {
+                                $key = str_replace('X', 'x', $key);
+                            }
+                            $sizeQty[$key] = $qty;
+                            if ($exFactory == '') {
+                                $exFactory = str_replace(".", "-", $value[0]);
+                                $exFactory = date('Y-m-d', strtotime($exFactory));
+                            }
+                        }
+                    }
+                }
+            }
+
+            $summery['po_ex_fty'] = $exFactory;
+            $summery['color_code'] = $color;
+            $summery['remarks'] = $color;
+            $summery['others'] = '';
+            if ($color != '') {
+                $colorId = $getColor[$color] ?? '';
+                if ($colorId == '') {
+                    $colorId = $this->po->insertColor($color);
+                }
+                $summery['clr_id'] = $colorId;
+            }
+
+            $result = array_filter($sizeQty); // remove empty array
+
+            if (count($result) == 0) {
+                $dataFormat['message'] = 'Size not found!';
+                return $dataFormat;
+            }
+
+            $dataFormat['type'] = 'success';
+            $dataFormat['value'] = $result;
+            $dataFormat['summery'] = $summery;
+            return $dataFormat;
+        } catch (\Exception $e) {
+            $dataFormat['message'] = $e->getMessage();
+            return $dataFormat;
+        }
     }
 
     /**
-    * @return H&M
-    */
+     * @return H&M
+     */
 
     public function hnmSizeBreakDownFormat($pages, $request)
     {
         $exFactoryDates = $this->getHnmExFactory($request);
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
-        preg_match_all("/\d{4,}[-]\d+/i",$pages[0]->getText(),$arrayOrderNo);
+        preg_match_all("/\d{4,}[-]\d+/i", $pages[0]->getText(), $arrayOrderNo);
         $poNo = $arrayOrderNo[0][0];
-        
+
         $flag = 0;
         $data = [];
         $errorMessage = '';
@@ -593,52 +593,52 @@ class PoService
             $reBreak = explode(' Size / Colour breakdown', $variable);
             $reTopBreak = preg_replace('/ Sizes in brackets indicate general European sizes/', '', $reBreak[0]);
             $reCharecter = str_replace('*', '', $reTopBreak);
-            if(strpos($reCharecter, 'Article No:') !== false){
-            	// color wise summery, size, qty
-            	$colorCodeDe = explode('H&M Colour Code:', $reCharecter);
-            	$colorSeg = explode('Colour Name:', $colorCodeDe[1]);
-            	$multiCodes = array_diff(explode(PHP_EOL, $colorSeg[0]), array(' '));
-            	$multiCodes = array_values(array_filter(array_map('trim', $multiCodes)));
-            	$totalClrCode = count($multiCodes);
+            if (strpos($reCharecter, 'Article No:') !== false) {
+                // color wise summery, size, qty
+                $colorCodeDe = explode('H&M Colour Code:', $reCharecter);
+                $colorSeg = explode('Colour Name:', $colorCodeDe[1]);
+                $multiCodes = array_diff(explode(PHP_EOL, $colorSeg[0]), array(' '));
+                $multiCodes = array_values(array_filter(array_map('trim', $multiCodes)));
+                $totalClrCode = count($multiCodes);
 
-            	$multiColors = substr($colorSeg[1], 0, strpos($colorSeg[1], "Graphical Appearance:"));
+                $multiColors = substr($colorSeg[1], 0, strpos($colorSeg[1], "Graphical Appearance:"));
 
-            	$multiColors = array_diff(explode(PHP_EOL, $multiColors), array(' '));
-            	$multiColors = array_values(array_filter(array_map('ltrim', $multiColors)));
-            	$multiClr = [];
-            	if(count($multiColors) > $totalClrCode){
-            		for ($i=0; $i < count($multiColors); $i++) { 
-            			if(substr($multiColors[$i], -1) == ' '){
-            				$multiClr[] = $multiColors[$i].$multiColors[$i+1]??'';
-            				$i = $i+1;
-            			}else{
-            				$multiClr[] = $multiColors[$i];
-            			}
-            		}
-            	}else{
-            		$multiClr = $multiColors;
-            	}
-            	
+                $multiColors = array_diff(explode(PHP_EOL, $multiColors), array(' '));
+                $multiColors = array_values(array_filter(array_map('ltrim', $multiColors)));
+                $multiClr = [];
+                if (count($multiColors) > $totalClrCode) {
+                    for ($i = 0; $i < count($multiColors); $i++) {
+                        if (substr($multiColors[$i], -1) == ' ') {
+                            $multiClr[] = $multiColors[$i] . $multiColors[$i + 1] ?? '';
+                            $i = $i + 1;
+                        } else {
+                            $multiClr[] = $multiColors[$i];
+                        }
+                    }
+                } else {
+                    $multiClr = $multiColors;
+                }
+
                 $summery['po_no'] = $poNo;
                 $summery['order_id'] = $request->order_id;
                 $nwExplode = array_diff(explode(PHP_EOL, $reCharecter), array(' '));
                 $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
                 // get last 5 index
-                $basicInfoA = array_splice($reFirstS, (count($reFirstS)-5), 5);
+                $basicInfoA = array_splice($reFirstS, (count($reFirstS) - 5), 5);
 
                 $countryName = explode('/', $basicInfoA[0]);
-                $countryName = $countryName[1]??$countryName[0];
+                $countryName = $countryName[1] ?? $countryName[0];
 
-                $countryCode = $basicInfoA[1].' '.$basicInfoA[2].$basicInfoA[3].$basicInfoA[4];
+                $countryCode = $basicInfoA[1] . ' ' . $basicInfoA[2] . $basicInfoA[3] . $basicInfoA[4];
                 $coCode = $basicInfoA[1];
-                $countryId = $getCountry[$coCode]??'';
-                if($countryId == ''){
+                $countryId = $getCountry[$coCode] ?? '';
+                if ($countryId == '') {
                     $countryId = $this->po->insertCountry($countryName, $coCode);
                     $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
                 }
                 $summery['po_delivery_country'] = $countryId;
-                $summery['po_ex_fty'] = $exFactoryDates[$coCode]??'';
-                $summery['country_address'] = $countryName.' '.$countryCode;
+                $summery['po_ex_fty'] = $exFactoryDates[$coCode] ?? '';
+                $summery['country_address'] = $countryName . ' ' . $countryCode;
                 // remove last 5 index
                 // $basicTop = array_chunk($reFirstS, 2);
                 // foreach ($basicTop as $key => $value) {
@@ -649,24 +649,24 @@ class PoService
                 // $summery['remarks'] = $summery['description']??'';
 
                 // color wise
-                for ($i=0; $i < $totalClrCode; $i++) { 
-                	$summery['colour-name'] = $multiClr[$i];
-                	$summery['remarks'] = $multiClr[$i].' ('.$multiCodes[$i].')';
-	                $colorId = $getColor[$summery['colour-name']]??'';
-	                if($colorId == ''){
-	                    $colorId = $this->po->insertColor($summery['colour-name']);
-	                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-	                }
-	                $summery['clr_id'] = $colorId;
-	                $pageSummery[] = $summery;
+                for ($i = 0; $i < $totalClrCode; $i++) {
+                    $summery['colour-name'] = $multiClr[$i];
+                    $summery['remarks'] = $multiClr[$i] . ' (' . $multiCodes[$i] . ')';
+                    $colorId = $getColor[$summery['colour-name']] ?? '';
+                    if ($colorId == '') {
+                        $colorId = $this->po->insertColor($summery['colour-name']);
+                        $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                    }
+                    $summery['clr_id'] = $colorId;
+                    $pageSummery[] = $summery;
                 }
             }
-            if(strpos($page->getText(), '* Sizes in brackets indicate general European sizes') !== false){
-                
+            if (strpos($page->getText(), '* Sizes in brackets indicate general European sizes') !== false) {
+
                 $b = explode('* Sizes in brackets indicate general European sizes', $variable);
                 $d = $b[1];
-                
-                if(strpos($d, 'Total') !== false){
+
+                if (strpos($d, 'Total') !== false) {
                     $l = substr($d, 0, strpos($d, "Total"));
                     $separatorQ = explode('Quantity:', $l);
                     $lastSizeGroup = end($separatorQ);
@@ -676,19 +676,19 @@ class PoService
                     $sgFirstS = array_slice($sgFirstS, $totalClrCode);
 
                     $totalQty = 0;
-                    $multiCodesC = $totalClrCode+1;
+                    $multiCodesC = $totalClrCode + 1;
                     $contentSizeGroup = array_chunk($sgFirstS, $multiCodesC);
-                    
-                    for ($i=1; $i < $multiCodesC; $i++) { 
-                    	foreach ($contentSizeGroup as $key => $value) {
-	                        preg_match('#\((.*?)\)#', $value[0], $match);
-	                        $key = $match[1];
-	                        $sizeQtyG[$key] = $value[$i];
-	                    }
 
-	                    $pageSizeQtyG[] = $sizeQtyG;
+                    for ($i = 1; $i < $multiCodesC; $i++) {
+                        foreach ($contentSizeGroup as $key => $value) {
+                            preg_match('#\((.*?)\)#', $value[0], $match);
+                            $key = $match[1];
+                            $sizeQtyG[$key] = $value[$i];
+                        }
+
+                        $pageSizeQtyG[] = $sizeQtyG;
                     }
-                    
+
                 }
             }
             $data['value'][] = $pageSizeQtyG;
@@ -697,18 +697,18 @@ class PoService
 
         $totalValue = array_values(array_filter($data['value']));
         $totalSummer = array_values(array_filter($data['summery']));
-        
-        if(count($totalValue) == 0){
+
+        if (count($totalValue) == 0) {
             $dataFormat['message'] = 'Size not found!';
             return $dataFormat;
         }
-        
+
         $input = $request->all();
-        
+
         // purchase order file
-        $fname = $totalSummer[0][0]['po_no'].'-size-color-breakdown.'.pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $totalSummer[0][0]['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
-        $fname = $totalSummer[0][0]['po_no'].'-purchase-order.'.pathinfo($request->file("purchase_order_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $totalSummer[0][0]['po_no'] . '-purchase-order.' . pathinfo($request->file("purchase_order_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['purchase order'] = $this->fileSore($request->file('purchase_order_file'), $fname);
         $dataFormat['input'] = $input;
 
@@ -716,161 +716,161 @@ class PoService
         $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
         $resultData['type'] = 'success';
 
-        for ($i=0; $i < count($totalSummer); $i++) { 
-        	$pageSummery = count($totalSummer[$i]);
-            for ($j=0; $j < $pageSummery; $j++) { 
-            	$dataFormat['summery'] = $totalSummer[$i][$j];
-	            $dataFormat['value'] = $totalValue[$i][$j];
-	            
-	            $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
-	            
-	            if($result['type'] == 'error'){
-	                $resultData['type'] = 'error';
-	                $resultData['message'][] = $result['message'];
-	            }else{
-	            	$resultData['type'] = 'success';
-	            	$resultData['stage'] = $result['stage'];
-	            	$resultData['message'][] = $result['message'];
-	            }
+        for ($i = 0; $i < count($totalSummer); $i++) {
+            $pageSummery = count($totalSummer[$i]);
+            for ($j = 0; $j < $pageSummery; $j++) {
+                $dataFormat['summery'] = $totalSummer[$i][$j];
+                $dataFormat['value'] = $totalValue[$i][$j];
+
+                $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
+
+                if ($result['type'] == 'error') {
+                    $resultData['type'] = 'error';
+                    $resultData['message'][] = $result['message'];
+                } else {
+                    $resultData['type'] = 'success';
+                    $resultData['stage'] = $result['stage'];
+                    $resultData['message'][] = $result['message'];
+                }
             }
         }
         return $resultData;
     }
 
     /**
-    * @return JCP
-    */
+     * @return JCP
+     */
 
     public function jcpSizeBreakDownFormat($pages, $request)
     {
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
         $countryName = 'USA';
-        $countryId = $getCountry[$countryName]??'';
-        if($countryId == ''){
+        $countryId = $getCountry[$countryName] ?? '';
+        if ($countryId == '') {
             $countryId = $this->po->insertCountry($countryName, $countryName);
         }
 
-		$multiPo = [];
-		$summeryValue = [];
-		foreach ($pages as $key => $sheets) {
-			$colorWise = [];
-			$multiSheets = array_filter($sheets);
-			$itemFlag = 0;
-			$sizeQtyFlag = 0;
-			$exFactory = '';
-			foreach ($multiSheets as $key => $row) {
-				
-				if($row[0] == 'Order #'){
-					$po = (int)$row[3];
-				}
+        $multiPo = [];
+        $summeryValue = [];
+        foreach ($pages as $key => $sheets) {
+            $colorWise = [];
+            $multiSheets = array_filter($sheets);
+            $itemFlag = 0;
+            $sizeQtyFlag = 0;
+            $exFactory = '';
+            foreach ($multiSheets as $key => $row) {
 
-				if($row[0] == 'Location Subtotal'){
-					break;
-				}
-				// ex-factory date
-				if($row[0] == 'Ship/DCD'){
-					$variantDate = $row[3];
-					$UNIX_DATE = ($variantDate - 25569) * 86400;
-					$exFactory = date("Y-m-d", $UNIX_DATE);
-				}
+                if ($row[0] == 'Order #') {
+                    $po = (int) $row[3];
+                }
 
-				// location address
-				if(in_array('Whse Loc', $row)){
-					$countryName = 'USA, '.$row[9];
-				}
+                if ($row[0] == 'Location Subtotal') {
+                    break;
+                }
+                // ex-factory date
+                if ($row[0] == 'Ship/DCD') {
+                    $variantDate = $row[3];
+                    $UNIX_DATE = ($variantDate - 25569) * 86400;
+                    $exFactory = date("Y-m-d", $UNIX_DATE);
+                }
 
-				if($itemFlag == 1){
-					if($row[4] != 'Color Level Subtotal' && $row[1] != 'Pack item Subtotal'){
-						// start size color breakdown
-						if($row[4] != ''){
-							$sizeQty = [];
-							$color = $row[4];
-						}
+                // location address
+                if (in_array('Whse Loc', $row)) {
+                    $countryName = 'USA, ' . $row[9];
+                }
 
-						if($sizeQtyFlag == 1){
-							$key = str_replace(' TALL', '',$row[34]);
-							$key = str_replace('X', 'x', $key);
-							$qty = (int)$row[42];
-							$others = $row[33];
-						}else{
-							$key = str_replace(' TALL', '',$row[24]);
-							$key = str_replace('X', 'x', $key);
-							$qty = (int)$row[38];
-							$others = $color;
-						}
-						$sizeQty[$key] = $qty;
-					}
-					
-				}else if($itemFlag == 2){
-					if($row[2] != 'Color Level Subtotal' && $row[0] != 'Pack item Subtotal'){
-						// start size color breakdown
-						if($row[2] != ''){
-							$sizeQty = [];
-							$color = $row[2];
-						}
+                if ($itemFlag == 1) {
+                    if ($row[4] != 'Color Level Subtotal' && $row[1] != 'Pack item Subtotal') {
+                        // start size color breakdown
+                        if ($row[4] != '') {
+                            $sizeQty = [];
+                            $color = $row[4];
+                        }
 
-						if($sizeQtyFlag == 1){
-							$key = str_replace(' TALL', '',$row[34]);
-							$key = str_replace('X', 'x', $key);
-							$qty = (int)$row[42];
-							$others = $row[33];
-						}else{
-							$key = str_replace(' TALL', '',$row[22]);
-							$key = str_replace('X', 'x', $key);
-							$qty = (int)$row[39];
-							$others = $color;
-						}
-						$sizeQty[$key] = $qty;
-					}
-				}
+                        if ($sizeQtyFlag == 1) {
+                            $key = str_replace(' TALL', '', $row[34]);
+                            $key = str_replace('X', 'x', $key);
+                            $qty = (int) $row[42];
+                            $others = $row[33];
+                        } else {
+                            $key = str_replace(' TALL', '', $row[24]);
+                            $key = str_replace('X', 'x', $key);
+                            $qty = (int) $row[38];
+                            $others = $color;
+                        }
+                        $sizeQty[$key] = $qty;
+                    }
 
-				if($itemFlag != 0){
-					if($row[4] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal' || $row[2] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal'){
-						$colorId = $getColor[$color]??'';
-		                if($colorId == ''){
-		                    $colorId = $this->po->insertColor($color);
-		                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-		                }
-						$summeryValue[] = [
-							'po_no' => $po,
-							'order_id' => $request->order_id,
-							'po_delivery_country' => $countryId,
-							'po_ex_fty' => $exFactory,
-							'country_address' => $countryName,
-							'color' => $color,
-							'clr_id' => $colorId,
-							'others' => $others,
-							'size_qty' => $sizeQty
-						];
-						$sizeQty = [];
-						
-					}
-				}
+                } else if ($itemFlag == 2) {
+                    if ($row[2] != 'Color Level Subtotal' && $row[0] != 'Pack item Subtotal') {
+                        // start size color breakdown
+                        if ($row[2] != '') {
+                            $sizeQty = [];
+                            $color = $row[2];
+                        }
 
-				if($row[1] == 'Item #' || $row[1] == 'Pack Item #' || $row[0] == 'Item #' || $row[0] == 'Pack Item #'){
-					if($row[1] == 'Pack Item #' || $row[0] == 'Pack Item #'){
-						$sizeQtyFlag = 1;
-					}else{
-						$sizeQtyFlag = 0;
-					}
+                        if ($sizeQtyFlag == 1) {
+                            $key = str_replace(' TALL', '', $row[34]);
+                            $key = str_replace('X', 'x', $key);
+                            $qty = (int) $row[42];
+                            $others = $row[33];
+                        } else {
+                            $key = str_replace(' TALL', '', $row[22]);
+                            $key = str_replace('X', 'x', $key);
+                            $qty = (int) $row[39];
+                            $others = $color;
+                        }
+                        $sizeQty[$key] = $qty;
+                    }
+                }
 
-					if($row[1] == 'Item #' || $row[1] == 'Pack Item #'){
-						$itemFlag = 1;
-					}else if($row[0] == 'Item #' || $row[0] == 'Pack Item #'){
-						$itemFlag = 2;
-					}
-				}
-				$colorWise[] = $row;
-			}
-			$multiPo[] = $colorWise;
-		}
-		
-		$input = $request->all();
+                if ($itemFlag != 0) {
+                    if ($row[4] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal' || $row[2] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal') {
+                        $colorId = $getColor[$color] ?? '';
+                        if ($colorId == '') {
+                            $colorId = $this->po->insertColor($color);
+                            $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                        }
+                        $summeryValue[] = [
+                            'po_no' => $po,
+                            'order_id' => $request->order_id,
+                            'po_delivery_country' => $countryId,
+                            'po_ex_fty' => $exFactory,
+                            'country_address' => $countryName,
+                            'color' => $color,
+                            'clr_id' => $colorId,
+                            'others' => $others,
+                            'size_qty' => $sizeQty,
+                        ];
+                        $sizeQty = [];
+
+                    }
+                }
+
+                if ($row[1] == 'Item #' || $row[1] == 'Pack Item #' || $row[0] == 'Item #' || $row[0] == 'Pack Item #') {
+                    if ($row[1] == 'Pack Item #' || $row[0] == 'Pack Item #') {
+                        $sizeQtyFlag = 1;
+                    } else {
+                        $sizeQtyFlag = 0;
+                    }
+
+                    if ($row[1] == 'Item #' || $row[1] == 'Pack Item #') {
+                        $itemFlag = 1;
+                    } else if ($row[0] == 'Item #' || $row[0] == 'Pack Item #') {
+                        $itemFlag = 2;
+                    }
+                }
+                $colorWise[] = $row;
+            }
+            $multiPo[] = $colorWise;
+        }
+
+        $input = $request->all();
         // purchase order file
-		$fname = $summeryValue[0]['po_no'].','.end($summeryValue)['po_no'].'-size-color-breakdown.'.pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
-        
+
         $dataFormat['input'] = $input;
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
@@ -878,17 +878,17 @@ class PoService
 
         $totalPO = count($summeryValue);
 
-        for ($i=0; $i < $totalPO; $i++) { 
-        	if(!isset($summeryValue[$i]['size_qty']) || count($summeryValue[$i]['size_qty']) == 0){
-        		$resultData['type'] = 'error';
-                $resultData['message'][] = $summeryValue[$i]['po_no'].' size qty not found!';
+        for ($i = 0; $i < $totalPO; $i++) {
+            if (!isset($summeryValue[$i]['size_qty']) || count($summeryValue[$i]['size_qty']) == 0) {
+                $resultData['type'] = 'error';
+                $resultData['message'][] = $summeryValue[$i]['po_no'] . ' size qty not found!';
                 continue;
-        	}
+            }
             $dataFormat['summery'] = $summeryValue[$i];
             $dataFormat['value'] = $summeryValue[$i]['size_qty'];
             $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
-            
-            if($result['type'] == 'error'){
+
+            if ($result['type'] == 'error') {
                 $resultData['type'] = 'error';
                 $resultData['message'][] = $result['message'];
             }
@@ -898,198 +898,197 @@ class PoService
     }
 
     /**
-    * @return G-star
-    */
+     * @return G-star
+     */
 
     public function gstarSizeBreakDownFormat($pages, $request)
     {
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
-        
-		$multiPo = [];
-		$summeryValue = [];
-		$sheetFlag = 0;
-		foreach ($pages as $key => $sheets) {
-			$colorWise = [];
-			$multiSheets = array_filter($sheets);
-			$rowKey = 0;
-			$itemFlag = 0;
-			foreach ($multiSheets as $key => $row) {
-				if(!empty(array_intersect(['Plant', 'St.Loc.', 'PO number', 'Material', 'Style', 'PO Ex.Fatc.Date', 'QTY - PCS'], $row))){
-					$rowKey = $key;
-					$itemFlag = 1;
-					break;
-				}
-				
-			}
-			if($itemFlag == 1){
-				
-				$sheetHead = $multiSheets[$rowKey];
-				$sheetHead = array_filter(array_map('trim', $sheetHead));
 
-				$materialHeadKey = array_search('Material', $sheetHead);
-				
-				$sheetData = array_slice($multiSheets, $rowKey+1);
-				$sheetData = collect($sheetData)->where($materialHeadKey, $request->style);
-				$headFlag = 0;
-				if(count($sheetData) > 0){
-					
-					$plantKey = array_search('Plant', $sheetHead);
-					
-					$styleLocKey = array_search('St.Loc.', $sheetHead);
-					$poKey = array_search('PO number', $sheetHead);
-					$materialKey = array_search('Material', $sheetHead);
-					$exFacKey = array_search('PO Ex.Fatc.Date', $sheetHead);
-					$colorKey = array_search('Color', $sheetHead);
-					$colorTexKey = array_search('Color text', $sheetHead);
-					$qtyKey = array_search('QTY - PCS', $sheetHead);
-					if($qtyKey == false){
-						$qtyKey = array_search('QTY – PCS', $sheetHead);
-					}
-					$waistKey = array_search('Waist', $sheetHead);
-					$lenghtKey = array_search('Lenght', $sheetHead)??'';
-					$sizeKey = array_search('Size', $sheetHead);
+        $multiPo = [];
+        $summeryValue = [];
+        $sheetFlag = 0;
+        foreach ($pages as $key => $sheets) {
+            $colorWise = [];
+            $multiSheets = array_filter($sheets);
+            $rowKey = 0;
+            $itemFlag = 0;
+            foreach ($multiSheets as $key => $row) {
+                if (!empty(array_intersect(['Plant', 'St.Loc.', 'PO number', 'Material', 'Style', 'PO Ex.Fatc.Date', 'QTY - PCS'], $row))) {
+                    $rowKey = $key;
+                    $itemFlag = 1;
+                    break;
+                }
 
-					if($plantKey == false){
-						$msg = 'Plant';
-						$headFlag = 1;
-					}
+            }
+            if ($itemFlag == 1) {
 
-					if($styleLocKey == false){
-						$msg = 'St.Loc.';
-						$headFlag = 1;
-					}
+                $sheetHead = $multiSheets[$rowKey];
+                $sheetHead = array_filter(array_map('trim', $sheetHead));
 
-					if($poKey == false){
-						$msg = 'PO number';
-						$headFlag = 1;
-					}
+                $materialHeadKey = array_search('Material', $sheetHead);
 
-					if($materialKey == false){
-						$msg = 'Material';
-						$headFlag = 1;
-					}
+                $sheetData = array_slice($multiSheets, $rowKey + 1);
+                $sheetData = collect($sheetData)->where($materialHeadKey, $request->style);
+                $headFlag = 0;
+                if (count($sheetData) > 0) {
 
-					if($exFacKey == false){
-						$msg = 'PO Ex.Fatc.Date';
-						$headFlag = 1;
-					}
+                    $plantKey = array_search('Plant', $sheetHead);
 
-					if($colorKey == false){
-						$msg = 'Color';
-						$headFlag = 1;
-					}
+                    $styleLocKey = array_search('St.Loc.', $sheetHead);
+                    $poKey = array_search('PO number', $sheetHead);
+                    $materialKey = array_search('Material', $sheetHead);
+                    $exFacKey = array_search('PO Ex.Fatc.Date', $sheetHead);
+                    $colorKey = array_search('Color', $sheetHead);
+                    $colorTexKey = array_search('Color text', $sheetHead);
+                    $qtyKey = array_search('QTY - PCS', $sheetHead);
+                    if ($qtyKey == false) {
+                        $qtyKey = array_search('QTY – PCS', $sheetHead);
+                    }
+                    $waistKey = array_search('Waist', $sheetHead);
+                    $lenghtKey = array_search('Lenght', $sheetHead) ?? '';
+                    $sizeKey = array_search('Size', $sheetHead);
 
-					if($colorTexKey == false){
-						$msg = 'Color text';
-						$headFlag = 1;
-					}
+                    if ($plantKey == false) {
+                        $msg = 'Plant';
+                        $headFlag = 1;
+                    }
 
-					if($qtyKey == false){
-						$msg = 'QTY - PCS';
-						$headFlag = 1;
-					}
+                    if ($styleLocKey == false) {
+                        $msg = 'St.Loc.';
+                        $headFlag = 1;
+                    }
 
-					if($waistKey == false){
-						$msg = 'Waist';
-						$headFlag = 1;
-					}
+                    if ($poKey == false) {
+                        $msg = 'PO number';
+                        $headFlag = 1;
+                    }
 
-					if($lenghtKey == false){
-						$msg = 'Lenght';
-						$headFlag = 1;
-					}
+                    if ($materialKey == false) {
+                        $msg = 'Material';
+                        $headFlag = 1;
+                    }
 
-					if($headFlag == 1){
-						$sheetFlag = 1;
-			            $sheetErMes = $msg.' Headline not found!';
-					}
-					if($headFlag == 0){
-						// Material wise group by
-						$sheetGroupData = collect($sheetData)->groupBy($materialKey, true);
-						// dd($sheetGroupData);
-						$summeryValue = [];
-						foreach ($sheetGroupData as $mkey => $materialData) {
-							
-							if(count($materialData) > 0){
-								$sizeQty = [];
-								foreach ($materialData as $key => $value) {
-									if($sizeKey == false){
-										if($lenghtKey == '' || $lenghtKey == false){
-											$key = $value[$waistKey];
-										}else{
-											$key = $value[$waistKey].'x'.$value[$lenghtKey];
-										}
-									}else{
-										$key = $value[$sizeKey];
-									}
-									$qty = $value[$qtyKey];
-									$sizeQty[$key] = $qty;
-								}
-								$po = $value[$poKey];
-								$countryName = $value[$plantKey];
-								$countryId = $getCountry[$countryName]??'';
-				                if($countryId == ''){
-				                    $countryId = $this->po->insertCountry($countryName, $countryName);
-				                    $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
-				                }
-				                
-								$variantDate = $value[$exFacKey];
-								$UNIX_DATE = ($variantDate - 25569) * 86400;
-								$exFactory = date("Y-m-d", $UNIX_DATE);
-								$color = $value[$colorKey];
-								$colorId = $getColor[$color]??'';
-				                if($colorId == ''){
-				                    $colorId = $this->po->insertColor($color);
-				                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-				                }
-								$remarks = $mkey.' ('.$value[$colorTexKey].')';
-								$others = $value[$plantKey];
-								
-								if(count($sizeQty) > 0){
-									$summeryValue[] = [
-										'po_no' => $value[$poKey],
-										'order_id' => $request->order_id,
-										'po_delivery_country' => $countryId,
-										'po_ex_fty' => $exFactory,
-										'country_address' => $countryName.', '.$value[$styleLocKey],
-										'color' => $color,
-										'clr_id' => $colorId,
-										'others' => $others,
-										'remarks' => $remarks,
-										'size_qty' => $sizeQty
-									];
-								}
-								
-							}
-						}
-					}
-					
+                    if ($exFacKey == false) {
+                        $msg = 'PO Ex.Fatc.Date';
+                        $headFlag = 1;
+                    }
 
-				}else{
-					$sheetFlag = 1;
-			        $sheetErMes = $request->style.' Style Size Group Not Found!';
-				}
-			}
-			
-		}
-		if($sheetFlag == 1){
-			$resultData['type'] = 'error';
+                    if ($colorKey == false) {
+                        $msg = 'Color';
+                        $headFlag = 1;
+                    }
+
+                    if ($colorTexKey == false) {
+                        $msg = 'Color text';
+                        $headFlag = 1;
+                    }
+
+                    if ($qtyKey == false) {
+                        $msg = 'QTY - PCS';
+                        $headFlag = 1;
+                    }
+
+                    if ($waistKey == false) {
+                        $msg = 'Waist';
+                        $headFlag = 1;
+                    }
+
+                    if ($lenghtKey == false) {
+                        $msg = 'Lenght';
+                        $headFlag = 1;
+                    }
+
+                    if ($headFlag == 1) {
+                        $sheetFlag = 1;
+                        $sheetErMes = $msg . ' Headline not found!';
+                    }
+                    if ($headFlag == 0) {
+                        // Material wise group by
+                        $sheetGroupData = collect($sheetData)->groupBy($materialKey, true);
+                        // dd($sheetGroupData);
+                        $summeryValue = [];
+                        foreach ($sheetGroupData as $mkey => $materialData) {
+
+                            if (count($materialData) > 0) {
+                                $sizeQty = [];
+                                foreach ($materialData as $key => $value) {
+                                    if ($sizeKey == false) {
+                                        if ($lenghtKey == '' || $lenghtKey == false) {
+                                            $key = $value[$waistKey];
+                                        } else {
+                                            $key = $value[$waistKey] . 'x' . $value[$lenghtKey];
+                                        }
+                                    } else {
+                                        $key = $value[$sizeKey];
+                                    }
+                                    $qty = $value[$qtyKey];
+                                    $sizeQty[$key] = $qty;
+                                }
+                                $po = $value[$poKey];
+                                $countryName = $value[$plantKey];
+                                $countryId = $getCountry[$countryName] ?? '';
+                                if ($countryId == '') {
+                                    $countryId = $this->po->insertCountry($countryName, $countryName);
+                                    $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
+                                }
+
+                                $variantDate = $value[$exFacKey];
+                                $UNIX_DATE = ($variantDate - 25569) * 86400;
+                                $exFactory = date("Y-m-d", $UNIX_DATE);
+                                $color = $value[$colorKey];
+                                $colorId = $getColor[$color] ?? '';
+                                if ($colorId == '') {
+                                    $colorId = $this->po->insertColor($color);
+                                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                                }
+                                $remarks = $mkey . ' (' . $value[$colorTexKey] . ')';
+                                $others = $value[$plantKey];
+
+                                if (count($sizeQty) > 0) {
+                                    $summeryValue[] = [
+                                        'po_no' => $value[$poKey],
+                                        'order_id' => $request->order_id,
+                                        'po_delivery_country' => $countryId,
+                                        'po_ex_fty' => $exFactory,
+                                        'country_address' => $countryName . ', ' . $value[$styleLocKey],
+                                        'color' => $color,
+                                        'clr_id' => $colorId,
+                                        'others' => $others,
+                                        'remarks' => $remarks,
+                                        'size_qty' => $sizeQty,
+                                    ];
+                                }
+
+                            }
+                        }
+                    }
+
+                } else {
+                    $sheetFlag = 1;
+                    $sheetErMes = $request->style . ' Style Size Group Not Found!';
+                }
+            }
+
+        }
+        if ($sheetFlag == 1) {
+            $resultData['type'] = 'error';
             $resultData['message'] = $sheetErMes;
             return $resultData;
-		}
-		// check size qty
-		
-		if(count($summeryValue) == 0){
-			$resultData['type'] = 'error';
+        }
+        // check size qty
+
+        if (count($summeryValue) == 0) {
+            $resultData['type'] = 'error';
             $resultData['message'] = 'Size not found!';
             return $resultData;
         }
-		$input = $request->all();
+        $input = $request->all();
         // purchase order file
-		$fname = $summeryValue[0]['po_no'].','.end($summeryValue)['po_no'].'-size-color-breakdown.'.pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
-        
+
         $dataFormat['input'] = $input;
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
@@ -1097,17 +1096,17 @@ class PoService
 
         $totalPO = count($summeryValue);
 
-        for ($i=0; $i < $totalPO; $i++) { 
-        	if(!isset($summeryValue[$i]['size_qty']) || count($summeryValue[$i]['size_qty']) == 0){
-        		$resultData['type'] = 'error';
-                $resultData['message'][] = $summeryValue[$i]['po_no'].' size qty not found!';
+        for ($i = 0; $i < $totalPO; $i++) {
+            if (!isset($summeryValue[$i]['size_qty']) || count($summeryValue[$i]['size_qty']) == 0) {
+                $resultData['type'] = 'error';
+                $resultData['message'][] = $summeryValue[$i]['po_no'] . ' size qty not found!';
                 continue;
-        	}
+            }
             $dataFormat['summery'] = $summeryValue[$i];
             $dataFormat['value'] = $summeryValue[$i]['size_qty'];
             $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
-            
-            if($result['type'] == 'error'){
+
+            if ($result['type'] == 'error') {
                 $resultData['type'] = 'error';
                 $resultData['message'][] = $result['message'];
             }
@@ -1119,56 +1118,56 @@ class PoService
     public function getHnmExFactory($request)
     {
         $data = [];
-        if($request->file('purchase_order_file')){
+        if ($request->file('purchase_order_file')) {
             $parser = new \Smalot\PdfParser\Parser();
             $pdf = $parser->parseFile($request->file('purchase_order_file'));
             $pages = $pdf->getPages();
             foreach ($pages as $page) {
                 $v = $page->getText();
-                if(strpos($v, '% Total Qty') !== false){
+                if (strpos($v, '% Total Qty') !== false) {
                     $deliveryExport = explode('% Total Qty', $v);
 
                     $timeDelivery = substr($deliveryExport[1], 0, strpos($deliveryExport[1], "Total:"));
-                    
-                    preg_match_all("/\d+(.*),[ ]\d{4}/",$timeDelivery,$plannedDates);
+
+                    preg_match_all("/\d+(.*),[ ]\d{4}/", $timeDelivery, $plannedDates);
                     $exFactDates = $plannedDates[0];
                     $checkDate = preg_replace('/([\t\n\r\0\x0B\xc2\xa0])/', '', $timeDelivery);
 
-                    if($checkDate == null){
-                    	$timeDelivery = substr($deliveryExport[0], 0, strpos($deliveryExport[0], "Invoice Average Price"));
-                    	$timeDelivery = preg_replace('/([\t])/', '¿', $timeDelivery);
-	                    $timeDelivery = str_replace(',¿ ', ', ', $timeDelivery);
-	                    $timeDelivery = preg_replace("/(¿)/", "\t", $timeDelivery);
-                    	preg_match_all("/\d+(.*),[ ]\d{4}/",$timeDelivery,$plannedDates);
-                    	$exFactDates = $plannedDates[0];
-                    	
+                    if ($checkDate == null) {
+                        $timeDelivery = substr($deliveryExport[0], 0, strpos($deliveryExport[0], "Invoice Average Price"));
+                        $timeDelivery = preg_replace('/([\t])/', '¿', $timeDelivery);
+                        $timeDelivery = str_replace(',¿ ', ', ', $timeDelivery);
+                        $timeDelivery = preg_replace("/(¿)/", "\t", $timeDelivery);
+                        preg_match_all("/\d+(.*),[ ]\d{4}/", $timeDelivery, $plannedDates);
+                        $exFactDates = $plannedDates[0];
+
                     }
-                    
+
                     $totalExFact = count($exFactDates);
                     // country code
-                    for ($i=0; $i < $totalExFact; $i++) {
-                        $value = $exFactDates[$i]; 
+                    for ($i = 0; $i < $totalExFact; $i++) {
+                        $value = $exFactDates[$i];
                         $exDate = date('Y-m-d', strtotime($value));
                         $dateExport = explode($value, $timeDelivery);
-                        $length = $i+1;
-                        if($length < $totalExFact){
-                            $endPosition = strpos($dateExport[1], $exFactDates[$i+1]);
-                        }else{
+                        $length = $i + 1;
+                        if ($length < $totalExFact) {
+                            $endPosition = strpos($dateExport[1], $exFactDates[$i + 1]);
+                        } else {
                             $endPosition = -1;
                         }
                         $countryCode = substr($dateExport[1], 0, $endPosition);
                         $countryCodeEx = explode(',', $countryCode);
                         $nwExplode = preg_replace('/([\t\n\r\0\x0B\xc2\xa0])/', '', $countryCodeEx);
-                        
+
                         $nwExplode = preg_replace('/\s+/', '', $nwExplode);
-                        
+
                         $dateWiseCode = [];
                         foreach ($nwExplode as $value) {
                             $value = explode('(', $value);
                             $value = explode('/', $value[0]);
-                            if(count($value) > 1){
+                            if (count($value) > 1) {
                                 $value = $value[1];
-                            }else{
+                            } else {
                                 $value = $value[0];
                             }
                             $dateWiseCode['code'] = $value;
@@ -1177,17 +1176,17 @@ class PoService
                         }
                     }
                 }
-            } 
+            }
         }
-        return collect($data)->pluck('ex-factory', 'code'); 
-        
+        return collect($data)->pluck('ex-factory', 'code');
+
     }
 
     public function replaceVal($countValue, $inc, $num)
     {
-        if($inc >= $countValue){
+        if ($inc >= $countValue) {
             return $num;
-        }else{
+        } else {
             $inc = $inc + 4;
             $num = $num + 1;
             return $this->replaceVal($countValue, $inc, $num);
@@ -1205,19 +1204,19 @@ class PoService
 
     public function fileSore($file, $filename)
     {
-        $extension= $file->getClientOriginalExtension();
+        $extension = $file->getClientOriginalExtension();
         // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
-        $directory = 'assets/files/po/'.date("Y").'/'.date("m").'/';
+        $directory = 'assets/files/po/' . date("Y") . '/' . date("m") . '/';
         //If the directory doesn't already exists.
-        if(!is_dir($directory)){
+        if (!is_dir($directory)) {
             //Create our directory.
             mkdir($directory, 0755, true);
         }
-        $directory = '/'.$directory;
-        $file->move( public_path($directory) , $filename );
-        
-        $dir = $directory.$filename;
+        $directory = '/' . $directory;
+        $file->move(public_path($directory), $filename);
+
+        $dir = $directory . $filename;
 
         return $dir;
 

@@ -2,36 +2,40 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use App\User;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
-use App\Models\Merch\Style;
-use App\Models\Merch\MrTeam;
-use App\Models\Merch\Season;
-use Illuminate\Http\Request;
 use App\Models\Merch\Country;
-use App\Models\Merch\WashType;
+use App\Models\Merch\GarmentsType;
+use App\Models\Merch\MrTeam;
 use App\Models\Merch\Operation;
-use App\Models\Merch\Spmachine;
-use App\Models\Merch\BomCosting;
-use App\Models\Merch\SampleType;
-use App\Models\Merch\StyleImage;
-use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\OperationCost;
 use App\Models\Merch\ProductSize;
+use App\Models\Merch\ProductSizeGroup;
 use App\Models\Merch\ProductType;
 use App\Models\Merch\SampleStyle;
+use App\Models\Merch\SampleType;
+use App\Models\Merch\Season;
+use App\Models\Merch\Spmachine;
 use App\Models\Merch\StlWashType;
-use App\Models\Merch\GarmentsType;
-use App\Models\Merch\WashCategory;
-use App\Models\Merch\OperationCost;
-use App\Http\Controllers\Controller;
-use App\Models\Merch\StyleSizeGroup;
-use App\Services\Merch\StyleService;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\ProductSizeGroup;
+use App\Models\Merch\Style;
 use App\Models\Merch\StyleCostApproval;
+use App\Models\Merch\StyleImage;
+use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\StyleSpecialMachine;
-use Auth, DB, DataTables, Image, Response, Validator;
+use App\Models\Merch\WashCategory;
+use App\Models\Merch\WashType;
+use App\Services\Merch\StyleService;
+use App\User;
+use Auth;
+use DataTables;
+use DB;
+use Illuminate\Http\Request;
+use Image;
+use Response;
+use Validator;
 
 class StyleController extends Controller
 {
@@ -57,7 +61,7 @@ class StyleController extends Controller
         // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
         $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
         $data['costingTemplate'] = DB::table('mr_cost_template')->pluck('name', 'id');
-        $data['mr_teams'] = collect(auth()->user()->user_team)->pluck('team_name','id');
+        $data['mr_teams'] = collect(auth()->user()->user_team)->pluck('team_name', 'id');
         return view('merch.style.style-create', $data);
     }
 
@@ -130,7 +134,6 @@ class StyleController extends Controller
             ->get();
         $sewingSmvCollection = collect($smvWiseOperation);
 
-        
         $sewingSmv = $sewingSmvCollection->where('opr_type', 1)->first();
         $otherSmv = $sewingSmvCollection->where('opr_type', 2);
         $operationSmv = collect($otherSmv)->pluck('operation_smv', 'opr_id');
@@ -346,7 +349,7 @@ class StyleController extends Controller
             ->get();
 
         $stlImageGallery = StyleImage::where('mr_stl_id', $id)->get();
-        $mr_teams = MrTeam::where('mr_buyer_id',$style->mr_buyer_b_id)->pluck('team_name','id');
+        $mr_teams = MrTeam::where('mr_buyer_id', $style->mr_buyer_b_id)->pluck('team_name', 'id');
 
         $style_id = $id;
         return view('merch.style.style-edit', compact(
@@ -653,7 +656,7 @@ class StyleController extends Controller
             /* Json multiple variable return*/
             return response()->json([
                 'samplelist' => $list, 'selist' => $seasonlist,
-                'sizelist' => $sizelist
+                'sizelist' => $sizelist,
             ]);
         }
     }
@@ -690,10 +693,10 @@ class StyleController extends Controller
         try {
 
             $data = $this->styleService->styleStore($request);
-            if($data['type'] == 'success'){
+            if ($data['type'] == 'success') {
                 toastr()->success($data['message']);
                 return redirect('merch/style/style_list');
-            }else{
+            } else {
                 toastr()->error($data['message']);
                 return back()->withInput();
             }
@@ -706,242 +709,242 @@ class StyleController extends Controller
 
     /*public function store(Request $request)
     {
-        $request->merge([
-            'mr_buyer_b_id' => $request->b_id,
-            'mr_season_se_id' => $request->se_id,
-            'stl_type' => $request->stl_order_type,
-        ]);
+    $request->merge([
+    'mr_buyer_b_id' => $request->b_id,
+    'mr_season_se_id' => $request->se_id,
+    'stl_type' => $request->stl_order_type,
+    ]);
 
-        $validator = Validator::make($request->all(), [
-            "stl_smv" => "required|max:20",
-            "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
-        ]);
+    $validator = Validator::make($request->all(), [
+    "stl_smv" => "required|max:20",
+    "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+    ]);
 
-        if ($validator->fails()) {
-            $failedRules = $validator->failed();
+    if ($validator->fails()) {
+    $failedRules = $validator->failed();
 
-            if (isset($failedRules['stl_no']['CompositeUnique'])) {
-                toastr()->error("This value Buyer,Style Reference,Style Type, Product Type,Season already exists!");
-                return back()->withInput();
-            } else {
-                foreach ($validator->errors()->all() as $message) {
-                    toastr()->error($message);
-                }
-                return redirect()->back()->withErrors($validator)->withInput();
-            }
-        }
-        $input = $request->all();
+    if (isset($failedRules['stl_no']['CompositeUnique'])) {
+    toastr()->error("This value Buyer,Style Reference,Style Type, Product Type,Season already exists!");
+    return back()->withInput();
+    } else {
+    foreach ($validator->errors()->all() as $message) {
+    toastr()->error($message);
+    }
+    return redirect()->back()->withErrors($validator)->withInput();
+    }
+    }
+    $input = $request->all();
 
-        DB::beginTransaction();
-        try {
+    DB::beginTransaction();
+    try {
 
-            $data = new Style;
+    $data = new Style;
 
-            // Style Image Upload
-            if ($request->style_img_n != "") {
-                $file = $request->file('style_img_n');
-                $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-                //dd(Image::make($file)->width());
-                $file = Image::make($file);
-                if ($file->width() > 800) {
+    // Style Image Upload
+    if ($request->style_img_n != "") {
+    $file = $request->file('style_img_n');
+    $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+    //dd(Image::make($file)->width());
+    $file = Image::make($file);
+    if ($file->width() > 800) {
 
-                    $file = $file->resize(800, null, function ($constraint) {
-                        $constraint->aspectRatio();
-                    });
-                }
+    $file = $file->resize(800, null, function ($constraint) {
+    $constraint->aspectRatio();
+    });
+    }
 
-                $dir = 'assets/files/style/' . $filename;
-                $file->save($dir);
-                $stlimg = $dir;
-            } else {
-                $stlimg = $request->style_img;
-            }
+    $dir = 'assets/files/style/' . $filename;
+    $file->save($dir);
+    $stlimg = $dir;
+    } else {
+    $stlimg = $request->style_img;
+    }
 
-            $stl_type = $request->stl_order_type;
+    $stl_type = $request->stl_order_type;
 
-            // if ($request->stl_order_type == true){
-            //     $stl_type = 'D';
-            // } else{
-            //     $stl_type = 'B';
-            // }
+    // if ($request->stl_order_type == true){
+    //     $stl_type = 'D';
+    // } else{
+    //     $stl_type = 'B';
+    // }
 
-            //$stl_type = 'Development';
+    //$stl_type = 'Development';
 
-            //Techpack upload
+    //Techpack upload
 
-            $techpackimage = null;
-            $techpackName = null;
+    $techpackimage = null;
+    $techpackName = null;
 
-            if ($request->hasFile('techpack')) {
+    if ($request->hasFile('techpack')) {
 
-                // $file = $request->file('techpack');
-                // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-                // $dir  = '/assets/files/techpack/';
-                // $file->move( public_path($dir) , $filename );
-                // $techpackimage = $dir.$filename;
+    // $file = $request->file('techpack');
+    // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+    // $dir  = '/assets/files/techpack/';
+    // $file->move( public_path($dir) , $filename );
+    // $techpackimage = $dir.$filename;
 
-                $file = $request->file('techpack');
-                $filOriginalName = $file->getClientOriginalName();
-                $fileName = explode(".", $filOriginalName);
-                array_pop($fileName);
-                $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
+    $file = $request->file('techpack');
+    $filOriginalName = $file->getClientOriginalName();
+    $fileName = explode(".", $filOriginalName);
+    array_pop($fileName);
+    $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
 
-                $dir = '/assets/files/techpack/';
-                $file->move(public_path($dir), $fileFullName);
-                $techpackimage = $dir . $fileFullName;
-            }
+    $dir = '/assets/files/techpack/';
+    $file->move(public_path($dir), $fileFullName);
+    $techpackimage = $dir . $fileFullName;
+    }
 
-            $data->stl_type = $stl_type;
-            $data->unit_id = auth()->user()->unit_permissions()[0];
-            $data->mr_buyer_b_id = $request->b_id;
-            $data->local_agent = $request->agent_id;
-            $data->prd_type_id = $request->prd_type_id;
-            $data->stl_product_name = $this->quoteReplaceHtmlEntry($request->stl_product_name);
-            $data->stl_smv = $this->quoteReplaceHtmlEntry($request->stl_smv);
-            $data->stl_no = $this->quoteReplaceHtmlEntry($request->stl_no);
-            $data->gmt_id = $request->gmt_id;
-            $data->stl_description = $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description));
-            $data->mr_season_se_id = $request->se_id;
-            $data->stl_year = $request->stl_year;
-            $data->stl_img_link = $stlimg; //Image url
-            $data->mr_brand_br_id = $request->mr_brand_br_id;
-            $data->created_by = auth()->id();
-            $data->gender = $request->gender;
-            $data->techpack = $techpackimage;
+    $data->stl_type = $stl_type;
+    $data->unit_id = auth()->user()->unit_permissions()[0];
+    $data->mr_buyer_b_id = $request->b_id;
+    $data->local_agent = $request->agent_id;
+    $data->prd_type_id = $request->prd_type_id;
+    $data->stl_product_name = $this->quoteReplaceHtmlEntry($request->stl_product_name);
+    $data->stl_smv = $this->quoteReplaceHtmlEntry($request->stl_smv);
+    $data->stl_no = $this->quoteReplaceHtmlEntry($request->stl_no);
+    $data->gmt_id = $request->gmt_id;
+    $data->stl_description = $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description));
+    $data->mr_season_se_id = $request->se_id;
+    $data->stl_year = $request->stl_year;
+    $data->stl_img_link = $stlimg; //Image url
+    $data->mr_brand_br_id = $request->mr_brand_br_id;
+    $data->created_by = auth()->id();
+    $data->gender = $request->gender;
+    $data->techpack = $techpackimage;
 
-            //$data->mr_sample_style   = $request->mr_sample_style;
+    //$data->mr_sample_style   = $request->mr_sample_style;
 
-            // dd($data);
+    // dd($data);
 
-            if ($data->save()) {
-                $stl_id = $data->stl_id;
-                // dd($data);
-                $this->logFileWrite("New Style Saved", $stl_id);
+    if ($data->save()) {
+    $stl_id = $data->stl_id;
+    // dd($data);
+    $this->logFileWrite("New Style Saved", $stl_id);
 
-                //Store Style TNA Library
-                MrTnaAction::insert([
-                    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
-                    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
-                ]);
+    //Store Style TNA Library
+    MrTnaAction::insert([
+    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
+    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
+    ]);
 
-                // Store Style Operation
-                if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {
-                    foreach ($request->opr_id as $k => $opr) {
+    // Store Style Operation
+    if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {
+    foreach ($request->opr_id as $k => $opr) {
 
-                        if (!empty($opr)) {
-                            OperationCost::insert([
-                                "mr_style_stl_id" => $stl_id,
-                                "mr_operation_opr_id" => $opr,
-                                "opr_type" => $request->opr_type[$k],
-                            ]);
-                        }
-                    }
-                }
+    if (!empty($opr)) {
+    OperationCost::insert([
+    "mr_style_stl_id" => $stl_id,
+    "mr_operation_opr_id" => $opr,
+    "opr_type" => $request->opr_type[$k],
+    ]);
+    }
+    }
+    }
 
-                // Store operation wise smv smv_opr_id
+    // Store operation wise smv smv_opr_id
 
-                if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0) {
-                    foreach ($request->smv_opr_id as $k => $oprSmv) {
+    if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0) {
+    foreach ($request->smv_opr_id as $k => $oprSmv) {
 
-                        if (!empty($oprSmv) && $request->operation_smv[$k] != null) {
-                            DB::table('mr_style_operation_smv')->insert([
-                                'mr_style_stl_id' => $stl_id,
-                                'mr_operation_opr_id' => $oprSmv,
-                                'operation_smv' => $request->operation_smv[$k],
-                            ]);
-                        }
-                    }
-                }
+    if (!empty($oprSmv) && $request->operation_smv[$k] != null) {
+    DB::table('mr_style_operation_smv')->insert([
+    'mr_style_stl_id' => $stl_id,
+    'mr_operation_opr_id' => $oprSmv,
+    'operation_smv' => $request->operation_smv[$k],
+    ]);
+    }
+    }
+    }
 
-                // store multi image
+    // store multi image
 
-                if (is_array($request->style_img_multi) && sizeof($request->style_img_multi) > 0) {
-                    foreach ($request->style_img_multi as $k => $img) {
-                        if ($img != "") {
-                            $filename = uniqid() . '.' . $img->getClientOriginalExtension();
-                            $img = Image::make($img);
-                            if ($img->width() > 800) {
+    if (is_array($request->style_img_multi) && sizeof($request->style_img_multi) > 0) {
+    foreach ($request->style_img_multi as $k => $img) {
+    if ($img != "") {
+    $filename = uniqid() . '.' . $img->getClientOriginalExtension();
+    $img = Image::make($img);
+    if ($img->width() > 800) {
 
-                                $img = $img->resize(800, null, function ($constraint) {
-                                    $constraint->aspectRatio();
-                                });
-                            }
+    $img = $img->resize(800, null, function ($constraint) {
+    $constraint->aspectRatio();
+    });
+    }
 
-                            $stlImgLink = 'assets/files/style/' . $filename;
-                            $img->save($stlImgLink);
-                            StyleImage::insert([
-                                "mr_stl_id" => $stl_id,
-                                "image" => $stlImgLink,
-                            ]);
-                        }
-                    }
-                }
+    $stlImgLink = 'assets/files/style/' . $filename;
+    $img->save($stlImgLink);
+    StyleImage::insert([
+    "mr_stl_id" => $stl_id,
+    "image" => $stlImgLink,
+    ]);
+    }
+    }
+    }
 
-                // Store Style Special Machine
-                if (is_array($request->machine_id) && sizeof($request->machine_id) > 0) {
-                    foreach ($request->machine_id as $machine) {
-                        if (!empty($machine)) {
-                            StyleSpecialMachine::insert([
-                                "stl_id" => $stl_id,
-                                "spmachine_id" => $machine,
-                            ]);
-                        }
-                    }
-                }
+    // Store Style Special Machine
+    if (is_array($request->machine_id) && sizeof($request->machine_id) > 0) {
+    foreach ($request->machine_id as $machine) {
+    if (!empty($machine)) {
+    StyleSpecialMachine::insert([
+    "stl_id" => $stl_id,
+    "spmachine_id" => $machine,
+    ]);
+    }
+    }
+    }
 
-                // Store Style Sample
-                if (is_array($request->mr_sample_style) && sizeof($request->mr_sample_style) > 0) {
-                    foreach ($request->mr_sample_style as $sample) {
-                        if (!empty($sample)) {
-                            SampleStyle::insert([
-                                "stl_id" => $stl_id,
-                                "sample_id" => $sample,
-                            ]);
-                        }
-                    }
-                }
+    // Store Style Sample
+    if (is_array($request->mr_sample_style) && sizeof($request->mr_sample_style) > 0) {
+    foreach ($request->mr_sample_style as $sample) {
+    if (!empty($sample)) {
+    SampleStyle::insert([
+    "stl_id" => $stl_id,
+    "sample_id" => $sample,
+    ]);
+    }
+    }
+    }
 
-                // Store Style Size Group
-                if (is_array($request->prdsz_id) && sizeof($request->prdsz_id) > 0) {
-                    foreach ($request->prdsz_id as $psize) {
-                        if (!empty($psize)) {
-                            StyleSizeGroup::insert([
-                                "mr_style_stl_id" => $stl_id,
-                                "mr_product_size_group_id" => $psize,
-                            ]);
-                        }
+    // Store Style Size Group
+    if (is_array($request->prdsz_id) && sizeof($request->prdsz_id) > 0) {
+    foreach ($request->prdsz_id as $psize) {
+    if (!empty($psize)) {
+    StyleSizeGroup::insert([
+    "mr_style_stl_id" => $stl_id,
+    "mr_product_size_group_id" => $psize,
+    ]);
+    }
 
-                        $this->logFileWrite("Style Size Group Created", DB::getPdo()->lastInsertId());
-                    }
-                }
+    $this->logFileWrite("Style Size Group Created", DB::getPdo()->lastInsertId());
+    }
+    }
 
-                // Store Wash
-                if (is_array($request->wash) && sizeof($request->wash) > 0) {
-                    foreach ($request->wash as $swash) {
-                        if (!empty($swash)) {
-                            StlWashType::insert([
-                                "mr_style_stl_id" => $stl_id,
-                                "mr_wash_type_id" => $swash,
-                            ]);
-                        }
+    // Store Wash
+    if (is_array($request->wash) && sizeof($request->wash) > 0) {
+    foreach ($request->wash as $swash) {
+    if (!empty($swash)) {
+    StlWashType::insert([
+    "mr_style_stl_id" => $stl_id,
+    "mr_wash_type_id" => $swash,
+    ]);
+    }
 
-                        $this->logFileWrite("Style Wash Inserted", DB::getPdo()->lastInsertId());
-                    }
-                }
+    $this->logFileWrite("Style Wash Inserted", DB::getPdo()->lastInsertId());
+    }
+    }
 
-                DB::commit();
-                toastr()->success("Style Successfully Created");
-                return redirect('merch/style/style_list');
-            } else {
-                toastr()->error("Something Wrong, Please try again");
-                return back()->withInput();
-            }
-        } catch (\Exception $e) {
-            DB::rollback();
-            $bug = $e->getMessage();
-            toastr()->error($bug);
-            return back()->withInput();
-        }
+    DB::commit();
+    toastr()->success("Style Successfully Created");
+    return redirect('merch/style/style_list');
+    } else {
+    toastr()->error("Something Wrong, Please try again");
+    return back()->withInput();
+    }
+    } catch (\Exception $e) {
+    DB::rollback();
+    $bug = $e->getMessage();
+    toastr()->error($bug);
+    return back()->withInput();
+    }
     }*/
 
     # show list
@@ -1007,63 +1010,59 @@ class StyleController extends Controller
             ->editColumn('agent_name', function ($data) use ($getAgents) {
                 return $getAgents[$data->local_agent]->agent_name ?? '';
             })
-            ->editColumn('status_color', function ($data){
-                $backgroundColor='';
-                if($data->bom_status == 1 && $data->costing_status ==2){
+            ->editColumn('status_color', function ($data) {
+                $backgroundColor = '';
+                if ($data->bom_status == 1 && $data->costing_status == 2) {
                     $backgroundColor = 'bg-warning';
-                }else if($data->bom_status == 1 && $data->costing_status ==1){
+                } else if ($data->bom_status == 1 && $data->costing_status == 1) {
                     $backgroundColor = 'bg-success';
-                }else if($data->bom_status == 1 && $data->costing_status ==3){
-                     $backgroundColor = 'bg-danger';
-                }else{
-                     $backgroundColor = 'bg-primary';
+                } else if ($data->bom_status == 1 && $data->costing_status == 3) {
+                    $backgroundColor = 'bg-danger';
+                } else {
+                    $backgroundColor = 'bg-primary';
                 }
                 return $backgroundColor;
             })
 
-            ->editColumn('status', function ($data){
-                $styleStatus= 'pending';
-                $backgroundColor='';
-                if($data->bom_status == 1 && $data->costing_status ==2){
+            ->editColumn('status', function ($data) {
+                $styleStatus = 'pending';
+                $backgroundColor = '';
+                if ($data->bom_status == 1 && $data->costing_status == 2) {
                     $styleStatus = 'Approval Process';
                     $backgroundColor = 'bg-warning';
-                }else if($data->bom_status == 1 && $data->costing_status ==1){
+                } else if ($data->bom_status == 1 && $data->costing_status == 1) {
                     $styleStatus = 'Costing Approved';
                     $backgroundColor = 'bg-success';
-                }else if($data->bom_status == 1 && $data->costing_status ==3){
+                } else if ($data->bom_status == 1 && $data->costing_status == 3) {
                     $styleStatus = 'Costing Rejected';
-                     $backgroundColor = 'bg-danger';
-                }else{
+                    $backgroundColor = 'bg-danger';
+                } else {
                     $styleStatus = 'Incomplete';
-                     $backgroundColor = 'bg-primary';
+                    $backgroundColor = 'bg-primary';
                 }
-                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
+                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showCostingApprovalHistory(' . $data->stl_id . ')">' . $styleStatus . '</a>';
 
             })
 
-            // ->editColumn('status_with_color', function ($data){
-            //     $styleStatus= 'pending';
-            //     $backgroundColor='';
-            //     if($data->bom_status == 1 && $data->costing_status ==1){
-            //         $styleStatus = 'Approval Process';
-            //         $backgroundColor = '#fc9e5b';
-            //     }else if($data->bom_status == 1 && $data->costing_status ==2){
-            //         $styleStatus = 'Costing Approved';
-            //         $backgroundColor = '#31c02c';
-            //     }else if($data->bom_status == 1 && $data->costing_status ==3){
-            //         $styleStatus = 'Costing Rejected';
-            //          $backgroundColor = '#d84a45';
-            //     }else{
-            //         $styleStatus = 'Incomplete';
-            //          $backgroundColor = '#089bab';
-            //     }
-            //     return $html = '<a href="javascript::void(0);" style="color:'.$backgroundColor.' !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
+        // ->editColumn('status_with_color', function ($data){
+        //     $styleStatus= 'pending';
+        //     $backgroundColor='';
+        //     if($data->bom_status == 1 && $data->costing_status ==1){
+        //         $styleStatus = 'Approval Process';
+        //         $backgroundColor = '#fc9e5b';
+        //     }else if($data->bom_status == 1 && $data->costing_status ==2){
+        //         $styleStatus = 'Costing Approved';
+        //         $backgroundColor = '#31c02c';
+        //     }else if($data->bom_status == 1 && $data->costing_status ==3){
+        //         $styleStatus = 'Costing Rejected';
+        //          $backgroundColor = '#d84a45';
+        //     }else{
+        //         $styleStatus = 'Incomplete';
+        //          $backgroundColor = '#089bab';
+        //     }
+        //     return $html = '<a href="javascript::void(0);" style="color:'.$backgroundColor.' !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
 
-            // })
-
-
-
-
+        // })
 
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
@@ -1072,7 +1071,7 @@ class StyleController extends Controller
           </a>";
                 $return .= "<div class=\"dropdown-menu\">";
                 if (isset($styleOrder[$data->stl_id])) {
-                    if (auth()->user()->hasRole('Super Admin') ) {
+                    if (auth()->user()->hasRole('Super Admin')) {
                         $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
                   <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
             </a>";
@@ -1118,6 +1117,9 @@ class StyleController extends Controller
                 //     $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
                 //     <i class="las la-eye icon-action"></i>
                 // </a>';
+                $return .= '<a href="' . url('merch/style-costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="Style Details Costing">
+                    <i class="las la-dollar-sign icon-action"></i>
+                </a>';
                 $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
             <i class="las la-eye icon-action"></i>
         </a>';
@@ -1126,7 +1128,7 @@ class StyleController extends Controller
                 return $return;
             })
 
-            ->rawColumns(['stl_img_link', 'se_name', 'b_name', 'stl_no','status', 'action'])
+            ->rawColumns(['stl_img_link', 'se_name', 'b_name', 'stl_no', 'status', 'action'])
             ->make(true);
     }
 
@@ -1135,29 +1137,27 @@ class StyleController extends Controller
     {
 
         $costing_history = DB::table('mr_common_approval as mca')
-        ->leftJoin('users as u','mca.causer_id','=','u.id')
-        ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
-        ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-        ->where([['mca.subject_id',$stl_id],['mca.approval_name','style_costing']])
-        ->orderBy('mca.id','asc')
-        ->get();
+            ->leftJoin('users as u', 'mca.causer_id', '=', 'u.id')
+            ->leftJoin('approval_process_details as apd', 'mca.process_id', '=', 'apd.id')
+            ->select('mca.*', 'apd.label_name', 'apd.serial', 'apd.status as process_status', 'apd.stage', 'u.name as user_name')
+            ->where([['mca.subject_id', $stl_id], ['mca.approval_name', 'style_costing']])
+            ->orderBy('mca.id', 'asc')
+            ->get();
 
-        $data['costing_history'] = collect($costing_history)->map(function($q){
+        $data['costing_history'] = collect($costing_history)->map(function ($q) {
             $q->notified_users = '';
-            if(!empty($q->notified_id) && $q->status == 0)
-            {
+            if (!empty($q->notified_id) && $q->status == 0) {
                 $notified_users = explode(',', $q->notified_id);
-                $users = User::whereIn('id',$notified_users)->get();
+                $users = User::whereIn('id', $notified_users)->get();
                 $users = collect($users)->pluck('name')->all();
-                $q->notified_users = implode(', ',$users);
+                $q->notified_users = implode(', ', $users);
             }
 
             return $q;
 
         });
 
-        return view('merch/style/style_costing_approval_history',$data)->render();
-
+        return view('merch/style/style_costing_approval_history', $data)->render();
 
     }
 
@@ -1540,7 +1540,7 @@ class StyleController extends Controller
             //"wash"             => "required|max:20",
             "opr_id.*" => "max:11",
             "sp_machine_id.*" => "max:11",
-            'mr_team_id' => 'required'
+            'mr_team_id' => 'required',
             // "mr_sample_style.*" => "max:11"
         ]);
 
@@ -1552,8 +1552,8 @@ class StyleController extends Controller
 
             if (isset($failedRules['stl_no']['CompositeUnique'])) {
                 return back()
-                    //->withErrors($validator)
-                    ->withInput();
+                //->withErrors($validator)
+                ->withInput();
                 toastr()->error("This value Buyer,Style Reference,Style Type, Product Type,Season already exists!");
             } else {
                 foreach ($validator->errors()->all() as $message) {
@@ -1626,7 +1626,7 @@ class StyleController extends Controller
                 'stl_smv' => $this->quoteReplaceHtmlEntry($request->stl_smv),
                 'stl_no' => $this->quoteReplaceHtmlEntry($request->stl_no),
                 'gmt_id' => $request->gmt_id,
-                'stl_description' => $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description)),
+                'stl_description' => $this->quoteReplaceHtmlEntry(preg_replace("/\r|\n/", " ", $request->stl_description)),
                 'gender' => $request->gender,
                 'mr_season_se_id' => $request->se_id,
                 'stl_img_link' => $stlimg, //Image url
@@ -2394,7 +2394,7 @@ class StyleController extends Controller
         //     ->leftJoin('users', 'mr_stl_costing_approval.submit_to', 'users.associate_id')
         //     ->where('mr_style_stl_id', $id)
         //     ->first();
-        $data['approval'] = DB::table('mr_style')->where('stl_id',$id)->value('costing_status');
+        $data['approval'] = DB::table('mr_style')->where('stl_id', $id)->value('costing_status');
 
         return view("merch/style/style_steps", compact('data', 'id'))->render();
     }
@@ -2420,27 +2420,24 @@ class StyleController extends Controller
                 "s.updated_by",
                 "s.updated_at",
                 "s.stl_status",
-                "s.techpack","s.costing_status"
+                "s.techpack", "s.costing_status"
             )
             ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id");
-            if(!auth()->user()->hasRole('Super Admin'))
-            {
-                if(!login_user_team()->isEmpty())
-                {
-                    $style->whereIn('s.mr_team_id',login_user_team());
-                }else{
-                    $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
-                }
+        if (!auth()->user()->hasRole('Super Admin')) {
+            if (!login_user_team()->isEmpty()) {
+                $style->whereIn('s.mr_team_id', login_user_team());
+            } else {
+                $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
             }
-            
-            // ->whereIn('b.b_id', auth()->user()->buyer_permissions())
-            $style = $style->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")
+        }
+
+        // ->whereIn('b.b_id', auth()->user()->buyer_permissions())
+        $style = $style->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")
             ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
             ->leftJoin("mr_season AS se", "se.se_id", "=", "s.mr_season_se_id")
             ->where("s.stl_id", $stylebom_id)
             ->first();
-        if($style)
-        {
+        if ($style) {
             function multiexplode($delimiters, $string)
             {
 
@@ -2551,22 +2548,21 @@ class StyleController extends Controller
             $styleImages = [];
 
             $costing_history = DB::table('mr_common_approval as mca')
-            ->leftJoin('users as u','mca.causer_id','=','u.id')
-            ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
-            ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-            ->where([['mca.subject_id',$styleId],['mca.approval_name','style_costing']])
-            ->orderBy('mca.id','asc')
-            ->get();
-            $costing_history = collect($costing_history)->map(function($q){
+                ->leftJoin('users as u', 'mca.causer_id', '=', 'u.id')
+                ->leftJoin('approval_process_details as apd', 'mca.process_id', '=', 'apd.id')
+                ->select('mca.*', 'apd.label_name', 'apd.serial', 'apd.status as process_status', 'apd.stage', 'u.name as user_name')
+                ->where([['mca.subject_id', $styleId], ['mca.approval_name', 'style_costing']])
+                ->orderBy('mca.id', 'asc')
+                ->get();
+            $costing_history = collect($costing_history)->map(function ($q) {
                 $q->notified_users = '';
-                if(!empty($q->notified_id) && $q->status == 0)
-                {
+                if (!empty($q->notified_id) && $q->status == 0) {
                     $notified_users = explode(',', $q->notified_id);
-                    $users = User::whereIn('id',$notified_users)->get();
+                    $users = User::whereIn('id', $notified_users)->get();
                     $users = collect($users)->pluck('name')->all();
-                    $q->notified_users = implode(', ',$users);
+                    $q->notified_users = implode(', ', $users);
                 }
-                
+
                 return $q;
 
             });
@@ -2588,10 +2584,10 @@ class StyleController extends Controller
                 'uploaded_techpack',
                 'costing_history'
             ));
-        }else{
-            return redirect('merch/style/style_list')->with('error','Permission Denied!');
+        } else {
+            return redirect('merch/style/style_list')->with('error', 'Permission Denied!');
         }
-        
+
     }
 
     # Write Every Events in Log File
@@ -2991,8 +2987,8 @@ class StyleController extends Controller
 
             if (isset($failedRules['stl_no']['CompositeUnique'])) {
                 return back()
-                    //->withErrors($validator)
-                    ->withInput()
+                //->withErrors($validator)
+                ->withInput()
                     ->with('error', "This value Buyer,Style Referance,Style Type, Product Type,Season already exists!");
             } else {
                 return back()
@@ -3056,7 +3052,7 @@ class StyleController extends Controller
             $data->stl_smv = $this->quoteReplaceHtmlEntry($request->stl_smv);
             $data->stl_no = $this->quoteReplaceHtmlEntry($request->stl_no);
             $data->gmt_id = $request->gmt_id;
-            $data->stl_description = $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description));
+            $data->stl_description = $this->quoteReplaceHtmlEntry(preg_replace("/\r|\n/", " ", $request->stl_description));
             $data->mr_brand_br_id = $request->mr_brand_br_id;
             $data->mr_season_se_id = $request->se_id;
             $data->stl_img_link = $stlimg; //Image url
@@ -3621,26 +3617,22 @@ class StyleController extends Controller
             $operationTypeWiseSmv = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
             //get selected operation smv
             $smvWiseOperation = DB::table('mr_style_operation_smv AS a')
-            ->where('mr_style_stl_id', $id)
-            ->select([
-                'a.id',
-                'o.opr_id',
-                'o.opr_name',
-                'o.opr_type',
-                'a.operation_smv',
-            ])
-            ->leftJoin('mr_operation AS o', 'o.opr_id', 'a.mr_operation_opr_id')
-            ->get();
+                ->where('mr_style_stl_id', $id)
+                ->select([
+                    'a.id',
+                    'o.opr_id',
+                    'o.opr_name',
+                    'o.opr_type',
+                    'a.operation_smv',
+                ])
+                ->leftJoin('mr_operation AS o', 'o.opr_id', 'a.mr_operation_opr_id')
+                ->get();
             $sewingSmvCollection = collect($smvWiseOperation);
             $sewingSmv = $sewingSmvCollection->where('opr_type', 1);
             $otherSmv = $sewingSmvCollection->where('opr_type', 2);
             $operationSmv = collect($otherSmv)->pluck('operation_smv', 'opr_id');
 
             $selectedOpSmvData = view('merch.common.get_selected_operation_smv', compact('smvWiseOperation'))->render();
-
-
-
-
 
             return view('merch/style/style_new_copy_form', compact(
                 'sewingSmv',

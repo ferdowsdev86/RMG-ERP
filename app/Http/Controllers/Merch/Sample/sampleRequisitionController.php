@@ -24,6 +24,9 @@ use App\Models\Merch\WashCategory;
 use App\Models\Merch\StlWashType;
 use App\Exports\Merch\SampleExport;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Merch\MrTeam;
+use App\User;
+use App\Notifications\Merch\SampleNotification;
 use DataTables;
 use BD, auth, Validator;
 
@@ -131,6 +134,24 @@ class sampleRequisitionController extends Controller
                 }
             }
 
+            // notification
+            if(isset($request->s_type)&&($request->s_type=='2'||$request->s_type=='3')){
+                $type='Development';
+                if($request->s_type=='3'){
+                    $type='Bulk & Development';
+                }
+
+                $buyerId = $request->buyer;
+
+                $stage='Raw Material Availability Check';
+                $message='sample has been created and available in';
+
+                $this->buyerWiseNotification($buyerId,$type,$req_id,$stage,$message);
+
+            }elseif(isset($request->s_type)&&($request->s_type=='1')){
+                //bulk notification
+            }
+
             toastr()->success('Successfully Saved');
 
             return redirect('merch/sample/sample_requisition_list');
@@ -201,17 +222,30 @@ class sampleRequisitionController extends Controller
     {
 
         if ($request->ajax()) {
+            $team = login_user_team();
             $data = DB::table('mr_sample_requisition as a')
             ->join('mr_buyer as b','a.buyer','b.b_id')
             ->leftJoin('mr_sample_type as c','a.sample_type','c.sample_id')
             ->join('mr_style as d','a.style','d.stl_id')
             ->join('mr_product_type as e','a.product_type','e.prd_type_id')
             ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
-            ->where('a.deleted_at',null)
-            ->orderBy('a.req_id','desc')
+            ->where('a.deleted_at',null);
+            if(!auth()->user()->hasRole('Super Admin'))
+            {
+                if(!$team->isEmpty())
+                {
+                    $data->whereIn('d.mr_team_id',$team);
+                }else{
+                    $data->whereIn('b.b_id', auth()->user()->buyer_permissions());
+                }
+            }
+            $data = $data->orderBy('a.req_id','desc')
             ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status')
             ->get();
-
+            $data=collect($data)->map(function($q){
+                $q->smp_id='SMP-'.$q->req_id;
+                return $q;
+            });
             // $data = DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition where deleted_at is null ORDER BY req_id DESC');
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -254,7 +288,7 @@ class sampleRequisitionController extends Controller
 
                                 </a>
 
-                                <a href=" . url('merch/sample/sample_requisition_delete/' . $data->req_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
+                                <a href=" . url('merch/sample/sample_requisition_delete/' . $data->req_id) . " onclick=\"return confirm('Are you sure you want to delete this Sample?');\" class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
                                 <center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
 
                                 </a>
@@ -316,7 +350,7 @@ class sampleRequisitionController extends Controller
         $selectedWashes = explode(',', $req->wash);
         // dd($selectedWashes);
         $tr_end1           = 0;
-        $data['selectedWahsData'] .= '<table class="table">';
+        $data['selectedWahsData'] .= '<table class="table table-bordered" style="margin-bottom:0px;  display: table;">';
         $data['selectedWahsData'] .= '<tbody>';
 
         foreach ($selectedWashes as $k => $selW) {
@@ -711,22 +745,79 @@ class sampleRequisitionController extends Controller
     {
         DB::beginTransaction();
         try {
+            $status_message = '';
             $trackin_status=false;
             $trackin_status_for_dev=false;
             $trackin_status_for_bulk=false;
+            $sample = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first();
             if($request->sample_types=='2'||$request->sample_types=='3'){
+                $type='Development';
+                if($request->sample_types=='3'){
+                    $type='Bulk & Development';
+                }
+
                 $dev_query = DB::table('mr_sample_tracking_development_status_history');
                 if(isset($request->rawStatus)){
                     $dev_query->insert(['status'=>$request->rawStatus,'role'=>1,'req_id' => $request->splid]);
+
+                    $status_message = 'Raw Material Availability Check status update';
+
+                    // notification
+                    if($request->rawStatus=='1'){
+                        $users = User::permission('Sample Production')->get();
+                        if(count($users)!=0){
+                            foreach ($users as $user) {
+                                $notification_data = [];
+                                $notification_data['sample']=$type.' SMP-'.$request->splid;
+                                $notification_data['stage']='Sample Production Complete';
+                                $notification_data['message']='sample  available in';
+                                $notification_data['notifiable_type']='Sample Created';
+                                $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
+                            }
+                        }
+                    }
                 }
                 if(isset($request->productionStatus) && $request->sample_types!='3'){
                     $dev_query->insert(['status'=>$request->productionStatus,'role'=>2,'req_id' => $request->splid]);
+
+                    $status_message = 'Sample Production Complete status update';
+
+                    // notification
+                    if($request->productionStatus=='1'){
+
+                        $stage='Sample Dispatch to buyer and Sample send to test';
+                        $message='sample  available in';
+
+                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                    }
                 }
                 if(isset($request->buyerDispatchStatus)){
                     $dev_query->insert(['status'=>$request->buyerDispatchStatus,'role'=>3,'req_id' => $request->splid]);
+
+                    $status_message = 'Sample Dispatch to buyer status update';
+
+                    // notification
+                    if($request->buyerDispatchStatus=='1'){
+
+                        $stage='Buyer Status';
+                        $message='sample  available in';
+
+                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                    }
                 }
                 if(isset($request->testSendStatus)){
                     $dev_query->insert(['status'=>$request->testSendStatus,'role'=>4,'req_id' => $request->splid]);
+
+                    $status_message = 'Sample send to test status update';
+
+                    // notification
+                    if($request->testSendStatus=='1'){
+
+                        $stage='Test Status';
+                        $message='sample  available in';
+
+                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                    }
                 }
                 if(isset($request->testStatus)){
                     $insert_data=[];
@@ -736,6 +827,17 @@ class sampleRequisitionController extends Controller
                         $insert_data[] =['status'=>null,'role'=>4,'req_id' => $request->splid,'comment'=>'failed from test'];
                     }
                     $dev_query->insert($insert_data);
+
+                    $status_message = 'Test status update';
+
+                    // notification
+                    if($request->testStatus=='1'){
+
+                        $stage='Test Status';
+                        $message='sample Pass in';
+
+                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                    }
                 }
                 if(isset($request->buyerStatus)){
                     $insert_data=[];
@@ -745,6 +847,17 @@ class sampleRequisitionController extends Controller
                         $insert_data[] = ['status'=>null,'role'=>3,'req_id' => $request->splid,'comment'=>'failed from buyer'];
                     }
                     $dev_query->insert($insert_data);
+
+                    $status_message = 'Buyer Status update';
+
+                    // notification
+                    if($request->buyerStatus=='1'){
+
+                        $stage='Buyer Status';
+                        $message='sample Pass in';
+
+                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                    }
                 }
 
                 $dev_data=$dev_query->where('req_id', $request->splid)->get();
@@ -761,6 +874,9 @@ class sampleRequisitionController extends Controller
                 if(isset($request->productionStatus)){
                     $bulk_query->insert(['status'=>$request->productionStatus,'role'=>1,'req_id' => $request->splid]);
                     DB::table('mr_sample_tracking_bulk_fail_trace')->where('req_id',$request->splid)->delete();
+
+                    $status_message = 'Sample Production Complete Status update';
+
                 }
                 if(isset($request->bulk_status)){
                     $sample_data=sample_type_by_id();
@@ -776,6 +892,9 @@ class sampleRequisitionController extends Controller
                             $insert_data[] = ['sample_id'=>$key,'status'=>null,'role'=>1,'req_id' => $request->splid,'comment'=>'failed from '.$sample_data[$key]->sample_name];
                             $trace_data[] = ['sample_id'=>$key,'req_id' => $request->splid];
                         }
+
+                        $status_message = $sample_data[$key].' Status update';
+
                     }
                     $bulk_query->insert($insert_data);
                     if(!empty($trace_data)){
@@ -810,7 +929,7 @@ class sampleRequisitionController extends Controller
             }
 
             DB::commit();
-            return ['status' => 'success', 'message' => 'sucessfully status updated','tracking_complete' => $trackin_status];
+            return ['status' => 'success', 'message' => $status_message,'tracking_complete' => $trackin_status];
         } catch (Exception $e) {
             toastr()->error($e->getMessage());
             return back();
@@ -906,5 +1025,86 @@ class sampleRequisitionController extends Controller
 
         return  $html;
 
+    }
+    public function sizeGroupAdd(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            DB::table('mr_stl_size_group')->updateOrInsert(
+                ['mr_style_stl_id' => $request->mr_style_stl_id],
+                ['mr_product_size_group_id' => $request->mr_product_size_group_id]
+            );
+
+            $data['message'] = "Size Group add Successfully.";
+            $data['type'] = 'success';
+            DB::commit();
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            $data['message'] = $bug;
+            $data['type'] = 'error';
+            return response()->json($data);
+        }
+    }
+    protected function buyerWiseNotification($buyerId,$type,$req_id,$stage,$message)
+    {
+        $teams = MrTeam::with('users')->where('mr_buyer_id',$buyerId)->get();
+
+        if(count($teams)==0){
+            $users = User::where('buyer_permissions','!=',null)->get();
+
+            $users = collect($users)->map(function($q) use ($buyerId){
+                $buyerData = explode(',', $q->buyer_permissions);
+                if(in_array($buyerId,$buyerData)){
+                    return $q;
+                }
+                return null;
+            })->filter();
+
+            // foreach ($users as $user) {
+            //     $notification_data = [];
+            //     $notification_data['sample']=$type.' SMP-'.$req_id;
+            //     $notification_data['stage']=$stage;
+            //     $notification_data['message']=$message;
+            //     $notification_data['notifiable_type']='Sample Created';
+            //     $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
+            // }
+
+        }else{
+            $user_ids=[];
+            foreach($teams as $team){
+                if(isset($team->users)){
+                    foreach($team->users as $teamuser){
+                        if($teamuser->user_id){
+                            $user_ids[]=$teamuser->user_id;
+                        }
+                    }
+                }
+            }
+            $user_ids=array_unique($user_ids);
+            $users=[];
+            if(count($user_ids)!=0){
+                $users = User::whereIn('id', $user_ids)->get();
+                // foreach ($users as $user) {
+                //     $notification_data = [];
+                //     $notification_data['sample']=$type.' SMP-'.$req_id;
+                //     $notification_data['stage']=$stage;
+                //     $notification_data['message']=$message;
+                //     $notification_data['notifiable_type']='Sample Created';
+                //     $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
+                // }
+            }
+        }
+        if(count($users)!=0){
+            foreach ($users as $user) {
+                $notification_data = [];
+                $notification_data['sample']=$type.' SMP-'.$req_id;
+                $notification_data['stage']=$stage;
+                $notification_data['message']=$message;
+                $notification_data['notifiable_type']='Sample Created';
+                $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
+            }
+        }
     }
 }

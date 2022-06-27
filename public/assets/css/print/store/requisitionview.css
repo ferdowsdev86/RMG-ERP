@@ -23,3 +23,12 @@ svg {
     font-weight: bold;
 }
 
+@media print {
+    .v-data-footer{
+        display:none !important;
+    }
+
+    .printArea table {
+        width:100% !important;
+    }
+}

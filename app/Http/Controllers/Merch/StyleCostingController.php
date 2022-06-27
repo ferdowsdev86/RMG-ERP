@@ -173,7 +173,7 @@ class StyleCostingController extends Controller
             
             
             // $value['wash_types'] = wash_type_by_id();
-            $value['uom'] = collect($getUom)->values();
+            // $value['uom'] = collect($getUom)->values();
             $libOperation = collect(operation_by_id())->where('opr_type', 2);
             // $value['operation'] = collect($libOperation)->map(function($q)use($embelCost){
             //     $q->style_op_id = $embelCost[$q->opr_id]->style_op_id??'';

@@ -28002,11 +28002,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Style-Costing-Report",
@@ -156412,38 +156407,6 @@ var render = function () {
                                             },
                                             placeholder: "Choose...",
                                           },
-                                          scopedSlots: _vm._u(
-                                            [
-                                              {
-                                                key: "option.measurement_name",
-                                                fn: function (option) {
-                                                  return [
-                                                    _c(
-                                                      "div",
-                                                      {
-                                                        staticStyle: {
-                                                          display: "flex",
-                                                          "align-items":
-                                                            "baseline",
-                                                        },
-                                                      },
-                                                      [
-                                                        _c("p", [
-                                                          _vm._v(
-                                                            _vm._s(
-                                                              option.measurement_name
-                                                            )
-                                                          ),
-                                                        ]),
-                                                      ]
-                                                    ),
-                                                  ]
-                                                },
-                                              },
-                                            ],
-                                            null,
-                                            true
-                                          ),
                                           model: {
                                             value: spo.uom,
                                             callback: function ($$v) {

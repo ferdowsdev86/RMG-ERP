@@ -143,11 +143,6 @@
 	                                    	<td colspan="2">
 	                                    		<!-- <p v-if="spo.uom_name !==''">{{ spo.uom_name }}</p> -->
 	                                    		<v-select :options="params.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom">
-			                                        <template slot="option.measurement_name" slot-scope="option">
-			                                          <div style="display: flex; align-items: baseline">
-			                                            <p>{{ option.measurement_name }}</p>
-			                                          </div>
-			                                        </template>
 			                                    </v-select>
 	                                    	</td>
 	                                    	<td>
@@ -668,6 +663,7 @@
         components:{
           
         },
+        
         computed: {
 	        filteredOptionsItem() {
 		        return [{ 

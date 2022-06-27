@@ -17,7 +17,7 @@
                 <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising Dashboard</span></a>
             </li>
         @endif
-        @if(auth()->user()->canany(['Manage Report']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Search Report']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
              <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>

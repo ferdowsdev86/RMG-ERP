@@ -142,7 +142,7 @@
 	                                    	<td colspan="2"><b>{{ spo.opr_name }}</b></td>
 	                                    	<td colspan="2">
 	                                    		<!-- <p v-if="spo.uom_name !==''">{{ spo.uom_name }}</p> -->
-	                                    		<v-select :options="params.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom">
+	                                    		<v-select :options="params.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom" @input="spOpChange">
 			                                    </v-select>
 	                                    	</td>
 	                                    	<td>
@@ -1035,11 +1035,9 @@
 	        avaiColumnChagne(k){
 	        	this.availColumn[k] = this.availColumn[k]===true?false:true;
 	        },
-	        // spOnChange(k){
-	        // 	setTimeout(() => $("#sp-input"+k).focus(), 500);
-
-	        // 	console.log('hi');
-	        // }
+	        spOpChange(k){
+	        	return k;
+	        }
             
         },
         mounted(){

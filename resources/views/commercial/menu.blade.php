@@ -75,7 +75,9 @@ $segment5 = request()->segment(5);
             <ul id="import" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li><a href="{{ url('commercial/import/pi/pi_forwarding') }}"><i class="las la-folder-plus"></i>PI Forwarding</a></li>
 
-                   <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'pi' && $segment4 == 'pi_forwarding_list') active @endif"><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
+                   <li><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
+                   <li><a href="{{ url('commercial/import/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry List</a></li>
+
                 <li>
                     <ul>
                         <li>

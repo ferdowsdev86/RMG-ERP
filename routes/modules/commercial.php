@@ -48,7 +48,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	// Route::get('import/ilc/asset_pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfoAsset');
 
 
-	// Route::get('import/ilc/btb_list', 'Commercial\Import\ILC\BTBEntryController@btbList');
+	Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
 	// Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
 
 	// Route::get('import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');

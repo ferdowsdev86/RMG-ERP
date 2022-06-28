@@ -154,7 +154,7 @@ class EmailTnaReport extends Command
                     $data['path'] = public_path('/assets/files/tna/'.date('d-m-Y').'-tna');
                     if(!File::exists($data['path'])) {
 
-                        File::makeDirectory($data['path'], 0755,true);
+                        File::makeDirectory($data['path'], 755,true);
                     }
                     $data['btn_link'] = url('verify-tna-email-url?email='.$user->email);
                     $data['filename'] = date('Y-m-d').'-'.$user->id.'-tna_report.pdf';

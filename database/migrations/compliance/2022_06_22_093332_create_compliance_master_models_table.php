@@ -13,6 +13,8 @@ class CreateComplianceMasterModelsTable extends Migration
      */
     public function up()
     {
+        if(!Schema::hasTable('compliance_master_models'))
+        {
         Schema::create('compliance_master_models', function (Blueprint $table) {
             $table->id();
             $table->string('unit',191)->nullable();
@@ -27,6 +29,7 @@ class CreateComplianceMasterModelsTable extends Migration
             $table->softDeletes();
             $table->timestamps();
         });
+    }
     }
 
     /**

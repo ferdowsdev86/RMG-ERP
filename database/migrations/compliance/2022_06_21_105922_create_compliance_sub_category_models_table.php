@@ -13,6 +13,8 @@ class CreateComplianceSubCategoryModelsTable extends Migration
      */
     public function up()
     {
+        if(!Schema::hasTable('compliance_sub_category_models'))
+        {
         Schema::create('compliance_sub_category_models', function (Blueprint $table) {
             $table->id();
             $table->integer('category_id');
@@ -24,6 +26,7 @@ class CreateComplianceSubCategoryModelsTable extends Migration
             $table->softDeletes();
             $table->timestamps();
         });
+    }
     }
 
     /**

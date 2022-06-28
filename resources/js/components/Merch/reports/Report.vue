@@ -1108,18 +1108,17 @@
                                         >
                                             <i class="las la-print"></i>
                                         </button>
-                                        <button
-                                            type="button"
+                                        <a
+                                            :href="urldata"
+                                            target="_blank"
                                             class="btn btn-sm btn-info hidden-print"
-                                            @click="excelDownload()"
+                                            id="excel"
                                             data-toggle="tooltip"
                                             data-placement="top"
                                             title=""
                                             data-original-title="Excel Download"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="fa fa-file-excel-o"></i>
-                                        </button>
+                                            ><i class="fa fa-file-excel-o"></i
+                                        ></a>
                                     </div>
                                     <div
                                         class="col-sm-6"
@@ -1192,6 +1191,7 @@
                                                 v-for="(
                                                     item, itemIndex
                                                 ) in resultData"
+                                                
                                             >
                                                 <template
                                                     v-if="
@@ -2669,7 +2669,7 @@ export default {
                             self.getData = response.data;
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            // console.log(self.getData.view);
+                            console.log(response.data.data);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();

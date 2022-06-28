@@ -21,7 +21,7 @@ class ReportBuilderController extends Controller
     {
         ini_set('zlib.output_compression', 1);
     }
-    
+
     public function index(Request $request)
     {
         $data['lastSegment']    = request()->segment(count(request()->segments()));
@@ -808,7 +808,7 @@ class ReportBuilderController extends Controller
 
 
     protected function orderPODetailsReportData($request)
-    { 
+    {
 
         $monthlyOrder = collect(DB::table('mr_order_entry as a')
         ->select(
@@ -970,7 +970,7 @@ class ReportBuilderController extends Controller
         return $monthlyOrder;
     }
 
-    
+
 
     public function shipmentScheduleReport()
     {
@@ -1322,7 +1322,7 @@ class ReportBuilderController extends Controller
                     }
                     $capacityResValue = $capacityReserv1[$b] ?? '';
                     if ($capacityResValue != '') {
-                        $capacityQ = $capacityResValue->{$capacityColumn};
+                        $capacityQ = $capacityResValue->{$capacityColumn}??0;
                         $mb = [
                             'capUtz' => round(($value->o_qty / $capacityQ) * 100, 2)
                         ];

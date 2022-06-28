@@ -14,8 +14,7 @@
         </div>
         <!-- modal -->
 
-<div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
-        <!-- <div class="modal right fade" v-if="dialog" id="right_modal_jobcard" role="dialog" aria-labelledby="right_modal_jobcard"> -->
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
             <div class="modal-dialog modal-lg right-modal-width" role="document" > 
                 <div class="modal-content">
                     <div class="modal-header">
@@ -35,7 +34,7 @@
                                         <div class="col-md-9 pt-4">
                                             <div class="row">
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <input type="text" id="file_no" class="form-control" v-model="fields.file_no" autocomplete="off" />
+                                                    <input type="text" id="file_no" class="form-control" @keyup="getfileInfo" v-model="fields.file_no" autocomplete="off" />
                                                     <label for="file_no" >File No.</label>
                                                 </div>
                                                 <br>
@@ -68,6 +67,16 @@
 
                                                     </v-select>
                                                     <label for="mr_supplier_id" >Supplier</label>
+                                                </div>
+                                                <div class="form-group col-md-4">
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="inlineRadio1" value="USD">
+                                                        <label class="form-check-label" for="inlineRadio1">USD</label>
+                                                    </div>
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="inlineRadio2" value="BDT">
+                                                        <label class="form-check-label" for="inlineRadio2">BDT</label>
+                                                    </div>
                                                 </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
                                                     <v-select v-model="fields.lc_period_id" placeholder="Select Item">
@@ -422,6 +431,13 @@ export default {
                 sum_value += item.value ? parseFloat(item.value) : 0;
             });
             this.fields.total = sum_value;
+        },
+        getfileInfo()
+        {
+            axios.get('/commercial/setup/team/'+this.fields.id)
+            .then(response => {
+
+            })
         }
 
     }
@@ -431,7 +447,32 @@ export default {
 <style scoped>
 .wd100{width: 100px !important;}
 .form-control{
-    height: 40px !important;
+    height: 30px !important;
+}
+.vs--searchable .vs__dropdown-toggle {
+ cursor:text !important;
+ height: 30px !important;
+}
+
+.vs__search, .vs__search:focus{
+    appearance: none !important;
+    background: none !important;
+    border: 1px solid transparent !important;
+    border-left-color: transparent !important;
+    border-left-style: solid !important;
+    border-left-width: 1px !important;
+    border-left: none !important;
+    box-shadow: none !important;
+    color: var(--vs-search-input-color) !important;
+    flex-grow: 1 !important;
+    font-size: var(--vs-font-size) !important;
+    line-height: var(--vs-line-height) !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    outline: none !important;
+    padding: 0 7px !important;
+    width: 0 !important;
+    z-index: 1 !important;
 }
 .modal-header {
   position: sticky;

@@ -25872,6 +25872,361 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -26086,31 +26441,31 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     getDependentData: function getDependentData(type) {
       var _this = this;
 
-      if (type === 'buyer') {
+      if (type === "buyer") {
         this.brands = [];
         this.styles = [];
         this.orders = [];
       }
 
-      if (type === 'brand') {
+      if (type === "brand") {
         this.styles = [];
         this.orders = [];
       }
 
-      if (type === 'product_type') {
+      if (type === "product_type") {
         this.styles = [];
         this.garment_types = [];
       }
 
-      if (type === 'garment_type') {
+      if (type === "garment_type") {
         this.styles = [];
       }
 
-      if (type === 'style') {
+      if (type === "style") {
         this.orders = [];
       }
 
-      axios.post('/merch/reports/builder/get_dependent_data', {
+      axios.post("/merch/reports/builder/get_dependent_data", {
         buyer: this.fields.buyer,
         brand: this.fields.brand,
         product_type: this.fields.product_type,
@@ -26119,27 +26474,27 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         type: type,
         report_type: this.fields.report_type
       }).then(function (response) {
-        if (type === 'buyer') {
+        if (type === "buyer") {
           _this.brands = response.data.brands;
           _this.styles = response.data.styles;
           _this.orders = response.data.orders;
         }
 
-        if (type === 'brand') {
+        if (type === "brand") {
           _this.styles = response.data.styles;
           _this.orders = response.data.orders;
         }
 
-        if (type === 'product_type') {
+        if (type === "product_type") {
           _this.garment_types = response.data.garment_types;
           _this.styles = response.data.styles;
         }
 
-        if (type === 'garment_type') {
+        if (type === "garment_type") {
           _this.styles = response.data.styles;
         }
 
-        if (type === 'style') {
+        if (type === "style") {
           _this.orders = response.data.orders;
         }
       })["catch"](function (error) {
@@ -26157,7 +26512,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.fields.tna_order = "";
       this.fields.tna_template = "";
       this.reportShow = false;
-      axios.get('/merch/reports/builder/tna_style_order_templates_data', {
+      axios.get("/merch/reports/builder/tna_style_order_templates_data", {
         params: {
           buyer: this.fields.tna_buyer,
           type: this.fields.tna_type
@@ -26165,9 +26520,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }).then(function (response) {
         _this2.tna_templates = response.data.templates;
 
-        if (_this2.fields.tna_type === 'Order') {
+        if (_this2.fields.tna_type === "Order") {
           _this2.tna_orders = response.data.orders;
-        } else if (_this2.fields.tna_type === 'Style') {
+        } else if (_this2.fields.tna_type === "Style") {
           _this2.tna_styles = response.data.styles;
         } else {
           _this2.tna_styles = response.data.styles;
@@ -26185,9 +26540,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     getStyleWiseOrderData: function getStyleWiseOrderData() {
       var _this3 = this;
 
-      if (this.fields.tna_type == 'Style & Order') {
+      if (this.fields.tna_type == "Style & Order") {
         this.tna_orders = [];
-        axios.get('/merch/reports/builder/style_wise_order_list', {
+        axios.get("/merch/reports/builder/style_wise_order_list", {
           params: {
             buyer: this.fields.tna_buyer,
             style: this.fields.tna_style
@@ -26203,7 +26558,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     filter: function filter() {
       var data = $.param(this.fields);
 
-      if (this.fields.report_type === 'tna') {
+      if (this.fields.report_type === "tna") {
         if (this.fields.tna_buyer) {
           if (this.fields.tna_type) {
             if (this.fields.tna_template) {
@@ -26215,15 +26570,15 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
                 }
               });
             } else {
-              $.notify('TNA template field value is required', 'error');
+              $.notify("TNA template field value is required", "error");
             }
           } else {
-            $.notify('TNA type field value is required', 'error');
+            $.notify("TNA type field value is required", "error");
           }
         } else {
-          $.notify('Buyer field value is required', 'error');
+          $.notify("Buyer field value is required", "error");
         }
-      } else if (this.fields.report_type === 'load_vs_capacity') {
+      } else if (this.fields.report_type === "load_vs_capacity") {
         if (this.fields.LvCunit) {
           if (this.fields.year) {
             this.reportShow = true;
@@ -26234,22 +26589,42 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
               }
             });
           } else {
-            $.notify('The year field value is required', 'error');
+            $.notify("The year field value is required", "error");
           }
         } else {
-          $.notify('The unit field value is required', 'error');
+          $.notify("The unit field value is required", "error");
         }
-      } else if (this.fields.report_type === 'po_cutting_sheet') {
-        if (this.fields.po_no) {
-          this.reportShow = true;
-          this.$router.push({
-            name: "filterReport",
-            params: {
-              report_type: data
+      } else if (this.fields.report_type === "po_cutting_sheet") {
+        if (this.fields.from_date || this.fields.to_date) {
+          if (this.fields.from_date === "") {
+            $.notify("From date is required", "error");
+          } else if (this.fields.to_date === "") {
+            $.notify("To date is required", "error");
+          } else {
+            if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
+              $.notify("To date must be greater than or equal from date", "error");
+            } else {
+              this.reportShow = true;
+              this.$router.push({
+                name: "filterReport",
+                params: {
+                  report_type: data
+                }
+              });
             }
-          });
+          }
         } else {
-          $.notify('The PO NO field value is required', 'error');
+          if (this.fields.po_no) {
+            this.reportShow = true;
+            this.$router.push({
+              name: "filterReport",
+              params: {
+                report_type: data
+              }
+            });
+          } else {
+            $.notify("Provide PO NO or Delivery field", "error");
+          }
         }
       } else {
         this.reportShow = true;
@@ -26405,7 +26780,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           sl: 17,
           name: "total_ship"
         }];
-        this.getDependentData('buyer');
+        this.getDependentData("buyer");
       } else if (this.fields.report_type === "order_details") {
         this.brandSection = true;
         this.styleSection = true;
@@ -26544,12 +26919,12 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.orderSection = true;
         this.poSection = true;
         this.monthSection = true;
-        this.fields.date_type = 'range';
+        this.fields.date_type = "range";
         this.styles = styles;
         this.orders = orders;
         this.fields.columns = [{
           sl: 1,
-          name: 'unit'
+          name: "unit"
         }, {
           sl: 2,
           name: "order_no"
@@ -26598,7 +26973,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }];
         this.availableColumn = [{
           sl: 1,
-          name: 'unit'
+          name: "unit"
         }, {
           sl: 2,
           name: "order_no"
@@ -26651,10 +27026,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.styles = styles;
         this.orders = orders;
       } else if (this.fields.report_type === "tna") {
-        if (this.tnaType == 'style') {
+        if (this.tnaType == "style") {
           this.styleSection = true;
           this.orderSection = false;
-        } else if (this.tnaType == 'order') {
+        } else if (this.tnaType == "order") {
           this.styleSection = false;
           this.orderSection = true;
         }
@@ -26674,9 +27049,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }
     },
     setToDate: function setToDate() {
-      if (this.fields.from_date && this.fields.to_date) {
+      if (this.fields.from_date === "") {
+        $.notify("From date is required", "error");
+      } else if (this.fields.from_date && this.fields.to_date) {
         if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
-          $.notify('To date must be greater than or equal from date', 'error');
+          $.notify("To date must be greater than or equal from date", "error");
         }
       }
     }
@@ -26695,7 +27072,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.reportChange(); // this.filter();
       // console.log(this.fields);
     } else {
-      this.fields.report_type = this.getType[0]['value'];
+      this.fields.report_type = this.getType[0]["value"];
       this.reportChange();
     }
   }
@@ -62272,7 +62649,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n  width: auto;\r\n  position: absolute;\r\n  z-index: 1;\r\n  height: auto;\r\n  top: 0;\r\n  left: 0;\r\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n  height: 355px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n  height: 278px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n  background: white;\r\n  border: 1px solid #ccc;\r\n  width: 100%;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  padding: 10px;\r\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n  content: \"*\";\r\n  color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
 
 // exports
 
@@ -159017,41 +159394,106 @@ var render = function () {
                   : _vm._e(),
                 _vm._v(" "),
                 _vm.fields.report_type === "po_cutting_sheet"
-                  ? _c("div", { staticClass: "form-group has-float-label" }, [
-                      _c("input", {
-                        directives: [
-                          {
-                            name: "model",
-                            rawName: "v-model",
-                            value: _vm.fields.delivery_date,
-                            expression: "fields.delivery_date",
-                          },
-                        ],
-                        staticClass: "report_date datepicker form-control",
-                        attrs: {
-                          type: "date",
-                          id: "delivery_date",
-                          placeholder: "Y-m-d",
-                          autocomplete: "off",
-                        },
-                        domProps: { value: _vm.fields.delivery_date },
-                        on: {
-                          input: function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.fields,
-                              "delivery_date",
-                              $event.target.value
-                            )
-                          },
-                        },
-                      }),
-                      _vm._v(" "),
+                  ? _c("div", [
                       _c("label", { attrs: { for: "delivery_date" } }, [
-                        _vm._v("Delivery Date"),
+                        _vm._v("Delivery Date:"),
                       ]),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        { staticClass: "row", attrs: { id: "range-form" } },
+                        [
+                          _c("div", { staticClass: "col" }, [
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.from_date,
+                                      expression: "fields.from_date",
+                                    },
+                                  ],
+                                  staticClass:
+                                    "report_date datepicker form-control",
+                                  attrs: {
+                                    type: "date",
+                                    id: "from_date",
+                                    placeholder: "Y-m-d",
+                                    autocomplete: "off",
+                                  },
+                                  domProps: { value: _vm.fields.from_date },
+                                  on: {
+                                    change: _vm.setFromDate,
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "from_date",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "from_date" } }, [
+                                  _vm._v("From Date"),
+                                ]),
+                              ]
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col" }, [
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.to_date,
+                                      expression: "fields.to_date",
+                                    },
+                                  ],
+                                  staticClass:
+                                    "report_date datepicker form-control",
+                                  attrs: {
+                                    type: "date",
+                                    id: "to_date",
+                                    placeholder: "Y-m-d",
+                                    autocomplete: "off",
+                                  },
+                                  domProps: { value: _vm.fields.to_date },
+                                  on: {
+                                    change: _vm.setToDate,
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "to_date",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "to_date" } }, [
+                                  _vm._v("To Date"),
+                                ]),
+                              ]
+                            ),
+                          ]),
+                        ]
+                      ),
                     ])
                   : _vm._e(),
                 _vm._v(" "),
@@ -159061,10 +159503,6 @@ var render = function () {
                       {
                         staticClass:
                           "form-group has-float-label select-search-group",
-                        class:
-                          _vm.fields.report_type === "po_cutting_sheet"
-                            ? "has-required"
-                            : "",
                       },
                       [
                         _c("input", {
@@ -159595,7 +160033,9 @@ var render = function () {
                               "v-expansion-panel",
                               [
                                 _c("v-expansion-panel-header", [
-                                  _vm._v("Available Column"),
+                                  _vm._v(
+                                    "Available\n                                        Column"
+                                  ),
                                 ]),
                                 _vm._v(" "),
                                 _c(
@@ -159608,7 +160048,7 @@ var render = function () {
                                         {
                                           key: column.sl,
                                           staticClass:
-                                            "\n                                            custom-control\n                                            custom-checkbox\n                                            custom-checkbox-color-check\n                                            pl-5\n                                            ",
+                                            "custom-control custom-checkbox custom-checkbox-color-check pl-5",
                                         },
                                         [
                                           _c("input", {

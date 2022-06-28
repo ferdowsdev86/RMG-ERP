@@ -2398,9 +2398,13 @@ class StyleController extends Controller
 
         return view("merch/style/style_steps", compact('data', 'id'))->render();
     }
-    /////////////////////////////////////////////////////////////////////////
+   
+
+    
     public function getStyleProfileTest($styleId = null)
     {
+
+$id_on=$styleId;
         $stylebom_id = $styleId;
         $style = DB::table("mr_style AS s")
             ->select(
@@ -2498,41 +2502,11 @@ class StyleController extends Controller
                 ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
                 ->get()
                 ->groupBy('mcat_name');
-            $styleCatMcatFabs = DB::table("mr_stl_bom_n_costing")
-                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 1)
-                ->get();
+          
 
-            $styleCatMcatSwings = DB::table("mr_stl_bom_n_costing")
-                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 2)
-                ->get();
+          
 
-            $styleCatMcatFinishing = DB::table("mr_stl_bom_n_costing")
-                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 3)
-                ->get();
+           
             //dd($styleCatMcats);exit;
             $special_operations = DB::table("mr_style_operation_n_cost AS oc")
                 ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
@@ -2552,26 +2526,8 @@ class StyleController extends Controller
 
             $styleImages = [];
 
-            $costing_history = DB::table('mr_common_approval as mca')
-            ->leftJoin('users as u','mca.causer_id','=','u.id')
-            ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
-            ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-            ->where([['mca.subject_id',$styleId],['mca.approval_name','style_costing']])
-            ->orderBy('mca.id','asc')
-            ->get();
-            $costing_history = collect($costing_history)->map(function($q){
-                $q->notified_users = '';
-                if(!empty($q->notified_id) && $q->status == 0)
-                {
-                    $notified_users = explode(',', $q->notified_id);
-                    $users = User::whereIn('id',$notified_users)->get();
-                    $users = collect($users)->pluck('name')->all();
-                    $q->notified_users = implode(', ',$users);
-                }
-
-                return $q;
-
-            });
+           
+        
             return view('merch.style.style_profile_test', compact(
                 "style",
                 "samples",
@@ -2580,15 +2536,13 @@ class StyleController extends Controller
                 "styleImages",
                 "stylebom_id",
                 "styleCatMcats",
-                "styleCatMcatFabs",
-                "styleCatMcatSwings",
-                "styleCatMcatFinishing",
                 "other_cost",
                 "special_operations",
                 "orders",
                 'style_steps',
                 'uploaded_techpack',
-                'costing_history'
+                'id_on'
+
             ));
         }else{
             return redirect('merch/style/style_list')->with('error','Permission Denied!');
@@ -2596,7 +2550,7 @@ class StyleController extends Controller
     
     }
 
-//////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
     public function getStyleProfile($styleId = null)
@@ -2790,7 +2744,7 @@ class StyleController extends Controller
     
     }
 
-    ////////////////////////////////////////////////////
+  
 
     # Write Every Events in Log File
     public function logFileWrite($message, $event_id)

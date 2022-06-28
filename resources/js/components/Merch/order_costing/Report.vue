@@ -13,9 +13,9 @@
 	            <div class="iq-card">
 	                <div class="iq-card-header p-0 d-flex m-0 customize-header">
 	                   <div class="iq-header-title w-100">
-	                      	<h4 class="card-title capitalize inline">
-		                        {{ data.order.order_code }} - Order Costing
-		                    </h4>
+	                      	<a class="blue" @click="orderInfo"><h4 class="card-title capitalize inline">
+		                        {{ data.order_info.order_code }} - Order Costing
+		                    </h4></a>
 	                   </div>
 	                </div>
 	                <div class="iq-card-body p-0">
@@ -25,14 +25,18 @@
 	                    			<table class="table table-bordered table-hover table-fixed table-head">
 	                            		<thead>
 		                                    <tr>
-		                                        <th width="2%">&nbsp;</th>
-		                                        <th width="20%">Item</th>
-		                                        <th width="10%">Supplier</th>
-		                                        <th width="10%">Article</th>
-		                                        <th width="10%">Consumption</th>
-		                                        <th width="10%">UOM</th>
-		                                        <th width="10%">Unit Price</th>
-		                                        <th width="8%">Total Price</th>
+		                                        <th style="vertical-align: middle;" width="2%">&nbsp;</th>
+		                                        <th style="vertical-align: middle;" width="10%">Item Details</th>
+		                                        <th style="vertical-align: middle;" width="20%">Supplier / Article</th>
+		                                        <th style="vertical-align: middle;" width="12%">
+		                                        	Width / Size 
+			                                        <br>
+			                                        Color / Shade
+			                                    </th>
+		                                        <th style="vertical-align: middle;" width="10%">Consumption</th>
+		                                        <th style="vertical-align: middle;" width="8%">UOM</th>
+		                                        <th style="vertical-align: middle;" width="10%">Unit Price</th>
+		                                        <th style="vertical-align: middle;" width="8%">Total Price</th>
 		                                    </tr>
 		                                </thead>
 		                                <tbody>
@@ -45,12 +49,18 @@
 		                                    		
 		                                    	</td>
 		                                    	<td>
-		                                    		<a class="blue" @click="updateItem(k, 'fabric')">{{ fab.item_name }}</a>
-		                                    		<br>
-		                                    		{{ fab.item_description }}
+		                                    		<a data-toggle="tooltip" data-placement="top" title="" :data-original-title="fab.item_description"  class="blue" @click="updateItem(k, 'fabric')">{{ fab.item_name }}</a>
 		                                    	</td>
-		                                    	<td> {{ fab.supplier.text }} </td>
-		                                    	<td> {{ fab.article.text }} </td>
+		                                    	<td> 
+		                                    		{{ fab.supplier.text }}
+		                                    		<br>
+		                                    		{{ fab.article.text }}
+		                                    	</td>
+		                                    	<td> 
+		                                    		{{ fab.size }}
+		                                    		<br>
+		                                    		{{ fab.color.text }}
+		                                    	</td>
 		                                    	<td> {{ fab.unit_consumption }} </td>
 		                                    	<td> {{ fab.unit_of_measurement.measurement_name }} </td>
 		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')"> </td>
@@ -85,12 +95,18 @@
 		                                    		
 		                                    	</td>
 		                                    	<td>
-		                                    		<a class="blue" @click="updateItem(k, 'trims')">{{ trims.item_name }}</a>
-		                                    		<br>
-		                                    		{{ trims.item_description }}
+		                                    		<a data-toggle="tooltip" data-placement="top" title="" :data-original-title="trims.item_description" class="blue" @click="updateItem(k, 'trims')">{{ trims.item_name }}</a>
 		                                    	</td>
-		                                    	<td> {{ trims.supplier.text }} </td>
-		                                    	<td> {{ trims.article.text }} </td>
+		                                    	<td> 
+		                                    		{{ trims.supplier.text }}
+		                                    		<br>
+		                                    		{{ trims.article.text }}
+		                                    	</td>
+		                                    	<td> 
+		                                    		{{ trims.size }}
+		                                    		<br>
+		                                    		{{ trims.color.text }}
+		                                    	</td>
 		                                    	<td> {{ trims.unit_consumption }} </td>
 		                                    	<td> {{ trims.unit_of_measurement.measurement_name }} </td>
 		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')"> </td>
@@ -142,14 +158,18 @@
 		                                    <tr v-for="(spo,k) in fields.spOper" :key="k">
 		                                    	<td colspan="2"><b>{{ spo.opr_name }}</b></td>
 		                                    	<td colspan="2">
-		                                    		<p v-if="spo.uom_name !==''">{{ spo.uom_name }}</p>
-		                                    		<v-select v-else :options="data.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom">
+		                                    		
+		                                    		<!-- <v-select :options="data.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom">
 				                                        <template slot="option.measurement_name" slot-scope="option">
 				                                          <div style="display: flex; align-items: baseline">
 				                                            <p>{{ option.measurement_name }}</p>
 				                                          </div>
 				                                        </template>
-				                                    </v-select>
+				                                    </v-select> -->
+				                                    <select v-model="spo.uom" class="form-control" @change="spOpChange(k)">
+													    <option value="">Please Select</option>
+													    <option v-for="u in data.getUom" v-bind:value="u.measurement_name">{{ u.measurement_name }}</option>
+												  </select>
 		                                    	</td>
 		                                    	<td>
 		                                    		<input type="text" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k">
@@ -347,17 +367,34 @@
 			                                    </v-select>
 		                    					<label for="clr_id"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label">
-		                    					<input type="text" class="form-control" v-model="newItem.size">
-		                    					<label for="size">{{ categtoryType.category === '1'?'Width':'Size' }}</label>
+		                    				<div class="form-group has-float-label" v-if="newItem.item_name === 'Zipper'">
+		                    					<input type="text" class="form-control" v-model="newItem.garment_size">
+		                    					<label for="garment-size">Garment Size</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1'">
+		                    				<div class="form-group has-float-label" v-if="newItem.item_name === 'Thread'">
+		                    					<input type="text" class="form-control" v-model="newItem.tex_count">
+		                    					<label for="tex-count">Tex/Count</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<input v-if="newItem.item_name === 'Thread'" type="text" class="form-control" v-model="newItem.size" @input="calPerValue('newItem')">
+		                    					<input v-else type="text" class="form-control" v-model="newItem.size">
+		                    					<label for="size">
+		                    						<span v-if="categtoryType.category === '1'">Width</span>
+		                    						<span v-else-if="newItem.item_name === 'Zipper'">Zipper Measurements</span>
+		                    						<span v-else-if="newItem.item_name === 'Thread'">Tex/Count Length(mtr)</span>
+		                    						<span v-else>Size</span>
+		                    					</label>
+
+		                    				</div>
+
+		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1' && newItem.item_name === 'Thread'">
 		                    					<v-select v-model="newItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
 			                                    </v-select>
 		                    					<label for="thread_brand">Thread Brand</label>
 		                    				</div>
+
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="newItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-uom">
+		                    					<v-select v-model="newItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-uom" @input="calPerValue('newItem')">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.measurement_name }}</p>
@@ -383,6 +420,10 @@
 		                    				<div class="form-group has-float-label">
 		                    					<input type="text" class="form-control" v-model="newItem.unit_consumption" readonly>
 		                    					<label for="size">Unit Consumption</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="number" class="form-control" v-model="newItem.garments_qty" @input="calPerValue('newItem')" id="garment-qty" required>
+		                    					<label for="garment-qty">Garment Qty</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
 		                    					<v-select v-model="newItem.bom_term" :options="getTerms" placeholder="Choose..." >
@@ -411,20 +452,33 @@
 		                    	</div>
 		                    </div>
 		                </div> 
-		                
+		                <hr>
 		                <div class="row">
-		                	<div class="col-sm-6"></div>
 		                    <div class="col-sm-3">
-		                        
+		                    </div>
+		                    <div class="col-sm-6 pr-0">
                                 <div style="display: flex; justify-content: center;">
-                                	<div class="info-box1">
+                                	<div class="info-box1 has-float-text">
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ newItem.required_qty }}</a>
+                                		<p v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
+                                		<p v-else>Required Qty</p>
+									</div>
+									
+                                	<div class="info-box1 has-float-text">
 
                                 		<!-- <p>Total Price</p>  -->
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ newItem.total }}</a>
+                                		<p>Total Price</p>
+									</div>
+                                	<div class="info-box1 has-float-text">
+
+                                		<!-- <p>Total Price</p>  -->
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value Price"  class="number">{{ newItem.total_value }}</a>
+                                		<p>Total Value</p>
 									</div>
 								</div>
 		                    </div>
-		                    <div class="col-sm-3">
+		                    <div class="col-sm-3 pl-0">
 		                        <div class="submit-invoice invoice-save-btn pull-right">
 		                            <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
 		                        </div>
@@ -463,7 +517,7 @@
 		                                        v-model="upItem.item_name"
 		                                        :suggestions="filteredOptionsItem"
 		                                        @input="onItemChange('upItem')"
-		                                        @selected="onSelected"
+		                                        @selected="onSelectedUpdate"
 		                                        :get-suggestion-value="getItemValue"
 		                                        :input-props="{id:'bom_item', placeholder:'Item Name', class:'form-control'}">
 		                                        <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
@@ -509,17 +563,31 @@
 			                                    </v-select>
 		                    					<label for="clr_id"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label">
-		                    					<input type="text" class="form-control" v-model="upItem.size">
-		                    					<label for="size">{{ categtoryType.category === '1'?'Width':'Size' }}</label>
+		                    				<div class="form-group has-float-label" v-if="upItem.item_name === 'Zipper'">
+		                    					<input type="text" class="form-control" v-model="upItem.garment_size">
+		                    					<label for="update-garment-size">Garment Size</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1'">
+		                    				<div class="form-group has-float-label" v-if="upItem.item_name === 'Thread'">
+		                    					<input type="text" class="form-control" v-model="upItem.tex_count">
+		                    					<label for="update-tex-count">Tex/Count</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label">
+		                    					<input v-if="upItem.item_name === 'Thread'" type="text" class="form-control" v-model="upItem.size" @input="calPerValue('upItem')">
+		                    					<input v-else type="text" class="form-control" v-model="upItem.size">
+		                    					<label for="size">
+		                    						<span v-if="categtoryType.category === '1'">Width</span>
+		                    						<span v-else-if="upItem.item_name === 'Zipper'">Zipper Measurements</span>
+		                    						<span v-else-if="upItem.item_name === 'Thread'">Tex/Count Length(mtr)</span>
+		                    						<span v-else>Size</span>
+		                    					</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1' && upItem.item_name === 'Thread'">
 		                    					<v-select v-model="upItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
 			                                    </v-select>
 		                    					<label for="thread_brand">Thread Brand</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-update-uom">
+		                    					<v-select v-model="upItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-update-uom" @input="calPerValue('upItem')">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.measurement_name }}</p>
@@ -545,6 +613,10 @@
 		                    				<div class="form-group has-float-label">
 		                    					<input type="text" class="form-control" v-model="upItem.unit_consumption" readonly>
 		                    					<label for="size">Unit Consumption</label>
+		                    				</div>
+		                    				<div class="form-group has-float-label has-required">
+		                    					<input type="number" class="form-control" v-model="upItem.garments_qty" @input="calPerValue('upItem')" id="update-garment-qty" required>
+		                    					<label for="update-garment-qty">Garments Qty</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
 		                    					<v-select v-model="upItem.bom_term" :options="getTerms" placeholder="Choose..." >
@@ -575,23 +647,74 @@
 		                </div> 
 		                
 		                <div class="row">
-		                	<div class="col-sm-6"></div>
-		                    <div class="col-sm-3">
-		                        
+		                	<div class="col-sm-3">
+		                    </div>
+		                    <div class="col-sm-6 pr-0">
                                 <div style="display: flex; justify-content: center;">
-                                	<div class="info-box1">
-
-                                		<!-- <p>Total Price</p>  -->
+                                	<div class="info-box1 has-float-text">
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Quantity"  class="number">{{ upItem.required_qty }}</a>
+                                		<p v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
+                                		<p v-else>Required Qty</p>
+									</div>
+                                	<div class="info-box1 has-float-text">
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ upItem.total }}</a>
+                                		<p>Total Price</p>
+									</div>
+                                	<div class="info-box1 has-float-text">
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value Price"  class="number">{{ upItem.total_value }}</a>
+                                		<p>Total Value</p>
 									</div>
 								</div>
 		                    </div>
-		                    <div class="col-sm-3">
+		                    <div class="col-sm-3 pl-0">
 		                        <div class="submit-invoice invoice-save-btn pull-right">
 		                            <button type="button" class="btn btn-outline-success" @click="updateModal"> <i class="fa fa-check"></i> Update &nbsp; </button> 
 		                        </div>
 		                    </div>
+		                	
 		                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- order info modal -->
+        <div class="modal fade apps-modal apps-data-modal" id="orderInfoModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> Order Info - {{ data.order_info.order_code }} </h4>
+                        <hr>
+                        <div class="item_section">
+		                    <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
+		                      <tr>
+		                        <td width="180">Internal Order No :</td>
+		                        <th id="order_code">{{ data.order_info.order_code }}</th>
+		                        <td width="180">Order Quantity :</td>
+		                        <th class="border-0">{{ data.order_info.order_qty }}</th>
+		                      </tr>
+		                      <tr>
+		                      	<td width="180">Buyer :</td>
+		                        <th class="border-0">{{ data.order_info.buyer_name }}</th>
+		                        <td width="180">Reference No :</td>
+		                        <th>{{ data.order_info.order_ref_no }}</th>
+		                      </tr>
+		                      <tr>
+		                      	<td width="180">Unit :</td>
+		                        <th>{{ data.order_info.unit_name }}</th>
+		                        <td width="180">Delivery Date:</td>
+		                        <th>{{ data.order_info.order_delivery_date }}</th>
+		                      </tr>
+		                      <tr>
+		                        <td width="180">Season :</td>
+		                        <th>{{ data.order_info.season_name }}</th>
+		                        <td width="180">Style No :</td>
+		                        <th>{{ data.order_info.style_info.stl_no }}</th>
+		                      </tr>
+
+		                  </table>
+		                </div> 
                     </div>
                 </div>
             </div>
@@ -627,6 +750,7 @@
                 mr_cat_item_id: '',
                 clr_id: '',
                 size: '',
+                color: {},
                 supplier: {},
                 article: {},
                 unit_of_measurement: {},
@@ -635,6 +759,10 @@
                 uom: '',
                 extra_qty: '0',
                 unit_consumption: '0',
+                garments_qty: '0',
+                required_qty: '0',
+                garment_size: '',
+                tex_count: '',
                 consumption: '0',
                 extra_percent: "5",
                 bom_term: "",
@@ -645,7 +773,8 @@
                 precost_unit_price: "0",
                 precost_value: "0",
                 thread_brand: "",
-                total:"0"
+                total:"0",
+                total_value:"0",
             },
             newItem:{},
             upItem:{},
@@ -686,7 +815,8 @@
               	let showUrl = this.url+'/merch/order-costing-by-single-order';
               	axios.get(showUrl, {
                   params: {
-                    order_id: this.data.id
+                    order_id: this.data.id,
+                    order_qty: this.data.order.order_qty
                   }
               	})
               	.then(response => {
@@ -705,6 +835,7 @@
                   		// this.caculateTotalFob();
                   		this.summaryChange();
                   	}
+                  	setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
                   	setTimeout(() => this.loader = false, 200);
                   	if(this.data.id !== ''){
                   		setTimeout(function(){
@@ -781,6 +912,14 @@
 	        	}
 	        	
 		    },
+		    onSelectedUpdate(item) {
+	        	if(item !== null){
+	        		this.upItem.mr_cat_item_id = item.item.mr_cat_item_id;
+	        		this.upItem.mcat_id = item.item.mcat_id;
+	        		this.upItem.item_name = item.item.item_name;
+	        	}
+	        	
+		    },
 	        getItemValue(suggestion) {
 	            let k = this.selectedKey;
 	            let itemBom = this.categtoryType.bom;
@@ -796,6 +935,7 @@
 	        	let lc = this[type].precost_lc??0;
 	        	let freight = this[type].precost_freight??0;
 	        	let price = this[type].precost_unit_price??0;
+	        	let garmentQty = this[type].garments_qty??0;
 
 	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
 
@@ -803,6 +943,13 @@
 	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
 	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
 	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+	            if(this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone'){
+	            	let size = this[type].size??0
+	            	this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(2);
+	            }else{
+	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(2);
+	            }
+	            this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },
@@ -814,6 +961,7 @@
 	        	let lc = type.precost_lc??0;
 	        	let freight = type.precost_freight??0;
 	        	let price = type.precost_unit_price??0;
+	        	let garmentQty = type.garments_qty??0;
 
 	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
 
@@ -821,6 +969,8 @@
 	           	type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
 	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
 	            type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+	            type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(2);
+	            type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
 	            this.calculateCatTotal(cat);
 	        },
 	        calculateCatTotal(itemBom){
@@ -867,6 +1017,10 @@
 	        		$("#item-uom").notify('Please Choose UOM!', 'error');
 	        		flag = 1;
 	        	}
+	        	if(this.newItem.garments_qty === '' || parseFloat(this.newItem.garments_qty) <= 0){
+	        		$("#garment-qty").notify('Garments Qty is grater than 0', 'error');
+	        		flag = 1;
+	        	}
 
 	        	if(flag === 0){
 	        		if(this.categtoryType.name === 'fabric'){
@@ -877,6 +1031,7 @@
 	        		this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
 	        		this.calculateCatTotal(this.categtoryType.bom);
 	        		$('.close').click();
+	        		setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
 	        	}
 	        }, 
 	        updateModal(){
@@ -898,6 +1053,11 @@
 	        		flag = 1;
 	        	}
 
+	        	if(this.upItem.garments_qty === '' || parseFloat(this.upItem.garments_qty) <= 0){
+	        		$("#update-garment-qty").notify('Garments Qty is grater than 0', 'error');
+	        		flag = 1;
+	        	}
+
 	        	if(flag === 0){
 	        		let cat = this.categtoryType.bom;
 	        		let key = this.categtoryType.key;
@@ -905,6 +1065,7 @@
 	        		this.upItem = {};
 	        		this.calculateCatTotal(this.categtoryType.bom);
 	        		$('.close').click();
+	        		setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
 	        	}
 	        }, 
 	        
@@ -1028,16 +1189,20 @@
 	        avaiColumnChagne(k){
 	        	this.availColumn[k] = this.availColumn[k]===true?false:true;
 	        },
-	        
+	        spOpChange(key){
+	        	this.fields.spOper[key].uom = this.fields.spOper[key].uom;
+	        },
+	        orderInfo(){
+	        	$("#orderInfoModal").modal('show')
+	        }
             
         },
         mounted(){
        		this.loader = true;
           	this.fields.order_id = this.data.id;
+          	this.emptyItem.garments_qty = this.data.order.order_qty;
         	setTimeout(() => this.orderCostingPreview(), 500);
-        	
-          	$('[data-toggle="tooltip"]').tooltip();
-        }
+        	        }
     }
 </script>
 <style>

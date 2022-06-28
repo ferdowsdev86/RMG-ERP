@@ -113,8 +113,10 @@ class OrderService
                 }
 
                 $value['sl'] = $key+1;
+                $value['precost_req_qty'] = $value['required_qty'];
+                $value['precost_value'] = $value['total_value'];
                 // $value['precost_value'] = $value['total'];
-                unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty']);
+                unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty'], $value['total_value'], $value['required_qty']);
 
                 if(isset($value['id'])){
                     // update

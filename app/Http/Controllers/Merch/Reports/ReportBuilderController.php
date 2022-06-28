@@ -258,7 +258,7 @@ class ReportBuilderController extends Controller
             $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
             if (isset($input['export']) && $input['export'] == 'excel') {
                 $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
-                $filename .= '.csv';
+                $filename .= '.xlsx';
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
         } catch (\Exception $e) {
@@ -270,7 +270,7 @@ class ReportBuilderController extends Controller
 
     protected function getFilterAll($input, $dataRow)
     {
-    //    dd($unit);
+        //    dd($unit);
         $collection = collect($dataRow);
         //Unit Search
         if (isset($input['unit']) && count($input['unit']) > 0) {
@@ -521,7 +521,7 @@ class ReportBuilderController extends Controller
             }
         }
 
-// dd($collection);
+        // dd($collection);
         return $collection;
     }
 
@@ -712,35 +712,35 @@ class ReportBuilderController extends Controller
                             ->orderBy('a.yr', 'desc')
                             ->orderBy('a.mon', 'desc')
                             ->get())->all();
-// dd( DB::connection('oracle')->table('mbm_order as a')
-// ->select(
-//     'a.company as unit',
-//     'a.mbm_order as order_no',
-//     'a.qty as order_qty',
-//     'a.gdd as ex_factory_date',
-//     DB::raw('null as season'),
-//     'a.br1 as style',
-//     's.smv',
-//     'a.pcd as pcd_date',
-//     'a.yr as year',
-//     'a.mon as month',
-//     'a.byr as buyer',
-//     'b.erp_id as b_id',
-//     's.cm',
-//     'a.fno as file_no',
-//     DB::raw('null as order_id'),
-//     DB::raw('null as brand'),
-//     DB::raw('null as stl_id'),
-//     DB::raw('round((a.qty*s.smv)/60) as sah')
-// )
-// ->join('byr_info as b', 'a.byr', '=', 'b.byr')
-// ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
-// ->whereNull('b.erp_id')
-// // ->where('b.erp_id','68')
-// // ->whereBetween('a.gdd',['2022-06-01','2022-06-30'])
-// ->orderBy('a.yr', 'desc')
-// ->orderBy('a.mon', 'desc')
-// ->get());
+        // dd( DB::connection('oracle')->table('mbm_order as a')
+        // ->select(
+        //     'a.company as unit',
+        //     'a.mbm_order as order_no',
+        //     'a.qty as order_qty',
+        //     'a.gdd as ex_factory_date',
+        //     DB::raw('null as season'),
+        //     'a.br1 as style',
+        //     's.smv',
+        //     'a.pcd as pcd_date',
+        //     'a.yr as year',
+        //     'a.mon as month',
+        //     'a.byr as buyer',
+        //     'b.erp_id as b_id',
+        //     's.cm',
+        //     'a.fno as file_no',
+        //     DB::raw('null as order_id'),
+        //     DB::raw('null as brand'),
+        //     DB::raw('null as stl_id'),
+        //     DB::raw('round((a.qty*s.smv)/60) as sah')
+        // )
+        // ->join('byr_info as b', 'a.byr', '=', 'b.byr')
+        // ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
+        // ->whereNull('b.erp_id')
+        // // ->where('b.erp_id','68')
+        // // ->whereBetween('a.gdd',['2022-06-01','2022-06-30'])
+        // ->orderBy('a.yr', 'desc')
+        // ->orderBy('a.mon', 'desc')
+        // ->get());
         // $mbmPoList = DB::table('order_po_infos')
         //     ->select('mbm_order', DB::raw('SUM(qty) as po_qty'))
         //     ->groupBy('mbm_order')
@@ -966,6 +966,7 @@ class ReportBuilderController extends Controller
             }
 
         })->filter();
+
         return $monthlyOrder;
     }
 
@@ -1152,25 +1153,24 @@ class ReportBuilderController extends Controller
         $data = [];
         $getColors = material_color_by_id();
         $allPo = collect(DB::table('mr_purchase_order As po')
-            ->leftJoin('mr_order_entry As oe', 'po.mr_order_entry_order_id', '=', 'oe.order_id')
-            ->leftJoin('mr_po_size_qty As psq', 'po.po_id', '=', 'psq.po_id')
-            ->leftJoin('mr_product_size As ps', 'psq.mr_product_size_id', '=', 'ps.id')
+            ->join('mr_order_entry As oe', 'po.mr_order_entry_order_id', '=', 'oe.order_id')
+            ->join('mr_po_size_qty As psq', 'po.po_id', '=', 'psq.po_id')
+            ->join('mr_product_size As ps', 'psq.mr_product_size_id', '=', 'ps.id')
             ->when(!empty($input['buyer']), function ($query) use ($input) {
                 return $query->whereIn('oe.mr_buyer_b_id', $input['buyer']);
             })
             ->when(isset($input['style']), function ($query) use ($input) {
                 return $query->where('oe.mr_style_stl_id', $input['style']);
             })
-            ->when(isset($input['delivery_date']), function ($query) use ($input) {
-                return $query->where('oe.order_delivery_date', $input['delivery_date']);
+            ->when(isset($input['from_date']), function ($query) use ($input) {
+                return $query->whereBetween('oe.order_delivery_date', [$input['from_date'],$input['to_date']]);
             })
             ->when(isset($input['po_no']), function ($query) use ($input) {
                 return $query->where('po.po_no', $input['po_no']);
             })
-
             ->select('po.po_id as po_id', 'po.po_no as po_no', 'po.clr_id as clr_id', 'po.po_qty as po_qty', 'oe.order_delivery_date as order_delivery_date', 'psq.qty as qty', 'ps.mr_product_pallete_name as mr_product_pallete_name')
             ->orderBy('oe.order_delivery_date', 'DESC')
-            ->where('oe.order_delivery_date','>=',date("Y-m-d"))
+            // ->where('oe.order_delivery_date','>=',date("Y-m-d"))
             ->get());
 
 

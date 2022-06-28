@@ -323,18 +323,9 @@ class ReportBuilderController extends Controller
                 AND c.f_closedt IS NULL
                 GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
                 a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
-                ORDER BY ILC_NBR, CCS6"));
-        
-        // DB::connection('oracle')
-        // ->select(
-        //         DB::raw("SELECT DISTINCT  FNO, BYR, ILC_NBR, 
-        //                 a.SUPPLIER, ITEM, SUM(FAB_QTY) FAB_QTY, SUM(PKG)PKG, CCS6, 
-        //                 ACPDT,DUEDT,A.COD, NEGO_DT, DISCRP_INI_P, 
-        //                 DISCRP_INI_D,DISCRP_ACP_D, SUM(VALUE) VALUE, S_MODE, TDD, PMTDT, TDNO1, b.name
-        //                 FROM IMPORT a, comp_lb b
-        //                 WHERE a.supplier=b.cod(+)  and PMTDT IS NULL AND  CCS6 IS NOT NULL AND ACPDT IS NOT NULL AND DUEDT IS NOT NULL AND ILC_NBR<>'FOC' AND ITEM<>'MCH' AND (FNO>'GA905' OR FNO LIKE 'FA%' OR FNO LIKE 'AA%' OR FNO LIKE 'CA%')
-        //                 GROUP BY FNO, BYR, ILC_NBR, SUPPLIER, ITEM, CCS6, ACPDT, DUEDT,A.COD,NEGO_DT,DISCRP_INI_P, DISCRP_INI_D, DISCRP_ACP_D,  S_MODE, TDD, PMTDT, TDNO1, b.name
-        //                 ORDER BY ILC_NBR, CCS6"));
+                ORDER BY ILC_NBR, CCS6")
+            );
+
         if (isset($input['from_date']) && isset($input['to_date'])) {
             if(!empty($input['from_date']) && !empty($input['to_date']))
             {
@@ -615,48 +606,49 @@ class ReportBuilderController extends Controller
                     $btb_amount = collect(
                         DB::connection('oracle')
                         ->select(
-                            DB::raw("SELECT DISTINCT  a.FNO, a.BYR, 
-                                a.ILC_NBR, a.BNK,
-                                a.SUPPLIER, a.ITEM, 
-                                SUM(a.FAB_QTY) FAB_QTY,
-                                SUM(a.PKG)PKG, 
-                                a.CCS6, 
-                                a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-                                a.DISCRP_INI_D,a.DISCRP_ACP_D, 
-                                SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
-                                b.name, 
-                                SUBSTR(a.fno, 1, 1) AS unit
-                                FROM IMPORT a, comp_lb b--, ELC_F_MAIN c
-                                WHERE a.supplier=b.cod(+) AND --a.fno=c.fno(+)  AND 
-                                a.PMTDT IS NULL AND 
-                                a.CCS6 IS NOT NULL  AND 
-                                a.ILC_NBR<>'FOC' AND 
-                                a.ITEM<>'MCH' AND 
-                                (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%') 
-                                --AND c.f_closedt IS NULL
-                                AND a.ACPDT IS NOT NULL AND a.DUEDT IS NOT NULL
-                                AND a.FNO = '$file->fno' AND a.DUEDT BETWEEN '$from_date' AND '$to_date'
-                                GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
-                                a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
-                                ORDER BY ILC_NBR, CCS6")
-                                                            // DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-                            // a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
-                            // a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-                            // a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
-                            // b.name, SUBSTR(a.fno, 1, 1) AS unit
-                            // FROM IMPORT a, comp_lb b, ELC_F_MAIN c, BTB_CHILD d
-                            // WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND
-                            // a.PMTDT IS NULL AND 
-                            // a.CCS6 IS NOT NULL  AND 
-                            // a.ILC_NBR<>'FOC' AND 
-                            // a.ITEM<>'MCH' AND 
-                            // (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%') 
-                            // AND c.f_closedt IS NULL
-                            // AND a.FNO = '$file->fno' AND a.DUEDT BETWEEN '$from_date' AND '$to_date'
-                            // GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
-                            // a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
-                            // ORDER BY ILC_NBR, CCS6")
+                            DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
+                a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+                a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
+                a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+                b.name, SUBSTR(a.fno, 1, 1) AS unit
+                FROM IMPORT a, comp_lb b, ELC_F_MAIN c
+                WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL  
+                AND ILC_NBR<>'FOC' AND  ITEM<>'MCH' 
+                --and a.FNO=:ff
+                --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%' OR a.FNO LIKE 'CB%') --
+                AND c.f_closedt IS NULL
+                AND a.FNO = '$file->fno' AND a.DUEDT BETWEEN '$from_date' AND '$to_date'
+                GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+                a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
+                ORDER BY ILC_NBR, CCS6")
+                            // DB::raw("SELECT DISTINCT  a.FNO, a.BYR, 
+                            //     a.ILC_NBR, a.BNK,
+                            //     a.SUPPLIER, a.ITEM, 
+                            //     SUM(a.FAB_QTY) FAB_QTY,
+                            //     SUM(a.PKG)PKG, 
+                            //     a.CCS6, 
+                            //     a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
+                            //     a.DISCRP_INI_D,a.DISCRP_ACP_D, 
+                            //     SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+                            //     b.name, 
+                            //     SUBSTR(a.fno, 1, 1) AS unit
+                            //     FROM IMPORT a, comp_lb b, ELC_F_MAIN c
+                            //     WHERE a.supplier=b.cod(+) AND --a.fno=c.fno(+)  AND 
+                            //     a.PMTDT IS NULL AND 
+                            //     --a.CCS6 IS NOT NULL  AND 
+                            //     a.ILC_NBR<>'FOC' AND 
+                            //     a.ITEM<>'MCH' 
+                            //     --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%') 
+                            //     AND c.f_closedt IS NULL
+                            //     --AND a.ACPDT IS NOT NULL 
+                            //     --AND a.DUEDT IS NOT NULL
+                            //     AND a.FNO = '$file->fno' AND a.DUEDT BETWEEN '$from_date' AND '$to_date'
+                            //     GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+                            //     a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
+                            //     ORDER BY ILC_NBR, CCS6")
+
                                 ))->sum('value');
+                    //$btb_amount =  collect($btb_amount)->whereBetween('duedt',[$input['from_date'],$input['to_date']])->sum('value');
                     $export_receive = DB::connection('oracle')->table('EXPORT as e')
                     ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
                     ->select('e.*','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),

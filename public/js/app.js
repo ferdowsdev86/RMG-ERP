@@ -13562,6 +13562,15 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   data: function data() {
@@ -13727,6 +13736,9 @@ __webpack_require__.r(__webpack_exports__);
         sum_value += item.value ? parseFloat(item.value) : 0;
       });
       this.fields.total = sum_value;
+    },
+    getfileInfo: function getfileInfo() {
+      axios.get('/commercial/setup/team/' + this.fields.id).then(function (response) {});
     }
   }
 });
@@ -61958,7 +61970,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n.form-control[data-v-6bbdf833]{\r\n    height: 40px !important;\n}\n.modal-header[data-v-6bbdf833] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-6bbdf833]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\r\n", ""]);
+exports.push([module.i, "\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n.form-control[data-v-6bbdf833]{\r\n    height: 30px !important;\n}\n.vs--searchable .vs__dropdown-toggle[data-v-6bbdf833] {\r\n cursor:text !important;\r\n height: 30px !important;\n}\n.vs__search[data-v-6bbdf833], .vs__search[data-v-6bbdf833]:focus{\r\n    -webkit-appearance: none !important;\r\n       -moz-appearance: none !important;\r\n            appearance: none !important;\r\n    background: none !important;\r\n    border: 1px solid transparent !important;\r\n    border-left-color: transparent !important;\r\n    border-left-style: solid !important;\r\n    border-left-width: 1px !important;\r\n    border-left: none !important;\r\n    box-shadow: none !important;\r\n    color: var(--vs-search-input-color) !important;\r\n    flex-grow: 1 !important;\r\n    font-size: var(--vs-font-size) !important;\r\n    line-height: var(--vs-line-height) !important;\r\n    margin: 0 !important;\r\n    max-width: 100% !important;\r\n    outline: none !important;\r\n    padding: 0 7px !important;\r\n    width: 0 !important;\r\n    z-index: 1 !important;\n}\n.modal-header[data-v-6bbdf833] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-6bbdf833]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\r\n", ""]);
 
 // exports
 
@@ -129962,6 +129974,7 @@ var render = function () {
                                                   value: _vm.fields.file_no,
                                                 },
                                                 on: {
+                                                  keyup: _vm.getfileInfo,
                                                   input: function ($event) {
                                                     if (
                                                       $event.target.composing
@@ -130247,6 +130260,135 @@ var render = function () {
                                               ),
                                             ],
                                             1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-4",
+                                            },
+                                            [
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticClass:
+                                                    "form-check form-check-inline",
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          _vm.fields
+                                                            .lc_currency,
+                                                        expression:
+                                                          "fields.lc_currency",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-check-input",
+                                                    attrs: {
+                                                      type: "radio",
+                                                      name: "lc_currency",
+                                                      id: "inlineRadio1",
+                                                      value: "USD",
+                                                    },
+                                                    domProps: {
+                                                      checked: _vm._q(
+                                                        _vm.fields.lc_currency,
+                                                        "USD"
+                                                      ),
+                                                    },
+                                                    on: {
+                                                      change: function (
+                                                        $event
+                                                      ) {
+                                                        return _vm.$set(
+                                                          _vm.fields,
+                                                          "lc_currency",
+                                                          "USD"
+                                                        )
+                                                      },
+                                                    },
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "label",
+                                                    {
+                                                      staticClass:
+                                                        "form-check-label",
+                                                      attrs: {
+                                                        for: "inlineRadio1",
+                                                      },
+                                                    },
+                                                    [_vm._v("USD")]
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticClass:
+                                                    "form-check form-check-inline",
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          _vm.fields
+                                                            .lc_currency,
+                                                        expression:
+                                                          "fields.lc_currency",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-check-input",
+                                                    attrs: {
+                                                      type: "radio",
+                                                      name: "lc_currency",
+                                                      id: "inlineRadio2",
+                                                      value: "BDT",
+                                                    },
+                                                    domProps: {
+                                                      checked: _vm._q(
+                                                        _vm.fields.lc_currency,
+                                                        "BDT"
+                                                      ),
+                                                    },
+                                                    on: {
+                                                      change: function (
+                                                        $event
+                                                      ) {
+                                                        return _vm.$set(
+                                                          _vm.fields,
+                                                          "lc_currency",
+                                                          "BDT"
+                                                        )
+                                                      },
+                                                    },
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "label",
+                                                    {
+                                                      staticClass:
+                                                        "form-check-label",
+                                                      attrs: {
+                                                        for: "inlineRadio2",
+                                                      },
+                                                    },
+                                                    [_vm._v("BDT")]
+                                                  ),
+                                                ]
+                                              ),
+                                            ]
                                           ),
                                           _vm._v(" "),
                                           _c(
@@ -259934,8 +260076,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

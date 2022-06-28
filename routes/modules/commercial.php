@@ -49,6 +49,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 	Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
+	Route::get('import/btb/file_information', 'Commercial\Import\BTB\BTBController@file_information');
 	// Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
 
 	// Route::get('import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');

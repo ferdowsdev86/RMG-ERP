@@ -1202,8 +1202,9 @@
                                         <template v-else>
                                             <template
                                                 v-for="(
-                                                    item, itemIndex
+                                                    item, 
                                                 ) in resultData"
+                                                :key=""
                                             >
                                                 <template
                                                     v-if="

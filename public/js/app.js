@@ -12794,6 +12794,10 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.post("/commercial/export/sales_contract/insert_bank_and_file_data", this.inputField).then(function (response) {
           $.notify(response.data.message, response.data.type);
+
+          if (response.data.type == 'success') {
+            window.location = "/commercial/export/sales_contract/sales_contract_list";
+          }
         });
       } catch (e) {
         console.log(e);
@@ -26639,18 +26643,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 
 
@@ -26872,9 +26864,15 @@ __webpack_require__.r(__webpack_exports__);
     },
     totalCapacity: function totalCapacity(item) {
       var totalCapacity = 0;
-      Object.values(item).forEach(function (val) {
-        totalCapacity += parseInt(val);
-      });
+
+      if (typeof item !== "undefined") {
+        Object.values(item).forEach(function (val) {
+          var _parseInt;
+
+          totalCapacity += (_parseInt = parseInt(val)) !== null && _parseInt !== void 0 ? _parseInt : 0;
+        });
+      }
+
       return totalCapacity;
     },
     totalUtlpercentage: function totalUtlpercentage(item) {
@@ -154010,7 +154008,6 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            .capacityQty
                                             ? _c("td", [
                                                 _vm._v(
                                                   "\n                                        " +
@@ -154025,7 +154022,6 @@ var render = function () {
                                             : _c("td", [_vm._v("0")]),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            .capacityQty1
                                             ? _c("td", [
                                                 _vm._v(
                                                   "\n                                        " +
@@ -154040,7 +154036,6 @@ var render = function () {
                                             : _c("td", [_vm._v("0")]),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            .capacityQty2
                                             ? _c("td", [
                                                 _vm._v(
                                                   "\n                                        " +
@@ -154055,7 +154050,6 @@ var render = function () {
                                             : _c("td", [_vm._v("0")]),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            .capacityQty3
                                             ? _c("td", [
                                                 _vm._v(
                                                   "\n                                        " +

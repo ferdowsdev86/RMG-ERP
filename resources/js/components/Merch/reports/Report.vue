@@ -383,10 +383,7 @@
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td
-                                            v-if="
-                                                resultData.capacityReserv1[u]
-                                                    .capacityQty
-                                            "
+                                            v-if="resultData.capacityReserv1[u]"
                                         >
                                             {{
                                                 resultData.capacityReserv1[u]
@@ -395,10 +392,7 @@
                                         </td>
                                         <td v-else>0</td>
                                         <td
-                                            v-if="
-                                                resultData.capacityReserv1[u]
-                                                    .capacityQty1
-                                            "
+                                            v-if="resultData.capacityReserv1[u]"
                                         >
                                             {{
                                                 resultData.capacityReserv1[u]
@@ -407,10 +401,7 @@
                                         </td>
                                         <td v-else>0</td>
                                         <td
-                                            v-if="
-                                                resultData.capacityReserv1[u]
-                                                    .capacityQty2
-                                            "
+                                            v-if="resultData.capacityReserv1[u]"
                                         >
                                             {{
                                                 resultData.capacityReserv1[u]
@@ -419,10 +410,7 @@
                                         </td>
                                         <td v-else>0</td>
                                         <td
-                                            v-if="
-                                                resultData.capacityReserv1[u]
-                                                    .capacityQty3
-                                            "
+                                            v-if="resultData.capacityReserv1[u]"
                                         >
                                             {{
                                                 resultData.capacityReserv1[u]
@@ -2796,9 +2784,11 @@ export default {
         },
         totalCapacity(item) {
             var totalCapacity = 0;
-            Object.values(item).forEach((val) => {
-                totalCapacity += parseInt(val);
-            });
+            if (typeof item !== "undefined") {
+                Object.values(item).forEach((val) => {
+                    totalCapacity += parseInt(val) ?? 0;
+                });
+            }
 
             return totalCapacity;
         },

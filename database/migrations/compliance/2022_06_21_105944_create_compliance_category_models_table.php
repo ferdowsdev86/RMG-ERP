@@ -1,0 +1,40 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateComplianceCategoryModelsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        if(!Schema::hasTable('compliance_category_models'))
+        {
+        Schema::create('compliance_category_models', function (Blueprint $table) {
+            $table->id();
+            $table->string('category_name',191)->nullable();
+            $table->string('remarks',191)->nullable();
+            $table->integer('status')->default(1);
+            $table->integer('created_by')->nullable();
+            $table->integer('update_by')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('compliance_category_models');
+    }
+}

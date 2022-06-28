@@ -1,0 +1,518 @@
+<template>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="col-md-12 text-right">
+                    <button class="btn btn-primary btn-sm" @click="addBTB"><i class="las la-plus-circle"></i> Add New</button>
+                </div>
+                <v-app>
+                    <v-main>
+
+                    </v-main>
+                </v-app>
+            </div>
+        </div>
+        <!-- modal -->
+
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalTitle }} </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 20px 0 0 0;">
+                                <div class="container-fluid pt-3">
+                                    <div class="row">
+                                        <div class="col-md-9 pt-4">
+                                            <div class="row">
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <input type="text" id="file_no" class="form-control" @keyup="getfileInfo" v-model="fields.file_no" autocomplete="off" />
+                                                    <label for="file_no" >File No.</label>
+                                                </div>
+                                                <br>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <v-select v-model="fields.lc_status" :options="lcStatus" label="key" :reduce="status=>status.value" placeholder="Select L/C Status">
+
+                                                    </v-select>
+                                                    <label for="file_no" >L/C Status</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <input type="text" id="bank" class="form-control" readonly v-model="fields.bank" autocomplete="off" />
+                                                    <label for="bank" >Bank</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <v-select v-model="fields.item" placeholder="Select Item">
+
+                                                    </v-select>
+                                                    <label for="file_no" >Item</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" />
+                                                    <label for="lc_number" >L/C number</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <input type="text" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
+                                                    <label for="lc_date" >L/C Date</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <v-select v-model="fields.mr_supplier_id" placeholder="Select Item">
+
+                                                    </v-select>
+                                                    <label for="mr_supplier_id" >Supplier</label>
+                                                </div>
+                                                <div class="form-group col-md-4">
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="inlineRadio1" value="USD">
+                                                        <label class="form-check-label" for="inlineRadio1">USD</label>
+                                                    </div>
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="inlineRadio2" value="BDT">
+                                                        <label class="form-check-label" for="inlineRadio2">BDT</label>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <v-select v-model="fields.lc_period_id" placeholder="Select Item">
+
+                                                    </v-select>
+                                                    <label for="lc_period_id" >Period</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <v-select v-model="fields.from_date_id" placeholder="Select Item">
+
+                                                    </v-select>
+                                                    <label for="from_date_id" >From th date of</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <v-select v-model="fields.lc_type_id" placeholder="Select Item">
+
+                                                    </v-select>
+                                                    <label for="lc_type_id" >L/C Type</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <input type="text" id="supplier_period" class="form-control" v-model="fields.supplier_period" autocomplete="off" />
+                                                    <label for="supplier_period" >Supplier Period</label>
+                                                </div>
+                                                
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <input type="text" id="bbk_referense_no" class="form-control" v-model="fields.bbk_referense_no" autocomplete="off" />
+                                                    <label for="bbk_referense_no" >BBK Ref. No.</label>
+                                                </div>
+                                                <div class="form-group col-md-12 has-required has-float-label">
+                                                    <input type="text" id="remarks" class="form-control" v-model="fields.remarks" autocomplete="off" />
+                                                    <label for="remarks" >Remarks</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 pt-4 cancel_section">
+                                            <div class="row">
+                                                <div class="form-group col-md-12 has-float-label">
+                                                    <input type="text" id="cancel_amount"  class="form-control" v-model="fields.cancel_amount" autocomplete="off" />
+                                                    <label for="cancel_amount" >Cancel Amount</label>
+                                                </div>
+                                                <div class="form-group col-md-12 has-float-label">
+                                                    <input type="date" id="cancel_date"  class="form-control" v-model="fields.cancel_date" autocomplete="off" />
+                                                    <label for="cancel_date" >Cancel Date</label>
+                                                </div>
+                                                <div class="form-group col-md-12 has-float-label">
+                                                    <input type="date" id="close_date"  class="form-control" v-model="fields.close_date" autocomplete="off" />
+                                                    <label for="close_date" >File Close Date</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 table-responsive">
+                                            <table class="table table-hover table-sm table-bordered" id="amendment_section">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center">
+                                                            <button
+                                                            class="btn btn-xs btn-outline-success"
+                                                            @click="addMoreChild"
+                                                            >
+                                                            <i class="ace-icon fa fa-plus"></i>
+                                                            </button>
+                                                        </th>
+                                                        <th class="text-center">Amendment No</th>
+                                                        <th class="text-center">Amendment Date</th>
+                                                        <th class="text-center">TOT L/C Amount</th>
+                                                        <th class="text-center">Increase/Decrease</th>
+                                                        <th class="text-center">Total</th>
+                                                        <th class="text-center">Exchange Rate</th>
+                                                        <th class="text-center">Credit Report</th>
+                                                        <th class="text-center">Currency</th>
+                                                        <th class="text-center">Marine Cover No.</th>
+                                                        <th class="text-center">Marine Cover Date</th>
+                                                        <th class="text-center">LCA No.</th>
+                                                        <th class="text-center">Last Shipment Date</th>
+                                                        <th class="text-center">Expiry Date</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr  v-for="(btb_child,i) in fields.btb_child" :key="i">
+                                                        <td>
+                                                            <button v-if="i !== 0" class="btn btn-xs btn-outline-danger" @click="removeChild(i)">
+                                                            <i class="ace-icon fa fa-trash"> </i>
+                                                            </button>
+                                                        </td>
+                                                        <td>
+                                                            <input type="hidden" v-model="btb_child.id" class="form-control" />
+                                                            <input type="hidden" v-model="btb_child.btb_master_id" class="form-control" />
+                                                            <input type="text" v-model="btb_child.amend_no" class="form-control wd100" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="date" v-model="btb_child.amend_date" class="form-control" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model="btb_child.amend_value" class="form-control wd100 text-right" />
+                                                        </td>
+                                                        <td>
+                                                            <v-select v-model="fields.amend_reason" placeholder="Select Reason" class="wd100">
+
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model="btb_child.value" @keyup="calculateTotalValue()" class="form-control wd100 text-right" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model="btb_child.exchange_rate" class="form-control wd100" />
+                                                        </td>
+                                                        <td>
+                                                            <v-select v-model="fields.credit_report" placeholder="Select Credit Report" class="wd100">
+
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <v-select v-model="fields.currency_id" placeholder="Select Currency" class="wd100">
+
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model="btb_child.marine_cover_no" class="form-control wd100" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="date" v-model="btb_child.marine_cover_date" class="form-control" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model="btb_child.lca_no" class="form-control wd100" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="date" v-model="btb_child.last_ship_date" class="form-control" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="date" v-model="btb_child.expiry_date" class="form-control" />
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="5"></td>
+                                                        <td><input type="text" v-model="fields.total" class="form-control wd100 text-right" readonly /></td>
+                                                        <td colspan="8"></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    
+                                        <div class="col-md-12 pt-3">
+                                            <table class="table table-borderless" id="charge_section">
+                                                <tr>
+                                                    <td>
+                                                        <div class="form-group">
+                                                            <label for="lc_open_charge" >LC Open Charge USD</label>
+                                                            <input type="text" id="lc_open_charge" class="form-control text-right" v-model="fields.lc_open_charge" autocomplete="off" />
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="form-group">
+                                                            <label for="stamp_charge" >Stamp Charge BDT</label>
+                                                            <input type="text" id="stamp_charge" class="form-control text-right" v-model="fields.stamp_charge" autocomplete="off" />
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="form-group">
+                                                            <label for="credit_report_charge" >Credit Report Charge USD</label>
+                                                            <input type="text" id="credit_report_charge" class="form-control text-right" v-model="fields.credit_report_charge" autocomplete="off" />
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="form-group">
+                                                            <label for="vat_on_credit_report_charge" >Vat on Credit Charge BDT</label>
+                                                            <input type="text" id="vat_on_credit_report_charge" class="form-control text-right" v-model="fields.vat_on_credit_report_charge" autocomplete="off" />
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="form-group">
+                                                            <label for="lc_clause_charge" >LC Clause Charge BDT</label>
+                                                            <input type="text" id="lc_clause_charge" class="form-control text-right" v-model="fields.lc_clause_charge" autocomplete="off" />
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="form-group">
+                                                            <label for="dc_amendment_charge" >DC Amendment Charge</label>
+                                                            <input type="text" id="dc_amendment_charge" class="form-control text-right" v-model="fields.dc_amendment_charge" autocomplete="off" />
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="form-group">
+                                                            <label for="minimum_charge" >Minimum Charge</label>
+                                                            <input type="text" id="minimum_charge" class="form-control text-right" v-model="fields.minimum_charge" autocomplete="off" />
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button> 
+                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()"><i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- edit-modal -->
+        <!-- delete modal -->
+        <v-dialog v-model="dialogDelete" max-width="500px">
+            <v-card>
+                <v-card-title class="font-weight-bold text-center">Are you sure you want to delete?</v-card-title>
+                <v-card-actions>
+                <v-spacer></v-spacer>
+                <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
+                <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
+                <v-spacer></v-spacer>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+        <!-- delete modal -->
+    </div><!-- /.page-content -->
+</template>
+
+<script>
+export default {
+    name: "BTB",
+    data() {
+        return {
+            dialogDelete: false,
+            dialog: false,
+            modalType:'Add',
+            modalTitle:'',
+            fields:{
+                id:"",
+                file_id:"",
+                lc_status:"",
+                bank:"",
+                lc_number:"",
+                lc_date:"",
+                item:"",
+                mr_supplier_id:"",
+                lc_currency:"",
+                lc_period_id:"",
+                from_date_id:"",
+                interest_type:"",
+                lc_type_id:"",
+                supplier_period:"",
+                remarks:"",
+                bbk_referense_no:"",
+                cancel_amount:"",
+                cancel_date:"",
+                close_date:"",
+                btb_child:[{
+                    id:'',btb_master_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                    value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
+                    }],
+                total:"",
+                lc_open_charge:"",
+                stamp_charge:"",
+                credit_report_charge:"",
+                vat_on_credit_report_charge:"",
+                lc_clause_charge:"",
+                dc_amendment_charge:"",
+                minimum_charge:""
+            },
+            lcStatus:[{'key':'Local','value':'Local L/C'},{'key':'Foreign','value':'Foreign L/C'}],
+        };
+    },
+    props: ['attributes'],
+    mounted() {
+        // console.log(this.bank);
+        // this.$refs.searchbar.$v-text-field.focus();
+
+    },
+    created() {
+        //this.tableData = this.teams;
+    },
+    computed: {
+
+    },
+
+    methods: {
+
+        addBTB(){
+            this.fields = {
+                id:"",
+                file_id:"",
+                lc_status:"",
+                lc_number:"",
+                lc_date:"",
+                item:"",
+                mr_supplier_id:"",
+                lc_currency:"",
+                lc_period_id:"",
+                from_date_id:"",
+                interest_type:"",
+                lc_type_id:"",
+                supplier_period:"",
+                remarks:"",
+                bbk_referense_no:"",
+                cancel_amount:"",
+                cancel_date:"",
+                close_date:"",
+                btb_child:[{
+                    id:'',btb_master_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                    value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
+                    }],
+                total:"",
+                lc_open_charge:"",
+                stamp_charge:"",
+                credit_report_charge:"",
+                vat_on_credit_report_charge:"",
+                lc_clause_charge:"",
+                dc_amendment_charge:"",
+                minimum_charge:""
+            };
+            this.dialog = true;
+            this.modalType = 'Add';
+            this.modalTitle = `BTB ENTRY`;
+        },
+
+
+        addMoreChild()
+        {
+            this.fields.btb_child.push({id:'',btb_master_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                    value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""});
+        },
+        removeChild(index)
+        {
+            if (this.fields.btb_child.length !== 1) {
+                this.fields.btb_child.splice(index, 1);
+            }
+        },
+
+        deleteConfirm(){
+            try{
+                // axios.delete('/merch/setup/team/'+this.fields.id)
+                // .then(response => {
+                //         if(response.data.status === 'success'){
+                //             var k = this.fields.index;
+                //             this.filteredData.splice(k, 1);
+                //             this.dialogDelete = false;
+                //         }
+                //         $.notify(response.data.msg, response.data.status);
+                //     })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        calculateTotalValue()
+        {
+            let sum_value = 0;
+            Object.values(this.fields.btb_child).forEach((item) => {
+                sum_value += item.value ? parseFloat(item.value) : 0;
+            });
+            this.fields.total = sum_value;
+        },
+        getfileInfo()
+        {
+            axios.get('/commercial/setup/team/'+this.fields.id)
+            .then(response => {
+
+            })
+        }
+
+    }
+};
+</script>
+
+<style scoped>
+.wd100{width: 100px !important;}
+.form-control{
+    height: 30px !important;
+}
+.vs--searchable .vs__dropdown-toggle {
+ cursor:text !important;
+ height: 30px !important;
+}
+
+.vs__search, .vs__search:focus{
+    appearance: none !important;
+    background: none !important;
+    border: 1px solid transparent !important;
+    border-left-color: transparent !important;
+    border-left-style: solid !important;
+    border-left-width: 1px !important;
+    border-left: none !important;
+    box-shadow: none !important;
+    color: var(--vs-search-input-color) !important;
+    flex-grow: 1 !important;
+    font-size: var(--vs-font-size) !important;
+    line-height: var(--vs-line-height) !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    outline: none !important;
+    padding: 0 7px !important;
+    width: 0 !important;
+    z-index: 1 !important;
+}
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+  border-top-left-radius: calc(0.3rem - 1px);
+  border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width:100%;
+  background-color: inherit;
+  z-index: 1055;
+  background: #fff;
+}
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom-right-radius: calc(0.3rem - 1px);
+  border-bottom-left-radius: calc(0.3rem - 1px);
+}
+#amendment_section td{
+    vertical-align: middle !important;
+}
+#amendment_section th,#charge_section td{
+    vertical-align: baseline !important;
+}
+.cancel_section{border: 1px solid #eee;}
+</style>

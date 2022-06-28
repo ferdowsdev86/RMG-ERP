@@ -35,6 +35,10 @@ class SalesContract extends Model
     {
     	return $this->belongsTo(BuyerContact::class, 'mr_buyer_contact_id', 'bcont_id');
     }
+    public function cm_file()
+    {
+    	return $this->belongsTo(CmFile::class, 'file_no_id', 'id');
+    }
 
     
     public function cm_bank()
@@ -53,4 +57,6 @@ class SalesContract extends Model
             'id' // Local key on cm_sales_contract_amend table...
         );
     }
+
+    
 }

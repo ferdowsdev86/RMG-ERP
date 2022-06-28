@@ -40,6 +40,12 @@
          </li> 
          @endif
 
+         @if(auth()->user()->module_permission('Compliance'))
+         <li>
+            <a href="{{ url('/compliance') }}" class="iq-waves-effect"><i class="lab la-opencart"></i></i><span>Compliance</span></a>
+         </li>
+         @endif
+
 
 
          @if(auth()->user()->hasRole('Super Admin'))

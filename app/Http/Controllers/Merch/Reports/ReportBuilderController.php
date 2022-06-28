@@ -1342,7 +1342,7 @@ class ReportBuilderController extends Controller
         $data['byrmnthtot'] = $byrmnthtot;
         $data['capacityReserv1'] = $capacityReserv1;
         $data['capUtilize'] = $capUtilize;
-        dd($data);
+        // dd($data);
         return $data;
     }
 

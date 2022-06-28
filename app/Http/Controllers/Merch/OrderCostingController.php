@@ -7,6 +7,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\Style;
 use App\Services\Merch\OrderService;
 use DB;
 use Illuminate\Http\Request;
@@ -23,12 +24,28 @@ class OrderCostingController extends Controller
     {
         try {
             $data['id'] = $id;
-            $data['order'] = OrderEntry::getOrderIdWiseOrderInfo($id, ['order_id', 'costing_status','bom_status', 'mr_team_id', 'mr_buyer_b_id', 'order_code']);
-            if($data['order'] == null){
+            $orderInfo = OrderEntry::getOrderIdWiseOrderInfo($id, ['order_id', 'costing_status','bom_status', 'mr_team_id', 'mr_buyer_b_id', 'order_code', 'order_qty', 'order_delivery_date', 'mr_style_stl_id', 'unit_id', 'mr_season_se_id', 'order_ref_no']);
+            
+            if($orderInfo == null){
                 toastr()->error("Order Not Found!");
                 return back();
             }
-            
+            $unit = unit_by_id();
+            $buyer = buyer_by_id();
+            $season = season_by_id();
+            $orderInfo->unit_name = $unit[$orderInfo->unit_id]['hr_unit_name']??'';
+            $orderInfo->buyer_name = $buyer[$orderInfo->mr_buyer_b_id]->b_name??'';
+            $orderInfo->season_name = $season[$orderInfo->mr_season_se_id]->se_name??'';
+            $orderInfo->style_info = Style::getStyleIdWiseStyleInfo($orderInfo->mr_style_stl_id, ['stl_no']);
+            $data['order_info'] = $orderInfo;
+
+            $data['order'] = (object)[
+                'order_id' => $orderInfo->order_id,
+                'costing_status' => $orderInfo->costing_status,
+                'bom_status' => $orderInfo->bom_status,
+                'mr_team_id' => $orderInfo->mr_team_id,
+                'mr_buyer_b_id' => $orderInfo->mr_buyer_b_id
+            ];
             $data['getColor'] = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
             $data['getUom'] = collect(uom_by_id())->values();
             $fabricSupplier = DB::table('mr_supplier_item_type')
@@ -57,6 +74,7 @@ class OrderCostingController extends Controller
     {
         $data['type'] = 'error';
         $input = $request->all();
+        $orderQty = $request->order_qty??0;
         try {
             $id = $request->order_id;
             $getSupplier = supplier_by_id();
@@ -66,7 +84,7 @@ class OrderCostingController extends Controller
             if($id != null){
                 $items = item_by_id();
                 $getOrderCosting = OrderBomCostingBooking::getOrderIdWiseOrderBOM($id);
-                $getOrderCosting = collect($getOrderCosting)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor){
+                $getOrderCosting = collect($getOrderCosting)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor, $orderQty){
                     $supplier = [];
                     if($q->mr_supplier_sup_id != null){
                         $supplier = (object)[];
@@ -99,8 +117,10 @@ class OrderCostingController extends Controller
                     $extraQty = ($q->consumption * $q->extra_percent)/100;
                     $q->extra_qty = number_format((float)$extraQty, 2, '.', '');
                     $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 2, '.', '');
-                    // $extraConsum = 
+                    $q->garments_qty = ($q->garments_qty == null || $q->garments_qty == 0) ?$orderQty:$q->garments_qty;
+                    $q->required_qty = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
                     $q->total = number_format((float)($q->unit_consumption * ($q->precost_unit_price + $q->precost_fob + $q->precost_lc + $q->precost_freight)), 4, '.', '');
+                    $q->total_value = number_format((float)$q->total * $q->required_qty, 4, '.', '');
                     return $q;
                 });
                 

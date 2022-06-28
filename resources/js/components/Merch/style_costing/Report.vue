@@ -12,9 +12,9 @@
             <div class="iq-card">
                 <div class="iq-card-header d-flex m-0 customize-header">
                    <div class="iq-header-title w-100">
-                      	<h4 class="card-title capitalize inline">
+                      	<a @click="styleInfo"><h4 class="card-title capitalize inline">
 	                        {{ params.style.stl_no }} - Style Costing
-	                    </h4>
+	                    </h4></a>
                    </div>
                 </div>
                 <div class="iq-card-body">
@@ -25,13 +25,13 @@
                             		<thead>
 	                                    <tr>
 	                                        <th width="2%">&nbsp;</th>
-	                                        <th width="20%">Item</th>
-	                                        <th width="10%">Supplier</th>
-	                                        <th width="10%">Article</th>
-	                                        <th width="10%">Consumption</th>
-	                                        <th width="10%">UOM</th>
-	                                        <th width="10%">Unit Price</th>
-	                                        <th width="8%">Total Price</th>
+	                                        <th style="vertical-align: middle;" width="20%">Item</th>
+	                                        <th style="vertical-align: middle;" width="10%">Supplier</th>
+	                                        <th style="vertical-align: middle;" width="10%">Article</th>
+	                                        <th style="vertical-align: middle;" width="10%">Consumption</th>
+	                                        <th style="vertical-align: middle;" width="10%">UOM</th>
+	                                        <th style="vertical-align: middle;" width="10%">Unit Price</th>
+	                                        <th style="vertical-align: middle;" width="8%">Total Price</th>
 	                                    </tr>
 	                                </thead>
 	                                <tbody>
@@ -141,9 +141,11 @@
 	                                    <tr v-for="(spo,k) in fields.spOper" :key="k">
 	                                    	<td colspan="2"><b>{{ spo.opr_name }}</b></td>
 	                                    	<td colspan="2">
-	                                    		<!-- <p v-if="spo.uom_name !==''">{{ spo.uom_name }}</p> -->
-	                                    		<v-select :options="params.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom" @input="spOpChange">
-			                                    </v-select>
+	                                    		
+			                                    <select v-model="spo.uom" class="form-control" @change="spOpChange(k)">
+												    <option value="">Please Select</option>
+												    <option v-for="u in params.getUom" v-bind:value="u.measurement_name">{{ u.measurement_name }}</option>
+											  	</select>
 	                                    	</td>
 	                                    	<td>
 	                                    		<input type="text" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k">
@@ -456,7 +458,7 @@
 		                                        v-model="upItem.item_name"
 		                                        :suggestions="filteredOptionsItem"
 		                                        @input="onItemChange('upItem')"
-		                                        @selected="onSelected"
+		                                        @selected="onSelectedUpdate"
 		                                        :get-suggestion-value="getItemValue"
 		                                        :input-props="{id:'bom_item', placeholder:'Item Name', class:'form-control'}">
 		                                        <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
@@ -590,6 +592,31 @@
             </div>
         </div>
 
+        <!-- order info modal -->
+        <div class="modal fade apps-modal apps-data-modal" id="styleInfoModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> Style Info - {{ params.style.stl_no }}  </h4>
+                        <hr>
+                        <div class="item_section">
+		                    <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
+		                      <tr>
+		                        <td width="180">Style No :</td>
+		                        <th id="order_code">{{ params.style.stl_no }} </th>
+		                        
+		                      </tr>
+		                      <tr>
+		                      	
+		                      </tr>
+
+		                  </table>
+		                </div> 
+                    </div>
+                </div>
+            </div>
+        </div>
 	</div>
 </template>
 
@@ -620,6 +647,7 @@
                 mr_cat_item_id: '',
                 clr_id: '',
                 size: '',
+                color: {},
                 supplier: {},
                 article: {},
                 unit_of_measurement: {},
@@ -785,6 +813,14 @@
 	        		this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
 	        		this.newItem.mcat_id = item.item.mcat_id;
 	        		this.newItem.item_name = item.item.item_name;
+	        	}
+	        	
+		    },
+		    onSelectedUpdate(item) {
+	        	if(item !== null){
+	        		this.upItem.mr_cat_item_id = item.item.mr_cat_item_id;
+	        		this.upItem.mcat_id = item.item.mcat_id;
+	        		this.upItem.item_name = item.item.item_name;
 	        	}
 	        	
 		    },
@@ -1035,8 +1071,11 @@
 	        avaiColumnChagne(k){
 	        	this.availColumn[k] = this.availColumn[k]===true?false:true;
 	        },
-	        spOpChange(k){
-	        	return k;
+	        spOpChange(key){
+	        	this.fields.spOper[key].uom = this.fields.spOper[key].uom;
+	        },
+	        styleInfo(){
+	        	$("#styleInfoModal").modal('show')
 	        }
             
         },

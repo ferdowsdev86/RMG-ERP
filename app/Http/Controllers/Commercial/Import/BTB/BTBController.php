@@ -16,8 +16,8 @@ class BTBController extends Controller
         ->join('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
         ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
-        ->join('cm_file as f','sc.file_no_id','=','f.id')
-        ->where('f.file_no',$file_no)
+        // ->join('cm_file as f','sc.file_no_id','=','f.id')
+        // ->where('f.file_no',$file_no)
         ->orderBy('mo.order_id')
         ->select('mo.order_id','mo.order_code','pim.id as pi_id','pim.pi_no','pim.mr_supplier_sup_id')
         ->get();

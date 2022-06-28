@@ -13561,6 +13561,16 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   data: function data() {
@@ -13726,6 +13736,9 @@ __webpack_require__.r(__webpack_exports__);
         sum_value += item.value ? parseFloat(item.value) : 0;
       });
       this.fields.total = sum_value;
+    },
+    getfileInfo: function getfileInfo() {
+      axios.get('/commercial/setup/team/' + this.fields.id).then(function (response) {});
     }
   }
 });
@@ -127633,7 +127646,7 @@ var render = function () {
                                                   value: _vm.fields.file_no,
                                                 },
                                                 on: {
-                                                  key: function ($event) {},
+                                                  keyup: _vm.getfileInfo,
                                                   input: function ($event) {
                                                     if (
                                                       $event.target.composing
@@ -127919,6 +127932,135 @@ var render = function () {
                                               ),
                                             ],
                                             1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-4",
+                                            },
+                                            [
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticClass:
+                                                    "form-check form-check-inline",
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          _vm.fields
+                                                            .lc_currency,
+                                                        expression:
+                                                          "fields.lc_currency",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-check-input",
+                                                    attrs: {
+                                                      type: "radio",
+                                                      name: "lc_currency",
+                                                      id: "inlineRadio1",
+                                                      value: "USD",
+                                                    },
+                                                    domProps: {
+                                                      checked: _vm._q(
+                                                        _vm.fields.lc_currency,
+                                                        "USD"
+                                                      ),
+                                                    },
+                                                    on: {
+                                                      change: function (
+                                                        $event
+                                                      ) {
+                                                        return _vm.$set(
+                                                          _vm.fields,
+                                                          "lc_currency",
+                                                          "USD"
+                                                        )
+                                                      },
+                                                    },
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "label",
+                                                    {
+                                                      staticClass:
+                                                        "form-check-label",
+                                                      attrs: {
+                                                        for: "inlineRadio1",
+                                                      },
+                                                    },
+                                                    [_vm._v("USD")]
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticClass:
+                                                    "form-check form-check-inline",
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          _vm.fields
+                                                            .lc_currency,
+                                                        expression:
+                                                          "fields.lc_currency",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-check-input",
+                                                    attrs: {
+                                                      type: "radio",
+                                                      name: "lc_currency",
+                                                      id: "inlineRadio2",
+                                                      value: "BDT",
+                                                    },
+                                                    domProps: {
+                                                      checked: _vm._q(
+                                                        _vm.fields.lc_currency,
+                                                        "BDT"
+                                                      ),
+                                                    },
+                                                    on: {
+                                                      change: function (
+                                                        $event
+                                                      ) {
+                                                        return _vm.$set(
+                                                          _vm.fields,
+                                                          "lc_currency",
+                                                          "BDT"
+                                                        )
+                                                      },
+                                                    },
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "label",
+                                                    {
+                                                      staticClass:
+                                                        "form-check-label",
+                                                      attrs: {
+                                                        for: "inlineRadio2",
+                                                      },
+                                                    },
+                                                    [_vm._v("BDT")]
+                                                  ),
+                                                ]
+                                              ),
+                                            ]
                                           ),
                                           _vm._v(" "),
                                           _c(

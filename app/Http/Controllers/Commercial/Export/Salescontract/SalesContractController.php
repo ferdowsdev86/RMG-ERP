@@ -370,7 +370,6 @@ class SalesContractController extends Controller
             $q->elc_date=$salesContractAmend->where('cm_sales_contract_id',$q->id)->pluck('elc_amend_date')->max();
             return $q;
         });
-
 		return view('commercial/export/salescontract/salescontract_list', compact('data'));
     }
 
@@ -599,7 +598,7 @@ class SalesContractController extends Controller
 
 		$data['bank']=Bank::select('bank_name','id')->get();
         $data['file']=DB::table('cm_file')->select('id','file_no')->get();
-        
+
         $data['currency_mode']=collect(currency_mode())->map(function ($value,$key) {
             $q=[];
             $q['label']=$value;
@@ -943,7 +942,7 @@ class SalesContractController extends Controller
                       ->where('co.cm_sales_contract_id', $id)
                       ->get();
 
-    $amendList= SalesContractAmend::where('cm_sales_contract_id', $id)
+        $amendList= SalesContractAmend::where('cm_sales_contract_id', $id)
                                     ->get();
 
 

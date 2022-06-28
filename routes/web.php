@@ -71,13 +71,15 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/merchandising.php');
 	include('modules/commercial.php');
 	include('modules/store.php');
+	include('modules/compliance.php');
 
 });
 
 Route::get('test-check', 'TestXYZController@rfidUpdate');
 Route::get('test-php-info', 'TestXYZController@phpInfoCheck');
-
 Route::get('test-mail', 'TestController@testMail');
+
+
 
 
 

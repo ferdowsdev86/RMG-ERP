@@ -24918,9 +24918,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_2__["default"].prototype.push = function pus
     onSearch: function onSearch(search, loading) {
       var _this = this;
 
-      if (search.length) {
+      if (search.length > 2) {
         loading(true);
-        axios.get('/merch/search/ajax-style-search', {
+        axios.get('/merch/search/ajax-style-search-with-buyer-brand', {
           params: {
             keyword: search
           }
@@ -156933,7 +156933,7 @@ var render = function () {
                       "v-select",
                       {
                         attrs: {
-                          label: "stl_no",
+                          label: "stl_info",
                           filterable: false,
                           options: _vm.styles,
                           id: "style",
@@ -156948,7 +156948,7 @@ var render = function () {
                                 _c("div", { staticClass: "d-center" }, [
                                   _vm._v(
                                     "\n                                        " +
-                                      _vm._s(option.stl_no) +
+                                      _vm._s(option.stl_info) +
                                       "\n                                        "
                                   ),
                                 ]),
@@ -156965,7 +156965,7 @@ var render = function () {
                                   [
                                     _vm._v(
                                       "\n                                        " +
-                                        _vm._s(option.stl_no) +
+                                        _vm._s(option.stl_info) +
                                         "\n                                        "
                                     ),
                                   ]

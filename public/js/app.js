@@ -13016,62 +13016,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SalesContract",
   data: function data() {
@@ -13144,6 +13088,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "Actions",
         value: "actions",
         align: "center",
+        width: "95px",
         sortable: false,
         divider: true
       }],
@@ -13185,85 +13130,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     filterBuyerData: function filterBuyerData(item) {
       return item.b_name.toLowerCase().includes(this.filterBuyer.toLowerCase());
-    } // save() {
-    //     try {
-    //         axios
-    //             .post("/commercial/setup/currency", this.fields)
-    //             .then((response) => {
-    //                 //    console.log(response.data);
-    //                 if (response.data.type === "success") {
-    //                     this.filteredData.unshift(response.data.value);
-    //                     this.fields = {
-    //                         name: "",
-    //                         symbol: "",
-    //                     };
-    //                 }
-    //                 $.notify(response.data.message, response.data.type);
-    //             });
-    //     } catch (e) {
-    //         console.log(e);
-    //     }
-    // },
-    // editCurrency(data, k) {
-    //     // console.log(data);
-    //     this.fieldsEdit.name = data.currency_name;
-    //     this.fieldsEdit.symbol = data.currency_symbol;
-    //     this.fieldsEdit.id = data.id;
-    //     this.fieldsEdit.index = k;
-    //     // $("#editModal").modal('show');
-    //     this.dialog = true;
-    // },
-    // update() {
-    //     try {
-    //         axios
-    //             .patch(
-    //                 "/commercial/setup/currency/" + this.fieldsEdit.id,
-    //                 this.fieldsEdit
-    //             )
-    //             .then((response) => {
-    //                 // console.log(response.data);
-    //                 if (response.data.type === "success") {
-    //                     var k = this.fieldsEdit.index;
-    //                     this.filteredData[k].currency_name =
-    //                         response.data.value.currency_name;
-    //                     this.filteredData[k].currency_symbol =
-    //                         response.data.value.currency_symbol;
-    //                     this.fieldsEdit = {
-    //                         name: "",
-    //                         symbol: "",
-    //                         id: "",
-    //                     };
-    //                     this.dialog = false;
-    //                 }
-    //                 $.notify(response.data.message, response.data.type);
-    //             });
-    //     } catch (e) {
-    //         console.log(e);
-    //     }
-    // },
-    // deleteCurrency(data, k) {
-    //     this.dialogDelete = true;
-    //     this.fieldsEdit.id = data.id;
-    //     this.fieldsEdit.name = data.currency_name;
-    //     this.fieldsEdit.index = k;
-    // },
-    // deleteConfirm() {
-    //     try {
-    //         axios
-    //             .delete("/commercial/setup/currency/" + this.fieldsEdit.id)
-    //             .then((response) => {
-    //                 if (response.data.type === "success") {
-    //                     var k = this.fieldsEdit.index;
-    //                     this.filteredData.splice(k, 1);
-    //                     this.dialogDelete = false;
-    //                 }
-    //                 $.notify(response.data.message, response.data.type);
-    //             });
-    //     } catch (e) {
-    //         console.log(e);
-    //     }
-    // },
-
+    }
   }
 });
 
@@ -130163,6 +130030,30 @@ var render = function () {
                                           _c("i", {
                                             staticClass:
                                               "ace-icon fa fa-pencil bigger-120",
+                                          }),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-xs text-white article-update",
+                                          class: item.file_exists
+                                            ? "btn-success"
+                                            : "btn-secondary",
+                                          attrs: {
+                                            href: item.file_exists
+                                              ? "/commercial/export/sales_contract/sales_contract_download/" +
+                                                item.id
+                                              : "#",
+                                            type: "button",
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass:
+                                              "ace-icon fa fa-download bigger-120",
                                           }),
                                         ]
                                       ),

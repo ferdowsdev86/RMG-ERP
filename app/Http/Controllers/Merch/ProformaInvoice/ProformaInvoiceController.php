@@ -1014,12 +1014,18 @@ class ProformaInvoiceController extends Controller
 	}
 
 	public function deleteFile($id){
+		$data['type'] = 'error';
 		try {
 
-			
+			$mrFile = MrFile::findOrFail($id);
+            $mrFile->delete();
+            $data['type'] = 'success';
+            $data['message']= 'File Deleted Successfully!';
+            return response($data);
 
 		} catch(\Exception $e) {
-			return $e->getMessage();
+			$data['message'] = $e->getMessage();
+            return response($data);
 		}
 	}
 

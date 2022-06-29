@@ -162,7 +162,7 @@
                                     <div class="row">
                                       <div class="col">
                                        
-                                        <table class="table table-bordered table-striped">
+                                        <table class="table table-borderless">
                                           <tbody>
                                             <tr>
                                               @foreach ($fileName as $key => $fName)
@@ -174,16 +174,20 @@
                                                   $fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
                                                     break;
                                                     case 'xlsx':
-                                                  $fileClass =  'fa fa-file-excel-o text-danger fa-2x';
+                                                  $fileClass =  'fa fa-file-excel-o text-success fa-2x';
+                                                    break;
+                                                    case 'csv':
+                                                  $fileClass =  'fa fa-file-excel-o text-success fa-2x';
                                                     break;
                                                     
                                                   default:
                                                   $fileClass =  'fa fa-file-image-o fa-2x';
                                                   }
                                               @endphp
-                                              <td class="text-center" data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$fName}}"><i class="{{$fileClass}}" ></i></td>
-                                              @endforeach
                                               
+                                              <td class="" data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$fName}}"><i class="{{$fileClass}}"></i><a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$key}})"  class="fa fa-times"></a></td>
+                                                
+                                              @endforeach
                                             </tr>
                                             
                                           </tbody>
@@ -374,6 +378,33 @@
 @push('js')
 
 <script type="text/javascript">
+
+function deleteFile(id) {
+		if (confirm("Are you sure you want to delete?")) {
+			var id = id;
+			$.ajax({
+					url: '{{url("merch/proforma_invoice/deleteFile/")}}/'+id,
+					type: 'get',
+					success: function(response)
+					{
+						
+						if(response.type === 'success'){
+							$.notify(response.message, response.type);
+							window.location.reload();
+						}else{
+							$.notify(response.message, response.type);
+							console.log(response);
+						}
+					},
+					error: function(reject)
+					{
+					console.log(reject);
+					}
+				});
+
+		}
+		return false;
+	}
 
 function check_all() {
         if($('#select_all:checked').length == 1){

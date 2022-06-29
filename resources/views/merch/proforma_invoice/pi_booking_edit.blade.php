@@ -457,32 +457,32 @@ input[type=number]{border:1px solid #d1d1d1;}
 
 
 
-function deleteFile(id) {
-    if (confirm("Are you sure you want to delete?")) {
-		var id = id;
-		$.ajax({
-				url: '{{url("merch/proforma_invoice/deleteFile/")}}/'+id,
-				type: 'get',
-				success: function(response)
-				{
-					
-					if(response.type === 'success'){
-						$.notify(response.message, response.type);
-						window.location.reload();
-					}else{
-						$.notify(response.message, response.type);
-						console.log(response);
+	function deleteFile(id) {
+		if (confirm("Are you sure you want to delete?")) {
+			var id = id;
+			$.ajax({
+					url: '{{url("merch/proforma_invoice/deleteFile/")}}/'+id,
+					type: 'get',
+					success: function(response)
+					{
+						
+						if(response.type === 'success'){
+							$.notify(response.message, response.type);
+							window.location.reload();
+						}else{
+							$.notify(response.message, response.type);
+							console.log(response);
+						}
+					},
+					error: function(reject)
+					{
+					console.log(reject);
 					}
-				},
-				error: function(reject)
-				{
-				console.log(reject);
-				}
-			});
+				});
 
-    }
-    return false;
-}
+		}
+		return false;
+	}
 
 	function calculateSubTotal() {
 

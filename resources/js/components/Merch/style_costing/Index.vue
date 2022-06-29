@@ -7,15 +7,14 @@
                         <div class="row">
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.type" :options="getType" label="key"
-                                :reduce="(type) => type.value" placeholder="Choose type..." @input="typeChange">
-                                </v-select>
+                                    <v-select v-model="fields.type" :options="getType" label="key" :reduce="(type) => type.value" placeholder="Choose type..." @input="typeChange">
+                                    </v-select>
                                     <label for="type"> Type </label>
                                 </div>
                             </div>
                             <div class="col-5">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.type_value" label="stl_no" :filterable="false" :options="searchData" @search="onSearch" id="type_value" placeholder="type to search... ">
+                                    <v-select v-model="fields.type_value" :filterable="false" :options="searchData" label="stl_no" @search="onSearch" id="type_value" placeholder="type to search... ">
                                     </v-select>
                                     <label for="type_value"> {{ fields.type_name }} </label>
                                 </div>

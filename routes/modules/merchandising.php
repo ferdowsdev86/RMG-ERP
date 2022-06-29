@@ -629,6 +629,7 @@ Route::get('merch/proforma_invoice/edit/{id}', 'Merch\ProformaInvoice\ProformaIn
 Route::get('merch/proforma_invoice/delete/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@delete');
 Route::get('merch/proforma_invoice/view/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@view');
 Route::post('merch/proforma_invoice/update', 'Merch\ProformaInvoice\ProformaInvoiceController@update');
+Route::get('merch/proforma_invoice/deleteFile/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@deleteFile');
 Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoiceController@store');
 Route::get('merch/proforma_invoice/getPIListData', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListData');
 Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\ProformaInvoiceController@checkPi');

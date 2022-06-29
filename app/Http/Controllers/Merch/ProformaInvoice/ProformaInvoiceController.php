@@ -7,6 +7,7 @@ use App\Models\Hr\Unit;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\MrFile;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Commercial\PiForwardDetails;
@@ -435,8 +436,7 @@ class ProformaInvoiceController extends Controller
 
 					if ($request->hasfile('upload_pi')) {
 						foreach ($request->file('upload_pi') as $file) {
-							$filOriginalName = $file->getClientOriginalName();
-							$fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+							$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
 							$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
 								if(!is_dir($directory)){
 										//Create our directory.
@@ -580,7 +580,11 @@ class ProformaInvoiceController extends Controller
 				$buyerList = buyer_by_id()->pluck('b_name','b_id');
 				$supplierList = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->pluck('sup_name','sup_id');
 
-				return view("merch.proforma_invoice.pi_booking_edit", compact('pi_id','supplierList','unitList','buyerList', 'piMaster','piDetails'));
+				$valeus['subject_id'] = $pi_id;
+				$valeus['subject_type'] = 'PI';
+				$fileName = MrFile::files($valeus);
+
+				return view("merch.proforma_invoice.pi_booking_edit", compact('pi_id','supplierList','unitList','buyerList', 'piMaster','piDetails','fileName'));
 
 		 	}else{
 		 		return back()->with('error', 'PI Not Found');
@@ -733,6 +737,32 @@ class ProformaInvoiceController extends Controller
 			$piMaster->total_pi_value = $request->total_pi_value;
 			$piMaster->save();
 			//dd( $piMaster->id);
+			if($piMaster->save()){
+				if(isset($request->upload_pi)){
+
+					if ($request->hasfile('upload_pi')) {
+						foreach ($request->file('upload_pi') as $file) {
+							$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
+							$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
+								if(!is_dir($directory)){
+										//Create our directory.
+										mkdir($directory, 755, true);
+									}
+								$file->move(public_path($directory), $fileFullName);
+							$dataName[] = $directory.$fileFullName;
+						}
+					}
+					
+					for($i=0; $i < count($dataName); $i++){
+						DB::table('mr_file')->insert([
+							'subject_id'=>$request->pi_id,
+							'subject_type' => 'PI',
+							'file'=>$dataName[$i],
+							]);
+					}
+
+				}
+			}
 
 			if (!empty($request->id) && is_array($request->id)) {
 				for ($i = 0; $i < sizeof($request->id); $i++) {
@@ -1037,6 +1067,22 @@ class ProformaInvoiceController extends Controller
 
 		} catch(\Exception $e) {
 			return $e->getMessage();
+		}
+	}
+
+	public function deleteFile($id){
+		$data['type'] = 'error';
+		try {
+
+			$mrFile = MrFile::findOrFail($id);
+            $mrFile->delete();
+            $data['type'] = 'success';
+            $data['message']= 'File Deleted Successfully!';
+            return response($data);
+
+		} catch(\Exception $e) {
+			$data['message'] = $e->getMessage();
+            return response($data);
 		}
 	}
 

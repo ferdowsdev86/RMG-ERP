@@ -31875,6 +31875,16 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Style-Costing-Report",
@@ -172005,7 +172015,7 @@ var render = function () {
                   height: "auto",
                   width: "70%",
                   "border-radius": "10px",
-                  "min-height": "400px",
+                  "min-height": "300px",
                   border: "1px solid #ccc",
                   "box-shadow": "1px 1px 0px 0px #ccc",
                 },
@@ -172037,16 +172047,64 @@ var render = function () {
                       },
                       [
                         _c("tr", [
-                          _c("td", { attrs: { width: "180" } }, [
+                          _c("td", { attrs: { width: "150" } }, [
                             _vm._v("Style No :"),
                           ]),
                           _vm._v(" "),
-                          _c("th", { attrs: { id: "order_code" } }, [
+                          _c("th", [
                             _vm._v(_vm._s(_vm.params.style.stl_no) + " "),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "150" } }, [
+                            _vm._v("Style Reference 2 :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(
+                              _vm._s(_vm.params.style.stl_product_name) + " "
+                            ),
                           ]),
                         ]),
                         _vm._v(" "),
-                        _c("tr"),
+                        _c("tr", [
+                          _c("td", { attrs: { width: "150" } }, [
+                            _vm._v("Buyer :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(_vm._s(_vm.params.style.buyer_name) + " "),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "150" } }, [
+                            _vm._v("Production Type :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(
+                              _vm._s(_vm.params.style.product_type_name) + " "
+                            ),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", { attrs: { width: "150" } }, [
+                            _vm._v("SMV/PC :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(_vm._s(_vm.params.style.stl_smv) + " "),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "150" } }, [
+                            _vm._v("Remarks :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(
+                              _vm._s(_vm.params.style.stl_description) + " "
+                            ),
+                          ]),
+                        ]),
                       ]
                     ),
                   ]),

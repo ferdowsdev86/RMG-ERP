@@ -163,22 +163,30 @@
                                       <div class="col">
                                        
                                         <table class="table table-bordered table-striped">
-                                          <thead>
-                                            <tr>
-                                              <th>Sl</th>
-                                              <th>File Name</th>
-                                            </tr>
-                                            
-                                          </thead>
-                                          @foreach ($fileName as $key => $fName)
                                           <tbody>
                                             <tr>
-                                              <td>{{$key+1}}</td>
-                                              <td>{{$fName}}</td>
+                                              @foreach ($fileName as $key => $fName)
+                                              @php
+                                                $ext = explode(".",$fName);
+                                                $ext = end($ext);
+                                                switch ($ext) {
+                                                  case 'pdf':
+                                                  $fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
+                                                    break;
+                                                    case 'xlsx':
+                                                  $fileClass =  'fa fa-file-excel-o text-danger fa-2x';
+                                                    break;
+                                                    
+                                                  default:
+                                                  $fileClass =  'fa fa-file-image-o fa-2x';
+                                                  }
+                                              @endphp
+                                              <td class="text-center" data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$fName}}"><i class="{{$fileClass}}" ></i></td>
+                                              @endforeach
+                                              
                                             </tr>
+                                            
                                           </tbody>
-                                          
-                                          @endforeach
                                         </table>
                                         
                                       </div>

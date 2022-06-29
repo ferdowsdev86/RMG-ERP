@@ -22,9 +22,9 @@ class MrFile extends Model
             ->get();
 
             $fileName= [];
-            foreach($contract_file as $file){
-                $file = explode("-",$file->file);
-                $fileName[] = collect($file)->last();
+            foreach($contract_file as $cfile){
+                $file = explode("-",$cfile->file);
+                $fileName[$cfile->id] = collect($file)->last();
             }
             return $fileName;
     }

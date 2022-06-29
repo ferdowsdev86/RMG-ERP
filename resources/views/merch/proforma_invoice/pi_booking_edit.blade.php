@@ -60,7 +60,7 @@ input[type=number]{border:1px solid #d1d1d1;}
                 <!-- 1st ROW -->
                 <div class="row">
 
-					<div class="col-sm-3">
+					<div class="col-sm-4">
 						<div class="panel panel-info">
 							<div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5></div>
 							  <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
@@ -160,11 +160,11 @@ input[type=number]{border:1px solid #d1d1d1;}
 						</div>
 					</div>
 
-                    <div class="col-sm-6">
+                    <div class="col-sm-8">
 						<div class="panel panel-info">
 							<div class="panel-heading page-headline-bar"><h5> Booking List</h5></div>
 							<div class="panel-body"
-								 style="padding-bottom: 20px; padding-top: 20px;max-height: 470px;overflow-y: auto;">
+								 style="padding-bottom: 10px; padding-top: 20px;height: 370px;overflow-y: auto;">
 								{{-- Orders --}}
 								<table class="table table-bordered table-striped" id="">
 									<thead>
@@ -191,34 +191,48 @@ input[type=number]{border:1px solid #d1d1d1;}
 								</table>
 							</div>
 						</div>
-					</div>
-					<div class="col-sm-3">
 						<div class="panel panel-info">
-							<div class="panel-heading page-headline-bar"><h5> Pi Files</h5></div>
+							{{-- <div class="panel-heading page-headline-bar"><h5> Pi Files</h5></div> --}}
 							<div class="panel-body"
-								 style="padding-bottom: 20px; padding-top: 20px;max-height: 470px;overflow-y: auto;">
+								 style="min-height: 60px;overflow-y: auto;">
 								{{-- Orders --}}
-								<table class="table table-bordered table-striped">
-									<thead>
-									  <tr>
-										<th>Sl</th>
-										<th>File Name</th>
-									  </tr>
-									  
-									</thead>
-									@foreach ($fileName as $key => $fName)
+								<table class="table table-bordered " style="margin-top:10px !important;">
+									
 									<tbody>
-									  <tr>
-										<td>{{$key+1}}</td>
-										<td>{{$fName}}</td>
-									  </tr>
+										<tr>
+											@foreach ($fileName as $key => $fName)
+											@php
+												$ext = explode(".",$fName);
+												$ext = end($ext);
+												switch ($ext) {
+													case 'pdf':
+													$fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
+														break;
+														case 'xlsx':
+													$fileClass =  'fa fa-file-excel-o text-success fa-2x';
+														break;
+														case 'csv':
+													$fileClass =  'fa fa-file-excel-o text-success fa-2x';
+														break;
+														
+													default:
+													$fileClass =  'fa fa-file-image-o fa-2x';
+													}
+											@endphp
+											
+											<td class="text-center" data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$fName}}"><i class="{{$fileClass}}"></i><a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$key}})"  class="fa fa-times"></a></td>
+											  
+											@endforeach
+										</tr>
+										
 									</tbody>
 									
-									@endforeach
+									
 								  </table>
 							</div>
 						</div>
 					</div>
+					
                 </div>
 
                 <div class="panel panel-info" id="aaa">
@@ -389,6 +403,50 @@ input[type=number]{border:1px solid #d1d1d1;}
 		calculateBom();
 });
 
+// function deleteFile(id){
+// 	var id = id;
+
+	
+// 	$.ajax({
+//             url : "{{ url('hr/attendance/floor_by_unit') }}",
+//             type: 'get',
+//             data: {unit : $(this).val()},
+//             success: function(data)
+//             {
+//                 $('#floor_id').removeAttr('disabled');
+                
+//                 $("#floor_id").html(data);
+//             },
+//             error: function(reject)
+//             {
+//                console.log(reject);
+//             }
+//         });
+// }
+
+function deleteFile(id) {
+    if (confirm("Are you sure?")) {
+			var id = id;
+
+	
+	$.ajax({
+			url: '{{url("merch/proforma_invoice/deleteFile/")}}/'+id,
+            type: 'get',
+            // success: function(data)
+            // {
+            //     $('#floor_id').removeAttr('disabled');
+                
+            //     $("#floor_id").html(data);
+            // },
+            // error: function(reject)
+            // {
+            //    console.log(reject);
+            // }
+        });
+
+    }
+    return false;
+}
 
 	function calculateSubTotal() {
 

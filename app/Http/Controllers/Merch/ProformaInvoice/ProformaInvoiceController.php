@@ -1012,4 +1012,14 @@ class ProformaInvoiceController extends Controller
 		}
 	}
 
+	public function deleteFile($id){
+		try {
+
+			
+
+		} catch(\Exception $e) {
+			return $e->getMessage();
+		}
+	}
+
 }

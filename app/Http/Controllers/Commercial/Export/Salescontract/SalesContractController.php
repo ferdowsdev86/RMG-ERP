@@ -998,7 +998,7 @@ class SalesContractController extends Controller
     public function download($id){
         $salesContractFiles=DB::table('mr_file')->where('subject_type','sales_contract')->where('subject_id',$id)->get();
 
-        $fileName = 'SalesContact.zip';
+        $fileName = 'assets/files/salesContract/SalesContact.zip';
         File::delete(public_path($fileName));
         $zip      = new ZipArchive;
         if ($zip->open(public_path($fileName), ZipArchive::CREATE) === TRUE) {

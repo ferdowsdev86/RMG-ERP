@@ -593,7 +593,7 @@
         </div>
 
         <!-- style info modal -->
-        <div class="modal fade apps-modal apps-data-modal" id="styleInfoModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+        <div class="modal fade apps-modal apps-data-modal" id="styleInfoModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" v-if="styleInfoMo">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 300px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
@@ -694,7 +694,8 @@
             	'freight': false,
             },
             categtoryType:{},
-            loader:true
+            loader:true,
+            styleInfoMo:false
           }
         },
         props:['params'],
@@ -715,11 +716,13 @@
         methods:{
             styleCostingPreview(){
         		let data = this.params;
+        		let stlFlag = 0;
               	if(typeof this.params.type_value.stl_id === 'undefined' || this.params.type_value.stl_id === ''){
               		this.params.type_value = {
               			stl_id: this.$attrs.stl_id,
               			type: 'style'
               		}
+              		stlFlag = 1;
               	}
               	this.fields.stl_id = this.params.style.stl_id??'';
               	let sId = this.params.type_value.stl_id??'';
@@ -746,17 +749,17 @@
                   		this.fields.commission = (response.data.commission);
                   		
                   		this.fields.spOper = response.data.value.operation;
-                  		// this.caculateTotalFob();
                   		this.summaryChange();
                   	}
                   	setTimeout(() => this.loader = false, 200);
-                  	if(sId !== ''){
+                  	if(stlFlag === 0 && (this.fields.fabric_bom.length > 0 || this.fields.trims_bom.length > 0)){
                   		setTimeout(function(){
 	                  		$('html, body').animate({
 			                    scrollTop: $("#price-quotation").offset().top
 			                }, 2000);
 	                  	}, 400);
                   	}
+                  	this.styleInfoMo = true;
               	})
               	.catch(error => {
                   	console.log(error)
@@ -1086,7 +1089,7 @@
 	        	this.fields.spOper[key].uom = this.fields.spOper[key].uom;
 	        },
 	        styleInfo(){
-	        	$("#styleInfoModal").modal('show')
+	        	$("#styleInfoModal").modal('show');
 	        }
             
         },

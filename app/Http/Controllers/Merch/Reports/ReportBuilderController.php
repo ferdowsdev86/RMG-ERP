@@ -258,7 +258,7 @@ class ReportBuilderController extends Controller
             $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
             if (isset($input['export']) && $input['export'] == 'excel') {
                 $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
-                $filename .= '.csv';
+                $filename .= '.xlsx';
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
         } catch (\Exception $e) {
@@ -966,6 +966,7 @@ class ReportBuilderController extends Controller
             }
 
         })->filter();
+
         return $monthlyOrder;
     }
 

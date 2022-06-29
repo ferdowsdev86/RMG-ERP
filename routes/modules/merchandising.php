@@ -619,6 +619,8 @@ Route::get('merch/proforma_invoice/form', 'Merch\ProformaInvoice\ProformaInvoice
 // Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
 /// invoice ////
 Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemwise');
+Route::get('merch/proforma_invoice/get-booking-list/{search_booking_no}', 'Merch\ProformaInvoice\ProformaInvoiceController@get_pi_booking_list');
+Route::get('merch/proforma_invoice/get-booking-order-list/{booking_no}', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingOrderList');
 
 ///////
 

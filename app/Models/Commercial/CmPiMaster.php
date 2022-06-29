@@ -19,4 +19,6 @@ class CmPiMaster extends Model
     public function hr_unit(){
         return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
     }
+
+    
 }

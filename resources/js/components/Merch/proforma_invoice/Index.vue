@@ -133,6 +133,26 @@
                             </tfoot>
                         </table>
                     </div>
+
+                    <div class="panel w100 mt-5" v-if="pi_data.pi_files.length > 0">
+                        <table class="table table-bordered table-heading" style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th class="text-center">SL</th>
+                                <th class="text-center">File Type</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(file,index) in pi_data.pi_files" :key="index">
+                                <td class="text-center">{{index+1}}</td>
+                                <td class="text-center" v-html="file.icon"></td>
+                                <td class="text-center"><a :href="file.file" download class="btn btn-primary">Download</a></td>
+                            </tr>
+                        </tbody>
+
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

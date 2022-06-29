@@ -24980,6 +24980,26 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'ProformaInvoice',
   props: ['pi_data'],
@@ -157590,6 +157610,49 @@ var render = function () {
               ),
             ]
           ),
+          _vm._v(" "),
+          _vm.pi_data.pi_files.length > 0
+            ? _c("div", { staticClass: "panel w100 mt-5" }, [
+                _c(
+                  "table",
+                  {
+                    staticClass: "table table-bordered table-heading",
+                    staticStyle: { width: "100%" },
+                  },
+                  [
+                    _vm._m(12),
+                    _vm._v(" "),
+                    _c(
+                      "tbody",
+                      _vm._l(_vm.pi_data.pi_files, function (file, index) {
+                        return _c("tr", { key: index }, [
+                          _c("td", { staticClass: "text-center" }, [
+                            _vm._v(_vm._s(index + 1)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", {
+                            staticClass: "text-center",
+                            domProps: { innerHTML: _vm._s(file.icon) },
+                          }),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-center" }, [
+                            _c(
+                              "a",
+                              {
+                                staticClass: "btn btn-primary",
+                                attrs: { href: file.file, download: "" },
+                              },
+                              [_vm._v("Download")]
+                            ),
+                          ]),
+                        ])
+                      }),
+                      0
+                    ),
+                  ]
+                ),
+              ])
+            : _vm._e(),
         ]),
       ]),
     ]),
@@ -157737,6 +157800,20 @@ var staticRenderFns = [
       { staticStyle: { "text-align": "right" }, attrs: { colspan: "12" } },
       [_c("b", [_vm._v("Grand Total")])]
     )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", [
+        _c("th", { staticClass: "text-center" }, [_vm._v("SL")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("File Type")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("Action")]),
+      ]),
+    ])
   },
 ]
 render._withStripped = true

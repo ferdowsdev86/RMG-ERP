@@ -613,7 +613,37 @@ class ProformaInvoiceController extends Controller
 			$buyerList = buyer_by_id()->pluck('b_name','b_id');
 			//  dd($buyerList);
 		 	$piMaster = CmPiMaster::with('hr_unit')->find($pi_id);
-			//  dd($piMaster);
+
+			 $extensions = ['pdf','docx','csv','xlx','xlsx'];
+			$pi_files = collect(DB::table('mr_file')->where([
+				'subject_id'=> $pi_id,
+				'subject_type' => 'PI',
+				])->get())->map(function($q) use ($extensions){
+					foreach ($extensions as $extension) {
+						if(strpos($q->file,$extension) !== FALSE)
+						{
+							$q->extension = $extension;
+							if($extension == 'pdf')
+							{
+								$q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
+							}elseif ($extension == 'docx') 
+							{
+								$q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
+
+							}elseif ($extension == 'csv' || $extension == 'xlx' || $extension == 'xlsx') 
+							{
+								$q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
+
+							}else{
+								$q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
+							}
+						}
+					}
+					return $q;
+				});
+
+
+			//  dd($pi_files);
 		 	if($piMaster != null){
 
 				$piDetails = DB::table('cm_pi_details as a')
@@ -635,6 +665,7 @@ class ProformaInvoiceController extends Controller
 
 				$pi_data = new stdClass;
 				$pi_data->pi_master = $piMaster;
+				$pi_data->pi_files = $pi_files;
 				$pi_data->unit_logo = asset($piMaster->hr_unit->hr_unit_logo);
 				$pi_data->buyer = $buyerList[$piMaster->mr_buyer_b_id] ?? '';
 				$pi_data->supplier = collect($piDetails)->first()->sup_name;

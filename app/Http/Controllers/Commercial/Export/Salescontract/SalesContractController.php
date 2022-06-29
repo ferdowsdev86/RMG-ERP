@@ -12,6 +12,8 @@ use App\Models\Commercial\SalesContractAmend;
 use App\Models\Merch\Country;
 use App\Models\Hr\Unit;
 use App\Models\Merch\OrderEntry;
+use Illuminate\Support\Facades\File;
+use ZipArchive;
 
 use Validator, DB, ACL, Auth, DataTables;
 class SalesContractController extends Controller
@@ -360,14 +362,20 @@ class SalesContractController extends Controller
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
                 ->get();
-
         }
+
         $salesContractAmend = SalesContractAmend::get();
         $salesContractAmend = collect($salesContractAmend);
+        $salesContractFile=DB::table('mr_file')->where('subject_type','sales_contract')->groupBy('subject_id')->get();
 
-        $data=collect($data)->map(function ($q) use ($salesContractAmend) {
+        $data=collect($data)->map(function ($q) use ($salesContractAmend,$salesContractFile) {
             $q->contract_qty=$salesContractAmend->where('cm_sales_contract_id',$q->id)->pluck('contract_qty')->sum();
             $q->elc_date=$salesContractAmend->where('cm_sales_contract_id',$q->id)->pluck('elc_amend_date')->max();
+
+            $q->file_exists = false;
+            if($salesContractFile->where('subject_id',$q->id)->first()){
+                $q->file_exists = true;
+            }
             return $q;
         });
 		return view('commercial/export/salescontract/salescontract_list', compact('data'));
@@ -986,5 +994,27 @@ class SalesContractController extends Controller
             return response($data);
         }
 
+    }
+    public function download($id){
+        $salesContractFiles=DB::table('mr_file')->where('subject_type','sales_contract')->where('subject_id',$id)->get();
+
+        $fileName = 'assets/files/salesContract/SalesContact.zip';
+        File::delete(public_path($fileName));
+        $zip      = new ZipArchive;
+        if ($zip->open(public_path($fileName), ZipArchive::CREATE) === TRUE) {
+            foreach($salesContractFiles as $key=>$salesContractFile){
+                $filepath = public_path($salesContractFile->file);
+                if(File::exists($filepath)){
+                    $zip->addFile($filepath, ($key+1).'-'.last(explode("/",$filepath)));
+                }
+            }
+            $zip->close();
+        }
+
+        if(File::exists(public_path($fileName))){
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
     }
 }

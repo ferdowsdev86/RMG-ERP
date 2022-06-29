@@ -23,18 +23,18 @@
                         <div class="row">
                             <div class="col-6">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.style" label="stl_no" :filterable="false" :options="styles" @search="onSearch" id="style" placeholder="type to search style ...">
+                                    <v-select v-model="fields.style" label="stl_info" :filterable="false" :options="styles" @search="onSearch" id="style" placeholder="type to search style ...">
                                         <template slot="no-options">
                                           type to search style ...
                                         </template>
                                         <template slot="option" slot-scope="option">
                                             <div class="d-center">
-                                            {{ option.stl_no }}
+                                            {{ option.stl_info }}
                                             </div>
                                         </template>
                                         <template slot="selected-option" slot-scope="option">
                                             <div class="selected d-center">
-                                            {{ option.stl_no }}
+                                            {{ option.stl_info }}
                                             </div>
                                         </template>
                                     </v-select>
@@ -102,9 +102,9 @@
         router,
         methods:{
             onSearch(search, loading){
-                if(search.length) {
+                if(search.length > 2) {
                     loading(true);
-                    axios.get('/merch/search/ajax-style-search', {
+                    axios.get('/merch/search/ajax-style-search-with-buyer-brand', {
                         params: {
                           keyword: search
                         }

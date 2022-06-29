@@ -114,17 +114,21 @@
                                       
                                   </div>
                                   <div class="col-md-4 ">
-    
-                                      <div class="form-group ">
-                                        <?php  $lc=$sales->lc_contract_type;?>
-                                          <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="cmpc" >Export Type: </label>
-    
-                                          <div class="col-sm-6">
-                                            <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" <?php if($lc=='ELC'){ echo "checked=checked";}?> > ELC <br/>
-                                            <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
+
+                                    <div class="row">
+                                      <div class="col">
+                                        <div class="form-group ">
+                                          <?php  $lc=$sales->lc_contract_type;?>
+                                            <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="cmpc" >Export Type: </label>
+      
+                                            <div class="col-sm-6">
+                                              <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" <?php if($lc=='ELC'){ echo "checked=checked";}?> > ELC <br/>
+                                              <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
+                                          </div>
                                         </div>
                                       </div>
-                                      <div class="form-group ">
+                                      <div class="col">
+                                        <div class="form-group ">
                                        
                                           <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="is_amend" >Amendment: </label>
     
@@ -134,6 +138,56 @@
                                             
                                         </div>
                                       </div>
+                                      </div>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col">
+                                        <div class="form-group file-zone ">
+
+                                          <label> Sales Contract Upload </label>
+                                          <input type="file" name="upload_sales_contract[]" multiple="multiple" id="upload_sales_contract" data-validation="mime size"
+                                              data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+                                              data-validation-max-size="1M"
+                                              data-validation-error-msg-size="You can not upload file larger than 1MB"
+                                              data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                          <span id="upload_error" class="red"
+                                              style="display: none; font-size: 14px;">You
+                                              can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+                                              <1 MB).</span>
+      
+                                      </div>
+                                      </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                      <div class="col">
+                                       
+                                        <table class="table table-bordered table-striped">
+                                          <thead>
+                                            <tr>
+                                              <th>Sl</th>
+                                              <th>File Name</th>
+                                            </tr>
+                                            
+                                          </thead>
+                                          @foreach ($fileName as $key => $fName)
+                                          <tbody>
+                                            <tr>
+                                              <td>{{$key+1}}</td>
+                                              <td>{{$fName}}</td>
+                                            </tr>
+                                          </tbody>
+                                          
+                                          @endforeach
+                                        </table>
+                                        
+                                      </div>
+                                    </div>
+
+                                    
+    
+                                      
+                                      
                                       
                                   </div>
                           </div>

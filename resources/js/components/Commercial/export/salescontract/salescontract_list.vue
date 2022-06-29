@@ -167,90 +167,34 @@
                                                     class="ace-icon fa fa-pencil bigger-120"
                                                 ></i
                                             ></a>
+                                            <a
+                                                :href="
+                                                    item.file_exists
+                                                        ? '/commercial/export/sales_contract/sales_contract_download/' +
+                                                          item.id
+                                                        : '#'
+                                                "
+                                                type="button"
+                                                class="btn btn-xs text-white article-update"
+                                                :class="
+                                                    item.file_exists
+                                                        ? 'btn-success'
+                                                        : 'btn-secondary'
+                                                "
+                                                ><i
+                                                    class="ace-icon fa fa-download bigger-120"
+                                                ></i
+                                            ></a>
                                         </template>
                                     </v-data-table>
                                 </div>
-
-                                <!-- </v-card> -->
                             </v-col>
                         </v-row>
                     </v-main>
                 </v-app>
             </div>
-            <!-- edit-modal -->
-            <!-- <v-dialog v-model="dialog" persistent max-width="500px">
-                <v-card>
-                    <v-card-title class="modal-card-title">
-                        <h6 class="font-weight-bold modal-h4 text-center">
-                            Edit Currency
-                        </h6>
-                    </v-card-title>
-
-                    <v-card-text class="card-padding">
-                        <v-container>
-                            <v-row>
-                                <v-col cols="12" sm="12" md="12">
-                                    <v-text-field
-                                        v-model="fieldsEdit.name"
-                                        placeholder="Enter Name"
-                                        label="Name"
-                                        class="v-text-custom-font"
-                                    ></v-text-field>
-                                </v-col>
-                                <v-col cols="12" sm="12" md="12">
-                                    <v-text-field
-                                        v-model="fieldsEdit.symbol"
-                                        placeholder="Enter Symbol"
-                                        label="Symbol"
-                                        class="v-text-custom-font"
-                                    ></v-text-field>
-                                </v-col>
-                            </v-row>
-                        </v-container>
-                        <small class="required-indicator-color"
-                            >*indicates required field</small
-                        >
-                    </v-card-text>
-                    <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="dialog = false"
-                        >
-                            Close
-                        </v-btn>
-                        <v-btn color="blue darken-1" text @click="update()">
-                            Update
-                        </v-btn>
-                    </v-card-actions>
-                </v-card>
-            </v-dialog> -->
-            <!-- delete modal -->
-            <!-- <v-dialog v-model="dialogDelete" max-width="500px">
-                <v-card>
-                    <v-card-title class="font-weight-bold text-center"
-                        >Are you sure you want to delete
-                        {{ fieldsEdit.name }}?</v-card-title
-                    >
-                    <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="dialogDelete = false"
-                            >Cancel</v-btn
-                        >
-                        <v-btn color="blue darken-1" text @click="deleteConfirm"
-                            >OK</v-btn
-                        >
-                        <v-spacer></v-spacer>
-                    </v-card-actions>
-                </v-card>
-            </v-dialog> -->
         </div>
     </div>
-    <!-- /.page-content -->
 </template>
 
 <script>
@@ -342,6 +286,7 @@ export default {
                     text: "Actions",
                     value: "actions",
                     align: "center",
+                    width: "95px",
                     sortable: false,
                     divider: true,
                 },
@@ -392,90 +337,6 @@ export default {
                 .toLowerCase()
                 .includes(this.filterBuyer.toLowerCase());
         },
-        // save() {
-        //     try {
-        //         axios
-        //             .post("/commercial/setup/currency", this.fields)
-
-        //             .then((response) => {
-        //                 //    console.log(response.data);
-        //                 if (response.data.type === "success") {
-        //                     this.filteredData.unshift(response.data.value);
-        //                     this.fields = {
-        //                         name: "",
-        //                         symbol: "",
-        //                     };
-        //                 }
-        //                 $.notify(response.data.message, response.data.type);
-        //             });
-        //     } catch (e) {
-        //         console.log(e);
-        //     }
-        // },
-        // editCurrency(data, k) {
-        //     // console.log(data);
-        //     this.fieldsEdit.name = data.currency_name;
-        //     this.fieldsEdit.symbol = data.currency_symbol;
-        //     this.fieldsEdit.id = data.id;
-        //     this.fieldsEdit.index = k;
-        //     // $("#editModal").modal('show');
-        //     this.dialog = true;
-        // },
-        // update() {
-        //     try {
-        //         axios
-        //             .patch(
-        //                 "/commercial/setup/currency/" + this.fieldsEdit.id,
-        //                 this.fieldsEdit
-        //             )
-
-        //             .then((response) => {
-        //                 // console.log(response.data);
-        //                 if (response.data.type === "success") {
-        //                     var k = this.fieldsEdit.index;
-        //                     this.filteredData[k].currency_name =
-        //                         response.data.value.currency_name;
-        //                     this.filteredData[k].currency_symbol =
-        //                         response.data.value.currency_symbol;
-        //                     this.fieldsEdit = {
-        //                         name: "",
-        //                         symbol: "",
-        //                         id: "",
-        //                     };
-        //                     this.dialog = false;
-        //                 }
-
-        //                 $.notify(response.data.message, response.data.type);
-        //             });
-        //     } catch (e) {
-        //         console.log(e);
-        //     }
-        // },
-        // deleteCurrency(data, k) {
-        //     this.dialogDelete = true;
-        //     this.fieldsEdit.id = data.id;
-        //     this.fieldsEdit.name = data.currency_name;
-        //     this.fieldsEdit.index = k;
-        // },
-
-        // deleteConfirm() {
-        //     try {
-        //         axios
-        //             .delete("/commercial/setup/currency/" + this.fieldsEdit.id)
-
-        //             .then((response) => {
-        //                 if (response.data.type === "success") {
-        //                     var k = this.fieldsEdit.index;
-        //                     this.filteredData.splice(k, 1);
-        //                     this.dialogDelete = false;
-        //                 }
-
-        //                 $.notify(response.data.message, response.data.type);
-        //             });
-        //     } catch (e) {
-        //         console.log(e);
-        //     }
-        // },
     },
 };
 </script>

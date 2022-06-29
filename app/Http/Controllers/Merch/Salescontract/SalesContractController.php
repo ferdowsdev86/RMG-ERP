@@ -774,12 +774,21 @@ class SalesContractController extends Controller
             ->get()
             ->groupBy('cm_sales_contract_amend_id');
 
+            $contract_file = DB::table('mr_file')
+            ->where('subject_type','sales_contract')
+            ->where('subject_id',$id)
+            ->get();
+            $fileName= [];
+            foreach($contract_file as $file){
+                $file = explode("-",$file->file);
+                $fileName[] = collect($file)->last();
+            }
         $amendData = collect($amend)->map(function($q, $k)use($sales_order){
             $q->details = $sales_order[$q->id]??[];
             return $q;
         });
 
-        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value'));
+        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value','fileName'));
     }
 
     //amendment store
@@ -845,6 +854,33 @@ class SalesContractController extends Controller
                     $amend->updated_by = auth()->user()->id;
 
                     $amend->save();
+
+                    if($amend->save()){
+                        if(isset($request->upload_sales_contract)){
+        
+                            if ($request->hasfile('upload_sales_contract')) {
+                                foreach ($request->file('upload_sales_contract') as $file) {
+                                    $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
+                                    $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
+                                        if(!is_dir($directory)){
+                                                //Create our directory.
+                                                mkdir($directory, 755, true);
+                                            }
+                                        $file->move(public_path($directory), $fileFullName);
+                                    $dataName[] = $directory.$fileFullName;
+                                }
+                            }
+                            
+                            for($i=0; $i < count($dataName); $i++){
+                                DB::table('mr_file')->insert([
+                                    'subject_id'=>$request->con_id,
+                                    'subject_type' => 'sales_contract',
+                                    'file'=>$dataName[$i],
+                                    ]);
+                            }
+        
+                        }
+                    }
 
                     if (!empty($request->order_id)) {
                         //delete previous data

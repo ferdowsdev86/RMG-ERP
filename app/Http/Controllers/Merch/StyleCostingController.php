@@ -39,11 +39,16 @@ class StyleCostingController extends Controller
         try {
             $input = $request->all();
             $data['id'] = $id;
-            $data['style'] = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'costing_status', 'stl_no']);
-            if($data['style'] == null){
+            $style = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'mr_buyer_b_id', 'stl_type', 'stl_no', 'stl_product_name', 'stl_smv', 'bom_status', 'costing_status', 'stl_description', 'prd_type_id']);
+            if($style == null){
                 toastr()->error("Style Not Found!");
                 return back();
             }
+            $buyer = buyer_by_id();
+            $productType = product_type_by_id();
+            $style->buyer_name = $buyer[$style->mr_buyer_b_id]->b_name??'';
+            $style->product_type_name = $productType[$style->prd_type_id]->prd_type_name??'';
+            $data['style'] = $style;
 
             if(isset($input['type_id']) && isset($input['type'])){
                 if($input['type'] == 'style'){
@@ -306,6 +311,8 @@ class StyleCostingController extends Controller
             
             $value['operation'] = collect($spOperations)->map(function($q)use($libOperation){
                 $q->opr_name = $libOperation[$q->opr_id]->opr_name??'';
+                $q->style_op_id = $q->opr_id;
+                $q->uom_name = $q->uom;
                 return $q;
             });
 

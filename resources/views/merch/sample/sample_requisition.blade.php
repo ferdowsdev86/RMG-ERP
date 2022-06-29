@@ -489,8 +489,8 @@
                         }
                     });
 
-                    if (quantity < sizeQty) {
-                        $.notify('Total size must be equal or less than quantity!', 'error');
+                    if (quantity != sizeQty) {
+                        $.notify('Total size must be equal quantity!', 'error');
                         event.preventDefault();
                     }
                 }

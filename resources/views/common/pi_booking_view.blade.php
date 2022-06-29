@@ -1,4 +1,7 @@
-@extends('merch.layout')
+
+@extends( request()->segment(1) == 'merch' ? 'merch.layout' : 'commercial.layout')
+
+
 @section('title', 'Performa Invoice View')
 
 @push('css')

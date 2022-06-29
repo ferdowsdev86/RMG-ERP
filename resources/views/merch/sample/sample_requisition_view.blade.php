@@ -587,52 +587,94 @@
                                     </div>
                                     <div class="row" style="margin:5px auto;border:1px solid #ccc;">
                                         {{-- <div style="border:1px solid #ccc;"> --}}
-                                        <div class="col-md-3">
-                                            <p style="margin:0;padding:4px 10px"><strong>Buyer &nbsp;Name</strong></p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Style</strong></p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Order/Product No</strong></p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Garments &nbsp;Description</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Color</strong></p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Size</strong></p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Wash</strong></p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Type Of Sample</strong></p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Requesition Date</strong></p>
-                                            <p style="margin:0;padding:4px 10px"><strong>Garment Delivery Date</strong></p>
+                                        <div class="col-md-6" style="border:1px solid #ccc;border-left-style: none;border-top-style: none;border-bottom-style: none;">
+                                            <table>
+                                                <tr>
+                                                    <td><p style="margin:0;padding:4px 10px"><strong>Buyer &nbsp;Name</strong></p></td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px;">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->buyer }}</strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><p style="margin:0;padding:4px 10px"><strong>Style</strong></p></td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->style }}</strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><p style="margin:0;padding:4px 10px"><strong>Order/Product No</strong></p></td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->prd_type_name }}</strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px"><strong>Garments &nbsp;Description</strong></p>
+                                                    </td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->style_description }}</strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><p style="margin:0;padding:4px 10px"><strong>Color</strong></p></td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->color }}</strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><p style="margin:0;padding:4px 10px"><strong>Size</strong></p></td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->size }}</strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><p style="margin:0;padding:4px 10px"><strong>Wash</strong></p></td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;
+                                                                @foreach ($wname as $key=>$wash)
+
+                                                                    {{$wash}}
+                                                                    @if ($key+1!=count($wname))
+                                                                        ,
+                                                                    @endif
+                                                                @endforeach
+                                                            </strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+
+                                                <tr>
+                                                    <td><p style="margin:0;padding:4px 10px"><strong>Requesition Date</strong></p></td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->requisition_date }}</strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><p style="margin:0;padding:4px 10px"><strong>Garment Delivery Date</strong></p></td>
+                                                    <td>
+                                                        <p style="margin:0;padding:4px 10px">
+                                                            <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->send_date }}</strong>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                            </table>
                                         </div>
-                                        <div class="col-md-3"
-                                            style="border:1px solid #ccc;border-left-style: none;border-top-style: none;border-bottom-style: none;">
-                                            <p style="margin:0;padding:4px 10px;">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->buyer }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->style }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->prd_type_name }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->style_description }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->color }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->size }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->wash }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->sample_name }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->requisition_date }}</strong>
-                                            </p>
-                                            <p style="margin:0;padding:4px 10px">
-                                                <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->send_date }}</strong>
-                                            </p>
-                                        </div>
+
                                         {{-- </div> --}}
                                         <div class="col-md-3"
                                             style="border:1px solid #ccc; border-left-style: none;border-top-style: none;border-bottom-style: none;padding: 0;">
@@ -1193,337 +1235,10 @@
 
 
     @push('js')
-        <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-        <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
 
         <script type="text/javascript">
-            $(document).ready(function() {
-                /*
-                 * NEW BOM ITEM
-                 * -----------------------
-                 */
-                function getItem(item_id, category_id) {
-                    $.ajax({
-                        url: "{{ url('merch/style_bom/get_item_data') }}",
-                        data: {
-                            item_id,
-                            category_id
-                        },
-                        success: function(data) {
-                            $("#bomItemTable tbody").append(data);
-                        },
-                        error: function(xhr) {
-                            console.log(xhr)
-                        }
-                    });
-                }
 
-                var modal = $("#newBomModal");
-                $("body").on("click", "#newBomModalDone", function(e) {
-
-                    // ------table actions----------
-                    var table_item = [];
-                    $("body #bomItemTable > tbody > tr").each(function(i, v) {
-                        table_item.push($(this).attr("id"));
-                    });
-
-                    //-------- modal actions ------------------
-                    modal.find('.modal-body input[type=checkbox]').each(function(i, v) {
-                        var item = $(this).val();
-                        var category = $(this).prev().val();
-                        //--------------------------------------
-                        if ($(this).prop("checked") == true) {
-                            if (table_item.length == 0) {
-                                getItem(item, category);
-                            } else if (table_item.includes(item) == false) {
-                                getItem(item, category);
-                            }
-                        } else {
-                            $("body #bomItemTable > tbody").find('tr[id="' + item + '"]').remove();
-                        }
-                    });
-                    modal.modal('hide');
-                });
-
-                // get item
-
-                /*
-                 * --------CALCULATE TOTAL---------
-                 */
-                $("body").on("keyup", ".calc", function() {
-                    var consumption = $(this).parent().parent().find(".consumption").val();
-                    var extra = $(this).parent().parent().find(".extra").val();
-                    var qty = parseFloat(((parseFloat(consumption) / 100) * parseFloat(extra))).toFixed(2);
-                    var total = (parseFloat(qty) + parseFloat(consumption)).toFixed(2);
-                    $(this).parent().parent().find(".qty").val(qty);
-                    $(this).parent().parent().find(".total").val(total);
-                });
-
-
-                /*
-                 * GET ARTICLE, COMPOSITION AND CONSTRUCTION
-                 * -------------------------------------------
-                 */
-                $("body").on("change", ".supplier", function() {
-                    var that = $(this);
-                    // load article
-                    $.ajax({
-                        url: "{{ url('merch/style_bom/get_article_by_supplier') }}",
-                        data: {
-                            "supplier_id": that.val(),
-                            "name": "mr_article_id[]",
-                            "selected": "",
-                            "option": {
-                                "class": "form-control input-sm no-select",
-                                "placeholder": "Select"
-                            }
-                        },
-                        success: function(data) {
-                            that.parent().next().html(data);
-                        },
-                        error: function(xhr) {
-                            console.log(xhr)
-                        }
-                    });
-
-                    // load composition
-                    $.ajax({
-                        url: "{{ url('merch/style_bom/get_composition_by_supplier') }}",
-                        data: {
-                            "supplier_id": that.val(),
-                            "name": "mr_composition_id[]",
-                            "selected": "",
-                            "option": {
-                                "class": "form-control input-sm no-select",
-                                "placeholder": "Select"
-                            }
-                        },
-                        success: function(data) {
-                            that.parent().next().next().html(data);
-                        },
-                        error: function(xhr) {
-                            console.log(xhr)
-                        }
-                    });
-
-                    // load construction
-                    $.ajax({
-                        url: "{{ url('merch/style_bom/get_construction_by_supplier') }}",
-                        data: {
-                            "supplier_id": that.val(),
-                            "name": "mr_construction_id[]",
-                            "selected": "",
-                            "option": {
-                                "class": "form-control input-sm no-select",
-                                "placeholder": "Select",
-                                "data-validation": "required"
-                            }
-                        },
-                        success: function(data) {
-                            that.parent().next().next().next().html(data);
-                        },
-                        error: function(xhr) {
-                            console.log(xhr)
-                        }
-                    });
-                });
-
-
-                /*
-                 * NEW ARTICLE
-                 * -------------------------------------------
-                 */
-                $('.newArticleModal').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    var supplier_id = button.parent().parent().parent().parent().find(
-                        ".supplier option:selected").val();
-                    var supplier_name = button.parent().parent().parent().parent().find(
-                        ".supplier option:selected").text();
-                    modal.find("#supplier_id").val(supplier_id);
-                    modal.find("#supplier_name").val(supplier_name);
-
-                    // new article
-                    $("#newArticle").on("submit", function(e) {
-                        e.preventDefault();
-                        var that = $(this);
-                        $.ajax({
-                            url: "{{ url('merch/style_bom/new_article') }}",
-                            dataType: "json",
-                            data: {
-                                "supplier_id": that.find("#supplier_id").val(),
-                                "article_name": that.find("#article_name").val(),
-                                "name": "mr_article_id[]",
-                                "selected": "",
-                                "option": {
-                                    "class": "form-control input-sm no-select article",
-                                    "placeholder": "Select"
-                                }
-                            },
-                            success: function(data) {
-                                if (data.status) {
-                                    button.parent().parent().parent().html(data.result);
-                                    modal.find("#supplier_id").val("");
-                                    modal.find("#supplier_name").val("");
-                                    modal.find("#article_name").val("");
-                                    modal.find(".message").html("");
-                                    $('.newArticleModal').modal('hide');
-                                    that.unbind('submit');
-                                } else {
-                                    modal.find(".message").html(
-                                        "<div class='alert alert-danger'>" + data
-                                        .message + "</div>");
-                                }
-                            },
-                            error: function(xhr) {
-                                console.log(xhr)
-                            }
-                        });
-                    });
-                });
-
-                /*
-                 * NEW COMPOSITION
-                 * -------------------------------------------
-                 */
-                $('.newCompositionModal').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    var supplier_id = button.parent().parent().parent().parent().find(
-                        ".supplier option:selected").val();
-                    var supplier_name = button.parent().parent().parent().parent().find(
-                        ".supplier option:selected").text();
-                    modal.find("#supplier_id").val(supplier_id);
-                    modal.find("#supplier_name").val(supplier_name);
-
-                    // new article
-                    $("#newComposition").on("submit", function(e) {
-                        e.preventDefault();
-                        var that = $(this);
-                        $.ajax({
-                            url: "{{ url('merch/style_bom/new_composition') }}",
-                            dataType: "json",
-                            data: {
-                                "supplier_id": that.find("#supplier_id").val(),
-                                "composition_name": that.find("#composition_name").val(),
-                                "name": "mr_composition_id[]",
-                                "selected": "",
-                                "option": {
-                                    "class": "form-control input-sm no-select article",
-                                    "placeholder": "Select"
-                                }
-                            },
-                            success: function(data) {
-                                if (data.status) {
-                                    button.parent().parent().parent().html(data.result);
-                                    modal.find("#supplier_id").val("");
-                                    modal.find("#supplier_name").val("");
-                                    modal.find("#composition_name").val("");
-                                    modal.find(".message").html("");
-                                    $('.newCompositionModal').modal('hide');
-                                    that.unbind('submit');
-                                } else {
-                                    modal.find(".message").html(
-                                        "<div class='alert alert-danger'>" + data
-                                        .message + "</div>");
-                                }
-                            },
-                            error: function(xhr) {
-                                console.log(xhr)
-                            }
-                        });
-                    });
-                });
-
-
-                /*
-                 * NEW CONSTRUCTION
-                 * -------------------------------------------
-                 */
-                $('.newConstructionModal').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    var supplier_id = button.parent().parent().parent().parent().find(
-                        ".supplier option:selected").val();
-                    var supplier_name = button.parent().parent().parent().parent().find(
-                        ".supplier option:selected").text();
-                    modal.find("#supplier_id").val(supplier_id);
-                    modal.find("#supplier_name").val(supplier_name);
-
-                    // new article
-                    $("#newConstruction").on("submit", function(e) {
-                        e.preventDefault();
-                        var that = $(this);
-                        $.ajax({
-                            url: "{{ url('merch/style_bom/new_construction') }}",
-                            dataType: "json",
-                            data: {
-                                "supplier_id": that.find("#supplier_id").val(),
-                                "construction_name": that.find("#construction_name").val(),
-                                "name": "mr_construction_id[]",
-                                "selected": "",
-                                "option": {
-                                    "class": "form-control input-sm no-select article",
-                                    "placeholder": "Select"
-                                }
-                            },
-                            success: function(data) {
-                                if (data.status) {
-                                    button.parent().parent().parent().html(data.result);
-                                    modal.find("#supplier_id").val("");
-                                    modal.find("#supplier_name").val("");
-                                    modal.find("#construction_name").val("");
-                                    modal.find(".message").html("");
-                                    $('.newConstructionModal').modal('hide');
-                                    that.unbind('submit');
-                                } else {
-                                    modal.find(".message").html(
-                                        "<div class='alert alert-danger'>" + data
-                                        .message + "</div>");
-                                }
-                            },
-                            error: function(xhr) {
-                                console.log(xhr)
-                            }
-                        });
-                    });
-                });
-
-                /*
-                 * COLOR LIST WITH BACKGROUND COLOR
-                 * -------------------------------------------
-                 */
-                $("body").on("click", "select.color", function() {
-                    $("body select.color option").each(function(i, v) {
-                        $(this).css('background-color', $(this).text());
-                    });
-                    $(this).css('background-color', $(this).find('option:selected').text());
-                });
-
-            });
-            // function myFunction() {
-            //  $('#accordion .collapse').addClass("in");
-            //  //document.body.style.visibility = 'hidden';
-            //  //var WinPrint = window.open('', '', 'width=900,height=650');
-            //  $('#costing ').removeClass("table-responsive");
-            //    window.print();
-            //     location.reload();
-
-            //  }
-        </script>
-
-        <script type="text/javascript">
-            function printMultipleDiv() {
-                var divsToPrint = document.getElementsByClassName('printArea');
-                var printContents = "";
-                for (n = 0; n < divsToPrint.length; n++) {
-                    printContents += divsToPrint[n].innerHTML + "<br>";
-                }
-                var originalContents = document.body.innerHTML;
-                document.body.innerHTML = printContents;
-                window.print();
-                document.body.innerHTML = originalContents;
-            }
         </script>
     @endpush
 @endsection

@@ -30,9 +30,7 @@
                                         class="elevation-2"
                                     >
                                         <template
-                                            v-slot:header.pi_no="{
-                                                header,
-                                            }"
+                                            v-slot:header.pi_no="{ header }"
                                         >
                                             {{ header.text }}
                                             <v-menu
@@ -88,9 +86,7 @@
                                         </template>
 
                                         <template
-                                            v-slot:header.supplier="{
-                                                header,
-                                            }"
+                                            v-slot:header.supplier="{ header }"
                                         >
                                             {{ header.text }}
                                             <v-menu
@@ -153,35 +149,30 @@
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
-                                            <!-- <a
+                                            <a
+                                                :href="
+                                                    item.file_exists
+                                                        ? '/commercial/import/pi/pi_download/' +
+                                                          item.id
+                                                        : '#'
+                                                "
                                                 type="button"
-                                                class="btn btn-xs btn-primary text-white article-update"
-                                                @click="
-                                                    editCurrency(
-                                                        item,
-                                                        tableData.indexOf(item)
-                                                    )
+                                                class="btn btn-xs text-white article-update"
+                                                :class="
+                                                    item.file_exists
+                                                        ? 'btn-success'
+                                                        : 'btn-secondary'
                                                 "
                                                 ><i
-                                                    class="ace-icon fa fa-pencil bigger-120"
+                                                    class="ace-icon fa fa-download bigger-120"
                                                 ></i
-                                            ></a> -->
+                                            ></a>
                                             <a
                                                 type="button"
                                                 class="btn btn-xs btn-primary text-white article-update"
                                                 :href="`view/${item.id}`"><i
                                                     class="ace-icon fa fa-eye bigger-120"
                                                 ></i
-                                            ></a>
-                                            <a
-                                                class="btn btn-xs btn-danger text-white"
-                                                @click="
-                                                    deleteCurrency(
-                                                        item,
-                                                        tableData.indexOf(item)
-                                                    )
-                                                "
-                                                ><i class="fa fa-trash"></i
                                             ></a>
                                         </template>
                                     </v-data-table>
@@ -341,7 +332,7 @@ export default {
                     text: "PI Date",
                     value: "pi_date",
                     align: "center",
-                    width: '110px',
+                    width: "110px",
                     filterable: true,
                     divider: true,
                 },
@@ -356,7 +347,7 @@ export default {
                 {
                     text: "Actions",
                     value: "actions",
-                    width: '100px',
+                    width: "100px",
                     align: "center",
                     sortable: false,
                     divider: true,

@@ -15151,6 +15151,13 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SalesContract",
   data: function data() {
@@ -136387,20 +136394,15 @@ var render = function () {
                                         {
                                           staticClass:
                                             "btn btn-xs btn-primary text-white article-update",
-                                          attrs: { type: "button" },
-                                          on: {
-                                            click: function ($event) {
-                                              _vm.editCurrency(
-                                                item,
-                                                _vm.tableData.indexOf(item)
-                                              )
-                                            },
+                                          attrs: {
+                                            type: "button",
+                                            href: "view/" + item.id,
                                           },
                                         },
                                         [
                                           _c("i", {
                                             staticClass:
-                                              "ace-icon fa fa-pencil bigger-120",
+                                              "ace-icon fa fa-eye bigger-120",
                                           }),
                                         ]
                                       ),
@@ -157541,7 +157543,7 @@ var render = function () {
                               "a",
                               {
                                 staticClass: "btn btn-primary",
-                                attrs: { href: file.file, download: "" },
+                                attrs: { href: file.file_path, download: "" },
                               },
                               [_vm._v("Download")]
                             ),

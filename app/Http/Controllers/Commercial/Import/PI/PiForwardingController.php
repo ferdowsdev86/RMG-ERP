@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Commercial\Import\PI;
 
+use stdClass;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiMaster;
 use DB, ACL, DataTables, Auth, Validator;
-use Carbon\Carbon;
 
 class PiForwardingController extends Controller
 {
@@ -637,7 +639,105 @@ public function delete($id)
 }
 
 
+public function view($pi_id)
+	{
+		// dd($pi_id);
+		 try {
 
+			// $unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
+			$buyerList = buyer_by_id()->pluck('b_name','b_id');
+			//  dd($buyerList);
+		 	$piMaster = CmPiMaster::with('hr_unit')->find($pi_id);
+
+       $extensions = ['pdf','docx','csv','xls','xlsx','.jpg','.jpeg','.png','.svg','.webp'];
+			$pi_files = collect(DB::table('mr_file')->where([
+				'subject_id'=> $pi_id,
+				'subject_type' => 'PI',
+				])->get())->map(function($q) use ($extensions){
+					foreach ($extensions as $extension) {
+						if(strpos($q->file,$extension) !== FALSE)
+						{
+							$q->extension = $extension;
+							if($extension == 'pdf')
+							{
+								$q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
+							}elseif ($extension == 'docx') 
+							{
+								$q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
+
+							}elseif ($extension == 'csv' || $extension == 'xls' || $extension == 'xlsx') 
+							{
+								$q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
+
+							}else{
+								$q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
+							}
+              
+						}
+            $q->file_path = url('/').'/'.$q->file;
+					}
+					return $q;
+				});
+
+
+			//  dd($pi_files);
+		 	if($piMaster != null){
+
+				$piDetails = DB::table('cm_pi_details as a')
+				->select([
+					'a.*',
+					'b.mcat_name',
+					'c.item_name',
+					'd.art_name',
+					'e.sup_name',
+					'f.clr_name'
+				])
+				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
+				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
+				->leftJoin('mr_article as d', 'a.art_id','d.id')
+				->leftJoin('mr_supplier as e', 'a.mr_supplier_sup_id','e.sup_id')
+				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
+				->where('pi_id',$pi_id)
+				->get();
+
+				$pi_data = new stdClass;
+				$pi_data->pi_master = $piMaster;
+				$pi_data->pi_files = $pi_files;
+				$pi_data->unit_logo = url('/').$piMaster->hr_unit->hr_unit_logo;
+				$pi_data->buyer = $buyerList[$piMaster->mr_buyer_b_id] ?? '';
+				$pi_data->supplier = collect($piDetails)->first()->sup_name;
+				$pi_data->pi_details = $piDetails;
+				$pi_data->fab_total_booking_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('booking_qty');
+				$pi_data->sw_total_booking_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('booking_qty');
+				$pi_data->fin_total_booking_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('booking_qty');
+
+				$pi_data->fab_total_pi_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('pi_qty');
+				$pi_data->sw_total_pi_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('pi_qty');
+				$pi_data->fin_total_pi_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('pi_qty');
+
+				$pi_data->fab_total_pi_value = collect($piDetails)->where('mcat_name','Fabric')->sum('pi_value');
+				$pi_data->sw_total_pi_value = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('pi_value');
+				$pi_data->fin_total_pi_value = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('pi_value');
+
+				$pi_data->grand_total_booking_qty = $pi_data->fab_total_booking_qty + $pi_data->sw_total_booking_qty + $pi_data->fin_total_booking_qty;
+				$pi_data->grand_total_pi_qty = $pi_data->fab_total_pi_qty + $pi_data->sw_total_pi_qty + $pi_data->fin_total_pi_qty;
+				$pi_data->grand_total_pi_value = $pi_data->fab_total_pi_value + $pi_data->sw_total_pi_value + $pi_data->fin_total_pi_value;
+
+				$pi_data->total_pi_qty = $pi_data->grand_total_pi_qty;
+				$pi_data->total_pi_value = $pi_data->grand_total_pi_value;
+				// dd($pi_data);
+				return view("common.pi_booking_view", compact('pi_data'));
+
+		 	}else{
+		 		return back()->with('error', 'PI Not Found');
+		 	}
+
+
+		 } catch(\Exception $e) {
+		 	$bug = $e->getMessage();
+		 	return back()->with('error', $bug);
+		 }
+	}
 
 
 }

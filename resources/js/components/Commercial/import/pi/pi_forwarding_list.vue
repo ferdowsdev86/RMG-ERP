@@ -153,7 +153,7 @@
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
-                                            <a
+                                            <!-- <a
                                                 type="button"
                                                 class="btn btn-xs btn-primary text-white article-update"
                                                 @click="
@@ -164,6 +164,13 @@
                                                 "
                                                 ><i
                                                     class="ace-icon fa fa-pencil bigger-120"
+                                                ></i
+                                            ></a> -->
+                                            <a
+                                                type="button"
+                                                class="btn btn-xs btn-primary text-white article-update"
+                                                :href="`view/${item.id}`"><i
+                                                    class="ace-icon fa fa-eye bigger-120"
                                                 ></i
                                             ></a>
                                             <a

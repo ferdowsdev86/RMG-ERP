@@ -156,6 +156,17 @@
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
+                                        <a
+                                                :href="
+                                                    '/commercial/export/sales_contract/sales_contract_view/' +
+                                                    item.id
+                                                "
+                                                type="button"
+                                                class="btn btn-xs btn-warning text-white article-update"
+                                                ><i
+                                                    class="ace-icon fa fa-eye bigger-120"
+                                                ></i
+                                            ></a>
                                             <a
                                                 :href="
                                                     '/commercial/export/sales_contract/sales_contract_edit/' +
@@ -286,7 +297,7 @@ export default {
                     text: "Actions",
                     value: "actions",
                     align: "center",
-                    width: "95px",
+                    width: "13%",
                     sortable: false,
                     divider: true,
                 },

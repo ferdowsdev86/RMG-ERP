@@ -75,7 +75,7 @@ class sampleRequisitionController extends Controller
                 }
                 if ($count > (int)$request->qty_id) {
 
-                    toastr()->error('Total size must be equal or less than quantity!');
+                    toastr()->error('Total size must be equal quantity!');
                     return back();
                 }
             }
@@ -398,6 +398,16 @@ class sampleRequisitionController extends Controller
 
 
         // dd($allsz,$sz);
+
+        // $data['requsitsize'] = DB::table('mr_stl_size_group as a')
+        // // ->select('b.id','c.size_qty')
+        // ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
+        // ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
+        // ->where('c.sql_req_id', $id)
+        // ->pluck('c.size_qty', 'b.mr_product_pallete_name');
+// dd($data['requsitsize'],$sz);
+
+
         $data['sizeGroupDatatoShow'] = view('merch/sample/sample_requisition_size_edit', compact('sz', 'allsz'))->render();
 
         // $data['sizeGroupDatatoShow']=
@@ -426,7 +436,7 @@ class sampleRequisitionController extends Controller
                 }
                 if ($count > (int)$request->qty_id) {
 
-                    toastr()->error('Total size must be equal or less than quantity!');
+                    toastr()->error('Total size must be equal quantity!');
                     return back();
                 }
             }
@@ -592,7 +602,6 @@ class sampleRequisitionController extends Controller
             ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
             ->where('c.sql_req_id', $id)
             ->pluck('c.size_qty', 'b.mr_product_pallete_name');
-
         $data['spl_man'] = DB::table('hr_as_basic_info as sample_man')->select('as_name')->where('associate_id', $data['splview']->sample_man)->first();
         $data['req_merchandiser'] = DB::table('hr_as_basic_info as sample_man')->select('as_name')->where('associate_id', $data['splview']->entry_user)->first();
         $data['stl'] = DB::table('mr_style as style')->select('stl_img_link', 'stl_id')->where('stl_no', $data['splview']->style)->first();

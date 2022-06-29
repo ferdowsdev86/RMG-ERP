@@ -1010,6 +1010,11 @@ class SalesContractController extends Controller
             }
             $zip->close();
         }
-        return response()->download(public_path($fileName));
+
+        if(File::exists(public_path($fileName))){
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
     }
 }

@@ -679,36 +679,36 @@ public function view($pi_id)
 			$buyerList = buyer_by_id()->pluck('b_name','b_id');
 			//  dd($buyerList);
 		 	$piMaster = CmPiMaster::with('hr_unit')->find($pi_id);
-
-       $extensions = ['pdf','docx','csv','xls','xlsx','.jpg','.jpeg','.png','.svg','.webp'];
-			$pi_files = collect(DB::table('mr_file')->where([
-				'subject_id'=> $pi_id,
-				'subject_type' => 'PI',
-				])->get())->map(function($q) use ($extensions){
-					foreach ($extensions as $extension) {
-						if(strpos($q->file,$extension) !== FALSE)
-						{
-							$q->extension = $extension;
-							if($extension == 'pdf')
-							{
-								$q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
-							}elseif ($extension == 'docx')
-							{
-								$q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
-
-							}elseif ($extension == 'csv' || $extension == 'xls' || $extension == 'xlsx')
-							{
-								$q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
-
-							}else{
-								$q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
-							}
-
-						}
-            $q->file_path = url('/').'/'.$q->file;
-					}
-					return $q;
-				});
+       $extensions = ['.pdf','.docx','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
+			 $pi_files = collect(DB::table('mr_file')->where([
+				 'subject_id'=> $pi_id,
+				 'subject_type' => 'PI',
+				 ])->get())->map(function($q) use ($extensions){
+					 foreach ($extensions as $extension) {
+						 if(strpos($q->file,$extension) !== FALSE)
+						 {
+							 $q->extension = $extension;
+							 if($extension == '.pdf')
+							 {
+								 $q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
+							 }elseif ($extension == '.docx')
+							 {
+								 $q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
+ 
+							 }elseif ($extension == '.csv' || $extension == '.xls' || $extension == '.xlsx')
+							 {
+								 $q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
+ 
+							 }else{
+								 $q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
+							 }
+ 
+						 }
+             $q->file_name = collect(explode('-',$q->file))->last();
+			      $q->file_path = url('/').'/'.$q->file;
+					 }
+					 return $q;
+				 });
 
 
 			//  dd($pi_files);

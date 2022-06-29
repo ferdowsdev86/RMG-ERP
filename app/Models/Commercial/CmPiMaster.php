@@ -2,8 +2,9 @@
 
 namespace App\Models\Commercial;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Hr\Unit;
 use App\Models\Commercial\CmPiBom;
+use Illuminate\Database\Eloquent\Model;
 
 class CmPiMaster extends Model
 {
@@ -13,5 +14,9 @@ class CmPiMaster extends Model
 
     public function pi_master_bom(){
     	return $this->hasMany(CmPiBom::class, 'cm_pi_master_id','id');
+    }
+
+    public function hr_unit(){
+        return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
     }
 }

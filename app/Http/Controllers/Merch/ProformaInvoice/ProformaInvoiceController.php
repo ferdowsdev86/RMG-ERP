@@ -609,10 +609,10 @@ class ProformaInvoiceController extends Controller
 		// dd($pi_id);
 		 try {
 
-			$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
+			// $unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
 			$buyerList = buyer_by_id()->pluck('b_name','b_id');
 			//  dd($buyerList);
-		 	$piMaster = CmPiMaster::find($pi_id);
+		 	$piMaster = CmPiMaster::with('hr_unit')->find($pi_id);
 			//  dd($piMaster);
 		 	if($piMaster != null){
 
@@ -633,7 +633,32 @@ class ProformaInvoiceController extends Controller
 				->where('pi_id',$pi_id)
 				->get();
 
-				return view("merch.proforma_invoice.pi_booking_view", compact('piMaster','piDetails','unitList','buyerList'));
+				$pi_data = new stdClass;
+				$pi_data->pi_master = $piMaster;
+				$pi_data->unit_logo = asset($piMaster->hr_unit->hr_unit_logo);
+				$pi_data->buyer = $buyerList[$piMaster->mr_buyer_b_id] ?? '';
+				$pi_data->supplier = collect($piDetails)->first()->sup_name;
+				$pi_data->pi_details = $piDetails;
+				$pi_data->fab_total_booking_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('booking_qty');
+				$pi_data->sw_total_booking_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('booking_qty');
+				$pi_data->fin_total_booking_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('booking_qty');
+
+				$pi_data->fab_total_pi_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('pi_qty');
+				$pi_data->sw_total_pi_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('pi_qty');
+				$pi_data->fin_total_pi_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('pi_qty');
+
+				$pi_data->fab_total_pi_value = collect($piDetails)->where('mcat_name','Fabric')->sum('pi_value');
+				$pi_data->sw_total_pi_value = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('pi_value');
+				$pi_data->fin_total_pi_value = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('pi_value');
+
+				$pi_data->grand_total_booking_qty = $pi_data->fab_total_booking_qty + $pi_data->sw_total_booking_qty + $pi_data->fin_total_booking_qty;
+				$pi_data->grand_total_pi_qty = $pi_data->fab_total_pi_qty + $pi_data->sw_total_pi_qty + $pi_data->fin_total_pi_qty;
+				$pi_data->grand_total_pi_value = $pi_data->fab_total_pi_value + $pi_data->sw_total_pi_value + $pi_data->fin_total_pi_value;
+
+				$pi_data->total_pi_qty = $pi_data->grand_total_pi_qty;
+				$pi_data->total_pi_value = $pi_data->grand_total_pi_value;
+				// dd($pi_data);
+				return view("common.pi_booking_view", compact('pi_data'));
 
 		 	}else{
 		 		return back()->with('error', 'PI Not Found');

@@ -33,8 +33,10 @@
                                     <div class="row">
                                         <div class="col-md-9 pt-4">
                                             <div class="row">
+                                               
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <input type="text" id="file_no" class="form-control" @keyup="getfileInfo" v-model="fields.file_no" autocomplete="off" />
+                                                    <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="type to search file ...">
+                                                    </v-select>
                                                     <label for="file_no" >File No.</label>
                                                 </div>
                                                 <br>
@@ -69,13 +71,14 @@
                                                     <label for="mr_supplier_id" >Supplier</label>
                                                 </div>
                                                 <div class="form-group col-md-4">
+                                                    <label for="">Payment By</label>
                                                     <div class="form-check form-check-inline">
-                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="inlineRadio1" value="USD">
-                                                        <label class="form-check-label" for="inlineRadio1">USD</label>
+                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="USD" value="USD" checked>
+                                                        <label class="form-check-label" for="USD">USD</label>
                                                     </div>
                                                     <div class="form-check form-check-inline">
-                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="inlineRadio2" value="BDT">
-                                                        <label class="form-check-label" for="inlineRadio2">BDT</label>
+                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="BDT" value="BDT" >
+                                                        <label class="form-check-label" for="BDT">BDT</label>
                                                     </div>
                                                 </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
@@ -313,7 +316,7 @@ export default {
                 lc_date:"",
                 item:"",
                 mr_supplier_id:"",
-                lc_currency:"",
+                lc_currency:"USD",
                 lc_period_id:"",
                 from_date_id:"",
                 interest_type:"",
@@ -338,14 +341,16 @@ export default {
                 dc_amendment_charge:"",
                 minimum_charge:""
             },
+            files:[],
             lcStatus:[{'key':'Local','value':'Local L/C'},{'key':'Foreign','value':'Foreign L/C'}],
+            selectdFileData:[]
         };
     },
     props: ['attributes'],
     mounted() {
         // console.log(this.bank);
         // this.$refs.searchbar.$v-text-field.focus();
-
+        // this.fields.lc_currency = "USD";
     },
     created() {
         //this.tableData = this.teams;
@@ -432,12 +437,32 @@ export default {
             });
             this.fields.total = sum_value;
         },
-        getfileInfo()
+        onSearch(search, loading){
+            if(search.length) {
+                loading(true);
+                axios.get(`/commercial/import/btb/file_list/${search}`)
+                .then(response => {
+                    this.files = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        getFileData()
         {
-            axios.get('/commercial/setup/team/'+this.fields.id)
-            .then(response => {
-
-            })
+            axios.get(`/commercial/import/btb/file_information/${this.fields.file_id}`)
+                .then(response => {
+                    this.selectdFileData = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                });
         }
 
     }

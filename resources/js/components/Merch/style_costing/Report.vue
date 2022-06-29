@@ -592,10 +592,10 @@
             </div>
         </div>
 
-        <!-- order info modal -->
+        <!-- style info modal -->
         <div class="modal fade apps-modal apps-data-modal" id="styleInfoModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 300px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
                         <h4 class="font-weight-bold text-center"> Style Info - {{ params.style.stl_no }}  </h4>
@@ -603,14 +603,24 @@
                         <div class="item_section">
 		                    <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
 		                      <tr>
-		                        <td width="180">Style No :</td>
-		                        <th id="order_code">{{ params.style.stl_no }} </th>
-		                        
+		                        <td width="150">Style No :</td>
+		                        <th>{{ params.style.stl_no }} </th>
+		                        <td width="150">Style Reference 2 :</td>
+		                        <th>{{ params.style.stl_product_name }} </th>
 		                      </tr>
 		                      <tr>
-		                      	
+		                        <td width="150">Buyer :</td>
+		                        <th>{{ params.style.buyer_name }} </th>
+		                        <td width="150">Production Type :</td>
+		                        <th>{{ params.style.product_type_name }} </th>
 		                      </tr>
-
+		                      
+		                      <tr>
+		                        <td width="150">SMV/PC :</td>
+		                        <th>{{ params.style.stl_smv }} </th>
+		                        <td width="150">Remarks :</td>
+		                        <th>{{ params.style.stl_description }} </th>
+		                      </tr>
 		                  </table>
 		                </div> 
                     </div>

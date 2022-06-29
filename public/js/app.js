@@ -24608,6 +24608,7 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type === 'success') {
           if (_this3.fields.type === 'approval') {
             _this3.data.order.costing_status = '1';
+            location.reload();
           }
         }
       })["catch"](function (error) {
@@ -32143,6 +32144,7 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type === 'success') {
           if (_this3.fields.type === 'approval') {
             _this3.params.style.costing_status = '1';
+            location.reload();
           }
         }
       })["catch"](function (error) {

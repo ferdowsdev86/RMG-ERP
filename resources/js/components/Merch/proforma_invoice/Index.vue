@@ -147,7 +147,7 @@
                             <tr v-for="(file,index) in pi_data.pi_files" :key="index">
                                 <td class="text-center">{{index+1}}</td>
                                 <td class="text-center" v-html="file.icon"></td>
-                                <td class="text-center"><a :href="file.file" download class="btn btn-primary">Download</a></td>
+                                <td class="text-center"><a :href="file.file_path" download class="btn btn-primary">Download</a></td>
                             </tr>
                         </tbody>
 

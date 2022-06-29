@@ -32,8 +32,13 @@
                 <div class="row">
                     <div class="col-sm-4">
                         <div class="panel panel-info">
-                            <div class="panel-heading page-headline-bar">
+                            <div class="panel-heading page-headline-bar d-flex justify-content-between">
                                 <h5> Proforma Invoice</h5>
+                                {{-- <div>
+                                    <h5> Proforma Invoice</h5>
+                                </div>
+                                <div><input type="text" class="form-control" onkeyup="getBookingList(this.value)" style="width:150px;" name="booking_no" id="booking_no" placeholder="Search booking no..."></div> --}}
+                                
                             </div>
                             <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
 
@@ -286,6 +291,10 @@
 
 //         isNaN($(".fab_pi_unit_price").text()?0:NaN);
 // });
+// function getBookingList(booking_no)
+// {
+//     console.log(booking_no);
+// }
     function calculateSubTotal() {
 
                 var fab_total_booking_qty = 0;

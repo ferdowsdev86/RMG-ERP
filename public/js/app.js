@@ -15142,6 +15142,13 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SalesContract",
   data: function data() {
@@ -24592,6 +24599,7 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type === 'success') {
           if (_this3.fields.type === 'approval') {
             _this3.data.order.costing_status = '1';
+            location.reload();
           }
         }
       })["catch"](function (error) {
@@ -24996,9 +25004,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_2__["default"].prototype.push = function pus
     onSearch: function onSearch(search, loading) {
       var _this = this;
 
-      if (search.length) {
+      if (search.length > 2) {
         loading(true);
-        axios.get('/merch/search/ajax-style-search', {
+        axios.get('/merch/search/ajax-style-search-with-buyer-brand', {
           params: {
             keyword: search
           }
@@ -32127,6 +32135,7 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type === 'success') {
           if (_this3.fields.type === 'approval') {
             _this3.params.style.costing_status = '1';
+            location.reload();
           }
         }
       })["catch"](function (error) {
@@ -136396,6 +136405,24 @@ var render = function () {
                                           }),
                                         ]
                                       ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-xs btn-primary text-white article-update",
+                                          attrs: {
+                                            type: "button",
+                                            href: "view/" + item.id,
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass:
+                                              "ace-icon fa fa-eye bigger-120",
+                                          }),
+                                        ]
+                                      ),
                                     ]
                                   },
                                 },
@@ -157512,7 +157539,7 @@ var render = function () {
                               "a",
                               {
                                 staticClass: "btn btn-primary",
-                                attrs: { href: file.file, download: "" },
+                                attrs: { href: file.file_path, download: "" },
                               },
                               [_vm._v("Download")]
                             ),
@@ -157727,7 +157754,7 @@ var render = function () {
                       "v-select",
                       {
                         attrs: {
-                          label: "stl_no",
+                          label: "stl_info",
                           filterable: false,
                           options: _vm.styles,
                           id: "style",
@@ -157742,7 +157769,7 @@ var render = function () {
                                 _c("div", { staticClass: "d-center" }, [
                                   _vm._v(
                                     "\n                                        " +
-                                      _vm._s(option.stl_no) +
+                                      _vm._s(option.stl_info) +
                                       "\n                                        "
                                   ),
                                 ]),
@@ -157759,7 +157786,7 @@ var render = function () {
                                   [
                                     _vm._v(
                                       "\n                                        " +
-                                        _vm._s(option.stl_no) +
+                                        _vm._s(option.stl_info) +
                                         "\n                                        "
                                     ),
                                   ]

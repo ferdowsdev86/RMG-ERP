@@ -167,6 +167,13 @@
                                                     class="ace-icon fa fa-download bigger-120"
                                                 ></i
                                             ></a>
+                                            <a
+                                                type="button"
+                                                class="btn btn-xs btn-primary text-white article-update"
+                                                :href="`view/${item.id}`"><i
+                                                    class="ace-icon fa fa-eye bigger-120"
+                                                ></i
+                                            ></a>
                                         </template>
                                     </v-data-table>
                                 </div>

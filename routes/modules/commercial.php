@@ -849,6 +849,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');
 	Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
+	Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 
 	Route::get('commercial/import/pi/pi_forwarding/cancel_close_info', 'Commercial\Import\PI\PiForwardingController@cancelCloseInfo');
 

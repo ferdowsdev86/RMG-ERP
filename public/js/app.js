@@ -12794,6 +12794,10 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.post("/commercial/export/sales_contract/insert_bank_and_file_data", this.inputField).then(function (response) {
           $.notify(response.data.message, response.data.type);
+
+          if (response.data.type == 'success') {
+            window.location = "/commercial/export/sales_contract/sales_contract_list";
+          }
         });
       } catch (e) {
         console.log(e);
@@ -24201,6 +24205,129 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Order-Costing-Report",
@@ -24225,6 +24352,7 @@ __webpack_require__.r(__webpack_exports__);
         mr_cat_item_id: '',
         clr_id: '',
         size: '',
+        color: {},
         supplier: {},
         article: {},
         unit_of_measurement: {},
@@ -24233,6 +24361,10 @@ __webpack_require__.r(__webpack_exports__);
         uom: '',
         extra_qty: '0',
         unit_consumption: '0',
+        garments_qty: '0',
+        required_qty: '0',
+        garment_size: '',
+        tex_count: '',
         consumption: '0',
         extra_percent: "5",
         bom_term: "",
@@ -24243,7 +24375,8 @@ __webpack_require__.r(__webpack_exports__);
         precost_unit_price: "0",
         precost_value: "0",
         thread_brand: "",
-        total: "0"
+        total: "0",
+        total_value: "0"
       },
       newItem: {},
       upItem: {},
@@ -24282,7 +24415,8 @@ __webpack_require__.r(__webpack_exports__);
       var showUrl = this.url + '/merch/order-costing-by-single-order';
       axios.get(showUrl, {
         params: {
-          order_id: this.data.id
+          order_id: this.data.id,
+          order_qty: this.data.order.order_qty
         }
       }).then(function (response) {
         // console.log(response.data);
@@ -24300,6 +24434,9 @@ __webpack_require__.r(__webpack_exports__);
           _this.summaryChange();
         }
 
+        setTimeout(function () {
+          return $('[data-toggle="tooltip"]').tooltip();
+        }, 500);
         setTimeout(function () {
           return _this.loader = false;
         }, 200);
@@ -24382,6 +24519,13 @@ __webpack_require__.r(__webpack_exports__);
         this.newItem.item_name = item.item.item_name;
       }
     },
+    onSelectedUpdate: function onSelectedUpdate(item) {
+      if (item !== null) {
+        this.upItem.mr_cat_item_id = item.item.mr_cat_item_id;
+        this.upItem.mcat_id = item.item.mcat_id;
+        this.upItem.item_name = item.item.item_name;
+      }
+    },
     getItemValue: function getItemValue(suggestion) {
       var k = this.selectedKey;
       var itemBom = this.categtoryType.bom;
@@ -24390,7 +24534,7 @@ __webpack_require__.r(__webpack_exports__);
       return suggestion.item.item_name;
     },
     calPerValue: function calPerValue(type) {
-      var _this$type$consumptio, _this$type$extra_perc, _this$type$precost_fo, _this$type$precost_lc, _this$type$precost_fr, _this$type$precost_un;
+      var _this$type$consumptio, _this$type$extra_perc, _this$type$precost_fo, _this$type$precost_lc, _this$type$precost_fr, _this$type$precost_un, _this$type$garments_q;
 
       var consumption = (_this$type$consumptio = this[type].consumption) !== null && _this$type$consumptio !== void 0 ? _this$type$consumptio : 0;
       var extraPercent = (_this$type$extra_perc = this[type].extra_percent) !== null && _this$type$extra_perc !== void 0 ? _this$type$extra_perc : 0;
@@ -24398,15 +24542,27 @@ __webpack_require__.r(__webpack_exports__);
       var lc = (_this$type$precost_lc = this[type].precost_lc) !== null && _this$type$precost_lc !== void 0 ? _this$type$precost_lc : 0;
       var freight = (_this$type$precost_fr = this[type].precost_freight) !== null && _this$type$precost_fr !== void 0 ? _this$type$precost_fr : 0;
       var price = (_this$type$precost_un = this[type].precost_unit_price) !== null && _this$type$precost_un !== void 0 ? _this$type$precost_un : 0;
+      var garmentQty = (_this$type$garments_q = this[type].garments_qty) !== null && _this$type$garments_q !== void 0 ? _this$type$garments_q : 0;
       var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
       this[type].extra_qty = extraConsum;
       this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
-      this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4); // this.calculateTotal();
+      this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+
+      if (this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone') {
+        var _this$type$size;
+
+        var size = (_this$type$size = this[type].size) !== null && _this$type$size !== void 0 ? _this$type$size : 0;
+        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(2);
+      } else {
+        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(2);
+      }
+
+      this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4); // this.calculateTotal();
       // this.summaryChange();
     },
     calPriceValue: function calPriceValue(k, cat) {
-      var _type$consumption, _type$extra_percent, _type$precost_fob, _type$precost_lc, _type$precost_freight, _type$precost_unit_pr;
+      var _type$consumption, _type$extra_percent, _type$precost_fob, _type$precost_lc, _type$precost_freight, _type$precost_unit_pr, _type$garments_qty;
 
       var type = this.fields[cat][k];
       var consumption = (_type$consumption = type.consumption) !== null && _type$consumption !== void 0 ? _type$consumption : 0;
@@ -24415,11 +24571,14 @@ __webpack_require__.r(__webpack_exports__);
       var lc = (_type$precost_lc = type.precost_lc) !== null && _type$precost_lc !== void 0 ? _type$precost_lc : 0;
       var freight = (_type$precost_freight = type.precost_freight) !== null && _type$precost_freight !== void 0 ? _type$precost_freight : 0;
       var price = (_type$precost_unit_pr = type.precost_unit_price) !== null && _type$precost_unit_pr !== void 0 ? _type$precost_unit_pr : 0;
+      var garmentQty = (_type$garments_qty = type.garments_qty) !== null && _type$garments_qty !== void 0 ? _type$garments_qty : 0;
       var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
       type.extra_qty = extraConsum;
       type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
       type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+      type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(2);
+      type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
       this.calculateCatTotal(cat);
     },
     calculateCatTotal: function calculateCatTotal(itemBom) {
@@ -24470,6 +24629,11 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
+      if (this.newItem.garments_qty === '' || parseFloat(this.newItem.garments_qty) <= 0) {
+        $("#garment-qty").notify('Garments Qty is grater than 0', 'error');
+        flag = 1;
+      }
+
       if (flag === 0) {
         if (this.categtoryType.name === 'fabric') {
           this.fields.fabric_bom.push(this.newItem);
@@ -24480,6 +24644,9 @@ __webpack_require__.r(__webpack_exports__);
         this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
         this.calculateCatTotal(this.categtoryType.bom);
         $('.close').click();
+        setTimeout(function () {
+          return $('[data-toggle="tooltip"]').tooltip();
+        }, 500);
       }
     },
     updateModal: function updateModal() {
@@ -24505,6 +24672,11 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
+      if (this.upItem.garments_qty === '' || parseFloat(this.upItem.garments_qty) <= 0) {
+        $("#update-garment-qty").notify('Garments Qty is grater than 0', 'error');
+        flag = 1;
+      }
+
       if (flag === 0) {
         var cat = this.categtoryType.bom;
         var key = this.categtoryType.key;
@@ -24512,6 +24684,9 @@ __webpack_require__.r(__webpack_exports__);
         this.upItem = {};
         this.calculateCatTotal(this.categtoryType.bom);
         $('.close').click();
+        setTimeout(function () {
+          return $('[data-toggle="tooltip"]').tooltip();
+        }, 500);
       }
     },
     summaryChange: function summaryChange() {
@@ -24633,6 +24808,12 @@ __webpack_require__.r(__webpack_exports__);
     },
     avaiColumnChagne: function avaiColumnChagne(k) {
       this.availColumn[k] = this.availColumn[k] === true ? false : true;
+    },
+    spOpChange: function spOpChange(key) {
+      this.fields.spOper[key].uom = this.fields.spOper[key].uom;
+    },
+    orderInfo: function orderInfo() {
+      $("#orderInfoModal").modal('show');
     }
   },
   mounted: function mounted() {
@@ -24640,10 +24821,10 @@ __webpack_require__.r(__webpack_exports__);
 
     this.loader = true;
     this.fields.order_id = this.data.id;
+    this.emptyItem.garments_qty = this.data.order.order_qty;
     setTimeout(function () {
       return _this5.orderCostingPreview();
     }, 500);
-    $('[data-toggle="tooltip"]').tooltip();
   }
 });
 
@@ -26068,6 +26249,361 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -26282,31 +26818,31 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     getDependentData: function getDependentData(type) {
       var _this = this;
 
-      if (type === 'buyer') {
+      if (type === "buyer") {
         this.brands = [];
         this.styles = [];
         this.orders = [];
       }
 
-      if (type === 'brand') {
+      if (type === "brand") {
         this.styles = [];
         this.orders = [];
       }
 
-      if (type === 'product_type') {
+      if (type === "product_type") {
         this.styles = [];
         this.garment_types = [];
       }
 
-      if (type === 'garment_type') {
+      if (type === "garment_type") {
         this.styles = [];
       }
 
-      if (type === 'style') {
+      if (type === "style") {
         this.orders = [];
       }
 
-      axios.post('/merch/reports/builder/get_dependent_data', {
+      axios.post("/merch/reports/builder/get_dependent_data", {
         buyer: this.fields.buyer,
         brand: this.fields.brand,
         product_type: this.fields.product_type,
@@ -26315,27 +26851,27 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         type: type,
         report_type: this.fields.report_type
       }).then(function (response) {
-        if (type === 'buyer') {
+        if (type === "buyer") {
           _this.brands = response.data.brands;
           _this.styles = response.data.styles;
           _this.orders = response.data.orders;
         }
 
-        if (type === 'brand') {
+        if (type === "brand") {
           _this.styles = response.data.styles;
           _this.orders = response.data.orders;
         }
 
-        if (type === 'product_type') {
+        if (type === "product_type") {
           _this.garment_types = response.data.garment_types;
           _this.styles = response.data.styles;
         }
 
-        if (type === 'garment_type') {
+        if (type === "garment_type") {
           _this.styles = response.data.styles;
         }
 
-        if (type === 'style') {
+        if (type === "style") {
           _this.orders = response.data.orders;
         }
       })["catch"](function (error) {
@@ -26353,7 +26889,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.fields.tna_order = "";
       this.fields.tna_template = "";
       this.reportShow = false;
-      axios.get('/merch/reports/builder/tna_style_order_templates_data', {
+      axios.get("/merch/reports/builder/tna_style_order_templates_data", {
         params: {
           buyer: this.fields.tna_buyer,
           type: this.fields.tna_type
@@ -26361,9 +26897,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }).then(function (response) {
         _this2.tna_templates = response.data.templates;
 
-        if (_this2.fields.tna_type === 'Order') {
+        if (_this2.fields.tna_type === "Order") {
           _this2.tna_orders = response.data.orders;
-        } else if (_this2.fields.tna_type === 'Style') {
+        } else if (_this2.fields.tna_type === "Style") {
           _this2.tna_styles = response.data.styles;
         } else {
           _this2.tna_styles = response.data.styles;
@@ -26381,9 +26917,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     getStyleWiseOrderData: function getStyleWiseOrderData() {
       var _this3 = this;
 
-      if (this.fields.tna_type == 'Style & Order') {
+      if (this.fields.tna_type == "Style & Order") {
         this.tna_orders = [];
-        axios.get('/merch/reports/builder/style_wise_order_list', {
+        axios.get("/merch/reports/builder/style_wise_order_list", {
           params: {
             buyer: this.fields.tna_buyer,
             style: this.fields.tna_style
@@ -26399,7 +26935,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     filter: function filter() {
       var data = $.param(this.fields);
 
-      if (this.fields.report_type === 'tna') {
+      if (this.fields.report_type === "tna") {
         if (this.fields.tna_buyer) {
           if (this.fields.tna_type) {
             if (this.fields.tna_template) {
@@ -26411,15 +26947,15 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
                 }
               });
             } else {
-              $.notify('TNA template field value is required', 'error');
+              $.notify("TNA template field value is required", "error");
             }
           } else {
-            $.notify('TNA type field value is required', 'error');
+            $.notify("TNA type field value is required", "error");
           }
         } else {
-          $.notify('Buyer field value is required', 'error');
+          $.notify("Buyer field value is required", "error");
         }
-      } else if (this.fields.report_type === 'load_vs_capacity') {
+      } else if (this.fields.report_type === "load_vs_capacity") {
         if (this.fields.LvCunit) {
           if (this.fields.year) {
             this.reportShow = true;
@@ -26430,22 +26966,42 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
               }
             });
           } else {
-            $.notify('The year field value is required', 'error');
+            $.notify("The year field value is required", "error");
           }
         } else {
-          $.notify('The unit field value is required', 'error');
+          $.notify("The unit field value is required", "error");
         }
-      } else if (this.fields.report_type === 'po_cutting_sheet') {
-        if (this.fields.po_no) {
-          this.reportShow = true;
-          this.$router.push({
-            name: "filterReport",
-            params: {
-              report_type: data
+      } else if (this.fields.report_type === "po_cutting_sheet") {
+        if (this.fields.from_date || this.fields.to_date) {
+          if (this.fields.from_date === "") {
+            $.notify("From date is required", "error");
+          } else if (this.fields.to_date === "") {
+            $.notify("To date is required", "error");
+          } else {
+            if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
+              $.notify("To date must be greater than or equal from date", "error");
+            } else {
+              this.reportShow = true;
+              this.$router.push({
+                name: "filterReport",
+                params: {
+                  report_type: data
+                }
+              });
             }
-          });
+          }
         } else {
-          $.notify('The PO NO field value is required', 'error');
+          if (this.fields.po_no) {
+            this.reportShow = true;
+            this.$router.push({
+              name: "filterReport",
+              params: {
+                report_type: data
+              }
+            });
+          } else {
+            $.notify("Provide PO NO or Delivery field", "error");
+          }
         }
       } else {
         this.reportShow = true;
@@ -26601,7 +27157,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           sl: 17,
           name: "total_ship"
         }];
-        this.getDependentData('buyer');
+        this.getDependentData("buyer");
       } else if (this.fields.report_type === "order_details") {
         this.brandSection = true;
         this.styleSection = true;
@@ -26740,12 +27296,12 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.orderSection = true;
         this.poSection = true;
         this.monthSection = true;
-        this.fields.date_type = 'range';
+        this.fields.date_type = "range";
         this.styles = styles;
         this.orders = orders;
         this.fields.columns = [{
           sl: 1,
-          name: 'unit'
+          name: "unit"
         }, {
           sl: 2,
           name: "order_no"
@@ -26794,7 +27350,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }];
         this.availableColumn = [{
           sl: 1,
-          name: 'unit'
+          name: "unit"
         }, {
           sl: 2,
           name: "order_no"
@@ -26847,10 +27403,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.styles = styles;
         this.orders = orders;
       } else if (this.fields.report_type === "tna") {
-        if (this.tnaType == 'style') {
+        if (this.tnaType == "style") {
           this.styleSection = true;
           this.orderSection = false;
-        } else if (this.tnaType == 'order') {
+        } else if (this.tnaType == "order") {
           this.styleSection = false;
           this.orderSection = true;
         }
@@ -26870,9 +27426,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }
     },
     setToDate: function setToDate() {
-      if (this.fields.from_date && this.fields.to_date) {
+      if (this.fields.from_date === "") {
+        $.notify("From date is required", "error");
+      } else if (this.fields.from_date && this.fields.to_date) {
         if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
-          $.notify('To date must be greater than or equal from date', 'error');
+          $.notify("To date must be greater than or equal from date", "error");
         }
       }
     }
@@ -26891,7 +27449,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.reportChange(); // this.filter();
       // console.log(this.fields);
     } else {
-      this.fields.report_type = this.getType[0]['value'];
+      this.fields.report_type = this.getType[0]["value"];
       this.reportChange();
     }
   }
@@ -26912,18 +27470,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _TrafficLightModal_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TrafficLightModal.vue */ "./resources/js/components/Merch/reports/TrafficLightModal.vue");
 /* harmony import */ var _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TnaFormModal.vue */ "./resources/js/components/Merch/reports/TnaFormModal.vue");
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -29283,8 +29829,8 @@ __webpack_require__.r(__webpack_exports__);
           setTimeout(function () {
             self.getData = response.data; // self.resultData = response.data.data.slice(0, self.dataLimit);
 
-            self.resultData = response.data.data; // console.log(self.getData.view);
-
+            self.resultData = response.data.data;
+            console.log(response.data.data);
             self.loader = false;
             self.dataCount = self.dataLimit;
             self.availableColumnChagne();
@@ -29364,9 +29910,15 @@ __webpack_require__.r(__webpack_exports__);
     },
     totalCapacity: function totalCapacity(item) {
       var totalCapacity = 0;
-      Object.values(item).forEach(function (val) {
-        totalCapacity += parseInt(val);
-      });
+
+      if (typeof item !== "undefined") {
+        Object.values(item).forEach(function (val) {
+          var _parseInt;
+
+          totalCapacity += (_parseInt = parseInt(val)) !== null && _parseInt !== void 0 ? _parseInt : 0;
+        });
+      }
+
       return totalCapacity;
     },
     totalUtlpercentage: function totalUtlpercentage(item) {
@@ -31276,6 +31828,33 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Style-Costing-Report",
@@ -31300,6 +31879,7 @@ __webpack_require__.r(__webpack_exports__);
         mr_cat_item_id: '',
         clr_id: '',
         size: '',
+        color: {},
         supplier: {},
         article: {},
         unit_of_measurement: {},
@@ -31473,6 +32053,13 @@ __webpack_require__.r(__webpack_exports__);
         this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
         this.newItem.mcat_id = item.item.mcat_id;
         this.newItem.item_name = item.item.item_name;
+      }
+    },
+    onSelectedUpdate: function onSelectedUpdate(item) {
+      if (item !== null) {
+        this.upItem.mr_cat_item_id = item.item.mr_cat_item_id;
+        this.upItem.mcat_id = item.item.mcat_id;
+        this.upItem.item_name = item.item.item_name;
       }
     },
     getItemValue: function getItemValue(suggestion) {
@@ -31727,8 +32314,11 @@ __webpack_require__.r(__webpack_exports__);
     avaiColumnChagne: function avaiColumnChagne(k) {
       this.availColumn[k] = this.availColumn[k] === true ? false : true;
     },
-    spOpChange: function spOpChange(k) {
-      return k;
+    spOpChange: function spOpChange(key) {
+      this.fields.spOper[key].uom = this.fields.spOper[key].uom;
+    },
+    styleInfo: function styleInfo() {
+      $("#styleInfoModal").modal('show');
     }
   },
   mounted: function mounted() {
@@ -62474,7 +63064,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n  min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n  width: auto;\r\n  position: absolute;\r\n  z-index: 1;\r\n  height: auto;\r\n  top: 0;\r\n  left: 0;\r\n  display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n  height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n  padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n  z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n  z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n  z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n  z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n  height: 355px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n  height: 278px;\r\n  overflow: auto;\r\n  width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n  background: white;\r\n  border: 1px solid #ccc;\r\n  width: 100%;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  padding: 10px;\r\n  margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n  content: \"*\";\r\n  color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
 
 // exports
 
@@ -152439,13 +153029,19 @@ var render = function () {
                     [
                       _c("div", { staticClass: "iq-header-title w-100" }, [
                         _c(
-                          "h4",
-                          { staticClass: "card-title capitalize inline" },
+                          "a",
+                          { staticClass: "blue", on: { click: _vm.orderInfo } },
                           [
-                            _vm._v(
-                              "\n\t\t                        " +
-                                _vm._s(_vm.data.order.order_code) +
-                                " - Order Costing\n\t\t                    "
+                            _c(
+                              "h4",
+                              { staticClass: "card-title capitalize inline" },
+                              [
+                                _vm._v(
+                                  "\n\t\t                        " +
+                                    _vm._s(_vm.data.order_info.order_code) +
+                                    " - Order Costing\n\t\t                    "
+                                ),
+                              ]
                             ),
                           ]
                         ),
@@ -152504,6 +153100,13 @@ var render = function () {
                                             "a",
                                             {
                                               staticClass: "blue",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  fab.item_description,
+                                              },
                                               on: {
                                                 click: function ($event) {
                                                   return _vm.updateItem(
@@ -152515,26 +153118,33 @@ var render = function () {
                                             },
                                             [_vm._v(_vm._s(fab.item_name))]
                                           ),
-                                          _vm._v(" "),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _vm._v(
+                                            " \n\t\t                                    \t\t" +
+                                              _vm._s(fab.supplier.text) +
+                                              "\n\t\t                                    \t\t"
+                                          ),
                                           _c("br"),
                                           _vm._v(
                                             "\n\t\t                                    \t\t" +
-                                              _vm._s(fab.item_description) +
+                                              _vm._s(fab.article.text) +
                                               "\n\t\t                                    \t"
                                           ),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", [
                                           _vm._v(
-                                            " " +
-                                              _vm._s(fab.supplier.text) +
-                                              " "
+                                            " \n\t\t                                    \t\t" +
+                                              _vm._s(fab.size) +
+                                              "\n\t\t                                    \t\t"
                                           ),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c("td", [
+                                          _c("br"),
                                           _vm._v(
-                                            " " + _vm._s(fab.article.text) + " "
+                                            "\n\t\t                                    \t\t" +
+                                              _vm._s(fab.color.text) +
+                                              "\n\t\t                                    \t"
                                           ),
                                         ]),
                                         _vm._v(" "),
@@ -152687,6 +153297,13 @@ var render = function () {
                                           "a",
                                           {
                                             staticClass: "blue",
+                                            attrs: {
+                                              "data-toggle": "tooltip",
+                                              "data-placement": "top",
+                                              title: "",
+                                              "data-original-title":
+                                                trims.item_description,
+                                            },
                                             on: {
                                               click: function ($event) {
                                                 return _vm.updateItem(
@@ -152698,26 +153315,33 @@ var render = function () {
                                           },
                                           [_vm._v(_vm._s(trims.item_name))]
                                         ),
-                                        _vm._v(" "),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          " \n\t\t                                    \t\t" +
+                                            _vm._s(trims.supplier.text) +
+                                            "\n\t\t                                    \t\t"
+                                        ),
                                         _c("br"),
                                         _vm._v(
                                           "\n\t\t                                    \t\t" +
-                                            _vm._s(trims.item_description) +
+                                            _vm._s(trims.article.text) +
                                             "\n\t\t                                    \t"
                                         ),
                                       ]),
                                       _vm._v(" "),
                                       _c("td", [
                                         _vm._v(
-                                          " " +
-                                            _vm._s(trims.supplier.text) +
-                                            " "
+                                          " \n\t\t                                    \t\t" +
+                                            _vm._s(trims.size) +
+                                            "\n\t\t                                    \t\t"
                                         ),
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("td", [
+                                        _c("br"),
                                         _vm._v(
-                                          " " + _vm._s(trims.article.text) + " "
+                                          "\n\t\t                                    \t\t" +
+                                            _vm._s(trims.color.text) +
+                                            "\n\t\t                                    \t"
                                         ),
                                       ]),
                                       _vm._v(" "),
@@ -152896,72 +153520,83 @@ var render = function () {
                                             "td",
                                             { attrs: { colspan: "2" } },
                                             [
-                                              spo.uom_name !== ""
-                                                ? _c("p", [
-                                                    _vm._v(
-                                                      _vm._s(spo.uom_name)
-                                                    ),
-                                                  ])
-                                                : _c("v-select", {
-                                                    attrs: {
-                                                      options: _vm.data.getUom,
-                                                      label: "measurement_name",
-                                                      reduce: function (
-                                                        measurement_name
-                                                      ) {
-                                                        return measurement_name.measurement_name
-                                                      },
-                                                      placeholder: "Choose...",
-                                                    },
-                                                    scopedSlots: _vm._u(
-                                                      [
-                                                        {
-                                                          key: "option.measurement_name",
-                                                          fn: function (
-                                                            option
-                                                          ) {
-                                                            return [
-                                                              _c(
-                                                                "div",
-                                                                {
-                                                                  staticStyle: {
-                                                                    display:
-                                                                      "flex",
-                                                                    "align-items":
-                                                                      "baseline",
-                                                                  },
-                                                                },
-                                                                [
-                                                                  _c("p", [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        option.measurement_name
-                                                                      )
-                                                                    ),
-                                                                  ]),
-                                                                ]
-                                                              ),
-                                                            ]
-                                                          },
-                                                        },
-                                                      ],
-                                                      null,
-                                                      true
-                                                    ),
-                                                    model: {
+                                              _c(
+                                                "select",
+                                                {
+                                                  directives: [
+                                                    {
+                                                      name: "model",
+                                                      rawName: "v-model",
                                                       value: spo.uom,
-                                                      callback: function ($$v) {
+                                                      expression: "spo.uom",
+                                                    },
+                                                  ],
+                                                  staticClass: "form-control",
+                                                  on: {
+                                                    change: [
+                                                      function ($event) {
+                                                        var $$selectedVal =
+                                                          Array.prototype.filter
+                                                            .call(
+                                                              $event.target
+                                                                .options,
+                                                              function (o) {
+                                                                return o.selected
+                                                              }
+                                                            )
+                                                            .map(function (o) {
+                                                              var val =
+                                                                "_value" in o
+                                                                  ? o._value
+                                                                  : o.value
+                                                              return val
+                                                            })
                                                         _vm.$set(
                                                           spo,
                                                           "uom",
-                                                          $$v
+                                                          $event.target.multiple
+                                                            ? $$selectedVal
+                                                            : $$selectedVal[0]
                                                         )
                                                       },
-                                                      expression: "spo.uom",
-                                                    },
-                                                  }),
-                                            ],
-                                            1
+                                                      function ($event) {
+                                                        return _vm.spOpChange(k)
+                                                      },
+                                                    ],
+                                                  },
+                                                },
+                                                [
+                                                  _c(
+                                                    "option",
+                                                    { attrs: { value: "" } },
+                                                    [_vm._v("Please Select")]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _vm._l(
+                                                    _vm.data.getUom,
+                                                    function (u) {
+                                                      return _c(
+                                                        "option",
+                                                        {
+                                                          domProps: {
+                                                            value:
+                                                              u.measurement_name,
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              u.measurement_name
+                                                            )
+                                                          ),
+                                                        ]
+                                                      )
+                                                    }
+                                                  ),
+                                                ],
+                                                2
+                                              ),
+                                            ]
                                           ),
                                           _vm._v(" "),
                                           _c("td", [
@@ -153964,49 +154599,169 @@ var render = function () {
                               1
                             ),
                             _vm._v(" "),
+                            _vm.newItem.item_name === "Zipper"
+                              ? _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.newItem.garment_size,
+                                          expression: "newItem.garment_size",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: { type: "text" },
+                                      domProps: {
+                                        value: _vm.newItem.garment_size,
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.newItem,
+                                            "garment_size",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "garment-size" } },
+                                      [_vm._v("Garment Size")]
+                                    ),
+                                  ]
+                                )
+                              : _vm._e(),
+                            _vm._v(" "),
+                            _vm.newItem.item_name === "Thread"
+                              ? _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.newItem.tex_count,
+                                          expression: "newItem.tex_count",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: { type: "text" },
+                                      domProps: {
+                                        value: _vm.newItem.tex_count,
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.newItem,
+                                            "tex_count",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "tex-count" } },
+                                      [_vm._v("Tex/Count")]
+                                    ),
+                                  ]
+                                )
+                              : _vm._e(),
+                            _vm._v(" "),
                             _c(
                               "div",
                               { staticClass: "form-group has-float-label" },
                               [
-                                _c("input", {
-                                  directives: [
-                                    {
-                                      name: "model",
-                                      rawName: "v-model",
-                                      value: _vm.newItem.size,
-                                      expression: "newItem.size",
-                                    },
-                                  ],
-                                  staticClass: "form-control",
-                                  attrs: { type: "text" },
-                                  domProps: { value: _vm.newItem.size },
-                                  on: {
-                                    input: function ($event) {
-                                      if ($event.target.composing) {
-                                        return
-                                      }
-                                      _vm.$set(
-                                        _vm.newItem,
-                                        "size",
-                                        $event.target.value
-                                      )
-                                    },
-                                  },
-                                }),
+                                _vm.newItem.item_name === "Thread"
+                                  ? _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.newItem.size,
+                                          expression: "newItem.size",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: { type: "text" },
+                                      domProps: { value: _vm.newItem.size },
+                                      on: {
+                                        input: [
+                                          function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.newItem,
+                                              "size",
+                                              $event.target.value
+                                            )
+                                          },
+                                          function ($event) {
+                                            return _vm.calPerValue("newItem")
+                                          },
+                                        ],
+                                      },
+                                    })
+                                  : _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.newItem.size,
+                                          expression: "newItem.size",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: { type: "text" },
+                                      domProps: { value: _vm.newItem.size },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.newItem,
+                                            "size",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
                                 _vm._v(" "),
                                 _c("label", { attrs: { for: "size" } }, [
-                                  _vm._v(
-                                    _vm._s(
-                                      _vm.categtoryType.category === "1"
-                                        ? "Width"
-                                        : "Size"
-                                    )
-                                  ),
+                                  _vm.categtoryType.category === "1"
+                                    ? _c("span", [_vm._v("Width")])
+                                    : _vm.newItem.item_name === "Zipper"
+                                    ? _c("span", [
+                                        _vm._v("Zipper Measurements"),
+                                      ])
+                                    : _vm.newItem.item_name === "Thread"
+                                    ? _c("span", [
+                                        _vm._v("Tex/Count Length(mtr)"),
+                                      ])
+                                    : _c("span", [_vm._v("Size")]),
                                 ]),
                               ]
                             ),
                             _vm._v(" "),
-                            _vm.categtoryType.category !== "1"
+                            _vm.categtoryType.category !== "1" &&
+                            _vm.newItem.item_name === "Thread"
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -154054,6 +154809,11 @@ var render = function () {
                                     placeholder: "Choose...",
                                     required: "",
                                     id: "item-uom",
+                                  },
+                                  on: {
+                                    input: function ($event) {
+                                      return _vm.calPerValue("newItem")
+                                    },
                                   },
                                   scopedSlots: _vm._u([
                                     {
@@ -154273,6 +155033,54 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "div",
+                              {
+                                staticClass:
+                                  "form-group has-float-label has-required",
+                              },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.newItem.garments_qty,
+                                      expression: "newItem.garments_qty",
+                                    },
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: {
+                                    type: "number",
+                                    id: "garment-qty",
+                                    required: "",
+                                  },
+                                  domProps: { value: _vm.newItem.garments_qty },
+                                  on: {
+                                    input: [
+                                      function ($event) {
+                                        if ($event.target.composing) {
+                                          return
+                                        }
+                                        _vm.$set(
+                                          _vm.newItem,
+                                          "garments_qty",
+                                          $event.target.value
+                                        )
+                                      },
+                                      function ($event) {
+                                        return _vm.calPerValue("newItem")
+                                      },
+                                    ],
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "garment-qty" } }, [
+                                  _vm._v("Garment Qty"),
+                                ]),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
                               { staticClass: "form-group has-float-label" },
                               [
                                 _c("v-select", {
@@ -154482,10 +155290,12 @@ var render = function () {
                     ]),
                   ]),
                   _vm._v(" "),
+                  _c("hr"),
+                  _vm._v(" "),
                   _c("div", { staticClass: "row" }, [
-                    _c("div", { staticClass: "col-sm-6" }),
+                    _c("div", { staticClass: "col-sm-3" }),
                     _vm._v(" "),
-                    _c("div", { staticClass: "col-sm-3" }, [
+                    _c("div", { staticClass: "col-sm-6 pr-0" }, [
                       _c(
                         "div",
                         {
@@ -154495,26 +155305,81 @@ var render = function () {
                           },
                         },
                         [
-                          _c("div", { staticClass: "info-box1" }, [
-                            _c(
-                              "a",
-                              {
-                                staticClass: "number",
-                                attrs: {
-                                  "data-toggle": "tooltip",
-                                  "data-placement": "top",
-                                  title: "",
-                                  "data-original-title": "Total Price",
+                          _c(
+                            "div",
+                            { staticClass: "info-box1 has-float-text" },
+                            [
+                              _c(
+                                "a",
+                                {
+                                  staticClass: "number",
+                                  attrs: {
+                                    "data-toggle": "tooltip",
+                                    "data-placement": "top",
+                                    title: "",
+                                    "data-original-title":
+                                      "Total Required Quantity",
+                                  },
                                 },
-                              },
-                              [_vm._v(_vm._s(_vm.newItem.total))]
-                            ),
-                          ]),
+                                [_vm._v(_vm._s(_vm.newItem.required_qty))]
+                              ),
+                              _vm._v(" "),
+                              _vm.newItem.item_name === "Thread" &&
+                              _vm.newItem.unit_of_measurement
+                                .measurement_name === "Cone"
+                                ? _c("p", [_vm._v("Cone Qty")])
+                                : _c("p", [_vm._v("Required Qty")]),
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            { staticClass: "info-box1 has-float-text" },
+                            [
+                              _c(
+                                "a",
+                                {
+                                  staticClass: "number",
+                                  attrs: {
+                                    "data-toggle": "tooltip",
+                                    "data-placement": "top",
+                                    title: "",
+                                    "data-original-title": "Total Price",
+                                  },
+                                },
+                                [_vm._v(_vm._s(_vm.newItem.total))]
+                              ),
+                              _vm._v(" "),
+                              _c("p", [_vm._v("Total Price")]),
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            { staticClass: "info-box1 has-float-text" },
+                            [
+                              _c(
+                                "a",
+                                {
+                                  staticClass: "number",
+                                  attrs: {
+                                    "data-toggle": "tooltip",
+                                    "data-placement": "top",
+                                    title: "",
+                                    "data-original-title": "Total Value Price",
+                                  },
+                                },
+                                [_vm._v(_vm._s(_vm.newItem.total_value))]
+                              ),
+                              _vm._v(" "),
+                              _c("p", [_vm._v("Total Value")]),
+                            ]
+                          ),
                         ]
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("div", { staticClass: "col-sm-3" }, [
+                    _c("div", { staticClass: "col-sm-3 pl-0" }, [
                       _c(
                         "div",
                         {
@@ -154667,7 +155532,7 @@ var render = function () {
                                     input: function ($event) {
                                       return _vm.onItemChange("upItem")
                                     },
-                                    selected: _vm.onSelected,
+                                    selected: _vm.onSelectedUpdate,
                                   },
                                   scopedSlots: _vm._u([
                                     {
@@ -154931,49 +155796,167 @@ var render = function () {
                               1
                             ),
                             _vm._v(" "),
+                            _vm.upItem.item_name === "Zipper"
+                              ? _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.upItem.garment_size,
+                                          expression: "upItem.garment_size",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: { type: "text" },
+                                      domProps: {
+                                        value: _vm.upItem.garment_size,
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.upItem,
+                                            "garment_size",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "update-garment-size" } },
+                                      [_vm._v("Garment Size")]
+                                    ),
+                                  ]
+                                )
+                              : _vm._e(),
+                            _vm._v(" "),
+                            _vm.upItem.item_name === "Thread"
+                              ? _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.upItem.tex_count,
+                                          expression: "upItem.tex_count",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: { type: "text" },
+                                      domProps: { value: _vm.upItem.tex_count },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.upItem,
+                                            "tex_count",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "update-tex-count" } },
+                                      [_vm._v("Tex/Count")]
+                                    ),
+                                  ]
+                                )
+                              : _vm._e(),
+                            _vm._v(" "),
                             _c(
                               "div",
                               { staticClass: "form-group has-float-label" },
                               [
-                                _c("input", {
-                                  directives: [
-                                    {
-                                      name: "model",
-                                      rawName: "v-model",
-                                      value: _vm.upItem.size,
-                                      expression: "upItem.size",
-                                    },
-                                  ],
-                                  staticClass: "form-control",
-                                  attrs: { type: "text" },
-                                  domProps: { value: _vm.upItem.size },
-                                  on: {
-                                    input: function ($event) {
-                                      if ($event.target.composing) {
-                                        return
-                                      }
-                                      _vm.$set(
-                                        _vm.upItem,
-                                        "size",
-                                        $event.target.value
-                                      )
-                                    },
-                                  },
-                                }),
+                                _vm.upItem.item_name === "Thread"
+                                  ? _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.upItem.size,
+                                          expression: "upItem.size",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: { type: "text" },
+                                      domProps: { value: _vm.upItem.size },
+                                      on: {
+                                        input: [
+                                          function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.upItem,
+                                              "size",
+                                              $event.target.value
+                                            )
+                                          },
+                                          function ($event) {
+                                            return _vm.calPerValue("upItem")
+                                          },
+                                        ],
+                                      },
+                                    })
+                                  : _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.upItem.size,
+                                          expression: "upItem.size",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: { type: "text" },
+                                      domProps: { value: _vm.upItem.size },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.upItem,
+                                            "size",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
                                 _vm._v(" "),
                                 _c("label", { attrs: { for: "size" } }, [
-                                  _vm._v(
-                                    _vm._s(
-                                      _vm.categtoryType.category === "1"
-                                        ? "Width"
-                                        : "Size"
-                                    )
-                                  ),
+                                  _vm.categtoryType.category === "1"
+                                    ? _c("span", [_vm._v("Width")])
+                                    : _vm.upItem.item_name === "Zipper"
+                                    ? _c("span", [
+                                        _vm._v("Zipper Measurements"),
+                                      ])
+                                    : _vm.upItem.item_name === "Thread"
+                                    ? _c("span", [
+                                        _vm._v("Tex/Count Length(mtr)"),
+                                      ])
+                                    : _c("span", [_vm._v("Size")]),
                                 ]),
                               ]
                             ),
                             _vm._v(" "),
-                            _vm.categtoryType.category !== "1"
+                            _vm.categtoryType.category !== "1" &&
+                            _vm.upItem.item_name === "Thread"
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -155021,6 +156004,11 @@ var render = function () {
                                     placeholder: "Choose...",
                                     required: "",
                                     id: "item-update-uom",
+                                  },
+                                  on: {
+                                    input: function ($event) {
+                                      return _vm.calPerValue("upItem")
+                                    },
                                   },
                                   scopedSlots: _vm._u([
                                     {
@@ -155238,6 +156226,56 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "div",
+                              {
+                                staticClass:
+                                  "form-group has-float-label has-required",
+                              },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.upItem.garments_qty,
+                                      expression: "upItem.garments_qty",
+                                    },
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: {
+                                    type: "number",
+                                    id: "update-garment-qty",
+                                    required: "",
+                                  },
+                                  domProps: { value: _vm.upItem.garments_qty },
+                                  on: {
+                                    input: [
+                                      function ($event) {
+                                        if ($event.target.composing) {
+                                          return
+                                        }
+                                        _vm.$set(
+                                          _vm.upItem,
+                                          "garments_qty",
+                                          $event.target.value
+                                        )
+                                      },
+                                      function ($event) {
+                                        return _vm.calPerValue("upItem")
+                                      },
+                                    ],
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c(
+                                  "label",
+                                  { attrs: { for: "update-garment-qty" } },
+                                  [_vm._v("Garments Qty")]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
                               { staticClass: "form-group has-float-label" },
                               [
                                 _c("v-select", {
@@ -155449,9 +156487,9 @@ var render = function () {
                   ]),
                   _vm._v(" "),
                   _c("div", { staticClass: "row" }, [
-                    _c("div", { staticClass: "col-sm-6" }),
+                    _c("div", { staticClass: "col-sm-3" }),
                     _vm._v(" "),
-                    _c("div", { staticClass: "col-sm-3" }, [
+                    _c("div", { staticClass: "col-sm-6 pr-0" }, [
                       _c(
                         "div",
                         {
@@ -155461,26 +156499,80 @@ var render = function () {
                           },
                         },
                         [
-                          _c("div", { staticClass: "info-box1" }, [
-                            _c(
-                              "a",
-                              {
-                                staticClass: "number",
-                                attrs: {
-                                  "data-toggle": "tooltip",
-                                  "data-placement": "top",
-                                  title: "",
-                                  "data-original-title": "Total Price",
+                          _c(
+                            "div",
+                            { staticClass: "info-box1 has-float-text" },
+                            [
+                              _c(
+                                "a",
+                                {
+                                  staticClass: "number",
+                                  attrs: {
+                                    "data-toggle": "tooltip",
+                                    "data-placement": "top",
+                                    title: "",
+                                    "data-original-title": "Total Quantity",
+                                  },
                                 },
-                              },
-                              [_vm._v(_vm._s(_vm.upItem.total))]
-                            ),
-                          ]),
+                                [_vm._v(_vm._s(_vm.upItem.required_qty))]
+                              ),
+                              _vm._v(" "),
+                              _vm.upItem.item_name === "Thread" &&
+                              _vm.upItem.unit_of_measurement
+                                .measurement_name === "Cone"
+                                ? _c("p", [_vm._v("Cone Qty")])
+                                : _c("p", [_vm._v("Required Qty")]),
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            { staticClass: "info-box1 has-float-text" },
+                            [
+                              _c(
+                                "a",
+                                {
+                                  staticClass: "number",
+                                  attrs: {
+                                    "data-toggle": "tooltip",
+                                    "data-placement": "top",
+                                    title: "",
+                                    "data-original-title": "Total Price",
+                                  },
+                                },
+                                [_vm._v(_vm._s(_vm.upItem.total))]
+                              ),
+                              _vm._v(" "),
+                              _c("p", [_vm._v("Total Price")]),
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            { staticClass: "info-box1 has-float-text" },
+                            [
+                              _c(
+                                "a",
+                                {
+                                  staticClass: "number",
+                                  attrs: {
+                                    "data-toggle": "tooltip",
+                                    "data-placement": "top",
+                                    title: "",
+                                    "data-original-title": "Total Value Price",
+                                  },
+                                },
+                                [_vm._v(_vm._s(_vm.upItem.total_value))]
+                              ),
+                              _vm._v(" "),
+                              _c("p", [_vm._v("Total Value")]),
+                            ]
+                          ),
                         ]
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("div", { staticClass: "col-sm-3" }, [
+                    _c("div", { staticClass: "col-sm-3 pl-0" }, [
                       _c(
                         "div",
                         {
@@ -155503,6 +156595,154 @@ var render = function () {
                         ]
                       ),
                     ]),
+                  ]),
+                ]),
+              ]
+            ),
+          ]
+        ),
+      ]
+    ),
+    _vm._v(" "),
+    _c(
+      "div",
+      {
+        staticClass: "modal fade apps-modal apps-data-modal",
+        attrs: {
+          id: "orderInfoModal",
+          tabindex: "-1",
+          role: "dialog",
+          "aria-labelledby": "appsModalLabel",
+          "aria-hidden": "true",
+          "data-backdrop": "false",
+        },
+      },
+      [
+        _c(
+          "div",
+          {
+            staticClass: "modal-dialog modal-dialog-centered",
+            attrs: { role: "document" },
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-content",
+                staticStyle: {
+                  height: "auto",
+                  width: "70%",
+                  "border-radius": "10px",
+                  "min-height": "400px",
+                  border: "1px solid #ccc",
+                  "box-shadow": "1px 1px 0px 0px #ccc",
+                },
+              },
+              [
+                _vm._m(24),
+                _vm._v(" "),
+                _c("div", { staticClass: "content-area p-4" }, [
+                  _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                    _vm._v(
+                      " Order Info - " +
+                        _vm._s(_vm.data.order_info.order_code) +
+                        " "
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("hr"),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "item_section" }, [
+                    _c(
+                      "table",
+                      {
+                        staticClass:
+                          "table custom-font-table detailTable table-bordered",
+                        attrs: {
+                          width: "50%",
+                          cellpadding: "0",
+                          cellspacing: "0",
+                          border: "0",
+                        },
+                      },
+                      [
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Internal Order No :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", { attrs: { id: "order_code" } }, [
+                            _vm._v(_vm._s(_vm.data.order_info.order_code)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Order Quantity :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", { staticClass: "border-0" }, [
+                            _vm._v(_vm._s(_vm.data.order_info.order_qty)),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Buyer :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", { staticClass: "border-0" }, [
+                            _vm._v(_vm._s(_vm.data.order_info.buyer_name)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Reference No :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(_vm._s(_vm.data.order_info.order_ref_no)),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Unit :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(_vm._s(_vm.data.order_info.unit_name)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Delivery Date:"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(
+                              _vm._s(_vm.data.order_info.order_delivery_date)
+                            ),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Season :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(_vm._s(_vm.data.order_info.season_name)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Style No :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(
+                              _vm._s(_vm.data.order_info.style_info.stl_no)
+                            ),
+                          ]),
+                        ]),
+                      ]
+                    ),
                   ]),
                 ]),
               ]
@@ -155539,21 +156779,85 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("thead", [
       _c("tr", [
-        _c("th", { attrs: { width: "2%" } }, [_vm._v(" ")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "2%" },
+          },
+          [_vm._v(" ")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "20%" } }, [_vm._v("Item")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("Item Details")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Supplier")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "20%" },
+          },
+          [_vm._v("Supplier / Article")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Article")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "12%" },
+          },
+          [
+            _vm._v(
+              "\n\t\t                                        \tWidth / Size \n\t\t\t                                        "
+            ),
+            _c("br"),
+            _vm._v(
+              "\n\t\t\t                                        Color / Shade\n\t\t\t                                    "
+            ),
+          ]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Consumption")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("Consumption")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("UOM")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "8%" },
+          },
+          [_vm._v("UOM")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Unit Price")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("Unit Price")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "8%" } }, [_vm._v("Total Price")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "8%" },
+          },
+          [_vm._v("Total Price")]
+        ),
       ]),
     ])
   },
@@ -155758,6 +157062,23 @@ var staticRenderFns = [
     return _c("label", { staticClass: "m-0 fwb", attrs: { for: "" } }, [
       _c("h5", [_vm._v("Optional Column ")]),
     ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close",
+        },
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
   },
 ]
 render._withStripped = true
@@ -159874,41 +161195,106 @@ var render = function () {
                   : _vm._e(),
                 _vm._v(" "),
                 _vm.fields.report_type === "po_cutting_sheet"
-                  ? _c("div", { staticClass: "form-group has-float-label" }, [
-                      _c("input", {
-                        directives: [
-                          {
-                            name: "model",
-                            rawName: "v-model",
-                            value: _vm.fields.delivery_date,
-                            expression: "fields.delivery_date",
-                          },
-                        ],
-                        staticClass: "report_date datepicker form-control",
-                        attrs: {
-                          type: "date",
-                          id: "delivery_date",
-                          placeholder: "Y-m-d",
-                          autocomplete: "off",
-                        },
-                        domProps: { value: _vm.fields.delivery_date },
-                        on: {
-                          input: function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.fields,
-                              "delivery_date",
-                              $event.target.value
-                            )
-                          },
-                        },
-                      }),
-                      _vm._v(" "),
+                  ? _c("div", [
                       _c("label", { attrs: { for: "delivery_date" } }, [
-                        _vm._v("Delivery Date"),
+                        _vm._v("Delivery Date:"),
                       ]),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        { staticClass: "row", attrs: { id: "range-form" } },
+                        [
+                          _c("div", { staticClass: "col" }, [
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.from_date,
+                                      expression: "fields.from_date",
+                                    },
+                                  ],
+                                  staticClass:
+                                    "report_date datepicker form-control",
+                                  attrs: {
+                                    type: "date",
+                                    id: "from_date",
+                                    placeholder: "Y-m-d",
+                                    autocomplete: "off",
+                                  },
+                                  domProps: { value: _vm.fields.from_date },
+                                  on: {
+                                    change: _vm.setFromDate,
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "from_date",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "from_date" } }, [
+                                  _vm._v("From Date"),
+                                ]),
+                              ]
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col" }, [
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.to_date,
+                                      expression: "fields.to_date",
+                                    },
+                                  ],
+                                  staticClass:
+                                    "report_date datepicker form-control",
+                                  attrs: {
+                                    type: "date",
+                                    id: "to_date",
+                                    placeholder: "Y-m-d",
+                                    autocomplete: "off",
+                                  },
+                                  domProps: { value: _vm.fields.to_date },
+                                  on: {
+                                    change: _vm.setToDate,
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "to_date",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "to_date" } }, [
+                                  _vm._v("To Date"),
+                                ]),
+                              ]
+                            ),
+                          ]),
+                        ]
+                      ),
                     ])
                   : _vm._e(),
                 _vm._v(" "),
@@ -159918,10 +161304,6 @@ var render = function () {
                       {
                         staticClass:
                           "form-group has-float-label select-search-group",
-                        class:
-                          _vm.fields.report_type === "po_cutting_sheet"
-                            ? "has-required"
-                            : "",
                       },
                       [
                         _c("input", {
@@ -160452,7 +161834,9 @@ var render = function () {
                               "v-expansion-panel",
                               [
                                 _c("v-expansion-panel-header", [
-                                  _vm._v("Available Column"),
+                                  _vm._v(
+                                    "Available\n                                        Column"
+                                  ),
                                 ]),
                                 _vm._v(" "),
                                 _c(
@@ -160465,7 +161849,7 @@ var render = function () {
                                         {
                                           key: column.sl,
                                           staticClass:
-                                            "\n                                            custom-control\n                                            custom-checkbox\n                                            custom-checkbox-color-check\n                                            pl-5\n                                            ",
+                                            "custom-control custom-checkbox custom-checkbox-color-check pl-5",
                                         },
                                         [
                                           _c("input", {
@@ -161316,7 +162700,6 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            .capacityQty
                                             ? _c("td", [
                                                 _vm._v(
                                                   "\n                                        " +
@@ -161331,7 +162714,6 @@ var render = function () {
                                             : _c("td", [_vm._v("0")]),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            .capacityQty1
                                             ? _c("td", [
                                                 _vm._v(
                                                   "\n                                        " +
@@ -161346,7 +162728,6 @@ var render = function () {
                                             : _c("td", [_vm._v("0")]),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            .capacityQty2
                                             ? _c("td", [
                                                 _vm._v(
                                                   "\n                                        " +
@@ -161361,7 +162742,6 @@ var render = function () {
                                             : _c("td", [_vm._v("0")]),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            .capacityQty3
                                             ? _c("td", [
                                                 _vm._v(
                                                   "\n                                        " +
@@ -162367,23 +163747,19 @@ var render = function () {
                                     ),
                                     _vm._v(" "),
                                     _c(
-                                      "button",
+                                      "a",
                                       {
                                         staticClass:
                                           "btn btn-sm btn-info hidden-print",
-                                        staticStyle: { "font-size": "14px" },
                                         attrs: {
-                                          type: "button",
+                                          href: _vm.urldata,
+                                          target: "_blank",
+                                          id: "excel",
                                           "data-toggle": "tooltip",
                                           "data-placement": "top",
                                           title: "",
                                           "data-original-title":
                                             "Excel Download",
-                                        },
-                                        on: {
-                                          click: function ($event) {
-                                            return _vm.excelDownload()
-                                          },
                                         },
                                       },
                                       [
@@ -167502,17 +168878,19 @@ var render = function () {
                   { staticClass: "iq-card-header d-flex m-0 customize-header" },
                   [
                     _c("div", { staticClass: "iq-header-title w-100" }, [
-                      _c(
-                        "h4",
-                        { staticClass: "card-title capitalize inline" },
-                        [
-                          _vm._v(
-                            "\n\t                        " +
-                              _vm._s(_vm.params.style.stl_no) +
-                              " - Style Costing\n\t                    "
-                          ),
-                        ]
-                      ),
+                      _c("a", { on: { click: _vm.styleInfo } }, [
+                        _c(
+                          "h4",
+                          { staticClass: "card-title capitalize inline" },
+                          [
+                            _vm._v(
+                              "\n\t                        " +
+                                _vm._s(_vm.params.style.stl_no) +
+                                " - Style Costing\n\t                    "
+                            ),
+                          ]
+                        ),
+                      ]),
                     ]),
                   ]
                 ),
@@ -167927,33 +169305,80 @@ var render = function () {
                                       _c("b", [_vm._v(_vm._s(spo.opr_name))]),
                                     ]),
                                     _vm._v(" "),
-                                    _c(
-                                      "td",
-                                      { attrs: { colspan: "2" } },
-                                      [
-                                        _c("v-select", {
-                                          attrs: {
-                                            options: _vm.params.getUom,
-                                            label: "measurement_name",
-                                            reduce: function (
-                                              measurement_name
-                                            ) {
-                                              return measurement_name.measurement_name
+                                    _c("td", { attrs: { colspan: "2" } }, [
+                                      _c(
+                                        "select",
+                                        {
+                                          directives: [
+                                            {
+                                              name: "model",
+                                              rawName: "v-model",
+                                              value: spo.uom,
+                                              expression: "spo.uom",
                                             },
-                                            placeholder: "Choose...",
+                                          ],
+                                          staticClass: "form-control",
+                                          on: {
+                                            change: [
+                                              function ($event) {
+                                                var $$selectedVal =
+                                                  Array.prototype.filter
+                                                    .call(
+                                                      $event.target.options,
+                                                      function (o) {
+                                                        return o.selected
+                                                      }
+                                                    )
+                                                    .map(function (o) {
+                                                      var val =
+                                                        "_value" in o
+                                                          ? o._value
+                                                          : o.value
+                                                      return val
+                                                    })
+                                                _vm.$set(
+                                                  spo,
+                                                  "uom",
+                                                  $event.target.multiple
+                                                    ? $$selectedVal
+                                                    : $$selectedVal[0]
+                                                )
+                                              },
+                                              function ($event) {
+                                                return _vm.spOpChange(k)
+                                              },
+                                            ],
                                           },
-                                          on: { input: _vm.spOpChange },
-                                          model: {
-                                            value: spo.uom,
-                                            callback: function ($$v) {
-                                              _vm.$set(spo, "uom", $$v)
-                                            },
-                                            expression: "spo.uom",
-                                          },
-                                        }),
-                                      ],
-                                      1
-                                    ),
+                                        },
+                                        [
+                                          _c(
+                                            "option",
+                                            { attrs: { value: "" } },
+                                            [_vm._v("Please Select")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm._l(
+                                            _vm.params.getUom,
+                                            function (u) {
+                                              return _c(
+                                                "option",
+                                                {
+                                                  domProps: {
+                                                    value: u.measurement_name,
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(u.measurement_name)
+                                                  ),
+                                                ]
+                                              )
+                                            }
+                                          ),
+                                        ],
+                                        2
+                                      ),
+                                    ]),
                                     _vm._v(" "),
                                     _c("td", [
                                       _c("input", {
@@ -169629,7 +171054,7 @@ var render = function () {
                                     input: function ($event) {
                                       return _vm.onItemChange("upItem")
                                     },
-                                    selected: _vm.onSelected,
+                                    selected: _vm.onSelectedUpdate,
                                   },
                                   scopedSlots: _vm._u([
                                     {
@@ -170473,6 +171898,88 @@ var render = function () {
         ),
       ]
     ),
+    _vm._v(" "),
+    _c(
+      "div",
+      {
+        staticClass: "modal fade apps-modal apps-data-modal",
+        attrs: {
+          id: "styleInfoModal",
+          tabindex: "-1",
+          role: "dialog",
+          "aria-labelledby": "appsModalLabel",
+          "aria-hidden": "true",
+          "data-backdrop": "false",
+        },
+      },
+      [
+        _c(
+          "div",
+          {
+            staticClass: "modal-dialog modal-dialog-centered",
+            attrs: { role: "document" },
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-content",
+                staticStyle: {
+                  height: "auto",
+                  width: "70%",
+                  "border-radius": "10px",
+                  "min-height": "400px",
+                  border: "1px solid #ccc",
+                  "box-shadow": "1px 1px 0px 0px #ccc",
+                },
+              },
+              [
+                _vm._m(24),
+                _vm._v(" "),
+                _c("div", { staticClass: "content-area p-4" }, [
+                  _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                    _vm._v(
+                      " Style Info - " + _vm._s(_vm.params.style.stl_no) + "  "
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c("hr"),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "item_section" }, [
+                    _c(
+                      "table",
+                      {
+                        staticClass:
+                          "table custom-font-table detailTable table-bordered",
+                        attrs: {
+                          width: "50%",
+                          cellpadding: "0",
+                          cellspacing: "0",
+                          border: "0",
+                        },
+                      },
+                      [
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Style No :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", { attrs: { id: "order_code" } }, [
+                            _vm._v(_vm._s(_vm.params.style.stl_no) + " "),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr"),
+                      ]
+                    ),
+                  ]),
+                ]),
+              ]
+            ),
+          ]
+        ),
+      ]
+    ),
   ])
 }
 var staticRenderFns = [
@@ -170503,19 +172010,68 @@ var staticRenderFns = [
       _c("tr", [
         _c("th", { attrs: { width: "2%" } }, [_vm._v(" ")]),
         _vm._v(" "),
-        _c("th", { attrs: { width: "20%" } }, [_vm._v("Item")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "20%" },
+          },
+          [_vm._v("Item")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Supplier")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("Supplier")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Article")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("Article")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Consumption")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("Consumption")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("UOM")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("UOM")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Unit Price")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("Unit Price")]
+        ),
         _vm._v(" "),
-        _c("th", { attrs: { width: "8%" } }, [_vm._v("Total Price")]),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "8%" },
+          },
+          [_vm._v("Total Price")]
+        ),
       ]),
     ])
   },
@@ -170720,6 +172276,23 @@ var staticRenderFns = [
     return _c("label", { staticClass: "m-0 fwb", attrs: { for: "" } }, [
       _c("h5", [_vm._v("Optional Column ")]),
     ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close",
+        },
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
   },
 ]
 render._withStripped = true

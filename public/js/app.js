@@ -24866,6 +24866,10 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'ProformaInvoice',
   props: ['pi_data'],
@@ -157534,6 +157538,10 @@ var render = function () {
                             domProps: { innerHTML: _vm._s(file.icon) },
                           }),
                           _vm._v(" "),
+                          _c("td", { staticClass: "text-left" }, [
+                            _vm._v(_vm._s(file.file_name)),
+                          ]),
+                          _vm._v(" "),
                           _c("td", { staticClass: "text-center" }, [
                             _c(
                               "a",
@@ -157541,7 +157549,13 @@ var render = function () {
                                 staticClass: "btn btn-primary",
                                 attrs: { href: file.file_path, download: "" },
                               },
-                              [_vm._v("Download")]
+                              [
+                                _c("i", {
+                                  staticClass:
+                                    "ace-icon fa fa-download bigger-120",
+                                }),
+                                _vm._v(" Download"),
+                              ]
                             ),
                           ]),
                         ])
@@ -157709,6 +157723,8 @@ var staticRenderFns = [
         _c("th", { staticClass: "text-center" }, [_vm._v("SL")]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("File Type")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("File Name")]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Action")]),
       ]),

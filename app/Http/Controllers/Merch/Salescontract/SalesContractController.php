@@ -307,8 +307,7 @@ class SalesContractController extends Controller
         
                             if ($request->hasfile('upload_sales_contract')) {
                                 foreach ($request->file('upload_sales_contract') as $file) {
-                                    $filOriginalName = $file->getClientOriginalName();
-                                    $fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+                                    $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
                                     $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
                                         if(!is_dir($directory)){
                                                 //Create our directory.

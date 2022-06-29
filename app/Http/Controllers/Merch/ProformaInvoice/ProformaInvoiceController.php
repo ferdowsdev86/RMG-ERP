@@ -435,8 +435,7 @@ class ProformaInvoiceController extends Controller
 
 					if ($request->hasfile('upload_pi')) {
 						foreach ($request->file('upload_pi') as $file) {
-							$filOriginalName = $file->getClientOriginalName();
-							$fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+							$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
 							$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
 								if(!is_dir($directory)){
 										//Create our directory.

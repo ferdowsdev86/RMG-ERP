@@ -247,6 +247,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('bulk-style-no', 'AjaxSearchController@bulkStyleNo');
 	Route::get('ajax-country-port-search', 'AjaxSearchController@port');
 	Route::get('ajax-style-search', 'AjaxSearchController@styleSearch');
+	Route::get('ajax-style-search-with-buyer-brand', 'AjaxSearchController@stlSearchWithR');
 	Route::get('ajax-quick-costing-search', 'AjaxSearchController@templateSearch');
 	Route::get('single-style-search', 'AjaxSearchController@singleStlSearch');
 });

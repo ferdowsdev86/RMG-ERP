@@ -12931,20 +12931,11 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data"],
   created: function created() {
     this.resultData = this.data;
-    console.log(this.resultData);
   },
   methods: {
-    amendQty: function amendQty(values) {
-      console.log(values);
-      return values.reduce(function (total, val) {
-        return total + parseInt(val.order_qty);
-      }, 0);
-    },
-    amendValue: function amendValue(values) {
-      console.log(values);
-      return values.reduce(function (total, val) {
-        return total + parseFloat((val.agent_fob * val.order_qty).toFixed(2));
-      }, 0);
+    getTwoDecimal: function getTwoDecimal(val) {
+      console.log(val);
+      return parseFloat(val).toFixed(2);
     }
   }
 });
@@ -130456,7 +130447,12 @@ var render = function () {
                       ]),
                       _vm._v(" "),
                       _c("td", { staticClass: "border-left-none" }, [
-                        _vm._v(": " + _vm._s(_vm.resultData.total_value)),
+                        _vm._v(
+                          ": " +
+                            _vm._s(
+                              _vm.getTwoDecimal(_vm.resultData.total_value)
+                            )
+                        ),
                       ]),
                       _vm._v(" "),
                       _c("th", { staticClass: "border-right-none" }, [
@@ -130502,7 +130498,12 @@ var render = function () {
                     staticStyle: { border: "none !important" },
                     attrs: { width: "25%" },
                   },
-                  [_vm._v("Contract Value:  " + _vm._s(item.contract_value))]
+                  [
+                    _vm._v(
+                      "Contract Value:  " +
+                        _vm._s(_vm.getTwoDecimal(item.contract_value))
+                    ),
+                  ]
                 ),
                 _vm._v(" "),
                 _c(
@@ -130572,10 +130573,12 @@ var render = function () {
                       _c("tfoot", [
                         _vm._m(2, true),
                         _vm._v(" "),
-                        _c("th", [_vm._v(_vm._s(_vm.amendQty(item.details)))]),
+                        _c("th", [_vm._v(_vm._s(item.contract_qty))]),
                         _vm._v(" "),
                         _c("th", { attrs: { width: "20%" } }, [
-                          _vm._v(_vm._s(_vm.amendValue(item.details))),
+                          _vm._v(
+                            _vm._s(_vm.getTwoDecimal(item.contract_value))
+                          ),
                         ]),
                       ]),
                     ]

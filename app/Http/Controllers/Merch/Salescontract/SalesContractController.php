@@ -9,6 +9,7 @@ use Validator;
 use DataTables;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\MrFile;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
@@ -774,15 +775,10 @@ class SalesContractController extends Controller
             ->get()
             ->groupBy('cm_sales_contract_amend_id');
 
-            $contract_file = DB::table('mr_file')
-            ->where('subject_type','sales_contract')
-            ->where('subject_id',$id)
-            ->get();
-            $fileName= [];
-            foreach($contract_file as $file){
-                $file = explode("-",$file->file);
-                $fileName[] = collect($file)->last();
-            }
+
+            $valeus['subject_id'] = $id;
+            $valeus['subject_type'] = 'sales_contract';
+            $fileName = MrFile::files($valeus);
         $amendData = collect($amend)->map(function($q, $k)use($sales_order){
             $q->details = $sales_order[$q->id]??[];
             return $q;

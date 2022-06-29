@@ -54,13 +54,13 @@ input[type=number]{border:1px solid #d1d1d1;}
             <!-- Display Erro/Success Message -->
             @include('inc/message')
 
-            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/update') }}">
+            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/update') }}" enctype="multipart/form-data">
                 {{ csrf_field() }}
                 <input type="hidden" name="pi_id" value={{$pi_id}}>
                 <!-- 1st ROW -->
                 <div class="row">
 
-					<div class="col-sm-4">
+					<div class="col-sm-3">
 						<div class="panel panel-info">
 							<div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5></div>
 							  <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
@@ -140,13 +140,27 @@ input[type=number]{border:1px solid #d1d1d1;}
                                             <label for="pi_status">PI Status</label>
                                         </div>
                                     </div>
+									<div class="form-group file-zone ">
+
+										<label> Pi Upload </label>
+										<input type="file" name="upload_pi[]" multiple="multiple" id="upload_pi" data-validation="mime size"
+											data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+											data-validation-max-size="1M"
+											data-validation-error-msg-size="You can not upload file larger than 1MB"
+											data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+										<span id="upload_error" class="red"
+											style="display: none; font-size: 14px;">You
+											can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+											<1 MB).</span>
+	
+									</div>
 
 
 							</div>
 						</div>
 					</div>
 
-                    <div class="col-sm-8">
+                    <div class="col-sm-6">
 						<div class="panel panel-info">
 							<div class="panel-heading page-headline-bar"><h5> Booking List</h5></div>
 							<div class="panel-body"
@@ -175,6 +189,33 @@ input[type=number]{border:1px solid #d1d1d1;}
 										@endforeach
 									</tbody>
 								</table>
+							</div>
+						</div>
+					</div>
+					<div class="col-sm-3">
+						<div class="panel panel-info">
+							<div class="panel-heading page-headline-bar"><h5> Pi Files</h5></div>
+							<div class="panel-body"
+								 style="padding-bottom: 20px; padding-top: 20px;max-height: 470px;overflow-y: auto;">
+								{{-- Orders --}}
+								<table class="table table-bordered table-striped">
+									<thead>
+									  <tr>
+										<th>Sl</th>
+										<th>File Name</th>
+									  </tr>
+									  
+									</thead>
+									@foreach ($fileName as $key => $fName)
+									<tbody>
+									  <tr>
+										<td>{{$key+1}}</td>
+										<td>{{$fName}}</td>
+									  </tr>
+									</tbody>
+									
+									@endforeach
+								  </table>
 							</div>
 						</div>
 					</div>

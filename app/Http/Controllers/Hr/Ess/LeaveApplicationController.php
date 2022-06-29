@@ -266,7 +266,7 @@ class LeaveApplicationController extends Controller
 
         $statement = [];
         $statement['stat'] = true;
-        $statement['msg']  = 'This employee already has atteandance at ';
+        $statement['msg']  = 'This employee already has attendance at ';
         foreach ($period as $dt) {
             $check = DB::table($table)
                      ->where('a.as_id',$info->as_id)

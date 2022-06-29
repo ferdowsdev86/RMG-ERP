@@ -792,7 +792,7 @@ class ProformaInvoiceController extends Controller
 		// $orderId = $request->order_id;
 		$buyerId = $request->buyer_id;
 		$supId   = $request->sup_id;
-
+		$booking_no   = $request->booking_no;
 
     	$booked=DB::table('mr_booking as a')
             ->select('a.mr_booking_id',
@@ -821,6 +821,9 @@ class ProformaInvoiceController extends Controller
             ->when($supId != null, function($x)use($supId) {
 			return $x->where('a.mr_supplier_sup_id',$supId);
 				})
+            ->when($booking_no != null, function($x)use($booking_no) {
+			return $x->where('a.mr_booking_id',$booking_no);
+				})
             ->groupBy(['a.mr_booking_id',
             	'b.unit_id',
 				'a.id',
@@ -843,35 +846,89 @@ class ProformaInvoiceController extends Controller
 
 
 
-		$orderListData = DB::table('mr_order_entry')->select([
-			'order_id',
-			'order_code'
-		])
-		->when($unitId, function($query, $unitId) {
-			return $query->where('unit_id',$unitId);
-		})
-		->when($buyerId, function($query, $buyerId) {
-			return $query->where('mr_buyer_b_id',$buyerId);
-		})
-		->pluck('order_code','order_id')
-		->toArray();
-		$orderList = '<option value="">Select Order</option>';
+		// $orderListData = DB::table('mr_order_entry')->select([
+		// 	'order_id',
+		// 	'order_code'
+		// ])
+		// ->when($unitId, function($query, $unitId) {
+		// 	return $query->where('unit_id',$unitId);
+		// })
+		// ->when($buyerId, function($query, $buyerId) {
+		// 	return $query->where('mr_buyer_b_id',$buyerId);
+		// })
+		// ->pluck('order_code','order_id')
+		// ->toArray();
+		// $orderList = '<option value="">Select Order</option>';
 
-		foreach($orderListData as $oId=>$oOrder) {
-			$orderList .= '<option value="'.$oId.'">';
-			$orderList .= $oOrder;
-			$orderList .= '</option>';
-		}
+		// foreach($orderListData as $oId=>$oOrder) {
+		// 	$orderList .= '<option value="'.$oId.'">';
+		// 	$orderList .= $oOrder;
+		// 	$orderList .= '</option>';
+		// }
 
-		// dd($buyerOrderList);
 
-		// return response()->json($bookrequired);
 
 		return view('merch.proforma_invoice.avalible_booking_list_render',
 			compact('booked'))->render();
 
 
 
+	}
+
+	public function get_pi_booking_list($search_booking_no)
+	{
+		$booking_ids = DB::table('mr_booking_masters')->where('mr_booking_id','LIKE',"%{$search_booking_no}%")->pluck('mr_booking_id');
+		return response()->json($booking_ids);
+	}
+
+	public function getBookingOrderList($booking_no)
+	{
+		
+		$booking_master = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->first();
+		if($booking_master){
+			$booked=DB::table('mr_booking as a')
+				->select('a.mr_booking_id',
+					'b.unit_id',
+					'b.mr_buyer_b_id',
+					'a.mr_supplier_sup_id',
+					'a.order_id',
+					'a.mr_order_bom_costing_booking_id',
+					'a.mr_cat_item_mcat_id',
+					'a.mr_cat_item_id',
+					'c.sup_name',
+					'd.item_name',
+					'a.req_qty',
+					'a.delivery_date',
+					'a.id',
+					DB::raw('round(sum(a.booking_qty),2) as total_booked'))
+				->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
+				->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id','c.sup_id')
+				->leftJoin('mr_cat_item as d', 'a.mr_cat_item_id','d.id')
+				->where('a.mr_booking_id',$booking_no)
+				->groupBy(['a.mr_booking_id',
+					'b.unit_id',
+					'a.id',
+					'b.mr_buyer_b_id',
+					'a.mr_supplier_sup_id',
+					'a.order_id',
+					'a.mr_order_bom_costing_booking_id',
+					'a.mr_cat_item_mcat_id',
+					'a.mr_cat_item_id',
+					'c.sup_name',
+					'd.item_name',
+					'a.req_qty',
+					'a.delivery_date'])
+				->get()
+				->toArray();
+				// dd($booked);
+			foreach ($booked as $key1 => $bs) {
+				$bs->balanceqty=($bs->req_qty-$bs->total_booked);
+			}
+			$booking_master->unit_id =  collect($booked)->first()->unit_id;
+			$booking_master->booked = view('merch.proforma_invoice.avalible_booking_list_render',compact('booked'))->render();
+			return collect($booking_master)->all();
+		}
+		
 	}
 
 	public function getBookingItemPi(Request $request)

@@ -162926,31 +162926,6 @@ var render = function () {
                                         }),
                                       ]
                                     ),
-                                    _vm._v(" "),
-                                    _c(
-                                      "a",
-                                      {
-                                        staticClass:
-                                          "btn btn-sm btn-info hidden-print",
-                                        attrs: {
-                                          href:
-                                            _vm.urldata +
-                                            "&po_export=po_wise_excel",
-                                          target: "_blank",
-                                          id: "excel",
-                                          "data-toggle": "tooltip",
-                                          "data-placement": "top",
-                                          title: "",
-                                          "data-original-title":
-                                            "Excel Download",
-                                        },
-                                      },
-                                      [
-                                        _c("i", {
-                                          staticClass: "fa fa-file-excel-o",
-                                        }),
-                                      ]
-                                    ),
                                   ]
                                 ),
                                 _vm._v(" "),

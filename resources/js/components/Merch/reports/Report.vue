@@ -1120,7 +1120,7 @@
                                             ><i class="fa fa-file-excel-o"></i
                                         >
                                         </a>
-                                        <a
+                                        <!-- <a
                                             :href="urldata+'&po_export=po_wise_excel'"
                                             target="_blank"
                                             class="btn btn-sm btn-info hidden-print"
@@ -1131,7 +1131,7 @@
                                             data-original-title="Excel Download"
                                             ><i class="fa fa-file-excel-o"></i
                                         >
-                                        </a>
+                                        </a> -->
                                     </div>
                                     <div
                                         class="col-sm-6"

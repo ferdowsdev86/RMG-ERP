@@ -33,7 +33,11 @@
 
 
     <tbody>
+        @php
 
+        dd($data->unit)
+
+    @endphp
         {{-- @foreach ($data as $item)
             @php
 
@@ -97,7 +101,7 @@
 
             <tr>
 
-                @if (count($item->poList) == 0)
+                @if (count($item) == 0)
                 
                 <td> {{ $item->unit ?? ''}}</td>
                 <td> {{ $item->order_no ?? ''}}</td>
@@ -119,8 +123,8 @@
                 <td>0</td>
                 <td>0</td>
                 <td>0</td>
-                @elseif(count($item->poList) != 0)
-                    @foreach ($item->poList as $po)
+                @elseif(count($item) != 0)
+
                     <td > {{ $item->unit ?? ''}}</td>
                     <td > {{ $item->order_no ?? ''}}</td>
                     <td > {{ $item->file_no ?? '' }}</td>
@@ -141,9 +145,6 @@
                     <td >{{ $po->po_ex_fty ?? 0 }}</td>
                     <td >{{ $po->po_qty ?? 0 }}</td>
                     <td > {{ $item->total_po }}</td>
-                    @endforeach
-
-                    
                 @endif
         @endforeach
 

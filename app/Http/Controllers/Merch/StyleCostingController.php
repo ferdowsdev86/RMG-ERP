@@ -311,6 +311,8 @@ class StyleCostingController extends Controller
             
             $value['operation'] = collect($spOperations)->map(function($q)use($libOperation){
                 $q->opr_name = $libOperation[$q->opr_id]->opr_name??'';
+                $q->style_op_id = $q->opr_id;
+                $q->uom_name = $q->uom;
                 return $q;
             });
 

@@ -100,7 +100,7 @@
 		                            <label for="buyer_id"> Buyer </label>
 
 		                         </div> -->
-								 @if (!$teams->isEmpty())
+								 {{-- @if (!$teams->isEmpty())
 								<div class="form-group has-float-label has-required select-search-group">
 									<select name="mr_team_id" class="form-control capitalize select-search @error('mr_team_id') is-invalid @enderror" id="mr_team_id" required=""  >
 									<option selected="" disabled="" value="">Choose...</option>
@@ -112,7 +112,7 @@
 									</select>
 								<label for="mr_team_id">Team</label>
 								</div>
-								@endif
+								@endif --}}
 
 								<div class="form-group has-float-label has-required select-search-group">
 									<select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
@@ -277,24 +277,21 @@
 		$('#buyer_id, #unit_id, #mr_team_id, #mr_supplier_sup_id').on('change', function() {
 			var buyerId = $('#buyer_id').val();
 			var unitId = $('#unit_id').val();
-			var team_id = $('#mr_team_id').val() ?? '';
-			// var orderId = $('#order_id').val();
+			// var team_id = $('#mr_team_id').val() ?? '';
 			var supId = $('#mr_supplier_sup_id').val();
 			var currentAttrId = $(this).attr('id');
-			// if(currentAttrId == 'buyer_id') {
-			// 	orderId = null;
+
+			// let flag = 0;
+			// @if(count($teams) > 0)
+			// if(buyerId && unitId && team_id) {
+			// 	flag = 1;
 			// }
-			let flag = 0;
-			@if(count($teams) > 0)
-			if(buyerId && unitId && team_id) {
-				flag = 1;
-			}
-			@else   
-			if(buyerId && unitId) {
-				flag=2;
-			}
-			@endif
-			if(flag == 1 || flag == 2) {
+			// @else   
+			// if(buyerId && unitId) {
+			// 	flag=2;
+			// }
+			// @endif
+			// if(flag == 1 || flag == 2) {
 				// order div empty
 			    $("#order_list2").html('');
 			    $("#supplier_order_item_list").html('');
@@ -309,7 +306,7 @@
 					data: {
 						buyer_id: buyerId,
 						unit_id: unitId,
-						team_id:team_id,
+						// team_id:team_id,
 						sup_id: supId
 						// order_id: orderId
 					},
@@ -328,7 +325,7 @@
 						$('#orderSection').removeClass('addBackground');
 					}
 				});
-			}
+			// }
 		});
 
 

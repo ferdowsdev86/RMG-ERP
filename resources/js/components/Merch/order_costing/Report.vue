@@ -1114,6 +1114,7 @@
 	                if(response.data.type === 'success'){
 	                	if(this.fields.type === 'approval'){
 	                		this.data.order.costing_status = '1';
+	                		location.reload();
 	                	}
 	                }
 	            })

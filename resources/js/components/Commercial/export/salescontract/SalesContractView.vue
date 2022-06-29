@@ -24,7 +24,7 @@
                                     <th class="border-right-none margin-right">Contract Source</th>
                                     <td class="border-right-none">: {{resultData.sales.contract_no_by}} </td>
                                     <th class="border-right-none">Contract Value</th>
-                                    <td class="border-left-none">: {{resultData.total_value}}</td>
+                                    <td class="border-left-none">: {{getTwoDecimal(resultData.total_value)}}</td>
                                     <th class="border-right-none"> Contract Issue Date</th>
                                     <td>: 12/06/2022</td>
                                 </tr>
@@ -46,7 +46,7 @@
                             <tr>
                                 <th style="border:none !important;" width="25%">Ammend No:&nbsp;{{item.amend_no}}</th>
                                 <th style="border:none !important;" width="25%">Contract Qty:&nbsp;{{item.contract_qty}}</th>
-                                <th style="border:none !important;" width="25%">Contract Value:&nbsp; {{item.contract_value}}</th>
+                                <th style="border:none !important;" width="25%">Contract Value:&nbsp; {{getTwoDecimal(item.contract_value)}}</th>
                                 <th style="border:none !important;" width="25%">Amend Date:&nbsp;{{item.elc_amend_date}}</th>
                             </tr>
                         </table>
@@ -81,8 +81,8 @@
                                     <tfoot>
                                         <th width="20%" align="right" colspan="2" ><b>Total :</b></th>
 
-                                            <th >{{amendQty(item.details)}}</th>
-                                        <th width="20%">{{amendValue(item.details)}}</th>
+                                            <th >{{item.contract_qty}}</th>
+                                        <th width="20%">{{getTwoDecimal(item.contract_value)}}</th>
                                     
                                     </tfoot>
 		                            
@@ -117,23 +117,14 @@ export default {
 
     created() {
         this.resultData = this.data;
-        console.log(this.resultData);
     },
 
     methods: {
-        amendQty: function (values) {
-            console.log(values)
-            return values.reduce((total, val) => {
-                return total + parseInt(val.order_qty);
-            }, 0);    
-        },
-        amendValue: function (values) {
-            console.log(values)
-            return values.reduce((total, val) => {
-                return total + parseFloat((val.agent_fob*val.order_qty).toFixed(2));
-            }, 0);    
-        },
         
+        getTwoDecimal (val) {
+            console.log(val)
+            return parseFloat(val).toFixed(2);
+        },
     },
 };
 </script>

@@ -639,7 +639,8 @@ class ProformaInvoiceController extends Controller
 							 }
  
 						 }
-			 $q->file_path = url('/').'/'.$q->file;
+						 $q->file_name = collect(explode('-',$q->file))->last();
+							 $q->file_path = url('/').'/'.$q->file;
 					 }
 					 return $q;
 				 });

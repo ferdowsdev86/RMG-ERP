@@ -15142,15 +15142,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SalesContract",
   data: function data() {
@@ -15210,7 +15201,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "PI Date",
         value: "pi_date",
         align: "center",
-        width: '110px',
+        width: "110px",
         filterable: true,
         divider: true
       }, {
@@ -15222,7 +15213,7 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Actions",
         value: "actions",
-        width: '100px',
+        width: "100px",
         align: "center",
         sortable: false,
         divider: true
@@ -136386,42 +136377,22 @@ var render = function () {
                                         "a",
                                         {
                                           staticClass:
-                                            "btn btn-xs btn-primary text-white article-update",
-                                          attrs: { type: "button" },
-                                          on: {
-                                            click: function ($event) {
-                                              _vm.editCurrency(
-                                                item,
-                                                _vm.tableData.indexOf(item)
-                                              )
-                                            },
+                                            "btn btn-xs text-white article-update",
+                                          class: item.file_exists
+                                            ? "btn-success"
+                                            : "btn-secondary",
+                                          attrs: {
+                                            href: item.file_exists
+                                              ? "/commercial/import/pi/pi_download/" +
+                                                item.id
+                                              : "#",
+                                            type: "button",
                                           },
                                         },
                                         [
                                           _c("i", {
                                             staticClass:
-                                              "ace-icon fa fa-pencil bigger-120",
-                                          }),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-danger text-white",
-                                          on: {
-                                            click: function ($event) {
-                                              _vm.deleteCurrency(
-                                                item,
-                                                _vm.tableData.indexOf(item)
-                                              )
-                                            },
-                                          },
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass: "fa fa-trash",
+                                              "ace-icon fa fa-download bigger-120",
                                           }),
                                         ]
                                       ),

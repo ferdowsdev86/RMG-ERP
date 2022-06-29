@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use DB, ACL, DataTables, Auth, Validator;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\File;
+use ZipArchive;
 
 class PiForwardingController extends Controller
 {
@@ -292,6 +294,15 @@ class PiForwardingController extends Controller
 				->orderBy('a.id','DESC')
 				->get();
 
+        $piFile=DB::table('mr_file')->where('subject_type','PI')->groupBy('subject_id')->get();
+
+        $data=collect($data)->map(function ($q) use ($piFile) {
+            $q->file_exists = false;
+            if($piFile->where('subject_id',$q->id)->first()){
+                $q->file_exists = true;
+            }
+            return $q;
+        });
 
          return view ('commercial/import/pi/pi_forwarding_list', compact('data'));
     }
@@ -635,7 +646,27 @@ public function delete($id)
 
 
 }
+public function download($id){
+    $piFiles=DB::table('mr_file')->where('subject_type','PI')->where('subject_id',$id)->get();
 
+    $fileName = 'assets/files/pi/pi.zip';
+    File::delete(public_path($fileName));
+    $zip      = new ZipArchive;
+    if ($zip->open(public_path($fileName), ZipArchive::CREATE) === TRUE) {
+        foreach($piFiles as $key=>$piFile){
+            $filepath = public_path($piFile->file);
+            if(File::exists($filepath)){
+                $zip->addFile($filepath, ($key+1).'-'.last(explode("/",$filepath)));
+            }
+        }
+        $zip->close();
+    }
+    if(File::exists(public_path($fileName))){
+        return response()->download(public_path($fileName));
+    }
+    toastr()->error('File not Found');
+    return back();
+}
 
 
 

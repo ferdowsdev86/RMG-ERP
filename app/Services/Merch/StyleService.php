@@ -451,7 +451,7 @@ class StyleService
                 // color
                 $value['clr_id'] = '';
                 if ($value['color'] != null) {
-                    if (isset($value['color']['id']) && $value['color']['id'] != 0 && $value['color']['id'] != '') {
+                    if (isset($value['color']['id']) && $value['color']['id'] != '') {
                         $value['clr_id'] = $value['color']['id'];
                     }
                 }
@@ -459,7 +459,7 @@ class StyleService
                 // supplier
                 $value['mr_supplier_sup_id'] = '';
                 if ($value['supplier'] != null) {
-                    if (isset($value['supplier']['id']) && $value['supplier']['id'] != 0 && $value['supplier']['id'] != '') {
+                    if (isset($value['supplier']['id']) && $value['supplier']['id'] != '') {
                         $value['mr_supplier_sup_id'] = $value['supplier']['id'];
                     }
                 }
@@ -467,7 +467,7 @@ class StyleService
                 // article
                 $value['mr_article_id'] = '';
                 if ($value['article'] != null) {
-                    if (isset($value['article']['id']) && $value['article']['id'] != 0 && $value['article']['id'] != '') {
+                    if (isset($value['article']['id']) && $value['article']['id'] != '') {
                         $value['mr_article_id'] = $value['article']['id'];
                     }
                 }
@@ -475,11 +475,10 @@ class StyleService
                 // uom
                 $value['uom'] = '';
                 if ($value['unit_of_measurement'] != null) {
-                    if (isset($value['unit_of_measurement']['measurement_name']) && $value['unit_of_measurement']['measurement_name'] != 0 && $value['unit_of_measurement']['measurement_name'] != '') {
+                    if (isset($value['unit_of_measurement']['measurement_name']) && $value['unit_of_measurement']['measurement_name'] != '') {
                         $value['uom'] = $value['unit_of_measurement']['measurement_name'];
                     }
                 }
-
                 $value['sl'] = $key + 1;
                 // $value['precost_value'] = $value['total'];
                 unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty']);

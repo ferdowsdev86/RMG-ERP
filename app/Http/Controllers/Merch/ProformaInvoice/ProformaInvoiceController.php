@@ -614,7 +614,7 @@ class ProformaInvoiceController extends Controller
 			//  dd($buyerList);
 		 	$piMaster = CmPiMaster::with('hr_unit')->find($pi_id);
 
-			 $extensions = ['pdf','docx','csv','xlx','xlsx'];
+			 $extensions = ['pdf','docx','csv','xls','xlsx','.jpg','.jpeg','.png','.svg','.webp'];
 			$pi_files = collect(DB::table('mr_file')->where([
 				'subject_id'=> $pi_id,
 				'subject_type' => 'PI',
@@ -630,7 +630,7 @@ class ProformaInvoiceController extends Controller
 							{
 								$q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
 
-							}elseif ($extension == 'csv' || $extension == 'xlx' || $extension == 'xlsx') 
+							}elseif ($extension == 'csv' || $extension == 'xls' || $extension == 'xlsx') 
 							{
 								$q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
 
@@ -638,6 +638,7 @@ class ProformaInvoiceController extends Controller
 								$q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
 							}
 						}
+						$q->file_path = url('/').'/'.$q->file;
 					}
 					return $q;
 				});
@@ -666,7 +667,7 @@ class ProformaInvoiceController extends Controller
 				$pi_data = new stdClass;
 				$pi_data->pi_master = $piMaster;
 				$pi_data->pi_files = $pi_files;
-				$pi_data->unit_logo = asset($piMaster->hr_unit->hr_unit_logo);
+				$pi_data->unit_logo = url('/').$piMaster->hr_unit->hr_unit_logo;
 				$pi_data->buyer = $buyerList[$piMaster->mr_buyer_b_id] ?? '';
 				$pi_data->supplier = collect($piDetails)->first()->sup_name;
 				$pi_data->pi_details = $piDetails;

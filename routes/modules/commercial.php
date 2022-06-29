@@ -19,7 +19,8 @@ Route::group(['prefix' => 'commercial'], function(){
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
 	Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
-	Route::get('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
+	Route::get('import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
+    Route::get('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
 	Route::get('import/pi/get_order_list', 'Commercial\Import\PI\PiMasterFabricController@getOrderList');
 
 	Route::get('import/pi/get_file_list', 'Commercial\Import\PI\PiMasterFabricController@getFileList');
@@ -848,6 +849,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');
 	Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
+	Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 
 	Route::get('commercial/import/pi/pi_forwarding/cancel_close_info', 'Commercial\Import\PI\PiForwardingController@cancelCloseInfo');
 

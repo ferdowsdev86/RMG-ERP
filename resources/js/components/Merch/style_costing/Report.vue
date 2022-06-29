@@ -1006,6 +1006,7 @@
 	                if(response.data.type === 'success'){
 	                	if(this.fields.type === 'approval'){
 	                		this.params.style.costing_status = '1';
+	                		location.reload();
 	                	}
 	                }
 	            })

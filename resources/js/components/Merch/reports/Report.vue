@@ -342,8 +342,9 @@
 
                                         <td
                                             v-for="(bm, bmkey) in d"
-                                            :key="bmkey"
+                                            :key="bmkey" @click="showOrderDetailsReportModal(u,bm.b_id,b,bm.month)"
                                         >
+
                                             {{ bm.o_qty }}
                                         </td>
 
@@ -804,9 +805,9 @@
                                                         "
                                                     >
                                                         {{
-                                                            resultData.totalRes[
+                                                            parseFloat(resultData.totalRes[
                                                                 yearmonth
-                                                            ].totalsah
+                                                            ].totalsah).toFixed(2)
                                                         }}
                                                     </div>
                                                     <div v-else>0</div>
@@ -2823,6 +2824,10 @@ export default {
             }
             return totalUtlpercentage;
         },
+
+        showOrderDetailsReportModal(unit,buyer_id,buyer_name,month_year=null){
+            console.log(unit,buyer_id,buyer_name,month_year);
+        },
         //end Capacity Utilization
         //start Load Vs Capacity
         yearMonth(yearmonth) {
@@ -2900,7 +2905,7 @@ export default {
                 total_order_sah =
                     this.resultData.totalOrder[yermon].totalOrderSah ?? "";
             }
-            return total_order_sah;
+            return parseFloat(total_order_sah).toFixed(2);
         },
         cssgenerator(balance) {
             var css = "text-align:center;";

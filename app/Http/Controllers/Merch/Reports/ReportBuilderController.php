@@ -984,7 +984,7 @@ class ReportBuilderController extends Controller
                 THEN  'CEIL'
                 ELSE o.company
             END AS unit"),
-        'po.mbm_order as order_no',
+        'po.mbm_order as order_no','o.erp_id',
         'po.mbm_order',
         'o.byr as buyer',
         'b.erp_id as b_id',

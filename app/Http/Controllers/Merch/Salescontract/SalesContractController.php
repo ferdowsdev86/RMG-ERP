@@ -9,6 +9,7 @@ use Validator;
 use DataTables;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\MrFile;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
@@ -307,8 +308,7 @@ class SalesContractController extends Controller
         
                             if ($request->hasfile('upload_sales_contract')) {
                                 foreach ($request->file('upload_sales_contract') as $file) {
-                                    $filOriginalName = $file->getClientOriginalName();
-                                    $fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+                                    $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
                                     $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
                                         if(!is_dir($directory)){
                                                 //Create our directory.
@@ -775,21 +775,24 @@ class SalesContractController extends Controller
             ->get()
             ->groupBy('cm_sales_contract_amend_id');
 
+
+            $valeus['subject_id'] = $id;
+            $valeus['subject_type'] = 'sales_contract';
+            $fileName = MrFile::files($valeus);
         $amendData = collect($amend)->map(function($q, $k)use($sales_order){
             $q->details = $sales_order[$q->id]??[];
             return $q;
         });
 
-        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value'));
+        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value','fileName'));
     }
 
     //amendment store
     public function amendmentStore(Request $request)
     {
-        // dd($request->all());
         $validator = Validator::make($request->all(), [
-            'total_amend_qty' => 'required|max:45',
-            'total_amend_value' => 'required|max:45',
+            'total_contract_qty' => 'required|max:45',
+            'total_contract_value' => 'required|max:45',
             // 'con_id' => 'required|max:11',
         ]);
 
@@ -801,7 +804,14 @@ class SalesContractController extends Controller
             //  dd($request->all());
             DB::beginTransaction();
             try {
+                if(isset($request->total_amend_qty)){
+                    $contract_qty = $request->total_amend_qty;
+                    $contract_value = $request->total_amend_value;
 
+                }else{
+                    $contract_qty = $request->total_contract_qty;
+                    $contract_value = $request->total_contract_value;
+                }
                 if(isset($request->is_amend) && $request->is_amend == 1){
                     $previous_amend_no = SalesContractAmend::where('cm_sales_contract_id', $request->con_id)
                         ->value(DB::raw('max(amend_no)'));
@@ -809,8 +819,8 @@ class SalesContractController extends Controller
 
                     $amend->amend_no = $previous_amend_no + 1;
                     $amend->elc_amend_date = date('Y-m-d');
-                    $amend->contract_qty = $request->total_amend_qty;
-                    $amend->contract_value = $request->total_amend_value;
+                    $amend->contract_qty = $contract_qty;
+                    $amend->contract_value = $contract_value;
                     $amend->cm_sales_contract_id = $request->con_id;
                     $amend->expire_date = $request->exp_date;
                     $amend->created_by = auth()->user()->id;
@@ -836,8 +846,8 @@ class SalesContractController extends Controller
                     toastr()->success('Amendment Add Successfully');
 
                 }else{
-                    $amend_qty =  $request->total_amend_qty;
-                    $amend_value = $request->total_amend_value;
+                    $amend_qty =  $contract_qty;
+                    $amend_value = $contract_value;
 
 
                     $amend = SalesContractAmend::findOrFail($request->amendment_id);
@@ -846,6 +856,33 @@ class SalesContractController extends Controller
                     $amend->updated_by = auth()->user()->id;
 
                     $amend->save();
+
+                    if($amend->save()){
+                        if(isset($request->upload_sales_contract)){
+        
+                            if ($request->hasfile('upload_sales_contract')) {
+                                foreach ($request->file('upload_sales_contract') as $file) {
+                                    $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
+                                    $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
+                                        if(!is_dir($directory)){
+                                                //Create our directory.
+                                                mkdir($directory, 755, true);
+                                            }
+                                        $file->move(public_path($directory), $fileFullName);
+                                    $dataName[] = $directory.$fileFullName;
+                                }
+                            }
+                            
+                            for($i=0; $i < count($dataName); $i++){
+                                DB::table('mr_file')->insert([
+                                    'subject_id'=>$request->con_id,
+                                    'subject_type' => 'sales_contract',
+                                    'file'=>$dataName[$i],
+                                    ]);
+                            }
+        
+                        }
+                    }
 
                     if (!empty($request->order_id)) {
                         //delete previous data

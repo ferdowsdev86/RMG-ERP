@@ -205,13 +205,6 @@ class sampleRequisitionController extends Controller
 
     public function list()
     {
-
-        // $splreqlist=SampleRequisition::all();
-        // return ($splreqlist);
-
-        // $reqlist=DB::select('select buyer,style ,prd_type_name Product,gmt_name Garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date from v_style_requisition');
-        // dd($reqlist);
-
         return view('merch/sample/sample_requisition_list');
     }
 
@@ -246,7 +239,6 @@ class sampleRequisitionController extends Controller
                 $q->smp_id='SMP-'.$q->req_id;
                 return $q;
             });
-            // $data = DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition where deleted_at is null ORDER BY req_id DESC');
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('style', function ($data) {
@@ -308,10 +300,8 @@ class sampleRequisitionController extends Controller
     {
         $id = $request->id;
 
-        // dd($id);
         $data['req_data'] = DB::table('mr_sample_requisition')->where('req_id', $id)->first();
         $req = DB::table('mr_sample_requisition')->where('req_id', $id)->first();
-        // dd($req);
         $data['unit']     = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
         $data['buyer']     = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
         $data['productType']  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
@@ -321,14 +311,10 @@ class sampleRequisitionController extends Controller
         $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
         $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name', 'sample_id');
         $data['style'] = collect(DB::Select('call mrf_style("' . $req->buyer . '")'))->pluck('stl_no', 'stl_id')->toArray();
-        // dd($data['style']);
         $data['season'] = collect(DB::Select('call mrf_season("' . $req->buyer . '")'))->pluck('se_name', 'se_id')->toArray();
-        // $data['supplier'] = collect(DB::Select('call mrf_supplier'))->pluck('sup_name', 'sup_id')->toArray();
         $data['supplier'] = collect(supplier_by_id())->pluck('sup_name', 'sup_id')->toArray();
 
-        // $data['artical']=collect(DB::Select('call mrf_artical("'.$req->supplier.'")'))->pluck('art_name','id')->toArray();
         $data['artical'] = DB::table('mr_article')->pluck('art_name', 'id')->toArray();
-        // dd($artical);
         $data['sample_man'] = DB::table('hr_as_basic_info as spl')
             ->select('spl.as_name', 'spl.associate_id')
             ->whereIn('spl.as_designation_id', array(
@@ -342,13 +328,11 @@ class sampleRequisitionController extends Controller
                 '465'
             ))
             ->pluck('as_name', 'associate_id');
-        // dd($req);
 
 
         //Selected Wash Type Show
         $data['selectedWahsData'] = '';
         $selectedWashes = explode(',', $req->wash);
-        // dd($selectedWashes);
         $tr_end1           = 0;
         $data['selectedWahsData'] .= '<table class="table table-bordered" style="margin-bottom:0px;  display: table;">';
         $data['selectedWahsData'] .= '<tbody>';
@@ -356,9 +340,6 @@ class sampleRequisitionController extends Controller
         foreach ($selectedWashes as $k => $selW) {
             $wname = DB::table('mr_wash_type')->where('id', $selW)->first()->wash_name ?? '';
 
-            // $wname=DB::table('mr_wash_type')->where('id',$selW)->pluck('wash_name','id');
-            // dd($wname->wash_name);
-            // $tr_end1 = $k+1;
             $data['selectedWahsData'] .= '<td style="border-bottom: 1px solid lightgray;">' . ($wname) . '</td>';
             $data['selectedWahsData'] .= '<input class="washType" type="hidden" name="wash[]" value="' . $selW . '"></input>';
 
@@ -369,60 +350,29 @@ class sampleRequisitionController extends Controller
         $data['selectedWahsData'] .= '</tbody>';
         $data['selectedWahsData'] .= '</table>';
 
-        // dd($request->id);
-        // select Sizegroup
-        // $sz =DB::table('sample_req_size as a')
-        //          ->leftJoin('mr_product_size as b','a.size_id','b.id')
-        //          ->where('a.sql_req_id',$request->id)
-        //          ->pluck('size_qty','b.mr_product_pallete_name');
-        // dd($req->style);
+
         $allsz = DB::table('mr_stl_size_group as a')
-            // ->select('b.id','c.size_qty')
             ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
             ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
             ->leftJoin('mr_sample_requisition as d', 'd.req_id', 'c.sql_req_id')
-            // ->where('c.sql_req_id',$id)
             ->where('a.mr_style_stl_id', $req->style)
-            // ->get();
-            // ->pluck('c.size_qty','b.mr_product_pallete_name');
             ->pluck('b.mr_product_pallete_name', 'b.id');
 
         $sz = DB::table('mr_stl_size_group as a')
-            // ->select('c.size_qty')
             ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
             ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
             ->where('c.sql_req_id', $id)
             ->where('a.mr_style_stl_id', $req->style)
-            // ->get();
             ->pluck('c.size_qty', 'b.id')->toArray();
-
-
-        // dd($allsz,$sz);
-
-        // $data['requsitsize'] = DB::table('mr_stl_size_group as a')
-        // // ->select('b.id','c.size_qty')
-        // ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
-        // ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
-        // ->where('c.sql_req_id', $id)
-        // ->pluck('c.size_qty', 'b.mr_product_pallete_name');
-// dd($data['requsitsize'],$sz);
-
 
         $data['sizeGroupDatatoShow'] = view('merch/sample/sample_requisition_size_edit', compact('sz', 'allsz'))->render();
 
-        // $data['sizeGroupDatatoShow']=
-
-
-        // dd($data);
         return view('merch/sample/sample_requisition_edit', $data);
     }
 
     // Sample requisition update
     public function splupdate(Request $request, $id)
     {
-        // dd(auth()->user()->associate_id);
-        // return $request->all();
-        // dd($request->all());
         DB::beginTransaction();
         try {
 
@@ -468,10 +418,6 @@ class sampleRequisitionController extends Controller
                         'size_qty' => $i
                     ]);
             }
-            // insert
-            // dd($getSampleSize, $currentValue, $insertSize, $deleteSize);
-
-            // DB::table('sample_req_size')->whereIn('')
 
             $sampleStyle = '';
             $splWash = '';
@@ -484,7 +430,6 @@ class sampleRequisitionController extends Controller
                 $splWash = implode(',', $request->wash);
             }
             DB::table('mr_sample_requisition')
-                // ->where('id', $request->id)
                 ->where('req_id', $id)
                 ->update([
                     'buyer' => $request->buyer,
@@ -511,23 +456,16 @@ class sampleRequisitionController extends Controller
                 ]);
 
 
-            // $lastid = DB::getPdo()->lastInsertId();
 
-            // dd($request->size_val);
-            // $d = [];
             if (isset($request->size_val)) {
                 foreach ($request->size_val as $key => $value) {
-                    // $d[] =$value;
-                    // dd($value);
-                    // if(!empty($value[0])){
+
                     if ($value != null || $value != 0) {
-                        // dd($value);
                         DB::table('sample_req_size')
                             ->where('sql_req_id', $id)
                             ->where('size_id', $key)
                             ->update([
                                 'size_qty' => $value,
-                                // 'size_qty' => implode('',$value),
                                 'size_id' => $key,
                                 'sql_req_id' => $id
                             ]);
@@ -539,9 +477,7 @@ class sampleRequisitionController extends Controller
             DB::commit();
 
             toastr()->success('Successfully Saved');
-            // return back()->with('success', 'Successfully added');
             return redirect('merch/sample/sample_requisition_list');
-            // return back();
         } catch (\Exception $e) {
             DB::rollback();
             toastr()->error($e->getMessage());
@@ -552,11 +488,6 @@ class sampleRequisitionController extends Controller
     {
 
         try {
-
-            // DB::table('store_receive')
-            //  // ->where('id', $request->id)
-            //  ->where('id',$id)
-            //  ->delete();
             $delete = SampleRequisition::where('req_id', $request->id)->delete();
             toastr()->success('Successfully dalete');
             return back();
@@ -569,19 +500,12 @@ class sampleRequisitionController extends Controller
     public function splreqview(Request $request, $id)
     {
 
-        // dd($request);
         $data = [];
         $data['id'] = $id;
         $data['unit'] = DB::table('mr_sample_requisition as a')->select('b.hr_unit_name')
             ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
             ->where('a.req_id', $id)
             ->first();
-        // dd($data['unit']);
-
-
-
-        // $data['splview'] = DB::table('v_style_requisition')->where('req_id', $id)->first();
-
         $data['splview'] =DB::table('mr_sample_requisition as a')
         ->join('mr_buyer as b','a.buyer','b.b_id')
         ->leftJoin('mr_sample_type as c','a.sample_type','c.sample_id')
@@ -597,7 +521,6 @@ class sampleRequisitionController extends Controller
         ->select('b.b_name AS buyer', 'd.stl_no AS style', 'a.style_code AS style_code', 'a.description AS style_description', 'c.sample_name AS sample_name', 'e.prd_type_name AS prd_type_name', 'f.gmt_name AS gmt_name', 'g.se_name AS session', 'a.product_category AS product_category', 'a.color AS color', 'a.size AS size', 'h.sup_name AS suppplier', 'i.art_name AS artical', 'i.construction AS construction', 'i.composition AS composition', 'a.wash AS wash', 'a.quantity AS quantity', 'a.send_date AS send_date', 'a.requisition_date AS requisition_date', 'a.test_send_date AS test_send_date', 'a.test_status AS test_status', 'a.req_id AS req_id', 'a.sample_man_name AS sample_man', 'a.entry_user AS entry_user', 'j.hr_unit_name AS hr_unit_name', 'a.deleted_at AS deleted_at')->first();
 
         $data['requsitsize'] = DB::table('mr_stl_size_group as a')
-            // ->select('b.id','c.size_qty')
             ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
             ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
             ->where('c.sql_req_id', $id)
@@ -611,7 +534,6 @@ class sampleRequisitionController extends Controller
         /// BOM single view add /////////////
         $stylebom_id = $data['stl']->stl_id;
 
-        // dd($data['stl']);
         $data['stylebom_id'] = $stylebom_id;
         $data['style'] = DB::table("mr_style AS s")
             ->select(
@@ -640,7 +562,6 @@ class sampleRequisitionController extends Controller
             ->leftJoin("mr_season AS se", "se.se_id", "=", "s.mr_season_se_id")
             ->where("s.stl_id", $stylebom_id)
             ->first();
-        //dd($style);exit;
 
         $data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id', $stylebom_id)->get();
 
@@ -650,7 +571,8 @@ class sampleRequisitionController extends Controller
             ->leftJoin("mr_sample_type AS st", "st.sample_id", "ss.sample_id")
             ->where("ss.stl_id", $stylebom_id)
             ->first();
-
+        $selW = explode(',', $data['splview']->wash);
+        $data['wname'] = DB::table('mr_wash_type')->whereIn('id', $selW)->pluck('wash_name')?? null;
         //operations
 
         $data['operations'] = DB::table("mr_style_operation_n_cost AS oc")
@@ -683,31 +605,11 @@ class sampleRequisitionController extends Controller
             ->get()
             ->groupBy('mcat_name');
 
-
-
-
-
-
-
-        //dd($styleCatMcats);exit;
-
-
-
-        // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
-
         $styleImages = [];
 
-        // if(isset($request->export)){
-        //     $filename = 'Style-Bom';
-        //     $filename .= '.xlsx';
-        //     return Excel::download(new StyleBomExport($data), $filename);
-        // }
 
-        // dd($data['samples']);
-        // $data['BomRender']= view('merch/sample/splreq_style_bom_single_view', $data)->render();
         $data['BomRender'] = view('merch/sample/sampal_bom_add', $data)->render();
-        //dd($data['BomRender']);
-        /// END BOM single view ////////////
+
 
 
 
@@ -717,14 +619,11 @@ class sampleRequisitionController extends Controller
             return Excel::download(new SampleExport($data), $filename);
         }
 
-        // Return view('merch/sample/sample_requisition_view',compact('id','unit','splview','spl_man','styleImages','stl'));
         return view('merch/sample/sample_requisition_view', $data);
     }
 
     public function consumption(Request $request)
     {
-        // return($request->all());
-        // $data=DB::table('v_stl_sample_requisition')->where('stl_id',$request->mr_style)->first();
         $data = DB::table('mr_style')
             ->select('unit_id', 'mr_buyer_b_id', 'stl_id', 'stl_no', 'mr_brand_br_id', 'stl_product_name', 'prd_type_id', 'gmt_id', 'stl_smv', 'gender', 'mr_season_se_id', 'stl_year', 'stl_img_link', 'techpack')
             ->where('stl_id', $request->mr_style)->first();
@@ -735,9 +634,7 @@ class sampleRequisitionController extends Controller
                 ->leftjoin('mr_wash_type as z', 'z.id', 'p.mr_wash_type_id')
                 ->where('p.mr_style_stl_id', $request->mr_style)
                 ->pluck('wash_name', 'mr_wash_type_id');
-            // pluck returens {value, key}
-            /* $req = DB::table('mr_stl_wash_type as p')
-                ->where('p.mr_style_stl_id',$request->mr_style)->get();*/
+
             $data->product_size = DB::table('mr_stl_size_group as a')
                 ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
                 ->where('a.mr_style_stl_id', $request->mr_style)
@@ -1071,14 +968,7 @@ class sampleRequisitionController extends Controller
                 return null;
             })->filter();
 
-            // foreach ($users as $user) {
-            //     $notification_data = [];
-            //     $notification_data['sample']=$type.' SMP-'.$req_id;
-            //     $notification_data['stage']=$stage;
-            //     $notification_data['message']=$message;
-            //     $notification_data['notifiable_type']='Sample Created';
-            //     $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
-            // }
+
 
         }else{
             $user_ids=[];
@@ -1095,14 +985,7 @@ class sampleRequisitionController extends Controller
             $users=[];
             if(count($user_ids)!=0){
                 $users = User::whereIn('id', $user_ids)->get();
-                // foreach ($users as $user) {
-                //     $notification_data = [];
-                //     $notification_data['sample']=$type.' SMP-'.$req_id;
-                //     $notification_data['stage']=$stage;
-                //     $notification_data['message']=$message;
-                //     $notification_data['notifiable_type']='Sample Created';
-                //     $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
-                // }
+
             }
         }
         if(count($users)!=0){

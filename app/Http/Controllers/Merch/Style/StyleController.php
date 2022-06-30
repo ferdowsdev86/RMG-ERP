@@ -35,7 +35,7 @@ use DB;
 use Illuminate\Http\Request;
 use Image;
 use Response;
-use Validator;
+use Validator, stdClass;
 
 class StyleController extends Controller
 {
@@ -2491,7 +2491,7 @@ $id_on=$styleId;
                 ->first();
 
             //style bom information
-            $styleCatMcats = DB::table("mr_stl_bom_n_costing")
+            $styleCatMcats = collect(DB::table("mr_stl_bom_n_costing")
                 ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
                 ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
                 ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
@@ -2500,14 +2500,16 @@ $id_on=$styleId;
                 ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
                 ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
                 ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-                ->get()
-                ->groupBy('mcat_name');
-          
+                ->get())
+                ->groupBy('mcat_name')->map(function($q){
+                    $category = collect($q)->groupBy('item_name')->map(function($i){
+                        $item = collect($i);
+                        return $item;
+                    })->all();
+                    return $category;
 
-          
+                });
 
-           
-            //dd($styleCatMcats);exit;
             $special_operations = DB::table("mr_style_operation_n_cost AS oc")
                 ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
                 ->where("oc.mr_style_stl_id", $stylebom_id)
@@ -2526,8 +2528,7 @@ $id_on=$styleId;
 
             $styleImages = [];
 
-           
-        
+          // dd($styleCatMcats);
             return view('merch.style.style_profile_test', compact(
                 "style",
                 "samples",

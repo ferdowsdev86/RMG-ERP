@@ -165,6 +165,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
 
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
+	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
 
 	//Sales Contract Amendment routes by MATI
 	Route::get('commercial/export/sales_contract/amendment/{id}','Commercial\Export\Salescontract\SalesContractController@amendmentForm');
@@ -889,7 +890,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	//--EXPORT-Sales Contract
 
-	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
+	
 
 	//file profile
 

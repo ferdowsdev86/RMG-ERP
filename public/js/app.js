@@ -12934,7 +12934,6 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     getTwoDecimal: function getTwoDecimal(val) {
-      console.log(val);
       return parseFloat(val).toFixed(2);
     }
   }
@@ -130559,36 +130558,27 @@ var render = function () {
                       _c(
                         "tbody",
                         _vm._l(item.details, function (order) {
-                          return _c(
-                            "tr",
-                            {
-                              staticClass: "edit_rows",
-                              attrs: { id: order.mr_order_entry_order_id },
-                            },
-                            [
-                              _c("td", { attrs: { width: "20%" } }, [
-                                _vm._v(_vm._s(order.order_code)),
-                              ]),
-                              _vm._v(" "),
-                              _c("td", { attrs: { width: "20%" } }, [
-                                _vm._v(_vm._s(order.agent_fob)),
-                              ]),
-                              _vm._v(" "),
-                              _c("td", { attrs: { width: "20%" } }, [
-                                _vm._v(_vm._s(order.order_qty)),
-                              ]),
-                              _vm._v(" "),
-                              _c("td", { attrs: { width: "20%" } }, [
-                                _vm._v(
-                                  _vm._s(
-                                    (order.agent_fob * order.order_qty).toFixed(
-                                      2
-                                    )
-                                  )
-                                ),
-                              ]),
-                            ]
-                          )
+                          return _c("tr", { staticClass: "edit_rows" }, [
+                            _c("td", { attrs: { width: "20%" } }, [
+                              _vm._v(_vm._s(order.order_code)),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", { attrs: { width: "20%" } }, [
+                              _vm._v(_vm._s(order.agent_fob)),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", { attrs: { width: "20%" } }, [
+                              _vm._v(_vm._s(order.order_qty)),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", { attrs: { width: "20%" } }, [
+                              _vm._v(
+                                _vm._s(
+                                  (order.agent_fob * order.order_qty).toFixed(2)
+                                )
+                              ),
+                            ]),
+                          ])
                         }),
                         0
                       ),

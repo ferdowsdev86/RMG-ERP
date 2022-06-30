@@ -24,8 +24,17 @@ class MrFile extends Model
             $fileName= [];
             foreach($contract_file as $cfile){
                 $file = explode("-",$cfile->file);
-                $fileName[$cfile->id] = collect($file)->last();
+                $fileExtension = explode(".",$cfile->file);
+                $fileData = [
+                    'id' => $cfile->id,
+                    'url' => $cfile->file,
+                    'name' => end($file),
+                    'extension' => end($fileExtension)
+                ];
+               
+                $fileName[] = $fileData;
             }
+
             return $fileName;
     }
 }

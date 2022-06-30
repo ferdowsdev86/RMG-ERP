@@ -181,8 +181,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 										<tr>
 											@foreach ($fileName as $key => $fName)
 											@php
-												$ext = explode(".",$fName);
-												$ext = end($ext);
+												$ext = $fName['extension'];
 												switch ($ext) {
 													case 'pdf':
 													$fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
@@ -199,7 +198,13 @@ input[type=number]{border:1px solid #d1d1d1;}
 													}
 											@endphp
 											
-											<td class="" data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$fName}}"><i class="{{$fileClass}}"></i><a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$key}})"  class="fa fa-times"></a></td>
+											<td class="">
+												<a href="{{ asset($fName['url']) }}" target="blank" data-toggle="tooltip" data-placement="bottom" title="" data-original-title="{{$fName['name']}}">
+													<i class="{{$fileClass}}"></i>
+												</a>
+												<a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$fName['id']}})"  class="fa fa-times">
+												</a>
+											</td>
 											  
 											@endforeach
 										</tr>

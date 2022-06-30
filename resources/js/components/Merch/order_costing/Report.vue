@@ -22,11 +22,11 @@
 	                	<div class="row" >
 	                    	<div class="col-8 br-1">
 	                    		<div class="cost_making">
-	                    			<table class="table table-bordered table-hover table-fixed table-head">
+	                    			<table class="table table-bordered table-hover table-fixed table-head item-table-head">
 	                            		<thead>
 		                                    <tr>
 		                                        <th style="vertical-align: middle;" width="2%">&nbsp;</th>
-		                                        <th style="vertical-align: middle;" width="10%">Item Details</th>
+		                                        <th style="vertical-align: middle;" width="10%">Item</th>
 		                                        <th style="vertical-align: middle;" width="20%">Supplier / Article</th>
 		                                        <th style="vertical-align: middle;" width="12%">
 		                                        	Width / Size 
@@ -41,7 +41,8 @@
 		                                </thead>
 		                                <tbody>
 		                                    <tr class="type-active">
-		                                    	<td colspan="8"> <h4 class="capilize">Fabric</h4> </td>
+		                                    	<td colspan="7"> <h4 class="capilize">Fabric</h4> </td>
+		                                    	<td class="text-left fwb">{{ fields.summary.fabric_bom }}</td>
 		                                    </tr>
 		                                    <tr v-for="fab,k in fields.fabric_bom">
 		                                    	<td>
@@ -83,12 +84,13 @@
 		                                    	<td></td>
 		                                    </tr>
 		                                </tbody>
-		                                <tbody>
+		                                <tbody class="trims_cost_area">
 		                                    <tr class="type-active">
-		                                    	<td colspan="8"> <h4 class="capilize">Trims</h4> </td>
+		                                    	<td colspan="7"> <h4 class="capilize">Trims</h4> </td>
+		                                    	<td class="text-left fwb">{{ fields.summary.trims_bom }}</td>
 		                                    </tr>
 		                                </tbody>
-		                                <tbody class="tbody-fixed-report">
+		                                <tbody class="tbody-fixed-report " >
 		                                    <tr v-for="trims,k in fields.trims_bom">
 		                                    	<td>
 		                                    		<button class="btn btn-sm btn-outline-danger" @click="removeRow('trims_bom', trims)"><i class="ace-icon fa fa-trash"></i></button>
@@ -159,13 +161,6 @@
 		                                    	<td colspan="2"><b>{{ spo.opr_name }}</b></td>
 		                                    	<td colspan="2">
 		                                    		
-		                                    		<!-- <v-select :options="data.getUom" label="measurement_name" :reduce="measurement_name => measurement_name.measurement_name" placeholder="Choose..." v-model="spo.uom">
-				                                        <template slot="option.measurement_name" slot-scope="option">
-				                                          <div style="display: flex; align-items: baseline">
-				                                            <p>{{ option.measurement_name }}</p>
-				                                          </div>
-				                                        </template>
-				                                    </v-select> -->
 				                                    <select v-model="spo.uom" class="form-control" @change="spOpChange(k)">
 													    <option value="">Please Select</option>
 													    <option v-for="u in data.getUom" v-bind:value="u.measurement_name">{{ u.measurement_name }}</option>
@@ -1206,7 +1201,7 @@
         	        }
     }
 </script>
-<style>
+<style scoped>
 	.type-active {
 	    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
 	    color: #000;
@@ -1254,7 +1249,18 @@
     	overflow-y: auto !important;
     }
     .cost_making{
-    	height: calc(100vh - 150px);
+    	height: calc(100vh - 305px);
     	overflow: auto;
+    }
+    .trims_cost_area tr td{
+    	background: white;
+	    position: sticky;
+	    top: 50px;
+	    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+	    color: #000;
+	    z-index: 1;
+    }
+    .table.item-table-head th {
+    	background: #eaeaea;
     }
 </style>

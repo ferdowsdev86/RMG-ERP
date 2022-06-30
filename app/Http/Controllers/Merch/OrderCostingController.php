@@ -110,7 +110,7 @@ class OrderCostingController extends Controller
                         $color->id = $q->clr_id;
                         $color->text = $getColor[$q->clr_id]->clr_name??'';
                     }
-                    $q->item_name = $items[$q->mr_cat_item_id]->item_name;
+                    $q->item_name = $items[$q->mr_cat_item_id]->item_name??'';
                     $q->supplier = $supplier;
                     $q->article = $article;
                     $q->color = $color;

@@ -130481,7 +130481,12 @@ var render = function () {
                         _vm._v(" Contract Issue Date"),
                       ]),
                       _vm._v(" "),
-                      _c("td", [_vm._v(": 12/06/2022")]),
+                      _c("td", [
+                        _vm._v(
+                          ": " +
+                            _vm._s(_vm.resultData.sales.contract_issue_date)
+                        ),
+                      ]),
                     ]),
                   ]),
                 ]),

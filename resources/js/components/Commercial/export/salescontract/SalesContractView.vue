@@ -26,7 +26,7 @@
                                     <th class="border-right-none">Contract Value</th>
                                     <td class="border-left-none">: {{getTwoDecimal(resultData.total_value)}}</td>
                                     <th class="border-right-none"> Contract Issue Date</th>
-                                    <td>: 12/06/2022</td>
+                                    <td >: {{resultData.sales.contract_issue_date}}</td>
                                 </tr>
                                 
                             </table>

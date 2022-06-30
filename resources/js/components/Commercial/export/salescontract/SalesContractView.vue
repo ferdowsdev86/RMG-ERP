@@ -26,7 +26,7 @@
                                     <th class="border-right-none">Contract Value</th>
                                     <td class="border-left-none">: {{getTwoDecimal(resultData.total_value)}}</td>
                                     <th class="border-right-none"> Contract Issue Date</th>
-                                    <td>: 12/06/2022</td>
+                                    <td >: {{resultData.sales.contract_issue_date}}</td>
                                 </tr>
                                 
                             </table>
@@ -69,7 +69,7 @@
 		                            <tbody >
                                         
                                         
-                                          <tr v-for="order in item.details" class="edit_rows" :id="order.mr_order_entry_order_id">
+                                          <tr v-for="order in item.details" class="edit_rows">
                                             <td width="20%">{{order.order_code}}</td>
                                             <td width="20%">{{order.agent_fob}}</td>
                                             <td width="20%">{{order.order_qty}}</td>
@@ -122,7 +122,6 @@ export default {
     methods: {
         
         getTwoDecimal (val) {
-            console.log(val)
             return parseFloat(val).toFixed(2);
         },
     },

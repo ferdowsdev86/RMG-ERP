@@ -1123,11 +1123,11 @@
                                         <!-- <a
                                             :href="urldata+'&po_export=po_wise_excel'"
                                             target="_blank"
-                                            class="btn btn-sm btn-info hidden-print"
+                                            class="btn btn-sm btn-success hidden-print"
                                             id="excel"
                                             data-toggle="tooltip"
                                             data-placement="top"
-                                            title=""
+                                            title="Download Powise"
                                             data-original-title="Excel Download"
                                             ><i class="fa fa-file-excel-o"></i
                                         >
@@ -1204,7 +1204,7 @@
                                                 v-for="(
                                                     item, itemIndex
                                                 ) in resultData"
-                                                
+
                                             >
                                                 <template
                                                     v-if="
@@ -2977,14 +2977,14 @@ export default {
             }
             var totalOrderSah = this.totalOrderSah(yearmonth);
             balance = totalsah - totalOrderSah;
-            return balance;
+            return parseFloat(balance).toFixed(2);
         },
         SahBalanceCSS(yearmonth) {
             var balance = this.SahBalanceCalculation(yearmonth);
             return this.cssgenerator(balance);
         },
         SahBalanceData(yearmonth) {
-            var balance = this.SahBalanceCalculation(yearmonth).toFixed(2);
+            var balance = parseFloat(this.SahBalanceCalculation(yearmonth)).toFixed(2);
             return this.balanceReplace(balance);
         },
         //end Load Vs Capacity

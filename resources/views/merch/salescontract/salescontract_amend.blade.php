@@ -103,12 +103,12 @@
                                             <label for="total_contract_qty" > Contract Qty: </label>
                                       </div>
                                       <div class="form-group has-float-label has-required">
-                                            <input type="text" name="total_contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" />
+                                            <input type="text" name="total_contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" readonly/>
                                             <label for="total_contract_value" > Contract Value: </label>
                                       </div>
     
                                       <div class="form-group has-float-label has-required">
-                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control datepicker"  readonly=/>
+                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control" value="{{$sales->contract_issue_date}}" readonly=/>
                                           <label for="elc_date" > Contract Issue Date: </label>
                                       </div>
                                       
@@ -167,8 +167,7 @@
                                             <tr>
                                               @foreach ($fileName as $key => $fName)
                                               @php
-                                                $ext = explode(".",$fName);
-                                                $ext = end($ext);
+                                                $ext = $fName['extension'];
                                                 switch ($ext) {
                                                   case 'pdf':
                                                   $fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
@@ -185,7 +184,13 @@
                                                   }
                                               @endphp
                                               
-                                              <td class="" data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$fName}}"><i class="{{$fileClass}}"></i><a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$key}})"  class="fa fa-times"></a></td>
+                                              <td class="">
+                                                <a href="{{ asset($fName['url']) }}" target="blank" data-toggle="tooltip" data-placement="bottom" title="" data-original-title="{{$fName['name']}}">
+                                                  <i class="{{$fileClass}}"></i>
+                                                </a>
+                                                <a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$fName['id']}})"  class="fa fa-times">
+                                                </a>
+                                              </td>
                                                 
                                               @endforeach
                                             </tr>

@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Compliance;
 
 use App\Http\Controllers\Controller;
-use App\Models\Compliance\ComplianceItemModel;
-use App\Models\Compliance\ComplianceMasterModel;
-use Cache;
-use DB;
 use Illuminate\Http\Request;
-use Validator;
+use DB, Cache, Validator;
+use App\Models\Compliance\ComplianceMasterModel;
+
+use App\Models\Compliance\ComplianceCategoryModel;
+use App\Models\Compliance\ComplianceSubCategoryModel;
+use App\Models\Compliance\ComplianceItemModel;
 
 class MasterController extends Controller
 {
@@ -34,32 +35,30 @@ class MasterController extends Controller
 
     public function complianceMaster()
     {
-        $unit = DB::table('hr_unit')->get();
-        $item = ComplianceItemModel::get();
+        $unit = DB::table("hr_unit")->get();
+        $item = DB::table("compliance_item_models")->get();
+        $master_report = ComplianceMasterModel::with("item")
+            ->orderBy("id", "desc")
+            ->get();
 
-        $master_report = ComplianceMasterModel::with('item')->orderBy('id', 'desc')->get();
-        $currentDate = date("Y/m/d");
-        $past_three_date = Date('Y/m/d', strtotime('-3 days'));
-        collect($master_report)->map(function ($q) use ($currentDate, $past_three_date) {
-            $q->expiry_date = date('Y/m/d', strtotime($q->expiry_date));
-            $q->expiry_date_background = false;
-            if ($q->expiry_date >= $past_three_date && $q->expiry_date <= $currentDate) {
-                $q->expiry_date_background = true;
-            }
-            return $q;
-        });
-
-        return view('compliance.master', compact('unit', 'item', 'master_report'));
+        return view(
+            "compliance.master",
+            compact("unit", "item", "master_report")
+        );
     }
 
     public function complianceItemListSearch(Request $request)
     {
+        $master = ComplianceMasterModel::whereIn('unit',$request->unit)->pluck('item_id');
 
-        $master = ComplianceMasterModel::where('unit', $request->unit)->pluck('item_id');
+        $item = ComplianceItemModel::whereIn("id", $master)->orderBy("id", "desc")->distinct()->get();
 
-
-        return ComplianceItemModel::whereIn('id', $master)->get();
-
+        $sub_category = collect(ComplianceSubCategoryModel::get());
+        collect($item)->map(function($q) use($sub_category){
+            $q->category=$sub_category->where('id',$q->sub_category_id)->last()->sub_category_name ??null;
+            return $q;
+        });
+        return $item;
 
 
     }
@@ -72,31 +71,25 @@ class MasterController extends Controller
      */
     public function store(Request $request)
     {
-
-
-
         $input = json_decode($request->fields);
 
-
-        $data['type'] = 'error';
+        $data["type"] = "error";
 
         $validator = Validator::make(collect($input)->all(), [
-            'unit' => 'required',
-            'item_id' => 'required',
-            'renewal_data' => 'required',
-
+            "unit" => "required",
+            "item" => "required",
+            "renewal_data" => "required",
         ]);
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
-                $data['message'][] = $message;
+                $data["message"][] = $message;
             }
             return $data;
         }
 
         // DB::beginTransaction();
         try {
-            // dd($request->all());
             $ComplianceMasterModel = new ComplianceMasterModel();
             $ComplianceMasterModel->unit = $input->unit;
             $ComplianceMasterModel->item_id = $input->item_id;
@@ -105,14 +98,22 @@ class MasterController extends Controller
             $ComplianceMasterModel->status = $input->status;
             $ComplianceMasterModel->remarks = $input->remarks;
 
-            $ComplianceMasterModel->extension = $input->remarks;
-
-            if ($request->hasFile('file1')) {
-                $filename = pathinfo($request->file1->getClientOriginalName(), PATHINFO_FILENAME);
+            if ($request->hasFile("file1")) {
+                $filename = pathinfo(
+                    $request->file1->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                );
                 $extension = $request->file1->getClientOriginalExtension();
-                $ComplianceMasterModel->extension = $extension;
-                $fileNameToStore = $ComplianceMasterModel->unit . $ComplianceMasterModel->item_id . '.' . $extension;
-                $request->file1->storeAs('fileUploadMasterReport', $fileNameToStore, 'public');
+                $fileNameToStore =
+                    $ComplianceMasterModel->unit .
+                    $ComplianceMasterModel->item .
+                    "." .
+                    $extension;
+                $request->file1->storeAs(
+                    "fileUploadMasterReport",
+                    $fileNameToStore,
+                    "public"
+                );
                 $ComplianceMasterModel->file = $fileNameToStore;
                 ///return $fileNameToStore;
             }
@@ -120,22 +121,38 @@ class MasterController extends Controller
             $ComplianceMasterModel->created_by = auth()->user()->id;
             $ComplianceMasterModel->save();
 
+            if ($request->hasFile("file1")) {
+                $filename = pathinfo(
+                    $request->file1->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                );
+                $extension = $request->file1->getClientOriginalExtension();
+                $fileNameToStore =
+                    $ComplianceMasterModel->id . "." . $extension;
+                $request->file1->storeAs(
+                    "fileUploadMasterReport",
+                    $fileNameToStore,
+                    "public"
+                );
+            }
+
             $last_id = $ComplianceMasterModel->id;
 
             $this->logFileWrite("Item Saved", $last_id);
-            Cache::forget('store_item_by_id');
-            $data['type'] = 'success';
-            $data['message'] = 'Successfully Created';
+            Cache::forget("store_item_by_id");
+            $data["type"] = "success";
+            $data["message"] = "Successfully Created";
 
-            $data['value'] = ComplianceMasterModel::with('item')->findOrFail($last_id);
+            $data["value"] = ComplianceMasterModel::with("item")->findOrFail(
+                $last_id
+            );
             //DB::commit();
             return response($data);
         } catch (\Exception $e) {
             //  DB::rollback();
-            $data['message'] = $e->getMessage();
+            $data["message"] = $e->getMessage();
             return response($data);
         }
-
     }
 
     /**
@@ -151,11 +168,32 @@ class MasterController extends Controller
 
     public function masterData(Request $request)
     {
+        $master = ComplianceMasterModel::where("item_id", $request->item_id)
+            ->when(!empty($request->unit), function ($query) use ($request) {
+                return $query->whereIn('unit', $request->unit);
+            })
+            ->distinct()->get();
 
-        // return ComplianceMasterModel::with('item')-where('item_id',$request->item)->where('unit',$request->unit)->get();
+        $item_ids=$master->pluck('item_id');
 
-        return $master = ComplianceMasterModel::where('item_id', $request->item)->where('unit', $request->unit)->get();
+        $item = ComplianceItemModel::whereIn('id',$item_ids)->get();
 
+        $sub_category_ids = $item->pluck('sub_category_id');
+
+        $sub_category = collect(ComplianceSubCategoryModel::whereIn('id',$sub_category_ids)->get());
+
+        collect($item)->map(function($q) use($sub_category){
+            $q->sub_category=$sub_category->where('id',$q->sub_category_id)->last()->sub_category_name ??null;
+            return $q;
+        });
+
+        collect($master)->map(function($q) use($item){
+            $q->sub_category=$item->where('id',$q->item_id)->first()->sub_category;
+            $q->item_name=$item->where('id',$q->item_id)->first()->name;
+            return $q;
+        });
+
+        return $master;
     }
 
     /**
@@ -178,21 +216,28 @@ class MasterController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $data['type'] = 'error';
+        $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [
-            'unit' => "required",
+            "unit" => "required",
         ]);
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
-                $data['message'][] = $message;
+                $data["message"][] = $message;
             }
             return $data;
         } else {
-            $check_sub_category_name = ComplianceMasterModel::where('id', '!=', $id)->where('unit', $request->unit)->where('item_id', $request->item_id)->first();
+            $check_sub_category_name = ComplianceMasterModel::where(
+                "id",
+                "!=",
+                $id
+            )
+                ->where("unit", $request->unit)
+                ->where("item", $request->item)
+                ->first();
             if ($check_sub_category_name) {
-                $data['message'][] = 'Unit Name Already exist!';
+                $data["message"][] = "Unit Name Already exist!";
                 return $data;
             }
         }
@@ -209,60 +254,50 @@ class MasterController extends Controller
 
             $this->logFileWrite("Master Updated", $id);
 
-            $data['type'] = 'success';
-            $data['message'] = 'Successfully Updated';
-            $data['value'] = ComplianceMasterModel::with('item')->findOrFail($complianceMasterModel->id);
+            $data["type"] = "success";
+            $data["message"] = "Successfully Updated";
+            $data["value"] = ComplianceMasterModel::with("item")->findOrFail(
+                $complianceMasterModel->id
+            );
             return response($data);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+            $data["message"] = $e->getMessage();
             return response($data);
         }
     }
 
     public function mbmUnit(Request $request)
     {
-
-        return $data = ComplianceMasterModel::where('item', $request->item_name)->whereIn('unit', $request->unit)->get();
-
+        return $data = ComplianceMasterModel::where("item", $request->item_name)
+            ->whereIn("unit", $request->unit)
+            ->get();
     }
 
     public function fileUpload(Request $request)
     {
-
-        if ($request->hasFile('file1')) {
-            $filename = pathinfo($request->file1->getClientOriginalName(), PATHINFO_FILENAME);
+        if ($request->hasFile("file1")) {
+            $filename = pathinfo(
+                $request->file1->getClientOriginalName(),
+                PATHINFO_FILENAME
+            );
             $extension = $request->file1->getClientOriginalExtension();
-            $fileNameToStore = $request->id . '.' . $extension;
-            $request->file1->storeAs('fileUploadMasterReport', $fileNameToStore, 'public');
+            $fileNameToStore = $request->id . "." . $extension;
+            $request->file1->storeAs(
+                "fileUploadMasterReport",
+                $fileNameToStore,
+                "public"
+            );
         }
-
     }
 
     public function complianceReport()
     {
+        $item = ComplianceItemModel::with("sub_category")
+            ->orderBy("id", "desc")
+            ->get();
+        $unit = DB::table("hr_unit")->get();
 
-        $item = ComplianceItemModel::with('sub_category')->orderBy('id', 'desc')->get();
-        $unit = DB::table('hr_unit')->get();
-
-        //$item = ComplianceItemModel::get();
-
-        //return $item;
-
-        //dd($item);
-        //foreach($item as $items){
-
-        // return $items->sub_category->category->category_name;
-
-        //}
-
-        // ComplianceItemModel
-
-        //return  $comments = ComplianceCategoryModel::get();
-
-        // return  $comments = ComplianceCategoryModel::find(1)->sub_category;
-
-        return view('compliance.report', compact('item', 'unit'));
-
+        return view("compliance.report", compact("item", "unit"));
     }
 
     /**
@@ -273,15 +308,15 @@ class MasterController extends Controller
      */
     public function destroy($id)
     {
-        $data['type'] = 'error';
+        $data["type"] = "error";
         try {
             $item = ComplianceMasterModel::findOrFail($id);
             $item->delete();
-            $data['type'] = 'success';
-            $data['message'] = 'Successfully Deleted';
+            $data["type"] = "success";
+            $data["message"] = "Successfully Deleted";
             return response($data);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+            $data["message"] = $e->getMessage();
             return response($data);
         }
     }

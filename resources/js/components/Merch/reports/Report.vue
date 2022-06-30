@@ -257,65 +257,129 @@
                     <td class="text-left">{{ b }}</td>
                     <td class="empty-cell"></td>
 
-                    <td v-for="(bm, bmkey) in d" :key="bmkey">
-                      {{ bm.o_qty }}
-                    </td>
+                                        <td
+                                            v-for="(bm, bmkey) in d"
+                                            :key="bmkey" @click="showOrderDetailsReportModal(u,bm.b_id,b,bm.month)"
+                                        >
 
-                    <td class="empty-cell"></td>
-                    <td>
-                      {{ resultData.byrTotal[u][b].bTotal }}
-                    </td>
-                  </tr>
-                  <tr class="table-warning text-center">
-                    <td class="text-left">TOTAL PLACED</td>
-                    <td class="empty-cell"></td>
-                    <td v-for="(m, mkey) in resultData.months" :key="mkey">
-                      {{ resultData.byrmnthtot[u][m].o_qty }}
-                    </td>
-                    <td class="empty-cell"></td>
-                    <td v-html="combainTotal(resultData.byrTotal[u])"></td>
-                  </tr>
-                  <tr class="text-center table-info">
-                    <td class="text-left">TOTAL CAPACITY</td>
-                    <td class="empty-cell"></td>
-                    <td v-if="resultData.capacityReserv1[u]">
-                      {{ resultData.capacityReserv1[u].capacityQty }}
-                    </td>
-                    <td v-else>0</td>
-                    <td v-if="resultData.capacityReserv1[u]">
-                      {{ resultData.capacityReserv1[u].capacityQty1 }}
-                    </td>
-                    <td v-else>0</td>
-                    <td v-if="resultData.capacityReserv1[u]">
-                      {{ resultData.capacityReserv1[u].capacityQty2 }}
-                    </td>
-                    <td v-else>0</td>
-                    <td v-if="resultData.capacityReserv1[u]">
-                      {{ resultData.capacityReserv1[u].capacityQty3 }}
-                    </td>
-                    <td v-else>0</td>
-                    <td class="empty-cell"></td>
-                    <td
-                      v-html="totalCapacity(resultData.capacityReserv1[u])"
-                    ></td>
-                  </tr>
-                  <tr class="text-center text-dark table-yellow bg-yellow">
-                    <td class="text-left">CAPACITY UTILISED</td>
-                    <td class="empty-cell"></td>
-                    <td v-for="(m, mkey) in resultData.months" :key="mkey">
-                      {{ resultData.capUtilize[u][m]["capUtz"] }}
-                      %
-                    </td>
-                    <td class="empty-cell"></td>
-                    <td v-html="totalUtlpercentage(u)"></td>
-                  </tr>
-                  <tr>
-                    <td colspan="4" class="empty-cell">
-                      <br />
-                    </td>
-                  </tr>
-                </template>
-              </table>
+                                            {{ bm.o_qty }}
+                                        </td>
+
+                                        <td class="empty-cell"></td>
+                                        <td @click="showOrderDetailsReportModal(u,d[0].b_id,b)">
+                                            {{
+                                                resultData.byrTotal[u][b].bTotal
+                                            }}
+                                        </td>
+                                    </tr>
+                                    <tr class="table-warning text-center">
+                                        <td class="text-left">TOTAL PLACED</td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                        >
+                                            {{
+                                                resultData.byrmnthtot[u][m]
+                                                    .o_qty
+                                            }}
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-html="
+                                                combainTotal(
+                                                    resultData.byrTotal[u]
+                                                )
+                                            "
+                                        ></td>
+                                    </tr>
+                                    <tr class="text-center table-info">
+                                        <td class="text-left">
+                                            TOTAL CAPACITY
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-if="resultData.capacityReserv1[u]"
+                                        >
+                                            {{
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty
+                                            }}
+                                        </td>
+                                        <td v-else>0</td>
+                                        <td
+                                            v-if="resultData.capacityReserv1[u]"
+                                        >
+                                            {{
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty1
+                                            }}
+                                        </td>
+                                        <td v-else>0</td>
+                                        <td
+                                            v-if="resultData.capacityReserv1[u]"
+                                        >
+                                            {{
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty2
+                                            }}
+                                        </td>
+                                        <td v-else>0</td>
+                                        <td
+                                            v-if="resultData.capacityReserv1[u]"
+                                        >
+                                            {{
+                                                resultData.capacityReserv1[u]
+                                                    .capacityQty3
+                                            }}
+                                        </td>
+                                        <td v-else>0</td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-html="
+                                                totalCapacity(
+                                                    resultData.capacityReserv1[
+                                                        u
+                                                    ]
+                                                )
+                                            "
+                                        ></td>
+                                    </tr>
+                                    <tr
+                                        class="text-center text-dark table-yellow bg-yellow"
+                                    >
+                                        <td class="text-left">
+                                            CAPACITY UTILISED
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                        >
+                                            {{
+                                                resultData.capUtilize[u][m][
+                                                    "capUtz"
+                                                ]
+                                            }}
+                                            %
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td v-html="totalUtlpercentage(u)"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="empty-cell">
+                                            <br />
+                                        </td>
+                                    </tr>
+                                </template>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
           </div>
         </div>
@@ -505,85 +569,169 @@
                     </th>
                   </tr>
 
-                  <!-- now show monthly amount  -->
-                  <template v-for="(reservation, yearmonth) in resultData.data">
-                    <template v-if="typeof yearmonth !== 'undefined'">
-                      <tr>
-                        <td
-                          v-html="yearMonth(yearmonth)"
-                          rowspan="3"
-                          style="font-weight: bold"
-                        ></td>
-                        <td style="font-weight: bold">Reserve&nbsp;:</td>
-                        <td
-                          v-for="(buyer, byr) in resultData.buyers"
-                          :key="byr"
-                          style="text-align: center"
-                        >
-                          <div v-if="reservation[buyer]">
-                            {{ reservation[buyer].total_res_qty }}
-                          </div>
-                          <div v-else>0</div>
-                        </td>
-                        <td
-                          style="
-                            font-weight: bold;
-                            color: red;
-                            text-align: center;
-                          "
-                        >
-                          <div v-if="resultData.totalRes[yearmonth]">
-                            {{ resultData.totalRes[yearmonth].totalQty }}
-                          </div>
-                          <div v-else>0</div>
-                        </td>
-                        <td
-                          rowspan="3"
-                          style="text-align: center; font-weight: bold"
-                        >
-                          <div v-if="resultData.total_capacity.quantity">
-                            {{ resultData.total_capacity.quantity }}
-                          </div>
-                          <div v-else>0</div>
-                        </td>
-                        <td
-                          v-html="capacityUtilised(yearmonth)"
-                          rowspan="3"
-                          style="text-align: center; font-weight: bold"
-                        ></td>
-                        <td
-                          style="
-                            font-weight: bold;
-                            color: red;
-                            text-align: center;
-                          "
-                        >
-                          <div v-if="resultData.totalRes[yearmonth]">
-                            {{ resultData.totalRes[yearmonth].totalsah }}
-                          </div>
-                          <div v-else>0</div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="font-weight: bold">Placed&nbsp;:</td>
-                        <td
-                          v-for="(buyer, byr) in resultData.buyers"
-                          :key="byr"
-                          style="text-align: center"
-                        >
-                          <div v-html="buyOrder(buyer, yearmonth)"></div>
-                        </td>
-                        <td
-                          style="
-                            font-weight: bold;
-                            color: red;
-                            text-align: center;
-                          "
-                        >
-                          <div v-if="resultData.totalRes[yearmonth]">
-                            <div v-html="totalBuyOrder(yearmonth)"></div>
-                          </div>
-                        </td>
+                                    <!-- now show monthly amount  -->
+                                    <template
+                                        v-for="(
+                                            reservation, yearmonth
+                                        ) in resultData.data"
+                                    >
+                                        <template
+                                            v-if="
+                                                typeof yearmonth !== 'undefined'
+                                            "
+                                        >
+                                            <tr>
+                                                <td
+                                                    v-html="
+                                                        yearMonth(yearmonth)
+                                                    "
+                                                    rowspan="3"
+                                                    style="font-weight: bold"
+                                                ></td>
+                                                <td style="font-weight: bold">
+                                                    Reserve&nbsp;:
+                                                </td>
+                                                <td
+                                                    v-for="(
+                                                        buyer, byr
+                                                    ) in resultData.buyers"
+                                                    :key="byr"
+                                                    style="text-align: center"
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            reservation[buyer]
+                                                        "
+                                                    >
+                                                        {{
+                                                            reservation[buyer]
+                                                                .total_res_qty
+                                                        }}
+                                                    </div>
+                                                    <div v-else>0</div>
+                                                </td>
+                                                <td
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: red;
+                                                        text-align: center;
+                                                    "
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ]
+                                                        "
+                                                    >
+                                                        {{
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ].totalQty
+                                                        }}
+                                                    </div>
+                                                    <div v-else>0</div>
+                                                </td>
+                                                <td
+                                                    rowspan="3"
+                                                    style="
+                                                        text-align: center;
+                                                        font-weight: bold;
+                                                    "
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            resultData
+                                                                .total_capacity
+                                                                .quantity
+                                                        "
+                                                    >
+                                                        {{
+                                                            resultData
+                                                                .total_capacity
+                                                                .quantity
+                                                        }}
+                                                    </div>
+                                                    <div v-else>0</div>
+                                                </td>
+                                                <td
+                                                    v-html="
+                                                        capacityUtilised(
+                                                            yearmonth
+                                                        )
+                                                    "
+                                                    rowspan="3"
+                                                    style="
+                                                        text-align: center;
+                                                        font-weight: bold;
+                                                    "
+                                                ></td>
+                                                <td
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: red;
+                                                        text-align: center;
+                                                    "
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ]
+                                                        "
+                                                    >
+                                                        {{
+                                                            parseFloat(resultData.totalRes[
+                                                                yearmonth
+                                                            ].totalsah).toFixed(2)
+                                                        }}
+                                                    </div>
+                                                    <div v-else>0</div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-weight: bold">
+                                                    Placed&nbsp;:
+                                                </td>
+                                                <td
+                                                    v-for="(
+                                                        buyer, byr
+                                                    ) in resultData.buyers"
+                                                    :key="byr"
+                                                    style="text-align: center"
+                                                >
+                                                    <div
+                                                        v-html="
+                                                            buyOrder(
+                                                                buyer,
+                                                                yearmonth
+                                                            )
+                                                        "
+                                                    ></div>
+                                                </td>
+                                                <td
+                                                    style="
+                                                        font-weight: bold;
+                                                        color: red;
+                                                        text-align: center;
+                                                    "
+                                                >
+                                                    <div
+                                                        v-if="
+                                                            resultData.totalRes[
+                                                                yearmonth
+                                                            ]
+                                                        "
+                                                    >
+                                                        <div
+                                                            v-html="
+                                                                totalBuyOrder(
+                                                                    yearmonth
+                                                                )
+                                                            "
+                                                        ></div>
+                                                    </div>
+                                                </td>
 
                         <td
                           style="
@@ -2036,17 +2184,24 @@ export default {
         this.resultData.capacityReserv1[item]
       );
 
-      if (totalCapacity != 0) {
-        totalUtlpercentage = ((combainTotal / totalCapacity) * 100).toFixed(2);
-      }
-      return totalUtlpercentage;
-    },
-    //end Capacity Utilization
-    //start Load Vs Capacity
-    yearMonth(yearmonth) {
-      var ym;
-      var year = yearmonth.slice(0, 4);
-      var month = yearmonth.slice(4) - 1;
+            if (totalCapacity != 0) {
+                totalUtlpercentage = (
+                    (combainTotal / totalCapacity) *
+                    100
+                ).toFixed(2);
+            }
+            return totalUtlpercentage;
+        },
+
+        showOrderDetailsReportModal(unit,buyer_id,buyer_name,month_year=null){
+            console.log(unit,buyer_id,buyer_name,month_year);
+        },
+        //end Capacity Utilization
+        //start Load Vs Capacity
+        yearMonth(yearmonth) {
+            var ym;
+            var year = yearmonth.slice(0, 4);
+            var month = yearmonth.slice(4) - 1;
 
       const format = new Intl.DateTimeFormat("en", { month: "short" });
       const month1 = format.format(new Date(year, month, 1));
@@ -2110,102 +2265,110 @@ export default {
     totalOrderSah(yearmonth) {
       var yermon = this.yrmn(yearmonth);
 
-      var total_order_sah = "";
-      if (this.resultData.totalOrder[yermon]) {
-        total_order_sah =
-          this.resultData.totalOrder[yermon].totalOrderSah ?? "";
-      }
-      return total_order_sah;
-    },
-    cssgenerator(balance) {
-      var css = "text-align:center;";
-      css += "font-weight: bold;";
-      if (balance >= 0) {
-        css += "color: black;";
-      } else {
-        css += "background: #e3342f;";
-        css += "color: white;";
-      }
-      return css;
-    },
-    balanceReplace(balance) {
-      var bal = balance.toString();
-      bal = bal.replace("-", "");
-      return bal;
-    },
-    balanceCalculation(reservation, buyer, yearmonth) {
-      var total_res_qty = 0;
-      var buy_order = 0;
-      var balance = 0;
-      if (reservation[buyer]) {
-        total_res_qty = reservation[buyer].total_res_qty ?? 0;
-      }
-      var yermon = this.yrmn(yearmonth);
-      if (typeof this.resultData.order[yermon] !== "undefined") {
-        buy_order =
-          typeof this.resultData.order[yermon][buyer] !== "undefined"
-            ? this.resultData.order[yermon][buyer].order_qty ?? 0
-            : 0;
-      }
-      balance = total_res_qty - buy_order;
-      return balance;
-    },
-    balanceStyleCSS(reservation, buyer, yearmonth) {
-      var balance = this.balanceCalculation(reservation, buyer, yearmonth);
-      return this.cssgenerator(balance);
-    },
-    balanceData(reservation, buyer, yearmonth) {
-      var balance = this.balanceCalculation(reservation, buyer, yearmonth);
-      return this.balanceReplace(balance);
-    },
-    xbalanceCalculation(yearmonth) {
-      var balance = 0;
-      var totalQty = 0;
-      if (this.resultData.totalRes[yearmonth]) {
-        totalQty = this.resultData.totalRes[yearmonth].totalQty ?? 0;
-      }
-      var total_buy_order = this.totalBuyOrder(yearmonth);
-      balance = totalQty - total_buy_order;
-      return balance;
-    },
-    balanceCSS(yearmonth) {
-      var balance = this.xbalanceCalculation(yearmonth);
-      return this.cssgenerator(balance);
-    },
-    xbalanceData(yearmonth) {
-      var balance = this.xbalanceCalculation(yearmonth);
-      return this.balanceReplace(balance);
-    },
-    SahBalanceCalculation(yearmonth) {
-      var balance = 0;
-      var totalsah = 0;
-      if (this.resultData.totalRes[yearmonth]) {
-        totalsah = this.resultData.totalRes[yearmonth].totalsah ?? 0;
-      }
-      var totalOrderSah = this.totalOrderSah(yearmonth);
-      balance = totalsah - totalOrderSah;
-      return balance;
-    },
-    SahBalanceCSS(yearmonth) {
-      var balance = this.SahBalanceCalculation(yearmonth);
-      return this.cssgenerator(balance);
-    },
-    SahBalanceData(yearmonth) {
-      var balance = this.SahBalanceCalculation(yearmonth).toFixed(2);
-      return this.balanceReplace(balance);
-    },
-    //end Load Vs Capacity
-    //start sample
-    // sampleRowCount(sample){
-    //     var rowspan = 0;
-    //     Object.values(sample).forEach((val) => {
-    //         rowspan+=Object.keys(val).length;
-    //     });
-    //     if(rowspan===0){
-    //         rowspan=1;
-    //     }
-    //     console.log(rowspan);
-    //     return rowspan;
+            var total_order_sah = "";
+            if (this.resultData.totalOrder[yermon]) {
+                total_order_sah =
+                    this.resultData.totalOrder[yermon].totalOrderSah ?? "";
+            }
+            return parseFloat(total_order_sah).toFixed(2);
+        },
+        cssgenerator(balance) {
+            var css = "text-align:center;";
+            css += "font-weight: bold;";
+            if (balance >= 0) {
+                css += "color: black;";
+            } else {
+                css += "background: #e3342f;";
+                css += "color: white;";
+            }
+            return css;
+        },
+        balanceReplace(balance) {
+            var bal = balance.toString();
+            bal = bal.replace("-", "");
+            return bal;
+        },
+        balanceCalculation(reservation, buyer, yearmonth) {
+            var total_res_qty = 0;
+            var buy_order = 0;
+            var balance = 0;
+            if (reservation[buyer]) {
+                total_res_qty = reservation[buyer].total_res_qty ?? 0;
+            }
+            var yermon = this.yrmn(yearmonth);
+            if (typeof this.resultData.order[yermon] !== "undefined") {
+                buy_order =
+                    typeof this.resultData.order[yermon][buyer] !== "undefined"
+                        ? this.resultData.order[yermon][buyer].order_qty ?? 0
+                        : 0;
+            }
+            balance = total_res_qty - buy_order;
+            return balance;
+        },
+        balanceStyleCSS(reservation, buyer, yearmonth) {
+            var balance = this.balanceCalculation(
+                reservation,
+                buyer,
+                yearmonth
+            );
+            return this.cssgenerator(balance);
+        },
+        balanceData(reservation, buyer, yearmonth) {
+            var balance = this.balanceCalculation(
+                reservation,
+                buyer,
+                yearmonth
+            );
+            return this.balanceReplace(balance);
+        },
+        xbalanceCalculation(yearmonth) {
+            var balance = 0;
+            var totalQty = 0;
+            if (this.resultData.totalRes[yearmonth]) {
+                totalQty = this.resultData.totalRes[yearmonth].totalQty ?? 0;
+            }
+            var total_buy_order = this.totalBuyOrder(yearmonth);
+            balance = totalQty - total_buy_order;
+            return balance;
+        },
+        balanceCSS(yearmonth) {
+            var balance = this.xbalanceCalculation(yearmonth);
+            return this.cssgenerator(balance);
+        },
+        xbalanceData(yearmonth) {
+            var balance = this.xbalanceCalculation(yearmonth);
+            return this.balanceReplace(balance);
+        },
+        SahBalanceCalculation(yearmonth) {
+            var balance = 0;
+            var totalsah = 0;
+            if (this.resultData.totalRes[yearmonth]) {
+                totalsah = this.resultData.totalRes[yearmonth].totalsah ?? 0;
+            }
+            var totalOrderSah = this.totalOrderSah(yearmonth);
+            balance = totalsah - totalOrderSah;
+            return parseFloat(balance).toFixed(2);
+        },
+        SahBalanceCSS(yearmonth) {
+            var balance = this.SahBalanceCalculation(yearmonth);
+            return this.cssgenerator(balance);
+        },
+        SahBalanceData(yearmonth) {
+            var balance = parseFloat(this.SahBalanceCalculation(yearmonth)).toFixed(2);
+            return this.balanceReplace(balance);
+        },
+        //end Load Vs Capacity
+        //start sample
+        // sampleRowCount(sample){
+        //     var rowspan = 0;
+        //     Object.values(sample).forEach((val) => {
+        //         rowspan+=Object.keys(val).length;
+        //     });
+        //     if(rowspan===0){
+        //         rowspan=1;
+        //     }
+        //     console.log(rowspan);
+        //     return rowspan;
 
     // },
     //end sample

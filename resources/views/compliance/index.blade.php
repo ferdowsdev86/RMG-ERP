@@ -20,14 +20,12 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Compliance</a>
                 </li> 
-                <li>
-                    <a href="#">Category</a>
-                </li> 
+             
                
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <compliance-category />
+       
 
     </div>
 </div>

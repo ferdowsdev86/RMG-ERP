@@ -18,10 +18,11 @@ class CreateComplianceMasterModelsTable extends Migration
         Schema::create('compliance_master_models', function (Blueprint $table) {
             $table->id();
             $table->string('unit',191)->nullable();
-            $table->string('item',191)->nullable();
+            $table->integer('item_id');
             $table->string('renewal_date');
             $table->string('expiry_date');
             $table->string('file');
+            $table->string('extension');
             $table->integer('status')->default(1);
             $table->string('remarks',191)->nullable();
             $table->integer('created_by')->nullable();

@@ -2984,7 +2984,7 @@ export default {
             return this.cssgenerator(balance);
         },
         SahBalanceData(yearmonth) {
-            var balance = this.SahBalanceCalculation(yearmonth).toFixed(2);
+            var balance = parseFloat(this.SahBalanceCalculation(yearmonth)).toFixed(2);
             return this.balanceReplace(balance);
         },
         //end Load Vs Capacity

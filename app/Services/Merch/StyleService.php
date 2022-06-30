@@ -409,7 +409,7 @@ class StyleService
             $this->stlCostingProcess($bomCosting, $request->stl_id);
             // remove costing
             if (isset($input['remove_bom']) && count($input['remove_bom']) > 0) {
-                $costingIds = array_columninp($ut['remove_bom'], 'id');
+                $costingIds = array_column($input['remove_bom'], 'id');
                 $this->styleRepository->removeSingleCosting($costingIds, $request->stl_id);
             }
             // special operation create or update

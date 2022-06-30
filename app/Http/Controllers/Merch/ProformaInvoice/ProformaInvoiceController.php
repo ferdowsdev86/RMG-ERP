@@ -7,6 +7,7 @@ use App\Models\Hr\Unit;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\MrFile;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Commercial\PiForwardDetails;
@@ -435,8 +436,7 @@ class ProformaInvoiceController extends Controller
 
 					if ($request->hasfile('upload_pi')) {
 						foreach ($request->file('upload_pi') as $file) {
-							$filOriginalName = $file->getClientOriginalName();
-							$fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+							$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
 							$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
 								if(!is_dir($directory)){
 										//Create our directory.
@@ -580,7 +580,11 @@ class ProformaInvoiceController extends Controller
 				$buyerList = buyer_by_id()->pluck('b_name','b_id');
 				$supplierList = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->pluck('sup_name','sup_id');
 
-				return view("merch.proforma_invoice.pi_booking_edit", compact('pi_id','supplierList','unitList','buyerList', 'piMaster','piDetails'));
+				$valeus['subject_id'] = $pi_id;
+				$valeus['subject_type'] = 'PI';
+				$fileName = MrFile::files($valeus);
+
+				return view("merch.proforma_invoice.pi_booking_edit", compact('pi_id','supplierList','unitList','buyerList', 'piMaster','piDetails','fileName'));
 
 		 	}else{
 		 		return back()->with('error', 'PI Not Found');
@@ -639,7 +643,8 @@ class ProformaInvoiceController extends Controller
 							 }
  
 						 }
-			 $q->file_path = url('/').'/'.$q->file;
+						 $q->file_name = collect(explode('-',$q->file))->last();
+							 $q->file_path = url('/').'/'.$q->file;
 					 }
 					 return $q;
 				 });
@@ -732,6 +737,32 @@ class ProformaInvoiceController extends Controller
 			$piMaster->total_pi_value = $request->total_pi_value;
 			$piMaster->save();
 			//dd( $piMaster->id);
+			if($piMaster->save()){
+				if(isset($request->upload_pi)){
+
+					if ($request->hasfile('upload_pi')) {
+						foreach ($request->file('upload_pi') as $file) {
+							$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
+							$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
+								if(!is_dir($directory)){
+										//Create our directory.
+										mkdir($directory, 755, true);
+									}
+								$file->move(public_path($directory), $fileFullName);
+							$dataName[] = $directory.$fileFullName;
+						}
+					}
+					
+					for($i=0; $i < count($dataName); $i++){
+						DB::table('mr_file')->insert([
+							'subject_id'=>$request->pi_id,
+							'subject_type' => 'PI',
+							'file'=>$dataName[$i],
+							]);
+					}
+
+				}
+			}
 
 			if (!empty($request->id) && is_array($request->id)) {
 				for ($i = 0; $i < sizeof($request->id); $i++) {
@@ -791,7 +822,7 @@ class ProformaInvoiceController extends Controller
 		// $orderId = $request->order_id;
 		$buyerId = $request->buyer_id;
 		$supId   = $request->sup_id;
-
+		$booking_no   = $request->booking_no;
 
     	$booked=DB::table('mr_booking as a')
             ->select('a.mr_booking_id',
@@ -820,6 +851,9 @@ class ProformaInvoiceController extends Controller
             ->when($supId != null, function($x)use($supId) {
 			return $x->where('a.mr_supplier_sup_id',$supId);
 				})
+            ->when($booking_no != null, function($x)use($booking_no) {
+			return $x->where('a.mr_booking_id',$booking_no);
+				})
             ->groupBy(['a.mr_booking_id',
             	'b.unit_id',
 				'a.id',
@@ -842,35 +876,89 @@ class ProformaInvoiceController extends Controller
 
 
 
-		$orderListData = DB::table('mr_order_entry')->select([
-			'order_id',
-			'order_code'
-		])
-		->when($unitId, function($query, $unitId) {
-			return $query->where('unit_id',$unitId);
-		})
-		->when($buyerId, function($query, $buyerId) {
-			return $query->where('mr_buyer_b_id',$buyerId);
-		})
-		->pluck('order_code','order_id')
-		->toArray();
-		$orderList = '<option value="">Select Order</option>';
+		// $orderListData = DB::table('mr_order_entry')->select([
+		// 	'order_id',
+		// 	'order_code'
+		// ])
+		// ->when($unitId, function($query, $unitId) {
+		// 	return $query->where('unit_id',$unitId);
+		// })
+		// ->when($buyerId, function($query, $buyerId) {
+		// 	return $query->where('mr_buyer_b_id',$buyerId);
+		// })
+		// ->pluck('order_code','order_id')
+		// ->toArray();
+		// $orderList = '<option value="">Select Order</option>';
 
-		foreach($orderListData as $oId=>$oOrder) {
-			$orderList .= '<option value="'.$oId.'">';
-			$orderList .= $oOrder;
-			$orderList .= '</option>';
-		}
+		// foreach($orderListData as $oId=>$oOrder) {
+		// 	$orderList .= '<option value="'.$oId.'">';
+		// 	$orderList .= $oOrder;
+		// 	$orderList .= '</option>';
+		// }
 
-		// dd($buyerOrderList);
 
-		// return response()->json($bookrequired);
 
 		return view('merch.proforma_invoice.avalible_booking_list_render',
 			compact('booked'))->render();
 
 
 
+	}
+
+	public function get_pi_booking_list($search_booking_no)
+	{
+		$booking_ids = DB::table('mr_booking_masters')->where('mr_booking_id','LIKE',"%{$search_booking_no}%")->pluck('mr_booking_id');
+		return response()->json($booking_ids);
+	}
+
+	public function getBookingOrderList($booking_no)
+	{
+		
+		$booking_master = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->first();
+		if($booking_master){
+			$booked=DB::table('mr_booking as a')
+				->select('a.mr_booking_id',
+					'b.unit_id',
+					'b.mr_buyer_b_id',
+					'a.mr_supplier_sup_id',
+					'a.order_id',
+					'a.mr_order_bom_costing_booking_id',
+					'a.mr_cat_item_mcat_id',
+					'a.mr_cat_item_id',
+					'c.sup_name',
+					'd.item_name',
+					'a.req_qty',
+					'a.delivery_date',
+					'a.id',
+					DB::raw('round(sum(a.booking_qty),2) as total_booked'))
+				->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
+				->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id','c.sup_id')
+				->leftJoin('mr_cat_item as d', 'a.mr_cat_item_id','d.id')
+				->where('a.mr_booking_id',$booking_no)
+				->groupBy(['a.mr_booking_id',
+					'b.unit_id',
+					'a.id',
+					'b.mr_buyer_b_id',
+					'a.mr_supplier_sup_id',
+					'a.order_id',
+					'a.mr_order_bom_costing_booking_id',
+					'a.mr_cat_item_mcat_id',
+					'a.mr_cat_item_id',
+					'c.sup_name',
+					'd.item_name',
+					'a.req_qty',
+					'a.delivery_date'])
+				->get()
+				->toArray();
+				// dd($booked);
+			foreach ($booked as $key1 => $bs) {
+				$bs->balanceqty=($bs->req_qty-$bs->total_booked);
+			}
+			$booking_master->unit_id =  collect($booked)->first()->unit_id;
+			$booking_master->booked = view('merch.proforma_invoice.avalible_booking_list_render',compact('booked'))->render();
+			return collect($booking_master)->all();
+		}
+		
 	}
 
 	public function getBookingItemPi(Request $request)
@@ -979,6 +1067,22 @@ class ProformaInvoiceController extends Controller
 
 		} catch(\Exception $e) {
 			return $e->getMessage();
+		}
+	}
+
+	public function deleteFile($id){
+		$data['type'] = 'error';
+		try {
+
+			$mrFile = MrFile::findOrFail($id);
+            $mrFile->delete();
+            $data['type'] = 'success';
+            $data['message']= 'File Deleted Successfully!';
+            return response($data);
+
+		} catch(\Exception $e) {
+			$data['message'] = $e->getMessage();
+            return response($data);
 		}
 	}
 

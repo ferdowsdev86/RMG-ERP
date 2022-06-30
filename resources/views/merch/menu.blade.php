@@ -120,8 +120,13 @@
                 </ul>
             </li>
         @endif
-        @if(auth()->user()->canany(['Manage TnA', 'Create TnA', 'Edit TnA', 'TnA List', 'TnA Status']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage TnA']))
 
+            <li class="{{ $segment3 == 'builder?report_type=tna'?'active':'' }}">
+             <a href="{{ url('merch/reports/builder?report_type=tna')}}" class="iq-waves-effect"><i class="las la-business-time"></i><span>Time and Action</span></a>
+            </li>
+        @endif
+        {{-- @if(auth()->user()->canany(['Manage TnA', 'Create TnA', 'Edit TnA', 'TnA List', 'TnA Status']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'time_action') active @endif">
                 <a href="#time_action" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-business-time"></i><span>Time and Action</span><i
@@ -161,7 +166,7 @@
 
                 </ul>
             </li>
-        @endif
+        @endif --}}
         {{-- <li class="{{ $segment2 == 'order_bom'?'active':'' }}">
            <a href="{{ url('/merch/order_bom') }}" class="iq-waves-effect"><i class="las la-clipboard-list"></i><span>Order BOM</span></a>
         </li>

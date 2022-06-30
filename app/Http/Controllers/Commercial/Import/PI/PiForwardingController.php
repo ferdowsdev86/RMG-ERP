@@ -704,7 +704,8 @@ public function view($pi_id)
 							 }
  
 						 }
-			 $q->file_path = url('/').'/'.$q->file;
+             $q->file_name = collect(explode('-',$q->file))->last();
+			      $q->file_path = url('/').'/'.$q->file;
 					 }
 					 return $q;
 				 });

@@ -19,7 +19,8 @@ Route::group(['prefix' => 'commercial'], function(){
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
 	Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
-	Route::get('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
+	Route::get('import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
+    Route::get('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
 	Route::get('import/pi/get_order_list', 'Commercial\Import\PI\PiMasterFabricController@getOrderList');
 
 	Route::get('import/pi/get_file_list', 'Commercial\Import\PI\PiMasterFabricController@getFileList');
@@ -49,6 +50,8 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 	Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
+	Route::get('import/btb/file_list/{search_text}', 'Commercial\Import\BTB\BTBController@file_list');
+	Route::get('import/btb/file_information/{file_id}', 'Commercial\Import\BTB\BTBController@file_information');
 	// Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
 
 	// Route::get('import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');
@@ -156,10 +159,13 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 	Route::get('commercial/export/sales_contract/sales_contract_get_data', 'Commercial\Export\Salescontract\SalesContractController@getData');
 	Route::get('commercial/export/sales_contract/sales_contract_edit/{id}', 'Commercial\Export\Salescontract\SalesContractController@edit');
-	Route::post('commercial/export/sales_contract/insert_bank_and_file_data/', 'Commercial\Export\Salescontract\SalesContractController@insert_bank_and_file_data');
+	Route::get('commercial/export/sales_contract/sales_contract_download/{id}', 'Commercial\Export\Salescontract\SalesContractController@download');
+
+    Route::post('commercial/export/sales_contract/insert_bank_and_file_data/', 'Commercial\Export\Salescontract\SalesContractController@insert_bank_and_file_data');
 	Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
 
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
+	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
 
 	//Sales Contract Amendment routes by MATI
 	Route::get('commercial/export/sales_contract/amendment/{id}','Commercial\Export\Salescontract\SalesContractController@amendmentForm');
@@ -844,6 +850,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');
 	Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
+	Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 
 	Route::get('commercial/import/pi/pi_forwarding/cancel_close_info', 'Commercial\Import\PI\PiForwardingController@cancelCloseInfo');
 
@@ -883,7 +890,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	//--EXPORT-Sales Contract
 
-	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
+	
 
 	//file profile
 

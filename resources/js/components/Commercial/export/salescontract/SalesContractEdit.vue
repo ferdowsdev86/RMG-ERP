@@ -196,6 +196,9 @@ export default {
                     )
                     .then((response) => {
                         $.notify(response.data.message, response.data.type);
+                        if(response.data.type=='success'){
+                            window.location = "/commercial/export/sales_contract/sales_contract_list"
+                        }
                     });
             } catch (e) {
                 console.log(e);

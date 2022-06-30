@@ -12,6 +12,8 @@ use App\Models\Commercial\SalesContractAmend;
 use App\Models\Merch\Country;
 use App\Models\Hr\Unit;
 use App\Models\Merch\OrderEntry;
+use Illuminate\Support\Facades\File;
+use ZipArchive;
 
 use Validator, DB, ACL, Auth, DataTables;
 class SalesContractController extends Controller
@@ -360,14 +362,20 @@ class SalesContractController extends Controller
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
                 ->get();
-
         }
+
         $salesContractAmend = SalesContractAmend::get();
         $salesContractAmend = collect($salesContractAmend);
+        $salesContractFile=DB::table('mr_file')->where('subject_type','sales_contract')->groupBy('subject_id')->get();
 
-        $data=collect($data)->map(function ($q) use ($salesContractAmend) {
+        $data=collect($data)->map(function ($q) use ($salesContractAmend,$salesContractFile) {
             $q->contract_qty=$salesContractAmend->where('cm_sales_contract_id',$q->id)->pluck('contract_qty')->sum();
             $q->elc_date=$salesContractAmend->where('cm_sales_contract_id',$q->id)->pluck('elc_amend_date')->max();
+
+            $q->file_exists = false;
+            if($salesContractFile->where('subject_id',$q->id)->first()){
+                $q->file_exists = true;
+            }
             return $q;
         });
 		return view('commercial/export/salescontract/salescontract_list', compact('data'));
@@ -606,7 +614,7 @@ class SalesContractController extends Controller
             return $q;
         });
 
-		return view('commercial/export/salescontract/salescontract_edit', compact('data'));
+		return view('commercial.export.salescontract.salescontract_edit', compact('data'));
 
 
 
@@ -673,6 +681,7 @@ class SalesContractController extends Controller
 
 		// return view('commercial/export/salescontract/salescontract_edit_copy', compact('buyer','bank','unit','sales', 'amend', 'sales_order','orderLists'));
     }
+    
 
 	# Sales Update action
     public function salesUpdate(Request $request){
@@ -904,49 +913,41 @@ class SalesContractController extends Controller
 
     public function viewSalesContract($id)
     {
-      $sales=SalesContract::where('id',$id)->first();
-      $bank=Bank::pluck('bank_name','id');
-      $country=Country::pluck('cnt_name','cnt_id');
-      $unit=Unit::where('hr_unit_id',$sales->hr_unit_id)->first();
-      $buyer=Buyer::where('b_id',$sales->mr_buyer_b_id)->first();
-      //dd($buyer->b_name);
+      
 
-      // $amend= SalesContractAmend::where('cm_sales_contract_id', $id)
-      //                     ->where('amend_no', 0)
-      //                     ->first();
-      // dd($amend);
+        $data['buyer'] = Buyer::pluck('b_name', 'b_id');
+        $data['country'] = Country::pluck('cnt_name', 'cnt_id');
+        $data['unit'] = Unit::pluck('hr_unit_name', 'hr_unit_id');
+        $data['sales'] = SalesContract::where('id', $id)->first();
+        //  dd($sales);
 
-      $elcdate= SalesContractAmend::where('cm_sales_contract_id', $id)
-                              ->value(DB::raw("max(elc_amend_date)"));
-      $contractqty= SalesContractAmend::where('cm_sales_contract_id', $id)
-                              ->value(DB::raw("SUM(contract_qty)"));
-      $contractval= SalesContractAmend::where('cm_sales_contract_id', $id)
-                              ->value(DB::raw("SUM(contract_value)"));
-      $exdate= SalesContractAmend::where('cm_sales_contract_id', $id)
-                              ->value(DB::raw("max(expire_date)"));
+        $data['amend'] = SalesContractAmend::where('cm_sales_contract_id', $id)
+            ->get()->keyBy('id');
+        $data['total_qty'] = collect($data['amend'])->sum('contract_qty');
+        $data['total_value'] = collect($data['amend'])->sum('contract_value');
 
-      $list = "";
+        $data['sales_order'] = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.order_code",
+                "m.order_id",
+                "m.order_qty",
+                "m.order_delivery_date",
+                "b.agent_fob",
+            ])
+            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
 
-      $sales_order = DB::table('cm_sales_contract_order AS co')
-                      ->select(
-                          "co.*",
-                          "m.order_code",
-                          "m.order_id",
-                          "m.order_qty",
-                          "b.agent_fob",
-                          "a.amend_no"
-                      )
-                      ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-                      ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-                      ->leftJoin('cm_sales_contract_amend as a', 'a.id', 'co.cm_sales_contract_amend_id')
-                      ->where('co.cm_sales_contract_id', $id)
-                      ->get();
+            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->get()
+            ->groupBy('cm_sales_contract_amend_id');
 
-        $amendList= SalesContractAmend::where('cm_sales_contract_id', $id)
-                                    ->get();
+        $data['amendData'] = collect($data['amend'])->map(function($q, $k)use($data){
+            $q->details = $data['sales_order'][$q->id]??[];
+            return $q;
+        });
 
-
-      return view('commercial/export/salescontract/salescontract_view', compact('buyer','bank','unit','sales','contractqty','contractval','elcdate','exdate','sales_order','amendList'));
+      return view('commercial.export.salescontract.salescontract_view', compact('data'));
     }
     public function insert_bank_and_file_data(Request $request){
 
@@ -986,5 +987,27 @@ class SalesContractController extends Controller
             return response($data);
         }
 
+    }
+    public function download($id){
+        $salesContractFiles=DB::table('mr_file')->where('subject_type','sales_contract')->where('subject_id',$id)->get();
+
+        $fileName = 'assets/files/salesContract/SalesContact.zip';
+        File::delete(public_path($fileName));
+        $zip      = new ZipArchive;
+        if ($zip->open(public_path($fileName), ZipArchive::CREATE) === TRUE) {
+            foreach($salesContractFiles as $key=>$salesContractFile){
+                $filepath = public_path($salesContractFile->file);
+                if(File::exists($filepath)){
+                    $zip->addFile($filepath, ($key+1).'-'.last(explode("/",$filepath)));
+                }
+            }
+            $zip->close();
+        }
+
+        if(File::exists(public_path($fileName))){
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
     }
 }

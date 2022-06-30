@@ -245,6 +245,28 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
+    public function stlSearchWithR(Request $request)
+    {
+        $data = [];
+        if ($request->has('keyword')) {
+            $search = $request->keyword;
+            $data = DB::table('mr_style as s')
+                ->select('s.stl_id', 's.stl_no', DB::raw('CONCAT_WS(" - ", stl_no, b_name, prd_type_name) AS stl_info'))
+                ->leftJoin('mr_buyer as b', 's.mr_buyer_b_id', 'b.b_id')
+                ->leftJoin('mr_product_type as p', 's.prd_type_id', 'p.prd_type_id')
+                ->whereIn('s.mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->where('s.costing_status', 1)
+                ->where(function ($q) use ($search) {
+                    $q->where("s.stl_no", "LIKE", "{$search}%");
+                    $q->orWhere("p.prd_type_name", "LIKE", "{$search}%");
+                    $q->orWhere("b.b_name", "LIKE", "{$search}%");
+                })
+                ->take(30)
+                ->get();
+        }
+        return response()->json($data);
+    }
+
     public function styleSearch(Request $request)
     {
         $data = [];

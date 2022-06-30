@@ -9,6 +9,7 @@ use Validator;
 use DataTables;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\MrFile;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
@@ -307,8 +308,7 @@ class SalesContractController extends Controller
         
                             if ($request->hasfile('upload_sales_contract')) {
                                 foreach ($request->file('upload_sales_contract') as $file) {
-                                    $filOriginalName = $file->getClientOriginalName();
-                                    $fileFullName = uniqid() .'-'. $filOriginalName . '.' . $file->getClientOriginalExtension();
+                                    $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
                                     $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
                                         if(!is_dir($directory)){
                                                 //Create our directory.
@@ -775,12 +775,16 @@ class SalesContractController extends Controller
             ->get()
             ->groupBy('cm_sales_contract_amend_id');
 
+
+            $valeus['subject_id'] = $id;
+            $valeus['subject_type'] = 'sales_contract';
+            $fileName = MrFile::files($valeus);
         $amendData = collect($amend)->map(function($q, $k)use($sales_order){
             $q->details = $sales_order[$q->id]??[];
             return $q;
         });
 
-        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value'));
+        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value','fileName'));
     }
 
     //amendment store
@@ -846,6 +850,33 @@ class SalesContractController extends Controller
                     $amend->updated_by = auth()->user()->id;
 
                     $amend->save();
+
+                    if($amend->save()){
+                        if(isset($request->upload_sales_contract)){
+        
+                            if ($request->hasfile('upload_sales_contract')) {
+                                foreach ($request->file('upload_sales_contract') as $file) {
+                                    $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
+                                    $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
+                                        if(!is_dir($directory)){
+                                                //Create our directory.
+                                                mkdir($directory, 755, true);
+                                            }
+                                        $file->move(public_path($directory), $fileFullName);
+                                    $dataName[] = $directory.$fileFullName;
+                                }
+                            }
+                            
+                            for($i=0; $i < count($dataName); $i++){
+                                DB::table('mr_file')->insert([
+                                    'subject_id'=>$request->con_id,
+                                    'subject_type' => 'sales_contract',
+                                    'file'=>$dataName[$i],
+                                    ]);
+                            }
+        
+                        }
+                    }
 
                     if (!empty($request->order_id)) {
                         //delete previous data
@@ -1042,7 +1073,7 @@ class SalesContractController extends Controller
             $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
             if(!File::exists($data['path'])) {
 
-                File::makeDirectory($data['path'], 0755,true);
+                File::makeDirectory($data['path'], 755,true);
             }
 
             PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'))->save($data['path'].'/'.$data['filename']);
@@ -1144,7 +1175,7 @@ class SalesContractController extends Controller
                     $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
                     if(!File::exists($data['path'])) {
 
-                        File::makeDirectory($data['path'], 0755,true);
+                        File::makeDirectory($data['path'], 755,true);
                     }
 
                     PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'))->save($data['path'].'/'.$data['filename']);

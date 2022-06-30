@@ -383,10 +383,7 @@
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td
-                                            v-if="
-                                                resultData.capacityReserv1[u]
-                                                    .capacityQty
-                                            "
+                                            v-if="resultData.capacityReserv1[u]"
                                         >
                                             {{
                                                 resultData.capacityReserv1[u]
@@ -395,10 +392,7 @@
                                         </td>
                                         <td v-else>0</td>
                                         <td
-                                            v-if="
-                                                resultData.capacityReserv1[u]
-                                                    .capacityQty1
-                                            "
+                                            v-if="resultData.capacityReserv1[u]"
                                         >
                                             {{
                                                 resultData.capacityReserv1[u]
@@ -407,10 +401,7 @@
                                         </td>
                                         <td v-else>0</td>
                                         <td
-                                            v-if="
-                                                resultData.capacityReserv1[u]
-                                                    .capacityQty2
-                                            "
+                                            v-if="resultData.capacityReserv1[u]"
                                         >
                                             {{
                                                 resultData.capacityReserv1[u]
@@ -419,10 +410,7 @@
                                         </td>
                                         <td v-else>0</td>
                                         <td
-                                            v-if="
-                                                resultData.capacityReserv1[u]
-                                                    .capacityQty3
-                                            "
+                                            v-if="resultData.capacityReserv1[u]"
                                         >
                                             {{
                                                 resultData.capacityReserv1[u]
@@ -1120,18 +1108,30 @@
                                         >
                                             <i class="las la-print"></i>
                                         </button>
-                                        <button
-                                            type="button"
+                                        <a
+                                            :href="urldata"
+                                            target="_blank"
                                             class="btn btn-sm btn-info hidden-print"
-                                            @click="excelDownload()"
+                                            id="excel"
                                             data-toggle="tooltip"
                                             data-placement="top"
                                             title=""
                                             data-original-title="Excel Download"
-                                            style="font-size: 14px"
+                                            ><i class="fa fa-file-excel-o"></i
                                         >
-                                            <i class="fa fa-file-excel-o"></i>
-                                        </button>
+                                        </a>
+                                        <!-- <a
+                                            :href="urldata+'&po_export=po_wise_excel'"
+                                            target="_blank"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            id="excel"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            ><i class="fa fa-file-excel-o"></i
+                                        >
+                                        </a> -->
                                     </div>
                                     <div
                                         class="col-sm-6"
@@ -1204,13 +1204,14 @@
                                                 v-for="(
                                                     item, itemIndex
                                                 ) in resultData"
+                                                
                                             >
                                                 <template
                                                     v-if="
                                                         item.poList.length === 0
                                                     "
                                                 >
-                                                    <tr>
+                                                    <tr :key="itemIndex">
                                                         <td>
                                                             {{ item.order_no }}
                                                         </td>
@@ -2681,7 +2682,7 @@ export default {
                             self.getData = response.data;
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            // console.log(self.getData.view);
+                            console.log(response.data.data);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();
@@ -2796,9 +2797,11 @@ export default {
         },
         totalCapacity(item) {
             var totalCapacity = 0;
-            Object.values(item).forEach((val) => {
-                totalCapacity += parseInt(val);
-            });
+            if (typeof item !== "undefined") {
+                Object.values(item).forEach((val) => {
+                    totalCapacity += parseInt(val) ?? 0;
+                });
+            }
 
             return totalCapacity;
         },

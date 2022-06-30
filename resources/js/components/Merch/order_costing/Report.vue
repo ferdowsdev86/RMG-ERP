@@ -25,7 +25,7 @@
 	                    			<table class="table table-bordered table-hover table-fixed table-head item-table-head">
 	                            		<thead>
 		                                    <tr>
-		                                        <th style="vertical-align: middle;" width="2%">&nbsp;</th>
+		                                        <th style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th>
 		                                        <th style="vertical-align: middle;" width="10%">Item</th>
 		                                        <th style="vertical-align: middle;" width="20%">Supplier / Article</th>
 		                                        <th style="vertical-align: middle;" width="12%">
@@ -40,14 +40,32 @@
 		                                    </tr>
 		                                </thead>
 		                                <tbody>
-		                                    <tr class="type-active">
-		                                    	<td colspan="7"> <h4 class="capilize">Fabric</h4> </td>
+		                                	<tr class="type-active">
+		                                		<td colspan="2"> 
+		                                    		<h4 class="capilize">Fabric</h4> 
+		                                    	</td>
+		                                    	<td colspan="5">
+		                                    		<div class="add_item_new">
+		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('fabric')"><i class="ace-icon fa fa-plus f-16"></i> Add New Fabric</button>
+		                                    		</div>
+
+		                                    		<div class="check_section_item" v-if="area.fabric_check">
+		                                    			<button class="btn btn-sm btn-outline-danger" @click="deleteItems('fabric')"><i class="las la-trash f-16"></i> Delete Item</button>
+
+		                                    			<button class="btn btn-sm btn-outline-primary" @click="copyItems('fabric')"><i class="las la-copy f-16"></i> Copy Item</button>
+		                                    		</div>
+		                                    	</td>
+		                                    	
 		                                    	<td class="text-left fwb">{{ fields.summary.fabric_bom }}</td>
 		                                    </tr>
-		                                    <tr v-for="fab,k in fields.fabric_bom">
-		                                    	<td>
-		                                    		<button class="btn btn-sm btn-outline-danger" @click="removeRow('fabric_bom', fab)"><i class="ace-icon fa fa-trash"></i></button>
-		                                    		
+		                                </tbody>
+		                                <tbody is="draggable" :list="fields.fabric_bom" v-bind:element="'tbody'" v-on:move="rowMoved">
+		                                    <tr v-for="(fab,k) in fields.fabric_bom" v-bind:key="k">
+		                                    	<td class="">
+		                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+						                              <input type="checkbox" class="custom-control-input" :id="'fabric-check-'+fab.mr_cat_item_id+fab.sl" v-model="area.fabric" :value="fab" @change="checkBoxChange('fabric')">
+						                              <label class="custom-control-label" :for="'fabric-check-'+fab.mr_cat_item_id+fab.sl"></label>
+						                           </div>
 		                                    	</td>
 		                                    	<td>
 		                                    		<a data-toggle="tooltip" data-placement="top" title="" :data-original-title="fab.item_description"  class="blue" @click="updateItem(k, 'fabric')">{{ fab.item_name }}</a>
@@ -68,32 +86,34 @@
 		                                    	<td> {{ fab.total }} </td>
 		                                    </tr>
 		                                </tbody>
-		                                <tbody>
-		                                	<tr>
-		                                    	<td>
-		                                    		<p>
-		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('fabric')"><i class="ace-icon fa fa-plus"></i></button>
-		                                    		</p>
-		                                    	</td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    </tr>
-		                                </tbody>
 		                                <tbody class="trims_cost_area">
-		                                    <tr class="type-active">
-		                                    	<td colspan="7"> <h4 class="capilize">Trims</h4> </td>
+		                                	<tr class="type-active">
+		                                		<td colspan="2"> 
+		                                    		<h4 class="capilize">Trims</h4> 
+		                                    	</td>
+		                                    	<td colspan="5">
+		                                    		<div class="add_item_new">
+		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('trims')"><i class="ace-icon fa fa-plus f-16"></i> Add New Trims</button>
+		                                    		</div>
+
+		                                    		<div class="check_section_item" v-if="area.trims_check">
+		                                    			<button class="btn btn-sm btn-outline-danger" @click="deleteItems('trims')"><i class="las la-trash f-16"></i> Delete Item</button>
+
+		                                    			<button class="btn btn-sm btn-outline-primary" @click="copyItems('trims')"><i class="las la-copy f-16"></i> Copy Item</button>
+		                                    		</div>
+		                                    	</td>
+		                                    	
 		                                    	<td class="text-left fwb">{{ fields.summary.trims_bom }}</td>
 		                                    </tr>
 		                                </tbody>
-		                                <tbody class="tbody-fixed-report " >
-		                                    <tr v-for="trims,k in fields.trims_bom">
+		                                <tbody is="draggable" :list="fields.trims_bom" v-bind:element="'tbody'" v-on:move="rowMoved">
+		                                    <tr v-for="trims,k in fields.trims_bom" v-bind:key="k">
 		                                    	<td>
-		                                    		<button class="btn btn-sm btn-outline-danger" @click="removeRow('trims_bom', trims)"><i class="ace-icon fa fa-trash"></i></button>
+		                                    		<!-- <button class="btn btn-sm btn-outline-danger" @click="removeRow('trims_bom', trims)"><i class="ace-icon fa fa-trash"></i></button> -->
+		                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+						                              <input type="checkbox" class="custom-control-input" :id="'trims-check-'+trims.mr_cat_item_id+trims.sl" v-model="area.trims" :value="trims" @change="checkBoxChange('trims')">
+						                              <label class="custom-control-label" :for="'trims-check-'+trims.mr_cat_item_id+trims.sl"></label>
+						                           </div>
 		                                    		
 		                                    	</td>
 		                                    	<td>
@@ -113,22 +133,6 @@
 		                                    	<td> {{ trims.unit_of_measurement.measurement_name }} </td>
 		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')"> </td>
 		                                    	<td> {{ trims.total }} </td>
-		                                    </tr>
-		                                </tbody>
-		                                <tbody>
-		                                	<tr>
-		                                    	<td>
-		                                    		<p>
-		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('trims')"><i class="ace-icon fa fa-plus"></i></button>
-		                                    		</p>
-		                                    	</td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
-		                                    	<td></td>
 		                                    </tr>
 		                                </tbody>
 		                            </table>
@@ -720,7 +724,7 @@
 
 <script>
     import moment from 'moment'
-    
+    import draggable from 'vuedraggable'
     export default {
         name: "Order-Costing-Report",
         data() {
@@ -787,11 +791,19 @@
             	'freight': false,
             },
             categtoryType:{},
+            area:{
+            	fabric:[],
+            	trims:[],
+            	fabric_check: false,
+            	trims_check: false
+            },
             loader:true
           }
         },
         props:['data'],
-        
+        components: {
+            draggable,
+        },
         computed: {
 	        filteredOptionsItem() {
 		        return [{ 
@@ -1190,7 +1202,43 @@
 	        },
 	        orderInfo(){
 	        	$("#orderInfoModal").modal('show')
-	        }
+	        },
+	        rowMoved(change){
+                console.log(change);
+            },
+            checkBoxChange(cat){
+            	if(this.area[cat].length > 0){
+            		this.area[cat+'_check'] = true;
+            	}else{
+            		this.area[cat+'_check'] = false;
+            	}
+            },
+            copyItems(cat){
+            	var self = this;
+            	let selectItems = this.area[cat];
+            	let list = this.fields[cat+'_bom'];
+            	selectItems.map(function(value) {
+            		let newValue = JSON.parse(JSON.stringify(value));
+            		newValue.sl = Math.floor(Math.random() * (10 - 1 + 1)) + 1+99;
+				    // list.push(newValue);
+				    let index = list.indexOf(value);
+				    list.splice(index, 0, newValue);
+				});
+				this.area[cat] = [];
+				this.area[cat+'_check'] = false;
+				this.calculateCatTotal(cat+'_bom');
+            	
+            },
+            deleteItems(cat){
+            	var self = this;
+            	let selectItems = this.area[cat];
+            	let field = cat+'_bom';
+            	selectItems.map(function(value) {
+            		self.removeRow(field, value);
+				});
+				this.area[cat] = [];
+				this.area[cat+'_check'] = false;
+            }
             
         },
         mounted(){
@@ -1263,4 +1311,5 @@
     .table.item-table-head th {
     	background: #eaeaea;
     }
+
 </style>

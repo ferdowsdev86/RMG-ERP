@@ -1141,28 +1141,6 @@ class ReportBuilderController extends Controller
         $toDate = date('Y-m-t', strtotime('+3 months'));
         $fromDate = date('Y-m-01');
 
-        $mornthYear = DB::table('mr_order_entry as a')
-            ->select(DB::raw('(CASE
-            WHEN a.order_month = "1" THEN "Jan"
-            WHEN a.order_month = "2" THEN "Feb"
-            WHEN a.order_month = "3" THEN "Mar"
-            WHEN a.order_month = "4" THEN "Apr"
-            WHEN a.order_month = "5" THEN "May"
-            WHEN a.order_month = "6" THEN "Jun"
-            WHEN a.order_month = "7" THEN "Jul"
-            WHEN a.order_month = "8" THEN "Aug"
-            WHEN a.order_month = "9" THEN "Sep"
-            WHEN a.order_month = "10" THEN "Oct"
-            WHEN a.order_month = "11" THEN "Nov"
-            WHEN a.order_month = "12" THEN "Dec"
-            ELSE 0
-            END) AS order_mon'), 'a.order_year', 'e.hr_unit_short_name',
-             'a.order_qty', 'f.b_name','a.order_code as order_no')
-            ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
-            ->join('mr_buyer as f', 'a.mr_buyer_b_id', '=', 'f.b_id')
-            ->whereBetween('a.order_delivery_date', [$fromDate, $toDate])
-            ->where('a.unit_id','<>',8)
-            ->get();
 
 
         $mornthYear1 = collect(DB::connection('oracle')->table('mbm_order as a')
@@ -1181,7 +1159,7 @@ class ReportBuilderController extends Controller
                             'a.mon as order_mon',
                             'a.byr as b_name',
                             'a.erp_id',
-                            // 'b.erp_id as b_id',
+                            'b.erp_id as b_id',
                             // 's.cm',
                             // 'a.fno as file_no','a.erp_id',
                             // DB::raw('null as order_id'),
@@ -1199,17 +1177,44 @@ class ReportBuilderController extends Controller
                         ->where('a.company','<>','CEW')
                         ->get())->all();
 
-        $oracleOrders = [];
+        // $oracleOrders = [];
         $monthlyOracleOrders = collect($mornthYear1)->whereNotNull('erp_id')->pluck('order_no')->all();
-        foreach ($mornthYear as $key => $value) {
-            if (!in_array($value->order_no,$monthlyOracleOrders)) {
-                $oracleOrders[] = collect($value)->all();
-            }
-        }
 
-        $oracleOrders = collect($oracleOrders)->all();
-        $mornthYear = array_merge($mornthYear1, $oracleOrders);
-        $mornthYear=collect($mornthYear);
+        $mornthYear = (DB::table('mr_order_entry as a')
+            ->select(DB::raw('(CASE
+            WHEN a.order_month = "1" THEN "Jan"
+            WHEN a.order_month = "2" THEN "Feb"
+            WHEN a.order_month = "3" THEN "Mar"
+            WHEN a.order_month = "4" THEN "Apr"
+            WHEN a.order_month = "5" THEN "May"
+            WHEN a.order_month = "6" THEN "Jun"
+            WHEN a.order_month = "7" THEN "Jul"
+            WHEN a.order_month = "8" THEN "Aug"
+            WHEN a.order_month = "9" THEN "Sep"
+            WHEN a.order_month = "10" THEN "Oct"
+            WHEN a.order_month = "11" THEN "Nov"
+            WHEN a.order_month = "12" THEN "Dec"
+            ELSE 0
+            END) AS order_mon'), 'a.order_year', 'e.hr_unit_short_name',
+             'a.order_qty', 'f.b_name','a.order_code as order_no','f.b_id')
+            ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+            ->join('mr_buyer as f', 'a.mr_buyer_b_id', '=', 'f.b_id')
+            ->whereBetween('a.order_delivery_date', [$fromDate, $toDate])
+            ->whereNotIn('a.order_code',$monthlyOracleOrders)
+            ->where('a.unit_id','<>',8)
+            ->get());
+
+
+        // foreach ($mornthYear as $key => $value) {
+        //     if (!in_array($value->order_no,$monthlyOracleOrders)) {
+        //         $oracleOrders[] = collect($value)->all();
+        //     }
+        // }
+
+        // $oracleOrders = collect($oracleOrders)->all();
+        $mornthYear = collect($mornthYear1)->merge($mornthYear);
+        // $mornthYear=collect($mornthYear);
+        // dd(collect($mornthYear)->whereNull('b_id')->count());
 
         $months = [];
         while (date('Y-m', strtotime($fromDate)) < date('Y-m', strtotime($toDate))) {
@@ -1240,7 +1245,8 @@ class ReportBuilderController extends Controller
                     return collect($months)->map(function ($x) use ($q) {
                             return (object)[
                                 'o_qty' => collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0,
-                                'month' => $x
+                                'month' => $x,
+                                'b_id' =>collect($q)->first()->b_id??null
                             ];
                         });
                     });
@@ -1287,7 +1293,7 @@ class ReportBuilderController extends Controller
                     'capacityQty' => collect($p)->sum('quantity')??0,
                     'capacityQty1' => collect($p)->sum('quantity')??0,
                     'capacityQty2' => collect($p)->sum('quantity')??0,
-                    'capacityQty3' => collect($p)->sum('quantity')??0
+                    'capacityQty3' => collect($p)->sum('quantity')??0,
                 ];
             });
 
@@ -1323,6 +1329,7 @@ class ReportBuilderController extends Controller
         $data['byrmnthtot'] = $byrmnthtot;
         $data['capacityReserv1'] = $capacityReserv1;
         $data['capUtilize'] = $capUtilize;
+        // dd($data);
         return $data;
     }
 

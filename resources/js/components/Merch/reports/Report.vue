@@ -342,8 +342,9 @@
 
                                         <td
                                             v-for="(bm, bmkey) in d"
-                                            :key="bmkey"
+                                            :key="bmkey" @click="showOrderDetailsReportModal(u,bm.b_id,b,bm.month)"
                                         >
+
                                             {{ bm.o_qty }}
                                         </td>
 
@@ -2822,6 +2823,10 @@ export default {
                 ).toFixed(2);
             }
             return totalUtlpercentage;
+        },
+
+        showOrderDetailsReportModal(unit,buyer_id,buyer_name,month_year=null){
+            console.log(unit,buyer_id,buyer_name,month_year);
         },
         //end Capacity Utilization
         //start Load Vs Capacity

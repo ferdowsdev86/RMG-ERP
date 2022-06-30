@@ -30462,6 +30462,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 
 
 
@@ -30704,6 +30705,10 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       return totalUtlpercentage;
+    },
+    showOrderDetailsReportModal: function showOrderDetailsReportModal(unit, buyer_id, buyer_name) {
+      var month_year = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : null;
+      console.log(unit, buyer_id, buyer_name, month_year);
     },
     //end Capacity Utilization
     //start Load Vs Capacity
@@ -164635,13 +164640,29 @@ var render = function () {
                                             }),
                                             _vm._v(" "),
                                             _vm._l(d, function (bm, bmkey) {
-                                              return _c("td", { key: bmkey }, [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(bm.o_qty) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
+                                              return _c(
+                                                "td",
+                                                {
+                                                  key: bmkey,
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportModal(
+                                                        u,
+                                                        bm.b_id,
+                                                        b,
+                                                        bm.month
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n\n                                        " +
+                                                      _vm._s(bm.o_qty) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
                                             }),
                                             _vm._v(" "),
                                             _c("td", {

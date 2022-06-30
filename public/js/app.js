@@ -168728,17 +168728,31 @@ var render = function () {
                                               staticClass: "empty-cell",
                                             }),
                                             _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                "\n                                        " +
-                                                  _vm._s(
-                                                    _vm.resultData.byrTotal[u][
+                                            _c(
+                                              "td",
+                                              {
+                                                on: {
+                                                  click: function ($event) {
+                                                    return _vm.showOrderDetailsReportModal(
+                                                      u,
+                                                      d[0].b_id,
                                                       b
-                                                    ].bTotal
-                                                  ) +
-                                                  "\n                                    "
-                                              ),
-                                            ]),
+                                                    )
+                                                  },
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                        " +
+                                                    _vm._s(
+                                                      _vm.resultData.byrTotal[
+                                                        u
+                                                      ][b].bTotal
+                                                    ) +
+                                                    "\n                                    "
+                                                ),
+                                              ]
+                                            ),
                                           ],
                                           2
                                         )

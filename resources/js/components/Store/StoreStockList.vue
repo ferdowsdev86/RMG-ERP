@@ -18,6 +18,9 @@
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
                                                             ></v-text-field>
                                                             <v-spacer></v-spacer>
+                                                            <v-btn class="mb-2 btn btn-succes mr-3" @click="printReport" >
+                                                            Print
+                                                            </v-btn>
                                                             <v-btn
                                                             color="stockType? 'active' : 'active_primary'"
                                                             class="mb-2 btn-warning text-white"
@@ -29,14 +32,17 @@
                                                         </v-card-title>
                                                     </div>
                     
-                                                    <div class="panel-body ">
-                        
+                                                    <div class="panel-body "  id="printArea">
+                         <div class="col-md-12">
+                                                            <div style="text-align:center;width:100%;" class="report-header"><h5 style="margin:0;"><b>Store Stock Report</b></h5><b>Date:{{ currentDate() }}</b></div>
+                                                        </div>
                                                         <v-data-table
                                                         :headers="headers"
                                                         :items="filteredData"
                                                         :items-per-page="5"
                                                         :search="search"
-                                                        class="elevation-2"
+                                                        class="elevation-2 table table-bordered table-hover table-head" id="printTable"
+                                                        style="width:100%;border:1px solid #ccc !important;margin-bottom:0;font-size:14px;text-align:left"
                                                         >
 
                                                         <template v-slot:item.total_qty="{ item }">
@@ -435,6 +441,22 @@ export default {
             } catch (e){
                 console.log(e)
             }
+        },
+         currentDate() {
+        const current = new Date();
+        const date = `${current.getDate()}-${current.getMonth()+1}-${current.getFullYear()}`;      return date;
+        },
+        printReport()
+        {
+            var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/stock.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
         }
 
     }

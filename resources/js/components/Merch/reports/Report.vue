@@ -349,7 +349,7 @@
                                         </td>
 
                                         <td class="empty-cell"></td>
-                                        <td>
+                                        <td @click="showOrderDetailsReportModal(u,d[0].b_id,b)">
                                             {{
                                                 resultData.byrTotal[u][b].bTotal
                                             }}

@@ -59,11 +59,11 @@
                 <td rowspan="{{ $rowNumber }}"> {{ $item->total_fob ?? '' }}</td>
 
                 @if (count($item->poList) == 0)
-                    <td rowspan="{{ $rowNumber }}">0</td>
-                    <td rowspan="{{ $rowNumber }}">0</td>
-                    <td rowspan="{{ $rowNumber }}">0</td>
-                    <td rowspan="{{ $rowNumber }}">0</td>
-                    <td rowspan="{{ $rowNumber }}">0</td>
+                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
+                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
+                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
+                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
+                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
                 @elseif (count($item->poList) == 1)
                     @foreach ($item->poList as $po)
                         <td rowspan="{{ $rowNumber }}">{{ $po->po_no ?? 0 }}</td>

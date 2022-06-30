@@ -804,9 +804,9 @@
                                                         "
                                                     >
                                                         {{
-                                                            resultData.totalRes[
+                                                            parseFloat(resultData.totalRes[
                                                                 yearmonth
-                                                            ].totalsah
+                                                            ].totalsah).toFixed(2)
                                                         }}
                                                     </div>
                                                     <div v-else>0</div>
@@ -2900,7 +2900,7 @@ export default {
                 total_order_sah =
                     this.resultData.totalOrder[yermon].totalOrderSah ?? "";
             }
-            return total_order_sah;
+            return parseFloat(total_order_sah).toFixed(2);
         },
         cssgenerator(balance) {
             var css = "text-align:center;";

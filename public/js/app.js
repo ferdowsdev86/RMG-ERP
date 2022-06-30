@@ -30783,7 +30783,7 @@ __webpack_require__.r(__webpack_exports__);
         total_order_sah = (_this$resultData$tota2 = this.resultData.totalOrder[yermon].totalOrderSah) !== null && _this$resultData$tota2 !== void 0 ? _this$resultData$tota2 : "";
       }
 
-      return total_order_sah;
+      return parseFloat(total_order_sah).toFixed(2);
     },
     cssgenerator: function cssgenerator(balance) {
       var css = "text-align:center;";
@@ -165343,11 +165343,13 @@ var render = function () {
                                                               _vm._v(
                                                                 "\n                                                    " +
                                                                   _vm._s(
-                                                                    _vm
-                                                                      .resultData
-                                                                      .totalRes[
-                                                                      yearmonth
-                                                                    ].totalsah
+                                                                    parseFloat(
+                                                                      _vm
+                                                                        .resultData
+                                                                        .totalRes[
+                                                                        yearmonth
+                                                                      ].totalsah
+                                                                    ).toFixed(2)
                                                                   ) +
                                                                   "\n                                                "
                                                               ),

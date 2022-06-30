@@ -1161,12 +1161,15 @@ class ReportBuilderController extends Controller
             ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
             ->join('mr_buyer as f', 'a.mr_buyer_b_id', '=', 'f.b_id')
             ->whereBetween('a.order_delivery_date', [$fromDate, $toDate])
+            ->where('a.unit_id','<>',8)
             ->get();
 
 
         $mornthYear1 = collect(DB::connection('oracle')->table('mbm_order as a')
                         ->select(
-                            'a.company as hr_unit_short_name',
+                            DB::raw("CASE WHEN a.company = 'CEG' THEN 'CEIL'
+                             ELSE a.company END AS hr_unit_short_name"),
+                            // 'a.company as hr_unit_short_name',
                             'a.mbm_order as order_no',
                             'a.qty as order_qty',
                             'a.gdd as ex_factory_date',
@@ -1193,6 +1196,7 @@ class ReportBuilderController extends Controller
                         ->whereBetween('a.gdd', [$fromDate, $toDate])
                         ->orderBy('a.yr', 'desc')
                         ->orderBy('a.mon', 'desc')
+                        ->where('a.company','<>','CEW')
                         ->get())->all();
 
         $oracleOrders = [];

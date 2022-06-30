@@ -1204,7 +1204,7 @@
                                                 v-for="(
                                                     item, itemIndex
                                                 ) in resultData"
-                                                
+
                                             >
                                                 <template
                                                     v-if="
@@ -2977,7 +2977,7 @@ export default {
             }
             var totalOrderSah = this.totalOrderSah(yearmonth);
             balance = totalsah - totalOrderSah;
-            return balance;
+            return parseFloat(balance).toFixed(2);
         },
         SahBalanceCSS(yearmonth) {
             var balance = this.SahBalanceCalculation(yearmonth);

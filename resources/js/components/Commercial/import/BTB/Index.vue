@@ -39,16 +39,15 @@
                                                     </v-select>
                                                     <label for="file_no" >File No.</label>
                                                 </div>
-                                                <br>
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <v-select v-model="fields.lc_status" :options="lcStatus" label="key" :reduce="status=>status.value" placeholder="Select L/C Status">
+                                                    <v-select v-model="fields.lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
 
                                                     </v-select>
                                                     <label for="file_no" >L/C Status</label>
                                                 </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
                                                     <input type="text" id="bank" class="form-control" readonly v-model="fields.bank" autocomplete="off" />
-                                                    <label for="bank" >Bank</label>
+                                                    <label for="bank">Bank</label>
                                                 </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
                                                     <v-select v-model="fields.item" placeholder="Select Item">
@@ -70,31 +69,28 @@
                                                     </v-select>
                                                     <label for="mr_supplier_id" >Supplier</label>
                                                 </div>
-                                                <div class="form-group col-md-4">
-                                                    <label for="">Payment By</label>
-                                                    <div class="form-check form-check-inline">
-                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="USD" value="USD" checked>
-                                                        <label class="form-check-label" for="USD">USD</label>
-                                                    </div>
-                                                    <div class="form-check form-check-inline">
-                                                        <input class="form-check-input" type="radio" name="lc_currency" v-model="fields.lc_currency" id="BDT" value="BDT" >
-                                                        <label class="form-check-label" for="BDT">BDT</label>
-                                                    </div>
-                                                </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <v-select v-model="fields.lc_period_id" placeholder="Select Item">
-
+                                                    <v-select v-model="fields.lc_currency" :options="lc_currencies" id="lc_currency">
                                                     </v-select>
-                                                    <label for="lc_period_id" >Period</label>
+                                                    <label for="file_no" >Payment By</label>
                                                 </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <v-select v-model="fields.from_date_id" placeholder="Select Item">
+                                                    <input type="text" id="lc_period" class="form-control" v-model="fields.lc_period" autocomplete="off" />
+                                                    <label for="lc_period" >Period</label>
+                                                </div>
+                                                <div class="form-group col-md-4 has-required has-float-label">
+                                                    <v-select v-model="fields.from_date_id" :options="attributes.btb_from_dates" label="name" :reduce="from_date=>from_date.id">
 
                                                     </v-select>
                                                     <label for="from_date_id" >From th date of</label>
                                                 </div>
+                                                 <div class="form-group col-md-4 has-required has-float-label">
+                                                    <v-select v-model="fields.interest_type" :options="lc_interest" label="value" :reduce="interest=>interest.key" id="interest_type">
+                                                    </v-select>
+                                                    <label for="interest_type" >Interest</label>
+                                                </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <v-select v-model="fields.lc_type_id" placeholder="Select Item">
+                                                    <v-select v-model="fields.lc_type_id" :options="attributes.lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
 
                                                     </v-select>
                                                     <label for="lc_type_id" >L/C Type</label>
@@ -176,7 +172,7 @@
                                                             <input type="text" v-model="btb_child.amend_value" class="form-control wd100 text-right" />
                                                         </td>
                                                         <td>
-                                                            <v-select v-model="fields.amend_reason" placeholder="Select Reason" class="wd100">
+                                                            <v-select v-model="fields.amend_reason" :options="amend_reason" class="wd100">
 
                                                             </v-select>
                                                         </td>
@@ -187,7 +183,7 @@
                                                             <input type="text" v-model="btb_child.exchange_rate" class="form-control wd100" />
                                                         </td>
                                                         <td>
-                                                            <v-select v-model="fields.credit_report" placeholder="Select Credit Report" class="wd100">
+                                                            <v-select v-model="fields.credit_report" :options="credit_report" class="wd100">
 
                                                             </v-select>
                                                         </td>
@@ -310,16 +306,16 @@ export default {
             fields:{
                 id:"",
                 file_id:"",
-                lc_status:"",
+                lc_status:"Foreign",
                 bank:"",
                 lc_number:"",
                 lc_date:"",
                 item:"",
                 mr_supplier_id:"",
-                lc_currency:"USD",
-                lc_period_id:"",
+                lc_currency:'USD',
+                lc_period:"",
                 from_date_id:"",
-                interest_type:"",
+                interest_type:2,
                 lc_type_id:"",
                 supplier_period:"",
                 remarks:"",
@@ -342,8 +338,12 @@ export default {
                 minimum_charge:""
             },
             files:[],
+            lc_currencies:['USD','BDT'],
+            lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
             lcStatus:[{'key':'Local','value':'Local L/C'},{'key':'Foreign','value':'Foreign L/C'}],
-            selectdFileData:[]
+            selectdFileData:[],
+            amend_reason:['New','Increase','Decrease','Others'],
+            credit_report:['Yes','No']
         };
     },
     props: ['attributes'],
@@ -351,9 +351,11 @@ export default {
         // console.log(this.bank);
         // this.$refs.searchbar.$v-text-field.focus();
         // this.fields.lc_currency = "USD";
+        
     },
     created() {
         //this.tableData = this.teams;
+        
     },
     computed: {
 
@@ -362,18 +364,19 @@ export default {
     methods: {
 
         addBTB(){
+            
             this.fields = {
                 id:"",
                 file_id:"",
-                lc_status:"",
+                lc_status:"Foreign",
                 lc_number:"",
                 lc_date:"",
                 item:"",
                 mr_supplier_id:"",
-                lc_currency:"",
-                lc_period_id:"",
+                lc_currency:'USD',
+                lc_period:"",
                 from_date_id:"",
-                interest_type:"",
+                interest_type:2,
                 lc_type_id:"",
                 supplier_period:"",
                 remarks:"",
@@ -398,6 +401,12 @@ export default {
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `BTB ENTRY`;
+            if(this.attributes.btb_from_dates.length > 0) {
+                this.fields.from_date_id = this.attributes.btb_from_dates[0].id;
+            }
+            if(this.attributes.lc_types.length > 0) {
+                this.fields.lc_type_id = this.attributes.lc_types[0].id;
+            }
         },
 
 
@@ -471,9 +480,9 @@ export default {
 
 <style scoped>
 .wd100{width: 100px !important;}
-.form-control{
+/* .form-control{
     height: 30px !important;
-}
+} */
 .vs--searchable .vs__dropdown-toggle {
  cursor:text !important;
  height: 30px !important;

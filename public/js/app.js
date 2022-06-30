@@ -13441,10 +13441,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   data: function data() {
@@ -13456,16 +13452,16 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         id: "",
         file_id: "",
-        lc_status: "",
+        lc_status: "Foreign",
         bank: "",
         lc_number: "",
         lc_date: "",
         item: "",
         mr_supplier_id: "",
-        lc_currency: "USD",
-        lc_period_id: "",
+        lc_currency: 'USD',
+        lc_period: "",
         from_date_id: "",
-        interest_type: "",
+        interest_type: 2,
         lc_type_id: "",
         supplier_period: "",
         remarks: "",
@@ -13500,6 +13496,14 @@ __webpack_require__.r(__webpack_exports__);
         minimum_charge: ""
       },
       files: [],
+      lc_currencies: ['USD', 'BDT'],
+      lc_interest: [{
+        'key': 1,
+        'value': 'With Interest'
+      }, {
+        'key': 2,
+        'value': 'Without Interest'
+      }],
       lcStatus: [{
         'key': 'Local',
         'value': 'Local L/C'
@@ -13507,7 +13511,9 @@ __webpack_require__.r(__webpack_exports__);
         'key': 'Foreign',
         'value': 'Foreign L/C'
       }],
-      selectdFileData: []
+      selectdFileData: [],
+      amend_reason: ['New', 'Increase', 'Decrease', 'Others'],
+      credit_report: ['Yes', 'No']
     };
   },
   props: ['attributes'],
@@ -13523,15 +13529,15 @@ __webpack_require__.r(__webpack_exports__);
       this.fields = {
         id: "",
         file_id: "",
-        lc_status: "",
+        lc_status: "Foreign",
         lc_number: "",
         lc_date: "",
         item: "",
         mr_supplier_id: "",
-        lc_currency: "",
-        lc_period_id: "",
+        lc_currency: 'USD',
+        lc_period: "",
         from_date_id: "",
-        interest_type: "",
+        interest_type: 2,
         lc_type_id: "",
         supplier_period: "",
         remarks: "",
@@ -13568,6 +13574,14 @@ __webpack_require__.r(__webpack_exports__);
       this.dialog = true;
       this.modalType = 'Add';
       this.modalTitle = "BTB ENTRY";
+
+      if (this.attributes.btb_from_dates.length > 0) {
+        this.fields.from_date_id = this.attributes.btb_from_dates[0].id;
+      }
+
+      if (this.attributes.lc_types.length > 0) {
+        this.fields.lc_type_id = this.attributes.lc_types[0].id;
+      }
     },
     addMoreChild: function addMoreChild() {
       this.fields.btb_child.push({
@@ -62665,7 +62679,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n.form-control[data-v-6bbdf833]{\r\n    height: 30px !important;\n}\n.vs--searchable .vs__dropdown-toggle[data-v-6bbdf833] {\r\n cursor:text !important;\r\n height: 30px !important;\n}\n.vs__search[data-v-6bbdf833], .vs__search[data-v-6bbdf833]:focus{\r\n    -webkit-appearance: none !important;\r\n       -moz-appearance: none !important;\r\n            appearance: none !important;\r\n    background: none !important;\r\n    border: 1px solid transparent !important;\r\n    border-left-color: transparent !important;\r\n    border-left-style: solid !important;\r\n    border-left-width: 1px !important;\r\n    border-left: none !important;\r\n    box-shadow: none !important;\r\n    color: var(--vs-search-input-color) !important;\r\n    flex-grow: 1 !important;\r\n    font-size: var(--vs-font-size) !important;\r\n    line-height: var(--vs-line-height) !important;\r\n    margin: 0 !important;\r\n    max-width: 100% !important;\r\n    outline: none !important;\r\n    padding: 0 7px !important;\r\n    width: 0 !important;\r\n    z-index: 1 !important;\n}\n.modal-header[data-v-6bbdf833] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-6bbdf833]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\r\n", ""]);
+exports.push([module.i, "\n.wd100[data-v-6bbdf833]{width: 100px !important;}\r\n/* .form-control{\r\n    height: 30px !important;\r\n} */\n.vs--searchable .vs__dropdown-toggle[data-v-6bbdf833] {\r\n cursor:text !important;\r\n height: 30px !important;\n}\n.vs__search[data-v-6bbdf833], .vs__search[data-v-6bbdf833]:focus{\r\n    -webkit-appearance: none !important;\r\n       -moz-appearance: none !important;\r\n            appearance: none !important;\r\n    background: none !important;\r\n    border: 1px solid transparent !important;\r\n    border-left-color: transparent !important;\r\n    border-left-style: solid !important;\r\n    border-left-width: 1px !important;\r\n    border-left: none !important;\r\n    box-shadow: none !important;\r\n    color: var(--vs-search-input-color) !important;\r\n    flex-grow: 1 !important;\r\n    font-size: var(--vs-font-size) !important;\r\n    line-height: var(--vs-line-height) !important;\r\n    margin: 0 !important;\r\n    max-width: 100% !important;\r\n    outline: none !important;\r\n    padding: 0 7px !important;\r\n    width: 0 !important;\r\n    z-index: 1 !important;\n}\n.modal-header[data-v-6bbdf833] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-6bbdf833]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\r\n", ""]);
 
 // exports
 
@@ -130711,8 +130725,6 @@ var render = function () {
                                             1
                                           ),
                                           _vm._v(" "),
-                                          _c("br"),
-                                          _vm._v(" "),
                                           _c(
                                             "div",
                                             {
@@ -130723,9 +130735,9 @@ var render = function () {
                                               _c("v-select", {
                                                 attrs: {
                                                   options: _vm.lcStatus,
-                                                  label: "key",
+                                                  label: "value",
                                                   reduce: function (status) {
-                                                    return status.value
+                                                    return status.key
                                                   },
                                                   placeholder:
                                                     "Select L/C Status",
@@ -130979,130 +130991,83 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4",
+                                                "form-group col-md-4 has-required has-float-label",
                                             },
                                             [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options: _vm.lc_currencies,
+                                                  id: "lc_currency",
+                                                },
+                                                model: {
+                                                  value: _vm.fields.lc_currency,
+                                                  callback: function ($$v) {
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "lc_currency",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fields.lc_currency",
+                                                },
+                                              }),
+                                              _vm._v(" "),
                                               _c(
                                                 "label",
-                                                { attrs: { for: "" } },
+                                                { attrs: { for: "file_no" } },
                                                 [_vm._v("Payment By")]
                                               ),
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-4 has-required has-float-label",
+                                            },
+                                            [
+                                              _c("input", {
+                                                directives: [
+                                                  {
+                                                    name: "model",
+                                                    rawName: "v-model",
+                                                    value: _vm.fields.lc_period,
+                                                    expression:
+                                                      "fields.lc_period",
+                                                  },
+                                                ],
+                                                staticClass: "form-control",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "lc_period",
+                                                  autocomplete: "off",
+                                                },
+                                                domProps: {
+                                                  value: _vm.fields.lc_period,
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    if (
+                                                      $event.target.composing
+                                                    ) {
+                                                      return
+                                                    }
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "lc_period",
+                                                      $event.target.value
+                                                    )
+                                                  },
+                                                },
+                                              }),
                                               _vm._v(" "),
                                               _c(
-                                                "div",
-                                                {
-                                                  staticClass:
-                                                    "form-check form-check-inline",
-                                                },
-                                                [
-                                                  _c("input", {
-                                                    directives: [
-                                                      {
-                                                        name: "model",
-                                                        rawName: "v-model",
-                                                        value:
-                                                          _vm.fields
-                                                            .lc_currency,
-                                                        expression:
-                                                          "fields.lc_currency",
-                                                      },
-                                                    ],
-                                                    staticClass:
-                                                      "form-check-input",
-                                                    attrs: {
-                                                      type: "radio",
-                                                      name: "lc_currency",
-                                                      id: "USD",
-                                                      value: "USD",
-                                                      checked: "",
-                                                    },
-                                                    domProps: {
-                                                      checked: _vm._q(
-                                                        _vm.fields.lc_currency,
-                                                        "USD"
-                                                      ),
-                                                    },
-                                                    on: {
-                                                      change: function (
-                                                        $event
-                                                      ) {
-                                                        return _vm.$set(
-                                                          _vm.fields,
-                                                          "lc_currency",
-                                                          "USD"
-                                                        )
-                                                      },
-                                                    },
-                                                  }),
-                                                  _vm._v(" "),
-                                                  _c(
-                                                    "label",
-                                                    {
-                                                      staticClass:
-                                                        "form-check-label",
-                                                      attrs: { for: "USD" },
-                                                    },
-                                                    [_vm._v("USD")]
-                                                  ),
-                                                ]
-                                              ),
-                                              _vm._v(" "),
-                                              _c(
-                                                "div",
-                                                {
-                                                  staticClass:
-                                                    "form-check form-check-inline",
-                                                },
-                                                [
-                                                  _c("input", {
-                                                    directives: [
-                                                      {
-                                                        name: "model",
-                                                        rawName: "v-model",
-                                                        value:
-                                                          _vm.fields
-                                                            .lc_currency,
-                                                        expression:
-                                                          "fields.lc_currency",
-                                                      },
-                                                    ],
-                                                    staticClass:
-                                                      "form-check-input",
-                                                    attrs: {
-                                                      type: "radio",
-                                                      name: "lc_currency",
-                                                      id: "BDT",
-                                                      value: "BDT",
-                                                    },
-                                                    domProps: {
-                                                      checked: _vm._q(
-                                                        _vm.fields.lc_currency,
-                                                        "BDT"
-                                                      ),
-                                                    },
-                                                    on: {
-                                                      change: function (
-                                                        $event
-                                                      ) {
-                                                        return _vm.$set(
-                                                          _vm.fields,
-                                                          "lc_currency",
-                                                          "BDT"
-                                                        )
-                                                      },
-                                                    },
-                                                  }),
-                                                  _vm._v(" "),
-                                                  _c(
-                                                    "label",
-                                                    {
-                                                      staticClass:
-                                                        "form-check-label",
-                                                      attrs: { for: "BDT" },
-                                                    },
-                                                    [_vm._v("BDT")]
-                                                  ),
-                                                ]
+                                                "label",
+                                                { attrs: { for: "lc_period" } },
+                                                [_vm._v("Period")]
                                               ),
                                             ]
                                           ),
@@ -131116,46 +131081,13 @@ var render = function () {
                                             [
                                               _c("v-select", {
                                                 attrs: {
-                                                  placeholder: "Select Item",
-                                                },
-                                                model: {
-                                                  value:
-                                                    _vm.fields.lc_period_id,
-                                                  callback: function ($$v) {
-                                                    _vm.$set(
-                                                      _vm.fields,
-                                                      "lc_period_id",
-                                                      $$v
-                                                    )
+                                                  options:
+                                                    _vm.attributes
+                                                      .btb_from_dates,
+                                                  label: "name",
+                                                  reduce: function (from_date) {
+                                                    return from_date.id
                                                   },
-                                                  expression:
-                                                    "fields.lc_period_id",
-                                                },
-                                              }),
-                                              _vm._v(" "),
-                                              _c(
-                                                "label",
-                                                {
-                                                  attrs: {
-                                                    for: "lc_period_id",
-                                                  },
-                                                },
-                                                [_vm._v("Period")]
-                                              ),
-                                            ],
-                                            1
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "div",
-                                            {
-                                              staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
-                                            },
-                                            [
-                                              _c("v-select", {
-                                                attrs: {
-                                                  placeholder: "Select Item",
                                                 },
                                                 model: {
                                                   value:
@@ -131194,7 +131126,56 @@ var render = function () {
                                             [
                                               _c("v-select", {
                                                 attrs: {
-                                                  placeholder: "Select Item",
+                                                  options: _vm.lc_interest,
+                                                  label: "value",
+                                                  reduce: function (interest) {
+                                                    return interest.key
+                                                  },
+                                                  id: "interest_type",
+                                                },
+                                                model: {
+                                                  value:
+                                                    _vm.fields.interest_type,
+                                                  callback: function ($$v) {
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "interest_type",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fields.interest_type",
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "interest_type",
+                                                  },
+                                                },
+                                                [_vm._v("Interest")]
+                                              ),
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-4 has-required has-float-label",
+                                            },
+                                            [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options:
+                                                    _vm.attributes.lc_types,
+                                                  label: "lc_type_name",
+                                                  reduce: function (lc_type) {
+                                                    return lc_type.id
+                                                  },
                                                 },
                                                 model: {
                                                   value: _vm.fields.lc_type_id,
@@ -131966,8 +131947,8 @@ var render = function () {
                                                               staticClass:
                                                                 "wd100",
                                                               attrs: {
-                                                                placeholder:
-                                                                  "Select Reason",
+                                                                options:
+                                                                  _vm.amend_reason,
                                                               },
                                                               model: {
                                                                 value:
@@ -132089,8 +132070,8 @@ var render = function () {
                                                               staticClass:
                                                                 "wd100",
                                                               attrs: {
-                                                                placeholder:
-                                                                  "Select Credit Report",
+                                                                options:
+                                                                  _vm.credit_report,
                                                               },
                                                               model: {
                                                                 value:

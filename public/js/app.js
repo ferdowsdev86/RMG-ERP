@@ -17255,6 +17255,13 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterReport",
@@ -137275,7 +137282,7 @@ var render = function () {
                         _vm.fields.report_type === "import_bill_due_summary"
                           ? [
                               _c("label", { attrs: { for: "from_date" } }, [
-                                _vm._v("From Accept Date"),
+                                _vm._v("From Due Date"),
                               ]),
                             ]
                           : _vm.fields.report_type === "export_bill_receive"
@@ -137343,7 +137350,7 @@ var render = function () {
                         _vm.fields.report_type === "import_bill_due_summary"
                           ? [
                               _c("label", { attrs: { for: "to_date" } }, [
-                                _vm._v("To Accept Date"),
+                                _vm._v("To Due Date"),
                               ]),
                             ]
                           : _vm.fields.report_type === "export_bill_receive"
@@ -139064,11 +139071,11 @@ var render = function () {
                                   _c(
                                     "tbody",
                                     [
-                                      _vm.resultData.length === 0
+                                      _vm.resultData.banks.length === 0
                                         ? _c("tr", [_vm._m(48)])
                                         : [
                                             _vm._l(
-                                              _vm.resultData,
+                                              _vm.resultData.banks,
                                               function (bank, bankey) {
                                                 return [
                                                   _c("tr", { key: bankey }, [
@@ -139401,7 +139408,7 @@ var render = function () {
                                                         {
                                                           staticStyle: {
                                                             background:
-                                                              "skyblue",
+                                                              "#bbdefb",
                                                           },
                                                           attrs: {
                                                             colspan: "2",
@@ -139423,7 +139430,7 @@ var render = function () {
                                                         {
                                                           staticStyle: {
                                                             background:
-                                                              "skyblue",
+                                                              "#bbdefb",
                                                             "text-align":
                                                               "right",
                                                           },
@@ -139446,7 +139453,7 @@ var render = function () {
                                                         {
                                                           staticStyle: {
                                                             background:
-                                                              "skyblue",
+                                                              "#bbdefb",
                                                             "text-align":
                                                               "right",
                                                           },
@@ -139469,7 +139476,7 @@ var render = function () {
                                                         {
                                                           staticStyle: {
                                                             background:
-                                                              "skyblue",
+                                                              "#bbdefb",
                                                             "text-align":
                                                               "right",
                                                           },
@@ -139492,7 +139499,7 @@ var render = function () {
                                                         {
                                                           staticStyle: {
                                                             background:
-                                                              "skyblue",
+                                                              "#bbdefb",
                                                             "text-align":
                                                               "right",
                                                           },
@@ -139520,6 +139527,106 @@ var render = function () {
                                                 ]
                                               }
                                             ),
+                                            _vm._v(" "),
+                                            _c("tr", [
+                                              _vm._m(55),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticStyle: {
+                                                    background: "#a5d6a7",
+                                                    "text-align": "right",
+                                                  },
+                                                },
+                                                [
+                                                  _c("b", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        parseFloat(
+                                                          _vm.resultData
+                                                            .grand_total_due
+                                                        )
+                                                      ) + " k"
+                                                    ),
+                                                  ]),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticStyle: {
+                                                    background: "#a5d6a7",
+                                                    "text-align": "right",
+                                                  },
+                                                },
+                                                [
+                                                  _c("b", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        parseFloat(
+                                                          _vm.resultData
+                                                            .grand_total_receive
+                                                        )
+                                                      ) + " k"
+                                                    ),
+                                                  ]),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticStyle: {
+                                                    background: "#a5d6a7",
+                                                    "text-align": "right",
+                                                  },
+                                                },
+                                                [
+                                                  _c("b", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        parseFloat(
+                                                          _vm.resultData
+                                                            .grand_total_balance
+                                                        )
+                                                      ) + " k"
+                                                    ),
+                                                  ]),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticStyle: {
+                                                    background: "#a5d6a7",
+                                                    "text-align": "right",
+                                                  },
+                                                },
+                                                [
+                                                  _c("b", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        parseFloat(
+                                                          _vm.resultData
+                                                            .grand_total_balance
+                                                        ) +
+                                                          parseFloat(
+                                                            _vm.resultData
+                                                              .grand_total_receive
+                                                          ) -
+                                                          parseFloat(
+                                                            _vm.resultData
+                                                              .grand_total_due
+                                                          )
+                                                      ) + " k"
+                                                    ),
+                                                  ]),
+                                                ]
+                                              ),
+                                            ]),
                                           ],
                                     ],
                                     2
@@ -139537,7 +139644,7 @@ var render = function () {
         ])
       : _c("div", [
           _vm.loader
-            ? _c("div", { staticClass: "row" }, [_vm._m(55)])
+            ? _c("div", { staticClass: "row" }, [_vm._m(56)])
             : _c("div", { staticClass: "row" }, [
                 _vm.availableColumnSection
                   ? _c(
@@ -139563,7 +139670,7 @@ var render = function () {
                                     "form-group mb-2 report-section-fixed",
                                 },
                                 [
-                                  _vm._m(56),
+                                  _vm._m(57),
                                   _vm._v(" "),
                                   _c("hr", { staticClass: "mt-2" }),
                                   _vm._v(" "),
@@ -139719,7 +139826,7 @@ var render = function () {
                                     [_c("i", { staticClass: "las la-bars" })]
                                   ),
                                   _vm._v(" "),
-                                  _vm._m(57),
+                                  _vm._m(58),
                                   _vm._v(" "),
                                   _c(
                                     "a",
@@ -140597,6 +140704,16 @@ var staticRenderFns = [
     return _c("td", { staticStyle: { "text-align": "center" } }, [
       _c("b", [_vm._v("Total Fund")]),
     ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { background: "#a5d6a7" }, attrs: { colspan: "2" } },
+      [_c("b", [_vm._v("GRAND TOTAL")])]
+    )
   },
   function () {
     var _vm = this

@@ -1062,7 +1062,7 @@ class ReportBuilderController extends Controller
     public function capacityUtilizationReport()
     {
         $data = [];
-        $toDate = date('Y-m-t', strtotime('+3 months'));
+        $toDate = date('Y-m-t', strtotime('+5 months'));
         $fromDate = date('Y-m-01');
 
 
@@ -1218,6 +1218,9 @@ class ReportBuilderController extends Controller
                     'capacityQty1' => collect($p)->sum('quantity')??0,
                     'capacityQty2' => collect($p)->sum('quantity')??0,
                     'capacityQty3' => collect($p)->sum('quantity')??0,
+                    'capacityQty4' => collect($p)->sum('quantity')??0,
+                    'capacityQty5' => collect($p)->sum('quantity')??0,
+
                 ];
             });
 

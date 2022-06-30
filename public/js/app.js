@@ -30514,6 +30514,40 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 
@@ -30757,9 +30791,17 @@ __webpack_require__.r(__webpack_exports__);
 
       return totalUtlpercentage;
     },
-    showOrderDetailsReportModal: function showOrderDetailsReportModal(unit, buyer_id, buyer_name) {
-      var month_year = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : null;
-      console.log(unit, buyer_id, buyer_name, month_year);
+    showOrderDetailsReportModal: function showOrderDetailsReportModal(unit, buyer_ids) {
+      var month_year = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
+      console.log(unit, buyer_ids, month_year);
+    },
+    showOrderDetailsReportData: function showOrderDetailsReportData(unit, unitData) {
+      var month_year = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
+      var buyer_ids = [];
+      Object.values(unitData).forEach(function (val) {
+        buyer_ids.push(val[0].b_id);
+      });
+      this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
     },
     //end Capacity Utilization
     //start Load Vs Capacity
@@ -168643,6 +168685,14 @@ var render = function () {
                                               staticClass:
                                                 "table-success text-left",
                                               attrs: { width: "15%" },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
                                             },
                                             [
                                               _vm._v(
@@ -168666,6 +168716,15 @@ var render = function () {
                                                 {
                                                   key: mkey,
                                                   staticClass: "table-success",
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        m
+                                                      )
+                                                    },
+                                                  },
                                                 },
                                                 [
                                                   _vm._v(
@@ -168688,10 +168747,18 @@ var render = function () {
                                             {
                                               staticClass: "table-success",
                                               attrs: { width: "15%" },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
                                             },
                                             [
                                               _vm._v(
-                                                "\n                                        Total / 4 Months\n                                    "
+                                                "\n                                        Total / 6 Months\n                                    "
                                               ),
                                             ]
                                           ),
@@ -168709,7 +168776,17 @@ var render = function () {
                                           [
                                             _c(
                                               "td",
-                                              { staticClass: "text-left" },
+                                              {
+                                                staticClass: "text-left",
+                                                on: {
+                                                  click: function ($event) {
+                                                    return _vm.showOrderDetailsReportModal(
+                                                      u,
+                                                      [d[0].b_id]
+                                                    )
+                                                  },
+                                                },
+                                              },
                                               [_vm._v(_vm._s(b))]
                                             ),
                                             _vm._v(" "),
@@ -168726,8 +168803,7 @@ var render = function () {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportModal(
                                                         u,
-                                                        bm.b_id,
-                                                        b,
+                                                        [bm.b_id],
                                                         bm.month
                                                       )
                                                     },
@@ -168754,8 +168830,7 @@ var render = function () {
                                                   click: function ($event) {
                                                     return _vm.showOrderDetailsReportModal(
                                                       u,
-                                                      d[0].b_id,
-                                                      b
+                                                      [d[0].b_id]
                                                     )
                                                   },
                                                 },
@@ -168786,7 +168861,17 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            { staticClass: "text-left" },
+                                            {
+                                              staticClass: "text-left",
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
+                                            },
                                             [_vm._v("TOTAL PLACED")]
                                           ),
                                           _vm._v(" "),
@@ -168797,17 +168882,32 @@ var render = function () {
                                           _vm._l(
                                             _vm.resultData.months,
                                             function (m, mkey) {
-                                              return _c("td", { key: mkey }, [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData.byrmnthtot[
-                                                        u
-                                                      ][m].o_qty
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
+                                              return _c(
+                                                "td",
+                                                {
+                                                  key: mkey,
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        m
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .byrmnthtot[u][m]
+                                                          .o_qty
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
                                             }
                                           ),
                                           _vm._v(" "),
@@ -168823,6 +168923,14 @@ var render = function () {
                                                 )
                                               ),
                                             },
+                                            on: {
+                                              click: function ($event) {
+                                                return _vm.showOrderDetailsReportData(
+                                                  u,
+                                                  unitData
+                                                )
+                                              },
+                                            },
                                           }),
                                         ],
                                         2
@@ -168836,7 +168944,17 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            { staticClass: "text-left" },
+                                            {
+                                              staticClass: "text-left",
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
+                                            },
                                             [
                                               _vm._v(
                                                 "\n                                        TOTAL CAPACITY\n                                    "
@@ -168849,60 +168967,256 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            ? _c("td", [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData
-                                                        .capacityReserv1[u]
-                                                        .capacityQty
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
-                                            : _c("td", [_vm._v("0")]),
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[0]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[0]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            ? _c("td", [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData
-                                                        .capacityReserv1[u]
-                                                        .capacityQty1
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
-                                            : _c("td", [_vm._v("0")]),
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[1]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty1
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[1]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            ? _c("td", [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData
-                                                        .capacityReserv1[u]
-                                                        .capacityQty2
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
-                                            : _c("td", [_vm._v("0")]),
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[2]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty2
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[2]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            ? _c("td", [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData
-                                                        .capacityReserv1[u]
-                                                        .capacityQty3
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
-                                            : _c("td", [_vm._v("0")]),
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[3]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty3
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[3]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
+                                          _vm._v(" "),
+                                          _vm.resultData.capacityReserv1[u]
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[4]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty4
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[4]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
+                                          _vm._v(" "),
+                                          _vm.resultData.capacityReserv1[u]
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[5]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty5
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[5]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
                                           _vm._v(" "),
                                           _c("td", {
                                             staticClass: "empty-cell",
@@ -168917,6 +169231,14 @@ var render = function () {
                                                 )
                                               ),
                                             },
+                                            on: {
+                                              click: function ($event) {
+                                                return _vm.showOrderDetailsReportData(
+                                                  u,
+                                                  unitData
+                                                )
+                                              },
+                                            },
                                           }),
                                         ]
                                       ),
@@ -168930,7 +169252,17 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            { staticClass: "text-left" },
+                                            {
+                                              staticClass: "text-left",
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
+                                            },
                                             [
                                               _vm._v(
                                                 "\n                                        CAPACITY UTILISED\n                                    "
@@ -168945,17 +169277,33 @@ var render = function () {
                                           _vm._l(
                                             _vm.resultData.months,
                                             function (m, mkey) {
-                                              return _c("td", { key: mkey }, [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData.capUtilize[
-                                                        u
-                                                      ][m]["capUtz"]
-                                                    ) +
-                                                    "\n                                        %\n                                    "
-                                                ),
-                                              ])
+                                              return _c(
+                                                "td",
+                                                {
+                                                  key: mkey,
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        m
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capUtilize[u][m][
+                                                          "capUtz"
+                                                        ]
+                                                      ) +
+                                                      "\n                                        %\n                                    "
+                                                  ),
+                                                ]
+                                              )
                                             }
                                           ),
                                           _vm._v(" "),
@@ -168968,6 +169316,14 @@ var render = function () {
                                               innerHTML: _vm._s(
                                                 _vm.totalUtlpercentage(u)
                                               ),
+                                            },
+                                            on: {
+                                              click: function ($event) {
+                                                return _vm.showOrderDetailsReportData(
+                                                  u,
+                                                  unitData
+                                                )
+                                              },
                                             },
                                           }),
                                         ],

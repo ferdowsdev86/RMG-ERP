@@ -23,20 +23,20 @@
                                     <tr>
                                     	<td  align="center" colspan="13" style="text-align: center;border: 2px solid #1b1b1c;font-weight:bold;font-size: 16px;"> SAMPLE REQUISITION FORM </td>
                                     </tr>
-                                    
-                                    
-                                    
+
+
+
                                     <tr>
-                                        
+
                                         <th colspan="2" style="font-weight: bold; font-size:11px;border:1px solid black;">Atten :</th>
                                         <td colspan="4" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($spl_man->as_name)?$spl_man->as_name:null) }}</td>
-                                        
+
                                     </tr>
                                      <tr>
-                                        
+
                                         <th colspan="2" style="font-weight: bold; font-size:11px;border:1px solid black;">Merchandiser :</th>
                                         <td colspan="4" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($req_merchandiser->as_name)?$req_merchandiser->as_name:null) }}</td>
-                                        
+
                                     </tr>
                                     <tr>
                                     	<td style="padding-left:28px;font-weight: bold;font-size: 15px; border: 2px solid #1b1b1c;" colspan="13">
@@ -46,7 +46,7 @@
 <div>
 <table style=" border:1px solid black;">
 
-	                                	
+
 
 		<tr><th style="margin:0;padding:4px 10px"><strong >Buyer &nbsp;Name :</strong></th>
 			<td align="left">{{ $splview->buyer }}</td></tr>
@@ -67,9 +67,9 @@
     	<td align="left">{{ $splview->requisition_date }}</td></tr>
     <tr><th style="margin:0;padding:4px 10px"><strong >Garment Delivery Date :</strong></th>
     	<td align="left">{{ $splview->send_date }}</td></tr>
-                                       
-	                                	
-	                                
+
+
+
 </table>
 
 <table class="table table-bordered" style=" border:1px solid black;">
@@ -88,8 +88,8 @@
                     </tr>
                     @endforeach
                     <tr>
-                    <td align="left" style="font-weight: bold;">Total :</td> 
-                    <td align="left" style="font-weight: bold;">{{ collect($requsitsize)->sum()}}</td> 
+                    <td align="left" style="font-weight: bold;">Total :</td>
+                    <td align="left" style="font-weight: bold;">{{ collect($requsitsize)->sum()}}</td>
                     </tr>
                 </tbody>
                 </table>
@@ -97,51 +97,51 @@
                                         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Buyer</th>
                                         <td colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($style->b_name)?$style->b_name:null) }}</td>
                                         <td></td>
-                                        
+
                                         <th colspan="1" style="font-weight: bold; font-size:11px; border:1px solid black;">Production Type</th>
                                         <td colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;"></td>
-                                        
+
                                     </tr>
                                     <tr>
-                                        
+
                                         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Sample Type</th>
                                         <td colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($samples->name)?$samples->name:null) }}</td>
                                         <td></td>
-                                        
+
                                         <th colspan="1" style="font-weight: bold; font-size:11px; border:1px solid black;">Operation</th>
                                         <td colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($operations->name)?$operations->name:null) }}</td>
-                                        
+
                                     </tr>
                                     <tr>
                                         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">SMV/PC</th>
                                         <td colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
                                         <td></td>
-                                        
+
                                         <th colspan="1" style="font-weight: bold; font-size:11px; border:1px solid black;">Speacial Machine</th>
                                         <td colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($machines->name)?$machines->name:null) }}</td>
-                                        
+
                                     </tr>
                                     <tr>
-                                        
+
                                         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Remarks</th>
                                         <td colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($style->stl_description)?$style->stl_description:null) }}</td>
                                     </tr> --}}
 
-                                                                                            
-   
+
+
 {{-- <table>
                                         <thead>
                                         <tr>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Main Category</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Item</th>
-                                            
+
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Description</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Color</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Size/Width</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Supplier</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Article</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Thread Brand</th>
-                                            
+
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">UoM</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Consumption</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Extra (%)</th>
@@ -163,20 +163,20 @@
                                             <tr>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->mcat_name}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_name}}</td>
-                                            
+
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_description}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->size}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->thread_brand}}</td>
-                                                
+
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->uom}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->consumption}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->extra_percent}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
-                                            
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
+
+                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td>
                                             </tr>
                                             @endforeach
                                         @endforeach

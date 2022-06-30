@@ -1118,7 +1118,20 @@
                                             title=""
                                             data-original-title="Excel Download"
                                             ><i class="fa fa-file-excel-o"></i
-                                        ></a>
+                                        >
+                                        </a>
+                                        <!-- <a
+                                            :href="urldata+'&po_export=po_wise_excel'"
+                                            target="_blank"
+                                            class="btn btn-sm btn-info hidden-print"
+                                            id="excel"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            ><i class="fa fa-file-excel-o"></i
+                                        >
+                                        </a> -->
                                     </div>
                                     <div
                                         class="col-sm-6"
@@ -1198,7 +1211,7 @@
                                                         item.poList.length === 0
                                                     "
                                                 >
-                                                    <tr>
+                                                    <tr :key="itemIndex">
                                                         <td>
                                                             {{ item.order_no }}
                                                         </td>

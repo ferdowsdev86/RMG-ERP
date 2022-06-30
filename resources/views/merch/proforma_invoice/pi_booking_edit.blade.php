@@ -54,7 +54,7 @@ input[type=number]{border:1px solid #d1d1d1;}
             <!-- Display Erro/Success Message -->
             @include('inc/message')
 
-            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/update') }}">
+            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/update') }}" enctype="multipart/form-data">
                 {{ csrf_field() }}
                 <input type="hidden" name="pi_id" value={{$pi_id}}>
                 <!-- 1st ROW -->
@@ -140,8 +140,74 @@ input[type=number]{border:1px solid #d1d1d1;}
                                             <label for="pi_status">PI Status</label>
                                         </div>
                                     </div>
+									{{-- <div class="form-group file-zone ">
+
+										<label> Pi Upload </label>
+										<input type="file" name="upload_pi[]" multiple="multiple" id="upload_pi" data-validation="mime size"
+											data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+											data-validation-max-size="1M"
+											data-validation-error-msg-size="You can not upload file larger than 1MB"
+											data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+										<span id="upload_error" class="red"
+											style="display: none; font-size: 14px;">You
+											can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+											<1 MB).</span>
+	
+									</div> --}}
 
 
+							</div>
+						</div>
+						<div class="panel panel-info">
+							<div class="panel-body"
+								 style="min-height: 60px;overflow-y: auto;">
+								 <div class="form-group file-zone ">
+
+									<label> Pi Upload </label>
+									<input type="file" name="upload_pi[]" multiple="multiple" id="upload_pi" data-validation="mime size"
+										data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+										data-validation-max-size="1M"
+										data-validation-error-msg-size="You can not upload file larger than 1MB"
+										data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+									<span id="upload_error" class="red"
+										style="display: none; font-size: 14px;">You
+										can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+										<1 MB).</span>
+
+								</div>
+								<table class="table table-borderless " style="margin-bottom:0 !important;">
+									
+									<tbody>
+										<tr>
+											@foreach ($fileName as $key => $fName)
+											@php
+												$ext = explode(".",$fName);
+												$ext = end($ext);
+												switch ($ext) {
+													case 'pdf':
+													$fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
+														break;
+														case 'xlsx':
+													$fileClass =  'fa fa-file-excel-o text-success fa-2x';
+														break;
+														case 'csv':
+													$fileClass =  'fa fa-file-excel-o text-success fa-2x';
+														break;
+														
+													default:
+													$fileClass =  'fa fa-file-image-o fa-2x';
+													}
+											@endphp
+											
+											<td class="" data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$fName}}"><i class="{{$fileClass}}"></i><a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$key}})"  class="fa fa-times"></a></td>
+											  
+											@endforeach
+										</tr>
+										
+									</tbody>
+									
+									
+								  </table>
 							</div>
 						</div>
 					</div>
@@ -149,8 +215,10 @@ input[type=number]{border:1px solid #d1d1d1;}
                     <div class="col-sm-8">
 						<div class="panel panel-info">
 							<div class="panel-heading page-headline-bar"><h5> Booking List</h5></div>
+							{{-- <div class="panel-body"
+								 style="padding-bottom: 10px; padding-top: 20px;height: 370px;overflow-y: auto;"> --}}
 							<div class="panel-body"
-								 style="padding-bottom: 20px; padding-top: 20px;max-height: 470px;overflow-y: auto;">
+								 style="padding-bottom: 10px; padding-top: 20px;height: 560px;overflow-y: auto;">
 								{{-- Orders --}}
 								<table class="table table-bordered table-striped" id="">
 									<thead>
@@ -177,7 +245,46 @@ input[type=number]{border:1px solid #d1d1d1;}
 								</table>
 							</div>
 						</div>
+						{{-- <div class="panel panel-info">
+							<div class="panel-body"
+								 style="min-height: 60px;overflow-y: auto;">
+								<table class="table table-borderless " style="margin-top:10px !important;">
+									
+									<tbody>
+										<tr>
+											@foreach ($fileName as $key => $fName)
+											@php
+												$ext = explode(".",$fName);
+												$ext = end($ext);
+												switch ($ext) {
+													case 'pdf':
+													$fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
+														break;
+														case 'xlsx':
+													$fileClass =  'fa fa-file-excel-o text-success fa-2x';
+														break;
+														case 'csv':
+													$fileClass =  'fa fa-file-excel-o text-success fa-2x';
+														break;
+														
+													default:
+													$fileClass =  'fa fa-file-image-o fa-2x';
+													}
+											@endphp
+											
+											<td class="" data-toggle="tooltip" data-placement="top" title="" data-original-title="{{$fName}}"><i class="{{$fileClass}}"></i><a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$key}})"  class="fa fa-times"></a></td>
+											  
+											@endforeach
+										</tr>
+										
+									</tbody>
+									
+									
+								  </table>
+							</div>
+						</div> --}}
 					</div>
+					
                 </div>
 
                 <div class="panel panel-info" id="aaa">
@@ -348,6 +455,34 @@ input[type=number]{border:1px solid #d1d1d1;}
 		calculateBom();
 });
 
+
+
+	function deleteFile(id) {
+		if (confirm("Are you sure you want to delete?")) {
+			var id = id;
+			$.ajax({
+					url: '{{url("merch/proforma_invoice/deleteFile/")}}/'+id,
+					type: 'get',
+					success: function(response)
+					{
+						
+						if(response.type === 'success'){
+							$.notify(response.message, response.type);
+							window.location.reload();
+						}else{
+							$.notify(response.message, response.type);
+							console.log(response);
+						}
+					},
+					error: function(reject)
+					{
+					console.log(reject);
+					}
+				});
+
+		}
+		return false;
+	}
 
 	function calculateSubTotal() {
 

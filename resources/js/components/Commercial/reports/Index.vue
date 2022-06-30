@@ -96,7 +96,7 @@
                                               class="report_date datepicker form-control" id="from_date"
                                               placeholder="Y-m-d"  autocomplete="off" />
                                             <template v-if="fields.report_type === 'import_bill_due_monitoring' || fields.report_type === 'import_bill_due_summary'">
-                                              <label for="from_date">From Accept Date</label>
+                                              <label for="from_date">From Due Date</label>
                                             </template>
                                             <template v-else-if="fields.report_type === 'export_bill_receive'">
                                               <label for="from_date">From Ship Bill Date</label>
@@ -115,7 +115,7 @@
                                               class="report_date datepicker form-control" id="to_date"
                                               placeholder="Y-m-d" autocomplete="off" />
                                           <template v-if="fields.report_type === 'import_bill_due_monitoring' || fields.report_type === 'import_bill_due_summary'">
-                                            <label for="to_date">To Accept Date</label>
+                                            <label for="to_date">To Due Date</label>
                                           </template>
                                           <template v-else-if="fields.report_type === 'export_bill_receive'">
                                             <label for="to_date">To Ship Bill Date</label>

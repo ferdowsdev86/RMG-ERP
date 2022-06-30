@@ -92,7 +92,7 @@ class MasterController extends Controller
         try {
             $ComplianceMasterModel = new ComplianceMasterModel();
             $ComplianceMasterModel->unit = $input->unit;
-            $ComplianceMasterModel->item = $input->item;
+            $ComplianceMasterModel->item_id = $input->item_id;
             $ComplianceMasterModel->renewal_date = $input->renewal_data;
             $ComplianceMasterModel->expiry_date = $input->expiry_data;
             $ComplianceMasterModel->status = $input->status;
@@ -245,7 +245,7 @@ class MasterController extends Controller
         try {
             $complianceMasterModel = ComplianceMasterModel::findOrFail($id);
             $complianceMasterModel->unit = $request->unit;
-            $complianceMasterModel->item = $request->item;
+            $complianceMasterModel->item_id = $request->item_id;
             $complianceMasterModel->renewal_date = $request->renewal_data;
             $complianceMasterModel->expiry_date = $request->expiry_data;
             $complianceMasterModel->status = $request->status;

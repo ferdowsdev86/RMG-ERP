@@ -103,28 +103,32 @@
                                             <label for="total_contract_qty" > Contract Qty: </label>
                                       </div>
                                       <div class="form-group has-float-label has-required">
-                                            <input type="text" name="total_contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" />
+                                            <input type="text" name="total_contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" readonly/>
                                             <label for="total_contract_value" > Contract Value: </label>
                                       </div>
     
                                       <div class="form-group has-float-label has-required">
-                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control datepicker"  readonly=/>
+                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control" value="{{$sales->contract_issue_date}}" readonly=/>
                                           <label for="elc_date" > Contract Issue Date: </label>
                                       </div>
                                       
                                   </div>
                                   <div class="col-md-4 ">
-    
-                                      <div class="form-group ">
-                                        <?php  $lc=$sales->lc_contract_type;?>
-                                          <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="cmpc" >Export Type: </label>
-    
-                                          <div class="col-sm-6">
-                                            <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" <?php if($lc=='ELC'){ echo "checked=checked";}?> > ELC <br/>
-                                            <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
+
+                                    <div class="row">
+                                      <div class="col">
+                                        <div class="form-group ">
+                                          <?php  $lc=$sales->lc_contract_type;?>
+                                            <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="cmpc" >Export Type: </label>
+      
+                                            <div class="col-sm-6">
+                                              <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" <?php if($lc=='ELC'){ echo "checked=checked";}?> > ELC <br/>
+                                              <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
+                                          </div>
                                         </div>
                                       </div>
-                                      <div class="form-group ">
+                                      <div class="col">
+                                        <div class="form-group ">
                                        
                                           <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="is_amend" >Amendment: </label>
     
@@ -134,6 +138,73 @@
                                             
                                         </div>
                                       </div>
+                                      </div>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col">
+                                        <div class="form-group file-zone ">
+
+                                          <label> Sales Contract Upload </label>
+                                          <input type="file" name="upload_sales_contract[]" multiple="multiple" id="upload_sales_contract" data-validation="mime size"
+                                              data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+                                              data-validation-max-size="1M"
+                                              data-validation-error-msg-size="You can not upload file larger than 1MB"
+                                              data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                          <span id="upload_error" class="red"
+                                              style="display: none; font-size: 14px;">You
+                                              can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+                                              <1 MB).</span>
+      
+                                      </div>
+                                      </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                      <div class="col">
+                                       
+                                        <table class="table table-borderless">
+                                          <tbody>
+                                            <tr>
+                                              @foreach ($fileName as $key => $fName)
+                                              @php
+                                                $ext = $fName['extension'];
+                                                switch ($ext) {
+                                                  case 'pdf':
+                                                  $fileClass = 'fa fa-file-pdf-o text-danger fa-2x';
+                                                    break;
+                                                    case 'xlsx':
+                                                  $fileClass =  'fa fa-file-excel-o text-success fa-2x';
+                                                    break;
+                                                    case 'csv':
+                                                  $fileClass =  'fa fa-file-excel-o text-success fa-2x';
+                                                    break;
+                                                    
+                                                  default:
+                                                  $fileClass =  'fa fa-file-image-o fa-2x';
+                                                  }
+                                              @endphp
+                                              
+                                              <td class="">
+                                                <a href="{{ asset($fName['url']) }}" target="blank" data-toggle="tooltip" data-placement="bottom" title="" data-original-title="{{$fName['name']}}">
+                                                  <i class="{{$fileClass}}"></i>
+                                                </a>
+                                                <a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$fName['id']}})"  class="fa fa-times">
+                                                </a>
+                                              </td>
+                                                
+                                              @endforeach
+                                            </tr>
+                                            
+                                          </tbody>
+                                        </table>
+                                        
+                                      </div>
+                                    </div>
+
+                                    
+    
+                                      
+                                      
                                       
                                   </div>
                           </div>
@@ -312,6 +383,33 @@
 @push('js')
 
 <script type="text/javascript">
+
+function deleteFile(id) {
+		if (confirm("Are you sure you want to delete?")) {
+			var id = id;
+			$.ajax({
+					url: '{{url("merch/proforma_invoice/deleteFile/")}}/'+id,
+					type: 'get',
+					success: function(response)
+					{
+						
+						if(response.type === 'success'){
+							$.notify(response.message, response.type);
+							window.location.reload();
+						}else{
+							$.notify(response.message, response.type);
+							console.log(response);
+						}
+					},
+					error: function(reject)
+					{
+					console.log(reject);
+					}
+				});
+
+		}
+		return false;
+	}
 
 function check_all() {
         if($('#select_all:checked').length == 1){

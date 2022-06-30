@@ -1055,6 +1055,7 @@ class ReportBuilderController extends Controller
                     ->where('wsh.opr_type', 2);
             })
             ->whereNotIn('b.order_code',$oracleOrders)
+            ->whereNotNull('a.po_no')->whereNotNull('a.po_qty')
             ->orderByDesc('a.po_ex_fty')
             ->get());
 

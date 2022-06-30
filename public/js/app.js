@@ -19039,12 +19039,54 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SubCategory",
   data: function data() {
     return {
       filterNameInput: '',
       file1: '',
+      dataView: {},
       filterCategoryInput: '',
       filterRemarksInput: '',
       dialogDelete: false,
@@ -19060,7 +19102,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       fieldsEdit: {
         unit: '',
-        item: '',
+        item_id: '',
         renewal_data: '',
         expiry_data: '',
         status: '',
@@ -19156,9 +19198,29 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    viewData: function viewData(data) {
+      this.dataView = data;
+      $('#viewModal2').modal('show');
+    },
     onFileChange1: function onFileChange1(e) {
       this.file1 = e.target.files[0];
       console.log(this.file1);
+    },
+    downloadItem: function downloadItem(url, label) {
+      console.log(url);
+      alert("hi");
+      axios.get('http://127.0.0.1:8000/storage/fileUploadMasterReport/' + url + '.png', {
+        responseType: 'blob'
+      }).then(function (response) {
+        var blob = new Blob([response.data], {
+          type: 'image/png'
+        });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = label.item;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      })["catch"](console.error);
     },
     filterName: function filterName(item) {
       var _item$name;
@@ -19208,8 +19270,10 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editSubCategory: function editSubCategory(data, k) {
+      console.log(data);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.unit = data.unit;
+      this.fieldsEdit.item_id = data.item.id;
       this.fieldsEdit.item = data.item;
       this.fieldsEdit.renewal_data = data.renewal_date;
       this.fieldsEdit.expiry_data = data.expiry_date;
@@ -19228,7 +19292,7 @@ __webpack_require__.r(__webpack_exports__);
             var k = _this2.fieldsEdit.index;
             console.log(response.data.value);
             _this2.filteredData[k].unit = response.data.value.unit;
-            _this2.filteredData[k].item.name = response.data.value.item.name;
+            _this2.filteredData[k].item.item_id = response.data.value.item.item_id;
             _this2.filteredData[k].renewal_data = response.data.value.renewal_data;
             _this2.filteredData[k].expiry_data = response.data.value.expiry_data;
             _this2.filteredData[k].status = response.data.value.status;
@@ -19448,58 +19512,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "itemList",
   data: function data() {
     return {
       img: {},
+      unitList1: [],
       unitList: [],
       moreData: [],
       checked: [],
@@ -19564,6 +19582,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   created: function created() {
     //this.tableData = this.subcategory;
     this.tableData = this.itemlist;
+    this.unitList = this.itemlist;
   },
   computed: {
     filteredData: function filteredData() {
@@ -19593,7 +19612,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }
   },
   methods: (_methods = {
-    viewData: function viewData(k, data) {
+    viewData: function viewData(data) {
       //console.log(data.unit);
       this.dataView = data;
       $('#viewModal2').modal('show'); // this.dialogDelete = true
@@ -19653,9 +19672,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.master1.unit = this.itemSearch.unit;
       console.log(this.master1.unit);
       axios.post('masterData', this.master1).then(function (response) {
-        console.log(response.data); // this.moreInfo1.push(response.data);
+        console.log(response.data);
+        var format1 = "YYYY-MM-DD";
+        var a = moment();
+        var b = moment(new Date(response.data.expiry_date)).format(format1);
+        console.log(a.diff(b, 'days')); // this.moreInfo1.push(response.data);
+        // const format1 = "YYYY-MM-DD"
+        // var a = moment();
+        // var b = moment(new Date("2020-06-24")).format(format1);
+        // console.log(a.diff(b, 'days'));
 
-        _this4.moreInfo1 = response.data; //console.log(this.moreInfo1[0]..);
+        _this4.moreInfo1 = response.data;
+        _this4.moreInfo1.item = itemlist; //console.log(this.moreInfo1[0]..);
       });
     },
     editSubCategory: function editSubCategory() {},
@@ -143131,11 +143159,11 @@ var render = function () {
                       },
                     ]),
                     model: {
-                      value: _vm.fields.item,
+                      value: _vm.fields.item_id,
                       callback: function ($$v) {
-                        _vm.$set(_vm.fields, "item", $$v)
+                        _vm.$set(_vm.fields, "item_id", $$v)
                       },
-                      expression: "fields.item",
+                      expression: "fields.item_id",
                     },
                   }),
                   _vm._v(" "),
@@ -143321,7 +143349,7 @@ var render = function () {
               },
               [
                 _c("i", { staticClass: "fa fa-save" }),
-                _vm._v(" Save\n                        "),
+                _vm._v(" Save\n                    "),
               ]
             ),
           ]),
@@ -143356,7 +143384,7 @@ var render = function () {
                                 { staticClass: "custom-header" },
                                 [
                                   _vm._v(
-                                    "\n                                            Master Information List\n                                            "
+                                    "\n                                    Master Information List\n                                    "
                                   ),
                                   _c("v-spacer"),
                                   _vm._v(" "),
@@ -143402,9 +143430,9 @@ var render = function () {
                                       var header = ref.header
                                       return [
                                         _vm._v(
-                                          "\n                                            " +
+                                          "\n                                        " +
                                             _vm._s(header.text) +
-                                            "\n                                            "
+                                            "\n                                        "
                                         ),
                                         _c(
                                           "v-menu",
@@ -143450,7 +143478,7 @@ var render = function () {
                                                             },
                                                             [
                                                               _vm._v(
-                                                                "\n                                                    mdi-filter\n                                                "
+                                                                "\n                                                        mdi-filter\n                                                    "
                                                               ),
                                                             ]
                                                           ),
@@ -143525,9 +143553,9 @@ var render = function () {
                                       var header = ref.header
                                       return [
                                         _vm._v(
-                                          "\n                                            " +
+                                          "\n                                        " +
                                             _vm._s(header.text) +
-                                            "\n                                            "
+                                            "\n                                        "
                                         ),
                                         _c(
                                           "v-menu",
@@ -143573,7 +143601,7 @@ var render = function () {
                                                             },
                                                             [
                                                               _vm._v(
-                                                                "\n                                                    mdi-filter\n                                                "
+                                                                "\n                                                        mdi-filter\n                                                    "
                                                               ),
                                                             ]
                                                           ),
@@ -143651,11 +143679,34 @@ var render = function () {
                                       var item = ref.item
                                       return [
                                         _vm._v(
-                                          "\n                                            " +
+                                          "\n                                        " +
                                             _vm._s(
                                               _vm.tableData.indexOf(item) + 1
                                             ) +
-                                            "\n                                        "
+                                            "\n                                    "
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "item.expiry_date",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _c(
+                                          "div",
+                                          {
+                                            style: item.expiry_date_background
+                                              ? "color: red;"
+                                              : "",
+                                          },
+                                          [
+                                            _vm._v(
+                                              "\n                                            " +
+                                                _vm._s(item.expiry_date) +
+                                                "\n                                       \n                                       \n                                       \n                                       "
+                                            ),
+                                          ]
                                         ),
                                       ]
                                     },
@@ -143708,6 +143759,53 @@ var render = function () {
                                             }),
                                           ]
                                         ),
+                                        _vm._v(" "),
+                                        item.extension == "png" ||
+                                        item.extension == "jpg" ||
+                                        item.extension == "jpeg"
+                                          ? _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "btn btn-xs btn-success text-white",
+                                                attrs: { href: "#" },
+                                                on: {
+                                                  click: function ($event) {
+                                                    return _vm.viewData(
+                                                      item.file
+                                                    )
+                                                  },
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass: "fa fa-file",
+                                                }),
+                                              ]
+                                            )
+                                          : _vm._e(),
+                                        _vm._v(" "),
+                                        item.extension == "txt" ||
+                                        item.extension == "xlsx" ||
+                                        item.extension == "pdf"
+                                          ? _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "btn btn-xs btn-success text-white",
+                                                attrs: {
+                                                  href:
+                                                    "/storage/fileUploadMasterReport/" +
+                                                    item.file,
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass: "fa fa-file",
+                                                }),
+                                              ]
+                                            )
+                                          : _vm._e(),
                                       ]
                                     },
                                   },
@@ -143840,8 +143938,8 @@ var render = function () {
                                   attrs: {
                                     options: _vm.item,
                                     label: "name",
-                                    reduce: function (name) {
-                                      return name.id
+                                    reduce: function (item) {
+                                      return item.id
                                     },
                                     placeholder: "Select Item",
                                   },
@@ -143860,7 +143958,7 @@ var render = function () {
                                             },
                                             [
                                               _c("p", [
-                                                _vm._v(_vm._s(option.item)),
+                                                _vm._v(_vm._s(option.name)),
                                               ]),
                                             ]
                                           ),
@@ -143869,11 +143967,11 @@ var render = function () {
                                     },
                                   ]),
                                   model: {
-                                    value: _vm.fieldsEdit.item,
+                                    value: _vm.fieldsEdit.item_id,
                                     callback: function ($$v) {
-                                      _vm.$set(_vm.fieldsEdit, "item", $$v)
+                                      _vm.$set(_vm.fieldsEdit, "item_id", $$v)
                                     },
-                                    expression: "fieldsEdit.item",
+                                    expression: "fieldsEdit.item_id",
                                   },
                                 }),
                                 _vm._v(" "),
@@ -144084,7 +144182,7 @@ var render = function () {
                           },
                           [
                             _vm._v(
-                              "\n                    Close\n                "
+                              "\n                            Close\n                        "
                             ),
                           ]
                         ),
@@ -144101,7 +144199,7 @@ var render = function () {
                           },
                           [
                             _vm._v(
-                              "\n                    Update\n                "
+                              "\n                            Update\n                        "
                             ),
                           ]
                         ),
@@ -144139,7 +144237,7 @@ var render = function () {
                   { staticClass: "font-weight-bold text-center" },
                   [
                     _vm._v(
-                      "Are you sure you want to delete " +
+                      "Are you sure you want to delete\n                    " +
                         _vm._s(_vm.fieldsEdit.name) +
                         "?"
                     ),
@@ -144186,6 +144284,41 @@ var render = function () {
       ],
       1
     ),
+    _vm._v(" "),
+    _c(
+      "div",
+      {
+        staticClass: "modal fade",
+        attrs: {
+          id: "viewModal2",
+          tabindex: "-1",
+          "aria-labelledby": "viewModal2",
+          "aria-hidden": "true",
+        },
+      },
+      [
+        _c("div", { staticClass: "modal-dialog modal-lg" }, [
+          _c("div", { staticClass: "modal-content  border border-primary" }, [
+            _vm._m(1),
+            _vm._v(" "),
+            _c("div", { staticClass: "modal-body" }, [
+              _c("div", { staticClass: "row" }, [
+                _c("div", { staticClass: "col-12" }, [
+                  _c("img", {
+                    attrs: {
+                      src: "/storage/fileUploadMasterReport/" + _vm.dataView,
+                      width: "550px",
+                      height: "500px",
+                      download: "",
+                    },
+                  }),
+                ]),
+              ]),
+            ]),
+          ]),
+        ]),
+      ]
+    ),
   ])
 }
 var staticRenderFns = [
@@ -144195,6 +144328,21 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Master")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "modal-header" }, [
+      _c("button", {
+        staticClass: "btn-close",
+        attrs: {
+          type: "button",
+          "data-bs-dismiss": "modal",
+          "aria-label": "Close",
+        },
+      }),
     ])
   },
 ]
@@ -144346,25 +144494,48 @@ var render = function () {
                   return _c("tr", { key: moreData1.id }, [
                     _c("td", [_vm._v(_vm._s(moreData1.unit))]),
                     _vm._v(" "),
-                    _c("td", [
-                      _c(
-                        "a",
-                        {
-                          attrs: {
-                            href:
-                              "/storage/fileUploadMasterReport/" +
-                              moreData1.file,
-                          },
-                        },
-                        [_vm._v(_vm._s(moreData1.file))]
-                      ),
-                    ]),
+                    moreData1.extension == "txt" ||
+                    moreData1.extension == "xlsx" ||
+                    moreData1.extension == "pdf"
+                      ? _c("td", [
+                          _c(
+                            "a",
+                            {
+                              attrs: {
+                                href:
+                                  "/storage/fileUploadMasterReport/" +
+                                  moreData1.file,
+                              },
+                            },
+                            [_vm._v(_vm._s(moreData1.file))]
+                          ),
+                        ])
+                      : _vm._e(),
                     _vm._v(" "),
-                    _c("td", [_vm._v(_vm._s(moreData1.item))]),
+                    moreData1.extension == "png" ||
+                    moreData1.extension == "jpeg" ||
+                    moreData1.extension == "jpg"
+                      ? _c("td", [
+                          _c(
+                            "a",
+                            {
+                              attrs: { href: "#" },
+                              on: {
+                                click: function ($event) {
+                                  return _vm.viewData(moreData1.file)
+                                },
+                              },
+                            },
+                            [_vm._v(_vm._s(moreData1.file))]
+                          ),
+                        ])
+                      : _vm._e(),
                     _vm._v(" "),
-                    _c("td", [_vm._v(_vm._s(moreData1.expiry_date))]),
+                    _c("td", [_vm._v(_vm._s(moreData1.item_id))]),
                     _vm._v(" "),
                     _c("td", [_vm._v(_vm._s(moreData1.renewal_date))]),
+                    _vm._v(" "),
+                    _c("td", [_vm._v(_vm._s(moreData1.expiry_date))]),
                     _vm._v(" "),
                     moreData1.status == 1
                       ? _c("td", [
@@ -144414,128 +144585,21 @@ var render = function () {
           },
         },
         [
-          _c("div", { staticClass: "modal-dialog" }, [
+          _c("div", { staticClass: "modal-dialog modal-lg" }, [
             _c("div", { staticClass: "modal-content  border border-primary" }, [
               _vm._m(4),
               _vm._v(" "),
               _c("div", { staticClass: "modal-body" }, [
                 _c("div", { staticClass: "row" }, [
-                  _c("div", { staticClass: "col-6" }, [
-                    _c("div", { staticClass: "mb-1" }, [
-                      _c(
-                        "label",
-                        {
-                          staticClass: "col-form-label text-dark fw-bold",
-                          attrs: { for: "name" },
-                        },
-                        [
-                          _c("b", [_vm._v("Unit :")]),
-                          _vm._v(_vm._s(_vm.dataView.unit) + " "),
-                        ]
-                      ),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col-6" }, [
-                    _c("div", { staticClass: "mb-1" }, [
-                      _c(
-                        "label",
-                        {
-                          staticClass: "col-form-label text-dark fw-bold",
-                          attrs: { for: "address" },
-                        },
-                        [
-                          _c("b", [_vm._v("Item :")]),
-                          _vm._v(_vm._s(_vm.dataView.item) + " "),
-                        ]
-                      ),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col-6" }, [
-                    _c("div", { staticClass: "mb-1" }, [
-                      _c(
-                        "label",
-                        {
-                          staticClass: "col-form-label text-dark fw-bold",
-                          attrs: { for: "Phone" },
-                        },
-                        [
-                          _vm._v(
-                            "Expiry Date : " + _vm._s(_vm.dataView.expiry_date)
-                          ),
-                        ]
-                      ),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col-6" }, [
-                    _c("div", { staticClass: "mb-1" }, [
-                      _c(
-                        "label",
-                        {
-                          staticClass: "col-form-label text-dark fw-bold",
-                          attrs: { for: "quantity" },
-                        },
-                        [
-                          _vm._v(
-                            "Renewal Date :" + _vm._s(_vm.dataView.renewal_date)
-                          ),
-                        ]
-                      ),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col-6" }, [
-                    _c("div", { staticClass: "mb-1" }, [
-                      _c(
-                        "label",
-                        {
-                          staticClass: "col-form-label text-dark fw-bold",
-                          attrs: { for: "product" },
-                        },
-                        [_vm._v("Status :" + _vm._s(_vm.dataView.status) + " ")]
-                      ),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col-6" }, [
-                    _c(
-                      "div",
-                      {
-                        staticClass: "mb-1",
-                        on: {
-                          click: function ($event) {
-                            return _vm.downloadItem(
-                              _vm.dataView.id,
-                              _vm.dataView
-                            )
-                          },
-                        },
+                  _c("div", { staticClass: "col-12" }, [
+                    _c("img", {
+                      attrs: {
+                        src: "/storage/fileUploadMasterReport/" + _vm.dataView,
+                        width: "550px",
+                        height: "500px",
+                        download: "",
                       },
-                      [
-                        _c(
-                          "label",
-                          {
-                            staticClass: "col-form-label text-dark fw-bold",
-                            attrs: { for: "amount" },
-                          },
-                          [_vm._v("File :")]
-                        ),
-                        _vm._v(" "),
-                        _c("img", {
-                          attrs: {
-                            src:
-                              "/storage/fileUploadMasterReport/" +
-                              _vm.dataView.id +
-                              ".png",
-                            width: "80px",
-                            height: "80px",
-                            download: "",
-                          },
-                        }),
-                      ]
-                    ),
+                    }),
                   ]),
                 ]),
               ]),
@@ -144604,9 +144668,9 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { attrs: { scope: "col" } }, [_vm._v("Item")]),
         _vm._v(" "),
-        _c("th", { attrs: { scope: "col" } }, [_vm._v("Expiry Date")]),
-        _vm._v(" "),
         _c("th", { attrs: { scope: "col" } }, [_vm._v("Renewal Date")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Expiry Date")]),
         _vm._v(" "),
         _c("th", { attrs: { scope: "col" } }, [_vm._v("Status")]),
       ]),
@@ -144617,15 +144681,6 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "modal-header" }, [
-      _c(
-        "h5",
-        {
-          staticClass: "modal-title text-primary fw-bold  p-1",
-          attrs: { id: "viewModal2" },
-        },
-        [_vm._v("Data View")]
-      ),
-      _vm._v(" "),
       _c("button", {
         staticClass: "btn-close",
         attrs: {

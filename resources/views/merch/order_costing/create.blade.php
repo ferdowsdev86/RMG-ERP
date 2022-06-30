@@ -3,7 +3,7 @@
 
 @section('main-content')
 @push('css')
-    <link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet">
+    {{-- <link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet"> --}}
 @endpush
 <div class="main-content">
     <div class="main-content-inner">

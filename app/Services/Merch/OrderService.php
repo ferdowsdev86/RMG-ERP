@@ -41,7 +41,7 @@ class OrderService
             $this->orderCostingProcess($bomCosting, $order->order_id);
             // remove costing
             if(isset($input['remove_bom']) && count($input['remove_bom']) > 0){
-                $costingIds = array_columninp($ut['remove_bom'], 'id');
+                $costingIds = array_column($input['remove_bom'], 'id');
                 $this->orderRepository->removeSingleCosting($costingIds, $order->order_id);
             }
             // special operation create or update

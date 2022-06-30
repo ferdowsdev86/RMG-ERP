@@ -30,8 +30,10 @@ class BTBController extends Controller
         //     $q->where('file_no',$file_no);
         // })->first();
         // dd($sales_contract);
-        $data['data'] = [];
-        return view('commercial.import.BTB.index',$data);
+        $data['lc_types'] = DB::table('mbmcomm.setup_lc_type')->select('id','lc_type_name')->where('status','A')->get();
+        $data['btb_from_dates'] = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->where('status','A')->get();
+        $data['btb_from_dates'] = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->where('status','A')->get();
+        return view('commercial.import.BTB.index',compact('data'));
     }
 
     public function file_list(string $search_text)
@@ -65,14 +67,14 @@ class BTBController extends Controller
         ->join('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
         ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
-        ->join('cm_bank as b','sc.btb_bank_id','=','b.id')
+        ->join('cm_bank as b','sc.lc_open_bank_id','=','b.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where('sc.file_no_id',$file_id)
         ->orderBy('o.mr_order_entry_order_id')
         ->select(
             //'mo.order_id','mo.order_code',
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date',
-        'pim.mr_supplier_sup_id','s.sup_name','sc.btb_bank_id','b.bank_name')
+        'pim.mr_supplier_sup_id','s.sup_name','sc.lc_open_bank_id','b.bank_name')
         ->get())->groupBy('sup_name');
         // dd(DB::table('cm_sales_contract_order as o')
         // ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')

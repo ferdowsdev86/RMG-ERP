@@ -323,7 +323,7 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey"
-                                            class="table-success"
+                                            class="table-success cursor-pointer"
                                             @click="showOrderDetailsReportData(u,unitData,m)"
                                         >
                                             {{ m }}
@@ -2749,7 +2749,7 @@ export default {
                     100
                 ).toFixed(2);
             }
-            return totalUtlpercentage;
+            return totalUtlpercentage+' %';
         },
 
         showOrderDetailsReportModal(unit,buyer_ids,month_year=null){

@@ -21,8 +21,10 @@ class ComplianceSubCategoryModel extends Model
     public static function checkUniqueSubCategory($value)
     {
     	return DB::table('compliance_sub_category_models')
+        ->where('category_id',$value['category'])
     	->where('sub_category_name', $value['name'])
     	->exists();
+        // dd($value);
     }
 
 

@@ -256,7 +256,7 @@
                                                         <td class="text-center">{{item.qty}}</td>
                                                         <td class="text-center">{{ dateFormat(item.vsl_sail) }}</td>
                                                         <td class="text-center">{{item.ship_bill_no}}</td>
-                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td>
+                                                        <td class="text-center">{{dateFormat(item.ship_bill_dt)}}</td>
                                                         <td class="text-center">{{dateFormat(item.expected_estimate_date)}}</td>
                                                         <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
                                                     </tr>

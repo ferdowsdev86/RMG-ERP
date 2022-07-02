@@ -4,6 +4,7 @@ Route::resource('compliance-subCategory', 'Compliance\SubCategoryController');
 Route::resource('compliance-item', 'Compliance\ItemController');
 Route::resource('compliance-master', 'Compliance\MasterController');
 Route::resource('compliance-report', 'Compliance\ReportController');
+Route::get('compliance/master/master_file_download/{id}', 'Compliance\MasterController@download');
 
 Route::get('compliance', 'Compliance\ComplianceController@compliance');
 Route::get('complianceCategory', 'Compliance\CategoryController@complianceCategory');

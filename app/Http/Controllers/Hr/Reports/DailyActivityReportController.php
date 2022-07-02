@@ -208,6 +208,31 @@ class DailyActivityReportController extends Controller
         }
     }
 
+    public function employeeRangReport(Request $request)
+    {
+        $input = $request->all();
+        try {
+            if ($input['as_id'] == null) {
+                return 'error';
+            }
+            if (isset($input['from_year']) && $input['from_year'] != null) {
+                $fromYear = $input['from_year'];
+                $toYear = $input['to_year'];
+            } else {
+                $fromYear = date('Y-m');
+                $toYear = date('Y-m');
+            }
+
+            $employee = Employee::getEmployeeAssociateIdWise($input['as_id']);
+            // get yearly report
+            $getData = HrMonthlySalary::getBetweenYearMonthlyActivity($input['as_id'], $fromYear, $toYear);
+            
+            return view('hr.reports.yearly_activity.employee_activity_range_result', compact('getData', 'employee','input'));
+        } catch (\Exception $e) {
+            return 'error';
+        }
+    }
+
     public function employeeActivityReportModal(Request $request)
     {
         $data['type'] = 'error';

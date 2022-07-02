@@ -25,6 +25,7 @@ class CreateReceiveDetailsTable extends Migration
                 $table->float('remaining_qty')->default(0);
                 $table->string('description');
                 $table->integer('price');
+                $table->date('expire_date')->nullable();
                 $table->timestamps();
             });
         }

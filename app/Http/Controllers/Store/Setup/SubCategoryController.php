@@ -66,6 +66,7 @@ class SubCategoryController extends Controller
             $sub_category->category_id = $request->category;
             $sub_category->name = $request->name;
             $sub_category->description = $request->remarks;
+            $sub_category->tag = $request->tag;
             $sub_category->created_by = auth()->user()->id;
             $sub_category->save();
             $last_id = $sub_category->id;
@@ -117,7 +118,8 @@ class SubCategoryController extends Controller
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[
-            'category' => "required"
+            'category' => "required",
+            'tag' => 'required'
         ]);
 
         if($validator->fails()){
@@ -138,6 +140,7 @@ class SubCategoryController extends Controller
             $sub_category->category_id = $request->category;
             $sub_category->name = $request->name;
             $sub_category->description = $request->remarks;
+            $sub_category->tag = $request->tag;
             $sub_category->save();
 
             $this->logFileWrite("Sub Category Updated", $id);

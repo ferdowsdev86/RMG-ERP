@@ -288,7 +288,7 @@
                                         text-transform: capitalize;
                                     "
                                 >
-                                    ( Next 4 months )
+                                    ( Next 6 months )
                                 </h6>
                             </div>
 
@@ -1151,18 +1151,18 @@
                           data-original-title="Excel Download"
                           ><i class="fa fa-file-excel-o"></i>
                         </a>
-                        <!-- <a
-                                                :href="urldata+'&po_export=po_wise_excel'"
-                                                target="_blank"
-                                                class="btn btn-sm btn-success hidden-print"
-                                                id="excel"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Download Powise"
-                                                data-original-title="Excel Download"
-                                                ><i class="fa fa-file-excel-o"></i
-                                            >
-                                            </a> -->
+                        <a
+                            :href="urldata+'&po_export=po_wise_excel'"
+                            target="_blank"
+                            class="btn btn-sm btn-success hidden-print"
+                            id="excel"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Po Wise Excel"
+                            ><i class="fa fa-file-excel-o"></i
+                        >
+                        </a>
                       </div>
                       <div class="col-sm-6" style="width: 50%; float: left">
                         <h4
@@ -2144,20 +2144,25 @@
         <TnaFormModal
             v-if="TnaActionFormModal"
             :tnaActionData="tnaActionData"
-            @storeActionData="storeActionData"
             @hideModal="TnaActionFormModal = false"
         ></TnaFormModal>
+        <OrderDetailsModal
+            v-if="orderDetailsModal"
+            :serach_params="order_details_search_params"
+            @hideModal="orderDetailsModal = false"
+        />
     </div>
 </template>
 <script>
 import moment from "moment";
 import TrafficLightModal from "./TrafficLightModal.vue";
 import TnaFormModal from "./TnaFormModal.vue";
+import OrderDetailsModal from "./OrderDetailsModal.vue";
 export default {
     name: "filterReport",
     components: {
         TrafficLightModal,
-        TnaFormModal,
+        TnaFormModal,OrderDetailsModal
     },
     data() {
         return {
@@ -2167,6 +2172,7 @@ export default {
             trafficLightModal: false,
             tnaReportType: "",
             TnaActionFormModal: false,
+            orderDetailsModal: false,
             tnaData: [],
             tnaActionData: [],
             tnaDetails: [],
@@ -2190,6 +2196,7 @@ export default {
                 "tna",
                 "sample",
             ],
+            order_details_search_params:{}
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -2613,10 +2620,12 @@ export default {
                                 //Check report name exist
                                 $(".app-loader").hide();
                             }
-                        }, 1000);
+                        }, 1000); 
+                         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 1500);
                     } else {
                         $.notify(response.data.message, response.data.type);
                     }
+                   
                 })
                 .catch((error) => {
                     console.log(error);
@@ -2745,6 +2754,10 @@ export default {
 
         showOrderDetailsReportModal(unit,buyer_ids,month_year=null){
             console.log(unit,buyer_ids,month_year);
+            this.order_details_search_params = {
+                unit:unit,buyer:buyer_ids,month_year:month_year
+            };
+            this.orderDetailsModal = true;
         },
 
         showOrderDetailsReportData(unit,unitData,month_year=null){

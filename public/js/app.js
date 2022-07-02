@@ -30583,6 +30583,9 @@ __webpack_require__.r(__webpack_exports__);
               $(".app-loader").hide();
             }
           }, 1000);
+          setTimeout(function () {
+            return $('[data-toggle="tooltip"]').tooltip();
+          }, 1500);
         } else {
           $.notify(response.data.message, response.data.type);
         }
@@ -170173,9 +170176,9 @@ var render = function () {
                                           id: "excel",
                                           "data-toggle": "tooltip",
                                           "data-placement": "top",
-                                          title: "Download Powise",
+                                          title: "",
                                           "data-original-title":
-                                            "Excel Download",
+                                            "Po Wise Excel",
                                         },
                                       },
                                       [

@@ -1158,8 +1158,8 @@
                             id="excel"
                             data-toggle="tooltip"
                             data-placement="top"
-                            title="Download Powise"
-                            data-original-title="Excel Download"
+                            title=""
+                            data-original-title="Po Wise Excel"
                             ><i class="fa fa-file-excel-o"></i
                         >
                         </a>
@@ -2613,10 +2613,12 @@ export default {
                                 //Check report name exist
                                 $(".app-loader").hide();
                             }
-                        }, 1000);
+                        }, 1000); 
+                         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 1500);
                     } else {
                         $.notify(response.data.message, response.data.type);
                     }
+                   
                 })
                 .catch((error) => {
                     console.log(error);

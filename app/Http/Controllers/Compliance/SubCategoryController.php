@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Compliance;
 use App\Models\Compliance\ComplianceSubCategoryModel;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use DB, Cache,Validator;
+use DB, Cache, Validator;
 
 class SubCategoryController extends Controller
 {
@@ -17,19 +17,27 @@ class SubCategoryController extends Controller
     public function index()
     {
         $category = collect(compliance_category_by_id())->values();
-        $subCategory = ComplianceSubCategoryModel::with('category')->orderBy('id', 'desc')->get();
-        return view('compliance.subCategory',compact('category','subCategory'));
+        $subCategory = ComplianceSubCategoryModel::with("category")
+            ->orderBy("id", "desc")
+            ->get();
+        return view(
+            "compliance.subCategory",
+            compact("category", "subCategory")
+        );
     }
 
     public function complianceSubCategory()
     {
-      
-
-       // return compliance_category_by_id();
+        // return compliance_category_by_id();
 
         $category = collect(compliance_category_by_id())->values();
-        $subCategory = ComplianceSubCategoryModel::with('category')->orderBy('id', 'desc')->get();
-        return view('compliance.subCategory',compact('category','subCategory'));
+        $subCategory = ComplianceSubCategoryModel::with("category")
+            ->orderBy("id", "desc")
+            ->get();
+        return view(
+            "compliance.subCategory",
+            compact("category", "subCategory")
+        );
     }
 
     /**
@@ -50,30 +58,28 @@ class SubCategoryController extends Controller
      */
     public function store(Request $request)
     {
-
         $input = $request->all();
-        $data['type'] = 'error';
+        $data["type"] = "error";
 
-        $validator = Validator::make($request->all(),[
-            'name' => "required",
-            'category' => "required"
+        $validator = Validator::make($request->all(), [
+            "name" => "required",
+            "category" => "required",
         ]);
 
-        if($validator->fails()){
-            foreach($validator->errors()->all() as $message){
-                $data['message'][] = $message;
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
             }
             return $data;
         }
 
-        $data['type'] = 'error';
+        $data["type"] = "error";
         $check = ComplianceSubCategoryModel::checkUniqueSubCategory($input);
-            if($check == true){
-                $data['message'] = "Sub Category Already Exists";
-                return $data;
-            }
+        if ($check == true) {
+            $data["message"] = "Sub Category Already Exists";
+            return $data;
+        }
         try {
-
             $sub_category = new ComplianceSubCategoryModel();
             $sub_category->category_id = $request->category;
             $sub_category->sub_category_name = $request->name;
@@ -83,17 +89,18 @@ class SubCategoryController extends Controller
 
             $last_id = $sub_category->id;
 
-            
             $this->logFileWrite("Sub Category Saved", $last_id);
-            Cache::forget('store_sub_category_by_id');
-            $data['type'] = 'success';
-            $data['message']= 'Successfully Created';
+            Cache::forget("store_sub_category_by_id");
+            $data["type"] = "success";
+            $data["message"] = "Successfully Created";
 
-            $data['value'] = ComplianceSubCategoryModel::with('category')->findOrFail($sub_category->id);
+            $data["value"] = ComplianceSubCategoryModel::with(
+                "category"
+            )->findOrFail($sub_category->id);
 
             return response($data);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+            $data["message"] = $e->getMessage();
             return response($data);
         }
     }
@@ -129,21 +136,27 @@ class SubCategoryController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $data['type'] = 'error';
+        $data["type"] = "error";
 
-        $validator = Validator::make($request->all(),[
-            'category' => "required"
+        $validator = Validator::make($request->all(), [
+            "category" => "required",
         ]);
 
-        if($validator->fails()){
-            foreach($validator->errors()->all() as $message){
-                $data['message'][] = $message;
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
             }
             return $data;
-        }else{
-            $check_sub_category_name = ComplianceSubCategoryModel::where('id', '!=' , $id)->where('sub_category_name',$request->sub_category_name)->first();
-            if($check_sub_category_name){
-                $data['message'][] = 'Sub Category Name Already exist!';
+        } else {
+            $check_sub_category_name = ComplianceSubCategoryModel::where(
+                "id",
+                "!=",
+                $id
+            )
+                ->where("sub_category_name", $request->sub_category_name)
+                ->first();
+            if ($check_sub_category_name) {
+                $data["message"][] = "Sub Category Name Already exist!";
                 return $data;
             }
         }
@@ -157,12 +170,14 @@ class SubCategoryController extends Controller
 
             $this->logFileWrite("Sub Category Updated", $id);
 
-            $data['type'] = 'success';
-            $data['message']= 'Successfully Updated';
-            $data['value'] = ComplianceSubCategoryModel::with('category')->findOrFail($sub_category->id);
+            $data["type"] = "success";
+            $data["message"] = "Successfully Updated";
+            $data["value"] = ComplianceSubCategoryModel::with(
+                "category"
+            )->findOrFail($sub_category->id);
             return response($data);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+            $data["message"] = $e->getMessage();
             return response($data);
         }
     }
@@ -175,15 +190,15 @@ class SubCategoryController extends Controller
      */
     public function destroy($id)
     {
-        $data['type'] = 'error';
+        $data["type"] = "error";
         try {
             $sub_category = ComplianceSubCategoryModel::findOrFail($id);
             $sub_category->delete();
-            $data['type'] = 'success';
-            $data['message']= 'Successfully Deleted';
+            $data["type"] = "success";
+            $data["message"] = "Successfully Deleted";
             return response($data);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+            $data["message"] = $e->getMessage();
             return response($data);
         }
     }

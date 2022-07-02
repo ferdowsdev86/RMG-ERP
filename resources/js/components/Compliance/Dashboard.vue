@@ -56,8 +56,27 @@
                         </div>
                     </div>
                     <!-- End :: Unit Select Box -->
-
-                    <div class="row">
+                    <div class="row" v-if="loader">
+                        <div class="col">
+                            <div class="panel">
+                                <div class="panel-body pt-5">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading">
+                                            <div id="container-loader">
+                                                <div id="one"></div>
+                                                <div id="two"></div>
+                                                <div id="three"></div>
+                                            </div>
+                                            <div id="four"></div>
+                                            <div id="five"></div>
+                                            <div id="six"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" v-else>
                         <div class="col text-start">
                             <h4 class="text-success fw-bold">
                                 Item Information
@@ -125,13 +144,16 @@
                         <h4 class="text-success fw-bold">Master Information</h4>
                     </div>
                     <div class="col text-end">
-                        <a type="button" class="btn btn-xs btn-success"
+                        <a
+                            type="button"
+                            class="btn btn-xs btn-success"
+                            @click="printReport"
                             >Print</a
                         >
                     </div>
                 </div>
 
-                <table class="table table-sm mt-4" id="print">
+                <table class="table table-bordered table-sm mt-4" id="printArea">
                     <thead>
                         <tr>
                             <th scope="col">Unit</th>
@@ -162,15 +184,19 @@
                                 >
                             </td>
                             <td>
+                                <!-- {{moreData1.file}} -->
                                 <!-- :href="
                                          '/commercial/export/sales_contract/sales_contract_download/' +
                                               moreData1.id
 
                                     " -->
                                 <a
-
                                     type="button"
                                     class="btn btn-xs text-white article-update btn-primary"
+                                    :href="
+                                        '/compliance/master/master_file_download/' +
+                                        moreData1.id
+                                    "
                                     ><i
                                         class="ace-icon fa fa-download bigger-120"
                                     ></i
@@ -290,6 +316,7 @@ export default {
     name: "itemList",
     data() {
         return {
+            loader: false,
             showAttributes: {
                 unit: { show: false },
             },
@@ -461,8 +488,10 @@ export default {
         },
         changeRoute() {
             setTimeout(() => {
+                this.loader = true;
                 if (this.fields.unit.length === 0) {
                     this.unitList = this.itemlist;
+                    this.loader = false;
                 } else {
                     axios
                         .post("complianceItemListSearch", {
@@ -470,11 +499,11 @@ export default {
                         })
                         .then((response) => {
                             this.unitList = response.data;
-
                             this.moreInfo1 = [];
+                            this.loader = false;
                         });
                 }
-            }, 100);
+            }, 50);
         },
         multiple_unit_data() {
             axios
@@ -613,8 +642,23 @@ export default {
                 console.log(e);
             }
         },
+        printReport() {
+            var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/stock.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
     },
 };
 </script>
 
-<style></style>
+<style>
+table#printArea {
+    display: table;
+}
+</style>

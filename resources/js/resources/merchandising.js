@@ -5,4 +5,5 @@ Vue.component('quick-costing', require('./../components/Merch/quick_costing/Inde
 Vue.component('style-costing', require('./../components/Merch/style_costing/Index.vue').default);
 Vue.component('order-costing', require('./../components/Merch/order_costing/Report.vue').default);
 Vue.component('merch-team', require('./../components/Merch/setup/Team.vue').default);
+Vue.component('merch-factory-capacity', require('./../components/Merch/setup/FactoryCapacity.vue').default);
 Vue.component('proforma-invoice', require('./../components/Merch/proforma_invoice/Index.vue').default);

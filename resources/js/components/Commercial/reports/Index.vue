@@ -89,6 +89,24 @@
                                     :reduce="(supplier) => supplier.cod" placeholder="Choose Supplier..."></v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'export_bill_receive' || fields.report_type === 'export_bill_receive_summary'">
+                                  <div class="col">
+                                      <div class="form-group has-float-label">
+                                          <input type="date" v-model="fields.from_bill_date" @change="setFromBillDate"
+                                              class="report_date datepicker form-control" id="from_due_date"
+                                              placeholder="Y-m-d"  autocomplete="off" />
+                                              <label for="from_bill_date">From Bill Date</label>
+                                      </div>
+                                  </div>
+                                  <div class="col">
+                                      <div class="form-group has-float-label">
+                                          <input type="date" v-model="fields.to_bill_date"  @change="setToBillDate"
+                                              class="report_date datepicker form-control" id="to_due_date"
+                                              placeholder="Y-m-d" autocomplete="off" />
+                                            <label for="to_bill_date">To Bill Date</label>
+                                      </div>
+                                  </div>
+                              </div>
                              <div class="row mt-2" id="range-form">
                                   <div class="col">
                                       <div class="form-group has-float-label">
@@ -98,11 +116,8 @@
                                             <template v-if="fields.report_type === 'import_bill_due_monitoring' || fields.report_type === 'import_bill_due_summary'">
                                               <label for="from_date">From Due Date</label>
                                             </template>
-                                            <template v-else-if="fields.report_type === 'export_bill_receive'">
-                                              <label for="from_date">From Ship Bill Date</label>
-                                            </template>
-                                            <template v-else-if="fields.report_type === 'export_bill_receive_summary'">
-                                              <label for="from_date">From BL Date</label>
+                                            <template v-else-if="fields.report_type === 'export_bill_receive' || fields.report_type === 'export_bill_receive_summary'">
+                                              <label for="from_date">From Expected Date</label>
                                             </template>
                                             <template v-else>
                                               <label for="from_date">From Date</label>
@@ -117,8 +132,8 @@
                                           <template v-if="fields.report_type === 'import_bill_due_monitoring' || fields.report_type === 'import_bill_due_summary'">
                                             <label for="to_date">To Due Date</label>
                                           </template>
-                                          <template v-else-if="fields.report_type === 'export_bill_receive'">
-                                            <label for="to_date">To Ship Bill Date</label>
+                                          <template v-else-if="fields.report_type === 'export_bill_receive' || fields.report_type === 'export_bill_receive_summary'">
+                                            <label for="to_date">To Expected Date</label>
                                           </template>
                                           <template v-else>
                                             <label for="to_date">To Date</label>
@@ -237,6 +252,8 @@ export default {
         to_date: "",
         from_due_date: "",
         to_due_date: "",
+        from_bill_date: "",
+        to_bill_date: "",
         date_type: "year",
         columns: [
           { sl: 1, name: "file_no" },
@@ -416,7 +433,6 @@ export default {
         // this.fields.from_date = this.attributes.export_report_from_date;
         // this.fields.to_date = this.attributes.export_report_to_date;
         this.fields.columns = [
-
           { sl: 1, name: "file_no" },
           { sl: 2, name: "inv_no" },
           { sl: 3, name: "elc_no" },
@@ -432,6 +448,8 @@ export default {
           { sl: 13, name: "mode" },
           { sl: 14, name: "ship_bill_no" },
           { sl: 15, name: "ship_bill_dt" },
+          { sl: 50, name: "bl_date" },
+          { sl: 51, name: "expected_estimate_date" },
         ];
 
         this.availableColumn = [
@@ -485,26 +503,27 @@ export default {
           { sl: 47, name: "user_id" },
           { sl: 48, name: "cus_noting" },
           { sl: 49, name: "vsl_berth" },
-          { sl: 50, name: "vsl_sail" },
-          { sl: 51, name: "shp_dt" },
-          { sl: 52, name: "shpline" },
-          { sl: 53, name: "pb_pg_no" },
-          { sl: 54, name: "pb_vl_no" },
-          { sl: 55, name: "doc_sub_2_byr" },
-          { sl: 56, name: "ex_dt" },
-          { sl: 57, name: "cnf_bill_rcv_dt" },
-          { sl: 58, name: "billno" },
-          { sl: 59, name: "neg_col_dt" },
-          { sl: 60, name: "dhl_no_bnk" },
-          { sl: 61, name: "dhl_dt_bnk" },
-          { sl: 62, name: "discrp_dt" },
-          { sl: 63, name: "rdt" },
-          { sl: 64, name: "ram" },
-          { sl: 65, name: "exrate" },
-          { sl: 66, name: "fc_amt" },
-          { sl: 67, name: "st_dt" },
-          { sl: 68, name: "epz" },
-          { sl: 69, name: "remrks" },
+          { sl: 50, name: "bl_date" },
+          { sl: 51, name: "expected_estimate_date" },
+          { sl: 52, name: "shp_dt" },
+          { sl: 53, name: "shpline" },
+          { sl: 54, name: "pb_pg_no" },
+          { sl: 55, name: "pb_vl_no" },
+          { sl: 56, name: "doc_sub_2_byr" },
+          { sl: 57, name: "ex_dt" },
+          { sl: 58, name: "cnf_bill_rcv_dt" },
+          { sl: 59, name: "billno" },
+          { sl: 60, name: "neg_col_dt" },
+          { sl: 61, name: "dhl_no_bnk" },
+          { sl: 62, name: "dhl_dt_bnk" },
+          { sl: 63, name: "discrp_dt" },
+          { sl: 64, name: "rdt" },
+          { sl: 65, name: "ram" },
+          { sl: 66, name: "exrate" },
+          { sl: 67, name: "fc_amt" },
+          { sl: 68, name: "st_dt" },
+          { sl: 69, name: "epz" },
+          { sl: 70, name: "remrks" },
         ]
       } else if (this.fields.report_type === "import_bill_due_summary") {
         this.files = this.attributes.import_files;
@@ -556,6 +575,22 @@ export default {
             if(Date.parse(this.fields.to_due_date) < Date.parse(this.fields.from_due_date))
             {
                 $.notify('To date must be greater than or equal from due date','error');
+            }
+        }
+    },
+    setFromBillDate()
+    {
+      if(this.fields.from_bill_date)
+      {
+          this.fields.to_bill_date = this.fields.from_bill_date;
+      }
+    },
+    setToBillDate()
+    {
+        if(this.fields.from_bill_date && this.fields.to_bill_date){
+            if(Date.parse(this.fields.to_bill_date) < Date.parse(this.fields.from_bill_date))
+            {
+                $.notify('To date must be greater than or equal from bill date','error');
             }
         }
     },

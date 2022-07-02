@@ -414,13 +414,23 @@ class ReportBuilderController extends Controller
     public function export_bill_receive($input)
     {
         // dd($input);
-        $data = DB::connection('oracle')->table('EXPORT as e')
+        $data = $exports = DB::connection('oracle')->table('EXPORT as e')
         ->join('ELC_F_MAIN as f','e.fno','=','f.fno')
+        ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
+        ->select('e.*','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+        DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),'f.f_closedt',DB::raw("SUBSTR(e.fno, 1, 1) AS unit"))
         ->whereNull('f.f_closedt');
+
+        if (isset($input['from_bill_date']) && isset($input['to_bill_date'])) {
+            if(!empty($input['from_bill_date']) && !empty($input['to_bill_date']))
+            {
+                $exports->whereRaw("to_char(e.vsl_sail,'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_bill_date'],$input['to_bill_date']]);
+            }
+        }
         if (isset($input['from_date']) && isset($input['to_date'])) {
             if(!empty($input['from_date']) && !empty($input['to_date']))
             {
-                $data->whereBetween('e.ship_bill_dt',[$input['from_date'],$input['to_date']]);
+                $exports->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_date'],$input['to_date']]);
             }
         }
         if (isset($input['file_no']) && !empty($input['file_no'])) {
@@ -477,7 +487,7 @@ class ReportBuilderController extends Controller
             $q->user_id = $q->userid ?? ''  ;
             $q->cus_noting = $q->cus_noting ?  date('Y-m-d',strtotime($q->cus_noting)) : ''  ;
             $q->vsl_berth = $q->vsl_berth ?  date('Y-m-d',strtotime($q->vsl_berth)) : ''  ;
-            $q->vsl_sail = $q->vsl_sail ?  date('Y-m-d',strtotime($q->vsl_sail)) : ''  ;
+            $q->bl_date = $q->vsl_sail ?  date('Y-m-d',strtotime($q->vsl_sail)) : ''  ;
             $q->shp_dt = $q->shp_dt ?  date('Y-m-d',strtotime($q->shp_dt)) : ''  ;
             $q->shpline = $q->shpline ?? ''  ;
             $q->ship_bill_no = $q->ship_bill_no ?? ''  ;
@@ -515,6 +525,12 @@ class ReportBuilderController extends Controller
         ->whereNull('f.f_closedt');
         // ->where('value','>',0)
         // ->whereNoTNull('vsl_sail');
+        if (isset($input['from_bill_date']) && isset($input['to_bill_date'])) {
+            if(!empty($input['from_bill_date']) && !empty($input['to_bill_date']))
+            {
+                $exports->whereRaw("to_char(e.vsl_sail,'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_bill_date'],$input['to_bill_date']]);
+            }
+        }
         if (isset($input['from_date']) && isset($input['to_date'])) {
             if(!empty($input['from_date']) && !empty($input['to_date']))
             {

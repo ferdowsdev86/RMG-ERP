@@ -28268,6 +28268,305 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=script&lang=js&":
+/*!******************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=script&lang=js& ***!
+  \******************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "OrderDetailsModal",
+  props: ["serach_params"],
+  data: function data() {
+    return {
+      base_url: window.location.origin,
+      loader: true,
+      availableColumnSection: false,
+      resultData: [],
+      getData: [],
+      sort: {
+        field: "",
+        format: "text",
+        desc: false
+      },
+      searchValue: "",
+      fields: {
+        buyer: [],
+        unit: "",
+        month_year: "",
+        excel: ""
+      },
+      urldata: ""
+    };
+  },
+  computed: {
+    sortedData: function sortedData() {
+      var _this = this;
+
+      var self = this;
+      var field = self.sort.field;
+      $(".app-loader").hide();
+      this.$nextTick(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+      });
+
+      try {
+        var resultArray = $.map(self.resultData, function (value, index) {
+          return [value];
+        });
+
+        if (this.searchValue != "" && this.searchValue) {
+          resultArray = resultArray.filter(function (item) {
+            var _item$unit, _item$order_no, _item$file_no, _item$month, _item$year, _item$buyer, _item$brand, _item$style, _item$season, _JSON$stringify, _item$pcd_date, _item$ex_factory_date, _JSON$stringify2, _JSON$stringify3, _JSON$stringify4, _JSON$stringify5, _JSON$stringify6;
+
+            return ((_item$unit = item.unit) === null || _item$unit === void 0 ? void 0 : _item$unit.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$file_no = item.file_no) === null || _item$file_no === void 0 ? void 0 : _item$file_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$month = item.month) === null || _item$month === void 0 ? void 0 : _item$month.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$year = item.year) === null || _item$year === void 0 ? void 0 : _item$year.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer = item.buyer) === null || _item$buyer === void 0 ? void 0 : _item$buyer.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$brand = item.brand) === null || _item$brand === void 0 ? void 0 : _item$brand.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style = item.style) === null || _item$style === void 0 ? void 0 : _item$style.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$season = item.season) === null || _item$season === void 0 ? void 0 : _item$season.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify = JSON.stringify(item.order_qty)) === null || _JSON$stringify === void 0 ? void 0 : _JSON$stringify.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$pcd_date = item.pcd_date) === null || _item$pcd_date === void 0 ? void 0 : _item$pcd_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$ex_factory_date = item.ex_factory_date) === null || _item$ex_factory_date === void 0 ? void 0 : _item$ex_factory_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify2 = JSON.stringify(item.smv)) === null || _JSON$stringify2 === void 0 ? void 0 : _JSON$stringify2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify3 = JSON.stringify(item.cm)) === null || _JSON$stringify3 === void 0 ? void 0 : _JSON$stringify3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify4 = JSON.stringify(item.wash_cm)) === null || _JSON$stringify4 === void 0 ? void 0 : _JSON$stringify4.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify5 = JSON.stringify(item.total_fob)) === null || _JSON$stringify5 === void 0 ? void 0 : _JSON$stringify5.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify6 = JSON.stringify(item.sah)) === null || _JSON$stringify6 === void 0 ? void 0 : _JSON$stringify6.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+          });
+        }
+
+        $(".app-loader").hide();
+        return resultArray.sort(function (a, b) {
+          var modifier = 1;
+          if (self.sort.desc) modifier = -1;
+
+          if (self.sort.format === "digit") {
+            if (self.sort.desc) {
+              return a[field] - b[field];
+            } else {
+              return b[field] - a[field];
+            }
+          } else {
+            if (a[field] < b[field]) return -1 * modifier;
+            if (a[field] > b[field]) return 1 * modifier;
+            return 0;
+          }
+        });
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  },
+  methods: {
+    report_preview: function report_preview() {
+      var self = this;
+      self.loader = true;
+      axios.get("builder/capacity_utilization_order_details_report_data", {
+        params: self.fields
+      }).then(function (response) {
+        self.resultData = [];
+
+        if (response.data.type === "success") {
+          setTimeout(function () {
+            self.getData = response.data;
+            self.resultData = response.data.report;
+            self.loader = false; // self.dataCount = self.dataLimit;
+
+            $(".app-loader").hide();
+          }, 1000);
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    },
+    download_excel: function download_excel() {
+      this.fields.excel = 'download'; // this.report_preview();
+
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query;
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css" // base_url + "/assets/css/print/store/stock.css",
+        ]
+      });
+      print.render(document.getElementById("printArea"));
+    }
+  },
+  created: function created() {
+    this.fields.buyer = this.serach_params.buyer;
+    this.fields.unit = this.serach_params.unit;
+    this.fields.month_year = this.serach_params.month_year;
+    this.report_preview();
+    this.fields.excel = 'download';
+    this.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + $.param(this.fields);
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/Report.vue?vue&type=script&lang=js&":
 /*!*******************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/Report.vue?vue&type=script&lang=js& ***!
@@ -28281,6 +28580,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _TrafficLightModal_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TrafficLightModal.vue */ "./resources/js/components/Merch/reports/TrafficLightModal.vue");
 /* harmony import */ var _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TnaFormModal.vue */ "./resources/js/components/Merch/reports/TnaFormModal.vue");
+/* harmony import */ var _OrderDetailsModal_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./OrderDetailsModal.vue */ "./resources/js/components/Merch/reports/OrderDetailsModal.vue");
 //
 //
 //
@@ -30436,84 +30736,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 
 
 
@@ -30521,7 +30744,8 @@ __webpack_require__.r(__webpack_exports__);
   name: "filterReport",
   components: {
     TrafficLightModal: _TrafficLightModal_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
-    TnaFormModal: _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
+    TnaFormModal: _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
+    OrderDetailsModal: _OrderDetailsModal_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
   },
   data: function data() {
     return {
@@ -30531,6 +30755,7 @@ __webpack_require__.r(__webpack_exports__);
       trafficLightModal: false,
       tnaReportType: "",
       TnaActionFormModal: false,
+      orderDetailsModal: false,
       tnaData: [],
       tnaActionData: [],
       tnaDetails: [],
@@ -30546,7 +30771,8 @@ __webpack_require__.r(__webpack_exports__);
       dataLimit: 100,
       clientHeight: 0,
       urldata: "",
-      staticReports: ["po_cutting_sheet", "capacity_utilization", "load_vs_capacity", "order_po_details", "tna", "sample"]
+      staticReports: ["po_cutting_sheet", "capacity_utilization", "load_vs_capacity", "order_po_details", "tna", "sample"],
+      order_details_search_params: {}
     };
   },
   props: ["attributes", "fields", "availcolumn"],
@@ -30665,6 +30891,9 @@ __webpack_require__.r(__webpack_exports__);
               $(".app-loader").hide();
             }
           }, 1000);
+          setTimeout(function () {
+            return $('[data-toggle="tooltip"]').tooltip();
+          }, 1500);
         } else {
           $.notify(response.data.message, response.data.type);
         }
@@ -30757,9 +30986,23 @@ __webpack_require__.r(__webpack_exports__);
 
       return totalUtlpercentage;
     },
-    showOrderDetailsReportModal: function showOrderDetailsReportModal(unit, buyer_id, buyer_name) {
-      var month_year = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : null;
-      console.log(unit, buyer_id, buyer_name, month_year);
+    showOrderDetailsReportModal: function showOrderDetailsReportModal(unit, buyer_ids) {
+      var month_year = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
+      console.log(unit, buyer_ids, month_year);
+      this.order_details_search_params = {
+        unit: unit,
+        buyer: buyer_ids,
+        month_year: month_year
+      };
+      this.orderDetailsModal = true;
+    },
+    showOrderDetailsReportData: function showOrderDetailsReportData(unit, unitData) {
+      var month_year = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
+      var buyer_ids = [];
+      Object.values(unitData).forEach(function (val) {
+        buyer_ids.push(val[0].b_id);
+      });
+      this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
     },
     //end Capacity Utilization
     //start Load Vs Capacity
@@ -64035,6 +64278,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css&":
+/*!*************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css& ***!
+  \*************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\r\n", ""]);
 
 // exports
 
@@ -121844,6 +122106,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/Report.vue?vue&type=style&index=0&id=0c6d8adf&scoped=true&lang=css&":
 /*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/Report.vue?vue&type=style&index=0&id=0c6d8adf&scoped=true&lang=css& ***!
@@ -168159,6 +168451,486 @@ render._withStripped = true
 
 /***/ }),
 
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=template&id=3c4701c4&scoped=true&":
+/*!**********************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=template&id=3c4701c4&scoped=true& ***!
+  \**********************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c(
+    "div",
+    {
+      staticClass: "modal right fade show",
+      staticStyle: { display: "block" },
+      attrs: {
+        id: "right_modal_item",
+        tabindex: "-1",
+        role: "dialog",
+        "aria-labelledby": "right_modal_item",
+        "aria-modal": "true",
+      },
+    },
+    [
+      _c(
+        "div",
+        {
+          staticClass: "modal-dialog modal-lg right-modal-width",
+          attrs: { role: "document" },
+        },
+        [
+          _c("div", { staticClass: "modal-content" }, [
+            _c("div", { staticClass: "modal-header" }, [
+              _c(
+                "a",
+                {
+                  staticClass: "view prev_btn",
+                  attrs: {
+                    "data-toggle": "tooltip",
+                    "data-dismiss": "modal",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Back",
+                  },
+                  on: {
+                    click: function ($event) {
+                      return _vm.$emit("hideModal", "")
+                    },
+                  },
+                },
+                [_c("i", { staticClass: "las la-chevron-left" })]
+              ),
+              _vm._v(" "),
+              _c(
+                "h5",
+                {
+                  staticClass: "modal-title right-modal-title text-center",
+                  attrs: { id: "modal-title-right" },
+                },
+                [_vm._v("\n          Order Details Report\n        ")]
+              ),
+              _vm._v(" "),
+              _c(
+                "button",
+                {
+                  staticClass: "btn btn-sm btn-primary hidden-print",
+                  staticStyle: {
+                    "font-size": "14px",
+                    position: "absolute",
+                    top: "12px",
+                    right: "150px",
+                  },
+                  attrs: {
+                    type: "button",
+                    "data-toggle": "tooltip",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Print Report",
+                  },
+                  on: { click: _vm.printReport },
+                },
+                [_c("i", { staticClass: "las la-print" })]
+              ),
+              _vm._v(" "),
+              _c(
+                "a",
+                {
+                  staticClass: "btn btn-sm btn-info hidden-print",
+                  staticStyle: {
+                    position: "absolute",
+                    right: "105px",
+                    top: "12px",
+                  },
+                  attrs: {
+                    href: _vm.urldata,
+                    target: "_blank",
+                    id: "excel",
+                    "data-toggle": "tooltip",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Excel Download",
+                  },
+                },
+                [_c("i", { staticClass: "fa fa-file-excel-o" })]
+              ),
+              _vm._v(" "),
+              _c(
+                "button",
+                {
+                  staticClass: "close",
+                  attrs: {
+                    type: "button",
+                    "data-dismiss": "modal",
+                    "aria-label": "Close",
+                  },
+                  on: {
+                    click: function ($event) {
+                      return _vm.$emit("hideModal", "")
+                    },
+                  },
+                },
+                [
+                  _c("span", { attrs: { "aria-hidden": "true" } }, [
+                    _vm._v("×"),
+                  ]),
+                ]
+              ),
+            ]),
+            _vm._v(" "),
+            _c("div", { staticClass: "modal-body" }, [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-content-result",
+                  attrs: { id: "content-result" },
+                },
+                [
+                  _c("div", { staticClass: "panel" }, [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "panel-body pb-5",
+                        attrs: { id: "panel-body-section" },
+                      },
+                      [
+                        _vm.loader
+                          ? _c("div", { staticClass: "row" }, [_vm._m(0)])
+                          : _c("div", { staticClass: "row" }, [
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-12",
+                                  attrs: { id: "printArea" },
+                                },
+                                [
+                                  _c("div", { staticClass: "row" }, [
+                                    _vm._m(1),
+                                    _vm._v(" "),
+                                    _vm.getData.total_qty
+                                      ? _c(
+                                          "div",
+                                          {
+                                            staticClass:
+                                              "col-md-12 text-center",
+                                          },
+                                          [
+                                            _c("b", [
+                                              _vm._v(
+                                                "Total Order Quantity: " +
+                                                  _vm._s(_vm.getData.total_qty)
+                                              ),
+                                            ]),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "col-md-12" }, [
+                                      _c(
+                                        "table",
+                                        {
+                                          staticClass: "table table-borderless",
+                                        },
+                                        [
+                                          _c("tr", [
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "left",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [_vm._v("Unit:")]),
+                                                _vm._v(
+                                                  _vm._s(_vm.getData.unit)
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [_vm._v("Month:")]),
+                                                _vm._v(
+                                                  _vm._s(_vm.getData.month)
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "right",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [_vm._v("Year:")]),
+                                                _vm._v(
+                                                  _vm._s(_vm.getData.year)
+                                                ),
+                                              ]
+                                            ),
+                                          ]),
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "col-md-12" }, [
+                                      _c(
+                                        "table",
+                                        { staticClass: "table table-bordered" },
+                                        [
+                                          _vm._m(2),
+                                          _vm._v(" "),
+                                          _c(
+                                            "tbody",
+                                            [
+                                              _vm.resultData.length === 0
+                                                ? [_vm._m(3)]
+                                                : _vm._e(),
+                                              _vm._v(" "),
+                                              _vm._l(
+                                                _vm.resultData,
+                                                function (item, index) {
+                                                  return [
+                                                    _c("tr", { key: index }, [
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(index + 1)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.order_no)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.file_no)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.month)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.year)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.buyer)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.brand)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.style)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.season)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.order_qty)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.pcd_date)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            item.ex_factory_date
+                                                          )
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.smv)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(_vm._s(item.cm)),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.wash_cm)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.total_fob)
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(item.sah)
+                                                        ),
+                                                      ]),
+                                                    ]),
+                                                  ]
+                                                }
+                                              ),
+                                            ],
+                                            2
+                                          ),
+                                        ]
+                                      ),
+                                    ]),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                      ]
+                    ),
+                  ]),
+                ]
+              ),
+            ]),
+          ]),
+        ]
+      ),
+    ]
+  )
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col-md-12 text-center" }, [
+      _c("h5", { staticClass: "font-weight-bold" }, [
+        _vm._v("Order Details Report"),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", [
+        _c("th", [_vm._v("SL")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Order No.")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("File No.")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Month")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Year")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Buyer")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Brand")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Style")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Season")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Order Qty")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("PCD Date")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Ex Factory Date")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("SMV")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("CM")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Wash CM")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Total FOB")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("SAH")]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("tr", [
+      _c("td", { attrs: { colspan: "17" } }, [_vm._v("No Data Found")]),
+    ])
+  },
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/Report.vue?vue&type=template&id=0c6d8adf&scoped=true&":
 /*!***********************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/Report.vue?vue&type=template&id=0c6d8adf&scoped=true& ***!
@@ -168643,7 +169415,7 @@ var render = function () {
                                 },
                                 [
                                   _vm._v(
-                                    "\n                                ( Next 4 months )\n                            "
+                                    "\n                                ( Next 6 months )\n                            "
                                   ),
                                 ]
                               ),
@@ -168678,6 +169450,14 @@ var render = function () {
                                               staticClass:
                                                 "table-success text-left",
                                               attrs: { width: "15%" },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
                                             },
                                             [
                                               _vm._v(
@@ -168701,6 +169481,15 @@ var render = function () {
                                                 {
                                                   key: mkey,
                                                   staticClass: "table-success",
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        m
+                                                      )
+                                                    },
+                                                  },
                                                 },
                                                 [
                                                   _vm._v(
@@ -168723,10 +169512,18 @@ var render = function () {
                                             {
                                               staticClass: "table-success",
                                               attrs: { width: "15%" },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
                                             },
                                             [
                                               _vm._v(
-                                                "\n                                        Total / 4 Months\n                                    "
+                                                "\n                                        Total / 6 Months\n                                    "
                                               ),
                                             ]
                                           ),
@@ -168744,7 +169541,17 @@ var render = function () {
                                           [
                                             _c(
                                               "td",
-                                              { staticClass: "text-left" },
+                                              {
+                                                staticClass: "text-left",
+                                                on: {
+                                                  click: function ($event) {
+                                                    return _vm.showOrderDetailsReportModal(
+                                                      u,
+                                                      [d[0].b_id]
+                                                    )
+                                                  },
+                                                },
+                                              },
                                               [_vm._v(_vm._s(b))]
                                             ),
                                             _vm._v(" "),
@@ -168761,8 +169568,7 @@ var render = function () {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportModal(
                                                         u,
-                                                        bm.b_id,
-                                                        b,
+                                                        [bm.b_id],
                                                         bm.month
                                                       )
                                                     },
@@ -168789,8 +169595,7 @@ var render = function () {
                                                   click: function ($event) {
                                                     return _vm.showOrderDetailsReportModal(
                                                       u,
-                                                      d[0].b_id,
-                                                      b
+                                                      [d[0].b_id]
                                                     )
                                                   },
                                                 },
@@ -168821,7 +169626,17 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            { staticClass: "text-left" },
+                                            {
+                                              staticClass: "text-left",
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
+                                            },
                                             [_vm._v("TOTAL PLACED")]
                                           ),
                                           _vm._v(" "),
@@ -168832,17 +169647,32 @@ var render = function () {
                                           _vm._l(
                                             _vm.resultData.months,
                                             function (m, mkey) {
-                                              return _c("td", { key: mkey }, [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData.byrmnthtot[
-                                                        u
-                                                      ][m].o_qty
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
+                                              return _c(
+                                                "td",
+                                                {
+                                                  key: mkey,
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        m
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .byrmnthtot[u][m]
+                                                          .o_qty
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
                                             }
                                           ),
                                           _vm._v(" "),
@@ -168858,6 +169688,14 @@ var render = function () {
                                                 )
                                               ),
                                             },
+                                            on: {
+                                              click: function ($event) {
+                                                return _vm.showOrderDetailsReportData(
+                                                  u,
+                                                  unitData
+                                                )
+                                              },
+                                            },
                                           }),
                                         ],
                                         2
@@ -168871,7 +169709,17 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            { staticClass: "text-left" },
+                                            {
+                                              staticClass: "text-left",
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
+                                            },
                                             [
                                               _vm._v(
                                                 "\n                                        TOTAL CAPACITY\n                                    "
@@ -168884,60 +169732,256 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            ? _c("td", [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData
-                                                        .capacityReserv1[u]
-                                                        .capacityQty
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
-                                            : _c("td", [_vm._v("0")]),
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[0]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[0]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            ? _c("td", [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData
-                                                        .capacityReserv1[u]
-                                                        .capacityQty1
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
-                                            : _c("td", [_vm._v("0")]),
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[1]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty1
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[1]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            ? _c("td", [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData
-                                                        .capacityReserv1[u]
-                                                        .capacityQty2
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
-                                            : _c("td", [_vm._v("0")]),
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[2]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty2
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[2]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
                                           _vm._v(" "),
                                           _vm.resultData.capacityReserv1[u]
-                                            ? _c("td", [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData
-                                                        .capacityReserv1[u]
-                                                        .capacityQty3
-                                                    ) +
-                                                    "\n                                    "
-                                                ),
-                                              ])
-                                            : _c("td", [_vm._v("0")]),
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[3]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty3
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[3]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
+                                          _vm._v(" "),
+                                          _vm.resultData.capacityReserv1[u]
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[4]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty4
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[4]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
+                                          _vm._v(" "),
+                                          _vm.resultData.capacityReserv1[u]
+                                            ? _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[5]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capacityReserv1[u]
+                                                          .capacityQty5
+                                                      ) +
+                                                      "\n                                    "
+                                                  ),
+                                                ]
+                                              )
+                                            : _c(
+                                                "td",
+                                                {
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        _vm.resultData.months[5]
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [_vm._v("0")]
+                                              ),
                                           _vm._v(" "),
                                           _c("td", {
                                             staticClass: "empty-cell",
@@ -168952,6 +169996,14 @@ var render = function () {
                                                 )
                                               ),
                                             },
+                                            on: {
+                                              click: function ($event) {
+                                                return _vm.showOrderDetailsReportData(
+                                                  u,
+                                                  unitData
+                                                )
+                                              },
+                                            },
                                           }),
                                         ]
                                       ),
@@ -168965,7 +170017,17 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            { staticClass: "text-left" },
+                                            {
+                                              staticClass: "text-left",
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.showOrderDetailsReportData(
+                                                    u,
+                                                    unitData
+                                                  )
+                                                },
+                                              },
+                                            },
                                             [
                                               _vm._v(
                                                 "\n                                        CAPACITY UTILISED\n                                    "
@@ -168980,17 +170042,33 @@ var render = function () {
                                           _vm._l(
                                             _vm.resultData.months,
                                             function (m, mkey) {
-                                              return _c("td", { key: mkey }, [
-                                                _vm._v(
-                                                  "\n                                        " +
-                                                    _vm._s(
-                                                      _vm.resultData.capUtilize[
-                                                        u
-                                                      ][m]["capUtz"]
-                                                    ) +
-                                                    "\n                                        %\n                                    "
-                                                ),
-                                              ])
+                                              return _c(
+                                                "td",
+                                                {
+                                                  key: mkey,
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        m
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                        " +
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .capUtilize[u][m][
+                                                          "capUtz"
+                                                        ]
+                                                      ) +
+                                                      "\n                                        %\n                                    "
+                                                  ),
+                                                ]
+                                              )
                                             }
                                           ),
                                           _vm._v(" "),
@@ -169003,6 +170081,14 @@ var render = function () {
                                               innerHTML: _vm._s(
                                                 _vm.totalUtlpercentage(u)
                                               ),
+                                            },
+                                            on: {
+                                              click: function ($event) {
+                                                return _vm.showOrderDetailsReportData(
+                                                  u,
+                                                  unitData
+                                                )
+                                              },
                                             },
                                           }),
                                         ],
@@ -169954,6 +171040,31 @@ var render = function () {
                                         }),
                                       ]
                                     ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "a",
+                                      {
+                                        staticClass:
+                                          "btn btn-sm btn-success hidden-print",
+                                        attrs: {
+                                          href:
+                                            _vm.urldata +
+                                            "&po_export=po_wise_excel",
+                                          target: "_blank",
+                                          id: "excel",
+                                          "data-toggle": "tooltip",
+                                          "data-placement": "top",
+                                          title: "",
+                                          "data-original-title":
+                                            "Po Wise Excel",
+                                        },
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass: "fa fa-file-excel-o",
+                                        }),
+                                      ]
+                                    ),
                                   ]
                                 ),
                                 _vm._v(" "),
@@ -169979,9 +171090,9 @@ var render = function () {
                                       },
                                       [
                                         _vm._v(
-                                          "\n                                        " +
+                                          "\n                      " +
                                             _vm._s(_vm.reportName) +
-                                            " Report\n                                    "
+                                            " Report\n                    "
                                         ),
                                       ]
                                     ),
@@ -169997,7 +171108,7 @@ var render = function () {
                                           },
                                           [
                                             _vm._v(
-                                              "\n                                        Total Order\n                                        "
+                                              "\n                      Total Order\n                      "
                                             ),
                                             _c("b", [
                                               _vm._v(
@@ -170050,31 +171161,41 @@ var render = function () {
                                                             [
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
+                                                                    _vm._s(
+                                                                      item.unit
+                                                                    ) +
+                                                                    "\n                            "
+                                                                ),
+                                                              ]),
+                                                              _vm._v(" "),
+                                                              _c("td", [
+                                                                _vm._v(
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.order_no
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.file_no
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.month
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
@@ -170088,81 +171209,71 @@ var render = function () {
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.buyer
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.brand
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.style
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
-                                                                    _vm._s(
-                                                                      item.style_ref_2
-                                                                    ) +
-                                                                    "\n                                                    "
-                                                                ),
-                                                              ]),
-                                                              _vm._v(" "),
-                                                              _c("td", [
-                                                                _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.season
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.order_qty
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.ex_factory_date
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.pcd_date
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
@@ -170176,47 +171287,55 @@ var render = function () {
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.wash_cm
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.orderFob
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
-                                                                _vm._v("0"),
-                                                              ]),
-                                                              _vm._v(" "),
-                                                              _c("td", [
-                                                                _vm._v("0"),
-                                                              ]),
-                                                              _vm._v(" "),
-                                                              _c("td", [
-                                                                _vm._v("0"),
-                                                              ]),
-                                                              _vm._v(" "),
-                                                              _c("td", [
-                                                                _vm._v("0"),
+                                                                _vm._v(
+                                                                  _vm._s("-")
+                                                                ),
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
                                                                 _vm._v(
-                                                                  "\n                                                        " +
+                                                                  _vm._s("-")
+                                                                ),
+                                                              ]),
+                                                              _vm._v(" "),
+                                                              _c("td", [
+                                                                _vm._v(
+                                                                  _vm._s("-")
+                                                                ),
+                                                              ]),
+                                                              _vm._v(" "),
+                                                              _c("td", [
+                                                                _vm._v(
+                                                                  _vm._s("-")
+                                                                ),
+                                                              ]),
+                                                              _vm._v(" "),
+                                                              _c("td", [
+                                                                _vm._v(
+                                                                  "\n                              " +
                                                                     _vm._s(
                                                                       item.total_po
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n                            "
                                                                 ),
                                                               ]),
                                                             ]
@@ -170249,11 +171368,39 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
+                                                                        _vm._s(
+                                                                          item.unit
+                                                                        ) +
+                                                                        "\n                            "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.order_no
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170277,11 +171424,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.file_no
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170305,11 +171452,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.month
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170333,11 +171480,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.year
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170361,11 +171508,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.buyer
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170389,11 +171536,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.brand
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170417,11 +171564,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.style
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170445,39 +171592,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
-                                                                        _vm._s(
-                                                                          item.style_ref_2
-                                                                        ) +
-                                                                        "\n                                                    "
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                            _vm._v(" "),
-                                                            index == 0
-                                                              ? _c(
-                                                                  "td",
-                                                                  {
-                                                                    attrs: {
-                                                                      rowspan:
-                                                                        item
-                                                                          .poList
-                                                                          .length >
-                                                                        0
-                                                                          ? item
-                                                                              .poList
-                                                                              .length
-                                                                          : 1,
-                                                                    },
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.season
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170501,11 +171620,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.order_qty
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170529,11 +171648,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.ex_factory_date
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170557,11 +171676,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.pcd_date
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170585,11 +171704,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.cm
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170613,11 +171732,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.wash_cm
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170641,11 +171760,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.orderFob
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -170659,21 +171778,21 @@ var render = function () {
                                                             _vm._v(" "),
                                                             _c("td", [
                                                               _vm._v(
-                                                                "\n                                                        " +
+                                                                "\n                              " +
                                                                   _vm._s(
                                                                     po.clr_name
                                                                   ) +
-                                                                  "\n                                                    "
+                                                                  "\n                            "
                                                               ),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c("td", [
                                                               _vm._v(
-                                                                "\n                                                        " +
+                                                                "\n                              " +
                                                                   _vm._s(
                                                                     po.po_ex_fty
                                                                   ) +
-                                                                  "\n                                                    "
+                                                                  "\n                            "
                                                               ),
                                                             ]),
                                                             _vm._v(" "),
@@ -170703,11 +171822,11 @@ var render = function () {
                                                                   },
                                                                   [
                                                                     _vm._v(
-                                                                      "\n                                                        " +
+                                                                      "\n                              " +
                                                                         _vm._s(
                                                                           item.total_po
                                                                         ) +
-                                                                        "\n                                                    "
+                                                                        "\n                            "
                                                                     ),
                                                                   ]
                                                                 )
@@ -171941,9 +173060,19 @@ var render = function () {
         ? _c("TnaFormModal", {
             attrs: { tnaActionData: _vm.tnaActionData },
             on: {
-              storeActionData: _vm.storeActionData,
               hideModal: function ($event) {
                 _vm.TnaActionFormModal = false
+              },
+            },
+          })
+        : _vm._e(),
+      _vm._v(" "),
+      _vm.orderDetailsModal
+        ? _c("OrderDetailsModal", {
+            attrs: { serach_params: _vm.order_details_search_params },
+            on: {
+              hideModal: function ($event) {
+                _vm.orderDetailsModal = false
               },
             },
           })
@@ -172199,6 +173328,8 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("thead", [
+      _c("th", [_vm._v("Unit")]),
+      _vm._v(" "),
       _c("th", [_vm._v("Order No")]),
       _vm._v(" "),
       _c("th", [_vm._v("File No")]),
@@ -172212,8 +173343,6 @@ var staticRenderFns = [
       _c("th", [_vm._v("Brand")]),
       _vm._v(" "),
       _c("th", [_vm._v("Style")]),
-      _vm._v(" "),
-      _c("th", [_vm._v("Style Ref 2")]),
       _vm._v(" "),
       _c("th", [_vm._v("Season")]),
       _vm._v(" "),
@@ -172245,11 +173374,7 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "20" } }, [
-      _c("p", { staticClass: "text-center" }, [
-        _vm._v(
-          "\n                                                No Data Found!\n                                            "
-        ),
-      ]),
+      _c("p", { staticClass: "text-center" }, [_vm._v("No Data Found!")]),
     ])
   },
   function () {
@@ -269013,6 +270138,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_98911212_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_98911212_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/OrderDetailsModal.vue":
+/*!*********************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/OrderDetailsModal.vue ***!
+  \*********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _OrderDetailsModal_vue_vue_type_template_id_3c4701c4_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./OrderDetailsModal.vue?vue&type=template&id=3c4701c4&scoped=true& */ "./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=template&id=3c4701c4&scoped=true&");
+/* harmony import */ var _OrderDetailsModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./OrderDetailsModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _OrderDetailsModal_vue_vue_type_style_index_0_id_3c4701c4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css& */ "./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _OrderDetailsModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _OrderDetailsModal_vue_vue_type_template_id_3c4701c4_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _OrderDetailsModal_vue_vue_type_template_id_3c4701c4_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "3c4701c4",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Merch/reports/OrderDetailsModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=script&lang=js&":
+/*!**********************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=script&lang=js& ***!
+  \**********************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./OrderDetailsModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css&":
+/*!******************************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css& ***!
+  \******************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_style_index_0_id_3c4701c4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=style&index=0&id=3c4701c4&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_style_index_0_id_3c4701c4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_style_index_0_id_3c4701c4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_style_index_0_id_3c4701c4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_style_index_0_id_3c4701c4_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=template&id=3c4701c4&scoped=true&":
+/*!****************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=template&id=3c4701c4&scoped=true& ***!
+  \****************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_template_id_3c4701c4_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./OrderDetailsModal.vue?vue&type=template&id=3c4701c4&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderDetailsModal.vue?vue&type=template&id=3c4701c4&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_template_id_3c4701c4_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderDetailsModal_vue_vue_type_template_id_3c4701c4_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

@@ -64277,7 +64277,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\r\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\r\n        border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\r\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf]{\r\n    cursor: pointer;\n}\r\n", ""]);
 
 // exports
 
@@ -169412,14 +169412,6 @@ var render = function () {
                                               staticClass:
                                                 "table-success text-left",
                                               attrs: { width: "15%" },
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
                                             },
                                             [
                                               _vm._v(
@@ -169472,7 +169464,8 @@ var render = function () {
                                           _c(
                                             "th",
                                             {
-                                              staticClass: "table-success",
+                                              staticClass:
+                                                "table-success cursor-pointer",
                                               attrs: { width: "15%" },
                                               on: {
                                                 click: function ($event) {
@@ -169503,17 +169496,7 @@ var render = function () {
                                           [
                                             _c(
                                               "td",
-                                              {
-                                                staticClass: "text-left",
-                                                on: {
-                                                  click: function ($event) {
-                                                    return _vm.showOrderDetailsReportModal(
-                                                      u,
-                                                      [d[0].b_id]
-                                                    )
-                                                  },
-                                                },
-                                              },
+                                              { staticClass: "text-left" },
                                               [_vm._v(_vm._s(b))]
                                             ),
                                             _vm._v(" "),
@@ -169526,6 +169509,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   key: bmkey,
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportModal(
@@ -169553,6 +169537,7 @@ var render = function () {
                                             _c(
                                               "td",
                                               {
+                                                staticClass: "cursor-pointer",
                                                 on: {
                                                   click: function ($event) {
                                                     return _vm.showOrderDetailsReportModal(
@@ -169588,17 +169573,7 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            {
-                                              staticClass: "text-left",
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
-                                            },
+                                            { staticClass: "text-left" },
                                             [_vm._v("TOTAL PLACED")]
                                           ),
                                           _vm._v(" "),
@@ -169613,6 +169588,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   key: mkey,
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169643,6 +169619,7 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _c("td", {
+                                            staticClass: "cursor-pointer",
                                             domProps: {
                                               innerHTML: _vm._s(
                                                 _vm.combainTotal(
@@ -169671,17 +169648,7 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            {
-                                              staticClass: "text-left",
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
-                                            },
+                                            { staticClass: "text-left" },
                                             [
                                               _vm._v(
                                                 "\n                                        TOTAL CAPACITY\n                                    "
@@ -169697,6 +169664,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169722,6 +169690,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169739,6 +169708,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169764,6 +169734,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169781,6 +169752,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169806,6 +169778,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169823,6 +169796,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169848,6 +169822,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169865,6 +169840,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169890,6 +169866,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169907,6 +169884,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169932,6 +169910,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169950,6 +169929,7 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _c("td", {
+                                            staticClass: "cursor-pointer",
                                             domProps: {
                                               innerHTML: _vm._s(
                                                 _vm.totalCapacity(
@@ -169979,17 +169959,7 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            {
-                                              staticClass: "text-left",
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
-                                            },
+                                            { staticClass: "text-left" },
                                             [
                                               _vm._v(
                                                 "\n                                        CAPACITY UTILISED\n                                    "
@@ -170008,6 +169978,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   key: mkey,
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -170039,6 +170010,7 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _c("td", {
+                                            staticClass: "cursor-pointer",
                                             domProps: {
                                               innerHTML: _vm._s(
                                                 _vm.totalUtlpercentage(u)

@@ -33021,6 +33021,10 @@ __webpack_require__.r(__webpack_exports__);
   components: {
     draggable: vuedraggable__WEBPACK_IMPORTED_MODULE_1___default.a
   },
+  created: function created() {//    window.addEventListener('beforeunload', (event) => {
+    //   event.returnValue = `Are you sure you want to leave?`;
+    // });
+  },
   computed: {
     filteredOptionsItem: function filteredOptionsItem() {
       return [{
@@ -33459,6 +33463,9 @@ __webpack_require__.r(__webpack_exports__);
       });
       this.area[cat] = [];
       this.area[cat + '_check'] = false;
+    },
+    beforePageDestroyed: function beforePageDestroyed(event) {
+      console.log('beforePageDestroyed');
     }
   },
   mounted: function mounted() {
@@ -34752,6 +34759,12 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueCreate",
   data: function data() {
@@ -34767,7 +34780,8 @@ __webpack_require__.r(__webpack_exports__);
       itemHistory: [],
       getItems: [],
       selectedItems: [],
-      selectedKey: ''
+      selectedKey: '',
+      entryType: 1
     };
   },
   props: ['attributes'],
@@ -34891,6 +34905,7 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.bar_code = '';
 
         if (matchKey !== '') {
+          this.entryType = 1;
           this.items.splice(matchKey, 1);
 
           if (this.selectedItems.length > 0) {
@@ -34908,6 +34923,35 @@ __webpack_require__.r(__webpack_exports__);
     previewInvoice: function previewInvoice() {
       $("#previewModal").modal('show');
       $("#save-form").focus();
+    },
+    manualAddItem: function manualAddItem(item_id) {
+      var matchKey = '';
+      var data = [];
+      this.items.map(function (item, k) {
+        if (parseInt(item_id) === parseInt(item.item_id)) {
+          item.qty = item.request_qty;
+          item.entry_type = 0;
+          matchKey = k;
+          data = item;
+          return;
+        }
+      });
+      this.fields.bar_code = '';
+
+      if (matchKey !== '') {
+        this.entryType = 0;
+        this.items.splice(matchKey, 1);
+
+        if (this.selectedItems.length > 0) {
+          this.selectedItems.push(data);
+          this.calculateValue(this.selectedItems.length - 1);
+        } else {
+          this.selectedItems = [data];
+          this.calculateValue(0);
+        }
+      } else {
+        $.notify('Item Not Found!', 'error');
+      }
     }
   },
   mounted: function mounted() {
@@ -64296,7 +64340,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n", ""]);
 
 // exports
 
@@ -181892,39 +181936,71 @@ var render = function () {
                       ]),
                       _vm._v(" "),
                       _c("td", [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: item.qty,
-                              expression: "item.qty",
-                            },
-                          ],
-                          ref: "qty-" + k,
-                          refInFor: true,
-                          staticClass: "form-control",
-                          attrs: {
-                            type: "number",
-                            min: "0",
-                            max: item.request_qty,
-                            readonly: "",
-                          },
-                          domProps: { value: item.qty },
-                          on: {
-                            input: [
-                              function ($event) {
-                                if ($event.target.composing) {
-                                  return
-                                }
-                                _vm.$set(item, "qty", $event.target.value)
+                        _vm.entryType === 0
+                          ? _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: item.qty,
+                                  expression: "item.qty",
+                                },
+                              ],
+                              ref: "qty-" + k,
+                              refInFor: true,
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "number",
+                                min: "0",
+                                max: item.request_qty,
                               },
-                              function ($event) {
-                                return _vm.calculateValue(k)
+                              domProps: { value: item.qty },
+                              on: {
+                                input: [
+                                  function ($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(item, "qty", $event.target.value)
+                                  },
+                                  function ($event) {
+                                    return _vm.calculateValue(k)
+                                  },
+                                ],
                               },
-                            ],
-                          },
-                        }),
+                            })
+                          : _vm._e(),
+                        _vm._v(" "),
+                        _vm.entryType === 1
+                          ? _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: item.qty,
+                                  expression: "item.qty",
+                                },
+                              ],
+                              ref: "qty-" + k,
+                              refInFor: true,
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "number",
+                                min: "0",
+                                max: item.request_qty,
+                                readonly: "",
+                              },
+                              domProps: { value: item.qty },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(item, "qty", $event.target.value)
+                                },
+                              },
+                            })
+                          : _vm._e(),
                       ]),
                       _vm._v(" "),
                       _c(
@@ -182398,6 +182474,28 @@ var render = function () {
                                     _c("td", [
                                       _vm._v(_vm._s(item.request_qty)),
                                     ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-sm btn-outline-success",
+                                          on: {
+                                            click: function ($event) {
+                                              return _vm.manualAddItem(
+                                                item.item_id
+                                              )
+                                            },
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "fa fa-check",
+                                          }),
+                                        ]
+                                      ),
+                                    ]),
                                   ]
                                 )
                               }),
@@ -182582,50 +182680,29 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("thead", [
       _c("tr", { staticClass: "text-center active" }, [
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "15" },
-          },
-          [_vm._v("SL")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "15" } }, [
+          _vm._v("SL"),
+        ]),
         _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "150" },
-          },
-          [_vm._v("Item Description ")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "150" } }, [
+          _vm._v("Item Description "),
+        ]),
         _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "120" },
-          },
-          [_vm._v("Rack No")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "120" } }, [
+          _vm._v("Rack No"),
+        ]),
         _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "80" },
-          },
-          [_vm._v("UOM")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
+          _vm._v("UOM"),
+        ]),
         _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "100" },
-          },
-          [_vm._v("Request Qty ")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
+          _vm._v("Request Qty "),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
+          _vm._v("Action "),
+        ]),
       ]),
     ])
   },

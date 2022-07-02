@@ -33021,6 +33021,10 @@ __webpack_require__.r(__webpack_exports__);
   components: {
     draggable: vuedraggable__WEBPACK_IMPORTED_MODULE_1___default.a
   },
+  created: function created() {//    window.addEventListener('beforeunload', (event) => {
+    //   event.returnValue = `Are you sure you want to leave?`;
+    // });
+  },
   computed: {
     filteredOptionsItem: function filteredOptionsItem() {
       return [{
@@ -33459,6 +33463,9 @@ __webpack_require__.r(__webpack_exports__);
       });
       this.area[cat] = [];
       this.area[cat + '_check'] = false;
+    },
+    beforePageDestroyed: function beforePageDestroyed(event) {
+      console.log('beforePageDestroyed');
     }
   },
   mounted: function mounted() {
@@ -34752,6 +34759,12 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueCreate",
   data: function data() {
@@ -34767,7 +34780,8 @@ __webpack_require__.r(__webpack_exports__);
       itemHistory: [],
       getItems: [],
       selectedItems: [],
-      selectedKey: ''
+      selectedKey: '',
+      entryType: 1
     };
   },
   props: ['attributes'],
@@ -34891,6 +34905,7 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.bar_code = '';
 
         if (matchKey !== '') {
+          this.entryType = 1;
           this.items.splice(matchKey, 1);
 
           if (this.selectedItems.length > 0) {
@@ -34908,6 +34923,35 @@ __webpack_require__.r(__webpack_exports__);
     previewInvoice: function previewInvoice() {
       $("#previewModal").modal('show');
       $("#save-form").focus();
+    },
+    manualAddItem: function manualAddItem(item_id) {
+      var matchKey = '';
+      var data = [];
+      this.items.map(function (item, k) {
+        if (parseInt(item_id) === parseInt(item.item_id)) {
+          item.qty = item.request_qty;
+          item.entry_type = 0;
+          matchKey = k;
+          data = item;
+          return;
+        }
+      });
+      this.fields.bar_code = '';
+
+      if (matchKey !== '') {
+        this.entryType = 0;
+        this.items.splice(matchKey, 1);
+
+        if (this.selectedItems.length > 0) {
+          this.selectedItems.push(data);
+          this.calculateValue(this.selectedItems.length - 1);
+        } else {
+          this.selectedItems = [data];
+          this.calculateValue(0);
+        }
+      } else {
+        $.notify('Item Not Found!', 'error');
+      }
     }
   },
   mounted: function mounted() {
@@ -36021,6 +36065,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreRecieveCreate",
   data: function data() {
@@ -36039,6 +36085,7 @@ __webpack_require__.r(__webpack_exports__);
         item_name: '',
         item_details: '',
         item_id: '',
+        expiry_data: '',
         description: '',
         rack_id: "",
         uom_id: "",
@@ -36184,6 +36231,7 @@ __webpack_require__.r(__webpack_exports__);
           item_name: '',
           item_details: '',
           item_id: '',
+          expiry_data: '',
           description: '',
           rack_id: "",
           uom_id: "",
@@ -36568,6 +36616,12 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! simple-print */ "./node_modules/simple-print/lib/index.js");
 /* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -40631,6 +40685,26 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SubCategory",
   data: function data() {
@@ -40642,14 +40716,16 @@ __webpack_require__.r(__webpack_exports__);
       dialog: false,
       fields: {
         name: "",
-        category: "",
-        remarks: ""
+        category: "1",
+        remarks: "",
+        tag: 'basic'
       },
       fieldsEdit: {
         id: "",
         name: "",
         category: "",
-        remarks: ""
+        remarks: "",
+        tag: ''
       },
       search: "",
       headers: [{
@@ -40662,7 +40738,7 @@ __webpack_require__.r(__webpack_exports__);
         "class": 'custom-header'
       }, {
         text: 'Category',
-        value: 'category.category_name',
+        value: 'tag',
         align: 'center',
         width: '23%',
         filterable: true,
@@ -40733,9 +40809,9 @@ __webpack_require__.r(__webpack_exports__);
       return (_item$name = item.name) === null || _item$name === void 0 ? void 0 : _item$name.toLowerCase().includes(this.filterNameInput.toLowerCase());
     },
     filterCategory: function filterCategory(item) {
-      var _item$category$catego;
+      var _item$tag;
 
-      return (_item$category$catego = item.category.category_name) === null || _item$category$catego === void 0 ? void 0 : _item$category$catego.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
+      return (_item$tag = item.tag) === null || _item$tag === void 0 ? void 0 : _item$tag.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
     },
     filterRemarks: function filterRemarks(item) {
       var _item$description;
@@ -40772,6 +40848,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.name = data.name;
       this.fieldsEdit.category = data.category_id;
       this.fieldsEdit.remarks = data.description;
+      this.fieldsEdit.tag = data.tag;
       this.fieldsEdit.index = k;
       this.dialog = true;
     },
@@ -40787,11 +40864,13 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].name = response.data.value.name;
             _this2.filteredData[k].category.category_name = response.data.value.category.category_name;
             _this2.filteredData[k].description = response.data.value.description;
+            _this2.filteredData[k].tag = response.data.value.tag;
             _this2.fieldsEdit = {
               id: "",
               name: "",
               category: "",
-              remarks: ""
+              remarks: "",
+              tag: ""
             };
             _this2.dialog = false;
           }
@@ -43109,7 +43188,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: 'Uom',
-        value: 'uom_id',
+        value: 'uom_name',
         align: 'center',
         width: '10%',
         filterable: true,
@@ -64280,7 +64359,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf]{\n    cursor: pointer;\n}\n", ""]);
 
 // exports
 
@@ -169415,14 +169494,6 @@ var render = function () {
                                               staticClass:
                                                 "table-success text-left",
                                               attrs: { width: "15%" },
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
                                             },
                                             [
                                               _vm._v(
@@ -169475,7 +169546,8 @@ var render = function () {
                                           _c(
                                             "th",
                                             {
-                                              staticClass: "table-success",
+                                              staticClass:
+                                                "table-success cursor-pointer",
                                               attrs: { width: "15%" },
                                               on: {
                                                 click: function ($event) {
@@ -169506,17 +169578,7 @@ var render = function () {
                                           [
                                             _c(
                                               "td",
-                                              {
-                                                staticClass: "text-left",
-                                                on: {
-                                                  click: function ($event) {
-                                                    return _vm.showOrderDetailsReportModal(
-                                                      u,
-                                                      [d[0].b_id]
-                                                    )
-                                                  },
-                                                },
-                                              },
+                                              { staticClass: "text-left" },
                                               [_vm._v(_vm._s(b))]
                                             ),
                                             _vm._v(" "),
@@ -169529,6 +169591,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   key: bmkey,
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportModal(
@@ -169556,6 +169619,7 @@ var render = function () {
                                             _c(
                                               "td",
                                               {
+                                                staticClass: "cursor-pointer",
                                                 on: {
                                                   click: function ($event) {
                                                     return _vm.showOrderDetailsReportModal(
@@ -169591,17 +169655,7 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            {
-                                              staticClass: "text-left",
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
-                                            },
+                                            { staticClass: "text-left" },
                                             [_vm._v("TOTAL PLACED")]
                                           ),
                                           _vm._v(" "),
@@ -169616,6 +169670,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   key: mkey,
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169646,6 +169701,7 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _c("td", {
+                                            staticClass: "cursor-pointer",
                                             domProps: {
                                               innerHTML: _vm._s(
                                                 _vm.combainTotal(
@@ -169674,17 +169730,7 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            {
-                                              staticClass: "text-left",
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
-                                            },
+                                            { staticClass: "text-left" },
                                             [
                                               _vm._v(
                                                 "\n                                        TOTAL CAPACITY\n                                    "
@@ -169700,6 +169746,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169725,6 +169772,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169742,6 +169790,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169767,6 +169816,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169784,6 +169834,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169809,6 +169860,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169826,6 +169878,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169851,6 +169904,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169868,6 +169922,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169893,6 +169948,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169910,6 +169966,7 @@ var render = function () {
                                             ? _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169935,6 +169992,7 @@ var render = function () {
                                             : _c(
                                                 "td",
                                                 {
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -169953,6 +170011,7 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _c("td", {
+                                            staticClass: "cursor-pointer",
                                             domProps: {
                                               innerHTML: _vm._s(
                                                 _vm.totalCapacity(
@@ -169982,17 +170041,7 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            {
-                                              staticClass: "text-left",
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
-                                            },
+                                            { staticClass: "text-left" },
                                             [
                                               _vm._v(
                                                 "\n                                        CAPACITY UTILISED\n                                    "
@@ -170011,6 +170060,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   key: mkey,
+                                                  staticClass: "cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -170042,6 +170092,7 @@ var render = function () {
                                           }),
                                           _vm._v(" "),
                                           _c("td", {
+                                            staticClass: "cursor-pointer",
                                             domProps: {
                                               innerHTML: _vm._s(
                                                 _vm.totalUtlpercentage(u)
@@ -181857,39 +181908,71 @@ var render = function () {
                       ]),
                       _vm._v(" "),
                       _c("td", [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: item.qty,
-                              expression: "item.qty",
-                            },
-                          ],
-                          ref: "qty-" + k,
-                          refInFor: true,
-                          staticClass: "form-control",
-                          attrs: {
-                            type: "number",
-                            min: "0",
-                            max: item.request_qty,
-                            readonly: "",
-                          },
-                          domProps: { value: item.qty },
-                          on: {
-                            input: [
-                              function ($event) {
-                                if ($event.target.composing) {
-                                  return
-                                }
-                                _vm.$set(item, "qty", $event.target.value)
+                        _vm.entryType === 0
+                          ? _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: item.qty,
+                                  expression: "item.qty",
+                                },
+                              ],
+                              ref: "qty-" + k,
+                              refInFor: true,
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "number",
+                                min: "0",
+                                max: item.request_qty,
                               },
-                              function ($event) {
-                                return _vm.calculateValue(k)
+                              domProps: { value: item.qty },
+                              on: {
+                                input: [
+                                  function ($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(item, "qty", $event.target.value)
+                                  },
+                                  function ($event) {
+                                    return _vm.calculateValue(k)
+                                  },
+                                ],
                               },
-                            ],
-                          },
-                        }),
+                            })
+                          : _vm._e(),
+                        _vm._v(" "),
+                        _vm.entryType === 1
+                          ? _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: item.qty,
+                                  expression: "item.qty",
+                                },
+                              ],
+                              ref: "qty-" + k,
+                              refInFor: true,
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "number",
+                                min: "0",
+                                max: item.request_qty,
+                                readonly: "",
+                              },
+                              domProps: { value: item.qty },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(item, "qty", $event.target.value)
+                                },
+                              },
+                            })
+                          : _vm._e(),
                       ]),
                       _vm._v(" "),
                       _c(
@@ -182363,6 +182446,28 @@ var render = function () {
                                     _c("td", [
                                       _vm._v(_vm._s(item.request_qty)),
                                     ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-sm btn-outline-success",
+                                          on: {
+                                            click: function ($event) {
+                                              return _vm.manualAddItem(
+                                                item.item_id
+                                              )
+                                            },
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "fa fa-check",
+                                          }),
+                                        ]
+                                      ),
+                                    ]),
                                   ]
                                 )
                               }),
@@ -182547,50 +182652,29 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("thead", [
       _c("tr", { staticClass: "text-center active" }, [
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "15" },
-          },
-          [_vm._v("SL")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "15" } }, [
+          _vm._v("SL"),
+        ]),
         _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "150" },
-          },
-          [_vm._v("Item Description ")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "150" } }, [
+          _vm._v("Item Description "),
+        ]),
         _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "120" },
-          },
-          [_vm._v("Rack No")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "120" } }, [
+          _vm._v("Rack No"),
+        ]),
         _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "80" },
-          },
-          [_vm._v("UOM")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
+          _vm._v("UOM"),
+        ]),
         _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "100" },
-          },
-          [_vm._v("Request Qty ")]
-        ),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
+          _vm._v("Request Qty "),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
+          _vm._v("Action "),
+        ]),
       ]),
     ])
   },
@@ -184059,6 +184143,12 @@ var render = function () {
                   _c(
                     "th",
                     { staticClass: "vertical-align", attrs: { width: "100" } },
+                    [_vm._v("Expire Date")]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "th",
+                    { staticClass: "vertical-align", attrs: { width: "100" } },
                     [_vm._v("Rack No")]
                   ),
                   _vm._v(" "),
@@ -184192,6 +184282,30 @@ var render = function () {
                         ],
                         1
                       ),
+                      _vm._v(" "),
+                      _c("td", [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: item.expiry_data,
+                              expression: "item.expiry_data",
+                            },
+                          ],
+                          staticClass: "form-control",
+                          attrs: { type: "date" },
+                          domProps: { value: item.expiry_data },
+                          on: {
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(item, "expiry_data", $event.target.value)
+                            },
+                          },
+                        }),
+                      ]),
                       _vm._v(" "),
                       _c(
                         "td",
@@ -185689,6 +185803,14 @@ var render = function () {
                                   _c("td", [
                                     _vm._v(
                                       "\n                                                    " +
+                                        _vm._s(data.expire_date) +
+                                        "\n                                                "
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("td", [
+                                    _vm._v(
+                                      "\n                                                    " +
                                         _vm._s(data.rack_name) +
                                         "\n                                                "
                                     ),
@@ -185725,7 +185847,7 @@ var render = function () {
                           _c("tr", {}, [
                             _c("td", {
                               staticClass: "text-600 text-110",
-                              attrs: { colspan: "6" },
+                              attrs: { colspan: "7" },
                             }),
                             _vm._v(" "),
                             _c("td", { staticClass: "text-150 text-600" }, [
@@ -185953,6 +186075,12 @@ var staticRenderFns = [
         _c("th", { staticClass: "text-110" }, [
           _vm._v(
             "\n                                                    Barcode\n                                                "
+          ),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-110" }, [
+          _vm._v(
+            "\n                                                    Expire Date\n                                                "
           ),
         ]),
         _vm._v(" "),
@@ -192016,6 +192144,90 @@ var render = function () {
                   _vm._v(" Remarks "),
                 ]),
               ]),
+              _vm._v(" "),
+              _c("div", {}, [
+                _c("label", [_vm._v("   ")]),
+                _vm._v(" "),
+                _c(
+                  "div",
+                  {
+                    staticClass:
+                      "custom-control custom-radio custom-radio-color-checked custom-control-inline",
+                  },
+                  [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.fields.tag,
+                          expression: "fields.tag",
+                        },
+                      ],
+                      staticClass: "custom-control-input bg-primary",
+                      attrs: { type: "radio", id: "tag-basic", checked: "" },
+                      domProps: {
+                        value: "basic",
+                        checked: _vm._q(_vm.fields.tag, "basic"),
+                      },
+                      on: {
+                        change: function ($event) {
+                          return _vm.$set(_vm.fields, "tag", "basic")
+                        },
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c(
+                      "label",
+                      {
+                        staticClass: "custom-control-label",
+                        attrs: { for: "tag-basic" },
+                      },
+                      [_vm._v(" Basic ")]
+                    ),
+                  ]
+                ),
+                _vm._v(" "),
+                _c(
+                  "div",
+                  {
+                    staticClass:
+                      "custom-control custom-radio custom-radio-color-checked custom-control-inline",
+                  },
+                  [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.fields.tag,
+                          expression: "fields.tag",
+                        },
+                      ],
+                      staticClass: "custom-control-input bg-primary",
+                      attrs: { type: "radio", id: "tag-auxiliary" },
+                      domProps: {
+                        value: "auxiliary",
+                        checked: _vm._q(_vm.fields.tag, "auxiliary"),
+                      },
+                      on: {
+                        change: function ($event) {
+                          return _vm.$set(_vm.fields, "tag", "auxiliary")
+                        },
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c(
+                      "label",
+                      {
+                        staticClass: "custom-control-label",
+                        attrs: { for: "tag-auxiliary" },
+                      },
+                      [_vm._v(" Auxiliary")]
+                    ),
+                  ]
+                ),
+              ]),
             ]),
           ]),
           _vm._v(" "),
@@ -192227,7 +192439,7 @@ var render = function () {
                                     },
                                   },
                                   {
-                                    key: "header.category.category_name",
+                                    key: "header.tag",
                                     fn: function (ref) {
                                       var header = ref.header
                                       return [
@@ -192747,6 +192959,113 @@ var render = function () {
                                 ]),
                               ]
                             ),
+                            _vm._v(" "),
+                            _c("div", {}, [
+                              _c("label", [_vm._v("   ")]),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "custom-control custom-radio custom-radio-color-checked custom-control-inline",
+                                },
+                                [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.fieldsEdit.tag,
+                                        expression: "fieldsEdit.tag",
+                                      },
+                                    ],
+                                    staticClass:
+                                      "custom-control-input bg-primary",
+                                    attrs: {
+                                      type: "radio",
+                                      id: "update-tag-basic",
+                                      checked: "",
+                                    },
+                                    domProps: {
+                                      value: "basic",
+                                      checked: _vm._q(
+                                        _vm.fieldsEdit.tag,
+                                        "basic"
+                                      ),
+                                    },
+                                    on: {
+                                      change: function ($event) {
+                                        return _vm.$set(
+                                          _vm.fieldsEdit,
+                                          "tag",
+                                          "basic"
+                                        )
+                                      },
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c(
+                                    "label",
+                                    {
+                                      staticClass: "custom-control-label",
+                                      attrs: { for: "update-tag-basic" },
+                                    },
+                                    [_vm._v(" Basic ")]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "custom-control custom-radio custom-radio-color-checked custom-control-inline",
+                                },
+                                [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.fieldsEdit.tag,
+                                        expression: "fieldsEdit.tag",
+                                      },
+                                    ],
+                                    staticClass:
+                                      "custom-control-input bg-primary",
+                                    attrs: {
+                                      type: "radio",
+                                      id: "update-tag-auxiliary",
+                                    },
+                                    domProps: {
+                                      value: "auxiliary",
+                                      checked: _vm._q(
+                                        _vm.fieldsEdit.tag,
+                                        "auxiliary"
+                                      ),
+                                    },
+                                    on: {
+                                      change: function ($event) {
+                                        return _vm.$set(
+                                          _vm.fieldsEdit,
+                                          "tag",
+                                          "auxiliary"
+                                        )
+                                      },
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c(
+                                    "label",
+                                    {
+                                      staticClass: "custom-control-label",
+                                      attrs: { for: "update-tag-auxiliary" },
+                                    },
+                                    [_vm._v(" Auxiliary")]
+                                  ),
+                                ]
+                              ),
+                            ]),
                           ]),
                         ]),
                         _vm._v(" "),

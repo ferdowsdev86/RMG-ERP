@@ -33,119 +33,59 @@
 
 
     <tbody>
-        @php
+        
+        @foreach ($data as $item)
 
-        dd($data->unit)
-
-    @endphp
-        {{-- @foreach ($data as $item)
-            @php
-
-                $rowNumber = count($item->poList) == 0 ? 1 : count($item->poList);
-
-            @endphp
-
-            <tr>
-
-                @if (count($item->poList) == 0)
-                
-                <td> {{ $item->unit ?? ''}}</td>
-                <td> {{ $item->order_no ?? ''}}</td>
-                <td> {{ $item->file_no ?? '' }}</td>
-                <td> {{ $item->month ?? '' }}</td>
-                <td> {{ $item->year ?? '' }}</td>
-                <td> {{ $item->buyer ?? '' }}</td>
-                <td> {{ $item->brand ?? '' }}</td>
-                <td> {{ $item->style ?? '' }}</td>
-                <td> {{ $item->season ?? '' }}</td>
-                <td> {{ $item->order_qty ?? '' }}</td>
-                <td> {{ $item->ex_factory_date ?? '' }}</td>
-                <td> {{ $item->pcd_date ?? '' }}</td>
-                <td> {{ $item->cm ?? '' }}</td>
-                <td> {{ $item->wash_cm ?? '' }}</td>
-                <td> {{ $item->total_fob ?? '' }}</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                @elseif(count($item->poList) != 0)
-                    @foreach ($item->poList as $po)
-                    <td > {{ $item->unit ?? ''}}</td>
-                    <td > {{ $item->order_no ?? ''}}</td>
-                    <td > {{ $item->file_no ?? '' }}</td>
-                    <td > {{ $item->month ?? '' }}</td>
-                    <td > {{ $item->year ?? '' }}</td>
-                    <td > {{ $item->buyer ?? '' }}</td>
-                    <td > {{ $item->brand ?? '' }}</td>
-                    <td > {{ $item->style ?? '' }}</td>
-                    <td > {{ $item->season ?? '' }}</td>
-                    <td > {{ $item->order_qty ?? '' }}</td>
-                    <td > {{ $item->ex_factory_date ?? '' }}</td>
-                    <td > {{ $item->pcd_date ?? '' }}</td>
-                    <td > {{ $item->cm ?? '' }}</td>
-                    <td > {{ $item->wash_cm ?? '' }}</td>
-                    <td > {{ $item->total_fob ?? '' }}</td>
-                    <td >{{ $po->po_no ?? 0 }}</td>
-                    <td >{{ $po->clr_name ?? 0 }}</td>
-                    <td >{{ $po->po_ex_fty ?? 0 }}</td>
-                    <td >{{ $po->po_qty ?? 0 }}</td>
-                    <td > {{ $item->total_po }}</td>
-                    @endforeach
-
-                    
-                @endif
-        @endforeach --}}
-
-        @foreach ($data->poList as $item)
-
-            <tr>
-
-                @if (count($item) == 0)
-                
-                <td> {{ $item->unit ?? ''}}</td>
-                <td> {{ $item->order_no ?? ''}}</td>
-                <td> {{ $item->file_no ?? '' }}</td>
-                <td> {{ $item->month ?? '' }}</td>
-                <td> {{ $item->year ?? '' }}</td>
-                <td> {{ $item->buyer ?? '' }}</td>
-                <td> {{ $item->brand ?? '' }}</td>
-                <td> {{ $item->style ?? '' }}</td>
-                <td> {{ $item->season ?? '' }}</td>
-                <td> {{ $item->order_qty ?? '' }}</td>
-                <td> {{ $item->ex_factory_date ?? '' }}</td>
-                <td> {{ $item->pcd_date ?? '' }}</td>
-                <td> {{ $item->cm ?? '' }}</td>
-                <td> {{ $item->wash_cm ?? '' }}</td>
-                <td> {{ $item->total_fob ?? '' }}</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                @elseif(count($item) != 0)
-
-                    <td > {{ $item->unit ?? ''}}</td>
-                    <td > {{ $item->order_no ?? ''}}</td>
-                    <td > {{ $item->file_no ?? '' }}</td>
-                    <td > {{ $item->month ?? '' }}</td>
-                    <td > {{ $item->year ?? '' }}</td>
-                    <td > {{ $item->buyer ?? '' }}</td>
-                    <td > {{ $item->brand ?? '' }}</td>
-                    <td > {{ $item->style ?? '' }}</td>
-                    <td > {{ $item->season ?? '' }}</td>
-                    <td > {{ $item->order_qty ?? '' }}</td>
-                    <td > {{ $item->ex_factory_date ?? '' }}</td>
-                    <td > {{ $item->pcd_date ?? '' }}</td>
-                    <td > {{ $item->cm ?? '' }}</td>
-                    <td > {{ $item->wash_cm ?? '' }}</td>
-                    <td > {{ $item->total_fob ?? '' }}</td>
-                    <td >{{ $po->po_no ?? 0 }}</td>
-                    <td >{{ $po->clr_name ?? 0 }}</td>
-                    <td >{{ $po->po_ex_fty ?? 0 }}</td>
-                    <td >{{ $po->po_qty ?? 0 }}</td>
-                    <td > {{ $item->total_po }}</td>
-                @endif
+            @if (count($item->poList) > 0)
+                @foreach ($item->poList as $po)
+                    <tr>
+                        <td > {{ $item->unit ?? ''}}</td>
+                        <td > {{ $item->order_no ?? ''}}</td>
+                        <td > {{ $item->file_no ?? '' }}</td>
+                        <td > {{ $item->month ?? '' }}</td>
+                        <td > {{ $item->year ?? '' }}</td>
+                        <td > {{ $item->buyer ?? '' }}</td>
+                        <td > {{ $item->brand ?? '' }}</td>
+                        <td > {{ $item->style ?? '' }}</td>
+                        <td > {{ $item->season ?? '' }}</td>
+                        <td > {{ $item->order_qty ?? '' }}</td>
+                        <td > {{ $item->ex_factory_date ?? '' }}</td>
+                        <td > {{ $item->pcd_date ?? '' }}</td>
+                        <td > {{ $item->cm ?? '' }}</td>
+                        <td > {{ $item->wash_cm ?? '' }}</td>
+                        <td > {{ $item->total_fob ?? '' }}</td>
+                        <td >{{ $po->po_no ?? '-' }}</td>
+                        <td >{{ $po->clr_name ?? '-' }}</td>
+                        <td >{{ $po->po_ex_fty ?? '-' }}</td>
+                        <td >{{ $po->po_qty ?? '-' }}</td>
+                        <td > {{ $item->total_po ?? '-' }}</td>
+                    </tr>
+                        
+                @endforeach
+            @else
+                <tr>
+                    <td> {{ $item->unit ?? ''}}</td>
+                    <td> {{ $item->order_no ?? ''}}</td>
+                    <td> {{ $item->file_no ?? '' }}</td>
+                    <td> {{ $item->month ?? '' }}</td>
+                    <td> {{ $item->year ?? '' }}</td>
+                    <td> {{ $item->buyer ?? '' }}</td>
+                    <td> {{ $item->brand ?? '' }}</td>
+                    <td> {{ $item->style ?? '' }}</td>
+                    <td> {{ $item->season ?? '' }}</td>
+                    <td> {{ $item->order_qty ?? '' }}</td>
+                    <td> {{ $item->ex_factory_date ?? '' }}</td>
+                    <td> {{ $item->pcd_date ?? '' }}</td>
+                    <td> {{ $item->cm ?? '' }}</td>
+                    <td> {{ $item->wash_cm ?? '' }}</td>
+                    <td> {{ $item->total_fob ?? '' }}</td>
+                    <td>{{'-'}}</td>
+                    <td>{{'-'}}</td>
+                    <td>{{'-'}}</td>
+                    <td>{{'-'}}</td>
+                    <td>{{'-'}}</td>
+                </tr>
+            @endif 
         @endforeach
 
 

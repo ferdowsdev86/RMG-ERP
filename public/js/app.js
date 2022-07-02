@@ -30891,6 +30891,9 @@ __webpack_require__.r(__webpack_exports__);
               $(".app-loader").hide();
             }
           }, 1000);
+          setTimeout(function () {
+            return $('[data-toggle="tooltip"]').tooltip();
+          }, 1500);
         } else {
           $.notify(response.data.message, response.data.type);
         }
@@ -36018,6 +36021,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreRecieveCreate",
   data: function data() {
@@ -36036,6 +36041,7 @@ __webpack_require__.r(__webpack_exports__);
         item_name: '',
         item_details: '',
         item_id: '',
+        expiry_data: '',
         description: '',
         rack_id: "",
         uom_id: "",
@@ -36181,6 +36187,7 @@ __webpack_require__.r(__webpack_exports__);
           item_name: '',
           item_details: '',
           item_id: '',
+          expiry_data: '',
           description: '',
           rack_id: "",
           uom_id: "",
@@ -36565,6 +36572,12 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! simple-print */ "./node_modules/simple-print/lib/index.js");
 /* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -40628,6 +40641,26 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SubCategory",
   data: function data() {
@@ -40639,14 +40672,16 @@ __webpack_require__.r(__webpack_exports__);
       dialog: false,
       fields: {
         name: "",
-        category: "",
-        remarks: ""
+        category: "1",
+        remarks: "",
+        tag: 'basic'
       },
       fieldsEdit: {
         id: "",
         name: "",
         category: "",
-        remarks: ""
+        remarks: "",
+        tag: ''
       },
       search: "",
       headers: [{
@@ -40659,7 +40694,7 @@ __webpack_require__.r(__webpack_exports__);
         "class": 'custom-header'
       }, {
         text: 'Category',
-        value: 'category.category_name',
+        value: 'tag',
         align: 'center',
         width: '23%',
         filterable: true,
@@ -40730,9 +40765,9 @@ __webpack_require__.r(__webpack_exports__);
       return (_item$name = item.name) === null || _item$name === void 0 ? void 0 : _item$name.toLowerCase().includes(this.filterNameInput.toLowerCase());
     },
     filterCategory: function filterCategory(item) {
-      var _item$category$catego;
+      var _item$tag;
 
-      return (_item$category$catego = item.category.category_name) === null || _item$category$catego === void 0 ? void 0 : _item$category$catego.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
+      return (_item$tag = item.tag) === null || _item$tag === void 0 ? void 0 : _item$tag.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
     },
     filterRemarks: function filterRemarks(item) {
       var _item$description;
@@ -40769,6 +40804,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.name = data.name;
       this.fieldsEdit.category = data.category_id;
       this.fieldsEdit.remarks = data.description;
+      this.fieldsEdit.tag = data.tag;
       this.fieldsEdit.index = k;
       this.dialog = true;
     },
@@ -40784,11 +40820,13 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].name = response.data.value.name;
             _this2.filteredData[k].category.category_name = response.data.value.category.category_name;
             _this2.filteredData[k].description = response.data.value.description;
+            _this2.filteredData[k].tag = response.data.value.tag;
             _this2.fieldsEdit = {
               id: "",
               name: "",
               category: "",
-              remarks: ""
+              remarks: "",
+              tag: ""
             };
             _this2.dialog = false;
           }
@@ -43106,7 +43144,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: 'Uom',
-        value: 'uom_id',
+        value: 'uom_name',
         align: 'center',
         width: '10%',
         filterable: true,
@@ -170974,6 +171012,31 @@ var render = function () {
                                         }),
                                       ]
                                     ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "a",
+                                      {
+                                        staticClass:
+                                          "btn btn-sm btn-success hidden-print",
+                                        attrs: {
+                                          href:
+                                            _vm.urldata +
+                                            "&po_export=po_wise_excel",
+                                          target: "_blank",
+                                          id: "excel",
+                                          "data-toggle": "tooltip",
+                                          "data-placement": "top",
+                                          title: "",
+                                          "data-original-title":
+                                            "Po Wise Excel",
+                                        },
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass: "fa fa-file-excel-o",
+                                        }),
+                                      ]
+                                    ),
                                   ]
                                 ),
                                 _vm._v(" "),
@@ -184003,6 +184066,12 @@ var render = function () {
                   _c(
                     "th",
                     { staticClass: "vertical-align", attrs: { width: "100" } },
+                    [_vm._v("Expire Date")]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "th",
+                    { staticClass: "vertical-align", attrs: { width: "100" } },
                     [_vm._v("Rack No")]
                   ),
                   _vm._v(" "),
@@ -184136,6 +184205,30 @@ var render = function () {
                         ],
                         1
                       ),
+                      _vm._v(" "),
+                      _c("td", [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: item.expiry_data,
+                              expression: "item.expiry_data",
+                            },
+                          ],
+                          staticClass: "form-control",
+                          attrs: { type: "date" },
+                          domProps: { value: item.expiry_data },
+                          on: {
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(item, "expiry_data", $event.target.value)
+                            },
+                          },
+                        }),
+                      ]),
                       _vm._v(" "),
                       _c(
                         "td",
@@ -185633,6 +185726,14 @@ var render = function () {
                                   _c("td", [
                                     _vm._v(
                                       "\n                                                    " +
+                                        _vm._s(data.expire_date) +
+                                        "\n                                                "
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("td", [
+                                    _vm._v(
+                                      "\n                                                    " +
                                         _vm._s(data.rack_name) +
                                         "\n                                                "
                                     ),
@@ -185669,7 +185770,7 @@ var render = function () {
                           _c("tr", {}, [
                             _c("td", {
                               staticClass: "text-600 text-110",
-                              attrs: { colspan: "6" },
+                              attrs: { colspan: "7" },
                             }),
                             _vm._v(" "),
                             _c("td", { staticClass: "text-150 text-600" }, [
@@ -185897,6 +185998,12 @@ var staticRenderFns = [
         _c("th", { staticClass: "text-110" }, [
           _vm._v(
             "\n                                                    Barcode\n                                                "
+          ),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-110" }, [
+          _vm._v(
+            "\n                                                    Expire Date\n                                                "
           ),
         ]),
         _vm._v(" "),
@@ -191960,6 +192067,90 @@ var render = function () {
                   _vm._v(" Remarks "),
                 ]),
               ]),
+              _vm._v(" "),
+              _c("div", {}, [
+                _c("label", [_vm._v("   ")]),
+                _vm._v(" "),
+                _c(
+                  "div",
+                  {
+                    staticClass:
+                      "custom-control custom-radio custom-radio-color-checked custom-control-inline",
+                  },
+                  [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.fields.tag,
+                          expression: "fields.tag",
+                        },
+                      ],
+                      staticClass: "custom-control-input bg-primary",
+                      attrs: { type: "radio", id: "tag-basic", checked: "" },
+                      domProps: {
+                        value: "basic",
+                        checked: _vm._q(_vm.fields.tag, "basic"),
+                      },
+                      on: {
+                        change: function ($event) {
+                          return _vm.$set(_vm.fields, "tag", "basic")
+                        },
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c(
+                      "label",
+                      {
+                        staticClass: "custom-control-label",
+                        attrs: { for: "tag-basic" },
+                      },
+                      [_vm._v(" Basic ")]
+                    ),
+                  ]
+                ),
+                _vm._v(" "),
+                _c(
+                  "div",
+                  {
+                    staticClass:
+                      "custom-control custom-radio custom-radio-color-checked custom-control-inline",
+                  },
+                  [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.fields.tag,
+                          expression: "fields.tag",
+                        },
+                      ],
+                      staticClass: "custom-control-input bg-primary",
+                      attrs: { type: "radio", id: "tag-auxiliary" },
+                      domProps: {
+                        value: "auxiliary",
+                        checked: _vm._q(_vm.fields.tag, "auxiliary"),
+                      },
+                      on: {
+                        change: function ($event) {
+                          return _vm.$set(_vm.fields, "tag", "auxiliary")
+                        },
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c(
+                      "label",
+                      {
+                        staticClass: "custom-control-label",
+                        attrs: { for: "tag-auxiliary" },
+                      },
+                      [_vm._v(" Auxiliary")]
+                    ),
+                  ]
+                ),
+              ]),
             ]),
           ]),
           _vm._v(" "),
@@ -192171,7 +192362,7 @@ var render = function () {
                                     },
                                   },
                                   {
-                                    key: "header.category.category_name",
+                                    key: "header.tag",
                                     fn: function (ref) {
                                       var header = ref.header
                                       return [
@@ -192691,6 +192882,113 @@ var render = function () {
                                 ]),
                               ]
                             ),
+                            _vm._v(" "),
+                            _c("div", {}, [
+                              _c("label", [_vm._v("   ")]),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "custom-control custom-radio custom-radio-color-checked custom-control-inline",
+                                },
+                                [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.fieldsEdit.tag,
+                                        expression: "fieldsEdit.tag",
+                                      },
+                                    ],
+                                    staticClass:
+                                      "custom-control-input bg-primary",
+                                    attrs: {
+                                      type: "radio",
+                                      id: "update-tag-basic",
+                                      checked: "",
+                                    },
+                                    domProps: {
+                                      value: "basic",
+                                      checked: _vm._q(
+                                        _vm.fieldsEdit.tag,
+                                        "basic"
+                                      ),
+                                    },
+                                    on: {
+                                      change: function ($event) {
+                                        return _vm.$set(
+                                          _vm.fieldsEdit,
+                                          "tag",
+                                          "basic"
+                                        )
+                                      },
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c(
+                                    "label",
+                                    {
+                                      staticClass: "custom-control-label",
+                                      attrs: { for: "update-tag-basic" },
+                                    },
+                                    [_vm._v(" Basic ")]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "custom-control custom-radio custom-radio-color-checked custom-control-inline",
+                                },
+                                [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.fieldsEdit.tag,
+                                        expression: "fieldsEdit.tag",
+                                      },
+                                    ],
+                                    staticClass:
+                                      "custom-control-input bg-primary",
+                                    attrs: {
+                                      type: "radio",
+                                      id: "update-tag-auxiliary",
+                                    },
+                                    domProps: {
+                                      value: "auxiliary",
+                                      checked: _vm._q(
+                                        _vm.fieldsEdit.tag,
+                                        "auxiliary"
+                                      ),
+                                    },
+                                    on: {
+                                      change: function ($event) {
+                                        return _vm.$set(
+                                          _vm.fieldsEdit,
+                                          "tag",
+                                          "auxiliary"
+                                        )
+                                      },
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c(
+                                    "label",
+                                    {
+                                      staticClass: "custom-control-label",
+                                      attrs: { for: "update-tag-auxiliary" },
+                                    },
+                                    [_vm._v(" Auxiliary")]
+                                  ),
+                                ]
+                              ),
+                            ]),
                           ]),
                         ]),
                         _vm._v(" "),

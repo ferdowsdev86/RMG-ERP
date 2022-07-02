@@ -1151,18 +1151,18 @@
                           data-original-title="Excel Download"
                           ><i class="fa fa-file-excel-o"></i>
                         </a>
-                        <!-- <a
-                                                :href="urldata+'&po_export=po_wise_excel'"
-                                                target="_blank"
-                                                class="btn btn-sm btn-success hidden-print"
-                                                id="excel"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Download Powise"
-                                                data-original-title="Excel Download"
-                                                ><i class="fa fa-file-excel-o"></i
-                                            >
-                                            </a> -->
+                        <a
+                            :href="urldata+'&po_export=po_wise_excel'"
+                            target="_blank"
+                            class="btn btn-sm btn-success hidden-print"
+                            id="excel"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Po Wise Excel"
+                            ><i class="fa fa-file-excel-o"></i
+                        >
+                        </a>
                       </div>
                       <div class="col-sm-6" style="width: 50%; float: left">
                         <h4
@@ -2620,10 +2620,12 @@ export default {
                                 //Check report name exist
                                 $(".app-loader").hide();
                             }
-                        }, 1000);
+                        }, 1000); 
+                         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 1500);
                     } else {
                         $.notify(response.data.message, response.data.type);
                     }
+                   
                 })
                 .catch((error) => {
                     console.log(error);

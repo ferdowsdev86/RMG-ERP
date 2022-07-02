@@ -18,6 +18,7 @@ class CreateSetupSubCategoriesTable extends Migration
                 $table->id();
                 $table->integer('category_id');
                 $table->string('name');
+                $table->string('tag')->nullable();
                 $table->string('description');
                 $table->integer('status')->default(1);
                 $table->integer('created_by')->default(0);

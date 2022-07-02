@@ -33,7 +33,7 @@
                                                     </div>
                     
                                                     <div class="panel-body "  id="printArea">
-                         <div class="col-md-12">
+                                                        <div class="col-md-12">
                                                             <div style="text-align:center;width:100%;" class="report-header"><h5 style="margin:0;"><b>Store Stock Report</b></h5><b>Date:{{ currentDate() }}</b></div>
                                                         </div>
                                                         <v-data-table
@@ -309,7 +309,7 @@ export default {
                 },
                 { text: 'Item', value: 'item.item_name', align: 'center', width: '15%',filterable: true ,divider: true},
                 { text: 'Rack', value: 'rack.rack_name', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'Uom', value: 'uom_id', align: 'center', width: '10%',filterable: true ,divider: true},
+                { text: 'Uom', value: 'uom_name', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Total Qty', value: 'total_qty', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Loan Qty', value: 'loan_qty', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Unit Price', value: 'price', align: 'center', width: '10%',divider: true},

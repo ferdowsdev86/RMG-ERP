@@ -152,8 +152,9 @@
                         >
                     </div>
                 </div>
-
-                <table class="table table-bordered table-sm mt-4" id="printArea">
+                <div class="row">
+                    <div class="col-md-12"  id="printArea">
+<table class="table table-bordered table-sm mt-4">
                     <thead>
                         <tr>
                             <th scope="col">Unit</th>
@@ -162,7 +163,7 @@
                             <th scope="col">Expiry Date</th>
                             <th scope="col">Renewal Date</th>
                             <th scope="col">Status</th>
-                            <th scope="col">Action</th>
+                            <th scope="col" class="print-hide">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -183,7 +184,7 @@
                                     >Inactive</a
                                 >
                             </td>
-                            <td>
+                            <td class="print-hide">
                                 <!-- {{moreData1.file}} -->
                                 <!-- :href="
                                          '/commercial/export/sales_contract/sales_contract_download/' +
@@ -212,6 +213,9 @@
                         </tr>
                     </tbody>
                 </table>
+                    </div>
+                </div>
+
             </div>
         </div>
         <v-row>
@@ -648,7 +652,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/store/stock.css",
+                    base_url + "/assets/css/print/store/compliance.css",
                 ],
             });
             print.render(document.getElementById("printArea"));

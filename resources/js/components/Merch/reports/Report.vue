@@ -323,7 +323,7 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey"
-                                            class="table-success"
+                                            class="table-success cursor-pointer"
                                             @click="showOrderDetailsReportData(u,unitData,m)"
                                         >
                                             {{ m }}

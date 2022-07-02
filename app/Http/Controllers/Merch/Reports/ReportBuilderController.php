@@ -1296,6 +1296,7 @@ class ReportBuilderController extends Controller
                         ->where('a.company','<>','SR1')
                         ->where('a.company','<>','SR2')
                         ->where('a.company','<>','SUB')
+                        ->where('a.qty','>',0)
                         // ->whereBetween('a.gdd', [$fromDate, $toDate])
                         ->orderBy('a.company', 'asc')
                         ->orderBy('b.erp_id', 'asc')
@@ -1328,6 +1329,7 @@ class ReportBuilderController extends Controller
             // ->whereBetween('a.order_delivery_date', [$fromDate, $toDate])
             // ->whereNotIn('a.order_code',$monthlyOracleOrders)
             ->where('a.unit_id','<>',8)
+            ->where('a.order_qty','>',0)
             ->orderBy('a.unit_id', 'asc')
             ->orderBy('f.b_id', 'asc')
             ->orderBy('a.order_year', 'desc')
@@ -1373,16 +1375,18 @@ class ReportBuilderController extends Controller
             ->map(function ($p) use ($months) {
                 return collect($p)->groupBy('b_name', true)
                 ->map(function ($q) use ($months) {
-                    return collect($months)->map(function ($x) use ($q) {
+                    $mdata =  collect($months)->map(function ($x) use ($q) {
                             return (object)[
                                 'o_qty' => collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0,
                                 'month' => $x,
                                 'b_id' =>collect($q)->first()->b_id??null
                             ];
                         });
-                    });
+                        return collect($mdata)->sum('o_qty') > 0 ? $mdata : null;
+                     })->filter();
+                    
             });
-// dd($mornthbyr);
+        // dd($mornthbyr);
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($months)->map(function ($x) use ($p) {

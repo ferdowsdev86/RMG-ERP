@@ -169516,7 +169516,8 @@ var render = function () {
                                                 "th",
                                                 {
                                                   key: mkey,
-                                                  staticClass: "table-success",
+                                                  staticClass:
+                                                    "table-success cursor-pointer",
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(

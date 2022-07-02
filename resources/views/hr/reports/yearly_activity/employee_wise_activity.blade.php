@@ -44,14 +44,14 @@
                                 </div>
                                 <div class="col-2">
                                     <div class="form-group has-float-label has-required select-search-group">
-                                        <input type="year" class="report_date form-control" id="from-year" name="from_year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
+                                        <input type="month" class="report_date form-control" id="from-year" name="from_year" placeholder="Y-m" required="required" value="{{ date('Y-m') }}" autocomplete="off" />
                                         
                                         <label  for="from-year"> From Year </label>
                                     </div>
                                 </div>
                                 <div class="col-2">
                                     <div class="form-group has-float-label has-required select-search-group">
-                                        <input type="year" class="report_date form-control" id="to-year" name="to_year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
+                                        <input type="month" class="report_date form-control" id="to-year" name="to_year" placeholder="Y-m" required="required" value="{{ date('Y-m') }}" autocomplete="off" />
                                         
                                         <label  for="to-year"> To Year </label>
                                     </div>
@@ -105,7 +105,7 @@
                 scrollTop: $("#result-data").offset().top
             }, 2000);
             $.ajax({
-                url: '/hr/reports/employee-yearly-activity-report',
+                url: '/hr/reports/employee-rang-wise-activity-report',
                 type: "GET",
                 data: {
                     as_id: associate,

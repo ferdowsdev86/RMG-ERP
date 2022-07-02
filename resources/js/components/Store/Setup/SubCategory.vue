@@ -28,7 +28,17 @@
                                   <input type="text" id="remarks" placeholder="Enter Remarks" class="form-control" v-model="fields.remarks" autocomplete="off"/>
                                   <label for="remarks" > Remarks </label>
                                 </div>
-
+                                <div class="">
+                                    <label> &nbsp; </label>
+                                    <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                      <input type="radio" id="tag-basic" v-model="fields.tag" class="custom-control-input bg-primary" :value="'basic'" checked>
+                                      <label class="custom-control-label" for="tag-basic"> Basic </label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                      <input type="radio" id="tag-auxiliary" v-model="fields.tag" class="custom-control-input bg-primary" :value="'auxiliary'">
+                                      <label class="custom-control-label" for="tag-auxiliary"> Auxiliary</label>
+                                    </div>
+                                </div>
                               </div>
 
                             </div>
@@ -100,7 +110,7 @@
                                                     </v-menu>
                                                 </template>
 
-                                                <template v-slot:header.category.category_name="{ header }">
+                                                <template v-slot:header.tag="{ header }">
                                                     {{ header.text }}
                                                     <v-menu offset-y :close-on-content-click="false">
                                                     <template v-slot:activator="{ on, attrs }">
@@ -260,7 +270,17 @@
                                   <input type="text" id="remarks" placeholder="Enter Remarks" class="form-control" v-model="fieldsEdit.remarks" autocomplete="off"/>
                                   <label for="remarks" > Remarks </label>
                                 </div>
-
+                                <div class="">
+                                    <label> &nbsp; </label>
+                                    <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                      <input type="radio" id="update-tag-basic" v-model="fieldsEdit.tag" class="custom-control-input bg-primary" :value="'basic'" checked>
+                                      <label class="custom-control-label" for="update-tag-basic"> Basic </label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                      <input type="radio" id="update-tag-auxiliary" v-model="fieldsEdit.tag" class="custom-control-input bg-primary" :value="'auxiliary'">
+                                      <label class="custom-control-label" for="update-tag-auxiliary"> Auxiliary</label>
+                                    </div>
+                                </div>
                             </div>
                         </v-container>
                         <small class="required-indicator-color">*indicates required field</small>
@@ -316,14 +336,16 @@ export default {
             dialog: false,
             fields:{
                 name:"",
-                category:"",
-                remarks:""
+                category:"1",
+                remarks:"",
+                tag: 'basic'
             },
             fieldsEdit:{
                 id: "",
                 name:"",
                 category:"",
-                remarks:""
+                remarks:"",
+                tag: ''
             },
             search:"",
             headers: [
@@ -337,7 +359,7 @@ export default {
                     class: 'custom-header'
 
                 },
-                { text: 'Category', value: 'category.category_name', align: 'center', width: '23%',filterable: true ,divider: true},
+                { text: 'Category', value: 'tag', align: 'center', width: '23%',filterable: true ,divider: true},
                 { text: 'Sub Category', value: 'name', align: 'center', width: '20%',filterable: true ,divider: true},
                 { text: 'Remarks', value: 'description', align: 'center', width: '25%',filterable: true ,divider: true},
                 { text: 'Actions', value: 'actions',width: '25%',align: 'center', sortable: false ,divider: true},
@@ -393,7 +415,7 @@ export default {
             return item.name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },
         filterCategory(item) {
-            return item.category.category_name?.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
+            return item.tag?.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
         },
         filterRemarks(item) {
             return item.description?.toLowerCase().includes(this.filterRemarksInput.toLowerCase());
@@ -425,6 +447,7 @@ export default {
             this.fieldsEdit.name = data.name;
             this.fieldsEdit.category = data.category_id;
             this.fieldsEdit.remarks = data.description;
+            this.fieldsEdit.tag = data.tag;
             this.fieldsEdit.index = k;
             this.dialog = true;
         },
@@ -440,11 +463,13 @@ export default {
                             this.filteredData[k].name = response.data.value.name;
                             this.filteredData[k].category.category_name = response.data.value.category.category_name;
                             this.filteredData[k].description = response.data.value.description;
+                            this.filteredData[k].tag = response.data.value.tag;
                             this.fieldsEdit={
                                 id: "",
                                 name:"",
                                 category:"",
-                                remarks:""
+                                remarks:"",
+                                tag:""
                             };
                             this.dialog = false;
                         }

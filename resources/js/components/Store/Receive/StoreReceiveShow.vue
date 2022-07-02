@@ -138,6 +138,9 @@
                                                         Barcode
                                                     </th>
                                                     <th class="text-110">
+                                                        Expire Date
+                                                    </th>
+                                                    <th class="text-110">
                                                         Rack No
                                                     </th>
                                                     <th class="text-110">
@@ -201,6 +204,9 @@
                                                         ></barcode>
                                                     </td>
                                                     <td>
+                                                        {{ data.expire_date }}
+                                                    </td>
+                                                    <td>
                                                         {{ data.rack_name }}
                                                     </td>
                                                     <td>
@@ -219,7 +225,7 @@
                                                 </tr>
                                                 <tr class="">
                                                     <td
-                                                        colspan="6"
+                                                        colspan="7"
                                                         class="text-600 text-110"
                                                     ></td>
                                                     <td

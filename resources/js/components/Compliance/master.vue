@@ -78,7 +78,7 @@
                                     autocomplete="off"
                                     required
                                 />
-                                <label for="renewal_data">Renewal Data</label>
+                                <label for="renewal_data">Renewal Date</label>
                             </div>
 
                             <div
@@ -93,7 +93,7 @@
                                     autocomplete="off"
                                     required
                                 />
-                                <label for="expiry_data">Expiry Data</label>
+                                <label for="expiry_data">Expiry Date</label>
                             </div>
                             <div
                                 class="form-group has-required has-float-label"
@@ -239,34 +239,7 @@
                                             </v-menu>
                                         </template>
 
-                                        <!-- <template v-slot:header.category.category_name="{ header }">
-                                                    {{ header.text }}
-                                                    <v-menu offset-y :close-on-content-click="false">
-                                                    <template v-slot:activator="{ on, attrs }">
-                                                        <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterCategoryInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                        </v-btn>
-                                                    </template>
-                                                    <div style="background-color: white; width: 280px">
-                                                        <v-text-field
-                                                        v-model="filterCategoryInput"
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
-                                                        ></v-text-field>
-                                                        <v-btn
-                                                        @click="filterCategoryInput = ''"
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn>
-                                                    </div>
-                                                    </v-menu>
-                                                </template> -->
+
                                         <template
                                             v-slot:header.description="{
                                                 header,
@@ -345,10 +318,23 @@
                                                 {{ item.expiry_date }}
                                             </div>
                                         </template>
+                                        <template v-slot:item.status="{ item }">
+                                            <button
+                                                class="btn btn-primary btn-xs"
+                                                v-if="item.status === 1"
+                                            >
+                                                Active
+                                            </button>
+                                            <button
+                                                class="btn btn-danger btn-xs"
+                                                v-else
+                                            >
+                                                InActive
+                                            </button>
+                                        </template>
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
-
                                             <a
                                                 type="button"
                                                 class="btn btn-xs btn-primary text-white article-update"
@@ -373,13 +359,7 @@
                                                 ><i class="fa fa-trash"></i
                                             ></a>
 
-                                            <!-- <a
-                                                :href="'#'"
-                                                class="btn btn-xs btn-success text-white"
-                                                @click="viewData(item.file)"
 
-                                                ><i class="fa fa-file"></i>
-                                            </a> -->
 
                                             <a
                                                 type="button"
@@ -401,55 +381,7 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
-                    <!-- export button -->
-                    <div class="table-footer-prepend d-flex pl-2 align-center">
-                        <!-- <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
 
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="#089bab"
-                                            v-on="on"
-
-                                        >
-                                        <i class="las la-print"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>Print</span>
-                                </v-tooltip>
-                                <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
-
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="red"
-                                            v-on="on"
-
-                                        >
-
-                                        <i class="fa fa-file-excel-o"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>Excell</span>
-                                </v-tooltip>
-                                <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
-
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="green"
-                                            v-on="on"
-
-                                        >
-
-
-                                        <i class="las la-file-csv"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>CSV</span>
-                                </v-tooltip> -->
-                    </div>
-                    <!-- export button -->
                 </v-app>
             </div>
             <!-- edit-modal -->
@@ -527,7 +459,7 @@
                                     </div>
                                     <div class="form-group has-float-label">
                                         <input
-                                            type="text"
+                                            type="date"
                                             id="renewal-data"
                                             placeholder="Enter Renewal Data"
                                             class="form-control"
@@ -538,32 +470,31 @@
                                             >Renewal Data</label
                                         >
                                     </div>
-
                                     <div class="form-group has-float-label">
                                         <input
-                                            type="text"
+                                            type="date"
                                             id="expiry-data"
                                             placeholder="Enter Expiry Data"
                                             class="form-control"
                                             v-model="fieldsEdit.expiry_data"
                                             autocomplete="off"
-                                            required
                                         />
                                         <label for="expiry_data"
                                             >Expiry Data</label
                                         >
                                     </div>
-
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="status"
-                                            id="status"
-                                            placeholder="Enter Status Name"
-                                            class="form-control"
+                                        <v-select
+                                            :options="[
+                                                { label: 'Active', value: 1 },
+                                                { label: 'InActive', value: 0 },
+                                            ]"
                                             v-model="fieldsEdit.status"
                                             autocomplete="off"
-                                            required
-                                        />
+                                            placeholder="Select Status"
+                                            label="label"
+                                            :reduce="(label) => label.value"
+                                        ></v-select>
                                         <label for="status">Status</label>
                                     </div>
 
@@ -579,11 +510,7 @@
                                         <label for="remarks">Remarks </label>
                                     </div>
 
-                                    <!-- <div class="form-group has-float-label">
-                                        <input type="file" id="file" placeholder="Enter File Upload"
-                                            class="form-control" v-on:change="onFileChange1" autocomplete="off" />
-                                        <label for="file"> File Upload </label>
-                                    </div> -->
+
                                 </div>
                             </v-container>
                             <small class="required-indicator-color"
@@ -699,6 +626,7 @@ export default {
                 status: "",
                 remarks: "",
             },
+
             search: "",
             headers: [
                 {
@@ -720,7 +648,7 @@ export default {
                 },
                 {
                     text: "Item",
-                    value: "item.name",
+                    value: "name",
                     align: "center",
                     width: "23%",
                     filterable: true,
@@ -745,6 +673,14 @@ export default {
                 {
                     text: "Remarks",
                     value: "remarks",
+                    align: "center",
+                    width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Status",
+                    value: "status",
                     align: "center",
                     width: "25%",
                     filterable: true,
@@ -882,11 +818,11 @@ export default {
 
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.unit = data.unit;
-            this.fieldsEdit.item_id = data.item.id;
-            this.fieldsEdit.item = data.item;
+            this.fieldsEdit.item_id = data.item_id;
+            this.fieldsEdit.name = data.item;
             this.fieldsEdit.renewal_data = data.renewal_date;
             this.fieldsEdit.expiry_data = data.expiry_date;
-            this.fieldsEdit.status = data.status;
+            this.fieldsEdit.status = parseInt(data.status);
             this.fieldsEdit.remarks = data.remarks;
             this.fieldsEdit.index = k;
             this.dialog = true;
@@ -900,19 +836,22 @@ export default {
                     )
 
                     .then((response) => {
-                        // console.log(response.data);
+                        var k = this.fieldsEdit.index;
+                        console.log(response.data.value, k);
                         if (response.data.type === "success") {
                             var k = this.fieldsEdit.index;
-                            console.log(response.data.value);
 
+                            console.log(this.filteredData[k].expiry_data,response.data.value.expiry_date);
                             this.filteredData[k].unit =
                                 response.data.value.unit;
-                            this.filteredData[k].item.item_id =
-                                response.data.value.item.item_id;
-                            this.filteredData[k].renewal_data =
-                                response.data.value.renewal_data;
-                            this.filteredData[k].expiry_data =
-                                response.data.value.expiry_data;
+                            this.filteredData[k].item_id =
+                                response.data.value.item_id;
+                            this.filteredData[k].name =
+                                response.data.value.name;
+                            this.filteredData[k].renewal_date =
+                                response.data.value.renewal_date;
+                            this.filteredData[k].expiry_date =
+                                response.data.value.expiry_date;
                             this.filteredData[k].status =
                                 response.data.value.status;
                             this.filteredData[k].remarks =
@@ -920,6 +859,7 @@ export default {
                             this.fieldsEdit = {
                                 unit: "",
                                 item: "",
+                                item_id: "",
                                 renewal_data: "",
                                 expiry_data: "",
                                 status: "",

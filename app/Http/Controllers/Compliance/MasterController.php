@@ -38,20 +38,22 @@ class MasterController extends Controller
     {
         $unit = DB::table("hr_unit")->get();
         $item = DB::table("compliance_item_models")->get();
-        $master_report = ComplianceMasterModel::with("item")
-            ->orderBy("id", "desc")
+        $master_report = ComplianceMasterModel::orderBy("id", "desc")
             ->get();
+        $currentDate = date("Y-m-d");
+        $past_three_date = Date('Y-m-d', strtotime('-2 days'));
+        collect($master_report)->map(function ($q) use ($currentDate, $past_three_date,$item) {
 
-        $currentDate = date("Y/m/d");
-        $past_three_date = Date('Y/m/d', strtotime('-2 days'));
-        collect($master_report)->map(function ($q) use ($currentDate, $past_three_date) {
-            $q->expiry_date = date('Y/m/d', strtotime($q->expiry_date));
+            $q->name = $item->where('id',$q->item_id)->first()->name?? null;
+            $q->expiry_date = date('Y-m-d', strtotime($q->expiry_date));
             $q->expiry_date_background = false;
+            $q->status = (int)$q->status;
             if ($q->expiry_date >= $past_three_date && $q->expiry_date <= $currentDate) {
                 $q->expiry_date_background = true;
             }
             return $q;
         });
+
         return view(
             "compliance.master",
             compact("unit", "item", "master_report")
@@ -132,14 +134,16 @@ class MasterController extends Controller
             $last_id = $ComplianceMasterModel->id;
 
             $this->logFileWrite("Item Saved", $last_id);
-            Cache::forget("store_item_by_id");
+            // Cache::forget("store_item_by_id");
             $data["type"] = "success";
             $data["message"] = "Successfully Created";
 
-            $ComplianceMasterModel=collect($ComplianceMasterModel)->all();
-            $currentDate = date("Y/m/d");
-            $past_three_date = Date('Y/m/d', strtotime('-2 days'));
-            $ComplianceMasterModel['expiry_date']=date('Y/m/d', strtotime($ComplianceMasterModel['expiry_date']));
+            $item = DB::table("compliance_item_models")->where('id',$ComplianceMasterModel->item_id)->first();
+            $ComplianceMasterModel = collect($ComplianceMasterModel);
+            $ComplianceMasterModel['name']=isset($item->name)?$item->name:'';
+            $currentDate = date("Y-m-d");
+            $past_three_date = Date('Y-m-d', strtotime('-2 days'));
+            $ComplianceMasterModel['expiry_date']=date('Y-m-d', strtotime($ComplianceMasterModel['expiry_date']));
             $ComplianceMasterModel['expiry_date_background'] = false;
 
 
@@ -221,30 +225,22 @@ class MasterController extends Controller
     {
         $data["type"] = "error";
 
+
         $validator = Validator::make($request->all(), [
             "unit" => "required",
+            "item_id" => "required",
+            "renewal_data" => "required",
+            "expiry_data" => "required",
+            'status'=>"required",
         ]);
-
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $data["message"][] = $message;
             }
             return $data;
-        } else {
-            $check_sub_category_name = ComplianceMasterModel::where(
-                "id",
-                "!=",
-                $id
-            )
-                ->where("unit", $request->unit)
-                ->where("item", $request->item)
-                ->first();
-            if ($check_sub_category_name) {
-                $data["message"][] = "Unit Name Already exist!";
-                return $data;
-            }
         }
 
+        DB::beginTransaction();
         try {
             $complianceMasterModel = ComplianceMasterModel::findOrFail($id);
             $complianceMasterModel->unit = $request->unit;
@@ -259,11 +255,25 @@ class MasterController extends Controller
 
             $data["type"] = "success";
             $data["message"] = "Successfully Updated";
-            $data["value"] = ComplianceMasterModel::with("item")->findOrFail(
-                $complianceMasterModel->id
-            );
+
+
+            $item = DB::table("compliance_item_models")->where('id',$complianceMasterModel->item_id)->first();
+            $ComplianceMasterModel = $complianceMasterModel;
+            $ComplianceMasterModel['name']=isset($item->name)?$item->name:'';
+            $currentDate = date("Y-m-d");
+            $past_three_date = Date('Y-m-d', strtotime('-2 days'));
+            $ComplianceMasterModel['expiry_date']=date('Y-m-d', strtotime($ComplianceMasterModel['expiry_date']));
+            $ComplianceMasterModel['expiry_date_background'] = false;
+
+
+            if ($ComplianceMasterModel['expiry_date'] >= $past_three_date && $ComplianceMasterModel['expiry_date'] <= $currentDate) {
+                $ComplianceMasterModel['expiry_date_background'] = true;
+            }
+            $data["value"] = $ComplianceMasterModel;
+            DB::commit();
             return response($data);
         } catch (\Exception $e) {
+            DB::rollback();
             $data["message"] = $e->getMessage();
             return response($data);
         }

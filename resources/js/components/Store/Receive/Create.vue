@@ -71,6 +71,7 @@
                                 <th width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
                                 <th width="15" class="vertical-align">SL</th>
                                 <th width="220" class="vertical-align">Item </th>
+                                <th width="100" class="vertical-align">Expire Date</th>
                                 <th width="100" class="vertical-align">Rack No</th>
                                 <th width="130" class="vertical-align">UOM</th>
                                 <th width="80" class="vertical-align">Stock Qty</th>
@@ -100,6 +101,7 @@
                                     </vue-autosuggest>
                                     
                                 </td>
+                                <td><input type="date" class="form-control" v-model="item.expiry_data"></td>
                                 <td>
                                     <v-select v-model="item.rack_id" :options="attributes.rack" label="rack_name" :reduce="rack_name=>rack_name.id" placeholder="Choose..." >
                                         <template slot="option.id" slot-scope="option">
@@ -194,6 +196,7 @@ export default {
                 item_name: '',
                 item_details: '',
                 item_id: '',
+                expiry_data: '',
                 description: '',
                 rack_id: "",
                 uom_id: "",
@@ -345,6 +348,7 @@ export default {
                     item_name: '',
                     item_details: '',
                     item_id: '',
+                    expiry_data: '',
                     description: '',
                     rack_id: "",
                     uom_id: "",

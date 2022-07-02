@@ -12,6 +12,7 @@ use App\Models\Merch\GarmentsType;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\TnaActionHistory;
 use App\Exports\Merch\ReportBuilderExport;
+use App\Exports\Merch\OrderDetailsReportExport;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
 
 class ReportBuilderController extends Controller
@@ -617,6 +618,55 @@ class ReportBuilderController extends Controller
     protected function orderDetailsReportData()
     {
 
+        $erpOrders = collect(DB::table('mr_order_entry as a')
+        ->select(
+            'e.hr_unit_short_name as unit',
+            'a.order_code as order_no',
+            'a.order_qty',
+            'a.order_delivery_date as ex_factory_date',
+            'b.se_name as season',
+            'c.stl_no as style',
+            'f.br_name as brand',
+            'c.stl_smv as smv',
+            DB::raw('0 as cm '),
+            'a.pcd as pcd_date',
+            DB::raw('substring(a.order_year,3,2) as year'),
+            \DB::raw('(CASE
+        WHEN a.order_month = "1" THEN "Jan"
+        WHEN a.order_month = "2" THEN "Feb"
+        WHEN a.order_month = "3" THEN "Mar"
+        WHEN a.order_month = "4" THEN "Apr"
+        WHEN a.order_month = "5" THEN "May"
+        WHEN a.order_month = "6" THEN "Jun"
+        WHEN a.order_month = "7" THEN "Jul"
+        WHEN a.order_month = "8" THEN "Aug"
+        WHEN a.order_month = "9" THEN "Sep"
+        WHEN a.order_month = "10" THEN "Oct"
+        WHEN a.order_month = "11" THEN "Nov"
+        WHEN a.order_month = "12" THEN "Dec"
+        ELSE 0
+        END) AS month'),
+            'd.b_shortname as buyer',
+            'a.order_id',
+            'c.stl_id','d.b_id',
+            DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
+            // DB::connection('oracle')->select("SELECT fno AS file_no from mbm_order WHERE erp_id=? ",['a.order_id'])
+            // DB::raw('null as file_no')
+        )
+        ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+        ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
+        ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+        ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+        ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+        // ->whereNotIn('a.order_code', $monthlyOracleOrders)
+        ->where('a.unit_id','<>',8)
+        ->where('a.order_qty','>',0)
+        ->orderBy('e.hr_unit_short_name', 'asc')
+        ->orderBy('d.b_id', 'asc')
+        ->orderBy('a.order_year', 'desc')
+        ->orderBy('a.order_month', 'desc')
+        ->get());
+// dd($erpOrders->whereNotNull('file_no')->all());
         $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
                             ->select(
                                 // 'a.company as unit',
@@ -636,7 +686,11 @@ class ReportBuilderController extends Controller
                                 DB::raw("to_char(a.pcd,'yyyy-mm-dd') as pcd_date"),
                                 'a.yr as year',
                                 'a.mon as month',
-                                'a.byr as buyer',
+                                // 'a.byr as buyer',
+                                DB::raw("CASE WHEN a.byr = 'LVI' THEN 'LEVIS'
+                            WHEN a.byr = 'HNM' THEN 'H&M'
+                            WHEN a.byr = 'GST' THEN 'G-STAR'
+                             ELSE a.byr END AS buyer"),
                                 'b.erp_id as b_id',
                                 // 's.cm',
                                 DB::raw("COALESCE(s.cm, 0) as cm"),
@@ -648,60 +702,33 @@ class ReportBuilderController extends Controller
                             )
                             ->join('byr_info as b', 'a.byr', '=', 'b.byr')
                             ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
-                            // ->whereNull('b.erp_id')
-                            ->orderBy('a.yr', 'desc')
+                            // ->whereNull('a.erp_id')
+                            ->where('a.company','<>','CEW')
+                            ->where('a.company','<>','SR1')
+                            ->where('a.company','<>','SR2')
+                            ->where('a.company','<>','SUB')
+                            ->where('a.qty','>',0)
+                            ->orderBy('a.company', 'asc')
+                            ->orderBy('b.erp_id', 'asc')
                             ->orderBy('a.mon', 'desc')
+                            ->orderBy('a.yr', 'desc')
                             ->get();
+        
+        
 
-        $monthlyOracleOrders = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('order_no')->all();
+        // $monthlyOracleOrders = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('order_no')->all();
+        $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
-        $erpOrders = collect(DB::table('mr_order_entry as a')
-            ->select(
-                'e.hr_unit_short_name as unit',
-                'a.order_code as order_no',
-                'a.order_qty',
-                'a.order_delivery_date as ex_factory_date',
-                'b.se_name as season',
-                'c.stl_no as style',
-                'f.br_name as brand',
-                'c.stl_smv as smv',
-                DB::raw('0 as cm '),
-                'a.pcd as pcd_date',
-                DB::raw('substring(a.order_year,3,2) as year'),
-                \DB::raw('(CASE
-            WHEN a.order_month = "1" THEN "Jan"
-            WHEN a.order_month = "2" THEN "Feb"
-            WHEN a.order_month = "3" THEN "Mar"
-            WHEN a.order_month = "4" THEN "Apr"
-            WHEN a.order_month = "5" THEN "May"
-            WHEN a.order_month = "6" THEN "Jun"
-            WHEN a.order_month = "7" THEN "Jul"
-            WHEN a.order_month = "8" THEN "Aug"
-            WHEN a.order_month = "9" THEN "Sep"
-            WHEN a.order_month = "10" THEN "Oct"
-            WHEN a.order_month = "11" THEN "Nov"
-            WHEN a.order_month = "12" THEN "Dec"
-            ELSE 0
-            END) AS month'),
-                'd.b_name as buyer',
-                'a.order_id',
-                'c.stl_id','d.b_id',
-                DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
-                DB::raw('null as file_no')
-            )
-            ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
-            ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
-            ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
-            ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
-            ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
-            ->whereNotIn('a.order_code', $monthlyOracleOrders)
-            ->orderBy('d.b_name', 'asc')
-            ->orderBy('a.order_year', 'desc')
-            ->orderBy('a.order_month', 'desc')
-            ->get());
+        $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no','erp_id')->all();
 
-        $monthlyOrder = collect($MonthlyOracleOrders)->merge($erpOrders);
+        $erpOrders = collect($erpOrders)->map(function ($q,$k) use ($oracleOrdersFile) {
+            $q->file_no = $oracleOrdersFile[$q->order_id]??'';
+            return $q;
+        });
+       
 
+        $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
+// dd(collect($erpOrders)->count(),collect($MonthlyOracleOrders)->count(),$monthlyOrder->count());
         $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
         $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
             ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
@@ -731,6 +758,174 @@ class ReportBuilderController extends Controller
 
 
     protected function orderPODetailsReportData($request)
+    {
+
+        $monthlyOrder = collect(DB::table('mr_order_entry as a')
+        ->select(
+            'a.order_id as erp_id',
+            'e.hr_unit_short_name as unit',
+            'a.order_code as order_no',
+            'a.order_qty',
+            'a.order_delivery_date as ex_factory_date',
+            'b.se_name as season',
+            'c.stl_no as style',
+            'f.br_name as brand',
+            'c.stl_smv as smv',
+            DB::raw('0 as cm '),
+            'a.pcd as pcd_date',
+            DB::raw('substring(a.order_year,3,2) as year'),
+            \DB::raw('(CASE
+        WHEN a.order_month = "1" THEN "Jan"
+        WHEN a.order_month = "2" THEN "Feb"
+        WHEN a.order_month = "3" THEN "Mar"
+        WHEN a.order_month = "4" THEN "Apr"
+        WHEN a.order_month = "5" THEN "May"
+        WHEN a.order_month = "6" THEN "Jun"
+        WHEN a.order_month = "7" THEN "Jul"
+        WHEN a.order_month = "8" THEN "Aug"
+        WHEN a.order_month = "9" THEN "Sep"
+        WHEN a.order_month = "10" THEN "Oct"
+        WHEN a.order_month = "11" THEN "Nov"
+        WHEN a.order_month = "12" THEN "Dec"
+        ELSE 0
+        END) AS month'),
+            'd.b_name as buyer',
+            'a.order_id',
+            'c.stl_id','d.b_id',
+            DB::raw('round((a.order_qty*c.stl_smv)/60) as sah')
+        )
+        ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+        ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
+        ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+        ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+        ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+        ->orderBy('a.order_year', 'desc')
+        ->orderBy('a.order_month', 'desc')
+        ->get())->all();
+
+
+        $MonthlyOracleOrders = collect(DB::connection('oracle')->table('mbm_order as a')
+            ->select(
+                'a.company as unit',
+                'a.mbm_order as order_no',
+                'a.qty as order_qty',
+                'a.gdd as ex_factory_date',
+                DB::raw('null as season'),
+                'a.br1 as style',
+                's.smv',
+                'a.pcd as pcd_date',
+                'a.yr as year',
+                'a.mon as month',
+                'a.byr as buyer',
+                'b.erp_id as b_id',
+                's.cm',
+                'a.fno as file_no','a.erp_id',
+                DB::raw('null as order_id'),
+                DB::raw('null as brand'),
+                DB::raw('null as stl_id'),
+                DB::raw('round((a.qty*s.smv)/60) as sah')
+            )
+            ->join('byr_info as b', 'a.byr', '=', 'b.byr')
+            ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
+            ->orderBy('a.yr', 'desc')
+            ->orderBy('a.mon', 'desc')
+            ->get())->all();
+        $orderId = collect($monthlyOrder)->pluck('order_id');
+
+        
+        
+        $oracleOrders = collect($MonthlyOracleOrders)->whereNull('erp_id')->all(); // collect oracle orders onle
+        $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no','erp_id')->all();
+
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q,$k) use ($oracleOrdersFile) {
+            $q->file_no = $oracleOrdersFile[$q->erp_id]??'';
+            return $q;
+        });
+        $monthlyOrder = array_merge($monthlyOrder->toArray(), $oracleOrders);
+
+        $mbmorderId = collect($MonthlyOracleOrders)->pluck('order_no');
+
+        $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->toArray();
+        
+
+        $styleFob = DB::table('mr_stl_bom_other_costing')
+            ->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
+            ->whereIn('mr_style_stl_id', array_values($orderStlId))
+            ->get()->keyBy('mr_style_stl_id');
+
+        $orderFob = DB::table('mr_order_bom_other_costing')
+            ->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
+            ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))
+            ->get()->keyBy('mr_style_stl_id');
+
+        $washCost = DB::table('mr_style_operation_n_cost')
+            ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price')
+            ->whereIn('mr_style_stl_id', array_values($orderStlId))
+            ->where('mr_operation_opr_id', 9)
+            ->get()->keyBy('mr_style_stl_id');
+
+        $erppoList = DB::table('mr_purchase_order as a')
+            ->select('a.po_id as id','a.mr_order_entry_order_id','b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name')
+            ->leftjoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'a.clr_id')
+            ->whereIn('a.mr_order_entry_order_id', $orderId)
+            ->get()->groupBy('mbm_order');
+
+
+        $mbmPoList = DB::connection('oracle')->table('order_po_info')
+            ->select('po_code as id','mbm_order', 'po_nbr as po_no', 'qty as po_qty', 'po_gdd as po_ex_fty', DB::raw('null as clr_name'))
+            ->whereIn('mbm_order', $mbmorderId)
+            ->get()->groupBy('mbm_order');
+            
+        $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
+        
+        $input = $request->all();
+        if(isset($input['po_no']) && $input['po_no'] != '')
+        {
+            $poList = collect($poList)->map(function($q) use ($input){
+                if(collect($q)->contains('po_no',$input['po_no']))
+                {
+                    return $q;
+                }
+                return null;
+            })->filter();
+        }
+
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q,$k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList,$input,$oracleOrdersFile) {
+            $q = (object)$q;
+            $q->file_no = $oracleOrdersFile[$q->erp_id] ??'';
+            $q->cm = $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
+            $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
+            $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
+            $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
+            $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
+            
+            $q->poList = $poList[$q->order_no] ?? [];
+            if (count($q->poList) > 0) {
+                $q->total_po = collect($q->poList)->sum('po_qty');
+            } else {
+                $q->total_po = 0;
+            }
+            if(isset($input['po_no']) && $input['po_no'] != '')
+            {
+                if(collect($q->poList)->contains('po_no',$input['po_no']))
+                {
+                    return $q;
+                }else{
+                    return null;
+                }
+            }else{
+                return $q;
+            }
+
+        })->filter();
+
+        return $monthlyOrder;
+    }
+
+    
+
+    protected function orderPODetailsReportData1($request)
     {
 
         $monthlyOrder = collect(DB::table('mr_order_entry as a')
@@ -807,12 +1002,15 @@ class ReportBuilderController extends Controller
         $orderId = collect($monthlyOrder)->pluck('order_id');
         $erpOrders = [];
         $monthlyOracleOrders = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('order_no')->all();
+        $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no','erp_id')->all();
         foreach ($monthlyOrder as $key => $value) {
             if (!in_array($value->order_no,$monthlyOracleOrders)) {
                 $erpOrders[] = collect($value)->all();
             }
 
         }
+
+        // dd();
         $erpOrders = collect($erpOrders)->all();
         $monthlyOrder = array_merge($erpOrders, $MonthlyOracleOrders);
 
@@ -893,8 +1091,6 @@ class ReportBuilderController extends Controller
 
         return $monthlyOrder;
     }
-
-
 
     public function shipmentScheduleReport()
     {
@@ -1062,8 +1258,9 @@ class ReportBuilderController extends Controller
     public function capacityUtilizationReport()
     {
         $data = [];
+        $fromDate = date('Y-m-d');
         $toDate = date('Y-m-t', strtotime('+5 months'));
-        $fromDate = date('Y-m-01');
+        
 
 
 
@@ -1081,7 +1278,11 @@ class ReportBuilderController extends Controller
                             // 'a.pcd as pcd_date',
                             'a.yr as order_year',
                             'a.mon as order_mon',
-                            'a.byr as b_name',
+                            // 'a.byr as b_name',
+                            DB::raw("CASE WHEN a.byr = 'LVI' THEN 'LEVIS'
+                            WHEN a.byr = 'HNM' THEN 'H&M'
+                            WHEN a.byr = 'GST' THEN 'G-STAR'
+                             ELSE a.byr END AS b_name"),
                             'a.erp_id',
                             'b.erp_id as b_id',
                             // 's.cm',
@@ -1093,18 +1294,25 @@ class ReportBuilderController extends Controller
                         )
                         ->join('byr_info as b', 'a.byr', '=', 'b.byr')
                         ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
-                        ->whereNotNull('a.yr')
-                        ->whereNotNull('a.mon')
-                        ->whereBetween('a.gdd', [$fromDate, $toDate])
+                        // ->whereNotNull('a.yr')
+                        // ->whereNotNull('a.mon')
+                        ->whereNull('a.erp_id')
+                        ->where('a.company','<>','CEW')
+                        ->where('a.company','<>','SR1')
+                        ->where('a.company','<>','SR2')
+                        ->where('a.company','<>','SUB')
+                        ->where('a.qty','>',0)
+                        // ->whereBetween('a.gdd', [$fromDate, $toDate])
+                        ->orderBy('a.company', 'asc')
+                        ->orderBy('b.erp_id', 'asc')
                         ->orderBy('a.yr', 'desc')
                         ->orderBy('a.mon', 'desc')
-                        ->where('a.company','<>','CEW')
-                        ->get())->all();
+                        ->get());
 
         // $oracleOrders = [];
-        $monthlyOracleOrders = collect($mornthYear1)->whereNotNull('erp_id')->pluck('order_no')->all();
+        // $monthlyOracleOrders = collect($mornthYear1)->whereNotNull('erp_id')->pluck('order_no')->all();
 
-        $mornthYear = (DB::table('mr_order_entry as a')
+        $mornthYear = collect(DB::table('mr_order_entry as a')
             ->select(DB::raw('(CASE
             WHEN a.order_month = "1" THEN "Jan"
             WHEN a.order_month = "2" THEN "Feb"
@@ -1119,13 +1327,18 @@ class ReportBuilderController extends Controller
             WHEN a.order_month = "11" THEN "Nov"
             WHEN a.order_month = "12" THEN "Dec"
             ELSE 0
-            END) AS order_mon'), 'a.order_year', 'e.hr_unit_short_name',
-             'a.order_qty', 'f.b_name','a.order_code as order_no','f.b_id')
+            END) AS order_mon'), 'a.order_year', 'e.hr_unit_short_name','a.unit_id',
+             'a.order_qty', 'f.b_shortname as b_name','a.order_code as order_no','f.b_id')
             ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
             ->join('mr_buyer as f', 'a.mr_buyer_b_id', '=', 'f.b_id')
-            ->whereBetween('a.order_delivery_date', [$fromDate, $toDate])
-            ->whereNotIn('a.order_code',$monthlyOracleOrders)
+            // ->whereBetween('a.order_delivery_date', [$fromDate, $toDate])
+            // ->whereNotIn('a.order_code',$monthlyOracleOrders)
             ->where('a.unit_id','<>',8)
+            ->where('a.order_qty','>',0)
+            ->orderBy('a.unit_id', 'asc')
+            ->orderBy('f.b_id', 'asc')
+            ->orderBy('a.order_year', 'desc')
+            ->orderBy('a.order_month', 'desc')
             ->get());
 
 
@@ -1136,7 +1349,7 @@ class ReportBuilderController extends Controller
         // }
 
         // $oracleOrders = collect($oracleOrders)->all();
-        $mornthYear = collect($mornthYear1)->merge($mornthYear);
+        $mornthYear = $mornthYear->merge($mornthYear1);
         // $mornthYear=collect($mornthYear);
         // dd(collect($mornthYear)->whereNull('b_id')->count());
 
@@ -1149,6 +1362,7 @@ class ReportBuilderController extends Controller
             }
             $months[] = $fromDate;
         }
+        // dd($months);
 
         $mornthYear = collect($mornthYear)->map(function ($q) {
             if(isset($q->order_mon)&&isset($q->order_year)){
@@ -1166,16 +1380,18 @@ class ReportBuilderController extends Controller
             ->map(function ($p) use ($months) {
                 return collect($p)->groupBy('b_name', true)
                 ->map(function ($q) use ($months) {
-                    return collect($months)->map(function ($x) use ($q) {
+                    $mdata =  collect($months)->map(function ($x) use ($q) {
                             return (object)[
                                 'o_qty' => collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0,
                                 'month' => $x,
                                 'b_id' =>collect($q)->first()->b_id??null
                             ];
                         });
-                    });
+                        return collect($mdata)->sum('o_qty') > 0 ? $mdata : null;
+                     })->filter();
+                    
             });
-
+        // dd($mornthbyr);
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($months)->map(function ($x) use ($p) {
@@ -1185,7 +1401,7 @@ class ReportBuilderController extends Controller
                     ];
                 });
             });
-
+            // dd($mornthbyr,$byr);
         $byrmnthtot = collect($byr)
             ->map(function ($t) {
                 return collect($t)->groupBy('month', true)
@@ -1195,7 +1411,7 @@ class ReportBuilderController extends Controller
                         ];
                     });
             });
-
+        
         $byrTotal = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($p)->groupBy('b_name', true)
@@ -2063,6 +2279,214 @@ class ReportBuilderController extends Controller
         });
         $data=$getSample;
         return $data;
+    }
+
+    public function capacity_utilization_order_details_report_data(Request $request)
+    {
+        // dd($request->all());
+        $data = new stdClass;
+        $data->type = 'success';
+
+        try {
+            $unit = $request->unit;
+            $buyer_id = $request->buyer;
+            $month_year = $request->month_year ?? '';
+
+            $from_date = date('Y-m-01');
+            $to_date   = date('Y-m-t', strtotime('+5 months'));
+            $months = [];
+            if(isset($month_year) && !empty($month_year))
+            {
+                $months[] = explode('-',$month_year)[0];
+                $year = substr(explode('-',$month_year)[1], 2, 2);
+
+            }else{
+                $start_month    = (new DateTime($from_date))->modify('first day of this month');
+                $end_month      = (new DateTime($to_date))->modify('first day of next month');
+                $interval = DateInterval::createFromDateString('1 month');
+                $period   = new DatePeriod($start_month, $interval, $end_month);
+                $months = [];
+                foreach ($period as $dt) {
+                    $months[] = $dt->format("M");
+                }
+                
+                $year = substr(date('Y'),2,2);
+            }
+            
+            $erpOrders = collect(DB::table('mr_order_entry as a')
+                ->select(
+                    'e.hr_unit_short_name as unit',
+                    'a.order_code as order_no',
+                    'a.order_qty',
+                    'a.order_delivery_date as ex_factory_date',
+                    'b.se_name as season',
+                    'c.stl_no as style',
+                    'f.br_name as brand',
+                    'c.stl_smv as smv',
+                    DB::raw('0 as cm '),
+                    'a.pcd as pcd_date',
+                    DB::raw('substring(a.order_year,3,2) as year'),
+                    \DB::raw('(CASE
+                WHEN a.order_month = "1" THEN "Jan"
+                WHEN a.order_month = "2" THEN "Feb"
+                WHEN a.order_month = "3" THEN "Mar"
+                WHEN a.order_month = "4" THEN "Apr"
+                WHEN a.order_month = "5" THEN "May"
+                WHEN a.order_month = "6" THEN "Jun"
+                WHEN a.order_month = "7" THEN "Jul"
+                WHEN a.order_month = "8" THEN "Aug"
+                WHEN a.order_month = "9" THEN "Sep"
+                WHEN a.order_month = "10" THEN "Oct"
+                WHEN a.order_month = "11" THEN "Nov"
+                WHEN a.order_month = "12" THEN "Dec"
+                ELSE 0
+                END) AS month'),
+                    'd.b_shortname as buyer',
+                    'a.order_id',
+                    'c.stl_id','d.b_id',
+                    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
+                    // DB::connection('oracle')->select("SELECT fno AS file_no from mbm_order WHERE erp_id=? ",['a.order_id'])
+                    // DB::raw('null as file_no')
+                )
+                ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+                ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
+                ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+                ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+                ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+                // ->whereNotIn('a.order_code', $monthlyOracleOrders)
+                ->where('a.unit_id','<>',8)
+                ->where('a.order_qty','>',0)
+                ->orderBy('e.hr_unit_short_name', 'asc')
+                ->orderBy('d.b_id', 'asc')
+                ->orderBy('a.order_year', 'desc')
+                ->orderBy('a.order_month', 'desc')
+                ->get());
+
+            $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
+                ->select(
+                    // 'a.company as unit',
+                    DB::raw("CASE
+                                WHEN  a.company = 'CEG'
+                                THEN  'CEIL'
+                                ELSE a.company
+                            END AS unit"),
+                    'a.mbm_order as order_no',
+                    'a.qty as order_qty',
+                    // 'a.gdd as ex_factory_date',
+                    DB::raw("to_char(a.gdd,'yyyy-mm-dd') as ex_factory_date"),
+                    DB::raw('null as season'),
+                    'a.br1 as style',
+                    's.smv',
+                    // 'a.pcd as pcd_date',
+                    DB::raw("to_char(a.pcd,'yyyy-mm-dd') as pcd_date"),
+                    'a.yr as year',
+                    'a.mon as month',
+                    // 'a.byr as buyer',
+                    DB::raw("CASE WHEN a.byr = 'LVI' THEN 'LEVIS'
+                            WHEN a.byr = 'HNM' THEN 'H&M'
+                            WHEN a.byr = 'GST' THEN 'G-STAR'
+                             ELSE a.byr END AS buyer"),
+                    'b.erp_id as b_id',
+                    // 's.cm',
+                    DB::raw("COALESCE(s.cm, 0) as cm"),
+                    'a.fno as file_no','a.erp_id',
+                    DB::raw('null as order_id'),
+                    DB::raw('null as brand'),
+                    DB::raw('null as stl_id'),
+                    DB::raw('round((a.qty*s.smv)/60) as sah')
+                )
+                ->join('byr_info as b', 'a.byr', '=', 'b.byr')
+                ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
+                // ->when($unit,function($q) use ($unit){
+                //     $q->where('a.company',$unit);
+                // })
+                // ->when($buyer_id,function($q) use ($buyer_id){
+                //     $q->whereIn('b.erp_id',$buyer_id);
+                // })
+                // ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
+                //     $q->whereBetween('a.gdd',[$from_date,$to_date]);
+                // })
+                // ->whereNull('a.erp_id')
+                ->where('a.company','<>','CEW')
+                ->where('a.company','<>','SR1')
+                ->where('a.company','<>','SR2')
+                ->where('a.company','<>','SUB')
+                ->where('a.qty','>',0)
+                ->orderBy('a.company', 'asc')
+                ->orderBy('b.erp_id', 'asc')
+                ->orderBy('a.mon', 'desc')
+                ->orderBy('a.yr', 'desc')
+                ->get();
+
+            $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
+
+            $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no','erp_id')->all();
+
+            $erpOrders = collect($erpOrders)->map(function ($q,$k) use ($oracleOrdersFile) {
+                $q->file_no = $oracleOrdersFile[$q->order_id]??'';
+                return $q;
+            });
+
+            $monthlyOrder = collect($erpOrders)->merge($oracle_orders)->where('unit',$unit)
+            ->whereIn('b_id',$buyer_id)
+            ->whereIn('month',$months)
+            ->where('year',$year);
+            // dd($monthlyOrder->groupBy('buyer')->map(function($q){
+            //     return ['total'=>collect($q)->sum('order_qty')];
+            // }));
+            $total_order_qty = $monthlyOrder->sum('order_qty');
+            // dd($unit,$buyer_id,$months,$year,$total_order_qty);
+
+
+            $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
+            $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
+            ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
+
+            $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
+            ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
+
+            $washCost = DB::table('mr_style_operation_n_cost')
+            ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price')
+            ->whereIn('mr_style_stl_id', array_values($orderStlId))
+            ->where('mr_operation_opr_id', 9)
+            ->get()->keyBy('mr_style_stl_id');
+
+            $report_data = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob, $washCost) {
+                $q->cm =  isset($q->cm) ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
+                $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
+                $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
+                $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
+                $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
+                return $q;
+            })->values()->all();
+
+            $data->report = $report_data;
+            $data->total_qty = $total_order_qty;
+            $data->unit = $unit;
+            
+            if(count($months) > 1)
+            {
+                $data->month = collect($months)->first().'-'.collect($months)->last();
+            }else{
+                $data->month = rtrim(implode(', ',$months),',');
+            }
+            if(isset($month_year) && !empty($month_year))
+            {
+                $data->year = explode('-',$month_year)[1];
+            }else{
+                $data->year = date('Y');
+            }
+            // dd($data);
+            if ($request->excel == 'download') {
+                // dd($data);
+                $filename = 'Order-Details-Report.xlsx';
+                return Excel::download(new OrderDetailsReportExport($data), $filename);
+            }
+        }catch (\Exception $e) {
+            $data->type = 'error';
+            $data->message = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
 }

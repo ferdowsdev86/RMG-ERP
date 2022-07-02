@@ -715,6 +715,11 @@
         components: {
             draggable,
         },
+        created() {
+		 //    window.addEventListener('beforeunload', (event) => {
+			//   event.returnValue = `Are you sure you want to leave?`;
+			// });
+		},
         computed: {
 	        filteredOptionsItem() {
 		        return [{ 
@@ -1138,7 +1143,10 @@
 				});
 				this.area[cat] = [];
 				this.area[cat+'_check'] = false;
-            }
+            },
+            beforePageDestroyed: function (event) {
+		        console.log('beforePageDestroyed')
+		    }
             
         },
         mounted(){

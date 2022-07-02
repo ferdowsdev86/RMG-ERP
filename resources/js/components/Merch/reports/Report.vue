@@ -312,7 +312,7 @@
                                         <th
                                             class="table-success text-left"
                                             width="15%"
-                                            @click="showOrderDetailsReportData(u,unitData)"
+                                            
                                         >
                                             {{ u }}
                                         </th>
@@ -323,14 +323,14 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey"
-                                            class="table-success"
+                                            class="table-success cursor-pointer"
                                             @click="showOrderDetailsReportData(u,unitData,m)"
                                         >
                                             {{ m }}
                                         </th>
 
                                         <th class="empty-cell" width="1%"></th>
-                                        <th class="table-success" width="15%" @click="showOrderDetailsReportData(u,unitData)">
+                                        <th class="table-success cursor-pointer" width="15%" @click="showOrderDetailsReportData(u,unitData)">
                                             Total / 6 Months
                                         </th>
                                     </tr>
@@ -339,10 +339,10 @@
                                         :key="b"
                                         class="text-center"
                                     >
-                                        <td class="text-left" @click="showOrderDetailsReportModal(u,[d[0].b_id])">{{ b }}</td>
+                                        <td class="text-left">{{ b }}</td>
                                         <td class="empty-cell"></td>
 
-                                        <td
+                                        <td class="cursor-pointer"
                                             v-for="(bm, bmkey) in d"
                                             :key="bmkey" @click="showOrderDetailsReportModal(u,[bm.b_id],bm.month)"
                                         >
@@ -351,16 +351,16 @@
                                         </td>
 
                                         <td class="empty-cell"></td>
-                                        <td @click="showOrderDetailsReportModal(u,[d[0].b_id])">
+                                        <td class="cursor-pointer" @click="showOrderDetailsReportModal(u,[d[0].b_id])">
                                             {{
                                                 resultData.byrTotal[u][b].bTotal
                                             }}
                                         </td>
                                     </tr>
                                     <tr class="table-warning text-center">
-                                        <td class="text-left" @click="showOrderDetailsReportData(u,unitData)">TOTAL PLACED</td>
+                                        <td class="text-left">TOTAL PLACED</td>
                                         <td class="empty-cell"></td>
-                                        <td
+                                        <td class="cursor-pointer"
                                             v-for="(
                                                 m, mkey
                                             ) in resultData.months"
@@ -373,7 +373,7 @@
                                             }}
                                         </td>
                                         <td class="empty-cell"></td>
-                                        <td
+                                        <td class="cursor-pointer"
                                             v-html="
                                                 combainTotal(
                                                     resultData.byrTotal[u]
@@ -383,11 +383,11 @@
                                         ></td>
                                     </tr>
                                     <tr class="text-center table-info">
-                                        <td class="text-left" @click="showOrderDetailsReportData(u,unitData)">
+                                        <td class="text-left" >
                                             TOTAL CAPACITY
                                         </td>
                                         <td class="empty-cell"></td>
-                                        <td
+                                        <td class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                              @click="showOrderDetailsReportData(u,unitData,resultData.months[0])"
                                         >
@@ -396,8 +396,8 @@
                                                     .capacityQty
                                             }}
                                         </td>
-                                        <td @click="showOrderDetailsReportData(u,unitData,resultData.months[0])" v-else>0</td>
-                                        <td
+                                        <td class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[0])" v-else>0</td>
+                                        <td class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[1])"
                                         >
@@ -406,10 +406,10 @@
                                                     .capacityQty1
                                             }}
                                         </td>
-                                        <td
+                                        <td class="cursor-pointer"
                                         @click="showOrderDetailsReportData(u,unitData,resultData.months[1])"
                                         v-else>0</td>
-                                        <td
+                                        <td class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[2])"
                                         >
@@ -418,8 +418,8 @@
                                                     .capacityQty2
                                             }}
                                         </td>
-                                        <td v-else @click="showOrderDetailsReportData(u,unitData,resultData.months[2])">0</td>
-                                        <td
+                                        <td v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[2])">0</td>
+                                        <td class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[3])"
                                         >
@@ -428,8 +428,8 @@
                                                     .capacityQty3
                                             }}
                                         </td>
-                                        <td v-else @click="showOrderDetailsReportData(u,unitData,resultData.months[3])">0</td>
-                                        <td
+                                        <td v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[3])">0</td>
+                                        <td class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[4])"
                                         >
@@ -438,8 +438,8 @@
                                                     .capacityQty4
                                             }}
                                         </td>
-                                        <td v-else  @click="showOrderDetailsReportData(u,unitData,resultData.months[4])" >0</td>
-                                        <td
+                                        <td v-else class="cursor-pointer"  @click="showOrderDetailsReportData(u,unitData,resultData.months[4])" >0</td>
+                                        <td class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[5])"
                                         >
@@ -448,9 +448,9 @@
                                                     .capacityQty5
                                             }}
                                         </td>
-                                        <td v-else @click="showOrderDetailsReportData(u,unitData,resultData.months[5])">0</td>
+                                        <td v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[5])">0</td>
                                         <td class="empty-cell"></td>
-                                        <td
+                                        <td class="cursor-pointer"
                                             @click="showOrderDetailsReportData(u,unitData)"
                                             v-html="
                                                 totalCapacity(
@@ -466,11 +466,11 @@
                                         class="text-center text-dark table-yellow bg-yellow"
                                     >
                                         <td class="text-left"
-                                         @click="showOrderDetailsReportData(u,unitData)">
+                                        >
                                             CAPACITY UTILISED
                                         </td>
                                         <td class="empty-cell"></td>
-                                        <td
+                                        <td class="cursor-pointer"
                                             v-for="(
                                                 m, mkey
                                             ) in resultData.months"
@@ -485,7 +485,7 @@
                                             %
                                         </td>
                                         <td class="empty-cell"></td>
-                                        <td v-html="totalUtlpercentage(u)"  @click="showOrderDetailsReportData(u,unitData)"></td>
+                                        <td v-html="totalUtlpercentage(u)" class="cursor-pointer"  @click="showOrderDetailsReportData(u,unitData)"></td>
                                     </tr>
                                     <tr>
                                         <td colspan="4" class="empty-cell">
@@ -3166,5 +3166,8 @@ export default {
     align-items: center;
     border-radius: 0 6px 6px 0;
     color: white;
+}
+.cursor-pointer{
+    cursor: pointer;
 }
 </style>

@@ -69,7 +69,10 @@
                                 </td>
                                 <td><input type="number" class="form-control" v-model="item.stock_qty" readonly></td>
                                 <td><input type="number" class="form-control" v-model="item.request_qty" readonly></td>
-                                <td><input type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0" :max="item.request_qty" readonly></td>
+                                <td>
+                                    <input v-if="entryType === 0" type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0" :max="item.request_qty">
+                                    <input v-if="entryType === 1" type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" min="0" :max="item.request_qty" readonly>
+                                </td>
                                 <td>
                                     <!-- <input type="number" class="form-control" v-model="item.price" @input="calculateValue(k)"> -->
                                     <span v-for="seq, k in item.qty_seg">
@@ -202,11 +205,12 @@
                                         <thead>
                                             <tr class="text-center active">
                                                
-                                                <th rowspan="2" width="15" class="vertical-align">SL</th>
-                                                <th rowspan="2" width="150" class="vertical-align">Item Description </th>
-                                                <th rowspan="2" width="120" class="vertical-align">Rack No</th>
-                                                <th rowspan="2" width="80" class="vertical-align">UOM</th>
-                                                <th rowspan="2" width="100" class="vertical-align">Request Qty </th>
+                                                <th width="15" class="vertical-align">SL</th>
+                                                <th width="150" class="vertical-align">Item Description </th>
+                                                <th width="120" class="vertical-align">Rack No</th>
+                                                <th width="80" class="vertical-align">UOM</th>
+                                                <th width="100" class="vertical-align">Request Qty </th>
+                                                <th width="100" class="vertical-align">Action </th>
                                             </tr>
                                             
                                         </thead>
@@ -225,7 +229,9 @@
                                                     <p>{{ item.uom_name }}</p>
                                                 </td>
                                                 <td>{{ item.request_qty }}</td>
-                                                
+                                                <td>
+                                                    <a @click="manualAddItem(item.item_id)" class="btn btn-sm btn-outline-success"><i class="fa fa-check"></i></a>
+                                                </td>
                                             </tr>
                                             
                                         </tbody>
@@ -255,7 +261,8 @@ export default {
             itemHistory:[],
             getItems: [],
             selectedItems: [],
-            selectedKey: ''
+            selectedKey: '',
+            entryType: 1
         };
     },
     props: ['attributes'],
@@ -383,6 +390,7 @@ export default {
                 });
                 this.fields.bar_code = '';
                 if(matchKey !== ''){
+                    this.entryType = 1;
                     this.items.splice(matchKey, 1);
                     if(this.selectedItems.length > 0){
                         this.selectedItems.push(data);
@@ -399,6 +407,33 @@ export default {
         previewInvoice(){
             $("#previewModal").modal('show');
             $("#save-form").focus();
+        },
+        manualAddItem(item_id){
+            let matchKey = '';
+            let data = [];
+            this.items.map(function(item, k) {
+                if(parseInt(item_id) === parseInt(item.item_id)){
+                    item.qty = item.request_qty;
+                    item.entry_type = 0;
+                    matchKey = k;
+                    data = item;
+                    return ;
+                }
+            });
+            this.fields.bar_code = '';
+            if(matchKey !== ''){
+                this.entryType = 0;
+                this.items.splice(matchKey, 1);
+                if(this.selectedItems.length > 0){
+                    this.selectedItems.push(data);
+                    this.calculateValue(this.selectedItems.length-1)
+                }else{
+                    this.selectedItems = [data];
+                    this.calculateValue(0)
+                }
+            }else{
+                $.notify('Item Not Found!', 'error');
+            }
         }
         
     },

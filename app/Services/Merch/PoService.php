@@ -582,7 +582,7 @@ class PoService
         $errorMessage = '';
         $errorColor = [];
         $dataFormat['type'] = 'error';
-
+        $totalPoQty = 0;
         foreach ($pages as $page) {
             $variable = $page->getText();
             $pageSummery = [];
@@ -684,6 +684,7 @@ class PoService
                             preg_match('#\((.*?)\)#', $value[0], $match);
                             $key = $match[1];
                             $sizeQtyG[$key] = $value[$i];
+                            $totalPoQty += $value[$i];
                         }
 
                         $pageSizeQtyG[] = $sizeQtyG;
@@ -702,6 +703,10 @@ class PoService
             $dataFormat['message'] = 'Size not found!';
             return $dataFormat;
         }
+        if((int)$totalPoQty != (int)$request->order_qty){
+            $dataFormat['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
+            return $dataFormat;
+        }
 
         $input = $request->all();
 
@@ -715,7 +720,7 @@ class PoService
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
         $resultData['type'] = 'success';
-
+        
         for ($i = 0; $i < count($totalSummer); $i++) {
             $pageSummery = count($totalSummer[$i]);
             for ($j = 0; $j < $pageSummery; $j++) {
@@ -753,6 +758,7 @@ class PoService
 
         $multiPo = [];
         $summeryValue = [];
+        $totalPoQty = 0;
         foreach ($pages as $key => $sheets) {
             $colorWise = [];
             $multiSheets = array_filter($sheets);
@@ -800,6 +806,7 @@ class PoService
                             $others = $color;
                         }
                         $sizeQty[$key] = $qty;
+                        $totalPoQty += $qty;
                     }
 
                 } else if ($itemFlag == 2) {
@@ -822,6 +829,7 @@ class PoService
                             $others = $color;
                         }
                         $sizeQty[$key] = $qty;
+                        $totalPoQty += $qty;
                     }
                 }
 
@@ -865,7 +873,11 @@ class PoService
             }
             $multiPo[] = $colorWise;
         }
-
+        if((int)$totalPoQty != (int)$request->order_qty){
+            $resultData['type'] = 'error';
+            $resultData['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
+            return $resultData;
+        }
         $input = $request->all();
         // purchase order file
         $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
@@ -909,6 +921,7 @@ class PoService
         $multiPo = [];
         $summeryValue = [];
         $sheetFlag = 0;
+        $totalPoQty = 0;
         foreach ($pages as $key => $sheets) {
             $colorWise = [];
             $multiSheets = array_filter($sheets);
@@ -1024,6 +1037,7 @@ class PoService
                                         $key = $value[$sizeKey];
                                     }
                                     $qty = $value[$qtyKey];
+                                    $totalPoQty += $value[$qtyKey];
                                     $sizeQty[$key] = $qty;
                                 }
                                 $po = $value[$poKey];
@@ -1082,6 +1096,11 @@ class PoService
         if (count($summeryValue) == 0) {
             $resultData['type'] = 'error';
             $resultData['message'] = 'Size not found!';
+            return $resultData;
+        }
+        if((int)$totalPoQty != (int)$request->order_qty){
+            $resultData['type'] = 'error';
+            $resultData['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
             return $resultData;
         }
         $input = $request->all();

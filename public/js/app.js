@@ -30984,7 +30984,7 @@ __webpack_require__.r(__webpack_exports__);
         totalUtlpercentage = (combainTotal / totalCapacity * 100).toFixed(2);
       }
 
-      return totalUtlpercentage;
+      return totalUtlpercentage + ' %';
     },
     showOrderDetailsReportModal: function showOrderDetailsReportModal(unit, buyer_ids) {
       var month_year = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;

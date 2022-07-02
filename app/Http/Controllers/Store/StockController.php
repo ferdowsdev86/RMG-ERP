@@ -17,9 +17,15 @@ class StockController extends Controller
      */
     public function index()
     {
-        $stock_data['regular'] = Stocks::with(['item','rack'])->orderBy('id', 'desc')->get();
-        $stock_data['low'] = Stocks::where('total_qty','<',10)->with(['item','rack'])->orderBy('id', 'desc')->get();
-        // dd($stock_data['low']);
+        $uom = uom_by_id();
+        $getSotck = Stocks::with(['item','rack'])->orderBy('id', 'desc')->get();
+        $getSotck = collect($getSotck)->map(function($q)use($uom){
+            $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+            return $q;
+        });
+        
+        $stock_data['regular'] = $getSotck;
+        $stock_data['low'] = collect($getSotck)->where('total_qty','<',10)->values();
         return view('store.stock.list',compact('stock_data'));
     }
 

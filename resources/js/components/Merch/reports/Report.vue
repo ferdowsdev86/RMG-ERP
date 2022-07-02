@@ -1151,18 +1151,18 @@
                           data-original-title="Excel Download"
                           ><i class="fa fa-file-excel-o"></i>
                         </a>
-                        <!-- <a
-                                                :href="urldata+'&po_export=po_wise_excel'"
-                                                target="_blank"
-                                                class="btn btn-sm btn-success hidden-print"
-                                                id="excel"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Download Powise"
-                                                data-original-title="Excel Download"
-                                                ><i class="fa fa-file-excel-o"></i
-                                            >
-                                            </a> -->
+                        <a
+                            :href="urldata+'&po_export=po_wise_excel'"
+                            target="_blank"
+                            class="btn btn-sm btn-success hidden-print"
+                            id="excel"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title="Download Powise"
+                            data-original-title="Excel Download"
+                            ><i class="fa fa-file-excel-o"></i
+                        >
+                        </a>
                       </div>
                       <div class="col-sm-6" style="width: 50%; float: left">
                         <h4

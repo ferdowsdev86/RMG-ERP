@@ -664,11 +664,7 @@ class ReportBuilderController extends Controller
         ->orderBy('d.b_id', 'asc')
         ->orderBy('a.order_year', 'desc')
         ->orderBy('a.order_month', 'desc')
-        ->get())
-        ->map(function($q){
-            $q->file_no = DB::connection('oracle')->table('mbm_order')->where('erp_id',$q->order_id)->value('fno');
-            return $q;
-        });
+        ->get());
 // dd($erpOrders->whereNotNull('file_no')->all());
         $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
                             ->select(
@@ -705,7 +701,7 @@ class ReportBuilderController extends Controller
                             )
                             ->join('byr_info as b', 'a.byr', '=', 'b.byr')
                             ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
-                            ->whereNull('a.erp_id')
+                            // ->whereNull('a.erp_id')
                             ->where('a.company','<>','CEW')
                             ->where('a.company','<>','SR1')
                             ->where('a.company','<>','SR2')
@@ -719,10 +715,17 @@ class ReportBuilderController extends Controller
         
 
         // $monthlyOracleOrders = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('order_no')->all();
+        $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
+        $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no','erp_id')->all();
+
+        $erpOrders = collect($erpOrders)->map(function ($q,$k) use ($oracleOrdersFile) {
+            $q->file_no = $oracleOrdersFile[$q->order_id]??'';
+            return $q;
+        });
        
 
-        $monthlyOrder = collect($erpOrders)->merge($MonthlyOracleOrders);
+        $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
 // dd(collect($erpOrders)->count(),collect($MonthlyOracleOrders)->count(),$monthlyOrder->count());
         $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
         $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
@@ -2354,11 +2357,7 @@ class ReportBuilderController extends Controller
                 ->orderBy('d.b_id', 'asc')
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
-                ->get())
-                ->map(function($q){
-                    $q->file_no = DB::connection('oracle')->table('mbm_order')->where('erp_id',$q->order_id)->value('fno');
-                    return $q;
-                });
+                ->get());
 
             $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
                 ->select(
@@ -2404,7 +2403,7 @@ class ReportBuilderController extends Controller
                 // ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
                 //     $q->whereBetween('a.gdd',[$from_date,$to_date]);
                 // })
-                ->whereNull('a.erp_id')
+                // ->whereNull('a.erp_id')
                 ->where('a.company','<>','CEW')
                 ->where('a.company','<>','SR1')
                 ->where('a.company','<>','SR2')
@@ -2415,7 +2414,16 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.yr', 'desc')
                 ->get();
 
-            $monthlyOrder = collect($erpOrders)->merge($MonthlyOracleOrders)->where('unit',$unit)
+            $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
+
+            $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no','erp_id')->all();
+
+            $erpOrders = collect($erpOrders)->map(function ($q,$k) use ($oracleOrdersFile) {
+                $q->file_no = $oracleOrdersFile[$q->order_id]??'';
+                return $q;
+            });
+
+            $monthlyOrder = collect($erpOrders)->merge($oracle_orders)->where('unit',$unit)
             ->whereIn('b_id',$buyer_id)
             ->whereIn('month',$months)
             ->where('year',$year);

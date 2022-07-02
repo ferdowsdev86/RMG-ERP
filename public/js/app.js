@@ -17938,6 +17938,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "itemList",
   data: function data() {
@@ -18248,7 +18252,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
 
     var print = new SimplePrint({
-      styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/stock.css"]
+      styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/compliance.css"]
     });
     print.render(document.getElementById("printArea"));
   }), _methods)
@@ -20179,79 +20183,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SubCategory",
   data: function data() {
@@ -20298,7 +20229,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Item",
-        value: "item.name",
+        value: "name",
         align: "center",
         width: "23%",
         filterable: true,
@@ -20320,6 +20251,13 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Remarks",
         value: "remarks",
+        align: "center",
+        width: "25%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Status",
+        value: "status",
         align: "center",
         width: "25%",
         filterable: true,
@@ -20446,11 +20384,11 @@ __webpack_require__.r(__webpack_exports__);
       console.log(data);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.unit = data.unit;
-      this.fieldsEdit.item_id = data.item.id;
-      this.fieldsEdit.item = data.item;
+      this.fieldsEdit.item_id = data.item_id;
+      this.fieldsEdit.name = data.item;
       this.fieldsEdit.renewal_data = data.renewal_date;
       this.fieldsEdit.expiry_data = data.expiry_date;
-      this.fieldsEdit.status = data.status;
+      this.fieldsEdit.status = parseInt(data.status);
       this.fieldsEdit.remarks = data.remarks;
       this.fieldsEdit.index = k;
       this.dialog = true;
@@ -20460,19 +20398,23 @@ __webpack_require__.r(__webpack_exports__);
 
       try {
         axios.patch("/compliance-master/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
-          // console.log(response.data);
+          var k = _this2.fieldsEdit.index;
+          console.log(response.data.value, k);
+
           if (response.data.type === "success") {
             var k = _this2.fieldsEdit.index;
-            console.log(response.data.value);
+            console.log(_this2.filteredData[k].expiry_data, response.data.value.expiry_date);
             _this2.filteredData[k].unit = response.data.value.unit;
-            _this2.filteredData[k].item.item_id = response.data.value.item.item_id;
-            _this2.filteredData[k].renewal_data = response.data.value.renewal_data;
-            _this2.filteredData[k].expiry_data = response.data.value.expiry_data;
+            _this2.filteredData[k].item_id = response.data.value.item_id;
+            _this2.filteredData[k].name = response.data.value.name;
+            _this2.filteredData[k].renewal_date = response.data.value.renewal_date;
+            _this2.filteredData[k].expiry_date = response.data.value.expiry_date;
             _this2.filteredData[k].status = response.data.value.status;
             _this2.filteredData[k].remarks = response.data.value.remarks;
             _this2.fieldsEdit = {
               unit: "",
               item: "",
+              item_id: "",
               renewal_data: "",
               expiry_data: "",
               status: "",
@@ -146509,7 +146451,7 @@ var render = function () {
                     },
                     [
                       _vm._v(
-                        "\n                            Unit\n                        "
+                        "\n                                Unit\n                            "
                       ),
                     ]
                   ),
@@ -146722,81 +146664,87 @@ var render = function () {
             ]),
           ]),
           _vm._v(" "),
-          _c(
-            "table",
-            {
-              staticClass: "table table-bordered table-sm mt-4",
-              attrs: { id: "printArea" },
-            },
-            [
-              _vm._m(4),
-              _vm._v(" "),
-              _c(
-                "tbody",
-                _vm._l(_vm.moreInfo1, function (moreData1) {
-                  return _c("tr", { key: moreData1.id }, [
-                    _c("td", [_vm._v(_vm._s(moreData1.unit))]),
+          _c("div", { staticClass: "row" }, [
+            _c(
+              "div",
+              { staticClass: "col-md-12", attrs: { id: "printArea" } },
+              [
+                _c(
+                  "table",
+                  { staticClass: "table table-bordered table-sm mt-4" },
+                  [
+                    _vm._m(4),
                     _vm._v(" "),
-                    _c("td", [_vm._v(_vm._s(moreData1.sub_category))]),
-                    _vm._v(" "),
-                    _c("td", [_vm._v(_vm._s(moreData1.item_name))]),
-                    _vm._v(" "),
-                    _c("td", [_vm._v(_vm._s(moreData1.expiry_date))]),
-                    _vm._v(" "),
-                    _c("td", [_vm._v(_vm._s(moreData1.renewal_date))]),
-                    _vm._v(" "),
-                    moreData1.status == 1
-                      ? _c("td", [
-                          _c(
-                            "a",
-                            {
-                              staticClass: "btn btn-xs btn-success",
-                              attrs: { type: "button" },
-                            },
-                            [_vm._v("Active")]
-                          ),
+                    _c(
+                      "tbody",
+                      _vm._l(_vm.moreInfo1, function (moreData1) {
+                        return _c("tr", { key: moreData1.id }, [
+                          _c("td", [_vm._v(_vm._s(moreData1.unit))]),
+                          _vm._v(" "),
+                          _c("td", [_vm._v(_vm._s(moreData1.sub_category))]),
+                          _vm._v(" "),
+                          _c("td", [_vm._v(_vm._s(moreData1.item_name))]),
+                          _vm._v(" "),
+                          _c("td", [_vm._v(_vm._s(moreData1.expiry_date))]),
+                          _vm._v(" "),
+                          _c("td", [_vm._v(_vm._s(moreData1.renewal_date))]),
+                          _vm._v(" "),
+                          moreData1.status == 1
+                            ? _c("td", [
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass: "btn btn-xs btn-success",
+                                    attrs: { type: "button" },
+                                  },
+                                  [_vm._v("Active")]
+                                ),
+                              ])
+                            : _vm._e(),
+                          _vm._v(" "),
+                          moreData1.status == 0
+                            ? _c("td", [
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass: "btn btn-xs btn-danger",
+                                    attrs: { type: "button" },
+                                  },
+                                  [_vm._v("Inactive")]
+                                ),
+                              ])
+                            : _vm._e(),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "print-hide" }, [
+                            _c(
+                              "a",
+                              {
+                                staticClass:
+                                  "btn btn-xs text-white article-update btn-primary",
+                                attrs: {
+                                  type: "button",
+                                  href:
+                                    "/compliance/master/master_file_download/" +
+                                    moreData1.id,
+                                },
+                              },
+                              [
+                                _c("i", {
+                                  staticClass:
+                                    "ace-icon fa fa-download bigger-120",
+                                }),
+                              ]
+                            ),
+                          ]),
                         ])
-                      : _vm._e(),
-                    _vm._v(" "),
-                    moreData1.status == 0
-                      ? _c("td", [
-                          _c(
-                            "a",
-                            {
-                              staticClass: "btn btn-xs btn-danger",
-                              attrs: { type: "button" },
-                            },
-                            [_vm._v("Inactive")]
-                          ),
-                        ])
-                      : _vm._e(),
-                    _vm._v(" "),
-                    _c("td", [
-                      _c(
-                        "a",
-                        {
-                          staticClass:
-                            "btn btn-xs text-white article-update btn-primary",
-                          attrs: {
-                            type: "button",
-                            href:
-                              "/compliance/master/master_file_download/" +
-                              moreData1.id,
-                          },
-                        },
-                        [
-                          _c("i", {
-                            staticClass: "ace-icon fa fa-download bigger-120",
-                          }),
-                        ]
-                      ),
-                    ]),
-                  ])
-                }),
-                0
-              ),
-            ]
-          ),
+                      }),
+                      0
+                    ),
+                  ]
+                ),
+              ]
+            ),
+          ]),
         ]),
       ]),
       _vm._v(" "),
@@ -146832,7 +146780,7 @@ var render = function () {
                           _c("b", [_vm._v("Unit :")]),
                           _vm._v(
                             _vm._s(_vm.dataView.unit) +
-                              "\n                                "
+                              "\n                                    "
                           ),
                         ]
                       ),
@@ -146851,7 +146799,7 @@ var render = function () {
                           _c("b", [_vm._v("Item :")]),
                           _vm._v(
                             _vm._s(_vm.dataView.item) +
-                              "\n                                "
+                              "\n                                    "
                           ),
                         ]
                       ),
@@ -146868,7 +146816,7 @@ var render = function () {
                         },
                         [
                           _vm._v(
-                            "Expiry Date :\n                                    " +
+                            "Expiry Date :\n                                        " +
                               _vm._s(_vm.dataView.expiry_date)
                           ),
                         ]
@@ -146905,7 +146853,7 @@ var render = function () {
                           _vm._v(
                             "Status :" +
                               _vm._s(_vm.dataView.status) +
-                              "\n                                "
+                              "\n                                    "
                           ),
                         ]
                       ),
@@ -146984,7 +146932,7 @@ var staticRenderFns = [
     return _c("div", { staticClass: "col text-start" }, [
       _c("h4", { staticClass: "text-success fw-bold" }, [
         _vm._v(
-          "\n                            Item Information\n                        "
+          "\n                                Item Information\n                            "
         ),
       ]),
     ])
@@ -147033,7 +146981,9 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { attrs: { scope: "col" } }, [_vm._v("Status")]),
         _vm._v(" "),
-        _c("th", { attrs: { scope: "col" } }, [_vm._v("Action")]),
+        _c("th", { staticClass: "print-hide", attrs: { scope: "col" } }, [
+          _vm._v("Action"),
+        ]),
       ]),
     ])
   },
@@ -147048,7 +146998,11 @@ var staticRenderFns = [
           staticClass: "modal-title text-primary fw-bold p-1",
           attrs: { id: "viewModal2" },
         },
-        [_vm._v("\n                        Data View\n                    ")]
+        [
+          _vm._v(
+            "\n                            Data View\n                        "
+          ),
+        ]
       ),
       _vm._v(" "),
       _c("button", {
@@ -149283,7 +149237,7 @@ var render = function () {
                   }),
                   _vm._v(" "),
                   _c("label", { attrs: { for: "renewal_data" } }, [
-                    _vm._v("Renewal Data"),
+                    _vm._v("Renewal Date"),
                   ]),
                 ]
               ),
@@ -149321,7 +149275,7 @@ var render = function () {
                   }),
                   _vm._v(" "),
                   _c("label", { attrs: { for: "expiry_data" } }, [
-                    _vm._v("Expiry Data"),
+                    _vm._v("Expiry Date"),
                   ]),
                 ]
               ),
@@ -149782,6 +149736,39 @@ var render = function () {
                                     },
                                   },
                                   {
+                                    key: "item.status",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        item.status === 1
+                                          ? _c(
+                                              "button",
+                                              {
+                                                staticClass:
+                                                  "btn btn-primary btn-xs",
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                            Active\n                                        "
+                                                ),
+                                              ]
+                                            )
+                                          : _c(
+                                              "button",
+                                              {
+                                                staticClass:
+                                                  "btn btn-danger btn-xs",
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                            InActive\n                                        "
+                                                ),
+                                              ]
+                                            ),
+                                      ]
+                                    },
+                                  },
+                                  {
                                     key: "item.actions",
                                     fn: function (ref) {
                                       var item = ref.item
@@ -149864,10 +149851,6 @@ var render = function () {
                   ],
                   1
                 ),
-                _vm._v(" "),
-                _c("div", {
-                  staticClass: "table-footer-prepend d-flex pl-2 align-center",
-                }),
               ],
               1
             ),
@@ -150046,7 +150029,7 @@ var render = function () {
                                   ],
                                   staticClass: "form-control",
                                   attrs: {
-                                    type: "text",
+                                    type: "date",
                                     id: "renewal-data",
                                     placeholder: "Enter Renewal Data",
                                     autocomplete: "off",
@@ -150091,11 +150074,10 @@ var render = function () {
                                   ],
                                   staticClass: "form-control",
                                   attrs: {
-                                    type: "text",
+                                    type: "date",
                                     id: "expiry-data",
                                     placeholder: "Enter Expiry Data",
                                     autocomplete: "off",
-                                    required: "",
                                   },
                                   domProps: {
                                     value: _vm.fieldsEdit.expiry_data,
@@ -150124,42 +150106,33 @@ var render = function () {
                               "div",
                               { staticClass: "form-group has-float-label" },
                               [
-                                _c("input", {
-                                  directives: [
-                                    {
-                                      name: "model",
-                                      rawName: "v-model",
-                                      value: _vm.fieldsEdit.status,
-                                      expression: "fieldsEdit.status",
-                                    },
-                                  ],
-                                  staticClass: "form-control",
+                                _c("v-select", {
                                   attrs: {
-                                    type: "status",
-                                    id: "status",
-                                    placeholder: "Enter Status Name",
+                                    options: [
+                                      { label: "Active", value: 1 },
+                                      { label: "InActive", value: 0 },
+                                    ],
                                     autocomplete: "off",
-                                    required: "",
-                                  },
-                                  domProps: { value: _vm.fieldsEdit.status },
-                                  on: {
-                                    input: function ($event) {
-                                      if ($event.target.composing) {
-                                        return
-                                      }
-                                      _vm.$set(
-                                        _vm.fieldsEdit,
-                                        "status",
-                                        $event.target.value
-                                      )
+                                    placeholder: "Select Status",
+                                    label: "label",
+                                    reduce: function (label) {
+                                      return label.value
                                     },
+                                  },
+                                  model: {
+                                    value: _vm.fieldsEdit.status,
+                                    callback: function ($$v) {
+                                      _vm.$set(_vm.fieldsEdit, "status", $$v)
+                                    },
+                                    expression: "fieldsEdit.status",
                                   },
                                 }),
                                 _vm._v(" "),
                                 _c("label", { attrs: { for: "status" } }, [
                                   _vm._v("Status"),
                                 ]),
-                              ]
+                              ],
+                              1
                             ),
                             _vm._v(" "),
                             _c(

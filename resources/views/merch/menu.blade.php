@@ -441,6 +441,11 @@
                             <a href="{{ url('merch/setup/team') }}"><i class="las la-folder-plus"></i> Team</a>
                         </li>
                     @endif
+                    @if(auth()->user()->canany(['Factory Capacity Manage', 'Factory Capacity List']) || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='factory-capacity') active @endif">
+                            <a href="{{ url('merch/setup/factory-capacity') }}"><i class="las la-folder-plus"></i> Factory Capacity</a>
+                        </li>
+                    @endif
 
                     @if($user->can('Approval Hierarchy') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='approval') active @endif">

@@ -491,21 +491,21 @@ class MasterController extends Controller
             ->when($from_expiry_date && $to_expiry_date,function($q) use ($from_expiry_date,$to_expiry_date){
                 $q->whereBetween('m.expiry_date',[$from_expiry_date,$to_expiry_date]);
             })
-            ->when(isset($input['show_expired']) && $input['show_expired'] == "true",function($q) use ($end_date){
-                $q->where('m.expiry_date','<=',$end_date);
+            ->when(isset($input['show_expired']) && $input['show_expired'] == "true",function($q) use ($start_date,$end_date){
+                $q->whereBetween('m.expiry_date',[$start_date,$end_date]);
             })
             ->orderBy('u.hr_unit_id','asc')
             ->orderBy('m.id','asc')
-            ->get())->groupBy('unit')->map(function($u,$key) use ($end_date){
+            ->get())->groupBy('unit')->map(function($u,$key) use ($start_date,$end_date){
                 $unit = new stdClass;
                 $unit->unit_name = $key;
-                $unit->sub_categories = collect($u)->groupBy('sub_category_name')->map(function($s,$skey) use ($end_date){
+                $unit->sub_categories = collect($u)->groupBy('sub_category_name')->map(function($s,$skey) use ($start_date,$end_date){
                     $scat = new stdClass;
                     $scat->name = $skey;
                     $scat->rowspan = collect($s)->count();
-                    $scat->items = collect($s)->map(function($i) use ($end_date){
+                    $scat->items = collect($s)->map(function($i) use ($start_date,$end_date){
                         
-                        if($i->expiry_date <= $end_date)
+                        if($i->expiry_date >= $start_date && $i->expiry_date <= $end_date)
                         {
                             $i->bg_color = true;
                         }else{

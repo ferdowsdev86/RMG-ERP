@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class FactoryCapacity extends Model
 {
-	protected $table = 'factory_caticity';
+	protected $table = 'factory_capacity';
 	protected $primaryKey = 'id';
     protected $appends = ['month_name'];
     protected $guarded = [];

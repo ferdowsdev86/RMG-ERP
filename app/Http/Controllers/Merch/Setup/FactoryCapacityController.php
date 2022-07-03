@@ -51,11 +51,15 @@ class FactoryCapacityController extends Controller
     {
         DB::beginTransaction();
         try {
-            $capacity = FactoryCapacity::with('unit:hr_unit_id,hr_unit_short_name', 'created_by:id,name')->findOrFail($request->id);
-            $capacity->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());
+            $capacity = FactoryCapacity::with('unit:hr_unit_id,hr_unit_short_name', 'created_by:id,name')->findOrFail($request->id)->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());
 
-            $output = ['status'=>true,'message'=>'Data Has Been Updated Successfully'];
-            $output['value'] = $capacity;
+            if($capacity)
+            {
+                $output = ['status'=>true,'message'=>'Data Has Been Updated Successfully'];
+                $output['value'] = FactoryCapacity::with('unit:hr_unit_id,hr_unit_short_name', 'created_by:id,name')->findOrFail($request->id);
+            }else{
+                $output = ['status'=>false,'message'=>'Failed To Save Data'];
+            }
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

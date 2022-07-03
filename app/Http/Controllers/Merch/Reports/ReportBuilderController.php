@@ -238,14 +238,13 @@ class ReportBuilderController extends Controller
                 }else{
                     $result['unit'] = 'All';
                 }
-
-                if ($input['date_type'] == 'month') {
-                    if ($input['year_month'] != '') {
-                        $year_month = $input['year_month'];
-                        $result['year'] = date('Y', strtotime($year_month));
-                        $result['month'] = date('M', strtotime($year_month));
+                if (isset($input['from_date']) && isset($input['to_date'])) {
+                    if ($input['from_date'] != '' && $input['to_date'] != '') {
+                        $result['from_date'] = date('Y-m-d', strtotime($input['from_date']));
+                        $result['to_date']   = date('Y-m-d', strtotime($input['to_date']));
                     }
                 }
+                
             }
 
             // dd(count($result['total_order']));
@@ -1092,7 +1091,7 @@ class ReportBuilderController extends Controller
     public function shipmentScheduleReport()
     {
 
-        $oracleOrderList = DB::connection('oracle')->table('order_po_info as po')
+        $oracleOrderList = collect(DB::connection('oracle')->table('order_po_info as po')
         ->join('mbm_order as o','po.mbm_order','=','o.mbm_order')
         ->join('style_information as s','o.auto_code', '=', 's.auto_code')
         ->join('byr_info as b', 'o.byr', '=', 'b.byr')
@@ -1119,10 +1118,13 @@ class ReportBuilderController extends Controller
         's.smv',
         's.wsh',
         'o.yr as year',
-        'o.mon as month')->whereNotNull('po.po_nbr')->whereNotNull('po.qty')
-        ->orderByDesc('po.po_gdd')->get();
+        'o.mon as month')
+        ->whereNotNull('po.po_nbr')
+        ->whereNotNull('po.qty')
+        ->whereNull('o.erp_id')
+        ->orderByDesc('po.po_gdd')->get());
 
-        $oracleOrders = collect($oracleOrderList)->whereNotNull('erp_id')->pluck('order_no')->all();
+        // $oracleOrders = collect($oracleOrderList)->whereNotNull('erp_id')->pluck('order_no')->all();
         $erpOrderList = collect(DB::table('mr_purchase_order as a')
             ->select(
                 'e.hr_unit_short_name as unit',
@@ -1171,14 +1173,13 @@ class ReportBuilderController extends Controller
                     ->where('wsh.mr_operation_opr_id', 9)
                     ->where('wsh.opr_type', 2);
             })
-            ->whereNotIn('b.order_code',$oracleOrders)
+            // ->whereNotIn('b.order_code',$oracleOrders)
             ->whereNotNull('a.po_no')->whereNotNull('a.po_qty')
             ->orderByDesc('a.po_ex_fty')
             ->get());
 
 
-        $orderListData = collect($oracleOrderList)->merge($erpOrderList)->sortBy('po_ex_fty');
-
+        $orderListData = $erpOrderList->merge($oracleOrderList)->sortBy('po_ex_fty');
         return $orderListData;
     }
 

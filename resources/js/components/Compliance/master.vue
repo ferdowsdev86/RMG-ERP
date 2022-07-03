@@ -467,7 +467,7 @@
                                             autocomplete="off"
                                         />
                                         <label for="renewal_data"
-                                            >Renewal Data</label
+                                            >Renewal Date</label
                                         >
                                     </div>
                                     <div class="form-group has-float-label">
@@ -480,7 +480,7 @@
                                             autocomplete="off"
                                         />
                                         <label for="expiry_data"
-                                            >Expiry Data</label
+                                            >Expiry Date</label
                                         >
                                     </div>
                                     <div class="form-group has-float-label">
@@ -561,7 +561,7 @@
             <!-- delete modal -->
         </div>
 
-        <div
+        <!-- <div
             class="modal fade"
             id="viewModal2"
             tabindex="-1"
@@ -593,7 +593,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
     </div>
     <!-- /.page-content -->
 </template>
@@ -737,17 +737,17 @@ export default {
     methods: {
         viewData(data) {
             this.dataView = data;
-            console.log(this.dataView);
+            // console.log(this.dataView);
             $("#viewModal2").modal("show");
         },
         onFileChange1(e) {
             this.file1 = e.target.files[0];
-            console.log(this.file1);
+            // console.log(this.file1);
         },
 
         downloadItem(url, label) {
-            console.log(url);
-            alert("hi");
+            // console.log(url);
+            // alert("hi");
 
             axios
                 .get(
@@ -791,7 +791,7 @@ export default {
                     },
                 };
 
-                console.log(this.fields);
+                // console.log(this.fields);
 
                 let formData = new FormData();
                 formData.append("file1", this.file1);
@@ -801,7 +801,7 @@ export default {
                 axios
                     .post("compliance-master", formData, config)
                     .then((response) => {
-                        console.log(response.data);
+                        // console.log(response.data);
                         if (response.data.type === "success") {
                             console.log(response.data.value);
                             this.filteredData.unshift(response.data.value);
@@ -814,7 +814,7 @@ export default {
             }
         },
         editSubCategory(data, k) {
-            console.log(data);
+            // console.log(data);
 
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.unit = data.unit;

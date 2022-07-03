@@ -17605,6 +17605,24 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Category",
   data: function data() {
@@ -17627,10 +17645,10 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios.post('compliance-category', this.fields).then(function (response) {
+        axios.post("compliance-category", this.fields).then(function (response) {
           console.log(response.data);
 
-          if (response.data.type === 'success') {
+          if (response.data.type === "success") {
             //this.filteredData.unshift(response.data.value)
             _this.fields = {
               category_name: "",
@@ -18183,7 +18201,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     moreInformation: function moreInformation(id) {
       var _this4 = this;
 
-      this.master1.item_id = id;
+      this.master1.id = id;
       this.master1.unit = this.fields.unit;
       axios.post("masterData", this.master1).then(function (response) {
         _this4.moreInfo1 = response.data;
@@ -18908,7 +18926,7 @@ __webpack_require__.r(__webpack_exports__);
         "class": "custom-header"
       }, {
         text: "Sub Category",
-        value: "sub_category.sub_category_name",
+        value: "sub_category_name",
         align: "center",
         width: "23%",
         filterable: true,
@@ -19029,9 +19047,10 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editItem: function editItem(data, k) {
+      console.log(data, k);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.name = data.name;
-      this.fieldsEdit.sub_category = data.sub_category_id;
+      this.fieldsEdit.sub_category = parseInt(data.sub_category_id);
       this.fieldsEdit.description = data.description;
       this.fieldsEdit.index = k;
       this.dialog = true;
@@ -19042,17 +19061,20 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.patch("/compliance-item/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.type === "success") {
-            console.log(response.data);
+            // console.log(response.data.value.sub_category);
             var k = _this2.fieldsEdit.index;
+            console.log(_this2.filteredData[k].sub_category_name);
             console.log(response.data.value);
             _this2.filteredData[k].name = response.data.value.name;
-            _this2.filteredData[k].sub_category.sub_category_name = response.data.value.sub_category.sub_category_name;
+            _this2.filteredData[k].id = response.data.value.sub_category_id;
+            _this2.filteredData[k].sub_category_name = response.data.value.sub_category_name;
             _this2.filteredData[k].description = response.data.value.description;
             _this2.fieldsEdit = {
               id: "",
               name: "",
               sub_category: "",
-              description: ""
+              description: "",
+              index: ""
             };
             _this2.dialog = false;
           }
@@ -20347,17 +20369,16 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     viewData: function viewData(data) {
-      this.dataView = data;
-      console.log(this.dataView);
+      this.dataView = data; // console.log(this.dataView);
+
       $("#viewModal2").modal("show");
     },
     onFileChange1: function onFileChange1(e) {
-      this.file1 = e.target.files[0];
-      console.log(this.file1);
+      this.file1 = e.target.files[0]; // console.log(this.file1);
     },
     downloadItem: function downloadItem(url, label) {
-      console.log(url);
-      alert("hi");
+      // console.log(url);
+      // alert("hi");
       axios.get("http://127.0.0.1:8000/storage/fileUploadMasterReport/" + url + ".png", {
         responseType: "blob"
       }).then(function (response) {
@@ -20394,16 +20415,15 @@ __webpack_require__.r(__webpack_exports__);
           headers: {
             "content-type": "multipart/form-data"
           }
-        };
-        console.log(this.fields);
+        }; // console.log(this.fields);
+
         var formData = new FormData();
         formData.append("file1", this.file1);
         formData.append("fields", JSON.stringify(this.fields)); //console.log(formData);
         //axios.post('compliance-master',this.fields)
 
         axios.post("compliance-master", formData, config).then(function (response) {
-          console.log(response.data);
-
+          // console.log(response.data);
           if (response.data.type === "success") {
             console.log(response.data.value);
 
@@ -20419,7 +20439,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editSubCategory: function editSubCategory(data, k) {
-      console.log(data);
+      // console.log(data);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.unit = data.unit;
       this.fieldsEdit.item_id = data.item_id;
@@ -146905,14 +146925,16 @@ var render = function () {
                   }),
                   _vm._v(" "),
                   _c("label", { attrs: { for: "category_name" } }, [
-                    _vm._v(" Category Name "),
+                    _vm._v(
+                      "\n                                Category Name\n                            "
+                    ),
                   ]),
                 ]
               ),
             ]),
             _vm._v(" "),
             _c("div", { staticClass: "col-12" }, [
-              _c("div", { staticClass: "form-group  has-float-label" }, [
+              _c("div", { staticClass: "form-group has-float-label" }, [
                 _c("input", {
                   directives: [
                     {
@@ -146951,42 +146973,36 @@ var render = function () {
             ]),
             _vm._v(" "),
             _c("div", { staticClass: "col-12" }, [
-              _c("div", { staticClass: "form-group  has-float-label" }, [
-                _c("input", {
-                  directives: [
-                    {
-                      name: "model",
-                      rawName: "v-model",
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("v-select", {
+                    attrs: {
+                      options: [
+                        { label: "Active", value: 1 },
+                        { label: "InActive", value: 0 },
+                      ],
+                      autocomplete: "off",
+                      placeholder: "Select Status",
+                      label: "label",
+                      reduce: function (label) {
+                        return label.value
+                      },
+                    },
+                    model: {
                       value: _vm.fields.category_status,
+                      callback: function ($$v) {
+                        _vm.$set(_vm.fields, "category_status", $$v)
+                      },
                       expression: "fields.category_status",
                     },
-                  ],
-                  staticClass: "form-control",
-                  attrs: {
-                    type: "text",
-                    id: "category_status",
-                    placeholder: "Enter Category Status",
-                    autocomplete: "off",
-                  },
-                  domProps: { value: _vm.fields.category_status },
-                  on: {
-                    input: function ($event) {
-                      if ($event.target.composing) {
-                        return
-                      }
-                      _vm.$set(
-                        _vm.fields,
-                        "category_status",
-                        $event.target.value
-                      )
-                    },
-                  },
-                }),
-                _vm._v(" "),
-                _c("label", { attrs: { for: "category_status" } }, [
-                  _vm._v(" Category Status "),
-                ]),
-              ]),
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "status" } }, [_vm._v("Status")]),
+                ],
+                1
+              ),
             ]),
           ]),
           _vm._v(" "),
@@ -146999,7 +147015,7 @@ var render = function () {
               },
               [
                 _c("i", { staticClass: "fa fa-save" }),
-                _vm._v(" Save\n                        "),
+                _vm._v(" Save\n                    "),
               ]
             ),
           ]),
@@ -150686,7 +150702,7 @@ var render = function () {
                                 _c(
                                   "label",
                                   { attrs: { for: "renewal_data" } },
-                                  [_vm._v("Renewal Data")]
+                                  [_vm._v("Renewal Date")]
                                 ),
                               ]
                             ),
@@ -150729,7 +150745,7 @@ var render = function () {
                                 }),
                                 _vm._v(" "),
                                 _c("label", { attrs: { for: "expiry_data" } }, [
-                                  _vm._v("Expiry Data"),
+                                  _vm._v("Expiry Date"),
                                 ]),
                               ]
                             ),
@@ -150938,41 +150954,6 @@ var render = function () {
       ],
       1
     ),
-    _vm._v(" "),
-    _c(
-      "div",
-      {
-        staticClass: "modal fade",
-        attrs: {
-          id: "viewModal2",
-          tabindex: "-1",
-          "aria-labelledby": "viewModal2",
-          "aria-hidden": "true",
-        },
-      },
-      [
-        _c("div", { staticClass: "modal-dialog modal-lg" }, [
-          _c("div", { staticClass: "modal-content border border-primary" }, [
-            _vm._m(1),
-            _vm._v(" "),
-            _c("div", { staticClass: "modal-body" }, [
-              _c("div", { staticClass: "row" }, [
-                _c("div", { staticClass: "col-12" }, [
-                  _c("img", {
-                    attrs: {
-                      src: _vm.dataView,
-                      width: "550px",
-                      height: "500px",
-                      download: "",
-                    },
-                  }),
-                ]),
-              ]),
-            ]),
-          ]),
-        ]),
-      ]
-    ),
   ])
 }
 var staticRenderFns = [
@@ -150982,21 +150963,6 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Master")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "modal-header" }, [
-      _c("button", {
-        staticClass: "btn-close",
-        attrs: {
-          type: "button",
-          "data-bs-dismiss": "modal",
-          "aria-label": "Close",
-        },
-      }),
     ])
   },
 ]

@@ -37,7 +37,7 @@ class MasterController extends Controller
     public function complianceMaster()
     {
         $unit = DB::table("hr_unit")->get();
-        $item = DB::table("compliance_item_models")->get();
+        $item = ComplianceItemModel::get();
         $master_report = ComplianceMasterModel::orderBy("id", "desc")
             ->get();
         $currentDate = date("Y-m-d");
@@ -62,16 +62,23 @@ class MasterController extends Controller
 
     public function complianceItemListSearch(Request $request)
     {
-        $master = ComplianceMasterModel::whereIn('unit',$request->unit)->pluck('item_id');
+        $master = ComplianceMasterModel::whereIn('unit',$request->unit)->get();
 
-        $item = ComplianceItemModel::whereIn("id", $master)->orderBy("id", "desc")->distinct()->get();
+        $item = ComplianceItemModel::get();
 
         $sub_category = collect(ComplianceSubCategoryModel::get());
-        collect($item)->map(function($q) use($sub_category){
+
+        collect($master)->map(function($q) use($sub_category,$item){
+            $iteminfo=$item->where('id',$q->item_id)->first()??null;
+            $q->name=($iteminfo)?$iteminfo->name:null;
+            $q->sub_category_id=($iteminfo)?$iteminfo->sub_category_id:null;
             $q->category=$sub_category->where('id',$q->sub_category_id)->last()->sub_category_name ??null;
             return $q;
         });
-        return $item;
+
+
+
+        return $master;
 
 
     }
@@ -175,12 +182,11 @@ class MasterController extends Controller
 
     public function masterData(Request $request)
     {
-        $master = ComplianceMasterModel::where("item_id", $request->item_id)
+        $master = ComplianceMasterModel::where("id", $request->id)
             ->when(!empty($request->unit), function ($query) use ($request) {
                 return $query->whereIn('unit', $request->unit);
             })
             ->distinct()->get();
-
         $item_ids=$master->pluck('item_id');
 
         $item = ComplianceItemModel::whereIn('id',$item_ids)->get();

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB, Cache,Validator;
 use App\Models\Compliance\ComplianceItemModel;
+use App\Models\Compliance\ComplianceSubCategoryModel;
+
 
 class ItemController extends Controller
 {
@@ -21,8 +23,12 @@ class ItemController extends Controller
 
     public function complianceItem()
     {
-        $subcategory = collect(compliance_sub_category_by_id())->values();
-        $item = ComplianceItemModel::with('sub_category')->orderBy('id', 'desc')->get();
+        $subcategory = ComplianceSubCategoryModel::get();
+        $item = ComplianceItemModel::orderBy('id', 'desc')->get();
+        $item->map(function($q) use($subcategory){
+            $q->sub_category_name=$subcategory->where('id',$q->sub_category_id)->first()->sub_category_name??null;
+            return $q;
+        });
         return view('compliance.item',compact('subcategory','item'));
     }
 
@@ -61,19 +67,20 @@ class ItemController extends Controller
         }else{
             $check_item_code = ComplianceItemModel::where('name',$request->name)->where('sub_category_id',$request->sub_category)->first();
             if($check_item_code){
-                $data['message'][] = 'Item Name Already exist!';
+                $data['message'][] = 'This Sub Category, Item Name Already exist!';
                 return $data;
             }
         }
 
        /// $totalAlternateName = count($input['alternative_name']);
+       DB::beginTransaction();
         try {
 
-            $check = ComplianceItemModel::checkUniqueItem($input);
-            if($check == true){
-                $data['message'] = "Item Already Exists";
-                return $data;
-            }
+            // $check = ComplianceItemModel::checkUniqueItem($input);
+            // if($check == true){
+            //     $data['message'] = "Item Already Exists";
+            //     return $data;
+            // }
 
            // $sub_cat_list = store_sub_category_by_id();
             //$sub_cat_name = substr(collect($sub_cat_list)->where('id',$request->sub_category)->pluck('name')->toArray()[0], 0, 2);
@@ -104,9 +111,15 @@ class ItemController extends Controller
             Cache::forget('store_item_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            $data['value'] = ComplianceItemModel::with('sub_category')->findOrFail($item->id);
+            $subcategory = DB::table('compliance_sub_category_models')->get();
+            $item->sub_category_name=$subcategory->where('id',$item->sub_category_id)->first()->sub_category_name??null;
+            $data['value'] = $item;
+            DB::commit();
+
             return response($data);
         } catch (\Exception $e) {
+            DB::rollback();
+
             $data['message'] = $e->getMessage();
             return response($data);
         }
@@ -158,7 +171,7 @@ class ItemController extends Controller
         }else{
             $check_item_code = ComplianceItemModel::where('id', '!=' , $id)->where('name',$request->name)->where('sub_category_id',$request->sub_category)->first();
             if($check_item_code){
-                $data['message'][] = 'Item Name Already exist!';
+                $data['message'][] = 'This SubCategory, Item Name Already exist!';
                 return $data;
             }
         }
@@ -171,10 +184,12 @@ class ItemController extends Controller
             $item->save();
 
             $this->logFileWrite("Item Updated", $id);
-            Cache::forget('store_item_by_id');
+            // Cache::forget('store_item_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';
-            $data['value'] = ComplianceItemModel::with('sub_category')->findOrFail($item->id);
+            $subcategory = DB::table('compliance_sub_category_models')->get();
+            $item->sub_category_name=$subcategory->where('id',$item->sub_category_id)->first()->sub_category_name??null;
+            $data['value'] = $item;
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

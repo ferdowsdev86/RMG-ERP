@@ -600,7 +600,7 @@ export default {
                 },
                 {
                     text: "Sub Category",
-                    value: "sub_category.sub_category_name",
+                    value: "sub_category_name",
                     align: "center",
                     width: "23%",
                     filterable: true,
@@ -722,9 +722,10 @@ export default {
             }
         },
         editItem(data, k) {
+            console.log(data,k);
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.name = data.name;
-            this.fieldsEdit.sub_category = data.sub_category_id;
+            this.fieldsEdit.sub_category = parseInt(data.sub_category_id);
             this.fieldsEdit.description = data.description;
 
             this.fieldsEdit.index = k;
@@ -740,15 +741,17 @@ export default {
 
                     .then((response) => {
                         if (response.data.type === "success") {
-                            console.log(response.data);
+                            // console.log(response.data.value.sub_category);
                             var k = this.fieldsEdit.index;
+                        console.log(this.filteredData[k].sub_category_name);
+
                             console.log(response.data.value);
                             this.filteredData[k].name =
                                 response.data.value.name;
-                            this.filteredData[
-                                k
-                            ].sub_category.sub_category_name =
-                                response.data.value.sub_category.sub_category_name;
+                            this.filteredData[k].id =
+                                response.data.value.sub_category_id;
+                            this.filteredData[k].sub_category_name =
+                                response.data.value.sub_category_name;
 
                             this.filteredData[k].description =
                                 response.data.value.description;
@@ -757,6 +760,7 @@ export default {
                                 name: "",
                                 sub_category: "",
                                 description: "",
+                                index:""
                             };
                             this.dialog = false;
                         }

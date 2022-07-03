@@ -152,11 +152,11 @@ class SubCategoryController extends Controller
                 "id",
                 "!=",
                 $id
-            )
+            )->where('category_id',$request->category)
                 ->where("sub_category_name", $request->sub_category_name)
                 ->first();
             if ($check_sub_category_name) {
-                $data["message"][] = "Sub Category Name Already exist!";
+                $data["message"][] = "This Category, Sub Category Name Already exist!";
                 return $data;
             }
         }

@@ -37118,6 +37118,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
@@ -37150,7 +37151,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         to_date: ''
       },
       reportShow: false,
-      reportTypes: ['Item', 'Machine']
+      reportTypes: ['Item', 'Machine', 'Receive']
     };
   },
   props: ["attributes"],
@@ -37305,6 +37306,137 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Adv-Filter-Report",
@@ -37327,7 +37459,8 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['fields'],
-  computed: {// columnSequence(){
+  computed: {
+    // columnSequence(){
     //     $('.app-loader').hide();
     //     return _.orderBy(this.fields.columns, 'sl', 'asc');
     // },
@@ -37366,7 +37499,10 @@ __webpack_require__.r(__webpack_exports__);
     //     } catch (error) {
     //         console.log(error)
     //     }
-    // }
+    // },
+    reportName: function reportName() {
+      return this.fields.report_type.replace(/(?:_)/g, " ");
+    }
   },
   methods: {
     reportPreview: function reportPreview() {
@@ -37377,7 +37513,7 @@ __webpack_require__.r(__webpack_exports__);
       self.fields["export"] = '';
       self.reportShow = true;
       self.loader = true;
-      axios.get('/store/reports/consumption-report', {
+      axios.get('/store/reports/builder/get-report', {
         params: self.fields
       }).then(function (response) {
         self.resultData = [];
@@ -37386,12 +37522,17 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type === 'success') {
           setTimeout(function () {
             // self.resultData = response.data.data.slice(0, self.dataLimit);
+            // console.log(response.data);
             self.getData = response.data.data;
             self.resultData = response.data.data.summery;
-            console.log(self.resultData);
+            self.urldata = response.data.url_data;
+            console.log(self.urldata);
             self.loader = false;
             self.dataCount = self.dataLimit; // self.availableColumnChagne();
           }, 1000);
+          setTimeout(function () {
+            return $('[data-toggle="tooltip"]').tooltip();
+          }, 1500);
         } else {
           self.loader = false;
           $.notify(response.data.message, response.data.type);
@@ -37447,6 +37588,22 @@ __webpack_require__.r(__webpack_exports__);
       // }else{
       //     console.log('No data found!')
       // } 
+    },
+    printFunction: function printFunction() {
+      var printWindow = window.open("", "PRINT", "height=600,width=800");
+      printWindow.document.write("<html><head><title>" + document.title + "</title>");
+      printWindow.document.write("</head><body >"); //   printWindow.document.write("<h1 style='text-align:center;'>" + document.title + "</h1>");
+      // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
+
+      printWindow.document.write(document.getElementById("printarea").innerHTML);
+      printWindow.document.write("</body></html>");
+      printWindow.document.close(); // IE >= 10
+
+      printWindow.focus(); //  IE >= 10*/
+
+      printWindow.print();
+      printWindow.close();
+      return true;
     }
   },
   mounted: function mounted() {
@@ -186177,6 +186334,56 @@ var render = function () {
               _c("div", { staticClass: "col" }, [
                 _c(
                   "div",
+                  {
+                    staticClass:
+                      "form-group has-float-label select-search-group",
+                  },
+                  [
+                    _c(
+                      "v-select",
+                      {
+                        attrs: {
+                          options: _vm.reportTypes,
+                          label: "type",
+                          placeholder: "Select Type",
+                        },
+                        on: { input: _vm.reportTypeChange },
+                        model: {
+                          value: _vm.fields.report_type,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.fields, "report_type", $$v)
+                          },
+                          expression: "fields.report_type",
+                        },
+                      },
+                      [
+                        [
+                          _c(
+                            "div",
+                            {
+                              staticStyle: {
+                                display: "flex",
+                                "align-items": "baseline",
+                              },
+                            },
+                            [_c("p", [_vm._v(_vm._s(_vm.reportTypes))])]
+                          ),
+                        ],
+                      ],
+                      2
+                    ),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "reportType" } }, [
+                      _vm._v("Report Type"),
+                    ]),
+                  ],
+                  1
+                ),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "col" }, [
+                _c(
+                  "div",
                   { staticClass: "form-group has-float-label has-required" },
                   [
                     _c("input", {
@@ -186257,56 +186464,6 @@ var render = function () {
               _c("div", { staticClass: "col" }, [
                 _c(
                   "div",
-                  {
-                    staticClass:
-                      "form-group has-float-label select-search-group",
-                  },
-                  [
-                    _c(
-                      "v-select",
-                      {
-                        attrs: {
-                          options: _vm.reportTypes,
-                          label: "type",
-                          placeholder: "Select Type",
-                        },
-                        on: { input: _vm.reportTypeChange },
-                        model: {
-                          value: _vm.fields.report_type,
-                          callback: function ($$v) {
-                            _vm.$set(_vm.fields, "report_type", $$v)
-                          },
-                          expression: "fields.report_type",
-                        },
-                      },
-                      [
-                        [
-                          _c(
-                            "div",
-                            {
-                              staticStyle: {
-                                display: "flex",
-                                "align-items": "baseline",
-                              },
-                            },
-                            [_c("p", [_vm._v(_vm._s(_vm.reportTypes))])]
-                          ),
-                        ],
-                      ],
-                      2
-                    ),
-                    _vm._v(" "),
-                    _c("label", { attrs: { for: "reportType" } }, [
-                      _vm._v("Report Type"),
-                    ]),
-                  ],
-                  1
-                ),
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col" }, [
-                _c(
-                  "div",
                   { staticClass: "form-group pull-right" },
                   [
                     _c(
@@ -186376,275 +186533,261 @@ var render = function () {
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
   return _c("div", [
-    _vm.loader
-      ? _c("div", { staticClass: "row" }, [_vm._m(0)])
-      : _c("div", { staticClass: "row" }, [
-          _c("div", { staticClass: "col-sm-12" }, [
-            _c("div", { staticClass: "panel" }, [
-              _c(
-                "div",
-                { staticClass: "panel-body", attrs: { id: "report-section" } },
-                [
-                  _c("div", { staticClass: "headline" }, [
-                    _c("div", { staticClass: "row" }, [
-                      _c("div", {
-                        staticClass: "col-sm-3",
-                        staticStyle: { width: "25%", float: "left" },
-                      }),
-                      _vm._v(" "),
+    _vm.fields.report_type === "Machine"
+      ? _c("div", [
+          _vm.loader
+            ? _c("div", { staticClass: "row" }, [_vm._m(0)])
+            : _c("div", { staticClass: "row" }, [
+                _c(
+                  "div",
+                  { staticClass: "col-sm-12", attrs: { id: "printarea" } },
+                  [
+                    _c("div", { staticClass: "panel" }, [
                       _c(
                         "div",
                         {
-                          staticClass: "col-sm-6",
-                          staticStyle: { width: "50%", float: "left" },
+                          staticClass: "panel-body",
+                          attrs: { id: "report-section" },
                         },
                         [
-                          _c(
-                            "h4",
-                            {
-                              staticStyle: {
-                                margin: "4px 10px",
-                                "font-weight": "bold",
-                                "text-align": "center",
-                                "text-transform": "capitalize",
-                              },
-                            },
-                            [
-                              _vm._v(
-                                _vm._s(_vm.fields.report_type) +
-                                  " Wise Consumption Report "
-                              ),
-                            ]
-                          ),
-                          _vm._v(" "),
-                          _c(
-                            "h5",
-                            {
-                              staticStyle: {
-                                "text-align": "center",
-                                margin: "4px 10px",
-                                "font-weight": "500",
-                              },
-                            },
-                            [
-                              _vm._v(
-                                "\n                                    " +
-                                  _vm._s(_vm.fields.from_date) +
-                                  " To " +
-                                  _vm._s(_vm.fields.to_date) +
-                                  "\n                                "
-                              ),
-                            ]
-                          ),
-                        ]
-                      ),
-                      _vm._v(" "),
-                      _c("div", {
-                        staticClass: "col-sm-3",
-                        staticStyle: { width: "25%", float: "left" },
-                      }),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c(
-                    "div",
-                    {
-                      staticClass: "report-section-fixed",
-                      on: { scroll: _vm.onScroll },
-                    },
-                    [
-                      _c(
-                        "table",
-                        {
-                          staticClass:
-                            "table table-bordered table-hover table-head",
-                          staticStyle: {
-                            width: "100%",
-                            border: "0 !important",
-                            "margin-bottom": "0",
-                            "font-size": "14px",
-                            "text-align": "left",
-                          },
-                          attrs: { border: "1", cellpadding: "5" },
-                        },
-                        [
-                          _c("thead", [
-                            _c("tr", [
+                          _c("div", { staticClass: "headline" }, [
+                            _c("div", { staticClass: "row" }, [
                               _c(
-                                "th",
+                                "div",
                                 {
-                                  staticClass: "center",
-                                  attrs: { width: "2%" },
+                                  staticClass: "col-sm-3",
+                                  staticStyle: { width: "25%", float: "left" },
                                 },
-                                [_vm._v("SL")]
+                                [
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-xs btn-primary hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        type: "button",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Print Report",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.printFunction()
+                                        },
+                                      },
+                                    },
+                                    [_c("i", { staticClass: "las la-print" })]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "a",
+                                    {
+                                      staticClass:
+                                        "btn btn-xs btn-success hidden-print",
+                                      attrs: {
+                                        href: _vm.urldata,
+                                        target: "_blank",
+                                        id: "excel",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Excel Download",
+                                      },
+                                    },
+                                    [
+                                      _c("i", {
+                                        staticClass: "fa fa-file-excel-o",
+                                      }),
+                                    ]
+                                  ),
+                                ]
                               ),
                               _vm._v(" "),
-                              _vm.fields.report_type == "Machine"
-                                ? _c(
-                                    "th",
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-6",
+                                  staticStyle: { width: "50%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "h4",
                                     {
-                                      staticClass: "center",
-                                      attrs: { width: "35%" },
+                                      staticStyle: {
+                                        margin: "4px 10px",
+                                        "font-weight": "bold",
+                                        "text-align": "center",
+                                        "text-transform": "capitalize",
+                                      },
                                     },
-                                    [_vm._v("Machine")]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _c("th", { staticClass: "center" }, [
-                                _vm._v("Item"),
-                              ]),
-                              _vm._v(" "),
-                              _vm.fields.report_type == "Machine"
-                                ? _c("th", { staticClass: "center" }, [
-                                    _vm._v("Unit"),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.fields.report_type == "Machine"
-                                ? _c("th", { staticClass: "center" }, [
-                                    _vm._v("Qty"),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.fields.report_type == "Item"
-                                ? _c(
-                                    "th",
+                                    [
+                                      _vm._v(
+                                        "\n                      " +
+                                          _vm._s(_vm.reportName) +
+                                          "  Wise Consumption Report\n                    "
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "h5",
                                     {
-                                      staticClass: "center",
-                                      attrs: { width: "20%" },
+                                      staticStyle: {
+                                        "text-align": "center",
+                                        margin: "4px 10px",
+                                        "font-weight": "500",
+                                      },
                                     },
-                                    [_vm._v("UOM")]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.fields.report_type == "Item"
-                                ? _c(
-                                    "th",
-                                    {
-                                      staticClass: "center",
-                                      attrs: { width: "20%" },
-                                    },
-                                    [_vm._v("Rate")]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.fields.report_type == "Item"
-                                ? _c(
-                                    "th",
-                                    {
-                                      staticClass: "center",
-                                      attrs: { width: "20%" },
-                                    },
-                                    [_vm._v("Value")]
-                                  )
-                                : _vm._e(),
+                                    [
+                                      _vm._v(
+                                        "\n                        " +
+                                          _vm._s(_vm.fields.from_date) +
+                                          " To " +
+                                          _vm._s(_vm.fields.to_date) +
+                                          "\n                    "
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              ),
                             ]),
                           ]),
                           _vm._v(" "),
+                          _c("br"),
+                          _vm._v(" "),
                           _c(
-                            "tbody",
+                            "div",
+                            {
+                              staticClass: "report-section-fixed",
+                              on: { scroll: _vm.onScroll },
+                            },
                             [
-                              _vm.fields.report_type == "Item"
-                                ? _vm._l(_vm.resultData, function (item, k) {
-                                    return _c("tr", { key: k }, [
-                                      _vm.fields.report_type == "Item"
-                                        ? _c("td", { staticClass: "center" }, [
-                                            _vm._v(_vm._s(k + 1)),
+                              _c(
+                                "table",
+                                {
+                                  staticClass:
+                                    "table table-bordered table-hover table-head",
+                                  staticStyle: {
+                                    width: "100%",
+                                    border: "0 !important",
+                                    "margin-bottom": "0",
+                                    "font-size": "14px",
+                                    "text-align": "left",
+                                  },
+                                  attrs: { border: "1", cellpadding: "5" },
+                                },
+                                [
+                                  _c("thead", [
+                                    _c("tr", [
+                                      _c(
+                                        "th",
+                                        {
+                                          staticClass: "center",
+                                          attrs: { width: "2%" },
+                                        },
+                                        [_vm._v("SL")]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "th",
+                                        {
+                                          staticClass: "center",
+                                          attrs: { width: "35%" },
+                                        },
+                                        [_vm._v("Machine")]
+                                      ),
+                                      _vm._v(" "),
+                                      _vm.fields.report_type == "Machine"
+                                        ? _c("th", { staticClass: "center" }, [
+                                            _vm._v("Item"),
                                           ])
                                         : _vm._e(),
                                       _vm._v(" "),
-                                      _vm.fields.report_type == "Item"
-                                        ? _c("td", { staticClass: "center" }, [
-                                            _vm._v(_vm._s(item.item_name)),
+                                      _vm.fields.report_type == "Machine"
+                                        ? _c("th", { staticClass: "center" }, [
+                                            _vm._v("Unit"),
                                           ])
                                         : _vm._e(),
                                       _vm._v(" "),
-                                      _vm.fields.report_type == "Item"
-                                        ? _c("td", { staticClass: "center" }, [
-                                            _vm._v(_vm._s(item.uom_name)),
+                                      _vm.fields.report_type == "Machine"
+                                        ? _c("th", { staticClass: "center" }, [
+                                            _vm._v("Qty"),
                                           ])
                                         : _vm._e(),
-                                      _vm._v(" "),
-                                      _vm.fields.report_type == "Item"
-                                        ? _c("td", { staticClass: "center" }, [
-                                            _vm._v(
-                                              _vm._s(item.item_price) + " "
-                                            ),
-                                          ])
-                                        : _vm._e(),
-                                      _vm._v(" "),
-                                      _vm.fields.report_type == "Item"
-                                        ? _c("td", { staticClass: "center" }, [
-                                            _vm._v(_vm._s(item.total_price)),
-                                          ])
-                                        : _vm._e(),
-                                    ])
-                                  })
-                                : [
-                                    _vm._l(
-                                      _vm.resultData,
-                                      function (machine, k) {
-                                        return _vm._l(
-                                          machine.items,
-                                          function (item, index) {
-                                            return _c(
-                                              "tr",
-                                              { key: machine.id },
-                                              [
-                                                index == 0 &&
-                                                _vm.fields.report_type ==
-                                                  "Machine"
-                                                  ? _c(
-                                                      "td",
-                                                      {
-                                                        attrs: {
-                                                          rowspan:
-                                                            machine.items
-                                                              .length == 0
-                                                              ? 1
-                                                              : machine.items
-                                                                  .length,
-                                                        },
-                                                      },
-                                                      [_vm._v(_vm._s(k + 1))]
-                                                    )
-                                                  : _vm._e(),
-                                                _vm._v(" "),
-                                                index == 0 &&
-                                                _vm.fields.report_type ==
-                                                  "Machine"
-                                                  ? _c(
-                                                      "td",
-                                                      {
-                                                        staticClass: "center",
-                                                        attrs: {
-                                                          rowspan:
-                                                            machine.items
-                                                              .length == 0
-                                                              ? 1
-                                                              : machine.items
-                                                                  .length,
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "\n                                                    " +
-                                                            _vm._s(
-                                                              machine.machine_name
-                                                            ) +
-                                                            " - " +
-                                                            _vm._s(
-                                                              machine.machine_no
-                                                            ) +
-                                                            "\n                                                "
-                                                        ),
-                                                      ]
-                                                    )
-                                                  : _vm._e(),
-                                                _vm._v(" "),
-                                                _vm.fields.report_type ==
-                                                "Machine"
-                                                  ? _c(
+                                    ]),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c(
+                                    "tbody",
+                                    [
+                                      [
+                                        _vm._l(
+                                          _vm.resultData,
+                                          function (machine, k) {
+                                            return _vm._l(
+                                              machine.items,
+                                              function (item, index) {
+                                                return _c(
+                                                  "tr",
+                                                  { key: machine.id },
+                                                  [
+                                                    index == 0
+                                                      ? _c(
+                                                          "td",
+                                                          {
+                                                            attrs: {
+                                                              rowspan:
+                                                                machine.items
+                                                                  .length == 0
+                                                                  ? 1
+                                                                  : machine
+                                                                      .items
+                                                                      .length,
+                                                            },
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(k + 1)
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                    _vm._v(" "),
+                                                    index == 0
+                                                      ? _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "center",
+                                                            attrs: {
+                                                              rowspan:
+                                                                machine.items
+                                                                  .length == 0
+                                                                  ? 1
+                                                                  : machine
+                                                                      .items
+                                                                      .length,
+                                                            },
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              "\n                                                    " +
+                                                                _vm._s(
+                                                                  machine.machine_name
+                                                                ) +
+                                                                " - " +
+                                                                _vm._s(
+                                                                  machine.machine_no
+                                                                ) +
+                                                                "\n                                                "
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                    _vm._v(" "),
+                                                    _c(
                                                       "td",
                                                       { staticClass: "center" },
                                                       [
@@ -186652,12 +186795,9 @@ var render = function () {
                                                           _vm._s(item.item_name)
                                                         ),
                                                       ]
-                                                    )
-                                                  : _vm._e(),
-                                                _vm._v(" "),
-                                                _vm.fields.report_type ==
-                                                "Machine"
-                                                  ? _c(
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
                                                       "td",
                                                       { staticClass: "center" },
                                                       [
@@ -186665,36 +186805,227 @@ var render = function () {
                                                           _vm._s(item.uom_name)
                                                         ),
                                                       ]
-                                                    )
-                                                  : _vm._e(),
-                                                _vm._v(" "),
-                                                _vm.fields.report_type ==
-                                                "Machine"
-                                                  ? _c(
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
                                                       "td",
                                                       { staticClass: "center" },
                                                       [_vm._v(_vm._s(item.qty))]
-                                                    )
-                                                  : _vm._e(),
-                                              ]
+                                                    ),
+                                                  ]
+                                                )
+                                              }
                                             )
                                           }
-                                        )
-                                      }
-                                    ),
-                                  ],
-                            ],
-                            2
+                                        ),
+                                      ],
+                                    ],
+                                    2
+                                  ),
+                                ]
+                              ),
+                            ]
                           ),
                         ]
                       ),
-                    ]
-                  ),
-                ]
-              ),
-            ]),
-          ]),
-        ]),
+                    ]),
+                  ]
+                ),
+              ]),
+        ])
+      : _vm.fields.report_type === "Item"
+      ? _c("div", [
+          _vm.loader
+            ? _c("div", { staticClass: "row" }, [_vm._m(1)])
+            : _c("div", { staticClass: "row" }, [
+                _c(
+                  "div",
+                  { staticClass: "col-sm-12", attrs: { id: "printarea" } },
+                  [
+                    _c("div", { staticClass: "panel" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "panel-body",
+                          attrs: { id: "report-section" },
+                        },
+                        [
+                          _c("div", { staticClass: "headline" }, [
+                            _c("div", { staticClass: "row" }, [
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-3",
+                                  staticStyle: { width: "25%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-xs btn-primary hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        type: "button",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Print Report",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.printFunction()
+                                        },
+                                      },
+                                    },
+                                    [_c("i", { staticClass: "las la-print" })]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "a",
+                                    {
+                                      staticClass:
+                                        "btn btn-xs btn-success hidden-print",
+                                      attrs: {
+                                        href: _vm.urldata,
+                                        target: "_blank",
+                                        id: "excel",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Excel Download",
+                                      },
+                                    },
+                                    [
+                                      _c("i", {
+                                        staticClass: "fa fa-file-excel-o",
+                                      }),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-6",
+                                  staticStyle: { width: "50%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "h4",
+                                    {
+                                      staticStyle: {
+                                        margin: "4px 10px",
+                                        "font-weight": "bold",
+                                        "text-align": "center",
+                                        "text-transform": "capitalize",
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                      " +
+                                          _vm._s(_vm.reportName) +
+                                          "  Wise Consumption Report\n                    "
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "h5",
+                                    {
+                                      staticStyle: {
+                                        "text-align": "center",
+                                        margin: "4px 10px",
+                                        "font-weight": "500",
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                        " +
+                                          _vm._s(_vm.fields.from_date) +
+                                          " To " +
+                                          _vm._s(_vm.fields.to_date) +
+                                          "\n                    "
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("br"),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass: "report-section-fixed",
+                              on: { scroll: _vm.onScroll },
+                            },
+                            [
+                              _c(
+                                "table",
+                                {
+                                  staticClass:
+                                    "table table-bordered table-hover table-head",
+                                  staticStyle: {
+                                    width: "100%",
+                                    border: "0 !important",
+                                    "margin-bottom": "0",
+                                    "font-size": "14px",
+                                    "text-align": "left",
+                                  },
+                                  attrs: { border: "1", cellpadding: "5" },
+                                },
+                                [
+                                  _vm._m(2),
+                                  _vm._v(" "),
+                                  _c(
+                                    "tbody",
+                                    _vm._l(_vm.resultData, function (item, k) {
+                                      return _c("tr", { key: k }, [
+                                        _c("td", { staticClass: "center" }, [
+                                          _vm._v(_vm._s(k + 1)),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "center" }, [
+                                          _vm._v(_vm._s(item.item_name)),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "center" }, [
+                                          _vm._v(_vm._s(item.uom_name)),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "center" }, [
+                                          _vm._v(_vm._s(item.item_price) + " "),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "center" }, [
+                                          _vm._v(
+                                            _vm._s(
+                                              parseFloat(
+                                                item.total_price
+                                              ).toFixed(2)
+                                            )
+                                          ),
+                                        ]),
+                                      ])
+                                    }),
+                                    0
+                                  ),
+                                ]
+                              ),
+                            ]
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]
+                ),
+              ]),
+        ])
+      : _vm._e(),
   ])
 }
 var staticRenderFns = [
@@ -186709,14 +187040,73 @@ var staticRenderFns = [
             _c("div", { staticClass: "animationLoading" }, [
               _c("div", { attrs: { id: "container-loader" } }, [
                 _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
                 _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
                 _c("div", { attrs: { id: "three" } }),
               ]),
+              _vm._v(" "),
               _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
               _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
               _c("div", { attrs: { id: "six" } }),
             ]),
           ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", [
+        _c("th", { staticClass: "center", attrs: { width: "2%" } }, [
+          _vm._v("SL"),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "center" }, [_vm._v("Item")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "center", attrs: { width: "20%" } }, [
+          _vm._v("UOM"),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "center", attrs: { width: "20%" } }, [
+          _vm._v("Rate"),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "center", attrs: { width: "20%" } }, [
+          _vm._v("Value"),
         ]),
       ]),
     ])
@@ -273188,7 +273578,7 @@ Vue.component('store-issue-pending-list', __webpack_require__(/*! ./../component
 Vue.component('store-recieve', __webpack_require__(/*! ./../components/Store/StoreRecieve.vue */ "./resources/js/components/Store/StoreRecieve.vue")["default"]);
 Vue.component('store-recieve-list', __webpack_require__(/*! ./../components/Store/StoreReceiveList.vue */ "./resources/js/components/Store/StoreReceiveList.vue")["default"]);
 Vue.component('store-stock-list', __webpack_require__(/*! ./../components/Store/StoreStockList.vue */ "./resources/js/components/Store/StoreStockList.vue")["default"]);
-Vue.component('store-consumption-report', __webpack_require__(/*! ./../components/Store/Reports/Index.vue */ "./resources/js/components/Store/Reports/Index.vue")["default"]);
+Vue.component('store-report', __webpack_require__(/*! ./../components/Store/Reports/Index.vue */ "./resources/js/components/Store/Reports/Index.vue")["default"]);
 Vue.component('store-recieve-show', __webpack_require__(/*! ./../components/Store/Receive/StoreReceiveShow.vue */ "./resources/js/components/Store/Receive/StoreReceiveShow.vue")["default"]);
 Vue.component('store-issue-show', __webpack_require__(/*! ./../components/Store/Issue/StoreIssueShow.vue */ "./resources/js/components/Store/Issue/StoreIssueShow.vue")["default"]);
 Vue.component('store-requisition-show', __webpack_require__(/*! ./../components/Store/Requisition/StoreRequisitonShow.vue */ "./resources/js/components/Store/Requisition/StoreRequisitonShow.vue")["default"]);

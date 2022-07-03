@@ -1,82 +1,213 @@
 <template> 
     <div>
-        <div class="row" v-if="loader">
+        <!-- Start :: Machine Wise Consumption Report -->
+        <div v-if="fields.report_type === 'Machine'">
+          <div class="row" v-if="loader">
             <div class="col">
-                <div class="panel">
-                    <div class="panel-body pt-5">
-                        <div class="pageload report-section-fixed">
-                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
-                        </div>
+              <div class="panel">
+                <div class="panel-body pt-5">
+                  <div class="pageload report-section-fixed">
+                    <div class="animationLoading">
+                      <div id="container-loader">
+                        <div id="one"></div>
+                        <div id="two"></div>
+                        <div id="three"></div>
+                      </div>
+                      <div id="four"></div>
+                      <div id="five"></div>
+                      <div id="six"></div>
                     </div>
+                  </div>
                 </div>
+              </div>
             </div>
-        </div>
-        <div v-else class="row">
-            
-            <div class="col-sm-12">
-                <div class="panel">
-                    <div class="panel-body" id="report-section">
-                        <div class="headline">
-                            <div class="row">
-                                <div class="col-sm-3" style="width: 25%; float:left">
-                                    
-                                </div>
-                                <div class="col-sm-6" style="width: 50%; float:left">
-                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ fields.report_type }} Wise Consumption Report </h4>
-                                    <h5 style="text-align: center; margin:4px 10px;font-weight: 500;">
-                                        {{ fields.from_date }} To {{ fields.to_date }}
-                                    </h5>
-                                    
-                                </div>
-                                <div class="col-sm-3" style="width: 25%; float:left"></div>
-                            </div>
-                        </div>
-                        
-                        <div class="report-section-fixed" v-on:scroll="onScroll">
+          </div>
+          <div v-else class="row">
+            <div class="col-sm-12" id="printarea">
+              <div class="panel">
+                <div class="panel-body" id="report-section">
+                  <div class="headline">
+                    <div class="row">
+                      <div class="col-sm-3" style="width: 25%; float: left">
+                        <button
+                          type="button"
+                          class="btn btn-xs btn-primary hidden-print"
+                          @click="printFunction()"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Print Report"
+                          style="font-size: 14px"
+                        >
+                          <i class="las la-print"></i>
+                        </button>
+                        <a
+                          :href="urldata"
+                          target="_blank"
+                          class="btn btn-xs btn-success hidden-print"
+                          id="excel"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Excel Download"
+                          ><i class="fa fa-file-excel-o"></i>
+                        </a>
+                    
+                      </div>
+                      <div class="col-sm-6" style="width: 50%; float: left">
+                        <h4
+                          style="
+                            margin: 4px 10px;
+                            font-weight: bold;
+                            text-align: center;
+                            text-transform: capitalize;
+                          "
+                        >
+                          {{ reportName }}  Wise Consumption Report
+                        </h4>
+                        <h5 style="text-align: center; margin:4px 10px;font-weight: 500;">
+                            {{ fields.from_date }} To {{ fields.to_date }}
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                  <br>
+                  <div class="report-section-fixed" v-on:scroll="onScroll">
                             <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
                                 <thead>
                                     <tr>
                                       <th class="center" width="2%">SL</th>
-                                      <th class="center" width="35%" v-if="fields.report_type == 'Machine'">Machine</th>
-                                      <th class="center">Item</th>
+                                      <th class="center" width="35%" >Machine</th>
+                                      <th class="center" v-if="fields.report_type == 'Machine'">Item</th>
                                       <th class="center" v-if="fields.report_type == 'Machine'">Unit</th>
-                                      <th class="center" v-if="fields.report_type == 'Machine'">Qty</th>
-                                      <!-- <th class="center" width="20%" v-if="fields.report_type == 'Machine'">Consumption</th> -->
-                                      <th v-if="fields.report_type == 'Item'" class="center" width="20%">UOM</th>
-                                      <th v-if="fields.report_type == 'Item'" class="center" width="20%">Rate</th>
-                                      <th v-if="fields.report_type == 'Item'" class="center" width="20%">Value</th>
+                                      <th class="center" v-if="fields.report_type == 'Machine'">Qty</th>                                      
                                     </tr>
                                 </thead>
                                 <tbody>  
-                                    <template v-if="fields.report_type == 'Item'">
-                                        <tr v-for="(item,k) in resultData" :key="k">
-                                            <td class="center" v-if="fields.report_type == 'Item'">{{ k+1 }}</td>
-                                            <td class="center" v-if="fields.report_type == 'Item'" >{{item.item_name}}</td>
-                                            <td v-if="fields.report_type == 'Item'" class="center" >{{item.uom_name}}</td>
-                                            <td v-if="fields.report_type == 'Item'" class="center" >{{item.item_price}} </td>
-                                            <td v-if="fields.report_type == 'Item'" class="center" >{{item.total_price}}</td>
-                                        </tr>
-                                    </template>
-                                    <template v-else>
+                                    
+                                    <template >
                                         <template  v-for="(machine,k) in resultData">
                                                 <tr v-for="(item,index) in machine.items" :key="machine.id">
-                                                    <td v-if="index == 0 && fields.report_type == 'Machine'" :rowspan="machine.items.length == 0 ? 1 : machine.items.length">{{ k+1 }}</td>
-                                                    <td v-if="index == 0 && fields.report_type == 'Machine'" :rowspan="machine.items.length == 0 ? 1 : machine.items.length" class="center" >
+                                                    <td v-if="index == 0 " :rowspan="machine.items.length == 0 ? 1 : machine.items.length">{{ k+1 }}</td>
+                                                    <td v-if="index == 0 " :rowspan="machine.items.length == 0 ? 1 : machine.items.length" class="center" >
                                                         {{machine.machine_name}} - {{machine.machine_no}}
                                                     </td>
-                                                    <td class="center"  v-if="fields.report_type == 'Machine'">{{item.item_name}}</td>
-                                                    <td class="center"  v-if="fields.report_type == 'Machine'">{{item.uom_name}}</td>
-                                                    <td class="center"  v-if="fields.report_type == 'Machine'">{{item.qty}}</td>
+                                                    <td class="center">{{item.item_name}}</td>
+                                                    <td class="center">{{item.uom_name}}</td>
+                                                    <td class="center">{{item.qty}}</td>
                                                 </tr>
                                         </template>
                                     </template>
                                 </tbody>
                             </table>
-                        </div>  
                     </div>
                 </div>
+              </div>
             </div>
+          </div>
         </div>
+        <!-- End :: Machine Wise Consumption Report -->
+        <!-- Start :: Item Wise Consumption Report -->
+        <div v-else-if="fields.report_type === 'Item'">
+          <div class="row" v-if="loader">
+            <div class="col">
+              <div class="panel">
+                <div class="panel-body pt-5">
+                  <div class="pageload report-section-fixed">
+                    <div class="animationLoading">
+                      <div id="container-loader">
+                        <div id="one"></div>
+                        <div id="two"></div>
+                        <div id="three"></div>
+                      </div>
+                      <div id="four"></div>
+                      <div id="five"></div>
+                      <div id="six"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="row">
+            <div class="col-sm-12" id="printarea">
+              <div class="panel">
+                <div class="panel-body" id="report-section">
+                  <div class="headline">
+                    <div class="row">
+                      <div class="col-sm-3" style="width: 25%; float: left">
+                        <button
+                          type="button"
+                          class="btn btn-xs btn-primary hidden-print"
+                          @click="printFunction()"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Print Report"
+                          style="font-size: 14px"
+                        >
+                          <i class="las la-print"></i>
+                        </button>
+                        <a
+                          :href="urldata"
+                          target="_blank"
+                          class="btn btn-xs btn-success hidden-print"
+                          id="excel"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Excel Download"
+                          ><i class="fa fa-file-excel-o"></i>
+                        </a>
+                    
+                      </div>
+                      <div class="col-sm-6" style="width: 50%; float: left">
+                        <h4
+                          style="
+                            margin: 4px 10px;
+                            font-weight: bold;
+                            text-align: center;
+                            text-transform: capitalize;
+                          "
+                        >
+                          {{ reportName }}  Wise Consumption Report
+                        </h4>
+                        <h5 style="text-align: center; margin:4px 10px;font-weight: 500;">
+                            {{ fields.from_date }} To {{ fields.to_date }}
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                  <br>
+                  <div class="report-section-fixed" v-on:scroll="onScroll">
+                            <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
+                                <thead>
+                                    <tr>
+                                      <th class="center" width="2%">SL</th>
+                                      <th class="center">Item</th>
+                                      <th class="center" width="20%">UOM</th>
+                                      <th class="center" width="20%">Rate</th>
+                                      <th class="center" width="20%">Value</th>                                    
+                                    </tr>
+                                </thead>
+                                <tbody>  
+                                    <tr v-for="(item,k) in resultData" :key="k">
+                                        <td class="center" >{{ k+1 }}</td>
+                                        <td class="center" >{{item.item_name}}</td>
+                                        <td class="center" >{{item.uom_name}}</td>
+                                        <td class="center" >{{item.item_price}} </td>
+                                        <td class="center" >{{parseFloat(item.total_price).toFixed(2)}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- End :: Item Wise Consumption Report -->
+        
     </div>
 </template>
 <script>
@@ -148,7 +279,10 @@
             //     } catch (error) {
             //         console.log(error)
             //     }
-            // }
+            // },
+            reportName() {
+            return this.fields.report_type.replace(/(?:_)/g, " ");
+            }
         },
         
         methods:{
@@ -162,7 +296,7 @@
                 self.reportShow = true;
                 self.loader = true;
 
-                axios.get('/store/reports/consumption-report', {
+                axios.get('/store/reports/builder/get-report', {
                     params: self.fields
                 })
                 
@@ -174,17 +308,18 @@
                         setTimeout(function(){
                             
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
-                           
+                            // console.log(response.data);
                                 self.getData = response.data.data;
                                 self.resultData = response.data.data.summery;
-                                console.log(self.resultData)
-                            
+                                self.urldata = response.data.url_data;
+                            console.log(self.urldata);
                             
                             
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             // self.availableColumnChagne();
-                        }, 1000); 
+                        }, 1000);
+                        setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 1500); 
                     }else{
                         self.loader = false;
                         $.notify(response.data.message, response.data.type);
@@ -246,6 +381,28 @@
                 //     console.log('No data found!')
                 // } 
             },
+            printFunction() {
+                let printWindow = window.open("", "PRINT", "height=600,width=800");
+
+                printWindow.document.write(
+                    "<html><head><title>" + document.title + "</title>"
+                );
+                printWindow.document.write("</head><body >");
+                //   printWindow.document.write("<h1 style='text-align:center;'>" + document.title + "</h1>");
+                // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
+                printWindow.document.write(
+                    document.getElementById("printarea").innerHTML
+                );
+                printWindow.document.write("</body></html>");
+
+                printWindow.document.close(); // IE >= 10
+                printWindow.focus(); //  IE >= 10*/
+
+                printWindow.print();
+                printWindow.close();
+
+                return true;
+            }
              
         },
         mounted(){

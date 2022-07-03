@@ -32603,6 +32603,12 @@ __webpack_require__.r(__webpack_exports__);
             var k = _this2.fields.index;
             _this2.filteredData[k].unit.hr_unit_short_name = response.data.value.unit.hr_unit_short_name;
             _this2.filteredData[k].month_name = response.data.value.month_name;
+            _this2.filteredData[k].year = response.data.value.year;
+            _this2.filteredData[k].working_hour = response.data.value.working_hour;
+            _this2.filteredData[k].working_day = response.data.value.working_day;
+            _this2.filteredData[k].manpower = response.data.value.manpower;
+            _this2.filteredData[k].effecienty = response.data.value.effecienty;
+            _this2.filteredData[k].avg_smv = response.data.value.avg_smv;
             _this2.dialog = false;
           }
 

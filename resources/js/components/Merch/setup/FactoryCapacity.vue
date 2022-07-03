@@ -340,6 +340,12 @@ export default {
                             var k = this.fields.index;
                             this.filteredData[k].unit.hr_unit_short_name = response.data.value.unit.hr_unit_short_name;
                             this.filteredData[k].month_name = response.data.value.month_name;
+                            this.filteredData[k].year = response.data.value.year;
+                            this.filteredData[k].working_hour = response.data.value.working_hour;
+                            this.filteredData[k].working_day = response.data.value.working_day;
+                            this.filteredData[k].manpower = response.data.value.manpower;
+                            this.filteredData[k].effecienty = response.data.value.effecienty;
+                            this.filteredData[k].avg_smv = response.data.value.avg_smv;
                             this.dialog = false;
                         }
                         $.notify(response.data.message, response.data.status === true ? 'success' : 'error');

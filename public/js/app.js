@@ -32400,12 +32400,27 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "FactoryCapacity",
   data: function data() {
     return {
-      filterTeamNameInput: '',
-      filterBuyerNameInput: '',
+      filterUnitNameInput: '',
+      filterMonthNameInput: '',
       dialogDelete: false,
       dialog: false,
       modalType: 'Add',
@@ -32431,22 +32446,57 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": 'custom-header'
       }, {
-        text: 'Team Name',
-        value: 'team_name',
+        text: 'Unit',
+        value: 'unit.hr_unit_short_name',
         align: 'center',
         width: '25%',
         filterable: true,
         divider: true
       }, {
-        text: 'Buyer',
-        value: 'buyer.b_name',
+        text: 'Month',
+        value: 'month_name',
         align: 'center',
-        width: '25%',
+        width: '15%',
         filterable: true,
         divider: true
       }, {
-        text: 'Status',
-        value: 'status_text',
+        text: 'Year',
+        value: 'year',
+        align: 'center',
+        width: '15%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Working Hours',
+        value: 'working_hour',
+        align: 'center',
+        width: '15%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Working Days',
+        value: 'working_day',
+        align: 'center',
+        width: '15%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Manpower',
+        value: 'manpower',
+        align: 'center',
+        width: '15%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Effeciency',
+        value: 'effecienty',
+        align: 'center',
+        width: '15%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Avg. SMV',
+        value: 'avg_smv',
         align: 'center',
         width: '15%',
         filterable: true,
@@ -32461,7 +32511,8 @@ __webpack_require__.r(__webpack_exports__);
       }],
       tableData: [],
       units: [],
-      months: []
+      months: [],
+      errors: {}
     };
   },
   props: ['capacity'],
@@ -32469,7 +32520,7 @@ __webpack_require__.r(__webpack_exports__);
     // this.$refs.searchbar.$v-text-field.focus();
   },
   created: function created() {
-    this.tableData = this.teams;
+    this.tableData = this.capacity.capacities;
     this.units = this.capacity.units;
     this.months = this.capacity.months;
     this.fields.year = this.capacity.year;
@@ -32478,12 +32529,12 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterTeamNameInput) {
-        conditions.push(this.filterTeamName);
+      if (this.filterUnitNameInput) {
+        conditions.push(this.filterUnitName);
       }
 
-      if (this.filterBuyerNameInput) {
-        conditions.push(this.filterBuyerName);
+      if (this.filterMonthNameInput) {
+        conditions.push(this.filterMonthName);
       }
 
       if (conditions.length > 0) {
@@ -32498,103 +32549,90 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterBuyerName: function filterBuyerName(item) {
-      var _item$buyer$b_name;
+    filterUnitName: function filterUnitName(item) {
+      var _item$unit$hr_unit_sh;
 
-      return (_item$buyer$b_name = item.buyer.b_name) === null || _item$buyer$b_name === void 0 ? void 0 : _item$buyer$b_name.toLowerCase().includes(this.filterBuyerNameInput.toLowerCase());
+      return (_item$unit$hr_unit_sh = item.unit.hr_unit_short_name) === null || _item$unit$hr_unit_sh === void 0 ? void 0 : _item$unit$hr_unit_sh.toLowerCase().includes(this.filterUnitNameInput.toLowerCase());
     },
-    filterTeamName: function filterTeamName(item) {
-      var _item$team_name;
+    filterMonthName: function filterMonthName(item) {
+      var _item$month_name;
 
-      return (_item$team_name = item.team_name) === null || _item$team_name === void 0 ? void 0 : _item$team_name.toLowerCase().includes(this.filterTeamNameInput.toLowerCase());
+      return (_item$month_name = item.month_name) === null || _item$month_name === void 0 ? void 0 : _item$month_name.toLowerCase().includes(this.filterMonthNameInput.toLowerCase());
     },
     save: function save() {
       var _this = this;
 
       // this.fields.alternative_name = this.tags
       try {
-        axios.post('/merch/setup/team', this.fields).then(function (response) {
-          if (response.data.status === 'success') {
+        axios.post('/merch/setup/factory-capacity', this.fields).then(function (response) {
+          if (response.data.status === true) {
             _this.dialog = false;
 
             _this.filteredData.unshift(response.data.value);
-
-            _this.fields = {
-              id: "",
-              team_name: "",
-              buyer_id: "",
-              team_users: [{
-                id: '',
-                mr_team_id: '',
-                user_id: '',
-                serial: '',
-                team_lead: '2',
-                status: ''
-              }]
-            };
+          } else {
+            console.log(response.data.errors);
+            _this.errors = response.data.errors;
           }
 
-          $.notify(response.data.msg, response.data.status);
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       } catch (e) {
+        // console.log('ERROR');
         console.log(e);
       }
     },
     addCapacity: function addCapacity() {
       this.fields = {
         id: "",
-        team_name: "",
-        buyer_id: "",
-        team_users: [{
-          id: '',
-          mr_team_id: '',
-          user_id: '',
-          serial: '',
-          team_lead: '2',
-          status: ''
-        }]
+        hr_unit_id: "",
+        month: "",
+        year: "",
+        working_hour: "",
+        working_day: "",
+        manpower: "",
+        effecienty: "",
+        avg_smv: ""
       };
+      this.errors = {};
       this.dialog = true;
       this.modalType = 'Add';
       this.modalTitle = "Add New Team";
     },
-    editTeam: function editTeam(data, k) {
+    editCapacity: function editCapacity(data, k) {
+      this.errors = {};
       this.fields.id = data.id;
-      this.fields.team_name = data.team_name;
-      this.fields.buyer_id = data.buyer.b_id;
-      this.fields.team_users = data.users;
+      this.fields.hr_unit_id = data.hr_unit_id;
+      this.fields.month = data.month;
+      this.fields.year = data.year;
+      this.fields.working_hour = data.working_hour;
+      this.fields.working_day = data.working_day;
+      this.fields.manpower = data.manpower;
+      this.fields.effecienty = data.effecienty;
+      this.fields.avg_smv = data.avg_smv;
       this.fields.index = k;
-      this.getUserList();
       this.dialog = true;
       this.modalType = 'Edit';
-      this.modalTitle = "Edit ".concat(data.team_name);
+      this.modalTitle = "Edit Data";
     },
     update: function update() {
       var _this2 = this;
 
       try {
-        axios.patch('/merch/setup/team/' + this.fields.id, this.fields).then(function (response) {
-          if (response.data.status === 'success') {
+        axios.patch('/merch/setup/factory-capacity/' + this.fields.id, this.fields).then(function (response) {
+          if (response.data.status === true) {
             var k = _this2.fields.index;
-            _this2.filteredData[k].team_name = response.data.value.team_name;
-            _this2.filteredData[k].buyer.b_name = response.data.value.buyer.b_name;
-            _this2.fields = {
-              id: "",
-              team_name: "",
-              buyer_id: "",
-              team_users: [{
-                id: '',
-                mr_team_id: '',
-                user_id: '',
-                serial: '',
-                team_lead: '2',
-                status: ''
-              }]
-            };
+            _this2.filteredData[k].unit.hr_unit_short_name = response.data.value.unit.hr_unit_short_name;
+            _this2.filteredData[k].month_name = response.data.value.month_name;
+            _this2.filteredData[k].year = response.data.value.year;
+            _this2.filteredData[k].working_hour = response.data.value.working_hour;
+            _this2.filteredData[k].working_day = response.data.value.working_day;
+            _this2.filteredData[k].manpower = response.data.value.manpower;
+            _this2.filteredData[k].effecienty = response.data.value.effecienty;
+            _this2.filteredData[k].avg_smv = response.data.value.avg_smv;
             _this2.dialog = false;
           }
 
-          $.notify(response.data.msg, response.data.status);
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       } catch (e) {
         console.log(e);
@@ -32603,15 +32641,14 @@ __webpack_require__.r(__webpack_exports__);
     deleteItem: function deleteItem(data, k) {
       this.dialogDelete = true;
       this.fields.id = data.id;
-      this.fields.team_name = data.team_name;
       this.fields.index = k;
     },
     deleteConfirm: function deleteConfirm() {
       var _this3 = this;
 
       try {
-        axios["delete"]('/merch/setup/team/' + this.fields.id).then(function (response) {
-          if (response.data.status === 'success') {
+        axios["delete"]('/merch/setup/factory-capacity/' + this.fields.id).then(function (response) {
+          if (response.data.status === true) {
             var k = _this3.fields.index;
 
             _this3.filteredData.splice(k, 1);
@@ -32619,35 +32656,11 @@ __webpack_require__.r(__webpack_exports__);
             _this3.dialogDelete = false;
           }
 
-          $.notify(response.data.msg, response.data.status);
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       } catch (e) {
         console.log(e);
       }
-    },
-    addMoreUser: function addMoreUser() {
-      this.fields.team_users.push({
-        id: '',
-        mr_team_id: '',
-        user_id: '',
-        serial: '',
-        team_lead: '2',
-        status: ''
-      });
-    },
-    removeUser: function removeUser(index) {
-      this.fields.team_users.splice(index, 1);
-    },
-    getUserList: function getUserList() {
-      var _this4 = this;
-
-      this.users = [];
-      axios.get('/merch/setup/buyer_wise_user_list/' + this.fields.buyer_id).then(function (response) {
-        _this4.users = response.data;
-      })["catch"](function (error) {
-        console.log(error);
-        _this4.errors = true;
-      });
     }
   }
 });
@@ -65032,7 +65045,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\n.consignment-pi-table {\r\n    padding-top: 15px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
 
 // exports
 
@@ -65051,7 +65064,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
 
 // exports
 
@@ -65108,7 +65121,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable#printArea {\n    display: table;\n}\n", ""]);
+exports.push([module.i, "\ntable#printArea {\r\n    display: table;\n}\r\n", ""]);
 
 // exports
 
@@ -65127,7 +65140,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: 33px !important;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: 33px !important;\n}\r\n", ""]);
 
 // exports
 
@@ -65336,7 +65349,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
 
 // exports
 
@@ -65412,7 +65425,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.form-control[data-v-25c1dc72]{\r\n    height: 40px !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.form-control[data-v-25c1dc72]{\r\n    height: 40px !important;\n}\n.delete_title[data-v-25c1dc72]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\r\n", ""]);
 
 // exports
 
@@ -176305,7 +176318,7 @@ var render = function () {
                                 },
                                 scopedSlots: _vm._u([
                                   {
-                                    key: "header.team_name",
+                                    key: "header.unit.hr_unit_short_name",
                                     fn: function (ref) {
                                       var header = ref.header
                                       return [
@@ -176351,7 +176364,7 @@ var render = function () {
                                                               attrs: {
                                                                 small: "",
                                                                 color:
-                                                                  _vm.filterTeamNameInput
+                                                                  _vm.filterUnitNameInput
                                                                     ? "#089bab"
                                                                     : "",
                                                               },
@@ -176394,13 +176407,13 @@ var render = function () {
                                                   },
                                                   model: {
                                                     value:
-                                                      _vm.filterTeamNameInput,
+                                                      _vm.filterUnitNameInput,
                                                     callback: function ($$v) {
-                                                      _vm.filterTeamNameInput =
+                                                      _vm.filterUnitNameInput =
                                                         $$v
                                                     },
                                                     expression:
-                                                      "filterTeamNameInput",
+                                                      "filterUnitNameInput",
                                                   },
                                                 }),
                                                 _vm._v(" "),
@@ -176415,7 +176428,7 @@ var render = function () {
                                                     },
                                                     on: {
                                                       click: function ($event) {
-                                                        _vm.filterTeamNameInput =
+                                                        _vm.filterUnitNameInput =
                                                           ""
                                                       },
                                                     },
@@ -176431,7 +176444,7 @@ var render = function () {
                                     },
                                   },
                                   {
-                                    key: "header.buyer.b_name",
+                                    key: "header.month_name",
                                     fn: function (ref) {
                                       var header = ref.header
                                       return [
@@ -176477,7 +176490,7 @@ var render = function () {
                                                               attrs: {
                                                                 small: "",
                                                                 color:
-                                                                  _vm.filterBuyerNameInput
+                                                                  _vm.filterMonthNameInput
                                                                     ? "#089bab"
                                                                     : "",
                                                               },
@@ -176520,13 +176533,13 @@ var render = function () {
                                                   },
                                                   model: {
                                                     value:
-                                                      _vm.filterBuyerNameInput,
+                                                      _vm.filterMonthNameInput,
                                                     callback: function ($$v) {
-                                                      _vm.filterBuyerNameInput =
+                                                      _vm.filterMonthNameInput =
                                                         $$v
                                                     },
                                                     expression:
-                                                      "filterBuyerNameInput",
+                                                      "filterMonthNameInput",
                                                   },
                                                 }),
                                                 _vm._v(" "),
@@ -176541,7 +176554,7 @@ var render = function () {
                                                     },
                                                     on: {
                                                       click: function ($event) {
-                                                        _vm.filterBuyerNameInput =
+                                                        _vm.filterMonthNameInput =
                                                           ""
                                                       },
                                                     },
@@ -176584,7 +176597,7 @@ var render = function () {
                                             attrs: { type: "button" },
                                             on: {
                                               click: function ($event) {
-                                                _vm.editTeam(
+                                                _vm.editCapacity(
                                                   item,
                                                   _vm.tableData.indexOf(item)
                                                 )
@@ -176670,10 +176683,30 @@ var render = function () {
                 },
                 [
                   _c("div", { staticClass: "modal-content" }, [
-                    _c("div", { staticClass: "modal-header" }, [
-                      _c("h4", { staticClass: "modal-title" }, [
+                    _c("div", { staticClass: "modal-header bg-primary" }, [
+                      _c("h4", { staticClass: "modal-title text-white" }, [
                         _vm._v(_vm._s(_vm.modalTitle)),
                       ]),
+                      _vm._v(" "),
+                      _c(
+                        "a",
+                        {
+                          staticClass: "btn btn-danger btn-sm",
+                          attrs: {
+                            "data-toggle": "tooltip",
+                            "data-dismiss": "modal",
+                            "data-placement": "top",
+                            title: "",
+                            "data-original-title": "Back",
+                          },
+                          on: {
+                            click: function ($event) {
+                              _vm.dialog = false
+                            },
+                          },
+                        },
+                        [_c("i", { staticClass: "fa fa-window-close" })]
+                      ),
                     ]),
                     _vm._v(" "),
                     _c("form", { attrs: { id: "sampleModal" } }, [
@@ -176685,21 +176718,19 @@ var render = function () {
                         },
                         [
                           _c("div", { staticClass: "container" }, [
-                            _c("div", { staticClass: "row" }, [
-                              _vm._m(0),
-                              _vm._v(" "),
+                            _c("div", { staticClass: "row pt-3" }, [
                               _c(
                                 "div",
                                 {
                                   staticClass:
-                                    "form-group col-md-12 has-required has-float-label",
+                                    "form-group col-md-6 has-required has-float-label",
                                 },
                                 [
                                   _c("v-select", {
                                     attrs: {
                                       options: _vm.units,
                                       id: "unit",
-                                      label: "hr_unit_name",
+                                      label: "hr_unit_short_name",
                                       reduce: function (unit) {
                                         return unit.hr_unit_id
                                       },
@@ -176717,6 +176748,18 @@ var render = function () {
                                   _c("label", { attrs: { for: "unit" } }, [
                                     _vm._v("Unit"),
                                   ]),
+                                  _vm._v(" "),
+                                  _vm.errors.hr_unit_id
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [
+                                          _vm._v(
+                                            _vm._s(_vm.errors.hr_unit_id[0])
+                                          ),
+                                        ]
+                                      )
+                                    : _vm._e(),
                                 ],
                                 1
                               ),
@@ -176725,7 +176768,7 @@ var render = function () {
                                 "div",
                                 {
                                   staticClass:
-                                    "form-group col-md-12 has-required has-float-label",
+                                    "form-group col-md-6 has-required has-float-label",
                                 },
                                 [
                                   _c("v-select", {
@@ -176750,6 +176793,14 @@ var render = function () {
                                   _c("label", { attrs: { for: "month" } }, [
                                     _vm._v("Month"),
                                   ]),
+                                  _vm._v(" "),
+                                  _vm.errors.month
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [_vm._v(_vm._s(_vm.errors.month[0]))]
+                                      )
+                                    : _vm._e(),
                                 ],
                                 1
                               ),
@@ -176758,7 +176809,7 @@ var render = function () {
                                 "div",
                                 {
                                   staticClass:
-                                    "form-group col-md-12 has-required has-float-label",
+                                    "form-group col-md-6 has-required has-float-label",
                                 },
                                 [
                                   _c("input", {
@@ -176770,7 +176821,13 @@ var render = function () {
                                         expression: "fields.year",
                                       },
                                     ],
-                                    attrs: { type: "text", id: "year" },
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      id: "year",
+                                      autocomplete: "off",
+                                      required: "",
+                                    },
                                     domProps: { value: _vm.fields.year },
                                     on: {
                                       input: function ($event) {
@@ -176787,8 +176844,16 @@ var render = function () {
                                   }),
                                   _vm._v(" "),
                                   _c("label", { attrs: { for: "year" } }, [
-                                    _vm._v("Year"),
+                                    _vm._v("Year "),
                                   ]),
+                                  _vm._v(" "),
+                                  _vm.errors.year
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [_vm._v(_vm._s(_vm.errors.year[0]))]
+                                      )
+                                    : _vm._e(),
                                 ]
                               ),
                               _vm._v(" "),
@@ -176796,7 +176861,7 @@ var render = function () {
                                 "div",
                                 {
                                   staticClass:
-                                    "form-group col-md-12 has-required has-float-label",
+                                    "form-group col-md-6 has-required has-float-label",
                                 },
                                 [
                                   _c("input", {
@@ -176808,7 +176873,13 @@ var render = function () {
                                         expression: "fields.working_hour",
                                       },
                                     ],
-                                    attrs: { type: "text", id: "working_hour" },
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      id: "working_hour",
+                                      autocomplete: "off",
+                                      required: "",
+                                    },
                                     domProps: {
                                       value: _vm.fields.working_hour,
                                     },
@@ -176829,8 +176900,20 @@ var render = function () {
                                   _c(
                                     "label",
                                     { attrs: { for: "working_hour" } },
-                                    [_vm._v("Working Hour")]
+                                    [_vm._v("Working Hour ")]
                                   ),
+                                  _vm._v(" "),
+                                  _vm.errors.working_hour
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [
+                                          _vm._v(
+                                            _vm._s(_vm.errors.working_hour[0])
+                                          ),
+                                        ]
+                                      )
+                                    : _vm._e(),
                                 ]
                               ),
                               _vm._v(" "),
@@ -176838,7 +176921,7 @@ var render = function () {
                                 "div",
                                 {
                                   staticClass:
-                                    "form-group col-md-12 has-required has-float-label",
+                                    "form-group col-md-6 has-required has-float-label",
                                 },
                                 [
                                   _c("input", {
@@ -176850,7 +176933,13 @@ var render = function () {
                                         expression: "fields.working_day",
                                       },
                                     ],
-                                    attrs: { type: "text", id: "working_day" },
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      id: "working_day",
+                                      autocomplete: "off",
+                                      required: "",
+                                    },
                                     domProps: { value: _vm.fields.working_day },
                                     on: {
                                       input: function ($event) {
@@ -176871,6 +176960,18 @@ var render = function () {
                                     { attrs: { for: "working_day" } },
                                     [_vm._v("Working Day")]
                                   ),
+                                  _vm._v(" "),
+                                  _vm.errors.working_day
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [
+                                          _vm._v(
+                                            _vm._s(_vm.errors.working_day[0])
+                                          ),
+                                        ]
+                                      )
+                                    : _vm._e(),
                                 ]
                               ),
                               _vm._v(" "),
@@ -176878,7 +176979,7 @@ var render = function () {
                                 "div",
                                 {
                                   staticClass:
-                                    "form-group col-md-12 has-required has-float-label",
+                                    "form-group col-md-6 has-required has-float-label",
                                 },
                                 [
                                   _c("input", {
@@ -176890,7 +176991,13 @@ var render = function () {
                                         expression: "fields.manpower",
                                       },
                                     ],
-                                    attrs: { type: "text", id: "manpower" },
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      id: "manpower",
+                                      autocomplete: "off",
+                                      required: "",
+                                    },
                                     domProps: { value: _vm.fields.manpower },
                                     on: {
                                       input: function ($event) {
@@ -176909,6 +177016,14 @@ var render = function () {
                                   _c("label", { attrs: { for: "manpower" } }, [
                                     _vm._v("Manpower"),
                                   ]),
+                                  _vm._v(" "),
+                                  _vm.errors.manpower
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [_vm._v(_vm._s(_vm.errors.manpower[0]))]
+                                      )
+                                    : _vm._e(),
                                 ]
                               ),
                               _vm._v(" "),
@@ -176916,7 +177031,7 @@ var render = function () {
                                 "div",
                                 {
                                   staticClass:
-                                    "form-group col-md-12 has-required has-float-label",
+                                    "form-group col-md-6 has-required has-float-label",
                                 },
                                 [
                                   _c("input", {
@@ -176928,7 +177043,13 @@ var render = function () {
                                         expression: "fields.effecienty",
                                       },
                                     ],
-                                    attrs: { type: "text", id: "effecienty" },
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      id: "effecienty",
+                                      autocomplete: "off",
+                                      required: "",
+                                    },
                                     domProps: { value: _vm.fields.effecienty },
                                     on: {
                                       input: function ($event) {
@@ -176949,6 +177070,18 @@ var render = function () {
                                     { attrs: { for: "effecienty" } },
                                     [_vm._v("Effeciency")]
                                   ),
+                                  _vm._v(" "),
+                                  _vm.errors.effecienty
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [
+                                          _vm._v(
+                                            _vm._s(_vm.errors.effecienty[0])
+                                          ),
+                                        ]
+                                      )
+                                    : _vm._e(),
                                 ]
                               ),
                               _vm._v(" "),
@@ -176956,7 +177089,7 @@ var render = function () {
                                 "div",
                                 {
                                   staticClass:
-                                    "form-group col-md-12 has-required has-float-label",
+                                    "form-group col-md-6 has-required has-float-label",
                                 },
                                 [
                                   _c("input", {
@@ -176968,7 +177101,13 @@ var render = function () {
                                         expression: "fields.avg_smv",
                                       },
                                     ],
-                                    attrs: { type: "text", id: "avg_smv" },
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      id: "avg_smv",
+                                      autocomplete: "off",
+                                      required: "",
+                                    },
                                     domProps: { value: _vm.fields.avg_smv },
                                     on: {
                                       input: function ($event) {
@@ -176987,6 +177126,14 @@ var render = function () {
                                   _c("label", { attrs: { for: "avg_smv" } }, [
                                     _vm._v("Avg. SMV"),
                                   ]),
+                                  _vm._v(" "),
+                                  _vm.errors.avg_smv
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [_vm._v(_vm._s(_vm.errors.avg_smv[0]))]
+                                      )
+                                    : _vm._e(),
                                 ]
                               ),
                             ]),
@@ -177060,7 +177207,11 @@ var render = function () {
               _c(
                 "v-card-title",
                 { staticClass: "font-weight-bold text-center" },
-                [_vm._v("Are you sure you want to delete?")]
+                [
+                  _c("h6", { staticClass: "delete_title" }, [
+                    _vm._v("Are you sure you want to delete?"),
+                  ]),
+                ]
               ),
               _vm._v(" "),
               _c(
@@ -177069,25 +177220,30 @@ var render = function () {
                   _c("v-spacer"),
                   _vm._v(" "),
                   _c(
-                    "v-btn",
+                    "button",
                     {
-                      attrs: { color: "blue darken-1", text: "" },
+                      staticClass: "btn btn-danger btn-sm text-white mr-5",
+                      attrs: { text: "" },
                       on: {
                         click: function ($event) {
                           _vm.dialogDelete = false
                         },
                       },
                     },
-                    [_vm._v("Cancel")]
+                    [_c("i", { staticClass: "fa fa-trash" }), _vm._v(" Cancel")]
                   ),
                   _vm._v(" "),
                   _c(
-                    "v-btn",
+                    "button",
                     {
-                      attrs: { color: "blue darken-1", text: "" },
+                      staticClass: "btn btn-primary btn-sm text-white",
+                      attrs: { text: "" },
                       on: { click: _vm.deleteConfirm },
                     },
-                    [_vm._v("OK")]
+                    [
+                      _c("i", { staticClass: "fa fa-check-circle" }),
+                      _vm._v("Yes"),
+                    ]
                   ),
                   _vm._v(" "),
                   _c("v-spacer"),
@@ -177104,18 +177260,7 @@ var render = function () {
     1
   )
 }
-var staticRenderFns = [
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "form-group col-md-12 py-0" }, [
-      _c("small", { staticClass: "required-indicator-color" }, [
-        _vm._v("*indicates required field"),
-      ]),
-    ])
-  },
-]
+var staticRenderFns = []
 render._withStripped = true
 
 
@@ -275310,8 +275455,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

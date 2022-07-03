@@ -454,6 +454,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('buyer_wise_user_list/{buyer_id}', 'TeamController@buyer_wise_user_list');
 	Route::post('buyer_wise_team_list', 'TeamController@buyer_wise_team_list');
 	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
+
+	Route::resource('factory-capacity', 'FactoryCapacityController');
 });
 
 

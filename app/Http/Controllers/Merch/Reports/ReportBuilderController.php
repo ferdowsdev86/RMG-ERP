@@ -238,14 +238,13 @@ class ReportBuilderController extends Controller
                 }else{
                     $result['unit'] = 'All';
                 }
-
-                if ($input['date_type'] == 'month') {
-                    if ($input['year_month'] != '') {
-                        $year_month = $input['year_month'];
-                        $result['year'] = date('Y', strtotime($year_month));
-                        $result['month'] = date('M', strtotime($year_month));
+                if (isset($input['from_date']) && isset($input['to_date'])) {
+                    if ($input['from_date'] != '' && $input['to_date'] != '') {
+                        $result['from_date'] = date('Y-m-d', strtotime($input['from_date']));
+                        $result['to_date']   = date('Y-m-d', strtotime($input['to_date']));
                     }
                 }
+                
             }
 
             // dd(count($result['total_order']));
@@ -660,12 +659,13 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
         // ->whereNotIn('a.order_code', $monthlyOracleOrders)
         ->where('a.unit_id','<>',8)
+        ->where('a.order_qty','>',0)
         ->orderBy('e.hr_unit_short_name', 'asc')
         ->orderBy('d.b_id', 'asc')
         ->orderBy('a.order_year', 'desc')
         ->orderBy('a.order_month', 'desc')
         ->get());
-// dd($erpOrders->whereNotNull('file_no')->all());
+        // dd($erpOrders->whereNotNull('file_no')->all());
         $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
                             ->select(
                                 // 'a.company as unit',
@@ -706,6 +706,7 @@ class ReportBuilderController extends Controller
                             ->where('a.company','<>','SR1')
                             ->where('a.company','<>','SR2')
                             ->where('a.company','<>','SUB')
+                            ->where('a.qty','>',0)
                             ->orderBy('a.company', 'asc')
                             ->orderBy('b.erp_id', 'asc')
                             ->orderBy('a.mon', 'desc')
@@ -726,7 +727,7 @@ class ReportBuilderController extends Controller
        
 
         $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
-// dd(collect($erpOrders)->count(),collect($MonthlyOracleOrders)->count(),$monthlyOrder->count());
+        // dd(collect($erpOrders)->count(),collect($MonthlyOracleOrders)->count(),$monthlyOrder->count());
         $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
         $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
             ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
@@ -753,7 +754,6 @@ class ReportBuilderController extends Controller
         // dd(collect($report_data));
         return $report_data;
     }
-
 
     protected function orderPODetailsReportData($request)
     {
@@ -920,8 +920,6 @@ class ReportBuilderController extends Controller
 
         return $monthlyOrder;
     }
-
-    
 
     protected function orderPODetailsReportData1($request)
     {
@@ -1093,7 +1091,7 @@ class ReportBuilderController extends Controller
     public function shipmentScheduleReport()
     {
 
-        $oracleOrderList = DB::connection('oracle')->table('order_po_info as po')
+        $oracleOrderList = collect(DB::connection('oracle')->table('order_po_info as po')
         ->join('mbm_order as o','po.mbm_order','=','o.mbm_order')
         ->join('style_information as s','o.auto_code', '=', 's.auto_code')
         ->join('byr_info as b', 'o.byr', '=', 'b.byr')
@@ -1120,10 +1118,13 @@ class ReportBuilderController extends Controller
         's.smv',
         's.wsh',
         'o.yr as year',
-        'o.mon as month')->whereNotNull('po.po_nbr')->whereNotNull('po.qty')
-        ->orderByDesc('po.po_gdd')->get();
+        'o.mon as month')
+        ->whereNotNull('po.po_nbr')
+        ->whereNotNull('po.qty')
+        ->whereNull('o.erp_id')
+        ->orderByDesc('po.po_gdd')->get());
 
-        $oracleOrders = collect($oracleOrderList)->whereNotNull('erp_id')->pluck('order_no')->all();
+        // $oracleOrders = collect($oracleOrderList)->whereNotNull('erp_id')->pluck('order_no')->all();
         $erpOrderList = collect(DB::table('mr_purchase_order as a')
             ->select(
                 'e.hr_unit_short_name as unit',
@@ -1172,14 +1173,13 @@ class ReportBuilderController extends Controller
                     ->where('wsh.mr_operation_opr_id', 9)
                     ->where('wsh.opr_type', 2);
             })
-            ->whereNotIn('b.order_code',$oracleOrders)
+            // ->whereNotIn('b.order_code',$oracleOrders)
             ->whereNotNull('a.po_no')->whereNotNull('a.po_qty')
             ->orderByDesc('a.po_ex_fty')
             ->get());
 
 
-        $orderListData = collect($oracleOrderList)->merge($erpOrderList)->sortBy('po_ex_fty');
-
+        $orderListData = $erpOrderList->merge($oracleOrderList)->sortBy('po_ex_fty');
         return $orderListData;
     }
 
@@ -1258,10 +1258,18 @@ class ReportBuilderController extends Controller
         $data = [];
         $fromDate = date('Y-m-d');
         $toDate = date('Y-m-t', strtotime('+5 months'));
+
+        $start_month    = (new DateTime($fromDate))->modify('first day of this month');
+        $end_month      = (new DateTime($toDate))->modify('first day of next month');
+        $interval = DateInterval::createFromDateString('1 month');
+        $period   = new DatePeriod($start_month, $interval, $end_month);
+        $capacity_months = [];
+        foreach ($period as $dt) {
+            $capacity_months[] = $dt->format("m");
+        }
         
-
-
-
+        $capacity_year = date('Y');
+        
         $mornthYear1 = collect(DB::connection('oracle')->table('mbm_order as a')
                         ->select(
                             DB::raw("CASE WHEN a.company = 'CEG' THEN 'CEIL'
@@ -1424,53 +1432,91 @@ class ReportBuilderController extends Controller
             ->select('b.hr_unit_short_name', 'a.quantity')
             ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
             ->get();
-
-        $capacityReserv1 = collect($capacityReserv)->groupBy('hr_unit_short_name', true)
-            ->map(function ($p) {
+        
+        $factory_capacity = collect(DB::table('factory_caticity as a')
+        ->select('b.hr_unit_short_name', 'a.*',DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"))
+        ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
+        ->where('year',$capacity_year)
+        ->whereIn('month',$capacity_months)
+        ->get());
+        // dd($factory_capacity);
+        $capacityReserv1 = collect($factory_capacity)->groupBy('hr_unit_short_name', true)
+            ->map(function ($p) use ($capacity_months,$capacity_year,$months) {
                 return (object)[
-                    'capacityQty' => collect($p)->sum('quantity')??0,
-                    'capacityQty1' => collect($p)->sum('quantity')??0,
-                    'capacityQty2' => collect($p)->sum('quantity')??0,
-                    'capacityQty3' => collect($p)->sum('quantity')??0,
-                    'capacityQty4' => collect($p)->sum('quantity')??0,
-                    'capacityQty5' => collect($p)->sum('quantity')??0,
+                    $months[0]  => (int) round(collect($p)->where('month',$capacity_months[0])->where('year',$capacity_year)->sum('quantity'))??0,
+                    $months[1] => (int) round(collect($p)->where('month',$capacity_months[1])->where('year',$capacity_year)->sum('quantity'))??0,
+                    $months[2] => (int) round(collect($p)->where('month',$capacity_months[2])->where('year',$capacity_year)->sum('quantity'))??0,
+                    $months[3] => (int) round(collect($p)->where('month',$capacity_months[3])->where('year',$capacity_year)->sum('quantity'))??0,
+                    $months[4] => (int) round(collect($p)->where('month',$capacity_months[4])->where('year',$capacity_year)->sum('quantity'))??0,
+                    $months[5] => (int) round(collect($p)->where('month',$capacity_months[5])->where('year',$capacity_year)->sum('quantity'))??0,
+
+                    'capacityQty'  => (int) round(collect($p)->where('month',$capacity_months[0])->where('year',$capacity_year)->sum('quantity'))??0,
+                    'capacityQty1' => (int) round(collect($p)->where('month',$capacity_months[1])->where('year',$capacity_year)->sum('quantity'))??0,
+                    'capacityQty2' => (int) round(collect($p)->where('month',$capacity_months[2])->where('year',$capacity_year)->sum('quantity'))??0,
+                    'capacityQty3' => (int) round(collect($p)->where('month',$capacity_months[3])->where('year',$capacity_year)->sum('quantity'))??0,
+                    'capacityQty4' => (int) round(collect($p)->where('month',$capacity_months[4])->where('year',$capacity_year)->sum('quantity'))??0,
+                    'capacityQty5' => (int) round(collect($p)->where('month',$capacity_months[5])->where('year',$capacity_year)->sum('quantity'))??0,
+
+                    // 'capacityQty'  => number_format(collect($p)->sum('quantity'),2,'.','')??0,
+                    // 'capacityQty1' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
+                    // 'capacityQty2' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
+                    // 'capacityQty3' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
+                    // 'capacityQty4' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
+                    // 'capacityQty5' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
 
                 ];
             });
-
+            // dd($capacityReserv1);
         $mb = [];
         $capUtilize = collect($byrmnthtot)
             ->map(function ($p, $b) use ($capacityReserv1) {
+               
                 $x = 0;
-                return collect($p)->map(function ($value) use ($capacityReserv1, $x, $b) {
-                    if ($x > 0) {
-                        $capacityColumn = 'capacityQty' . $x;
-                    } else {
-                        $capacityColumn = 'capacityQty';
-                    }
+
+                
+                
+                return collect($p)->map(function ($value,$key) use ($capacityReserv1, $x, $b) {
+                //    dd($key);
+                //     if ($x > 0) {
+                //         $capacityColumn = 'capacityQty' . $x;
+                //     } else {
+                //         $capacityColumn = 'capacityQty';
+                //     }
+                //     $capacity_months[0].''.
                     $capacityResValue = $capacityReserv1[$b] ?? '';
                     if ($capacityResValue != '') {
-                        $capacityQ = $capacityResValue->{$capacityColumn}??0;
-                        $mb = [
-                            'capUtz' => round(($value->o_qty / $capacityQ) * 100, 2)
-                        ];
+                        $capacityQ = $capacityResValue->{$key}??0;
+
+                        if($capacityQ)
+                        {
+                            $mb = [
+                                'capUtz' => round(($value->o_qty / $capacityQ) * 100, 2)
+                            ];
+                        }else{
+                            $mb = [
+                                'capUtz' => 0
+                            ];
+                        }
+                        
                     } else {
                         $mb = [
                             'capUtz' => 0
                         ];
                     }
-
-                    $x = $x + 1;
+                    
                     return $mb;
                 });
+                $x = $x + 1;
+                
             });
+            // dd($capUtilize);
         $data['mornthbyr'] = $mornthbyr;
         $data['months'] = $months;
         $data['byrTotal'] = $byrTotal;
         $data['byrmnthtot'] = $byrmnthtot;
         $data['capacityReserv1'] = $capacityReserv1;
         $data['capUtilize'] = $capUtilize;
-        // dd($data);
+
         return $data;
     }
 
@@ -2353,6 +2399,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 // ->whereNotIn('a.order_code', $monthlyOracleOrders)
                 ->where('a.unit_id','<>',8)
+                ->where('a.order_qty','>',0)
                 ->orderBy('e.hr_unit_short_name', 'asc')
                 ->orderBy('d.b_id', 'asc')
                 ->orderBy('a.order_year', 'desc')
@@ -2408,6 +2455,7 @@ class ReportBuilderController extends Controller
                 ->where('a.company','<>','SR1')
                 ->where('a.company','<>','SR2')
                 ->where('a.company','<>','SUB')
+                ->where('a.qty','>',0)
                 ->orderBy('a.company', 'asc')
                 ->orderBy('b.erp_id', 'asc')
                 ->orderBy('a.mon', 'desc')

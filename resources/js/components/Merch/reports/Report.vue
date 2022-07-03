@@ -2749,7 +2749,7 @@ export default {
                     100
                 ).toFixed(2);
             }
-            return totalUtlpercentage;
+            return totalUtlpercentage+' %';
         },
 
         showOrderDetailsReportModal(unit,buyer_ids,month_year=null){

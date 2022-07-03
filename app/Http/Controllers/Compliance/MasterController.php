@@ -10,6 +10,7 @@ use App\Models\Compliance\ComplianceMasterModel;
 use App\Models\Compliance\ComplianceCategoryModel;
 use App\Models\Compliance\ComplianceSubCategoryModel;
 use App\Models\Compliance\ComplianceItemModel;
+use Illuminate\Support\Facades\File;
 
 class MasterController extends Controller
 {
@@ -37,9 +38,21 @@ class MasterController extends Controller
     {
         $unit = DB::table("hr_unit")->get();
         $item = DB::table("compliance_item_models")->get();
-        $master_report = ComplianceMasterModel::with("item")
-            ->orderBy("id", "desc")
+        $master_report = ComplianceMasterModel::orderBy("id", "desc")
             ->get();
+        $currentDate = date("Y-m-d");
+        $past_three_date = Date('Y-m-d', strtotime('-2 days'));
+        collect($master_report)->map(function ($q) use ($currentDate, $past_three_date,$item) {
+
+            $q->name = $item->where('id',$q->item_id)->first()->name?? null;
+            $q->expiry_date = date('Y-m-d', strtotime($q->expiry_date));
+            $q->expiry_date_background = false;
+            $q->status = (int)$q->status;
+            if ($q->expiry_date >= $past_three_date && $q->expiry_date <= $currentDate) {
+                $q->expiry_date_background = true;
+            }
+            return $q;
+        });
 
         return view(
             "compliance.master",
@@ -79,77 +92,71 @@ class MasterController extends Controller
             "unit" => "required",
             "item" => "required",
             "renewal_data" => "required",
+            "expiry_data" => "required",
+            'status'=>"required",
         ]);
-
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $data["message"][] = $message;
             }
             return $data;
         }
-
-        // DB::beginTransaction();
+        DB::beginTransaction();
         try {
             $ComplianceMasterModel = new ComplianceMasterModel();
             $ComplianceMasterModel->unit = $input->unit;
-            $ComplianceMasterModel->item_id = $input->item_id;
+            $ComplianceMasterModel->item_id = $input->item;
             $ComplianceMasterModel->renewal_date = $input->renewal_data;
             $ComplianceMasterModel->expiry_date = $input->expiry_data;
             $ComplianceMasterModel->status = $input->status;
-            $ComplianceMasterModel->remarks = $input->remarks;
+            $ComplianceMasterModel->remarks = $input->remarks??'';
 
             if ($request->hasFile("file1")) {
                 $filename = pathinfo(
                     $request->file1->getClientOriginalName(),
                     PATHINFO_FILENAME
                 );
+
                 $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore =
-                    $ComplianceMasterModel->unit .
-                    $ComplianceMasterModel->item .
-                    "." .
-                    $extension;
+                $fileNameToStore = $filename . "." .$extension;
+
                 $request->file1->storeAs(
-                    "fileUploadMasterReport",
+                    "Compliance/Master",
                     $fileNameToStore,
                     "public"
                 );
-                $ComplianceMasterModel->file = $fileNameToStore;
-                ///return $fileNameToStore;
+                $ComplianceMasterModel->file = 'storage/Compliance/Master/'.$fileNameToStore;
             }
             $ComplianceMasterModel->update_by = auth()->user()->id;
             $ComplianceMasterModel->created_by = auth()->user()->id;
             $ComplianceMasterModel->save();
 
-            if ($request->hasFile("file1")) {
-                $filename = pathinfo(
-                    $request->file1->getClientOriginalName(),
-                    PATHINFO_FILENAME
-                );
-                $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore =
-                    $ComplianceMasterModel->id . "." . $extension;
-                $request->file1->storeAs(
-                    "fileUploadMasterReport",
-                    $fileNameToStore,
-                    "public"
-                );
-            }
-
             $last_id = $ComplianceMasterModel->id;
 
             $this->logFileWrite("Item Saved", $last_id);
-            Cache::forget("store_item_by_id");
+            // Cache::forget("store_item_by_id");
             $data["type"] = "success";
             $data["message"] = "Successfully Created";
 
-            $data["value"] = ComplianceMasterModel::with("item")->findOrFail(
-                $last_id
-            );
-            //DB::commit();
+            $item = DB::table("compliance_item_models")->where('id',$ComplianceMasterModel->item_id)->first();
+            $ComplianceMasterModel = collect($ComplianceMasterModel);
+            $ComplianceMasterModel['name']=isset($item->name)?$item->name:'';
+            $currentDate = date("Y-m-d");
+            $past_three_date = Date('Y-m-d', strtotime('-2 days'));
+            $ComplianceMasterModel['expiry_date']=date('Y-m-d', strtotime($ComplianceMasterModel['expiry_date']));
+            $ComplianceMasterModel['expiry_date_background'] = false;
+
+
+            if ($ComplianceMasterModel['expiry_date'] >= $past_three_date && $ComplianceMasterModel['expiry_date'] <= $currentDate) {
+                $ComplianceMasterModel['expiry_date_background'] = true;
+            }
+
+            $data["value"] = $ComplianceMasterModel;
+
+            DB::commit();
             return response($data);
         } catch (\Exception $e) {
-            //  DB::rollback();
+             DB::rollback();
             $data["message"] = $e->getMessage();
             return response($data);
         }
@@ -218,30 +225,22 @@ class MasterController extends Controller
     {
         $data["type"] = "error";
 
+
         $validator = Validator::make($request->all(), [
             "unit" => "required",
+            "item_id" => "required",
+            "renewal_data" => "required",
+            "expiry_data" => "required",
+            'status'=>"required",
         ]);
-
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $data["message"][] = $message;
             }
             return $data;
-        } else {
-            $check_sub_category_name = ComplianceMasterModel::where(
-                "id",
-                "!=",
-                $id
-            )
-                ->where("unit", $request->unit)
-                ->where("item", $request->item)
-                ->first();
-            if ($check_sub_category_name) {
-                $data["message"][] = "Unit Name Already exist!";
-                return $data;
-            }
         }
 
+        DB::beginTransaction();
         try {
             $complianceMasterModel = ComplianceMasterModel::findOrFail($id);
             $complianceMasterModel->unit = $request->unit;
@@ -256,11 +255,25 @@ class MasterController extends Controller
 
             $data["type"] = "success";
             $data["message"] = "Successfully Updated";
-            $data["value"] = ComplianceMasterModel::with("item")->findOrFail(
-                $complianceMasterModel->id
-            );
+
+
+            $item = DB::table("compliance_item_models")->where('id',$complianceMasterModel->item_id)->first();
+            $ComplianceMasterModel = $complianceMasterModel;
+            $ComplianceMasterModel['name']=isset($item->name)?$item->name:'';
+            $currentDate = date("Y-m-d");
+            $past_three_date = Date('Y-m-d', strtotime('-2 days'));
+            $ComplianceMasterModel['expiry_date']=date('Y-m-d', strtotime($ComplianceMasterModel['expiry_date']));
+            $ComplianceMasterModel['expiry_date_background'] = false;
+
+
+            if ($ComplianceMasterModel['expiry_date'] >= $past_three_date && $ComplianceMasterModel['expiry_date'] <= $currentDate) {
+                $ComplianceMasterModel['expiry_date_background'] = true;
+            }
+            $data["value"] = $ComplianceMasterModel;
+            DB::commit();
             return response($data);
         } catch (\Exception $e) {
+            DB::rollback();
             $data["message"] = $e->getMessage();
             return response($data);
         }
@@ -319,5 +332,15 @@ class MasterController extends Controller
             $data["message"] = $e->getMessage();
             return response($data);
         }
+    }
+    public function download($id){
+        $master=DB::table('compliance_master_models')->where('id',$id)->get();
+
+        $filepath = public_path($master->last()->file);
+        if(File::exists($filepath)){
+            return Response()->download($filepath);
+        }
+        toastr()->error('File not Found');
+        return back();
     }
 }

@@ -99,7 +99,8 @@
                 dataCount:0,
                 dataLimit:100,
                 clientHeight:0,
-                urldata:''
+                urldata:'',
+                sl:0,
                 
             }
         },

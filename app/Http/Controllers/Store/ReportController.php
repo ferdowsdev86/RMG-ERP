@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Http\Controllers\Controller;
-use App\Models\Store\RequisitionDetails;
-use Illuminate\Http\Request;
 use App\Exports\Store\ChemicalReportExport;
+use App\Http\Controllers\Controller;
+use App\Models\Store\CompanyLoan;
+use App\Models\Store\ReceiveDetails;
+use App\Models\Store\RequisitionDetails;
+use App\Models\Store\Stocks;
+use App\Models\Store\StoreIssue;
+use App\Models\Store\StoreReceive;
 use Excel;
+use Illuminate\Http\Request;
+
 class ReportController extends Controller
 {
     public function __construct()
@@ -54,17 +60,80 @@ class ReportController extends Controller
         $input = $request->all();
         // dd($input);
         try {
-
+            $uom = uom_by_id();
             if ($input['report_type'] != '' && $input['from_date'] != '' && $input['to_date'] != '') {
                 if ($input['report_type'] == 'Item' || $input['report_type'] == 'Machine') {
                     $data = $this->consumpTionReport($input);
-                } elseif (['report_type'] == 'Receive') {
-                    $data = $this->consumpTionReport($input);
+                } elseif ($input['report_type'] == 'Receive') {
+                    $data = StoreReceive::with(['unit', 'supplier'])->where('type', 0)->orderBy('id', 'desc')->get();
+                } elseif ($input['report_type'] == 'Issue') {
+                    $data = StoreIssue::with(['unit', 'department'])->where('type', 0)->orderBy('id', 'desc')->get();
+                } elseif ($input['report_type'] == 'Loan Issue') {
+                    $data = StoreIssue::with(['unit', 'department'])->where('type', 1)->orderBy('id', 'desc')->get();
+                } elseif ($input['report_type'] == 'Loan Receive') {
+                    $data = StoreReceive::with(['unit', 'supplier'])->where('type', 1)->orderBy('id', 'desc')->get();
+                } elseif ($input['report_type'] == 'Stock' || $input['report_type'] == 'Low Stock') {
+                    $getSotck = Stocks::with(['item', 'rack'])->orderBy('id', 'desc')->get();
+
+                    $getSotck = collect($getSotck)->map(function ($q) use ($uom) {
+                        $q->rack_name = $q->rack == null ? '' : $q->rack->rack_name;
+                        $q->uom_name = $uom[$q->uom_id]->measurement_name ?? '';
+                        return $q;
+                    });
+                    if ($input['report_type'] == 'Stock') {
+                        $data = $getSotck;
+                    }
+                    if ($input['report_type'] == 'Low Stock') {
+                        $data = collect($getSotck)->where('total_qty', '<', 10)->values();
+                    }
+
+                } elseif ($input['report_type'] == 'Loan Stock') {
+                    $stock_data = CompanyLoan::with(['company', 'item'])->where('loan_qty', '!=', 0)->orderBy('company_id', 'asc')->get();
+                    $data = collect($stock_data)->map(function ($q) {
+                        $q->advance_qty = 0;
+                        $q->due_qty = 0;
+                        $q->item_name = $q->item == null ? '' : $q->item->item_name;
+                        if ($q->loan_qty > 0) {
+                            $q->advance_qty = $q->loan_qty;
+                        }
+                        if ($q->loan_qty < 0) {
+                            $q->due_qty = abs($q->loan_qty);
+                        }
+                        return $q;
+                    });
+                } elseif ($input['report_type'] == 'Item Expiry') {
+                    $item = store_item_by_id();
+                    $rack = store_rack_by_id();
+                    $currentDate = date("Y-m-d");
+                    $toDate = date('Y-m-d', strtotime('+15 days'));
+
+                    $get_data = ReceiveDetails::with(['receive'])->whereBetween('expire_date', [$currentDate, $toDate])
+                        ->get();
+
+                    $d = $get_data->groupBy(function ($item, $key) {
+                        return $item["item_id"] . "&" . $item["expire_date"];
+                    });
+                    $data = collect($d)->map(function ($q) use ($item, $rack) {
+                        $p = (object) [];
+                        $p = $q[0];
+                        $p->remaining_qty = collect($q)->sum('remaining_qty') ?? 0;
+
+                        $p->item_name = $item[$p->item_id]->item_name ?? '';
+                        $p->rack_name = $rack[$p->rack_id]['rack_name'] ?? '';
+                        return $p;
+                    })->values();
+                    // dd($data);
+                    // $data = collect($get_data)->map(function($q) use($item,$rack){
+                    //     $q->item_name = $item[$q->item_id]->item_name??'';
+                    //     $q->rack_name = $rack[$q->rack_id]['rack_name']??'';
+                    //     return $q;
+                    // });
                 }
 
             }
+
             $getData = $this->filterReport($input, $data);
-            $urldata = http_build_query($input) . "\n";
+            $urldata = http_build_query($input);
             $result['data'] = $getData;
             $result['input'] = $input;
             $result['url_data'] = url("/store/reports/builder/get-report?$urldata&export=excel");
@@ -75,7 +144,6 @@ class ReportController extends Controller
                 $filename .= '.xlsx';
                 return Excel::download(new ChemicalReportExport($result), $filename);
             }
-
             return response()->json($result);
 
         } catch (\Exception $e) {
@@ -90,13 +158,17 @@ class ReportController extends Controller
 
         $collection = collect($dataRow);
 
-        // if ($input['report_type'] == 'Item' || $input['report_type'] == 'Machine') {
+        if ($input['report_type'] == 'Receive' || $input['report_type'] == 'Loan Receive') {
+            $from_date = $input['from_date'];
+            $to_date = $input['to_date'];
+            $collection = collect($collection)->whereBetween('invoice_date', [$from_date, $to_date]);
+        }
 
-        //     $from_date = $input['from_date'];
-        //     $to_date = $input['to_date'];
-        //     $collection = collect($collection)->whereBetween('del_date', [$from_date, $to_date]);
-
-        // }
+        if ($input['report_type'] == 'Issue' || $input['report_type'] == 'Loan Issue') {
+            $from_date = $input['from_date'];
+            $to_date = $input['to_date'];
+            $collection = collect($collection)->whereBetween('issue_date', [$from_date, $to_date]);
+        }
 
         return $collection;
 
@@ -104,7 +176,6 @@ class ReportController extends Controller
 
     public function consumpTionReport($params)
     {
-
         $requisition = RequisitionDetails::getConsumption($params);
         return $requisition;
 

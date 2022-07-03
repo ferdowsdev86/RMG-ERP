@@ -96,7 +96,7 @@ export default {
                 to_date:''
             },
             reportShow:false,
-            reportTypes:['Item','Machine','Receive'],
+            reportTypes:['Item','Machine','Receive','Issue','Loan Issue', 'Loan Receive','Stock','Low Stock','Loan Stock','Item Expiry'],
         };
     },
     props: ["attributes"],

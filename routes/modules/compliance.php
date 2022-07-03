@@ -12,9 +12,12 @@ Route::get('complianceSubCategory', 'Compliance\SubCategoryController@compliance
 Route::get('complianceItem', 'Compliance\ItemController@complianceItem');
 Route::get('complianceMaster', 'Compliance\MasterController@complianceMaster');
 Route::get('complianceReport', 'Compliance\MasterController@complianceReport');
+Route::get('compliance/details-report', 'Compliance\MasterController@compliance_details_report');
+Route::get('compliance/details-report/data', 'Compliance\MasterController@compliance_details_report_data');
 Route::post('complianceMasterFileUpload', 'Compliance\MasterController@fileUpload');
 Route::post('complianceItemListSearch', 'Compliance\MasterController@complianceItemListSearch');
 
 Route::post('mbmUnit', 'Compliance\MasterController@mbmUnit');
 Route::post('masterData', 'Compliance\MasterController@masterData');
+Route::get('masterData/excel-report', 'Compliance\MasterController@masterData_excel_report');
 

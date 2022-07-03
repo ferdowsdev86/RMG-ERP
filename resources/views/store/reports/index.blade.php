@@ -19,7 +19,7 @@
         <div class="page-content"> 
             <div class="row">
                 <div class="col-12">
-                    <store-consumption-report :attributes="{{ json_encode($data) }}" />
+                    <store-report :attributes="{{ json_encode($data) }}" />
                 </div>
             </div>
         </div><!-- /.page-content -->

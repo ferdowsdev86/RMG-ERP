@@ -56,8 +56,27 @@
                         </div>
                     </div>
                     <!-- End :: Unit Select Box -->
-
-                    <div class="row">
+                    <div class="row" v-if="loader">
+                        <div class="col">
+                            <div class="panel">
+                                <div class="panel-body pt-5">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading">
+                                            <div id="container-loader">
+                                                <div id="one"></div>
+                                                <div id="two"></div>
+                                                <div id="three"></div>
+                                            </div>
+                                            <div id="four"></div>
+                                            <div id="five"></div>
+                                            <div id="six"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" v-else>
                         <div class="col text-start">
                             <h4 class="text-success fw-bold">
                                 Item Information
@@ -121,71 +140,100 @@
         <div class="col-sm-7 text-center">
             <div class="panel panel-info p-3">
                 <div class="row">
-                    <div class="col text-start">
+                    <div class="col text-left">
                         <h4 class="text-success fw-bold">Master Information</h4>
                     </div>
-                    <div class="col text-end">
-                        <a type="button" class="btn btn-xs btn-success"
-                            >Print</a
+                    <div class="col text-right">
+                        <a
+                            type="button"
+                            class="btn btn-sm btn-success"
+                            @click="printReport" data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                            ><i class="las la-print"></i></a
                         >
+                        <a
+                        :href="urldata"
+                        target="_blank"
+                        class="btn btn-sm btn-info hidden-print"
+                        id="excel"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Excel Download"
+                        ><i class="fa fa-file-excel-o"></i
+                    ></a>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12"  id="printArea">
+                        <div class="col-md-12" v-if="moreInfo1.length > 0">
+                            <h4 class="show-print" style="font-weight:bold;text-align:center;margin:0;">Compliance Report</h4>
+                            <h5 style="font-weight:bold;text-align:center;margin:0;">Unit:{{ unitlist }}</h5>
+                        </div>
+                        <table class="table table-bordered mt-4" style="width:100%;margin-top:20px;">
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Category</th>
+                                    <th>Document type</th>
+                                    <th>Renewal Date</th>
+                                    <th>Expiry Date</th>
+                                    <th>Status</th>
+                                    <th class="print-hide">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(moreData1,index) in moreInfo1" :key="moreData1.id">
+                                    <td>{{ index+1 }}</td>
+                                    <td>{{ moreData1.sub_category }}</td>
+                                    <td>{{ moreData1.item_name }}</td>
+                                    <td>{{ moreData1.renewal_date }}</td>
+                                    <td :class="moreData1.bg_color" :style="moreData1.bg_color === 'bg-danger' ? 'background:red;color:white;' : ''">{{ moreData1.expiry_date }}</td>
+                                    
+                                    <td v-if="moreData1.status == 1">
+                                        <a type="button" class="btn btn-xs btn-success"
+                                            >Active</a
+                                        >
+                                    </td>
+                                    <td v-if="moreData1.status == 0">
+                                        <a type="button" class="btn btn-xs btn-danger"
+                                            >Inactive</a
+                                        >
+                                    </td>
+                                    <td class="print-hide">
+                                        <!-- {{moreData1.file}} -->
+                                        <!-- :href="
+                                                '/commercial/export/sales_contract/sales_contract_download/' +
+                                                    moreData1.id
+
+                                            " -->
+                                        <a
+                                            type="button"
+                                            class="btn btn-xs text-white article-update btn-primary"
+                                            :href="
+                                                '/compliance/master/master_file_download/' +
+                                                moreData1.id
+                                            " target="_blank"
+                                            ><i
+                                                class="ace-icon fa fa-download bigger-120"
+                                            ></i
+                                        ></a>
+                                        <!-- <a
+                                            :href="
+                                                '/storage/fileUploadMasterReport/' +
+                                                moreData1.file
+                                            "
+                                            >{{ moreData1.file }}</a
+                                        > -->
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
-                <table class="table table-sm mt-4" id="print">
-                    <thead>
-                        <tr>
-                            <th scope="col">Unit</th>
-                            <th scope="col">Category</th>
-                            <th scope="col">Document type</th>
-                            <th scope="col">Expiry Date</th>
-                            <th scope="col">Renewal Date</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="moreData1 in moreInfo1" :key="moreData1.id">
-                            <td>{{ moreData1.unit }}</td>
-                            <td>{{ moreData1.sub_category }}</td>
-                            <td>{{ moreData1.item_name }}</td>
-
-                            <td>{{ moreData1.expiry_date }}</td>
-                            <td>{{ moreData1.renewal_date }}</td>
-                            <td v-if="moreData1.status == 1">
-                                <a type="button" class="btn btn-xs btn-success"
-                                    >Active</a
-                                >
-                            </td>
-                            <td v-if="moreData1.status == 0">
-                                <a type="button" class="btn btn-xs btn-danger"
-                                    >Inactive</a
-                                >
-                            </td>
-                            <td>
-                                <!-- :href="
-                                         '/commercial/export/sales_contract/sales_contract_download/' +
-                                              moreData1.id
-
-                                    " -->
-                                <a
-
-                                    type="button"
-                                    class="btn btn-xs text-white article-update btn-primary"
-                                    ><i
-                                        class="ace-icon fa fa-download bigger-120"
-                                    ></i
-                                ></a>
-                                <!-- <a
-                                    :href="
-                                        '/storage/fileUploadMasterReport/' +
-                                        moreData1.file
-                                    "
-                                    >{{ moreData1.file }}</a
-                                > -->
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </div>
         <v-row>
@@ -290,6 +338,7 @@ export default {
     name: "itemList",
     data() {
         return {
+            loader: false,
             showAttributes: {
                 unit: { show: false },
             },
@@ -352,8 +401,9 @@ export default {
             master1: {
                 item: "",
             },
-
+            unitlist:"",
             tableData: [],
+            urldata:""
         };
     },
     props: ["itemlist", "unit", "allunit"],
@@ -391,6 +441,7 @@ export default {
 
             return this.tableData;
         },
+        
     },
 
     methods: {
@@ -461,8 +512,10 @@ export default {
         },
         changeRoute() {
             setTimeout(() => {
+                this.loader = true;
                 if (this.fields.unit.length === 0) {
                     this.unitList = this.itemlist;
+                    this.loader = false;
                 } else {
                     axios
                         .post("complianceItemListSearch", {
@@ -470,11 +523,11 @@ export default {
                         })
                         .then((response) => {
                             this.unitList = response.data;
-
                             this.moreInfo1 = [];
+                            this.loader = false;
                         });
                 }
-            }, 100);
+            }, 50);
         },
         multiple_unit_data() {
             axios
@@ -505,7 +558,10 @@ export default {
             this.master1.item_id = id;
             this.master1.unit = this.fields.unit;
             axios.post("masterData", this.master1).then((response) => {
-                this.moreInfo1 = response.data;
+                this.moreInfo1 = response.data.master;
+                this.unitlist =  response.data.unit;
+                this.urldata = "/masterData/excel-report?" +$.param(this.master1);
+                
             });
         },
         editSubCategory() {},
@@ -525,7 +581,7 @@ export default {
                 .includes(this.filterRemarksInput.toLowerCase());
         },
         save() {
-            console.log(this.fields);
+            
             try {
                 axios
                     .post("compliance-subCategory", this.fields)
@@ -613,8 +669,21 @@ export default {
                 console.log(e);
             }
         },
+        printReport() {
+            var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/compliance.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
     },
 };
 </script>
 
-<style></style>
+<style scoped>
+.show-print{display:none;}
+</style>

@@ -20,6 +20,13 @@ $segment4 = request()->segment(4);
         </li>
         @endif
 
+        @if(auth()->user()->canany(['Manage Compliance Report']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'details-report'?'active':'' }}">
+            <a href="{{ url('/compliance/details-report') }}" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Report
+                </span></a>
+        </li>
+        @endif
+
         @if(auth()->user()->canany(['Manage Store Setup','Store Category Manage','Store Category List','Store Supplier Manage','Store Supplier List','Store Sub Category Manage','Store Sub Category List','Store Item Manage','Store Item List','Rack Manage','Rack List']))
         <li class="menu-level @if($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -49,7 +56,7 @@ $segment4 = request()->segment(4);
         </li>
         @endif
 
-
+        
 
         <li class="menu-level @if($segment3 == 'report') active @endif">
             {{-- <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i

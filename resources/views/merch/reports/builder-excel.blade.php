@@ -17,11 +17,18 @@
                         </tr>
                         @endif
                         @if($input['report_type'] == 'shipment_schedule')
+                        @if($from_date && $to_date)
                         <tr>
                             <td colspan="2"  style="text-align:left;"><b>Unit: </b>{{$unit}}</td>
-                            <td colspan="{{ $totalCol > 4 ? ($totalCol - 4) : 1 }}" style="text-align: center;"><b>Month: </b>{{$month}}</td>
-                            <td colspan="2" style="text-align:right;"><b>Year: </b>{{$year}}</td>
+                            <td colspan="{{ $totalCol > 4 ? ($totalCol - 4) : 1 }}" style="text-align: center;"><b>Date: </b>{{$from_date.' - '.$to_date}}</td>
+                            <td colspan="2" style="text-align:right;"></td>
                         </tr>
+                        @else
+                        <tr>
+                            <td colspan="{{ $totalCol }}"  style="text-align:center;"><b>Unit: </b>{{$unit}}</td>
+                        </tr>
+                        @endif
+                        
                         @endif
                     </table>
                 </div>

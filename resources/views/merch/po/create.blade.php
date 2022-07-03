@@ -40,6 +40,10 @@
             top: 10px;
             width: 100%;
         }*/
+        #po-list-section{
+            height: 500px;
+            overflow: auto;
+        }
         
     </style>
 @endpush
@@ -121,6 +125,7 @@
                                     <form class="" id="pdfProcess" method="post" enctype="multipart/form-data"> 
                                     {{ csrf_field() }} 
                                     <input type="hidden" name="order_id" id="order_id" value="{{ $order->order_id }}">
+                                    <input type="hidden" name="order_qty" id="ord_qty" value="{{ $order->order_qty }}">
                                     <input type="hidden" name="b_id" id="b_id" value="{{ $order->mr_buyer_b_id }}">
                                     <input type="hidden" name="style" id="style_name" value="{{ trim($order->style->stl_no) }}">
                                     <div class="process w-100 mt-3" id="process-file">
@@ -241,7 +246,7 @@
                                         </div>
                                         <div class="col">
                                             <div class="form-group has-float-label has-required mb-0">
-                                                <input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" required>
+                                                <input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" readonly>
                                                 <label  for="quantity">Po Quantity </label>
                                             </div>
                                         </div>
@@ -376,6 +381,7 @@
                     $(curInputs[i]).closest(".form-group").addClass("has-error");
                 }
             }
+
             // PO qty > 0
             if(parseInt($("#quantity").val()) < 1){
                 isValid = false;
@@ -385,9 +391,7 @@
             }
             // total quantity check PO quantity
             var poQuantity = $("#quantity").val(), totalQuantity = $("#totalQty").val();
-
-
-
+            
             if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
                 isValid = false;
                 $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
@@ -398,10 +402,13 @@
 
             // order quantity check total PO quantity
             var orderPoQty = $("#total-po-order").val(), totalOrderQty = $("#total-order-qty").val();
-            if(parseInt(totalOrderQty) < (parseInt(totalQuantity) + parseInt(orderPoQty))){
+            console.log(totalOrderQty, totalQuantity, orderPoQty)
+            // if(parseInt(totalOrderQty) < (parseInt(totalQuantity) + parseInt(orderPoQty))){
+            if(parseInt(totalOrderQty) !== (parseInt(totalQuantity) + parseInt(orderPoQty))){
                 isValid = false;
                 var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
-                $("#quantity").notify("There are "+leftQty+" order qty", 'error');
+                // $("#quantity").notify("There are "+leftQty+" order qty", 'error');
+                $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
                 $(".app-loader").hide();
                 return false;
             }
@@ -419,7 +426,6 @@
                     success: function(response)
                     {
                         $.notify(response.message, response.type);
-                        console.log(response);
                         if(response.type === 'success'){
                             // if(savetype =='manual' ){
                             //      $.notify(response.message, response.type);
@@ -435,9 +441,9 @@
                             //
                             // $("#po_qty_total").html(response.poqty);
 
+                            location.reload();
                         }
                         $(".app-loader").hide();
-                        location.reload();
                     },
                     error: function (reject) {
                         $(".app-loader").hide();

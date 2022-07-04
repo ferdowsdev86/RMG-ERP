@@ -12,6 +12,10 @@ use Illuminate\Support\Arr;
 
 class ReportBuilderController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
 
     public function index(Request $request)
     {
@@ -413,24 +417,29 @@ class ReportBuilderController extends Controller
 
     public function export_bill_receive($input)
     {
-        // dd($input);
-        $data = $exports = DB::connection('oracle')->table('EXPORT as e')
-        ->join('ELC_F_MAIN as f','e.fno','=','f.fno')
+
+        $data = DB::connection('oracle')->table('EXPORT as e')
+        // ->join('ELC_F_MAIN as f','e.fno','=','f.fno')
         ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
-        ->select('e.*','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
-        DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),'f.f_closedt',DB::raw("SUBSTR(e.fno, 1, 1) AS unit"))
-        ->whereNull('f.f_closedt');
+        ->select('e.*',
+            'b.ageing',
+            DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+
+        )
+        // ->whereNull('f.f_closedt')
+        ->where('e.value','>',0)
+        ->whereNoTNull('e.vsl_sail');
 
         if (isset($input['from_bill_date']) && isset($input['to_bill_date'])) {
             if(!empty($input['from_bill_date']) && !empty($input['to_bill_date']))
             {
-                $exports->whereRaw("to_char(e.vsl_sail,'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_bill_date'],$input['to_bill_date']]);
+                $data->whereRaw("to_char(e.vsl_sail,'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_bill_date'],$input['to_bill_date']]);
             }
         }
         if (isset($input['from_date']) && isset($input['to_date'])) {
             if(!empty($input['from_date']) && !empty($input['to_date']))
             {
-                $exports->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_date'],$input['to_date']]);
+                $data->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$input['from_date'],$input['to_date']]);
             }
         }
         if (isset($input['file_no']) && !empty($input['file_no'])) {
@@ -517,14 +526,18 @@ class ReportBuilderController extends Controller
 
     public function export_bill_receive_summary($input)
     {
+   
         $exports = DB::connection('oracle')->table('EXPORT as e')
-        ->join('ELC_F_MAIN as f','e.fno','=','f.fno')
+        // ->join('ELC_F_MAIN as f','e.fno','=','f.fno')
         ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
-        ->select('e.*','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
-        DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),'f.f_closedt',DB::raw("SUBSTR(e.fno, 1, 1) AS unit"))
-        ->whereNull('f.f_closedt');
-        // ->where('value','>',0)
-        // ->whereNoTNull('vsl_sail');
+        ->select('e.*',
+            'b.ageing',
+            DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date")
+        )
+        // ->whereNull('f.f_closedt')
+        ->where('e.value','>',0)
+        ->whereNoTNull('e.vsl_sail');
+
         if (isset($input['from_bill_date']) && isset($input['to_bill_date'])) {
             if(!empty($input['from_bill_date']) && !empty($input['to_bill_date']))
             {
@@ -552,17 +565,17 @@ class ReportBuilderController extends Controller
 
         $exports = $exports->get();
         // dd($exports);
-        $exports = collect($exports)->groupBy('fno',true);
-        $exports = $exports->map(function ($exports) {
+        $exports = collect($exports)->groupBy('fno',true)->map(function ($q) {
+            
             return [
-                'fno' => collect($exports)->first()->fno,
-                'buyer' => collect($exports)->first()->byr,
-                'bank' => collect($exports)->first()->bnk,
-                'items' => array_values(collect($exports)->all()), 
-                'total_value' => $exports->sum('value'),
+                'fno' => collect($q)->first()->fno,
+                'buyer' => collect($q)->first()->byr,
+                'bank' => collect($q)->first()->bnk,
+                'items' => array_values(collect($q)->all()), 
+                'total_value' => $q->sum('value'),
             ];
         });
-        // dd($exports['AA378']);
+
         return $exports;
     }
 

@@ -102,7 +102,7 @@ $segment4 = request()->segment(4);
         
         @if(auth()->user()->canany(['Manage Report']))
         <li class="{{ $segment2 == 'reports'?'active':'' }}">
-            <a href="{{url('store/reports')}}" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></a>
+            <a href="{{url('store/reports/builder')}}" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></a>
         </li>
         @endif
         

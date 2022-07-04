@@ -311,11 +311,9 @@ export default {
     props: ["itemlist", "unit"],
 
     mounted() {
-        // console.log(this.bank);
-        // this.$refs.searchbar.$v-text-field.focus();
+
     },
     created() {
-        //this.tableData = this.subcategory;
         this.tableData = this.itemlist;
     },
     computed: {
@@ -346,13 +344,11 @@ export default {
 
     methods: {
         viewData(k, data) {
-            //console.log(data.unit);
 
             this.dataView = data;
 
             $("#viewModal2").modal("show");
 
-            // this.dialogDelete = true
         },
 
         downloadItem(url, label) {
@@ -417,11 +413,9 @@ export default {
             axios.post("masterData", this.master1).then((response) => {
                 console.log(response.data);
 
-                // this.moreInfo1.push(response.data);
 
                 this.moreInfo1 = response.data;
 
-                //console.log(this.moreInfo1[0]..);
             });
         },
         editSubCategory() {},
@@ -479,10 +473,8 @@ export default {
                     )
 
                     .then((response) => {
-                        // console.log(response.data);
                         if (response.data.type === "success") {
                             var k = this.fieldsEdit.index;
-                            // console.log(this.filteredData[k]);
                             this.filteredData[k].name =
                                 response.data.value.name;
                             this.filteredData[k].category.category_name =

@@ -139,6 +139,23 @@ return [
             'prefix_indexes' => true,
         ],
 
+        'hrm' => [
+            'driver' => 'mysql',
+            'url' => env('DATABASE_URL'),
+            'host' => env('DB_HOST9', '148.72.209.1'),
+            'port' => env('DB_PORT9', '3306'),
+            'database' => env('DB_DATABASE9', 'suadmin_erp'),
+            'username' => env('DB_USERNAME9', 'suadmin_erpdb'),
+            'password' => env('DB_PASSWORD9', 'H7w@3R6!c0NtR0l'),
+            'unix_socket' => env('DB_SOCKET9', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => false,
+            'engine' => null,
+        ],
+
     ],
 
     /*

@@ -46,11 +46,11 @@
                                                     <label for="file_no" >L/C Status</label>
                                                 </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <input type="text" id="bank" class="form-control" readonly v-model="fields.bank" autocomplete="off" />
+                                                    <input type="text" id="bank" class="form-control" v-model="fields.bank" autocomplete="off" />
                                                     <label for="bank">Bank</label>
                                                 </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <v-select v-model="fields.item" placeholder="Select Item">
+                                                    <v-select v-model="fields.item" :options="items" label="item_name" :reduce="item=>item.item_id" @input="getItemData()" placeholder="Select Item">
 
                                                     </v-select>
                                                     <label for="file_no" >Item</label>
@@ -64,7 +64,7 @@
                                                     <label for="lc_date" >L/C Date</label>
                                                 </div>
                                                 <div class="form-group col-md-4 has-required has-float-label">
-                                                    <v-select v-model="fields.mr_supplier_id" placeholder="Select Item">
+                                                    <v-select v-model="fields.mr_supplier_id" :options="suppliers" label="supplier_name" :reduce="supplier=>supplier.supplier_id" placeholder="Select Item">
 
                                                     </v-select>
                                                     <label for="mr_supplier_id" >Supplier</label>
@@ -308,6 +308,7 @@ export default {
                 file_id:"",
                 lc_status:"Foreign",
                 bank:"",
+                bank_id:"",
                 lc_number:"",
                 lc_date:"",
                 item:"",
@@ -343,7 +344,10 @@ export default {
             lcStatus:[{'key':'Local','value':'Local L/C'},{'key':'Foreign','value':'Foreign L/C'}],
             selectdFileData:[],
             amend_reason:['New','Increase','Decrease','Others'],
-            credit_report:['Yes','No']
+            credit_report:['Yes','No'],
+            items:[],
+            suppliers:[],
+            pi_list:[],
         };
     },
     props: ['attributes'],
@@ -369,6 +373,8 @@ export default {
                 id:"",
                 file_id:"",
                 lc_status:"Foreign",
+                bank:"",
+                bank_id:"",
                 lc_number:"",
                 lc_date:"",
                 item:"",
@@ -397,6 +403,7 @@ export default {
                 lc_clause_charge:"",
                 dc_amendment_charge:"",
                 minimum_charge:""
+                
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -467,11 +474,20 @@ export default {
             axios.get(`/commercial/import/btb/file_information/${this.fields.file_id}`)
                 .then(response => {
                     this.selectdFileData = response.data;
+                    this.fields.bank_id = response.data.bank_id;
+                    this.fields.bank = response.data.bank_name;
+                    this.items = response.data.item_list;
                 })
                 .catch(error => {
                     console.log(error)
                     this.errors = true
                 });
+        },
+        getItemData(){
+            // this.suppliers =  this.items.filter((item) => {
+            //     return (item.item_id === this.fields.item) ? item.supplier_list
+            // });
+            // console.log(this.suppliers);
         }
 
     }

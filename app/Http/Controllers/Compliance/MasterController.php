@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use DB, Cache, Validator, Excel;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
+use App\Exports\Compliance\MasterReportExport;
 use App\Models\Compliance\ComplianceItemModel;
 use App\Models\Compliance\ComplianceMasterModel;
 use App\Exports\Compliance\ComplianceReportExport;
@@ -38,27 +39,34 @@ class MasterController extends Controller
 
     public function complianceMaster()
     {
-        $unit = DB::table("hr_unit")->get();
+        $units = DB::table("hr_unit")->get();
+        $unit = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $item = ComplianceItemModel::get();
-        $master_report = ComplianceMasterModel::orderBy("id", "desc")
-            ->get();
-        $currentDate = date("Y-m-d");
-        $past_three_date = Date('Y-m-d', strtotime('-2 days'));
-        collect($master_report)->map(function ($q) use ($currentDate, $past_three_date,$item) {
-
-            $q->name = $item->where('id',$q->item_id)->first()->name?? null;
-            $q->expiry_date = date('Y-m-d', strtotime($q->expiry_date));
+        $master_report = DB::table('compliance_master_models as m')
+        ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
+        ->join('compliance_item_models as i','m.item_id','=','i.id')
+        ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+        ->select('m.*','i.name','s.sub_category_name')->orderBy('m.id','desc')
+        ->orderBy('u.hr_unit_id','asc')
+        ->orderBy('i.name','asc')
+        ->orderBy('m.renewal_date','asc')
+        ->get();
+        
+        // ComplianceMasterModel::orderBy("id", "desc")
+        //     ->get();
+        $start_date = date("Y-m-d");
+        $end_date = Date('Y-m-d', strtotime('+14 days'));
+        collect($master_report)->map(function ($q) use ($start_date, $end_date,$item) {
             $q->expiry_date_background = false;
             $q->status = (int)$q->status;
-            if ($q->expiry_date >= $past_three_date && $q->expiry_date <= $currentDate) {
+            if ($q->expiry_date >= $start_date && $q->expiry_date <= $end_date) {
                 $q->expiry_date_background = true;
             }
             return $q;
         });
-
         return view(
             "compliance.master",
-            compact("unit", "item", "master_report")
+            compact("unit", "units","item", "master_report")
         );
     }
 
@@ -146,20 +154,22 @@ class MasterController extends Controller
             $data["type"] = "success";
             $data["message"] = "Successfully Created";
 
-            $item = DB::table("compliance_item_models")->where('id',$ComplianceMasterModel->item_id)->first();
-            $ComplianceMasterModel = collect($ComplianceMasterModel);
-            $ComplianceMasterModel['name']=isset($item->name)?$item->name:'';
-            $currentDate = date("Y-m-d");
-            $past_three_date = Date('Y-m-d', strtotime('-2 days'));
-            $ComplianceMasterModel['expiry_date']=date('Y-m-d', strtotime($ComplianceMasterModel['expiry_date']));
-            $ComplianceMasterModel['expiry_date_background'] = false;
+            $masterData = DB::table('compliance_master_models as m')
+                    ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
+                    ->join('compliance_item_models as i','m.item_id','=','i.id')
+                    ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+                    ->select('m.*','i.name','s.sub_category_name')->where('m.id',$last_id)->first();
+
+            $start_date = date("Y-m-d");
+            $end_date = Date('Y-m-d', strtotime('+14 days'));
+            $masterData->expiry_date_background = false;
 
 
-            if ($ComplianceMasterModel['expiry_date'] >= $past_three_date && $ComplianceMasterModel['expiry_date'] <= $currentDate) {
-                $ComplianceMasterModel['expiry_date_background'] = true;
+            if ($masterData->expiry_date >= $start_date && $masterData->expiry_date <= $end_date) {
+                $masterData->expiry_date_background = true;
             }
 
-            $data["value"] = $ComplianceMasterModel;
+            $data["value"] = $masterData;
 
             DB::commit();
             return response($data);
@@ -204,7 +214,7 @@ class MasterController extends Controller
 
         $master = collect($master)->map(function($q) use($item){
             $start_date = date('Y-m-d');
-            $end_date = date('Y-m-d',strtotime('+15 days'));
+            $end_date = date('Y-m-d',strtotime('+14 days'));
             if($q->expiry_date >= $start_date && $q->expiry_date <= $end_date)
             {
                 $q->bg_color = 'bg-danger';
@@ -252,7 +262,7 @@ class MasterController extends Controller
 
         collect($master)->map(function($q) use($item){
             $start_date = date('Y-m-d');
-            $end_date = date('Y-m-d',strtotime('+15 days'));
+            $end_date = date('Y-m-d',strtotime('+14 days'));
             if($q->expiry_date >= $start_date && $q->expiry_date <= $end_date)
             {
                 $q->bg_color = 'bg-danger';
@@ -280,6 +290,20 @@ class MasterController extends Controller
         return Excel::download(new ComplianceReportExport($result), $filename);
     }
 
+    public function complianceMasterExcelReport()
+    {
+        $master = DB::table('compliance_master_models as m')
+        ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
+        ->join('compliance_item_models as i','m.item_id','=','i.id')
+        ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+        ->select('m.*','i.name','s.sub_category_name')->orderBy('m.id','desc')->get();
+        $units = rtrim(implode(',',collect($master)->pluck('unit')->unique()->values()->all()),',');
+        
+        $result = ["master" => $master,"unit"=> $units];
+        $filename = 'Master-Information-Report.xlsx';
+        return Excel::download(new MasterReportExport($result), $filename);
+    }
+
     /**
      * Show the form for editing the specified resource.
      *
@@ -301,11 +325,11 @@ class MasterController extends Controller
     public function update(Request $request, $id)
     {
         $data["type"] = "error";
+        $input = json_decode($request->fields);
 
-
-        $validator = Validator::make($request->all(), [
+        $validator = Validator::make(collect($input)->all(), [
             "unit" => "required",
-            "item_id" => "required",
+            "item" => "required",
             "renewal_data" => "required",
             "expiry_data" => "required",
             'status'=>"required",
@@ -319,13 +343,40 @@ class MasterController extends Controller
 
         DB::beginTransaction();
         try {
+            
             $complianceMasterModel = ComplianceMasterModel::findOrFail($id);
-            $complianceMasterModel->unit = $request->unit;
-            $complianceMasterModel->item_id = $request->item_id;
-            $complianceMasterModel->renewal_date = $request->renewal_data;
-            $complianceMasterModel->expiry_date = $request->expiry_data;
-            $complianceMasterModel->status = $request->status;
-            $complianceMasterModel->remarks = $request->remarks;
+           
+            $complianceMasterModel->unit = $input->unit;
+            $complianceMasterModel->item_id = $input->item;
+            $complianceMasterModel->renewal_date = $input->renewal_data;
+            $complianceMasterModel->expiry_date = $input->expiry_data;
+            $complianceMasterModel->status = $input->status;
+            $complianceMasterModel->remarks = $input->remarks;
+            if ($request->hasFile("file1")) {
+                $filename = pathinfo(
+                    $request->file1->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                );
+
+                $extension = $request->file1->getClientOriginalExtension();
+                $fileNameToStore = $filename . "." .$extension;
+
+                $request->file1->storeAs(
+                    "Compliance/Master",
+                    $fileNameToStore,
+                    "public"
+                );
+               
+                if($complianceMasterModel->file)
+                {
+                    if(File::exists($complianceMasterModel->file)) {
+                        File::deleteDirectory($complianceMasterModel->file);
+                    }
+                }
+                $complianceMasterModel->file = 'storage/Compliance/Master/'.$fileNameToStore; 
+            }
+            $complianceMasterModel->update_by = auth()->user()->id;
+            
             $complianceMasterModel->save();
 
             $this->logFileWrite("Master Updated", $id);
@@ -334,19 +385,22 @@ class MasterController extends Controller
             $data["message"] = "Successfully Updated";
 
 
-            $item = DB::table("compliance_item_models")->where('id',$complianceMasterModel->item_id)->first();
-            $ComplianceMasterModel = $complianceMasterModel;
-            $ComplianceMasterModel['name']=isset($item->name)?$item->name:'';
-            $currentDate = date("Y-m-d");
-            $past_three_date = Date('Y-m-d', strtotime('-2 days'));
-            $ComplianceMasterModel['expiry_date']=date('Y-m-d', strtotime($ComplianceMasterModel['expiry_date']));
-            $ComplianceMasterModel['expiry_date_background'] = false;
+            $masterData = DB::table('compliance_master_models as m')
+            ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
+            ->join('compliance_item_models as i','m.item_id','=','i.id')
+            ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+            ->select('m.*','i.name','s.sub_category_name')->where('m.id',$id)->first();
+
+            $start_date = date("Y-m-d");
+            $end_date = Date('Y-m-d', strtotime('+14 days'));
+            $masterData->expiry_date_background = false;
 
 
-            if ($ComplianceMasterModel['expiry_date'] >= $past_three_date && $ComplianceMasterModel['expiry_date'] <= $currentDate) {
-                $ComplianceMasterModel['expiry_date_background'] = true;
+            if ($masterData->expiry_date >= $start_date && $masterData->expiry_date <= $end_date) {
+                $masterData->expiry_date_background = true;
             }
-            $data["value"] = $ComplianceMasterModel;
+
+            $data["value"] = $masterData;
             DB::commit();
             return response($data);
         } catch (\Exception $e) {
@@ -401,9 +455,21 @@ class MasterController extends Controller
         $data["type"] = "error";
         try {
             $item = ComplianceMasterModel::findOrFail($id);
-            $item->delete();
-            $data["type"] = "success";
-            $data["message"] = "Successfully Deleted";
+            $file = $item->file;
+            
+            if($item->delete()){
+                if($file)
+                {
+                    if(File::exists($file)) {
+                        File::deleteDirectory($file);
+                    }
+                }
+                $data["type"] = "success";
+                $data["message"] = "Successfully Deleted";
+            }else{
+                $data["message"] = "Failed To Delate";
+            }
+            
             return response($data);
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();
@@ -439,7 +505,7 @@ class MasterController extends Controller
         $result['type'] = 'success';
         $input = $request->all();
         $start_date = date('Y-m-d');
-        $end_date = date('Y-m-d',strtotime('+15 days'));
+        $end_date = date('Y-m-d',strtotime('+14 days'));
         try {
             $from_renewal_date = $to_renewal_date = $from_expiry_date = $to_expiry_date = "";
             if(isset($input['from_renewal_date']) && isset($input['to_renewal_date']))
@@ -513,6 +579,84 @@ class MasterController extends Controller
             if (isset($input['export']) && $input['export'] == 'excel') {
                 $filename = 'Compliane-Details-Report.xlsx';
                 return Excel::download(new ComplianceDetailsReportExport($result), $filename);
+            }
+
+        } catch (\Exception $e) {
+            $result['type'] = 'error';
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
+    }
+
+    public function complianceMasterDocumentData(Request $request)
+    {
+        $result['type'] = 'success';
+        $input = $request->all();
+        $start_date = date('Y-m-d');
+        $end_date = date('Y-m-d',strtotime('+14 days'));
+        try {
+            // $from_renewal_date = $to_renewal_date = $from_expiry_date = $to_expiry_date = "";
+            // if(isset($input['from_renewal_date']) && isset($input['to_renewal_date']))
+            // {
+            //     if(!empty($input['from_renewal_date']) && !empty($input['to_renewal_date']))
+            //     {
+            //         $from_renewal_date = $input['from_renewal_date'];
+            //         $to_renewal_date = $input['to_renewal_date'];
+            //     }
+            // }
+            // if(isset($input['from_expiry_date']) && isset($input['to_expiry_date']))
+            // {
+            //     if(!empty($input['from_expiry_date']) && !empty($input['to_expiry_date']))
+            //     {
+            //         $from_expiry_date = $input['from_expiry_date'];
+            //         $to_expiry_date = $input['to_expiry_date'];
+            //     }
+            // }
+            $master_data = collect(DB::table('compliance_master_models as m')
+            ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
+            ->join('compliance_item_models as i','m.item_id','=','i.id')
+            ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+            ->select('m.*','i.name','s.sub_category_name')
+            ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+                $q->whereIn('m.unit',$input['unit']);
+            })
+            // ->when(isset($input['sub_categories']) && !empty($input['sub_categories']),function($q) use ($input){
+            //     $q->whereIn('i.sub_category_id',$input['sub_categories']);
+            // })
+            ->when(isset($input['items']) && !empty($input['items']),function($q) use ($input){
+                $q->whereIn('m.item_id',$input['items']);
+            })
+            // ->when($from_renewal_date && $to_renewal_date,function($q) use ($from_renewal_date,$to_renewal_date){
+            //     $q->whereBetween('m.renewal_date',[$from_renewal_date,$to_renewal_date]);
+            // })
+            // ->when($from_expiry_date && $to_expiry_date,function($q) use ($from_expiry_date,$to_expiry_date){
+            //     $q->whereBetween('m.expiry_date',[$from_expiry_date,$to_expiry_date]);
+            // })
+            // ->when(isset($input['show_expired']) && $input['show_expired'] == "true",function($q) use ($start_date,$end_date){
+            //     $q->whereBetween('m.expiry_date',[$start_date,$end_date]);
+            // })
+            ->orderBy('u.hr_unit_id','asc')
+            ->orderBy('i.name','asc')
+            ->orderBy('m.renewal_date','asc')
+            ->get());
+            
+            $master_data = $master_data->map(function($q) use ($start_date,$end_date){
+                $q->expiry_date_background = false;
+                if ($q->expiry_date >= $start_date && $q->expiry_date <= $end_date) {
+                    $q->expiry_date_background = true;
+                }
+                return $q;
+            })->values();
+
+            $units = rtrim(implode(',',collect($master_data)->pluck('unit')->unique()->values()->all()),',');
+            $urldata = http_build_query($input) . "\n";
+            $result['data']     = $master_data;
+            $result['units']     = $units;
+            $result['input']    = $input;
+            $result['url_data'] = url("/compliance/master-document-data?$urldata&export=excel");
+            if (isset($input['export']) && $input['export'] == 'excel') {
+                $filename = 'Document-Report.xlsx';
+                return Excel::download(new MasterReportExport($result), $filename);
             }
 
         } catch (\Exception $e) {

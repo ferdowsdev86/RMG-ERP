@@ -19,13 +19,13 @@
                                     <label for="reportType" >Report Type</label>
                                 </div>
                             </div>
-                            <div class="col">
+                            <div class="col" v-if="fromDateSection">
                                 <div class="form-group has-float-label has-required">
                                     <input type="date" v-model="fields.from_date" @change="setFromDate" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d"  autocomplete="off" />
                                     <label for="from_date">From Date</label>
                                 </div>
                             </div>
-                            <div class="col">
+                            <div class="col" v-if="toDateSection">
                                 <div class="form-group has-float-label has-required">
                                     <input type="date" v-model="fields.to_date"  @change="setToDate" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d"  autocomplete="off" />
                                     <label for="to_date">To Date</label>
@@ -96,6 +96,8 @@ export default {
                 to_date:''
             },
             reportShow:false,
+            fromDateSection: true,
+            toDateSection:true,
             reportTypes:['Item','Machine','Receive','Issue','Loan Issue', 'Loan Receive','Stock','Low Stock','Loan Stock','Item Expiry'],
         };
     },
@@ -136,12 +138,18 @@ export default {
     methods: {
         
         filter(){
-            this.reportShow           = true;
+            this.reportShow = true;
             let data = $.param(this.fields);
             this.$router.push({ name: 'report', params: { report_type: data } });
         },
         reportTypeChange(){
             this.reportShow  = false;
+            this.fromDateSection  = true;
+            this.toDateSection  = true;
+            if (this.fields.report_type === 'Stock' || this.fields.report_type === 'Low Stock' || this.fields.report_type === 'Loan Stock' || this.fields.report_type === 'Item Expiry') {
+                this.fromDateSection  = false;
+                this.toDateSection  = false;
+            }
            
         },
         printDiv(){

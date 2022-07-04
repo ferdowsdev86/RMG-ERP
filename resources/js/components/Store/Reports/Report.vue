@@ -378,7 +378,7 @@
                       <td class="center">{{ k + 1 }}</td>
                       <td class="center">{{ item.unit.hr_unit_short_name }}</td>
                       <td class="center">{{ item.supplier.sup_name }}</td>
-                      <td class="center">{{ item.invoice_date }}</td>
+                      <td class="center">{{ item.invoice_no }}</td>
                       <td class="center">{{ item.challan_no }}</td>
                       <td class="center">{{ item.grn_no }}</td>
                       <td class="center">{{ item.invoice_date }}</td>

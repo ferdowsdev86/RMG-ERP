@@ -3,6 +3,7 @@
 namespace App\Models\Store;
 
 use App\Models\Store\ReceiveDetails;
+use App\Models\Store\StoreReceive;
 use Illuminate\Database\Eloquent\Model;
 
 class ReceiveDetails extends Model
@@ -39,5 +40,10 @@ class ReceiveDetails extends Model
             ->orderBy('id', 'asc')
             ->get()
             ->keyBy('id');
+    }
+
+    public function receive()
+    {
+        return $this->belongsTo(StoreReceive::class, 'invoice_id', 'id');
     }
 }

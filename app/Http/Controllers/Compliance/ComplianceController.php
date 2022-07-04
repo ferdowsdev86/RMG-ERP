@@ -5,6 +5,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Compliance\ComplianceItemModel;
 use App\Models\Compliance\ComplianceSubCategoryModel;
+use App\Models\Compliance\ComplianceMasterModel;
+
 use DB;
 class ComplianceController extends Controller
 {
@@ -86,10 +88,14 @@ class ComplianceController extends Controller
 
     public function compliance()
     {
-        $item = ComplianceItemModel::orderBy("id", "desc")->distinct()->get();
+        $master = ComplianceItemModel::orderBy("id", "desc")->get();
+        $item = ComplianceMasterModel::orderBy("id", "desc")->distinct()->get();
 
         $sub_category = collect(ComplianceSubCategoryModel::get());
-        collect($item)->map(function($q) use($sub_category){
+        collect($item)->map(function($q) use($sub_category,$master){
+            $iteminfo=$master->where('id',$q->item_id)->first()??null;
+            $q->name=($iteminfo)?$iteminfo->name:null;
+            $q->sub_category_id=($iteminfo)?$iteminfo->sub_category_id:null;
             $q->category=$sub_category->where('id',$q->sub_category_id)->last()->sub_category_name ??null;
             return $q;
         });
@@ -137,6 +143,7 @@ class ComplianceController extends Controller
     }
     public function projectReportSave(Request $request)
     {
+
         //
     }
 }

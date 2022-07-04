@@ -2,17 +2,15 @@
 
 namespace App\Http\Controllers\Compliance;
 
-use stdClass;
-use Illuminate\Http\Request;
-use DB, Cache, Validator, Excel;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\File;
-use App\Models\Compliance\ComplianceItemModel;
+use Illuminate\Http\Request;
+use DB, Cache, Validator;
 use App\Models\Compliance\ComplianceMasterModel;
-use App\Exports\Compliance\ComplianceReportExport;
+
 use App\Models\Compliance\ComplianceCategoryModel;
 use App\Models\Compliance\ComplianceSubCategoryModel;
-use App\Exports\Compliance\ComplianceDetailsReportExport;
+use App\Models\Compliance\ComplianceItemModel;
+use Illuminate\Support\Facades\File;
 
 class MasterController extends Controller
 {
@@ -39,7 +37,7 @@ class MasterController extends Controller
     public function complianceMaster()
     {
         $unit = DB::table("hr_unit")->get();
-        $item = DB::table("compliance_item_models")->get();
+        $item = ComplianceItemModel::get();
         $master_report = ComplianceMasterModel::orderBy("id", "desc")
             ->get();
         $currentDate = date("Y-m-d");
@@ -64,16 +62,23 @@ class MasterController extends Controller
 
     public function complianceItemListSearch(Request $request)
     {
-        $master = ComplianceMasterModel::whereIn('unit',$request->unit)->pluck('item_id');
+        $master = ComplianceMasterModel::whereIn('unit',$request->unit)->get();
 
-        $item = ComplianceItemModel::whereIn("id", $master)->orderBy("id", "desc")->distinct()->get();
+        $item = ComplianceItemModel::get();
 
         $sub_category = collect(ComplianceSubCategoryModel::get());
-        collect($item)->map(function($q) use($sub_category){
+
+        collect($master)->map(function($q) use($sub_category,$item){
+            $iteminfo=$item->where('id',$q->item_id)->first()??null;
+            $q->name=($iteminfo)?$iteminfo->name:null;
+            $q->sub_category_id=($iteminfo)?$iteminfo->sub_category_id:null;
             $q->category=$sub_category->where('id',$q->sub_category_id)->last()->sub_category_name ??null;
             return $q;
         });
-        return $item;
+
+
+
+        return $master;
 
 
     }
@@ -136,7 +141,6 @@ class MasterController extends Controller
             $last_id = $ComplianceMasterModel->id;
 
             $this->logFileWrite("Item Saved", $last_id);
-            // Cache::forget("store_item_by_id");
             $data["type"] = "success";
             $data["message"] = "Successfully Created";
 
@@ -177,61 +181,11 @@ class MasterController extends Controller
 
     public function masterData(Request $request)
     {
-        
-        $master = ComplianceMasterModel::where("item_id", $request->item_id)
+        $master = ComplianceMasterModel::where("id", $request->id)
             ->when(!empty($request->unit), function ($query) use ($request) {
                 return $query->whereIn('unit', $request->unit);
             })
             ->distinct()->get();
-
-        $item_ids=$master->pluck('item_id');
-
-        $item = ComplianceItemModel::whereIn('id',$item_ids)->get();
-
-        $sub_category_ids = $item->pluck('sub_category_id');
-
-        $sub_category = collect(ComplianceSubCategoryModel::whereIn('id',$sub_category_ids)->get());
-
-        collect($item)->map(function($q) use($sub_category){
-            $q->sub_category=$sub_category->where('id',$q->sub_category_id)->last()->sub_category_name ??null;
-            return $q;
-        });
-
-        $master = collect($master)->map(function($q) use($item){
-            $start_date = date('Y-m-d');
-            $end_date = date('Y-m-d',strtotime('+15 days'));
-            if($q->expiry_date >= $start_date && $q->expiry_date <= $end_date)
-            {
-                $q->bg_color = 'bg-danger';
-            }else{
-                $q->bg_color = '';
-            }
-            $q->sub_category=$item->where('id',$q->item_id)->first()->sub_category;
-            $q->item_name=$item->where('id',$q->item_id)->first()->name;
-            return $q;
-        });
-        $unit="";
-        if( count($request->unit))
-        {
-            $unit = rtrim(implode(',',$request->unit),',');
-        }else{
-            if(!empty($master) && count($master) > 0)
-            {
-
-                $unit = $master[0]->unit;
-            }
-        }
-        return response()->json(["master" => $master ?? '',"unit"=> $unit]);
-    }
-
-    public function masterData_excel_report(Request $request)
-    {
-        $master = ComplianceMasterModel::where("item_id", $request->item_id)
-            ->when(!empty($request->unit), function ($query) use ($request) {
-                return $query->whereIn('unit', $request->unit);
-            })
-            ->distinct()->get();
-
         $item_ids=$master->pluck('item_id');
 
         $item = ComplianceItemModel::whereIn('id',$item_ids)->get();
@@ -246,33 +200,12 @@ class MasterController extends Controller
         });
 
         collect($master)->map(function($q) use($item){
-            $start_date = date('Y-m-d');
-            $end_date = date('Y-m-d',strtotime('+15 days'));
-            if($q->expiry_date >= $start_date && $q->expiry_date <= $end_date)
-            {
-                $q->bg_color = 'bg-danger';
-            }else{
-                $q->bg_color = '';
-            }
             $q->sub_category=$item->where('id',$q->item_id)->first()->sub_category;
             $q->item_name=$item->where('id',$q->item_id)->first()->name;
             return $q;
         });
-        $unit="";
 
-        if(!empty($request->unit) && count($request->unit))
-        {
-            $unit = rtrim(implode(',',$request->unit),',');
-        }else{
-            if(!empty($master) && count($master) > 0)
-            {
-
-                $unit = $master[0]->unit;
-            }
-        }
-        $result = ["master" => $master,"unit"=> $unit];
-        $filename = 'Compliance-Report.xlsx';
-        return Excel::download(new ComplianceReportExport($result), $filename);
+        return $master;
     }
 
     /**
@@ -406,132 +339,18 @@ class MasterController extends Controller
         }
     }
     public function download($id){
-        $master=DB::table('compliance_master_models')->where('id',$id)->get();
-
-        $filepath = public_path($master->last()->file);
-        // dd($filepath);
-        if(File::exists($filepath)){
-            return Response()->download($filepath);
-        }
-        toastr()->error('File not Found');
-        return back();
-    }
-
-    public function compliance_details_report(){
-        $data['units'] = DB::table("hr_unit")->get();
-        $data['sub_categories'] = DB::table('compliance_sub_category_models')->select('id','sub_category_name')->get();
-        $data['items'] = DB::table('compliance_item_models')->select('id','name')->get();
-        return view('compliance.detail-reports', compact('data'));
-        // $master_data = collect(DB::table('compliance_master_models as m')
-        // ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
-        // ->join('compliance_item_models as i','m.item_id','=','i.id')
-        // ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
-        // ->select('m.*','i.name as item_name','s.sub_category_name')
-        // ->when($request->unit,function($q) use ($request){
-        //     $q->whereIn('')
-        // })
-        // ->orderBy('u.hr_unit_id','asc')
-        // ->orderBy('m.id','asc')
-        // ->get())->groupBy('unit')->map(function($u,$key){
-        //     $unit = new stdClass;
-        //     $unit->unit_name = $key;
-        //     $unit->sub_categories = collect($u)->groupBy('sub_category_name')->map(function($s,$skey){
-        //         $scat = new stdClass;
-        //         $scat->name = $skey;
-        //         $scat->items = collect($s)->all();
-        //         return $scat;
-        //     })->values()->all();
-        //     return $unit;
-        // })->values()->all();
-
-// dd($master_data);
-    }
-
-    public function compliance_details_report_data(Request $request)
-    {
-        $result['type'] = 'success';
-        $input = $request->all();
-        $start_date = date('Y-m-d');
-        $end_date = date('Y-m-d',strtotime('+15 days'));
         try {
-            $from_renewal_date = $to_renewal_date = $from_expiry_date = $to_expiry_date = "";
-            if(isset($input['from_renewal_date']) && isset($input['to_renewal_date']))
-            {
-                if(!empty($input['from_renewal_date']) && !empty($input['to_renewal_date']))
-                {
-                    $from_renewal_date = $input['from_renewal_date'];
-                    $to_renewal_date = $input['to_renewal_date'];
-                }
-            }
-            if(isset($input['from_expiry_date']) && isset($input['to_expiry_date']))
-            {
-                if(!empty($input['from_expiry_date']) && !empty($input['to_expiry_date']))
-                {
-                    $from_expiry_date = $input['from_expiry_date'];
-                    $to_expiry_date = $input['to_expiry_date'];
-                }
-            }
-            $master_data = collect(DB::table('compliance_master_models as m')
-            ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
-            ->join('compliance_item_models as i','m.item_id','=','i.id')
-            ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
-            ->select('m.*','i.name as item_name','s.sub_category_name')
-            ->when(isset($input['units']) && !empty($input['units']),function($q) use ($input){
-                $q->whereIn('u.hr_unit_id',$input['units']);
-            })
-            ->when(isset($input['sub_categories']) && !empty($input['sub_categories']),function($q) use ($input){
-                $q->whereIn('i.sub_category_id',$input['sub_categories']);
-            })
-            ->when(isset($input['items']) && !empty($input['items']),function($q) use ($input){
-                $q->whereIn('m.item_id',$input['items']);
-            })
-            ->when($from_renewal_date && $to_renewal_date,function($q) use ($from_renewal_date,$to_renewal_date){
-                $q->whereBetween('m.renewal_date',[$from_renewal_date,$to_renewal_date]);
-            })
-            ->when($from_expiry_date && $to_expiry_date,function($q) use ($from_expiry_date,$to_expiry_date){
-                $q->whereBetween('m.expiry_date',[$from_expiry_date,$to_expiry_date]);
-            })
-            ->when(isset($input['show_expired']) && $input['show_expired'] == "true",function($q) use ($start_date,$end_date){
-                $q->whereBetween('m.expiry_date',[$start_date,$end_date]);
-            })
-            ->orderBy('u.hr_unit_id','asc')
-            ->orderBy('m.id','asc')
-            ->get())->groupBy('unit')->map(function($u,$key) use ($start_date,$end_date){
-                $unit = new stdClass;
-                $unit->unit_name = $key;
-                $unit->sub_categories = collect($u)->groupBy('sub_category_name')->map(function($s,$skey) use ($start_date,$end_date){
-                    $scat = new stdClass;
-                    $scat->name = $skey;
-                    $scat->rowspan = collect($s)->count();
-                    $scat->items = collect($s)->map(function($i) use ($start_date,$end_date){
-                        
-                        if($i->expiry_date >= $start_date && $i->expiry_date <= $end_date)
-                        {
-                            $i->bg_color = true;
-                        }else{
-                            $i->bg_color = false;
-                        }
-                        return $i;
-                    })->values()->all();
-                    return $scat;
-                })->values()->all();
-                return $unit;
-            })->values()->all();
+            $master=DB::table('compliance_master_models')->where('id',$id)->get();
 
-
-            $urldata = http_build_query($input) . "\n";
-            $result['data']     = $master_data;
-            $result['input']    = $input;
-            $result['url_data'] = url("/compliance/details-report/data?$urldata&export=excel");
-            if (isset($input['export']) && $input['export'] == 'excel') {
-                $filename = 'Compliane-Details-Report.xlsx';
-                return Excel::download(new ComplianceDetailsReportExport($result), $filename);
+            $filepath = public_path($master->last()->file);
+            if(File::exists($filepath)){
+                return Response()->download($filepath);
             }
-
-        } catch (\Exception $e) {
-            $result['type'] = 'error';
-            $result['message'] = $e->getMessage();
+            toastr()->error('File not Found');
+            return back();
+        }catch (\Exception $e) {
+            toastr()->error('File not Found');
+            return back();
         }
-        return response()->json($result);
     }
 }

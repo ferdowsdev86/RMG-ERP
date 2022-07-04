@@ -174,52 +174,7 @@
                         </v-main>
                         <!-- export button -->
                             <div class="table-footer-prepend d-flex pl-2 align-center">
-                                <!-- <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
 
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="#089bab"
-                                            v-on="on"
-
-                                        >
-
-                                        <i class="las la-print"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>Print</span>
-                                </v-tooltip>
-                                <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
-
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="red"
-                                            v-on="on"
-
-                                        >
-
-                                        <i class="fa fa-file-excel-o"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>Excell</span>
-                                </v-tooltip>
-                                <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
-
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="green"
-                                            v-on="on"
-
-                                        >
-
-
-                                        <i class="las la-file-csv"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>CSV</span>
-                                </v-tooltip> -->
                             </div>
                             <!-- export button -->
                     </v-app>

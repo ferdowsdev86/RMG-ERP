@@ -5,7 +5,7 @@
                 <div class="panel panel-info">
          <v-app>
                         <v-main>
-                            
+
                             <!-- <v-container> -->
                                 <v-row>
                                     <v-col>
@@ -13,7 +13,7 @@
 
                                             <div class="panel-heading">
                                                 <v-card-title class="custom-header">
-                                                   
+
                                                     <v-spacer></v-spacer>
                                                     <v-text-field class="search-modify"
                                                         v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -141,7 +141,7 @@
                         </v-main>
                         <!-- export button -->
                             <div class="table-footer-prepend d-flex pl-2 align-center">
-                                
+
                             </div>
                             <!-- export button -->
                     </v-app>
@@ -185,7 +185,7 @@
 <table class="table">
   <thead>
     <tr>
-     
+
       <th scope="col">Unit</th>
       <th scope="col">Item</th>
       <th scope="col">Status</th>
@@ -198,15 +198,15 @@
       <td  v-if="selectMaster.status == 1" > <a type="button" class='btn btn-xs btn-success' @click="moreInformation(selectMaster.id, selectMaster)" >Active</a></td>
       <td  v-if="selectMaster.status == 0" ><a type="button" class='btn btn-xs btn-danger' @click="moreInformation(selectMaster.id, selectMaster)" >Inactive</a></td>
     </tr>
-  
+
   </tbody>
 </table>
 </v-col>
- </v-row>      
+ </v-row>
                 </div>
 
             </div>
-			
+
 			<div class="col-12">
                 <div class="panel panel-info">
 
@@ -217,7 +217,7 @@
 <table class="table" id="print">
   <thead>
     <tr>
-     
+
       <th scope="col">Unit</th>
       <th scope="col">Item</th>
       <th scope="col">Renewal Date</th>
@@ -237,7 +237,7 @@
       <td  v-if="moreInfo.status == 1" > <a type="button" class='btn btn-xs btn-success' @click="moreInformation2(moreInfo.id, moreInfo)" >Active</a></td>
       <td  v-if="moreInfo.status == 0" ><a type="button" class='btn btn-xs btn-danger' @click="moreInformation2(moreInfo.id, moreInfo)" >Inactive</a></td>
     </tr>
-  
+
   </tbody>
 </table>
 </v-col>
@@ -254,12 +254,12 @@
 </v-row>
 
 
-                
-                </div>
-            
-              
 
-            
+                </div>
+
+
+
+
 
             </div>
         </div>
@@ -296,20 +296,18 @@ export default {
                 { text: 'Sub Category', value: 'sub_category.sub_category_name', align: 'center', width: '20%',filterable: true ,divider: true},
                 { text: 'Item', value: 'name', align: 'center', width: '20%',filterable: true ,divider: true},
             ],
-			
-	
+
+
             tableData:[]
         };
     },
      props: ['itemlist'],
 
     mounted() {
-        // console.log(this.bank);
-        // this.$refs.searchbar.$v-text-field.focus();
+
 
     },
     created() {
-            //this.tableData = this.subcategory;
             this.tableData= this.itemlist;
     },
     computed: {
@@ -346,10 +344,10 @@ export default {
 
         report_item(data, k){
 
-          
+
              this.fields.unit = this.checked,
              this.fields.item_name = data.name,
-         
+
     axios.post('mbmUnit', this.fields)
                        .then(response => {
                        console.log(response.data);
@@ -363,19 +361,17 @@ export default {
                             };
 
                         }
-                       
+
                     })
 
 
         },
         moreInformation(k,data){
 
-//this.moreInfo = data;
 
-this.moreInfo1.push(data); 
+this.moreInfo1.push(data);
 
 
-          //  alert('hi');
            console.log(this.moreInfo1);
         },
         editSubCategory(){
@@ -425,10 +421,8 @@ this.moreInfo1.push(data);
                 axios.patch('/compliance-subCategory/'+this.fieldsEdit.id, this.fieldsEdit)
 
                 .then(response => {
-                    // console.log(response.data);
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
-                            // console.log(this.filteredData[k]);
                             this.filteredData[k].name = response.data.value.name;
                             this.filteredData[k].category.category_name = response.data.value.category.category_name;
                             this.filteredData[k].description = response.data.value.description;

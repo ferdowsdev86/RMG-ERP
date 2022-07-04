@@ -140,100 +140,77 @@
         <div class="col-sm-7 text-center">
             <div class="panel panel-info p-3">
                 <div class="row">
-                    <div class="col text-left">
+                    <div class="col text-start">
                         <h4 class="text-success fw-bold">Master Information</h4>
                     </div>
-                    <div class="col text-right">
+                    <div class="col text-end">
                         <a
                             type="button"
-                            class="btn btn-sm btn-success"
-                            @click="printReport" data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                            ><i class="las la-print"></i></a
+                            class="btn btn-xs btn-success"
+                            @click="printReport"
+                            >Print</a
                         >
-                        <a
-                        :href="urldata"
-                        target="_blank"
-                        class="btn btn-sm btn-info hidden-print"
-                        id="excel"
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Excel Download"
-                        ><i class="fa fa-file-excel-o"></i
-                    ></a>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-md-12"  id="printArea">
-                        <div class="col-md-12" v-if="moreInfo1.length > 0">
-                            <h4 class="show-print" style="font-weight:bold;text-align:center;margin:0;">Compliance Report</h4>
-                            <h5 style="font-weight:bold;text-align:center;margin:0;">Unit:{{ unitlist }}</h5>
-                        </div>
-                        <table class="table table-bordered mt-4" style="width:100%;margin-top:20px;">
+                    <div class="col-md-12" id="printArea">
+                        <table class="table table-bordered table-sm mt-4">
                             <thead>
                                 <tr>
-                                    <th>SL</th>
-                                    <th>Category</th>
-                                    <th>Document type</th>
-                                    <th>Renewal Date</th>
-                                    <th>Expiry Date</th>
-                                    <th>Status</th>
-                                    <th class="print-hide">Action</th>
+                                    <th scope="col">Unit</th>
+                                    <th scope="col">Category</th>
+                                    <th scope="col">Document type</th>
+                                    <th scope="col">Expiry Date</th>
+                                    <th scope="col">Renewal Date</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" class="print-hide">
+                                        Action
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="(moreData1,index) in moreInfo1" :key="moreData1.id">
-                                    <td>{{ index+1 }}</td>
+                                <tr
+                                    v-for="moreData1 in moreInfo1"
+                                    :key="moreData1.id"
+                                >
+                                    <td>{{ moreData1.unit }}</td>
                                     <td>{{ moreData1.sub_category }}</td>
                                     <td>{{ moreData1.item_name }}</td>
+
+                                    <td>{{ moreData1.expiry_date }}</td>
                                     <td>{{ moreData1.renewal_date }}</td>
-                                    <td :class="moreData1.bg_color" :style="moreData1.bg_color === 'bg-danger' ? 'background:red;color:white;' : ''">{{ moreData1.expiry_date }}</td>
-                                    
                                     <td v-if="moreData1.status == 1">
-                                        <a type="button" class="btn btn-xs btn-success"
+                                        <a
+                                            type="button"
+                                            class="btn btn-xs btn-success"
                                             >Active</a
                                         >
                                     </td>
                                     <td v-if="moreData1.status == 0">
-                                        <a type="button" class="btn btn-xs btn-danger"
+                                        <a
+                                            type="button"
+                                            class="btn btn-xs btn-danger"
                                             >Inactive</a
                                         >
                                     </td>
                                     <td class="print-hide">
-                                        <!-- {{moreData1.file}} -->
-                                        <!-- :href="
-                                                '/commercial/export/sales_contract/sales_contract_download/' +
-                                                    moreData1.id
-
-                                            " -->
                                         <a
                                             type="button"
                                             class="btn btn-xs text-white article-update btn-primary"
                                             :href="
                                                 '/compliance/master/master_file_download/' +
                                                 moreData1.id
-                                            " target="_blank"
+                                            "
                                             ><i
                                                 class="ace-icon fa fa-download bigger-120"
                                             ></i
                                         ></a>
-                                        <!-- <a
-                                            :href="
-                                                '/storage/fileUploadMasterReport/' +
-                                                moreData1.file
-                                            "
-                                            >{{ moreData1.file }}</a
-                                        > -->
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
-
             </div>
         </div>
         <v-row>
@@ -401,19 +378,14 @@ export default {
             master1: {
                 item: "",
             },
-            unitlist:"",
+
             tableData: [],
-            urldata:""
         };
     },
     props: ["itemlist", "unit", "allunit"],
 
-    mounted() {
-        // console.log(this.bank);
-        // this.$refs.searchbar.$v-text-field.focus();
-    },
+    mounted() {},
     created() {
-        //this.tableData = this.subcategory;
         this.tableData = this.itemlist;
         this.unitList = this.itemlist;
     },
@@ -441,7 +413,6 @@ export default {
 
             return this.tableData;
         },
-        
     },
 
     methods: {
@@ -481,13 +452,9 @@ export default {
             }
         },
         viewData(k, data) {
-            //console.log(data.unit);
-
             this.dataView = data;
 
             $("#viewModal2").modal("show");
-
-            // this.dialogDelete = true
         },
 
         downloadItem(url, label) {
@@ -555,13 +522,10 @@ export default {
                 });
         },
         moreInformation(id) {
-            this.master1.item_id = id;
+            this.master1.id = id;
             this.master1.unit = this.fields.unit;
             axios.post("masterData", this.master1).then((response) => {
-                this.moreInfo1 = response.data.master;
-                this.unitlist =  response.data.unit;
-                this.urldata = "/masterData/excel-report?" +$.param(this.master1);
-                
+                this.moreInfo1 = response.data;
             });
         },
         editSubCategory() {},
@@ -581,7 +545,7 @@ export default {
                 .includes(this.filterRemarksInput.toLowerCase());
         },
         save() {
-            
+            console.log(this.fields);
             try {
                 axios
                     .post("compliance-subCategory", this.fields)
@@ -619,10 +583,8 @@ export default {
                     )
 
                     .then((response) => {
-                        // console.log(response.data);
                         if (response.data.type === "success") {
                             var k = this.fieldsEdit.index;
-                            // console.log(this.filteredData[k]);
                             this.filteredData[k].name =
                                 response.data.value.name;
                             this.filteredData[k].category.category_name =
@@ -671,10 +633,9 @@ export default {
         },
         printReport() {
             var base_url = window.location.origin;
-            // console.log(base_url + "/assets/css/your.css");
             var print = new SimplePrint({
                 styles: [
-                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url + "/assets/css/print/store/compliance.css",
                 ],
             });
@@ -684,6 +645,8 @@ export default {
 };
 </script>
 
-<style scoped>
-.show-print{display:none;}
+<style>
+table#printArea {
+    display: table;
+}
 </style>

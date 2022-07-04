@@ -88,12 +88,10 @@ export default {
     },
 
     mounted() {
-        // console.log(this.bank);
-        // this.$refs.searchbar.$v-text-field.focus();
+
     },
     created() {
-        //this.bank_account = this.bank;
-        // console.log(this.bank_account);
+
     },
 
     methods: {
@@ -105,7 +103,6 @@ export default {
                     .then((response) => {
                         console.log(response.data);
                         if (response.data.type === "success") {
-                            //this.filteredData.unshift(response.data.value)
                             this.fields = {
                                 category_name: "",
                                 category_remarks: "",

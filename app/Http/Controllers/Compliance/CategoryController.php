@@ -72,10 +72,8 @@ class CategoryController extends Controller
 
             $last_id = $category->id;
             $this->logFileWrite("Category Saved", $last_id);
-            // Cache::forget('store_category_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
 
             return response($data);
         } catch (\Exception $e) {

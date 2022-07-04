@@ -228,66 +228,7 @@
                                                 </div>
                                             </v-menu>
                                         </template>
-                                        <!-- <template
-                                            v-slot:header.item_code="{ header }"
-                                        >
-                                            {{ header.text }}
-                                            <v-menu
-                                                offset-y
-                                                :close-on-content-click="false"
-                                            >
-                                                <template
-                                                    v-slot:activator="{
-                                                        on,
-                                                        attrs,
-                                                    }"
-                                                >
-                                                    <v-btn
-                                                        icon
-                                                        v-bind="attrs"
-                                                        v-on="on"
-                                                    >
-                                                        <v-icon
-                                                            small
-                                                            :color="
-                                                                filterItemCodeInput
-                                                                    ? '#089bab'
-                                                                    : ''
-                                                            "
-                                                        >
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div
-                                                    style="
-                                                        background-color: white;
-                                                        width: 200px;
-                                                    "
-                                                >
-                                                    <v-text-field
-                                                        v-model="
-                                                            filterItemCodeInput
-                                                        "
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
-                                                    ></v-text-field>
-                                                    <v-btn
-                                                        @click="
-                                                            filterItemCodeInput =
-                                                                ''
-                                                        "
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn
-                                                    >
-                                                </div>
-                                            </v-menu>
-                                        </template> -->
+
                                         <template
                                             v-slot:header.description="{
                                                 header,
@@ -390,52 +331,7 @@
                     </v-main>
                     <!-- export button -->
                     <div class="table-footer-prepend d-flex pl-2 align-center">
-                        <!-- <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
 
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="#089bab"
-                                            v-on="on"
-
-                                        >
-
-                                        <i class="las la-print"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>Print</span>
-                                </v-tooltip>
-                                <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
-
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="red"
-                                            v-on="on"
-
-                                        >
-
-                                        <i class="fa fa-file-excel-o"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>Excell</span>
-                                </v-tooltip>
-                                <v-tooltip bottom>
-                                    <template v-slot:activator="{ on }">
-
-                                    <v-btn small
-                                            class="ma-1"
-                                            color="green"
-                                            v-on="on"
-
-                                        >
-
-
-                                        <i class="las la-file-csv"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>CSV</span>
-                                </v-tooltip> -->
                     </div>
                     <!-- export button -->
                 </v-app>
@@ -584,7 +480,6 @@ export default {
                 name: "",
                 sub_category: "",
                 description: "",
-                // item_code: "",
             },
             input_tags: "",
             search: "",
@@ -640,11 +535,9 @@ export default {
         VueTagsInput,
     },
     mounted() {
-        // console.log(this.bank);
-        // this.$refs.searchbar.$v-text-field.focus();
+
     },
     created() {
-        // console.log(sub_category);
         this.tableData = this.item;
     },
     computed: {
@@ -698,10 +591,8 @@ export default {
                 .includes(this.filterDescriptionInput.toLowerCase());
         },
         save() {
-            // this.fields.alternative_name = this.tags
 
             try {
-                // this.fields.alternative_name = this.tags;
                 axios.post("/compliance-item", this.fields).then((response) => {
                     console.log(this.fields);
 
@@ -711,7 +602,6 @@ export default {
                             name: "",
                             sub_category: "",
                             description: "",
-                            // item_code: "",
                         };
                         this.tags = [];
                     }
@@ -741,7 +631,6 @@ export default {
 
                     .then((response) => {
                         if (response.data.type === "success") {
-                            // console.log(response.data.value.sub_category);
                             var k = this.fieldsEdit.index;
                         console.log(this.filteredData[k].sub_category_name);
 

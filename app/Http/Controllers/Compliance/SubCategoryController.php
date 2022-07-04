@@ -28,7 +28,6 @@ class SubCategoryController extends Controller
 
     public function complianceSubCategory()
     {
-        // return compliance_category_by_id();
 
         $category = collect(compliance_category_by_id())->values();
         $subCategory = ComplianceSubCategoryModel::with("category")

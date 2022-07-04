@@ -17634,12 +17634,8 @@ __webpack_require__.r(__webpack_exports__);
       }
     };
   },
-  mounted: function mounted() {// console.log(this.bank);
-    // this.$refs.searchbar.$v-text-field.focus();
-  },
-  created: function created() {//this.bank_account = this.bank;
-    // console.log(this.bank_account);
-  },
+  mounted: function mounted() {},
+  created: function created() {},
   methods: {
     save: function save() {
       var _this = this;
@@ -17649,7 +17645,6 @@ __webpack_require__.r(__webpack_exports__);
           console.log(response.data);
 
           if (response.data.type === "success") {
-            //this.filteredData.unshift(response.data.value)
             _this.fields = {
               category_name: "",
               category_remarks: "",
@@ -17681,11 +17676,6 @@ var _methods;
 
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -18067,11 +18057,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     };
   },
   props: ["itemlist", "unit", "allunit"],
-  mounted: function mounted() {// console.log(this.bank);
-    // this.$refs.searchbar.$v-text-field.focus();
-  },
+  mounted: function mounted() {},
   created: function created() {
-    //this.tableData = this.subcategory;
     this.tableData = this.itemlist;
     this.unitList = this.itemlist;
   },
@@ -18135,9 +18122,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     viewData: function viewData(k, data) {
-      //console.log(data.unit);
       this.dataView = data;
-      $("#viewModal2").modal("show"); // this.dialogDelete = true
+      $("#viewModal2").modal("show");
     },
     downloadItem: function downloadItem(url, label) {
       axios.get("http://127.0.0.1:8000/storage/fileUploadMasterReport/" + url + ".png", {
@@ -18260,10 +18246,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
     try {
       axios.patch("/compliance-subCategory/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
-        // console.log(response.data);
         if (response.data.type === "success") {
-          var k = _this6.fieldsEdit.index; // console.log(this.filteredData[k]);
-
+          var k = _this6.fieldsEdit.index;
           _this6.filteredData[k].name = response.data.value.name;
           _this6.filteredData[k].category.category_name = response.data.value.category.category_name;
           _this6.filteredData[k].description = response.data.value.description;
@@ -18305,8 +18289,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       console.log(e);
     }
   }), _defineProperty(_methods, "printReport", function printReport() {
-    var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
-
+    var base_url = window.location.origin;
     var print = new SimplePrint({
       styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/compliance.css"]
     });
@@ -18327,110 +18310,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _johmun_vue_tags_input__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @johmun/vue-tags-input */ "./node_modules/@johmun/vue-tags-input/dist/vue-tags-input.js");
 /* harmony import */ var _johmun_vue_tags_input__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_johmun_vue_tags_input__WEBPACK_IMPORTED_MODULE_0__);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -18911,8 +18790,7 @@ __webpack_require__.r(__webpack_exports__);
         id: "",
         name: "",
         sub_category: "",
-        description: "" // item_code: "",
-
+        description: ""
       },
       input_tags: "",
       search: "",
@@ -18960,11 +18838,8 @@ __webpack_require__.r(__webpack_exports__);
   components: {
     VueTagsInput: _johmun_vue_tags_input__WEBPACK_IMPORTED_MODULE_0___default.a
   },
-  mounted: function mounted() {// console.log(this.bank);
-    // this.$refs.searchbar.$v-text-field.focus();
-  },
+  mounted: function mounted() {},
   created: function created() {
-    // console.log(sub_category);
     this.tableData = this.item;
   },
   computed: {
@@ -19022,9 +18897,7 @@ __webpack_require__.r(__webpack_exports__);
     save: function save() {
       var _this = this;
 
-      // this.fields.alternative_name = this.tags
       try {
-        // this.fields.alternative_name = this.tags;
         axios.post("/compliance-item", this.fields).then(function (response) {
           console.log(_this.fields);
 
@@ -19034,8 +18907,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.fields = {
               name: "",
               sub_category: "",
-              description: "" // item_code: "",
-
+              description: ""
             };
             _this.tags = [];
           }
@@ -19061,7 +18933,6 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.patch("/compliance-item/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.type === "success") {
-            // console.log(response.data.value.sub_category);
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k].sub_category_name);
             console.log(response.data.value);
@@ -19127,51 +18998,6 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -20211,38 +20037,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SubCategory",
   data: function data() {
@@ -20334,9 +20128,7 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ["unit", "item", "master_report"],
-  mounted: function mounted() {// console.log(this.bank);
-    // this.$refs.searchbar.$v-text-field.focus();
-  },
+  mounted: function mounted() {},
   created: function created() {
     this.tableData = this.master_report;
   },
@@ -20369,16 +20161,13 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     viewData: function viewData(data) {
-      this.dataView = data; // console.log(this.dataView);
-
+      this.dataView = data;
       $("#viewModal2").modal("show");
     },
     onFileChange1: function onFileChange1(e) {
-      this.file1 = e.target.files[0]; // console.log(this.file1);
+      this.file1 = e.target.files[0];
     },
     downloadItem: function downloadItem(url, label) {
-      // console.log(url);
-      // alert("hi");
       axios.get("http://127.0.0.1:8000/storage/fileUploadMasterReport/" + url + ".png", {
         responseType: "blob"
       }).then(function (response) {
@@ -20415,15 +20204,11 @@ __webpack_require__.r(__webpack_exports__);
           headers: {
             "content-type": "multipart/form-data"
           }
-        }; // console.log(this.fields);
-
+        };
         var formData = new FormData();
         formData.append("file1", this.file1);
-        formData.append("fields", JSON.stringify(this.fields)); //console.log(formData);
-        //axios.post('compliance-master',this.fields)
-
+        formData.append("fields", JSON.stringify(this.fields));
         axios.post("compliance-master", formData, config).then(function (response) {
-          // console.log(response.data);
           if (response.data.type === "success") {
             console.log(response.data.value);
 
@@ -20439,7 +20224,6 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editSubCategory: function editSubCategory(data, k) {
-      // console.log(data);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.unit = data.unit;
       this.fieldsEdit.item_id = data.item_id;
@@ -20835,11 +20619,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     };
   },
   props: ["itemlist", "unit"],
-  mounted: function mounted() {// console.log(this.bank);
-    // this.$refs.searchbar.$v-text-field.focus();
-  },
+  mounted: function mounted() {},
   created: function created() {
-    //this.tableData = this.subcategory;
     this.tableData = this.itemlist;
   },
   computed: {
@@ -20871,9 +20652,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   },
   methods: (_methods = {
     viewData: function viewData(k, data) {
-      //console.log(data.unit);
       this.dataView = data;
-      $("#viewModal2").modal("show"); // this.dialogDelete = true
+      $("#viewModal2").modal("show");
     },
     downloadItem: function downloadItem(url, label) {
       axios.get("http://127.0.0.1:8000/storage/fileUploadMasterReport/" + url + ".png", {
@@ -20930,9 +20710,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.master1.unit = this.itemSearch.unit;
       console.log(this.master1.unit);
       axios.post("masterData", this.master1).then(function (response) {
-        console.log(response.data); // this.moreInfo1.push(response.data);
-
-        _this4.moreInfo1 = response.data; //console.log(this.moreInfo1[0]..);
+        console.log(response.data);
+        _this4.moreInfo1 = response.data;
       });
     },
     editSubCategory: function editSubCategory() {},
@@ -20988,10 +20767,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
     try {
       axios.patch("/compliance-subCategory/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
-        // console.log(response.data);
         if (response.data.type === "success") {
-          var k = _this6.fieldsEdit.index; // console.log(this.filteredData[k]);
-
+          var k = _this6.fieldsEdit.index;
           _this6.filteredData[k].name = response.data.value.name;
           _this6.filteredData[k].category.category_name = response.data.value.category.category_name;
           _this6.filteredData[k].description = response.data.value.description;
@@ -147112,7 +146889,7 @@ var render = function () {
                     },
                     [
                       _vm._v(
-                        "\n                                Unit\n                            "
+                        "\n                            Unit\n                        "
                       ),
                     ]
                   ),
@@ -147441,7 +147218,7 @@ var render = function () {
                           _c("b", [_vm._v("Unit :")]),
                           _vm._v(
                             _vm._s(_vm.dataView.unit) +
-                              "\n                                    "
+                              "\n                                "
                           ),
                         ]
                       ),
@@ -147460,7 +147237,7 @@ var render = function () {
                           _c("b", [_vm._v("Item :")]),
                           _vm._v(
                             _vm._s(_vm.dataView.item) +
-                              "\n                                    "
+                              "\n                                "
                           ),
                         ]
                       ),
@@ -147477,7 +147254,7 @@ var render = function () {
                         },
                         [
                           _vm._v(
-                            "Expiry Date :\n                                        " +
+                            "Expiry Date :\n                                    " +
                               _vm._s(_vm.dataView.expiry_date)
                           ),
                         ]
@@ -147514,7 +147291,7 @@ var render = function () {
                           _vm._v(
                             "Status :" +
                               _vm._s(_vm.dataView.status) +
-                              "\n                                    "
+                              "\n                                "
                           ),
                         ]
                       ),
@@ -147593,7 +147370,7 @@ var staticRenderFns = [
     return _c("div", { staticClass: "col text-start" }, [
       _c("h4", { staticClass: "text-success fw-bold" }, [
         _vm._v(
-          "\n                                Item Information\n                            "
+          "\n                            Item Information\n                        "
         ),
       ]),
     ])
@@ -147643,7 +147420,9 @@ var staticRenderFns = [
         _c("th", { attrs: { scope: "col" } }, [_vm._v("Status")]),
         _vm._v(" "),
         _c("th", { staticClass: "print-hide", attrs: { scope: "col" } }, [
-          _vm._v("Action"),
+          _vm._v(
+            "\n                                    Action\n                                "
+          ),
         ]),
       ]),
     ])
@@ -147659,11 +147438,7 @@ var staticRenderFns = [
           staticClass: "modal-title text-primary fw-bold p-1",
           attrs: { id: "viewModal2" },
         },
-        [
-          _vm._v(
-            "\n                            Data View\n                        "
-          ),
-        ]
+        [_vm._v("\n                        Data View\n                    ")]
       ),
       _vm._v(" "),
       _c("button", {

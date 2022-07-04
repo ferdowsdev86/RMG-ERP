@@ -141,7 +141,6 @@ class MasterController extends Controller
             $last_id = $ComplianceMasterModel->id;
 
             $this->logFileWrite("Item Saved", $last_id);
-            // Cache::forget("store_item_by_id");
             $data["type"] = "success";
             $data["message"] = "Successfully Created";
 
@@ -340,13 +339,18 @@ class MasterController extends Controller
         }
     }
     public function download($id){
-        $master=DB::table('compliance_master_models')->where('id',$id)->get();
+        try {
+            $master=DB::table('compliance_master_models')->where('id',$id)->get();
 
-        $filepath = public_path($master->last()->file);
-        if(File::exists($filepath)){
-            return Response()->download($filepath);
+            $filepath = public_path($master->last()->file);
+            if(File::exists($filepath)){
+                return Response()->download($filepath);
+            }
+            toastr()->error('File not Found');
+            return back();
+        }catch (\Exception $e) {
+            toastr()->error('File not Found');
+            return back();
         }
-        toastr()->error('File not Found');
-        return back();
     }
 }

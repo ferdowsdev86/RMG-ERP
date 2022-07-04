@@ -11,6 +11,8 @@ Route::get('complianceCategory', 'Compliance\CategoryController@complianceCatego
 Route::get('complianceSubCategory', 'Compliance\SubCategoryController@complianceSubCategory');
 Route::get('complianceItem', 'Compliance\ItemController@complianceItem');
 Route::get('complianceMaster', 'Compliance\MasterController@complianceMaster');
+Route::get('compliance/master-document-data', 'Compliance\MasterController@complianceMasterDocumentData');
+Route::get('complianceMaster/excel-report', 'Compliance\MasterController@complianceMasterExcelReport');
 Route::get('complianceReport', 'Compliance\MasterController@complianceReport');
 Route::get('compliance/details-report', 'Compliance\MasterController@compliance_details_report');
 Route::get('compliance/details-report/data', 'Compliance\MasterController@compliance_details_report_data');

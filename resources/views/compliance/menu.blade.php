@@ -22,7 +22,7 @@ $segment4 = request()->segment(4);
 
         @if(auth()->user()->canany(['Manage Compliance Report']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'details-report'?'active':'' }}">
-            <a href="{{ url('/compliance/details-report') }}" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Report
+            <a href="{{ url('/compliance/details-report') }}" class="iq-waves-effect"><i class="las la-search"></i><span>Search
                 </span></a>
         </li>
         @endif

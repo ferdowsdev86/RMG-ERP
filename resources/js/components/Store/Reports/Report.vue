@@ -582,15 +582,7 @@
                     >
                       Store {{ reportName }} Report
                     </h4>
-                    <h5
-                      style="
-                        text-align: center;
-                        margin: 4px 10px;
-                        font-weight: 500;
-                      "
-                    >
-                      {{ fields.from_date }} To {{ fields.to_date }}
-                    </h5>
+                    
                   </div>
                 </div>
               </div>
@@ -731,15 +723,7 @@
                     >
                       Store {{ reportName }} Report
                     </h4>
-                    <h5
-                      style="
-                        text-align: center;
-                        margin: 4px 10px;
-                        font-weight: 500;
-                      "
-                    >
-                      {{ fields.from_date }} To {{ fields.to_date }}
-                    </h5>
+                    
                   </div>
                 </div>
               </div>
@@ -849,15 +833,7 @@
                     >
                       Store {{ reportName }} Report
                     </h4>
-                    <h5
-                      style="
-                        text-align: center;
-                        margin: 4px 10px;
-                        font-weight: 500;
-                      "
-                    >
-                      {{ fields.from_date }} To {{ fields.to_date }}
-                    </h5>
+                    
                   </div>
                 </div>
               </div>

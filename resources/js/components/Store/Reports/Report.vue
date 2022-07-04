@@ -893,7 +893,7 @@
                       <td class="center">{{ item.expire_date }}</td>
                       <td class="center">{{ item.receive.invoice_date }}</td>
                       <td class="center">{{ item.receive.invoice_no }}</td>
-                      <td class="center">{{ item.rack_id }}</td>
+                      <td class="center">{{ item.rack_name }}</td>
                       <td class="center">{{ item.remaining_qty }}</td>
                     </tr>
                   </tbody>

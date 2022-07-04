@@ -1,5 +1,5 @@
 @php
-    dd($input, $data[0]);
+    // dd($input, $data[0]);
     // number_format(($item['total_qty'] * $item['price']),2)
     // sizeof($data['summery'][key($data['summery'])]->items)
 @endphp

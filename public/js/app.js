@@ -192462,7 +192462,7 @@ var render = function () {
                                         ]),
                                         _vm._v(" "),
                                         _c("td", { staticClass: "center" }, [
-                                          _vm._v(_vm._s(item.rack_id)),
+                                          _vm._v(_vm._s(item.rack_name)),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", { staticClass: "center" }, [

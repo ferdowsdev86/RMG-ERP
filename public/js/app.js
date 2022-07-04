@@ -38479,6 +38479,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         to_date: ''
       },
       reportShow: false,
+      fromDateSection: true,
+      toDateSection: true,
       reportTypes: ['Item', 'Machine', 'Receive', 'Issue', 'Loan Issue', 'Loan Receive', 'Stock', 'Low Stock', 'Loan Stock', 'Item Expiry']
     };
   },
@@ -38518,6 +38520,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     },
     reportTypeChange: function reportTypeChange() {
       this.reportShow = false;
+      this.fromDateSection = true;
+      this.toDateSection = true;
+
+      if (this.fields.report_type === 'Stock' || this.fields.report_type === 'Low Stock' || this.fields.report_type === 'Loan Stock' || this.fields.report_type === 'Item Expiry') {
+        this.fromDateSection = false;
+        this.toDateSection = false;
+      }
     },
     printDiv: function printDiv() {
       console.log('hi');
@@ -190424,85 +190433,101 @@ var render = function () {
                 ),
               ]),
               _vm._v(" "),
-              _c("div", { staticClass: "col" }, [
-                _c(
-                  "div",
-                  { staticClass: "form-group has-float-label has-required" },
-                  [
-                    _c("input", {
-                      directives: [
-                        {
-                          name: "model",
-                          rawName: "v-model",
-                          value: _vm.fields.from_date,
-                          expression: "fields.from_date",
-                        },
-                      ],
-                      staticClass: "report_date datepicker form-control",
-                      attrs: {
-                        type: "date",
-                        id: "from_date",
-                        placeholder: "Y-m-d",
-                        autocomplete: "off",
+              _vm.fromDateSection
+                ? _c("div", { staticClass: "col" }, [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "form-group has-float-label has-required",
                       },
-                      domProps: { value: _vm.fields.from_date },
-                      on: {
-                        change: _vm.setFromDate,
-                        input: function ($event) {
-                          if ($event.target.composing) {
-                            return
-                          }
-                          _vm.$set(_vm.fields, "from_date", $event.target.value)
-                        },
-                      },
-                    }),
-                    _vm._v(" "),
-                    _c("label", { attrs: { for: "from_date" } }, [
-                      _vm._v("From Date"),
-                    ]),
-                  ]
-                ),
-              ]),
+                      [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: _vm.fields.from_date,
+                              expression: "fields.from_date",
+                            },
+                          ],
+                          staticClass: "report_date datepicker form-control",
+                          attrs: {
+                            type: "date",
+                            id: "from_date",
+                            placeholder: "Y-m-d",
+                            autocomplete: "off",
+                          },
+                          domProps: { value: _vm.fields.from_date },
+                          on: {
+                            change: _vm.setFromDate,
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(
+                                _vm.fields,
+                                "from_date",
+                                $event.target.value
+                              )
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("label", { attrs: { for: "from_date" } }, [
+                          _vm._v("From Date"),
+                        ]),
+                      ]
+                    ),
+                  ])
+                : _vm._e(),
               _vm._v(" "),
-              _c("div", { staticClass: "col" }, [
-                _c(
-                  "div",
-                  { staticClass: "form-group has-float-label has-required" },
-                  [
-                    _c("input", {
-                      directives: [
-                        {
-                          name: "model",
-                          rawName: "v-model",
-                          value: _vm.fields.to_date,
-                          expression: "fields.to_date",
-                        },
-                      ],
-                      staticClass: "report_date datepicker form-control",
-                      attrs: {
-                        type: "date",
-                        id: "to_date",
-                        placeholder: "Y-m-d",
-                        autocomplete: "off",
+              _vm.toDateSection
+                ? _c("div", { staticClass: "col" }, [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "form-group has-float-label has-required",
                       },
-                      domProps: { value: _vm.fields.to_date },
-                      on: {
-                        change: _vm.setToDate,
-                        input: function ($event) {
-                          if ($event.target.composing) {
-                            return
-                          }
-                          _vm.$set(_vm.fields, "to_date", $event.target.value)
-                        },
-                      },
-                    }),
-                    _vm._v(" "),
-                    _c("label", { attrs: { for: "to_date" } }, [
-                      _vm._v("To Date"),
-                    ]),
-                  ]
-                ),
-              ]),
+                      [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: _vm.fields.to_date,
+                              expression: "fields.to_date",
+                            },
+                          ],
+                          staticClass: "report_date datepicker form-control",
+                          attrs: {
+                            type: "date",
+                            id: "to_date",
+                            placeholder: "Y-m-d",
+                            autocomplete: "off",
+                          },
+                          domProps: { value: _vm.fields.to_date },
+                          on: {
+                            change: _vm.setToDate,
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(
+                                _vm.fields,
+                                "to_date",
+                                $event.target.value
+                              )
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("label", { attrs: { for: "to_date" } }, [
+                          _vm._v("To Date"),
+                        ]),
+                      ]
+                    ),
+                  ])
+                : _vm._e(),
               _vm._v(" "),
               _c("div", { staticClass: "col" }, [
                 _c(
@@ -191248,7 +191273,7 @@ var render = function () {
                                         ]),
                                         _vm._v(" "),
                                         _c("td", { staticClass: "center" }, [
-                                          _vm._v(_vm._s(item.invoice_date)),
+                                          _vm._v(_vm._s(item.invoice_no)),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", { staticClass: "center" }, [
@@ -192097,7 +192122,7 @@ var render = function () {
                                         ]),
                                         _vm._v(" "),
                                         _c("td", { staticClass: "center" }, [
-                                          _vm._v(_vm._s(item.rack_id)),
+                                          _vm._v(_vm._s(item.rack_name)),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", { staticClass: "center" }, [

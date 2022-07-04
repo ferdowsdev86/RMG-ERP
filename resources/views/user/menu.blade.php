@@ -24,25 +24,30 @@
          @endif  
          @if(auth()->user()->module_permission('Merchandising'))
          <li>
-            <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i></i><span>Merchandising</span></a>
+            <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising</span></a>
          </li> 
          @endif
 
          @if(auth()->user()->module_permission('Commercial'))
          <li>
-            <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i></i><span>Commercial</span></a>
+            <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Commercial</span></a>
          </li> 
          @endif
 
          @if(auth()->user()->module_permission('Store'))
          <li>
-            <a href="{{ url('/store') }}" class="iq-waves-effect"><i class="lab la-opencart"></i></i><span>Chemical Inventory</span></a>
+            <a href="{{ url('/store') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Chemical Inventory</span></a>
          </li> 
          @endif
 
          @if(auth()->user()->module_permission('Compliance'))
          <li>
-            <a href="{{ url('/compliance') }}" class="iq-waves-effect"><i class="lab la-opencart"></i></i><span>Compliance</span></a>
+            <a href="{{ url('/compliance') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Compliance</span></a>
+         </li>
+         @endif
+         @if(auth()->user()->module_permission('Production'))
+         <li>
+            <a href="{{ url('/production') }}" class="iq-waves-effect"><i class="lab la-product-hunt"></i><span>Production</span></a>
          </li>
          @endif
 

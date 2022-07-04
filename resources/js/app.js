@@ -45,6 +45,7 @@ require('./resources/commercial');
 require('./resources/store');
 require('./resources/merchandising');
 require('./resources/compliance');
+require('./resources/production');
 
 const app = new Vue({
     el: '#app',

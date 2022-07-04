@@ -191613,7 +191613,7 @@ var render = function () {
                                         ]),
                                         _vm._v(" "),
                                         _c("td", { staticClass: "center" }, [
-                                          _vm._v(_vm._s(item.invoice_date)),
+                                          _vm._v(_vm._s(item.invoice_no)),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", { staticClass: "center" }, [

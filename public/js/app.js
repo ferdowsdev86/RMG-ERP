@@ -18002,6 +18002,22 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "itemList",
   data: function data() {
@@ -18067,7 +18083,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       master1: {
         item: ""
       },
-      tableData: []
+      unitlist: "",
+      tableData: [],
+      urldata: ""
     };
   },
   props: ["itemlist", "unit", "allunit"],
@@ -18201,10 +18219,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     moreInformation: function moreInformation(id) {
       var _this4 = this;
 
-      this.master1.id = id;
+      this.master1.item_id = id;
       this.master1.unit = this.fields.unit;
       axios.post("masterData", this.master1).then(function (response) {
-        _this4.moreInfo1 = response.data;
+        _this4.moreInfo1 = response.data.master;
+        _this4.unitlist = response.data.unit;
+        _this4.urldata = "/masterData/excel-report?" + $.param(_this4.master1);
       });
     },
     editSubCategory: function editSubCategory() {},
@@ -18305,7 +18325,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   }), _defineProperty(_methods, "printReport", function printReport() {
     var base_url = window.location.origin;
     var print = new SimplePrint({
-      styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/compliance.css"]
+      styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+      base_url + "/assets/css/print/store/compliance.css"]
     });
     print.render(document.getElementById("printArea"));
   }), _methods)
@@ -66230,7 +66251,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\n.consignment-pi-table {\r\n    padding-top: 15px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
 
 // exports
 
@@ -66249,7 +66270,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
 
 // exports
 
@@ -66306,7 +66327,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable#printArea {\n    display: table;\n}\n", ""]);
+exports.push([module.i, "\ntable#printArea {\r\n    display: table;\n}\r\n", ""]);
 
 // exports
 
@@ -66325,7 +66346,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: 33px !important;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: 33px !important;\n}\r\n", ""]);
 
 // exports
 
@@ -66572,7 +66593,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
 
 // exports
 
@@ -148613,11 +148634,34 @@ var render = function () {
               _c(
                 "a",
                 {
-                  staticClass: "btn btn-xs btn-success",
-                  attrs: { type: "button" },
+                  staticClass: "btn btn-sm btn-success",
+                  attrs: {
+                    type: "button",
+                    "data-toggle": "tooltip",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Print Report",
+                  },
                   on: { click: _vm.printReport },
                 },
-                [_vm._v("Print")]
+                [_c("i", { staticClass: "las la-print" })]
+              ),
+              _vm._v(" "),
+              _c(
+                "a",
+                {
+                  staticClass: "btn btn-sm btn-info hidden-print",
+                  attrs: {
+                    href: _vm.urldata,
+                    target: "_blank",
+                    id: "excel",
+                    "data-toggle": "tooltip",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Excel Download",
+                  },
+                },
+                [_c("i", { staticClass: "fa fa-file-excel-o" })]
               ),
             ]),
           ]),
@@ -148627,6 +148671,35 @@ var render = function () {
               "div",
               { staticClass: "col-md-12", attrs: { id: "printArea" } },
               [
+                _vm.moreInfo1.length > 0
+                  ? _c("div", { staticClass: "col-md-12" }, [
+                      _c(
+                        "h4",
+                        {
+                          staticClass: "show-print",
+                          staticStyle: {
+                            "font-weight": "bold",
+                            "text-align": "center",
+                            margin: "0",
+                          },
+                        },
+                        [_vm._v("Compliance Report")]
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "h5",
+                        {
+                          staticStyle: {
+                            "font-weight": "bold",
+                            "text-align": "center",
+                            margin: "0",
+                          },
+                        },
+                        [_vm._v("Unit:" + _vm._s(_vm.unitlist))]
+                      ),
+                    ])
+                  : _vm._e(),
+                _vm._v(" "),
                 _c(
                   "table",
                   { staticClass: "table table-bordered table-sm mt-4" },
@@ -148635,7 +148708,7 @@ var render = function () {
                     _vm._v(" "),
                     _c(
                       "tbody",
-                      _vm._l(_vm.moreInfo1, function (moreData1) {
+                      _vm._l(_vm.moreInfo1, function (moreData1, index) {
                         return _c("tr", { key: moreData1.id }, [
                           _c("td", [_vm._v(_vm._s(moreData1.unit))]),
                           _vm._v(" "),
@@ -148643,9 +148716,19 @@ var render = function () {
                           _vm._v(" "),
                           _c("td", [_vm._v(_vm._s(moreData1.item_name))]),
                           _vm._v(" "),
-                          _c("td", [_vm._v(_vm._s(moreData1.expiry_date))]),
-                          _vm._v(" "),
                           _c("td", [_vm._v(_vm._s(moreData1.renewal_date))]),
+                          _vm._v(" "),
+                          _c(
+                            "td",
+                            {
+                              class: moreData1.bg_color,
+                              style:
+                                moreData1.bg_color === "bg-danger"
+                                  ? "background:red;color:white;"
+                                  : "",
+                            },
+                            [_vm._v(_vm._s(moreData1.expiry_date))]
+                          ),
                           _vm._v(" "),
                           moreData1.status == 1
                             ? _c("td", [
@@ -148927,19 +149010,19 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("thead", [
       _c("tr", [
-        _c("th", { attrs: { scope: "col" } }, [_vm._v("Unit")]),
+        _c("th", [_vm._v("Unit")]),
         _vm._v(" "),
-        _c("th", { attrs: { scope: "col" } }, [_vm._v("Category")]),
+        _c("th", [_vm._v("Category")]),
         _vm._v(" "),
-        _c("th", { attrs: { scope: "col" } }, [_vm._v("Document type")]),
+        _c("th", [_vm._v("Document type")]),
         _vm._v(" "),
-        _c("th", { attrs: { scope: "col" } }, [_vm._v("Expiry Date")]),
+        _c("th", [_vm._v("Renewal Date")]),
         _vm._v(" "),
-        _c("th", { attrs: { scope: "col" } }, [_vm._v("Renewal Date")]),
+        _c("th", [_vm._v("Expiry Date")]),
         _vm._v(" "),
-        _c("th", { attrs: { scope: "col" } }, [_vm._v("Status")]),
+        _c("th", [_vm._v("Status")]),
         _vm._v(" "),
-        _c("th", { staticClass: "print-hide", attrs: { scope: "col" } }, [
+        _c("th", { staticClass: "print-hide" }, [
           _vm._v(
             "\n                                    Action\n                                "
           ),
@@ -279293,8 +279376,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

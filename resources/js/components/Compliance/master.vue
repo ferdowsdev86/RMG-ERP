@@ -111,7 +111,7 @@
 
                 <div class="panel-body" id="printArea">
                      <div class="col-md-12 report-header">
-                        <div style="text-align:center;width:100%;"><h5 style="margin:0;font-size:16px;"><b>Master Information List</b></h5></div>
+                        <div style="text-align:center;width:100%;"><h5 style="margin:0;font-size:16px;"><b>Document List</b></h5></div>
                     </div>
                   <v-data-table
                     :headers="headers"

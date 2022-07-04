@@ -152236,11 +152236,7 @@ var render = function () {
                                             "font-size": "16px",
                                           },
                                         },
-                                        [
-                                          _c("b", [
-                                            _vm._v("Master Information List"),
-                                          ]),
-                                        ]
+                                        [_c("b", [_vm._v("Document List")])]
                                       ),
                                     ]
                                   ),

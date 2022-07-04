@@ -151174,7 +151174,7 @@ var staticRenderFns = [
                   "font-weight": "bold",
                 },
               },
-              [_vm._v("Expired/Expire With In Next 15 Days")]
+              [_vm._v("Expire With In Next 15 Days")]
             ),
           ]),
         ]

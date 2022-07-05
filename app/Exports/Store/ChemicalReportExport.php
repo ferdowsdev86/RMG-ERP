@@ -27,7 +27,9 @@ class ChemicalReportExport implements FromView, WithHeadingRow
     {
         $fields = $this->data;
         if($fields['input']['report_type'] =="Item"){
-        // dd($fields);
+        // dd('hi',$fields);
+            return view('store.reports.excel-report',$fields);
+        }else{
             return view('store.reports.excel-report',$fields);
         }
     }

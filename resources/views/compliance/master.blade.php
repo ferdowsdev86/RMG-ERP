@@ -18,16 +18,16 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Compliance</a>
+                    <a href="#">Document Management</a>
                 </li> 
                 <li>
-                    <a href="#">Master</a>
+                    <a href="#">Document Entry List</a>
                 </li> 
                
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <master :unit="{{ json_encode($unit) }}" :item="{{ json_encode($item) }}" :master_report="{{json_encode($master_report)}}" />
+        <master :allunit="{{ json_encode($unit) }}" :unit="{{ json_encode($units) }}" :item="{{ json_encode($item) }}" :master_report="{{json_encode($master_report)}}" />
 
     </div>
 </div>

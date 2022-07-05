@@ -11,7 +11,7 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Compliance</a>
+                    <a href="#">Document Management</a>
                 </li>
                 <li>
                     <a href="#">dashboard</a>
@@ -20,7 +20,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <compliance-dashboard :itemlist="{{ json_encode($item) }}" :unit="{{ json_encode($unit) }}" :allunit="{{ json_encode($unitList) }}"/>
+        {{-- <compliance-dashboard :itemlist="{{ json_encode($item) }}" :unit="{{ json_encode($unit) }}" :allunit="{{ json_encode($unitList) }}"/> --}}
 
     </div>
 </div>

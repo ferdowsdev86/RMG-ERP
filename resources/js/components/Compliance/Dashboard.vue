@@ -144,41 +144,57 @@
                         <h4 class="text-success fw-bold">Master Information</h4>
                     </div>
                     <div class="col text-end">
-                        <a
+                       <a
                             type="button"
-                            class="btn btn-xs btn-success"
-                            @click="printReport"
-                            >Print</a
+                            class="btn btn-sm btn-success"
+                            @click="printReport" data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                            ><i class="las la-print"></i></a
                         >
+                        <a
+                        :href="urldata"
+                        target="_blank"
+                        class="btn btn-sm btn-info hidden-print"
+                        id="excel"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Excel Download"
+                        ><i class="fa fa-file-excel-o"></i></a>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12" id="printArea">
+                        <div class="col-md-12" v-if="moreInfo1.length > 0">
+                            <h4 class="show-print" style="font-weight:bold;text-align:center;margin:0;">Compliance Report</h4>
+                            <h5 style="font-weight:bold;text-align:center;margin:0;">Unit:{{ unitlist }}</h5>
+                        </div>
                         <table class="table table-bordered table-sm mt-4">
                             <thead>
                                 <tr>
-                                    <th scope="col">Unit</th>
-                                    <th scope="col">Category</th>
-                                    <th scope="col">Document type</th>
-                                    <th scope="col">Expiry Date</th>
-                                    <th scope="col">Renewal Date</th>
-                                    <th scope="col">Status</th>
-                                    <th scope="col" class="print-hide">
+                                    <th>Unit</th>
+                                    <th>Category</th>
+                                    <th>Document type</th>
+                                    <th>Renewal Date</th>
+                                    <th>Expiry Date</th>
+                                    <th>Status</th>
+                                    <th class="print-hide">
                                         Action
                                     </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr
-                                    v-for="moreData1 in moreInfo1"
+                                    v-for="(moreData1,index) in moreInfo1"
                                     :key="moreData1.id"
                                 >
                                     <td>{{ moreData1.unit }}</td>
                                     <td>{{ moreData1.sub_category }}</td>
                                     <td>{{ moreData1.item_name }}</td>
-
-                                    <td>{{ moreData1.expiry_date }}</td>
                                     <td>{{ moreData1.renewal_date }}</td>
+                                    <td :class="moreData1.bg_color" :style="moreData1.bg_color === 'bg-danger' ? 'background:red;color:white;' : ''">{{ moreData1.expiry_date }}</td>
                                     <td v-if="moreData1.status == 1">
                                         <a
                                             type="button"
@@ -378,8 +394,9 @@ export default {
             master1: {
                 item: "",
             },
-
+            unitlist:"",
             tableData: [],
+            urldata:""
         };
     },
     props: ["itemlist", "unit", "allunit"],
@@ -525,7 +542,10 @@ export default {
             this.master1.id = id;
             this.master1.unit = this.fields.unit;
             axios.post("masterData", this.master1).then((response) => {
-                this.moreInfo1 = response.data;
+                this.moreInfo1 = response.data.master;
+                this.unitlist =  response.data.unit;
+                this.urldata = "/masterData/excel-report?" +$.param(this.master1);
+
             });
         },
         editSubCategory() {},
@@ -635,7 +655,7 @@ export default {
             var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [
-                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url + "/assets/css/print/store/compliance.css",
                 ],
             });

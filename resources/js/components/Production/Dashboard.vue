@@ -8,7 +8,7 @@
                     <div class="row">
                       <div style="width: 10%; float: left; margin-left: 5%;">
                         <div id="result-section-btn">
-                          <button type="button" class="btn btn-sm btn-primary hidden-print" onclick="printDiv('result-data')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="margin-top: 3px;"><i class="las la-print"></i> </button>
+                          <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="margin-top: 3px;"><i class="las la-print"></i> </button>
                           <button type="button" class="btn btn-sm btn-primary hidden-print" @click="excelDownload" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Report" style="margin-top: 3px;"><i class="fa fa-file-excel-o"></i> </button>
                         </div>
                       </div>
@@ -443,6 +443,16 @@ export default {
             encodeURIComponent($("#result-data").html());
         location.href = url;
         return false;
+    },
+    printReport(){
+        var base_url = window.location.origin;
+        var print = new SimplePrint({
+            styles: [
+                // base_url + "/assets/css/bootstrap-5-2-0.css",
+                base_url + "/assets/css/production.css",
+            ],
+        });
+        print.render(document.getElementById("result-data"));
     }
   },
   mounted(){
@@ -452,7 +462,5 @@ export default {
 </script>
 
 <style scoped>
-    @media print {
 
-    }
 </style>

@@ -40,7 +40,7 @@
          </li> 
          @endif
 
-         @if(auth()->user()->module_permission('Document Management'))
+         @if(auth()->user()->module_permission('Document-Management'))
          <li>
             <a href="{{ url('/document-management') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Document Management</span></a>
          </li>

@@ -108,6 +108,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('{id}/delete', 'ChalanController@deleteEntry');
 		Route::get('edit/{id}', 'ChalanController@editForm');
 		Route::post('edit/{id}', 'ChalanController@updateData');
+		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 	});
 
 
@@ -890,7 +891,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	//--EXPORT-Sales Contract
 
-	
+
 
 	//file profile
 

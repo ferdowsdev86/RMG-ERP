@@ -213,7 +213,6 @@ class sampleRequisitionController extends Controller
 
     public function listSelect(Request $request)
     {
-
         if ($request->ajax()) {
             $team = login_user_team();
             $data = DB::table('mr_sample_requisition as a')

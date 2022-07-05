@@ -96,7 +96,7 @@
 
                 <div class="panel-heading">
                   <v-card-title class="custom-header">
-                    Document List
+                    Document Entry List
                     <v-spacer></v-spacer>
                     <v-text-field
                       class="search-modify"
@@ -111,7 +111,7 @@
 
                 <div class="panel-body" id="printArea">
                      <div class="col-md-12 report-header">
-                        <div style="text-align:center;width:100%;"><h5 style="margin:0;font-size:16px;"><b>Document List</b></h5></div>
+                        <div style="text-align:center;width:100%;"><h5 style="margin:0;font-size:16px;"><b>Document Entry List</b></h5></div>
                     </div>
                   <v-data-table
                     :headers="headers"

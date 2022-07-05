@@ -15,7 +15,7 @@ $segment4 = request()->segment(4);
 
         @if(auth()->user()->canany(['Manage Store Dashboard']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == ''?'active':'' }}">
-            <a href="{{ url('/compliance') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Compliance
+            <a href="{{ url('/document-management') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Document Management
                 </span></a>
         </li>
         @endif
@@ -52,7 +52,7 @@ $segment4 = request()->segment(4);
                 @endif
                 @if(auth()->user()->canany(['Rack Manage','Rack List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment1 == 'complianceMaster') active @endif"><a
-                        href="{{ url('complianceMaster') }}"><i class="las la-folder-plus"></i>Master</a></li>
+                        href="{{ url('complianceMaster') }}"><i class="las la-folder-plus"></i>Document Entry List</a></li>
                 @endif
 
             </ul>

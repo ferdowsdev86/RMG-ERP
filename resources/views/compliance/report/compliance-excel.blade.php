@@ -35,7 +35,7 @@
                                 <tr>
                                     <td style="border:1px solid #ccc !important;text-align:center;">{{ $key+1 }}</td>
                                     <td style="border:1px solid #ccc !important;">{{ $item->sub_category }}</td>
-                                    <td style="border:1px solid #ccc !important;">{{ $item->item_name }}</td>
+                                    <td style="border:1px solid #ccc !important;">{{ $item->name }}</td>
                                     <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->renewal_date }}</td>
                                     <td style="border:1px solid #ccc !important;text-align:center;{{ $item->bg_color == 'bg-danger' ? 'background:red;color:white;' : '' }}">{{ $item->expiry_date }}</td>
                                     

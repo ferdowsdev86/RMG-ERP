@@ -72,7 +72,7 @@
                                             <span style="background: red;
 padding: 5px;
 color: white;
-font-weight: bold;">Expired/Expire With In Next 15 Days</span>
+font-weight: bold;">Expire With In Next 15 Days</span>
                                         </div>
                                     </div>
                                 </div>

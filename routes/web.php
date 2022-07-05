@@ -72,6 +72,7 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/commercial.php');
 	include('modules/store.php');
 	include('modules/compliance.php');
+	include('modules/production.php');
 
 });
 

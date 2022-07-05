@@ -11,7 +11,7 @@
                     <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
                         <tr>
                             <td colspan="2" style="font-weight: bold; text-align: right; "></td>
-                            <td colspan="2" style="background:red; color:white;font-weight:bold;">Expired/Expire With In Next 15 Days</td>
+                            <td colspan="2" style="background:red; color:white;font-weight:bold;">Expire With In Next 15 Days</td>
                         </tr>
                     </table>
                 </div>

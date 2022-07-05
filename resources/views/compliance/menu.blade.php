@@ -59,7 +59,7 @@ $segment4 = request()->segment(4);
         </li>
         @endif
 
-        
+
 
         <li class="menu-level @if($segment3 == 'report') active @endif">
             {{-- <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i

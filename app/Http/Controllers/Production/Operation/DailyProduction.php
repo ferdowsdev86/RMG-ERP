@@ -25,7 +25,7 @@ class DailyProduction extends Controller
      */
     public function create()
     {
-        $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5])->values();
+        $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8])->values();
         $data['unit'] = $unit;
         $data['production_date'] = date('Y-m-d');
         return view('production.operation.daily_production.create', compact('data'));
@@ -119,7 +119,7 @@ class DailyProduction extends Controller
         $data['type'] = 'success';
         try {
             $production = DB::table('group_production_status')
-                ->select('prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'ship_qty', 'ship_values')
+                ->select('prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'hour_plan')
                 ->where('production_date', $request->production_date)
                 ->where('unit_id', $request->unit_id)
                 ->first();
@@ -131,8 +131,7 @@ class DailyProduction extends Controller
                 $production->sah_achive = 0;
                 $production->eff_plan = 0;
                 $production->eff_achive = 0;
-                $production->ship_qty = 0;
-                $production->ship_values = 0;
+                $production->hour_plan = 0;
             }
 
             $production->prod_deviation = ($production->prod_plan - $production->prod_achive);

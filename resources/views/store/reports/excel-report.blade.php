@@ -31,64 +31,64 @@
           <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Item</th>
           <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">UOM</th>
           <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Rate</th>
-          <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Value</th>                                    
+          <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Value</th>
         </tr>
-        
+
         @elseif ($input['report_type'] == 'Machine')
         <tr>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Machine</th>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Item</th>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Unit</th>
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Quantity</th>                                    
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Quantity</th>
         </tr>
         @elseif ($input['report_type'] == 'Receive' || $input['report_type'] == 'Loan Receive')
         <tr>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Unit</th>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Supplier</th>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Invoice</th>
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Challan</th>                                    
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">GRN</th>                                    
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Invoice Date</th>                                    
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Challan</th>
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">GRN</th>
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Invoice Date</th>
         </tr>
         @elseif ($input['report_type'] == 'Issue' || $input['report_type'] == 'Loan Issue')
         <tr>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Unit</th>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Department</th>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Issue No</th>
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Issue Date</th>                                                                       
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Issue Date</th>
         </tr>
         @elseif ($input['report_type'] == 'Stock' || $input['report_type'] == 'Low Stock')
         <tr>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Item</th>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Rack</th>
             <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Uom</th>
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Total Qty</th>                                                                       
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Loan Qty</th>                                                                       
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Unit Price</th>                                                                       
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Stock Value</th>                                                                       
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Loan Value</th>                                                                       
-            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Total Value</th>                                                                       
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Total Qty</th>
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Loan Qty</th>
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Unit Price</th>
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Stock Value</th>
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Loan Value</th>
+            <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Total Value</th>
         </tr>
         @elseif ($input['report_type'] == 'Loan Stock')
             <tr>
                 <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Company</th>
                 <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Item</th>
                 <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Advance Qty</th>
-                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Due Qty</th>                                                                       
-                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Loan Qty</th>                                                                                                                                             
+                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Due Qty</th>
+                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Loan Qty</th>
             </tr>
         @elseif ($input['report_type'] == 'Item Expiry')
             <tr>
                 <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Item</th>
                 <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Expire Date</th>
                 <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Receive Date</th>
-                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Invoice No</th>                                                                       
-                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Rack</th>                                                                                                                                             
-                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Remaining Qty</th>                                                                                                                                             
+                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Invoice No</th>
+                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Rack</th>
+                <th style="font-size:10px; border:1px solid black; background:#d9d9d9;">Remaining Qty</th>
             </tr>
         @endif
     </thead>
-    <tbody> 
+    <tbody>
 
         @if ($input['report_type'] == 'Item')
             @foreach ($data['summery'] as $item)
@@ -98,10 +98,10 @@
                     <td style="font-size:10px; border:1px solid black;">{{$item->item_price}} </td>
                     <td style="font-size:10px; border:1px solid black;">{{number_format($item->total_price,2)}}</td>
                 </tr>
-            @endforeach 
+            @endforeach
         @elseif ($input['report_type'] == 'Machine')
             @foreach ($data['summery'] as $item)
-                
+
                 @foreach ($item->items as $machine)
                 @php
                 $rowSpan  = sizeof($item->items) == 0 ?  1: sizeof($item->items);
@@ -110,12 +110,12 @@
                         @if ($loop->first)
                         <td rowspan="{{$rowSpan}}"  style="font-size:10px; border:1px solid black;vertical-align: center;width:100%;">{{$item->machine_name . '-' .$item->machine_no}}</td>
                         @endif
-                        
+
                         <td style="font-size:10px; border:1px solid black;">{{$machine->item_name}}</td>
                         <td style="font-size:10px; border:1px solid black;">{{$machine->uom_name}}</td>
                         <td style="font-size:10px; border:1px solid black;">{{$machine->qty}} </td>
                     </tr>
-                @endforeach                 
+                @endforeach
             @endforeach
         @elseif ($input['report_type'] == 'Receive' || $input['report_type'] == 'Loan Receive')
                 @foreach ($data as $item)
@@ -159,7 +159,7 @@
                     <td style="font-size:10px; border:1px solid black;">{{$item['advance_qty'] ?? ''}} </td>
                     <td style="font-size:10px; border:1px solid black;">{{$item['due_qty'] ?? ''}}</td>
                     <td style="font-size:10px; border:1px solid black;">{{$item['loan_qty'] ?? ''}}</td>
-                    
+
                 </tr>
             @endforeach
         @elseif ($input['report_type'] == 'Item Expiry')
@@ -171,11 +171,11 @@
                     <td style="font-size:10px; border:1px solid black;">{{$item['receive']['invoice_no'] ?? ''}}</td>
                     <td style="font-size:10px; border:1px solid black;">{{$item['rack_name'] ?? ''}}</td>
                     <td style="font-size:10px; border:1px solid black;">{{$item['remaining_qty'] ?? ''}}</td>
-                    
+
                 </tr>
             @endforeach
         @endif
-        
+
     </tbody>
 
 </table>

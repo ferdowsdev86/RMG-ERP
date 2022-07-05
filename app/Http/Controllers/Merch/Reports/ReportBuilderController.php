@@ -1267,7 +1267,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
             ->get();
         
-        $factory_capacity = collect(DB::table('factory_caticity as a')
+        $factory_capacity = collect(DB::table('factory_capacity as a')
         ->select('b.hr_unit_short_name', 'a.*',DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"))
         ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
         ->where('year',$capacity_year)

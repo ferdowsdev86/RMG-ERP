@@ -21,7 +21,7 @@
                     <a href="#">Compliance</a>
                 </li> 
                 <li>
-                    <a href="#">Master</a>
+                    <a href="#">Document Entry List</a>
                 </li> 
                
             </ul><!-- /.breadcrumb --> 

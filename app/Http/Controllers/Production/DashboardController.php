@@ -81,18 +81,24 @@ class DashboardController extends Controller
                         $prod = (array)$prod;
                         $prod['prod_divi'] = $prod['prod_achive'] - $prod['prod_plan'];
                         $prod['prod_divi_per'] = 0;
-                        if($prod['prod_divi'] != 0){
+                        if($prod['prod_divi'] != 0 && $prod['prod_plan'] != 0){
                             $prod['prod_divi_per'] = number_format((float)($prod['prod_divi']/$prod['prod_plan'])*100??0, 2, '.', '');
+                        }elseif($prod['prod_plan'] == 0){
+                            $prod['prod_divi_per'] = 100.00;
                         }
                         $prod['sah_divi'] = $prod['sah_achive'] - $prod['sah_plan'];
                         $prod['sah_divi_per'] = 0;
-                        if($prod['sah_divi'] != 0){
+                        if($prod['sah_divi'] != 0 && $prod['sah_plan'] != 0){
                             $prod['sah_divi_per'] = number_format((float)($prod['sah_divi']/$prod['sah_plan'])*100??0, 2, '.', '');
+                        }elseif($prod['sah_plan'] == 0){
+                            $prod['sah_divi_per'] = 100.00;
                         }
                         $prod['eff_divi'] = $prod['eff_achive'] - $prod['eff_plan'];
                         $prod['eff_divi_per'] = 0;
-                        if($prod['eff_divi'] != 0){
+                        if($prod['eff_divi'] != 0 && $prod['eff_plan'] != 0){
                             $prod['eff_divi_per'] = number_format((float)($prod['eff_divi']/$prod['eff_plan'])*100??0, 2, '.', '');
+                        }elseif($prod['eff_plan'] == 0){
+                            $prod['eff_divi_per'] = 100.00;
                         }
 
 
@@ -153,18 +159,24 @@ class DashboardController extends Controller
                 $p->cumulative['eff_achive'] = isset($production[$q])?collect($production[$q])->sum('eff_achive'):0;
                 $p->cumulative['prod_divi'] = ($p->cumulative['prod_achive'] - $p->cumulative['prod_plan'])??0;
                 $p->cumulative['prod_divi_per'] = 0;
-                if($p->cumulative['prod_divi'] != 0){
+                if($p->cumulative['prod_divi'] != 0 && $p->cumulative['prod_plan'] != 0){
                     $p->cumulative['prod_divi_per'] = number_format((float)($p->cumulative['prod_divi']/$p->cumulative['prod_plan'])*100??0, 2, '.', '');
+                }elseif($p->cumulative['prod_plan'] == 0){
+                    $p->cumulative['prod_divi_per'] = 100.00;
                 }
                 $p->cumulative['sah_divi'] = ($p->cumulative['sah_achive'] - $p->cumulative['sah_plan'])??0;
                 $p->cumulative['sah_divi_per'] = 0;
-                if($p->cumulative['sah_divi'] != 0){
+                if($p->cumulative['sah_divi'] != 0 && $p->cumulative['sah_plan'] != 0){
                     $p->cumulative['sah_divi_per'] = number_format((float)($p->cumulative['sah_divi']/$p->cumulative['sah_plan'])*100??0, 2, '.', '');
+                }elseif($p->cumulative['sah_plan'] == 0){
+                    $p->cumulative['sah_divi_per'] = 100.00;
                 }
                 $p->cumulative['eff_divi'] = ($p->cumulative['eff_achive'] - $p->cumulative['eff_plan'])??0;
                 $p->cumulative['eff_divi_per'] = 0;
-                if($p->cumulative['eff_divi'] != 0){
+                if($p->cumulative['eff_divi'] != 0 && $p->cumulative['eff_plan'] != 0){
                     $p->cumulative['eff_divi_per'] = number_format((float)($p->cumulative['eff_divi']/$p->cumulative['eff_plan'])*100??0, 2, '.', '');
+                }elseif($p->cumulative['eff_plan'] == 0){
+                    $p->cumulative['eff_divi_per'] = 100.00;
                 }
                 
                 

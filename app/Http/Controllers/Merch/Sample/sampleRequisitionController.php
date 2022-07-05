@@ -797,8 +797,7 @@ class sampleRequisitionController extends Controller
                             $insert_data[] = ['sample_id'=>$key,'status'=>null,'role'=>1,'req_id' => $request->splid,'comment'=>'failed from '.$sample_data[$key]->sample_name];
                             $trace_data[] = ['sample_id'=>$key,'req_id' => $request->splid];
                         }
-
-                        $status_message = $sample_data[$key].' Status update';
+                        $status_message = $sample_data[$key]->sample_name.' Status update';
 
                     }
                     $bulk_query->insert($insert_data);

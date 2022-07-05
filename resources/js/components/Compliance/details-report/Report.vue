@@ -230,7 +230,7 @@ export default {
                             self.urldata = response.data.url_data;
                                 //Check report name exist
                             $(".app-loader").hide();
-                            
+
                         }, 1000);
                     } else {
                         $.notify(response.data.message, response.data.type);
@@ -317,7 +317,7 @@ export default {
                 formatedDate = day+'-'+month+'-'+year;
             }
             return formatedDate;
-            
+
         },
 
         printReport() {

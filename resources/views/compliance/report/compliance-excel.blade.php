@@ -22,7 +22,7 @@
                             <th style="border:1px solid #ccc !important;text-align:center;">SL</th>
                             <th style="border:1px solid #ccc !important;text-align:center;">Category</th>
                             <th style="border:1px solid #ccc !important;text-align:center;">Document Type</th>
-                            
+
                             <th style="border:1px solid #ccc !important;text-align:center;">Renewal Date</th>
                             <th style="border:1px solid #ccc !important;text-align:center;">Expiry Date</th>
                             <th style="border:1px solid #ccc !important;text-align:center;">Status</th>
@@ -38,7 +38,7 @@
                                     <td style="border:1px solid #ccc !important;">{{ $item->name }}</td>
                                     <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->renewal_date }}</td>
                                     <td style="border:1px solid #ccc !important;text-align:center;{{ $item->bg_color == 'bg-danger' ? 'background:red;color:white;' : '' }}">{{ $item->expiry_date }}</td>
-                                    
+
                                     <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->status == 1 ? 'Active' : 'Inactive' }}</td>
 
                                 </tr>

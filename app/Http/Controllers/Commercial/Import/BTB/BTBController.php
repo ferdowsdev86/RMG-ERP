@@ -26,7 +26,7 @@ class BTBController extends Controller
         // 'pim.mr_supplier_sup_id','s.sup_name','sc.btb_bank_id','b.bank_name')
         // ->get();
         // dd($sales_contract);
-        
+
         // SalesContract::with('amend_orders','cm_file')->whereHas('cm_file',function($q) use ($file_no){
         //     $q->where('file_no',$file_no);
         // })->first();
@@ -66,7 +66,7 @@ class BTBController extends Controller
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
         'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.id as item_id','i.item_name','pid.order_id')
         ->get();
-        
+
         $file_data = new stdClass;
         $file_data->bank_id = collect($pi_data)->first()->lc_open_bank_id;
         $file_data->bank_name = collect($pi_data)->first()->bank_name;

@@ -5809,10 +5809,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _shasum, _spec, _where, author, browser, bugs, bundleDependencies, bundlesize, dependencies, deprecated, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\",\"#USER\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_shasum\":\"c67b90dc0568e5c1cf2b0b858c43ba28e2eda575\",\"_spec\":\"axios@0.21.4\",\"_where\":\"/home/mahfuz/project/office/github/commercial_erp\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundleDependencies\":false,\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"deprecated\":false,\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -14641,6 +14641,51 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_Data_Entry",
   data: function data() {
@@ -14648,31 +14693,39 @@ __webpack_require__.r(__webpack_exports__);
       dialog: false,
       resultData: [],
       inputField: {
-        import_code: "",
         pi: [{
           inv_no: "",
           inv_date: "",
-          item: "item",
-          mbm_order: "order",
+          item: "",
+          mbm_order: "",
           pi_no: "",
-          p_date: "12/02/2022",
+          p_date: "",
+          color: "",
           f_qty: "",
           unit: "",
-          byrRef1: "byrRef1",
-          byrRef2: "byrRef2",
+          byrRef1: "",
+          byrRef2: "",
           value: "",
           u_price: ""
-        }],
-        fabric: [{
-          code: "",
-          color_code: "1234",
-          color_name: "red",
-          color_patern: "#pop",
-          unit_price: "11",
-          qty_doc: "",
-          qty_s_revi: "13"
-        }],
-        totalFabricQty: 0
+        }] // fabric: [
+        //     {
+        //         code: "",
+        //         color_code: "1234",
+        //         color_name: "red",
+        //         color_patern: "#pop",
+        //         unit_price: "11",
+        //         qty_doc: "",
+        //         qty_s_revi: "13",
+        //     },
+        // ],
+        // totalFabricQty: 0,
+
+      },
+      query: "",
+      selected: false,
+      selected_pi_no: "",
+      suggestions: {
+        data: []
       }
     };
   },
@@ -14681,56 +14734,148 @@ __webpack_require__.r(__webpack_exports__);
   },
   created: function created() {
     this.resultData = this.data;
-    this.inputField.import_code = this.resultData.importCode;
   },
-  computed: {},
+  computed: {
+    filteredOptions: function filteredOptions() {
+      var _this = this;
+
+      return [{
+        data: this.suggestions.data.filter(function (option) {
+          return option.pi_no.toLowerCase().indexOf(_this.query.toLowerCase()) > -1;
+        })
+      }];
+    }
+  },
   methods: {
-    addPiRow: function addPiRow() {
-      this.inputField.pi.push({
-        inv_no: "",
-        inv_date: "",
-        item: "item",
-        mbm_order: "order",
-        pi_no: "",
-        p_date: "12/02/2022",
-        f_qty: "",
-        unit: "",
-        byrRef1: "byrRef1",
-        byrRef2: "byrRef2",
-        value: "",
-        u_price: ""
+    clickHandler: function clickHandler(item) {// event fired when clicking on the input
+      // console.log(item, "click");
+    },
+    onSelected: function onSelected(pi_data) {
+      var _this2 = this;
+
+      this.selected = true;
+      var count_pi_data = 0;
+      Object.values(this.suggestions.data).forEach(function (val) {
+        if (val.pi_no == _this2.selected_pi_no) {
+          if (count_pi_data == 0) {
+            pi_data.pi_no = val.pi_no;
+            pi_data.item = val.item_name;
+            pi_data.mbm_order = val.order_code;
+            pi_data.p_date = val.pi_date;
+            pi_data.color = val.clr_name;
+            pi_data.f_qty = val.f_qty;
+            pi_data.unit = val.hr_unit_short_name;
+            pi_data.byrRef1 = val.byr_ref1;
+            pi_data.byrRef2 = val.byr_ref2;
+            pi_data.value = val.value;
+            pi_data.u_price = val.u_price;
+            console.log(val, "loop_if", pi_data);
+          } else {
+            _this2.inputField.pi.push({
+              inv_no: "",
+              inv_date: "",
+              item: val.item_name,
+              mbm_order: val.order_code,
+              pi_no: val.pi_no,
+              p_date: val.pi_date,
+              color: val.clr_name,
+              f_qty: val.f_qty,
+              unit: val.hr_unit_short_name,
+              byrRef1: val.byr_ref1,
+              byrRef2: val.byr_ref2,
+              value: val.value,
+              u_price: val.u_price
+            });
+          }
+
+          count_pi_data++;
+        }
       });
+    },
+    onInputChange: function onInputChange(text) {
+      var _this3 = this;
+
+      // event fired when the input changes
+      text = text.trim();
+
+      if (text.length !== 0) {
+        axios.get("/commercial/import/local_chalan/getPiDataAtSuggestions", {
+          params: {
+            pi_no: text
+          }
+        }).then(function (response) {
+          if (response.data.type === "success") {
+            _this3.suggestions.data = response.data.value;
+          } else {
+            _this3.suggestions.data = [];
+          }
+        });
+      } else {
+        this.suggestions.data = [];
+      }
+
+      this.query = text;
+    },
+
+    /**
+     * This is what the <input/> value is set to when you are selecting a suggestion.
+     */
+    getSuggestionValue: function getSuggestionValue(suggestion) {
+      this.selected_pi_no = suggestion.item.pi_no;
+      return suggestion.item.pi_no;
+    },
+    focusMe: function focusMe(e) {// FocusEvent
+      // console.log(e);
+    },
+    addPiRow: function addPiRow() {
+      if (this.selected) {
+        this.inputField.pi.push({
+          inv_no: "",
+          inv_date: "",
+          item: "",
+          mbm_order: "",
+          pi_no: "",
+          p_date: "",
+          f_qty: "",
+          unit: "",
+          byrRef1: "",
+          byrRef2: "",
+          value: "",
+          u_price: ""
+        });
+      }
+
+      this.selected = false;
     },
     removePiRow: function removePiRow(index) {
       if (this.inputField.pi.length !== 1) {
         this.inputField.pi.splice(index, 1);
       }
-    },
-    addFabricRow: function addFabricRow() {
-      this.inputField.fabric.push({
-        code: "",
-        color_code: "1234",
-        color_name: "red",
-        color_patern: "#pop",
-        unit_price: "11",
-        qty_doc: "",
-        qty_s_revi: "13"
-      });
-    },
-    removeFabricRow: function removeFabricRow(index) {
-      if (this.inputField.fabric.length !== 1) {
-        this.inputField.fabric.splice(index, 1);
-      }
+    } // addFabricRow() {
+    //     this.inputField.fabric.push({
+    //         code: "",
+    //         color_code: "1234",
+    //         color_name: "red",
+    //         color_patern: "#pop",
+    //         unit_price: "11",
+    //         qty_doc: "",
+    //         qty_s_revi: "13",
+    //     });
+    // },
+    // removeFabricRow(index) {
+    //     if (this.inputField.fabric.length !== 1) {
+    //         this.inputField.fabric.splice(index, 1);
+    //     }
+    //     this.totalFabricQty();
+    // },
+    // totalFabricQty() {
+    //     var combainTotal = 0;
+    //     Object.values(this.inputField.fabric).forEach((val) => {
+    //         combainTotal += val.qty_doc ? parseFloat(val.qty_doc) : 0;
+    //     });
+    //     this.inputField.totalFabricQty = combainTotal;
+    // },
 
-      this.totalFabricQty();
-    },
-    totalFabricQty: function totalFabricQty() {
-      var combainTotal = 0;
-      Object.values(this.inputField.fabric).forEach(function (val) {
-        combainTotal += val.qty_doc ? parseFloat(val.qty_doc) : 0;
-      });
-      this.inputField.totalFabricQty = combainTotal;
-    }
   }
 });
 
@@ -18269,7 +18414,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     moreInformation: function moreInformation(id) {
       var _this4 = this;
 
-      this.master1.item_id = id;
+      this.master1.id = id;
       this.master1.unit = this.fields.unit;
       axios.post("masterData", this.master1).then(function (response) {
         _this4.moreInfo1 = response.data.master;
@@ -20083,6 +20228,10 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
 //
 //
 //
@@ -35409,6 +35558,66 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "DailyProductionCreate",
   data: function data() {
@@ -39138,6 +39347,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
@@ -39194,7 +39416,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
   //                     return condition(data);
   //                 })
   //             })
-  //         } 
+  //         }
   //         return this.tableData;
   //     }
   // },
@@ -39253,30 +39475,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -66930,7 +67128,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\n    outline: none;\n    position: relative;\n    display: block;\n    border: 1px solid #616161;\n    padding: 10px;\n    width: 100%;\n    box-sizing: border-box;\n    -webkit-box-sizing: border-box;\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n    border-bottom-left-radius: 0;\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n    position: relative;\n    width: 100%;\n}\n.autosuggest__results {\n    font-weight: 300;\n    margin: 0;\n    position: absolute;\n    z-index: 10000001;\n    width: 100%;\n    border: 1px solid #e0e0e0;\n    border-bottom-left-radius: 4px;\n    border-bottom-right-radius: 4px;\n    background: white;\n    padding: 0px;\n}\n.autosuggest__results ul {\n    list-style: none;\n    padding-left: 0;\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n    cursor: pointer;\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n    color: gray;\n    font-size: 11px;\n    margin-left: 0;\n    padding: 15px 13px 5px;\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 
@@ -67425,6 +67623,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.type-active[data-v-8b51be12] {\n\t    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n\t    color: #000;\n}\n.info-box[data-v-8b51be12]{\n\t    width: 120px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 10px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box span[data-v-8b51be12]{display: block;}\n.info-box span.number[data-v-8b51be12]{\n\t    display: block;\n\t    font-size: 24px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.info-box1[data-v-8b51be12]{\n\t    width: 100px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 5px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box1 span[data-v-8b51be12]{display: block;}\n.info-box1 span.number[data-v-8b51be12]{\n\t    display: block;\n\t    font-size: 16px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.autosuggest__results-item[data-v-8b51be12]{\n\t\ttext-align: left;\n}\n.table-quick thead tr th[data-v-8b51be12] {\n        position: -webkit-sticky;\n        position: sticky;\n        top: 0;\n        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n        color: #000;\n}\n.apps-data-modal[data-v-8b51be12]{\n    \toverflow-y: auto !important;\n}\n.cost_making[data-v-8b51be12]{\n    \theight: calc(100vh - 305px);\n    \toverflow: auto;\n}\n.trims_cost_area tr td[data-v-8b51be12]{\n    \tbackground: white;\n\t    position: -webkit-sticky;\n\t    position: sticky;\n\t    top: 50px;\n\t    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n\t    color: #000;\n\t    z-index: 1;\n}\n.table.item-table-head th[data-v-8b51be12] {\n    \tbackground: #eaeaea;\n}\n\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n@media print {\n}\n", ""]);
 
 // exports
 
@@ -125469,6 +125686,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store/Issue/Create.vue?vue&type=style&index=0&lang=css&":
 /*!****************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store/Issue/Create.vue?vue&type=style&index=0&lang=css& ***!
@@ -141651,28 +141898,6 @@ var render = function () {
     "div",
     { staticClass: "panel panel-info" },
     [
-      _c("input", {
-        directives: [
-          {
-            name: "model",
-            rawName: "v-model",
-            value: _vm.inputField.import_code,
-            expression: "inputField.import_code",
-          },
-        ],
-        staticClass: "form-control",
-        attrs: { type: "hidden", id: "import_code", readonly: "readonly" },
-        domProps: { value: _vm.inputField.import_code },
-        on: {
-          input: function ($event) {
-            if ($event.target.composing) {
-              return
-            }
-            _vm.$set(_vm.inputField, "import_code", $event.target.value)
-          },
-        },
-      }),
-      _vm._v(" "),
       _c("div", { staticClass: "panel-body" }, [
         _c("div", { staticClass: "row" }, [
           _c("div", { staticClass: "col-sm-5" }, [
@@ -141743,11 +141968,33 @@ var render = function () {
                     _c("v-select", {
                       staticClass: "select-data",
                       attrs: {
-                        options: _vm.resultData.vesselList,
-                        label: "vessel_name",
-                        reduce: function (vessel_name) {
-                          return vessel_name.id
+                        options: ["Foreign", "Local"],
+                        placeholder: "Choose Bank Type...",
+                      },
+                      model: {
+                        value: _vm.inputField.bank_type,
+                        callback: function ($$v) {
+                          _vm.$set(_vm.inputField, "bank_type", $$v)
                         },
+                        expression: "inputField.bank_type",
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "bank_type" } }, [
+                      _vm._v(" Bank Type "),
+                    ]),
+                  ],
+                  1
+                ),
+                _vm._v(" "),
+                _c(
+                  "div",
+                  { staticClass: "form-group has-required has-float-label" },
+                  [
+                    _c("v-select", {
+                      staticClass: "select-data",
+                      attrs: {
+                        options: ["Collected", "Prepaid"],
                         placeholder: "Choose Freight...",
                       },
                       model: {
@@ -141798,7 +142045,17 @@ var render = function () {
                   [
                     _c("v-select", {
                       staticClass: "select-data",
-                      attrs: { options: [], placeholder: "Choose FCL..." },
+                      attrs: {
+                        options: [
+                          { label: "Yes", value: 1 },
+                          { label: "NO", value: 0 },
+                        ],
+                        label: "label",
+                        reduce: function (label) {
+                          return label.value
+                        },
+                        placeholder: "Choose FCL...",
+                      },
                       model: {
                         value: _vm.inputField.fcl,
                         callback: function ($$v) {
@@ -141878,7 +142135,9 @@ var render = function () {
                     ]),
                   ]
                 ),
-                _vm._v(" "),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "col-6 pl-1" }, [
                 _c(
                   "div",
                   { staticClass: "form-group has-required has-float-label" },
@@ -141919,9 +142178,7 @@ var render = function () {
                     ]),
                   ]
                 ),
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col-6 pl-1" }, [
+                _vm._v(" "),
                 _c(
                   "div",
                   { staticClass: "form-group has-required has-float-label" },
@@ -142586,7 +142843,7 @@ var render = function () {
               "div",
               {
                 staticClass: "row consignment-pi-table table-responsive",
-                staticStyle: { "max-height": "285px" },
+                staticStyle: { height: "320px" },
               },
               [
                 _c(
@@ -142617,6 +142874,10 @@ var render = function () {
                           _vm._v("Inv. Date"),
                         ]),
                         _vm._v(" "),
+                        _c("th", { attrs: { scope: "col" } }, [
+                          _vm._v("PI. No."),
+                        ]),
+                        _vm._v(" "),
                         _c("th", { attrs: { scope: "col" } }, [_vm._v("Item")]),
                         _vm._v(" "),
                         _c("th", { attrs: { scope: "col" } }, [
@@ -142624,11 +142885,11 @@ var render = function () {
                         ]),
                         _vm._v(" "),
                         _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("PI. No."),
+                          _vm._v("P. Date"),
                         ]),
                         _vm._v(" "),
                         _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("P. Date"),
+                          _vm._v("Color"),
                         ]),
                         _vm._v(" "),
                         _c("th", { attrs: { scope: "col" } }, [
@@ -142731,6 +142992,81 @@ var render = function () {
                             }),
                           ]),
                           _vm._v(" "),
+                          _c(
+                            "td",
+                            [
+                              _c("vue-autosuggest", {
+                                attrs: {
+                                  suggestions: _vm.filteredOptions,
+                                  "get-suggestion-value":
+                                    _vm.getSuggestionValue,
+                                  "input-props": {
+                                    id: "autosuggest__input",
+                                    class: "form-control",
+                                    style: "width: auto;",
+                                  },
+                                },
+                                on: {
+                                  focus: _vm.focusMe,
+                                  click: _vm.clickHandler,
+                                  input: _vm.onInputChange,
+                                  selected: function ($event) {
+                                    return _vm.onSelected(pi_data)
+                                  },
+                                },
+                                scopedSlots: _vm._u(
+                                  [
+                                    {
+                                      key: "default",
+                                      fn: function (ref) {
+                                        var suggestion = ref.suggestion
+                                        return _c(
+                                          "div",
+                                          {
+                                            staticStyle: {
+                                              display: "flex",
+                                              "align-items": "center",
+                                            },
+                                          },
+                                          [
+                                            _c(
+                                              "div",
+                                              {
+                                                staticStyle: {
+                                                  "{ display":
+                                                    "'flex', color: 'navyblue'}",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                                " +
+                                                    _vm._s(
+                                                      suggestion.item.pi_no
+                                                    ) +
+                                                    "\n                                            "
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        )
+                                      },
+                                    },
+                                  ],
+                                  null,
+                                  true
+                                ),
+                                model: {
+                                  value: pi_data.pi_no,
+                                  callback: function ($$v) {
+                                    _vm.$set(pi_data, "pi_no", $$v)
+                                  },
+                                  expression: "pi_data.pi_no",
+                                },
+                              }),
+                            ],
+                            1
+                          ),
+                          _vm._v(" "),
                           _c("td", { staticStyle: { background: "#089eae" } }, [
                             _vm._v(
                               "\n                                    " +
@@ -142747,39 +143083,18 @@ var render = function () {
                             ),
                           ]),
                           _vm._v(" "),
-                          _c("td", [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: pi_data.pi_no,
-                                  expression: "pi_data.pi_no",
-                                },
-                              ],
-                              staticClass: "form-control",
-                              staticStyle: { width: "50px" },
-                              attrs: { type: "text", autocomplete: "off" },
-                              domProps: { value: pi_data.pi_no },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    pi_data,
-                                    "pi_no",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
+                          _c("td", { staticStyle: { background: "#089eae" } }, [
+                            _vm._v(
+                              "\n                                    " +
+                                _vm._s(pi_data.p_date) +
+                                "\n                                "
+                            ),
                           ]),
                           _vm._v(" "),
                           _c("td", { staticStyle: { background: "#089eae" } }, [
                             _vm._v(
                               "\n                                    " +
-                                _vm._s(pi_data.p_date) +
+                                _vm._s(pi_data.color) +
                                 "\n                                "
                             ),
                           ]),
@@ -142919,292 +143234,10 @@ var render = function () {
                 ),
               ]
             ),
-            _vm._v(" "),
-            _c("hr"),
-            _vm._v(" "),
-            _c("div", [
-              _vm._m(0),
-              _vm._v(" "),
-              _c(
-                "div",
-                { staticClass: "tab-content", attrs: { id: "nav-tabContent" } },
-                [
-                  _c(
-                    "div",
-                    {
-                      staticClass: "tab-pane fade show active",
-                      attrs: {
-                        id: "nav-fab",
-                        role: "tabpanel",
-                        "aria-labelledby": "nav-fab-tab",
-                      },
-                    },
-                    [
-                      _c(
-                        "table",
-                        {
-                          staticClass:
-                            "table table-hover table-sm table-bordered",
-                        },
-                        [
-                          _c("thead", [
-                            _c("tr", [
-                              _c("th", { attrs: { scope: "col" } }, [
-                                _c(
-                                  "button",
-                                  {
-                                    staticClass:
-                                      "btn btn-xs btn-outline-success",
-                                    on: { click: _vm.addFabricRow },
-                                  },
-                                  [
-                                    _c("i", {
-                                      staticClass: "ace-icon fa fa-plus",
-                                    }),
-                                  ]
-                                ),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", { attrs: { scope: "col" } }, [
-                                _vm._v("Code"),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", { attrs: { scope: "col" } }, [
-                                _vm._v("Color Code"),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", { attrs: { scope: "col" } }, [
-                                _vm._v("Color Name"),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", { attrs: { scope: "col" } }, [
-                                _vm._v("Color Patern"),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", { attrs: { scope: "col" } }, [
-                                _vm._v("Unit Price"),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", { attrs: { scope: "col" } }, [
-                                _vm._v("Qty Doc"),
-                              ]),
-                              _vm._v(" "),
-                              _c("th", { attrs: { scope: "col" } }, [
-                                _vm._v("Qty S Revi"),
-                              ]),
-                            ]),
-                          ]),
-                          _vm._v(" "),
-                          _c(
-                            "tbody",
-                            _vm._l(
-                              _vm.inputField.fabric,
-                              function (fabric_data, fab_index) {
-                                return _c("tr", { key: fab_index }, [
-                                  _c("td", [
-                                    _c(
-                                      "button",
-                                      {
-                                        staticClass:
-                                          "btn btn-xs btn-outline-danger",
-                                        on: {
-                                          click: function ($event) {
-                                            return _vm.removeFabricRow(
-                                              fab_index
-                                            )
-                                          },
-                                        },
-                                      },
-                                      [
-                                        _c("i", {
-                                          staticClass: "ace-icon fa fa-trash",
-                                        }),
-                                      ]
-                                    ),
-                                  ]),
-                                  _vm._v(" "),
-                                  _c("td", [
-                                    _c("input", {
-                                      directives: [
-                                        {
-                                          name: "model",
-                                          rawName: "v-model",
-                                          value: fabric_data.code,
-                                          expression: "fabric_data.code",
-                                        },
-                                      ],
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        autocomplete: "off",
-                                      },
-                                      domProps: { value: fabric_data.code },
-                                      on: {
-                                        input: function ($event) {
-                                          if ($event.target.composing) {
-                                            return
-                                          }
-                                          _vm.$set(
-                                            fabric_data,
-                                            "code",
-                                            $event.target.value
-                                          )
-                                        },
-                                      },
-                                    }),
-                                  ]),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    { staticStyle: { background: "#089eae" } },
-                                    [
-                                      _vm._v(
-                                        "\n                                            " +
-                                          _vm._s(fabric_data.color_code) +
-                                          "\n                                        "
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    { staticStyle: { background: "#089eae" } },
-                                    [
-                                      _vm._v(
-                                        "\n                                            " +
-                                          _vm._s(fabric_data.color_name) +
-                                          "\n                                        "
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    { staticStyle: { background: "#089eae" } },
-                                    [
-                                      _vm._v(
-                                        "\n                                            " +
-                                          _vm._s(fabric_data.color_patern) +
-                                          "\n                                        "
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    { staticStyle: { background: "#089eae" } },
-                                    [
-                                      _vm._v(
-                                        "\n                                            " +
-                                          _vm._s(fabric_data.unit_price) +
-                                          "\n                                        "
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c("td", [
-                                    _c("input", {
-                                      directives: [
-                                        {
-                                          name: "model",
-                                          rawName: "v-model",
-                                          value: fabric_data.qty_doc,
-                                          expression:
-                                            "\n                                                    fabric_data.qty_doc\n                                                ",
-                                        },
-                                      ],
-                                      staticClass: "form-control",
-                                      staticStyle: { "text-align": "end" },
-                                      attrs: {
-                                        type: "number",
-                                        autocomplete: "off",
-                                        min: "0",
-                                      },
-                                      domProps: { value: fabric_data.qty_doc },
-                                      on: {
-                                        keyup: function ($event) {
-                                          return _vm.totalFabricQty()
-                                        },
-                                        input: function ($event) {
-                                          if ($event.target.composing) {
-                                            return
-                                          }
-                                          _vm.$set(
-                                            fabric_data,
-                                            "qty_doc",
-                                            $event.target.value
-                                          )
-                                        },
-                                      },
-                                    }),
-                                  ]),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    { staticStyle: { background: "#089eae" } },
-                                    [
-                                      _vm._v(
-                                        "\n                                            " +
-                                          _vm._s(fabric_data.qty_s_revi) +
-                                          "\n                                        "
-                                      ),
-                                    ]
-                                  ),
-                                ])
-                              }
-                            ),
-                            0
-                          ),
-                          _vm._v(" "),
-                          _c("tfoot", [
-                            _c("tr", [
-                              _c("td", { attrs: { colspan: "5" } }),
-                              _vm._v(" "),
-                              _c("td", [_vm._v("total")]),
-                              _vm._v(" "),
-                              _c(
-                                "td",
-                                { staticStyle: { "text-align": "end" } },
-                                [
-                                  _vm._v(
-                                    "\n                                            " +
-                                      _vm._s(_vm.inputField.totalFabricQty) +
-                                      "\n                                        "
-                                  ),
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c("td"),
-                            ]),
-                          ]),
-                        ]
-                      ),
-                    ]
-                  ),
-                  _vm._v(" "),
-                  _c(
-                    "div",
-                    {
-                      staticClass: "tab-pane fade",
-                      attrs: {
-                        id: "nav-acc",
-                        role: "tabpanel",
-                        "aria-labelledby": "nav-acc-tab",
-                      },
-                    },
-                    [
-                      _vm._v(
-                        "\n                            acc\n                        "
-                      ),
-                    ]
-                  ),
-                ]
-              ),
-            ]),
           ]),
         ]),
         _vm._v(" "),
-        _vm._m(1),
+        _vm._m(0),
       ]),
       _vm._v(" "),
       _c(
@@ -143522,53 +143555,6 @@ var render = function () {
   )
 }
 var staticRenderFns = [
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("nav", [
-      _c(
-        "div",
-        {
-          staticClass: "nav nav-tabs",
-          attrs: { id: "nav-tab", role: "tablist" },
-        },
-        [
-          _c(
-            "a",
-            {
-              staticClass: "nav-link active",
-              attrs: {
-                id: "nav-fab-tab",
-                "data-toggle": "tab",
-                href: "#nav-fab",
-                role: "tab",
-                "aria-controls": "nav-fab",
-                "aria-selected": "true",
-              },
-            },
-            [_vm._v("Imp. Fabric")]
-          ),
-          _vm._v(" "),
-          _c(
-            "a",
-            {
-              staticClass: "nav-link",
-              attrs: {
-                id: "nav-acc-tab",
-                "data-toggle": "tab",
-                href: "#nav-acc",
-                role: "tab",
-                "aria-controls": "nav-acc",
-                "aria-selected": "false",
-              },
-            },
-            [_vm._v("Imp. Acc")]
-          ),
-        ]
-      ),
-    ])
-  },
   function () {
     var _vm = this
     var _h = _vm.$createElement
@@ -185687,10 +185673,10 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&":
-/*!***********************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89& ***!
-  \***********************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&":
+/*!***********************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& ***!
+  \***********************************************************************************************************************************************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -186111,7 +186097,8 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        "(w- " +
+                                        _vm._s(_vm.resultData.MBM.ot) +
+                                          "(w- " +
                                           _vm._s(_vm.resultData.MBM.worker) +
                                           " , Avg- " +
                                           _vm._s(_vm.resultData.MBM.avgOt) +
@@ -186130,7 +186117,8 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        "(w- " +
+                                        _vm._s(_vm.resultData.CEIL.ot) +
+                                          "(w- " +
                                           _vm._s(_vm.resultData.CEIL.worker) +
                                           " , Avg- " +
                                           _vm._s(_vm.resultData.CEIL.avgOt) +
@@ -186149,7 +186137,8 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        "(w- " +
+                                        _vm._s(_vm.resultData.AQL.ot) +
+                                          "(w- " +
                                           _vm._s(_vm.resultData.AQL.worker) +
                                           " , Avg- " +
                                           _vm._s(_vm.resultData.AQL.avgOt) +
@@ -186449,69 +186438,135 @@ var render = function () {
                               _c("td", [_vm._v("Variation")]),
                               _vm._v(" "),
                               _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.MBM.daily
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                          .prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.daily
+                                            .prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.MBM.cumulative
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                          .prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.cumulative
+                                            .prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.CEIL.daily
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                          .prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.daily
+                                            .prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                          .prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.cumulative
+                                            .prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.AQL.daily
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                          .prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.daily
+                                            .prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                          .prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.cumulative
+                                            .prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                             ]),
                             _vm._v(" "),
@@ -186785,69 +186840,135 @@ var render = function () {
                               _c("td", [_vm._v("Variation")]),
                               _vm._v(" "),
                               _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.MBM.daily
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
+                                          .sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.daily
+                                            .sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
+                                          .sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.cumulative
+                                            .sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.CEIL.daily
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
+                                          .sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.daily
+                                            .sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
+                                          .sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.cumulative
+                                            .sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.AQL.daily
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
+                                          .sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.daily
+                                            .sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
+                                          .sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.cumulative
+                                            .sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                             ]),
                             _vm._v(" "),
@@ -187121,74 +187242,140 @@ var render = function () {
                               _c("td", [_vm._v("Variation %")]),
                               _vm._v(" "),
                               _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.MBM.daily
-                                          .eff_divi
-                                      )
-                                    ),
-                                  ])
+                                          .eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.daily
+                                            .eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.MBM.cumulative
-                                          .eff_divi
-                                      )
-                                    ),
-                                  ])
+                                          .eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.cumulative
+                                            .eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.CEIL.daily
-                                          .eff_divi
-                                      )
-                                    ),
-                                  ])
+                                          .eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.daily
+                                            .eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.CEIL.cumulative
-                                          .eff_divi
-                                      )
-                                    ),
-                                  ])
+                                          .eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.cumulative
+                                            .eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.AQL.daily
-                                          .eff_divi
-                                      )
-                                    ),
-                                  ])
+                                          .eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.daily
+                                            .eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
                                         _vm.resultData.prodSta.AQL.cumulative
-                                          .eff_divi
-                                      )
-                                    ),
-                                  ])
+                                          .eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.cumulative
+                                            .eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                             ]),
                           ]),
                           _vm._v(" "),
-                          _c("tbody", { staticClass: "other-section" }, [
+                          _c("tbody", { staticClass: "ship-section" }, [
                             _c("tr", [
                               _vm._m(6),
                               _vm._v(" "),
@@ -187244,7 +187431,588 @@ var render = function () {
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("Requirement")]),
+                              _c("td", [_vm._v("Quantity")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.ship.MBM.daily_pcs)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.MBM.cumulative_pcs
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.ship.CEIL.daily_pcs)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.CEIL.cumulative_pcs
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.ship.AQL.daily_pcs)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.AQL.cumulative_pcs
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Values")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.MBM.daily_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.MBM.cumulative_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.CEIL.daily_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.CEIL
+                                          .cumulative_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.AQL.daily_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.AQL.cumulative_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "ot-section" }, [
+                            _c("tr", [
+                              _vm._m(7),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Plan")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.daily
+                                          .hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.cumulative
+                                          .hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.daily
+                                          .hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.cumulative
+                                          .hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.daily
+                                          .hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.cumulative
+                                          .hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Actual")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.daily
+                                          .hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.cumulative
+                                          .hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.daily
+                                          .hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.cumulative
+                                          .hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.daily
+                                          .hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.cumulative
+                                          .hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.daily
+                                          .hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.daily
+                                            .hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.cumulative
+                                          .hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.cumulative
+                                            .hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.daily
+                                          .hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.daily
+                                            .hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.cumulative
+                                          .hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.cumulative
+                                            .hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.daily
+                                          .hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.daily
+                                            .hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.cumulative
+                                          .hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.cumulative
+                                            .hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.daily
+                                          .hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.cumulative
+                                          .hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.daily
+                                          .hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.cumulative
+                                          .hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.daily
+                                          .hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.cumulative
+                                          .hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "other-section" }, [
+                            _c("tr", [
+                              _vm._m(8),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Recruitment")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c("td", { staticClass: "text-center" }, [
@@ -187307,6 +188075,73 @@ var render = function () {
                                       _vm._s(
                                         _vm.resultData.prodSta.AQL.cumulative
                                           .requirement
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Lefty")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.daily.lefty
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.cumulative
+                                          .lefty
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.daily.lefty
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.cumulative
+                                          .lefty
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.daily.lefty
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.cumulative
+                                          .lefty
                                       )
                                     ),
                                   ])
@@ -187401,8 +188236,28 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { rowspan: "2" } }, [
-      _c("h4", { staticClass: "text-center" }, [_vm._v("Employee")]),
+    return _c("td", { attrs: { rowspan: "3" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Shipment")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "5" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("OT Hour")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "3" } }, [
+      _c("h4", { staticClass: "text-center" }, [
+        _vm._v("Employee "),
+        _c("br"),
+        _vm._v("(Recruit & Lefty)"),
+      ]),
     ])
   },
 ]
@@ -193815,6 +194670,86 @@ var render = function () {
               _c("div", { staticClass: "col" }, [
                 _c(
                   "div",
+                  { staticClass: "form-group has-float-label has-required" },
+                  [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.fields.from_date,
+                          expression: "fields.from_date",
+                        },
+                      ],
+                      staticClass: "report_date datepicker form-control",
+                      attrs: {
+                        type: "date",
+                        id: "from_date",
+                        placeholder: "Y-m-d",
+                        autocomplete: "off",
+                      },
+                      domProps: { value: _vm.fields.from_date },
+                      on: {
+                        change: _vm.setFromDate,
+                        input: function ($event) {
+                          if ($event.target.composing) {
+                            return
+                          }
+                          _vm.$set(_vm.fields, "from_date", $event.target.value)
+                        },
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "from_date" } }, [
+                      _vm._v("From Date"),
+                    ]),
+                  ]
+                ),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "col" }, [
+                _c(
+                  "div",
+                  { staticClass: "form-group has-float-label has-required" },
+                  [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.fields.to_date,
+                          expression: "fields.to_date",
+                        },
+                      ],
+                      staticClass: "report_date datepicker form-control",
+                      attrs: {
+                        type: "date",
+                        id: "to_date",
+                        placeholder: "Y-m-d",
+                        autocomplete: "off",
+                      },
+                      domProps: { value: _vm.fields.to_date },
+                      on: {
+                        change: _vm.setToDate,
+                        input: function ($event) {
+                          if ($event.target.composing) {
+                            return
+                          }
+                          _vm.$set(_vm.fields, "to_date", $event.target.value)
+                        },
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "to_date" } }, [
+                      _vm._v("To Date"),
+                    ]),
+                  ]
+                ),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "col" }, [
+                _c(
+                  "div",
                   { staticClass: "form-group pull-right" },
                   [
                     _c(
@@ -194879,26 +195814,6 @@ var render = function () {
                                       ),
                                     ]
                                   ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "h5",
-                                    {
-                                      staticStyle: {
-                                        "text-align": "center",
-                                        margin: "4px 10px",
-                                        "font-weight": "500",
-                                      },
-                                    },
-                                    [
-                                      _vm._v(
-                                        "\n                    " +
-                                          _vm._s(_vm.fields.from_date) +
-                                          " To " +
-                                          _vm._s(_vm.fields.to_date) +
-                                          "\n                  "
-                                      ),
-                                    ]
-                                  ),
                                 ]
                               ),
                             ]),
@@ -195135,26 +196050,6 @@ var render = function () {
                                       ),
                                     ]
                                   ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "h5",
-                                    {
-                                      staticStyle: {
-                                        "text-align": "center",
-                                        margin: "4px 10px",
-                                        "font-weight": "500",
-                                      },
-                                    },
-                                    [
-                                      _vm._v(
-                                        "\n                    " +
-                                          _vm._s(_vm.fields.from_date) +
-                                          " To " +
-                                          _vm._s(_vm.fields.to_date) +
-                                          "\n                  "
-                                      ),
-                                    ]
-                                  ),
                                 ]
                               ),
                             ]),
@@ -195322,26 +196217,6 @@ var render = function () {
                                         "\n                    Store " +
                                           _vm._s(_vm.reportName) +
                                           " Report\n                  "
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "h5",
-                                    {
-                                      staticStyle: {
-                                        "text-align": "center",
-                                        margin: "4px 10px",
-                                        "font-weight": "500",
-                                      },
-                                    },
-                                    [
-                                      _vm._v(
-                                        "\n                    " +
-                                          _vm._s(_vm.fields.from_date) +
-                                          " To " +
-                                          _vm._s(_vm.fields.to_date) +
-                                          "\n                  "
                                       ),
                                     ]
                                   ),
@@ -280261,9 +281136,11 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=template&id=78fdde89& */ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&");
+/* harmony import */ var _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& */ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&");
 /* harmony import */ var _Dashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=script&lang=js& */ "./resources/js/components/Production/Dashboard.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& */ "./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -280271,13 +281148,13 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _Dashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
   false,
   null,
-  null,
+  "78fdde89",
   null
   
 )
@@ -280303,19 +281180,35 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&":
-/*!*****************************************************************************************!*\
-  !*** ./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89& ***!
-  \*****************************************************************************************/
+/***/ "./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&":
+/*!*******************************************************************************************************************!*\
+  !*** ./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&":
+/*!*****************************************************************************************************!*\
+  !*** ./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& ***!
+  \*****************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=template&id=78fdde89& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 
@@ -282771,8 +283664,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/js/app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /home/mahfuz/project/office/github/erp/resources/js/app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! /home/mahfuz/project/office/github/erp/resources/sass/app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

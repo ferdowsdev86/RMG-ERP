@@ -15,7 +15,7 @@
         <!-- modal -->
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -33,7 +33,7 @@
                                     <div class="row">
                                         <div class="col-md-9 pt-4">
                                             <div class="row">
-                                               
+
                                                 <div class="form-group col-md-4 has-required has-float-label">
                                                     <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="type to search file ...">
                                                     </v-select>
@@ -55,7 +55,7 @@
                                                     </v-select>
                                                     <label for="file_no" >Item</label>
                                                 </div>
-                                                
+
                                                 <div class="form-group col-md-4 has-required has-float-label">
                                                     <v-select v-model="fields.mr_supplier_id" @input="setSupllierData()" :options="suppliers" label="supplier_name" :reduce="supplier=>supplier.supplier_id" placeholder="Select Item">
 
@@ -100,7 +100,7 @@
                                                     <input type="text" id="supplier_period" class="form-control" v-model="fields.supplier_period" autocomplete="off" />
                                                     <label for="supplier_period" >Supplier Period</label>
                                                 </div>
-                                                
+
                                                 <div class="form-group col-md-4 has-required has-float-label">
                                                     <input type="text" id="bbk_referense_no" class="form-control" v-model="fields.bbk_referense_no" autocomplete="off" />
                                                     <label for="bbk_referense_no" >BBK Ref. No.</label>
@@ -217,7 +217,7 @@
                                                 </tbody>
                                             </table>
                                         </div>
-                                    
+
                                         <div class="col-md-12 pt-3">
                                             <table class="table table-borderless" id="charge_section">
                                                 <tr>
@@ -270,7 +270,7 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button> 
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
                                 <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()"><i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                             </div>
                         </form>
@@ -356,11 +356,11 @@ export default {
         // console.log(this.bank);
         // this.$refs.searchbar.$v-text-field.focus();
         // this.fields.lc_currency = "USD";
-        
+
     },
     created() {
         //this.tableData = this.teams;
-        
+
     },
     computed: {
 
@@ -369,7 +369,7 @@ export default {
     methods: {
 
         addBTB(){
-            
+
             this.fields = {
                 id:"",
                 file_id:"",
@@ -404,7 +404,7 @@ export default {
                 lc_clause_charge:"",
                 dc_amendment_charge:"",
                 minimum_charge:""
-                
+
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -472,7 +472,7 @@ export default {
         },
         getFileData()
         {
-     
+
             //     this.fields.lc_status= "Foreign";
             //     bank:"",
             //     bank_id:"",
@@ -504,7 +504,7 @@ export default {
             //     lc_clause_charge:"",
             //     dc_amendment_charge:"",
             //     minimum_charge:""
-            
+
             // this.items = [];
             // this.suppliers = [];
             // this.pi_list = [];
@@ -535,7 +535,7 @@ export default {
             this.fields.lc_date = supplier.lc_date;
             this.fields.lc_period  = supplier.tenor_day;
             this.pi_list = supplier.pi_list;
-            
+
             console.log(this.pi_list);
         }
 

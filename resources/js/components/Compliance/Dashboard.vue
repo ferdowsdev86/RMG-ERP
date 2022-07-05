@@ -539,13 +539,13 @@ export default {
                 });
         },
         moreInformation(id) {
-            this.master1.item_id = id;
+            this.master1.id = id;
             this.master1.unit = this.fields.unit;
             axios.post("masterData", this.master1).then((response) => {
                 this.moreInfo1 = response.data.master;
                 this.unitlist =  response.data.unit;
                 this.urldata = "/masterData/excel-report?" +$.param(this.master1);
-                
+
             });
         },
         editSubCategory() {},

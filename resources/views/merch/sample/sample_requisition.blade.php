@@ -631,7 +631,7 @@
             function getSample(){
                 var sample_type=$('#s_type').val();
                 var buyer = $('#buyer').val();
-                if(sample_type==2){
+                if(sample_type==2||sample_type==''){
                     $('.sample-type').hide();
                 }else{
                     $('.sample-type').show();

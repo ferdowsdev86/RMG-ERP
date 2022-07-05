@@ -240,7 +240,7 @@
                         ><i class="ace-icon fa fa-pencil bigger-120"></i
                       ></a>
                       <a
-                        class="btn btn-xs btn-danger text-white hidden-print" 
+                        class="btn btn-xs btn-danger text-white hidden-print"
                         @click="
                           deleteSubCategory(item, tableData.indexOf(item))
                         "
@@ -319,7 +319,7 @@
                                         :reduce="(name) => name.id"
                                         placeholder="Select Item"
                                         >
-                                        
+
                                         </v-select>
                                         <label for="item">Item </label>
                                     </div>
@@ -334,7 +334,10 @@
                                         autocomplete="off"
                                         required
                                         />
+
+
                                         <label for="renewal_data">Renewal Date</label>
+
                                     </div>
 
                                     <div class="form-group has-required has-float-label">
@@ -348,6 +351,7 @@
                                         required
                                         />
                                         <label for="expiry_data">Expiry Date</label>
+
                                     </div>
                                     <div class="form-group has-required has-float-label">
                                         <v-select
@@ -393,7 +397,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false">Close</button> 
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false">Close</button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()"> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                     </div>
                 </form>
@@ -421,7 +425,7 @@
         </v-card>
       </v-dialog>
       <!-- delete modal -->
-    
+
   </div>
   <!-- /.page-content -->
 </template>
@@ -781,7 +785,7 @@ export default {
                         this.tableData = response.data.data;
                         this.filteredData;
                         this.urldata = response.data.url_data;
-                } 
+                }
             })
             .catch((error) => {
                 console.log(error);
@@ -789,7 +793,7 @@ export default {
         }, 50);
     }
   },
-  
+
 };
 </script>
 

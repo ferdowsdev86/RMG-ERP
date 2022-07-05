@@ -51,7 +51,7 @@ class MasterController extends Controller
         ->orderBy('i.name','asc')
         ->orderBy('m.renewal_date','asc')
         ->get();
-        
+
         // ComplianceMasterModel::orderBy("id", "desc")
         //     ->get();
         $start_date = date("Y-m-d");
@@ -193,12 +193,11 @@ class MasterController extends Controller
 
     public function masterData(Request $request)
     {
-        $master = ComplianceMasterModel::where("item_id", $request->item_id)
+        $master = ComplianceMasterModel::where("id", $request->id)
             ->when(!empty($request->unit), function ($query) use ($request) {
                 return $query->whereIn('unit', $request->unit);
             })
             ->distinct()->get();
-
         $item_ids=$master->pluck('item_id');
 
         $item = ComplianceItemModel::whereIn('id',$item_ids)->get();
@@ -298,7 +297,7 @@ class MasterController extends Controller
         ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
         ->select('m.*','i.name','s.sub_category_name')->orderBy('m.id','desc')->get();
         $units = rtrim(implode(',',collect($master)->pluck('unit')->unique()->values()->all()),',');
-        
+
         $result = ["master" => $master,"unit"=> $units];
         $filename = 'Master-Information-Report.xlsx';
         return Excel::download(new MasterReportExport($result), $filename);
@@ -343,9 +342,9 @@ class MasterController extends Controller
 
         DB::beginTransaction();
         try {
-            
+
             $complianceMasterModel = ComplianceMasterModel::findOrFail($id);
-           
+
             $complianceMasterModel->unit = $input->unit;
             $complianceMasterModel->item_id = $input->item;
             $complianceMasterModel->renewal_date = $input->renewal_data;
@@ -366,17 +365,17 @@ class MasterController extends Controller
                     $fileNameToStore,
                     "public"
                 );
-               
+
                 if($complianceMasterModel->file)
                 {
                     if(File::exists($complianceMasterModel->file)) {
                         File::deleteDirectory($complianceMasterModel->file);
                     }
                 }
-                $complianceMasterModel->file = 'storage/Compliance/Master/'.$fileNameToStore; 
+                $complianceMasterModel->file = 'storage/Compliance/Master/'.$fileNameToStore;
             }
             $complianceMasterModel->update_by = auth()->user()->id;
-            
+
             $complianceMasterModel->save();
 
             $this->logFileWrite("Master Updated", $id);
@@ -456,7 +455,7 @@ class MasterController extends Controller
         try {
             $item = ComplianceMasterModel::findOrFail($id);
             $file = $item->file;
-            
+
             if($item->delete()){
                 if($file)
                 {
@@ -469,7 +468,7 @@ class MasterController extends Controller
             }else{
                 $data["message"] = "Failed To Delate";
             }
-            
+
             return response($data);
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();
@@ -557,7 +556,7 @@ class MasterController extends Controller
                     $scat->name = $skey;
                     $scat->rowspan = collect($s)->count();
                     $scat->items = collect($s)->map(function($i) use ($start_date,$end_date){
-                        
+
                         if($i->expiry_date >= $start_date && $i->expiry_date <= $end_date)
                         {
                             $i->bg_color = true;
@@ -639,7 +638,7 @@ class MasterController extends Controller
             ->orderBy('i.name','asc')
             ->orderBy('m.renewal_date','asc')
             ->get());
-            
+
             $master_data = $master_data->map(function($q) use ($start_date,$end_date){
                 $q->expiry_date_background = false;
                 if ($q->expiry_date >= $start_date && $q->expiry_date <= $end_date) {
@@ -687,7 +686,7 @@ class MasterController extends Controller
                 $scat->name = $skey;
                 $scat->rowspan = collect($s)->count();
                 $scat->items = collect($s)->map(function($i) use ($start_date,$end_date){
-                    
+
                     if($i->expiry_date >= $start_date && $i->expiry_date <= $end_date)
                     {
                         $i->bg_color = true;

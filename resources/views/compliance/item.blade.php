@@ -18,7 +18,7 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Compliance</a>
+                    <a href="#">Document Management</a>
                 </li> 
                 <li>
                     <a href="#">Item</a>

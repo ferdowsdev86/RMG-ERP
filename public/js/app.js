@@ -13585,6 +13585,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   data: function data() {
@@ -13796,6 +13797,40 @@ __webpack_require__.r(__webpack_exports__);
     getFileData: function getFileData() {
       var _this2 = this;
 
+      //     this.fields.lc_status= "Foreign";
+      //     bank:"",
+      //     bank_id:"",
+      //     lc_number:"",
+      //     lc_date:"",
+      //     item:"",
+      //     mr_supplier_id:"",
+      //     lc_currency:'USD',
+      //     lc_period:"",
+      //     from_date_id:"",
+      //     interest_type:2,
+      //     lc_type_id:"",
+      //     supplier_period:"",
+      //     remarks:"",
+      //     bbk_referense_no:"",
+      //     cancel_amount:"",
+      //     cancel_date:"",
+      //     close_date:"",
+      //     btb_child:[{
+      //         id:'',btb_master_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+      //         value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+      //         marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
+      //         }],
+      //     total:"",
+      //     lc_open_charge:"",
+      //     stamp_charge:"",
+      //     credit_report_charge:"",
+      //     vat_on_credit_report_charge:"",
+      //     lc_clause_charge:"",
+      //     dc_amendment_charge:"",
+      //     minimum_charge:""
+      // this.items = [];
+      // this.suppliers = [];
+      // this.pi_list = [];
       axios.get("/commercial/import/btb/file_information/".concat(this.fields.file_id)).then(function (response) {
         _this2.selectdFileData = response.data;
         _this2.fields.bank_id = response.data.bank_id;
@@ -13806,10 +13841,25 @@ __webpack_require__.r(__webpack_exports__);
         _this2.errors = true;
       });
     },
-    getItemData: function getItemData() {// this.suppliers =  this.items.filter((item) => {
-      //     return (item.item_id === this.fields.item) ? item.supplier_list
-      // });
-      // console.log(this.suppliers);
+    getItemData: function getItemData() {
+      var _this3 = this;
+
+      this.suppliers = this.items.filter(function (item) {
+        return parseInt(item.item_id) == parseInt(_this3.fields.item);
+      })[0].supplier_list;
+      console.log(this.suppliers);
+    },
+    setSupllierData: function setSupllierData() {
+      var _this4 = this;
+
+      var supplier = this.suppliers.filter(function (supplier) {
+        return parseInt(supplier.supplier_id) == parseInt(_this4.fields.mr_supplier_id);
+      })[0];
+      this.fields.lc_number = supplier.lc_no;
+      this.fields.lc_date = supplier.lc_date;
+      this.fields.lc_period = supplier.tenor_day;
+      this.pi_list = supplier.pi_list;
+      console.log(this.pi_list);
     }
   }
 });
@@ -139402,6 +139452,55 @@ var render = function () {
                                                 "form-group col-md-4 has-required has-float-label",
                                             },
                                             [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options: _vm.suppliers,
+                                                  label: "supplier_name",
+                                                  reduce: function (supplier) {
+                                                    return supplier.supplier_id
+                                                  },
+                                                  placeholder: "Select Item",
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    return _vm.setSupllierData()
+                                                  },
+                                                },
+                                                model: {
+                                                  value:
+                                                    _vm.fields.mr_supplier_id,
+                                                  callback: function ($$v) {
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "mr_supplier_id",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fields.mr_supplier_id",
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "mr_supplier_id",
+                                                  },
+                                                },
+                                                [_vm._v("Supplier")]
+                                              ),
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-4 has-required has-float-label",
+                                            },
+                                            [
                                               _c("input", {
                                                 directives: [
                                                   {
@@ -139493,50 +139592,6 @@ var render = function () {
                                                 [_vm._v("L/C Date")]
                                               ),
                                             ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "div",
-                                            {
-                                              staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
-                                            },
-                                            [
-                                              _c("v-select", {
-                                                attrs: {
-                                                  options: _vm.suppliers,
-                                                  label: "supplier_name",
-                                                  reduce: function (supplier) {
-                                                    return supplier.supplier_id
-                                                  },
-                                                  placeholder: "Select Item",
-                                                },
-                                                model: {
-                                                  value:
-                                                    _vm.fields.mr_supplier_id,
-                                                  callback: function ($$v) {
-                                                    _vm.$set(
-                                                      _vm.fields,
-                                                      "mr_supplier_id",
-                                                      $$v
-                                                    )
-                                                  },
-                                                  expression:
-                                                    "fields.mr_supplier_id",
-                                                },
-                                              }),
-                                              _vm._v(" "),
-                                              _c(
-                                                "label",
-                                                {
-                                                  attrs: {
-                                                    for: "mr_supplier_id",
-                                                  },
-                                                },
-                                                [_vm._v("Supplier")]
-                                              ),
-                                            ],
-                                            1
                                           ),
                                           _vm._v(" "),
                                           _c(
@@ -152859,7 +152914,7 @@ var render = function () {
                                 { staticClass: "custom-header" },
                                 [
                                   _vm._v(
-                                    "\n                  Document List\n                  "
+                                    "\n                  Document Entry List\n                  "
                                   ),
                                   _c("v-spacer"),
                                   _vm._v(" "),
@@ -152914,7 +152969,11 @@ var render = function () {
                                             "font-size": "16px",
                                           },
                                         },
-                                        [_c("b", [_vm._v("Document List")])]
+                                        [
+                                          _c("b", [
+                                            _vm._v("Document Entry List"),
+                                          ]),
+                                        ]
                                       ),
                                     ]
                                   ),

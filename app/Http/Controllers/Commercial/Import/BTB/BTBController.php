@@ -80,6 +80,7 @@ class BTBController extends Controller
                 $supplier = new stdClass;
                 $supplier->supplier_name = $key;
                 $supplier->supplier_id = collect($q)->first()->mr_supplier_sup_id;
+                $supplier->tenor_day = collect($q)->first()->tenor_day;
                 $supplier->lc_no  = date('Ymd').$file_id.collect($q)->first()->mr_supplier_sup_id;
                 $supplier->lc_date  = date('Y-m-d');
                 $supplier->pi_list = collect($q)->map(function($p){
@@ -91,7 +92,7 @@ class BTBController extends Controller
                     $pi->pi_qty = $p->total_pi_qty;
                     $pi->order_id = $p->order_id;
                     return $pi;
-                });
+                })->values()->all();
                 return $supplier;
             })->values()->all();
             return $item;

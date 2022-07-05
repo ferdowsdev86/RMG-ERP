@@ -37,7 +37,7 @@ class ChalanController extends Controller
         $data['bankList']= CommBank::select('bank_name', 'id')->get();
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
         // $data['portList']= Port::pluck('port_name', 'id');
-        $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
+        // $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
         $fileList= DB::table('cm_pi_master AS cpm')
                         ->distinct('cpm.cm_file_id')
                         ->leftJoin('cm_file AS cf', 'cf.id', 'cpm.cm_file_id')
@@ -52,7 +52,8 @@ class ChalanController extends Controller
         $data['fileList']= $new_file_list;
         $data['unit']=unit_authorization_by_id();
         // dd($data['unit'],$data['fileList']);
-        $data['importCode']= $this->autoCode();
+        // $data['importCode']= $this->autoCode();
+
         return view('commercial/import/consignment_data/consignment_data_entry', compact('data'));
 
         // $bankList= CommBank::pluck('bank_name', 'id');
@@ -509,6 +510,43 @@ class ChalanController extends Controller
                DB::rollback();
               return back()->with('error', $e->getMessage());
             }
+        }
+    }
+    public function getPiData(Request $request){
+        try {
+            $pi = DB::table('cm_pi_master as a')
+            ->join('cm_pi_details as b','a.id','b.pi_id')
+            ->join('mr_order_entry as f', 'b.order_id','f.order_id')
+            // ->leftJoin('mr_material_category as c', 'b.mr_cat_item_mcat_id','c.mcat_id')
+            ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id','d.id')
+            ->leftJoin('mr_material_color as e', 'b.clr_id','e.clr_id')
+            ->leftJoin('hr_unit as g', 'a.unit_id','g.hr_unit_id')
+            ->leftJoin('mr_style as h', 'f.mr_style_stl_id','h.stl_id')
+            ->select([
+                    'a.*',
+                    'b.pi_qty as f_qty',
+                    'b.pi_value as value',
+                    'b.pi_unit_price as u_price',
+                    // 'c.mcat_name',
+                    'd.item_name',
+                    'e.clr_name',
+                    'f.order_code',
+                    'g.hr_unit_short_name',
+                    'g.hr_unit_id',
+                    'h.stl_no as byr_ref1',
+                    'h.stl_product_name as byr_ref2',
+                ])
+
+            ->orderBy('a.pi_no','ASC')
+            ->where('a.pi_no', 'like',  $request->pi_no . '%')
+            ->get();
+            $data['value'] = $pi;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
         }
     }
 }

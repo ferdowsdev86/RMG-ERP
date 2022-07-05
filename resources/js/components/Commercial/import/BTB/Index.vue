@@ -15,7 +15,7 @@
         <!-- modal -->
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -269,7 +269,7 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button> 
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
                                 <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()"><i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                             </div>
                         </form>
@@ -410,7 +410,7 @@ export default {
         // console.log(this.bank);
         // this.$refs.searchbar.$v-text-field.focus();
         // this.fields.lc_currency = "USD";
-        
+
     },
     created() {
         //this.tableData = this.teams;
@@ -423,7 +423,7 @@ export default {
     methods: {
 
         addBTB(){
-            
+
             this.fields = {
                 id:"",
                 file_id:"",
@@ -458,7 +458,7 @@ export default {
                 lc_clause_charge:"",
                 dc_amendment_charge:"",
                 minimum_charge:""
-                
+
             };
             this.dialog = true;
             this.modalType = 'Add';

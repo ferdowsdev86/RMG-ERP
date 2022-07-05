@@ -1,12 +1,5 @@
 <template>
     <div class="panel panel-info">
-        <input
-            type="hidden"
-            id="import_code"
-            v-model="inputField.import_code"
-            class="form-control"
-            readonly="readonly"
-        />
         <div class="panel-body">
             <div class="row">
                 <div class="col-sm-5">
@@ -45,10 +38,20 @@
                             >
                                 <v-select
                                     class="select-data"
+                                    v-model="inputField.bank_type"
+                                    :options="['Foreign', 'Local']"
+                                    placeholder="Choose Bank Type..."
+                                ></v-select>
+
+                                <label for="bank_type"> Bank Type </label>
+                            </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
                                     v-model="inputField.freight"
-                                    :options="resultData.vesselList"
-                                    label="vessel_name"
-                                    :reduce="(vessel_name) => vessel_name.id"
+                                    :options="['Collected', 'Prepaid']"
                                     placeholder="Choose Freight..."
                                 ></v-select>
 
@@ -72,7 +75,12 @@
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.fcl"
-                                    :options="[]"
+                                    :options="[
+                                        { label: 'Yes', value: 1 },
+                                        { label: 'NO', value: 0 },
+                                    ]"
+                                    label="label"
+                                    :reduce="(label) => label.value"
                                     placeholder="Choose FCL..."
                                 ></v-select>
 
@@ -102,6 +110,8 @@
                                 />
                                 <label for="rcv_date">Doc Rcv. Date :</label>
                             </div>
+                        </div>
+                        <div class="col-6 pl-1">
                             <div
                                 class="form-group has-required has-float-label"
                             >
@@ -115,8 +125,6 @@
                                 />
                                 <label for="ship_co">Ship. Co.</label>
                             </div>
-                        </div>
-                        <div class="col-6 pl-1">
                             <div
                                 class="form-group has-required has-float-label"
                             >
@@ -376,7 +384,7 @@
                     <hr />
                     <div
                         class="row consignment-pi-table table-responsive"
-                        style="max-height: 285px"
+                        style="height: 320px"
                     >
                         <table
                             class="table table-hover table-sm table-bordered"
@@ -394,10 +402,11 @@
                                     </th>
                                     <th scope="col">Inv. No.</th>
                                     <th scope="col">Inv. Date</th>
+                                    <th scope="col">PI. No.</th>
                                     <th scope="col">Item</th>
                                     <th scope="col">MBM Order</th>
-                                    <th scope="col">PI. No.</th>
                                     <th scope="col">P. Date</th>
+                                    <th scope="col">Color</th>
                                     <th scope="col">F. Qty</th>
                                     <th scope="col">Unit</th>
                                     <th scope="col">byr. Ref1</th>
@@ -439,23 +448,58 @@
                                             autocomplete="off"
                                         />
                                     </td>
+                                    <td>
+                                        <!-- <input
+                                            type="text"
+                                            v-model="pi_data.pi_no"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            style="width: 50px"
+                                        /> -->
+
+                                        <vue-autosuggest
+                                            v-model="pi_data.pi_no"
+                                            :suggestions="filteredOptions"
+                                            @focus="focusMe"
+                                            @click="clickHandler"
+                                            @input="onInputChange"
+                                            @selected="onSelected(pi_data)"
+                                            :get-suggestion-value="
+                                                getSuggestionValue
+                                            "
+                                            :input-props="{
+                                                id: 'autosuggest__input',
+                                                class: 'form-control',
+                                                style: 'width: auto;',
+                                            }"
+                                        >
+                                            <div
+                                                slot-scope="{ suggestion }"
+                                                style="
+                                                    display: flex;
+                                                    align-items: center;
+                                                "
+                                            >
+                                                <div
+                                                    style="{ display: 'flex', color: 'navyblue'}"
+                                                >
+                                                    {{ suggestion.item.pi_no }}
+                                                </div>
+                                            </div>
+                                        </vue-autosuggest>
+                                    </td>
                                     <td style="background: #089eae">
                                         {{ pi_data.item }}
                                     </td>
                                     <td style="background: #089eae">
                                         {{ pi_data.mbm_order }}
                                     </td>
-                                    <td>
-                                        <input
-                                            type="text"
-                                            v-model="pi_data.pi_no"
-                                            class="form-control"
-                                            autocomplete="off"
-                                            style="width: 50px"
-                                        />
-                                    </td>
+
                                     <td style="background: #089eae">
                                         {{ pi_data.p_date }}
+                                    </td>
+                                    <td style="background: #089eae">
+                                        {{ pi_data.color }}
                                     </td>
                                     <td>
                                         <input
@@ -503,7 +547,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <hr />
+                    <!-- <hr />
                     <div>
                         <nav>
                             <div
@@ -646,10 +690,11 @@
                                 acc
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- <div class="panel-heading">PI LIST</div> -->
                 </div>
             </div>
+
             <div class="row my-0">
                 <div class="col-sm-12 py-0">
                     <div class="submit-invoice invoice-save-btn pull-right">
@@ -772,36 +817,41 @@ export default {
             dialog: false,
             resultData: [],
             inputField: {
-                import_code: "",
                 pi: [
                     {
                         inv_no: "",
                         inv_date: "",
-                        item: "item",
-                        mbm_order: "order",
+                        item: "",
+                        mbm_order: "",
                         pi_no: "",
-                        p_date: "12/02/2022",
+                        p_date: "",
+                        color: "",
                         f_qty: "",
                         unit: "",
-                        byrRef1: "byrRef1",
-                        byrRef2: "byrRef2",
+                        byrRef1: "",
+                        byrRef2: "",
                         value: "",
                         u_price: "",
                     },
                 ],
-                fabric: [
-                    {
-                        code: "",
-                        color_code: "1234",
-                        color_name: "red",
-                        color_patern: "#pop",
-                        unit_price: "11",
-                        qty_doc: "",
-                        qty_s_revi: "13",
-                    },
-                ],
-                totalFabricQty: 0,
+
+                // fabric: [
+                //     {
+                //         code: "",
+                //         color_code: "1234",
+                //         color_name: "red",
+                //         color_patern: "#pop",
+                //         unit_price: "11",
+                //         qty_doc: "",
+                //         qty_s_revi: "13",
+                //     },
+                // ],
+                // totalFabricQty: 0,
             },
+            query: "",
+            selected: false,
+            selected_pi_no: "",
+            suggestions: { data: [] },
         };
     },
 
@@ -812,55 +862,152 @@ export default {
     },
     created() {
         this.resultData = this.data;
-        this.inputField.import_code = this.resultData.importCode;
     },
-    computed: {},
+    computed: {
+        filteredOptions() {
+            return [
+                {
+                    data: this.suggestions.data.filter((option) => {
+                        return (
+                            option.pi_no
+                                .toLowerCase()
+                                .indexOf(this.query.toLowerCase()) > -1
+                        );
+                    }),
+                },
+            ];
+        },
+    },
     methods: {
-        addPiRow() {
-            this.inputField.pi.push({
-                inv_no: "",
-                inv_date: "",
-                item: "item",
-                mbm_order: "order",
-                pi_no: "",
-                p_date: "12/02/2022",
-                f_qty: "",
-                unit: "",
-                byrRef1: "byrRef1",
-                byrRef2: "byrRef2",
-                value: "",
-                u_price: "",
+        clickHandler(item) {
+            // event fired when clicking on the input
+            // console.log(item, "click");
+        },
+        onSelected(pi_data) {
+            this.selected = true;
+            var count_pi_data = 0;
+
+            Object.values(this.suggestions.data).forEach((val) => {
+                if (val.pi_no == this.selected_pi_no) {
+                    if (count_pi_data == 0) {
+                        pi_data.pi_no = val.pi_no;
+                        pi_data.item = val.item_name;
+                        pi_data.mbm_order = val.order_code;
+                        pi_data.p_date = val.pi_date;
+                        pi_data.color = val.clr_name;
+                        pi_data.f_qty = val.f_qty;
+                        pi_data.unit = val.hr_unit_short_name;
+                        pi_data.byrRef1 = val.byr_ref1;
+                        pi_data.byrRef2 = val.byr_ref2;
+                        pi_data.value = val.value;
+                        pi_data.u_price = val.u_price;
+
+                        console.log(val, "loop_if", pi_data);
+                    } else {
+                        this.inputField.pi.push({
+                            inv_no: "",
+                            inv_date: "",
+                            item: val.item_name,
+                            mbm_order: val.order_code,
+                            pi_no: val.pi_no,
+                            p_date: val.pi_date,
+                            color: val.clr_name,
+                            f_qty: val.f_qty,
+                            unit: val.hr_unit_short_name,
+                            byrRef1: val.byr_ref1,
+                            byrRef2: val.byr_ref2,
+                            value: val.value,
+                            u_price: val.u_price,
+                        });
+                    }
+                    count_pi_data++;
+                }
             });
+        },
+        onInputChange(text) {
+            // event fired when the input changes
+            text = text.trim();
+            if (text.length !== 0) {
+                axios
+                    .get(
+                        "/commercial/import/local_chalan/getPiDataAtSuggestions",
+                        {
+                            params: { pi_no: text },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.suggestions.data = response.data.value;
+                        } else {
+                            this.suggestions.data = [];
+                        }
+                    });
+            } else {
+                this.suggestions.data = [];
+            }
+            this.query = text;
+        },
+        /**
+         * This is what the <input/> value is set to when you are selecting a suggestion.
+         */
+        getSuggestionValue(suggestion) {
+            this.selected_pi_no = suggestion.item.pi_no;
+            return suggestion.item.pi_no;
+        },
+        focusMe(e) {
+            // FocusEvent
+            // console.log(e);
+        },
+
+        addPiRow() {
+            if (this.selected) {
+                this.inputField.pi.push({
+                    inv_no: "",
+                    inv_date: "",
+                    item: "",
+                    mbm_order: "",
+                    pi_no: "",
+                    p_date: "",
+                    f_qty: "",
+                    unit: "",
+                    byrRef1: "",
+                    byrRef2: "",
+                    value: "",
+                    u_price: "",
+                });
+            }
+            this.selected=false;
         },
         removePiRow(index) {
             if (this.inputField.pi.length !== 1) {
                 this.inputField.pi.splice(index, 1);
             }
         },
-        addFabricRow() {
-            this.inputField.fabric.push({
-                code: "",
-                color_code: "1234",
-                color_name: "red",
-                color_patern: "#pop",
-                unit_price: "11",
-                qty_doc: "",
-                qty_s_revi: "13",
-            });
-        },
-        removeFabricRow(index) {
-            if (this.inputField.fabric.length !== 1) {
-                this.inputField.fabric.splice(index, 1);
-            }
-            this.totalFabricQty();
-        },
-        totalFabricQty() {
-            var combainTotal = 0;
-            Object.values(this.inputField.fabric).forEach((val) => {
-                combainTotal += val.qty_doc ? parseFloat(val.qty_doc) : 0;
-            });
-            this.inputField.totalFabricQty = combainTotal;
-        },
+
+        // addFabricRow() {
+        //     this.inputField.fabric.push({
+        //         code: "",
+        //         color_code: "1234",
+        //         color_name: "red",
+        //         color_patern: "#pop",
+        //         unit_price: "11",
+        //         qty_doc: "",
+        //         qty_s_revi: "13",
+        //     });
+        // },
+        // removeFabricRow(index) {
+        //     if (this.inputField.fabric.length !== 1) {
+        //         this.inputField.fabric.splice(index, 1);
+        //     }
+        //     this.totalFabricQty();
+        // },
+        // totalFabricQty() {
+        //     var combainTotal = 0;
+        //     Object.values(this.inputField.fabric).forEach((val) => {
+        //         combainTotal += val.qty_doc ? parseFloat(val.qty_doc) : 0;
+        //     });
+        //     this.inputField.totalFabricQty = combainTotal;
+        // },
     },
 };
 </script>
@@ -885,5 +1032,75 @@ input::-webkit-inner-spin-button {
 /* Firefox */
 input[type="number"] {
     -moz-appearance: textfield;
+}
+
+#autosuggest__input {
+    outline: none;
+    position: relative;
+    display: block;
+    border: 1px solid #616161;
+    padding: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+}
+
+#autosuggest__input.autosuggest__input-open {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.autosuggest__results-container {
+    position: relative;
+    width: 100%;
+}
+
+.autosuggest__results {
+    font-weight: 300;
+    margin: 0;
+    position: absolute;
+    z-index: 10000001;
+    width: 100%;
+    border: 1px solid #e0e0e0;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    background: white;
+    padding: 0px;
+}
+
+.autosuggest__results ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.autosuggest__results .autosuggest__results-item {
+    cursor: pointer;
+    padding: 15px;
+}
+
+#autosuggest ul:nth-child(1) > .autosuggest__results_title {
+    border-top: none;
+}
+
+.autosuggest__results .autosuggest__results_title {
+    color: gray;
+    font-size: 11px;
+    margin-left: 0;
+    padding: 15px 13px 5px;
+    border-top: 1px solid lightgray;
+}
+
+.autosuggest__results .autosuggest__results-item:active,
+.autosuggest__results .autosuggest__results-item:hover,
+.autosuggest__results .autosuggest__results-item:focus,
+.autosuggest__results
+    .autosuggest__results-item.autosuggest__results-item--highlighted {
+    background-color: #f6f6f6;
+}
+.autosuggest__results ul {
+    height: 200px;
+    overflow: auto;
 }
 </style>

@@ -76,9 +76,7 @@
                                     <th>Requisition Date</th>
                                     <th>Sample Delevery Date</th>
                                     <th>Style</th>
-                                    @can('Manage Employee')
-                                        <th>Action</th>
-                                    @endcan
+                                    <th>Action</th>
                                 </tr>
                             </thead>
 

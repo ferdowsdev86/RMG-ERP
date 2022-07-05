@@ -35726,6 +35726,51 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "DailyProductionCreate",
   data: function data() {
@@ -35743,7 +35788,8 @@ __webpack_require__.r(__webpack_exports__);
         CEIL: true,
         AQL: true
       },
-      resultData: []
+      resultData: [],
+      summary: []
     };
   },
   props: ["attributes"],
@@ -35754,8 +35800,6 @@ __webpack_require__.r(__webpack_exports__);
   computed: {},
   methods: {
     unitChange: function unitChange() {
-      console.log(this.fields.unit);
-
       if (this.fields.unit.length === 0) {
         this.column.MBM = true;
         this.column.CEIL = true;
@@ -35779,6 +35823,8 @@ __webpack_require__.r(__webpack_exports__);
           this.column.AQL = false;
         }
       }
+
+      this.summaryProcess();
     },
     dateChange: function dateChange() {
       this.loadProductionInfo();
@@ -35794,6 +35840,9 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         if (response.data.type === 'success') {
           _this.resultData = response.data.value;
+
+          _this.summaryProcess();
+
           setTimeout(function () {
             return _this.loader = false;
           }, 500);
@@ -35803,6 +35852,50 @@ __webpack_require__.r(__webpack_exports__);
       })["catch"](function (error) {
         console.log(error);
       });
+    },
+    summaryProcess: function summaryProcess() {
+      var mbmcol = this.column.MBM ? 1 : 0;
+      var ceilcol = this.column.CEIL ? 1 : 0;
+      var aqlcol = this.column.AQL ? 1 : 0;
+      var totalcol = parseInt(mbmcol) + parseInt(ceilcol) + parseInt(aqlcol);
+      var data = this.resultData;
+      this.summary.worker = parseInt(this.column.MBM ? data.MBM.worker : 0) + parseInt(this.column.CEIL ? data.CEIL.worker : 0) + parseInt(this.column.AQL ? data.AQL.worker : 0);
+      this.summary.staff_mana = parseInt(this.column.MBM ? data.MBM.staff_mana : 0) + parseInt(this.column.CEIL ? data.CEIL.staff_mana : 0) + parseInt(this.column.AQL ? data.AQL.staff_mana : 0);
+      this.summary.total = parseInt(this.column.MBM ? data.MBM.total : 0) + parseInt(this.column.CEIL ? data.CEIL.total : 0) + parseInt(this.column.AQL ? data.AQL.total : 0);
+      var avgOt = parseFloat(this.column.MBM ? data.MBM.avgOtHour : 0) + parseFloat(this.column.CEIL ? data.CEIL.avgOtHour : 0) + parseFloat(this.column.AQL ? data.AQL.avgOtHour : 0);
+      this.summary.avgOtHour = parseFloat(avgOt / totalcol).toFixed(2);
+      var mmr = parseFloat(this.column.MBM ? data.MBM.mmr : 0) + parseFloat(this.column.CEIL ? data.CEIL.mmr : 0) + parseFloat(this.column.AQL ? data.AQL.mmr : 0);
+      this.summary.mmr = parseFloat(mmr / totalcol).toFixed(2);
+      var absent = parseFloat(this.column.MBM ? data.MBM.absentPer : 0) + parseFloat(this.column.CEIL ? data.CEIL.absentPer : 0) + parseFloat(this.column.AQL ? data.AQL.absentPer : 0);
+      this.summary.absentPer = parseFloat(absent / totalcol).toFixed(2);
+      this.typeWiseSummary('prod', 'positive');
+      this.typeWiseSummary('sah', 'positive');
+      this.typeWiseSummary('eff', 'positive');
+      this.typeWiseSummary('hour', 'negative'); // ship
+
+      this.summary.ship_pcs = parseInt(this.column.MBM ? data.ship.MBM.daily_pcs : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.daily_pcs : 0) + parseInt(this.column.AQL ? data.ship.AQL.daily_pcs : 0);
+      this.summary.cumulative_ship_pcs = parseInt(this.column.MBM ? data.ship.MBM.cumulative_value : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.cumulative_value : 0) + parseInt(this.column.AQL ? data.ship.AQL.cumulative_value : 0); // recruit
+
+      this.summary.requirement = parseInt(this.column.MBM ? data.prodSta.MBM.requirement : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.requirement : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.requirement : 0);
+      this.summary.cumulative_requirement = parseInt(this.column.MBM ? data.prodSta.MBM.cumulative_requirement : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.cumulative_requirement : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.cumulative_requirement : 0); // lefty
+
+      this.summary.lefty = parseInt(this.column.MBM ? data.prodSta.MBM.lefty : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.lefty : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.lefty : 0);
+      this.summary.cumulative_lefty = parseInt(this.column.MBM ? data.prodSta.MBM.cumulative_lefty : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.cumulative_lefty : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.cumulative_lefty : 0); // console.log(this.summary)
+    },
+    typeWiseSummary: function typeWiseSummary(cat, type) {
+      var data = this.resultData;
+      this.summary[cat + '_plan'] = parseInt(this.column.MBM ? data.prodSta.MBM[cat + '_plan'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL[cat + '_plan'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL[cat + '_plan'] : 0);
+      this.summary['cumulative_' + cat + '_plan'] = parseInt(this.column.MBM ? data.prodSta.MBM['cumulative_' + cat + '_plan'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL['cumulative_' + cat + '_plan'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL['cumulative_' + cat + '_plan'] : 0);
+      this.summary[cat + '_achive'] = parseInt(this.column.MBM ? data.prodSta.MBM[cat + '_achive'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL[cat + '_achive'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL[cat + '_achive'] : 0);
+      this.summary['cumulative_' + cat + '_achive'] = parseInt(this.column.MBM ? data.prodSta.MBM['cumulative_' + cat + '_achive'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL['cumulative_' + cat + '_achive'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL['cumulative_' + cat + '_achive'] : 0);
+
+      if (type === 'positive') {
+        this.summary[cat + '_divi'] = this.summary[cat + '_achive'] - this.summary[cat + '_plan'];
+        this.summary['cumulative_' + cat + '_divi'] = this.summary['cumulative_' + cat + '_achive'] - this.summary['cumulative_' + cat + '_plan'];
+      } else {
+        this.summary[cat + '_divi'] = this.summary[cat + '_plan'] - this.summary[cat + '_achive'];
+        this.summary['cumulative_' + cat + '_divi'] = this.summary['cumulative_' + cat + '_plan'] - this.summary['cumulative_' + cat + '_achive'];
+      }
     },
     excelDownload: function excelDownload() {
       var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#result-data").html());
@@ -186388,6 +186481,15 @@ var render = function () {
                                     [_vm._v("AQL")]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "th",
+                                {
+                                  staticClass: "center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [_vm._v("Total")]
+                              ),
                             ]),
                           ]),
                           _vm._v(" "),
@@ -186429,6 +186531,15 @@ var render = function () {
                                     [_vm._v(_vm._s(_vm.resultData.AQL.worker))]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [_c("b", [_vm._v(_vm._s(_vm.summary.worker))])]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186478,6 +186589,19 @@ var render = function () {
                                     ]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(_vm._s(_vm.summary.staff_mana)),
+                                  ]),
+                                ]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186515,6 +186639,15 @@ var render = function () {
                                     [_vm._v(_vm._s(_vm.resultData.AQL.total))]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [_c("b", [_vm._v(_vm._s(_vm.summary.total))])]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186579,6 +186712,19 @@ var render = function () {
                                     ]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(_vm._s(_vm.summary.avgOtHour)),
+                                  ]),
+                                ]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186616,6 +186762,15 @@ var render = function () {
                                     [_vm._v(_vm._s(_vm.resultData.AQL.mmr))]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [_c("b", [_vm._v(_vm._s(_vm.summary.mmr))])]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186668,6 +186823,21 @@ var render = function () {
                                     ]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      _vm._s(_vm.summary.absentPer) + " %"
+                                    ),
+                                  ]),
+                                ]
+                              ),
                             ]),
                           ]),
                           _vm._v(" "),
@@ -186724,6 +186894,10 @@ var render = function () {
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(3),
+                              _vm._v(" "),
+                              _vm._m(4),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186733,8 +186907,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .prod_plan
+                                        _vm.resultData.prodSta.MBM.prod_plan
                                       )
                                     ),
                                   ])
@@ -186744,8 +186917,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .prod_plan
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_prod_plan
                                       )
                                     ),
                                   ])
@@ -186755,8 +186928,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .prod_plan
+                                        _vm.resultData.prodSta.CEIL.prod_plan
                                       )
                                     ),
                                   ])
@@ -186766,8 +186938,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_plan
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_prod_plan
                                       )
                                     ),
                                   ])
@@ -186777,8 +186949,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .prod_plan
+                                        _vm.resultData.prodSta.AQL.prod_plan
                                       )
                                     ),
                                   ])
@@ -186788,12 +186959,26 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_plan
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_prod_plan
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_prod_plan)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186803,8 +186988,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .prod_achive
+                                        _vm.resultData.prodSta.MBM.prod_achive
                                       )
                                     ),
                                   ])
@@ -186814,8 +186998,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .prod_achive
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_prod_achive
                                       )
                                     ),
                                   ])
@@ -186825,8 +187009,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .prod_achive
+                                        _vm.resultData.prodSta.CEIL.prod_achive
                                       )
                                     ),
                                   ])
@@ -186836,8 +187019,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_achive
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_prod_achive
                                       )
                                     ),
                                   ])
@@ -186847,8 +187030,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .prod_achive
+                                        _vm.resultData.prodSta.AQL.prod_achive
                                       )
                                     ),
                                   ])
@@ -186858,12 +187040,26 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_achive
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_prod_achive
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.prod_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_prod_achive)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186875,16 +187071,14 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .prod_divi < 0
+                                        _vm.resultData.prodSta.MBM.prod_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.MBM.daily
-                                            .prod_divi
+                                          _vm.resultData.prodSta.MBM.prod_divi
                                         )
                                       ),
                                     ]
@@ -186897,16 +187091,16 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .prod_divi < 0
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_prod_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.MBM.cumulative
-                                            .prod_divi
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_prod_divi
                                         )
                                       ),
                                     ]
@@ -186919,16 +187113,15 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .prod_divi < 0
+                                        _vm.resultData.prodSta.CEIL.prod_divi <
+                                        0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.CEIL.daily
-                                            .prod_divi
+                                          _vm.resultData.prodSta.CEIL.prod_divi
                                         )
                                       ),
                                     ]
@@ -186941,16 +187134,16 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_divi < 0
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_prod_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.CEIL.cumulative
-                                            .prod_divi
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_prod_divi
                                         )
                                       ),
                                     ]
@@ -186963,16 +187156,14 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .prod_divi < 0
+                                        _vm.resultData.prodSta.AQL.prod_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.AQL.daily
-                                            .prod_divi
+                                          _vm.resultData.prodSta.AQL.prod_divi
                                         )
                                       ),
                                     ]
@@ -186985,21 +187176,35 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_divi < 0
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_prod_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.AQL.cumulative
-                                            .prod_divi
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_prod_divi
                                         )
                                       ),
                                     ]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_prod_divi)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -187009,8 +187214,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .prod_divi_per
+                                        _vm.resultData.prodSta.MBM.prod_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -187020,7 +187224,18 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_prod_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
                                           .prod_divi_per
                                       ) + " %"
                                     ),
@@ -187031,19 +187246,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .prod_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_divi_per
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_prod_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -187053,8 +187257,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .prod_divi_per
+                                        _vm.resultData.prodSta.AQL.prod_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -187064,8 +187267,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_divi_per
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_prod_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -187074,740 +187277,6 @@ var render = function () {
                           ]),
                           _vm._v(" "),
                           _c("tbody", { staticClass: "sah-section" }, [
-                            _c("tr", [
-                              _vm._m(3),
-                              _vm._v(" "),
-                              _c("td", [_vm._v("  ")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Plan")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Actual")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Variation")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .sah_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.MBM.daily
-                                            .sah_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.MBM.cumulative
-                                            .sah_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .sah_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.CEIL.daily
-                                            .sah_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.CEIL.cumulative
-                                            .sah_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .sah_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.AQL.daily
-                                            .sah_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.AQL.cumulative
-                                            .sah_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Variation %")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                          ]),
-                          _vm._v(" "),
-                          _c("tbody", { staticClass: "eff-section" }, [
-                            _c("tr", [
-                              _vm._m(4),
-                              _vm._v(" "),
-                              _c("td", [_vm._v("  ")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Plan %")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Actual %")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Variation %")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.MBM.daily
-                                            .eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.MBM.cumulative
-                                            .eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.CEIL.daily
-                                            .eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.CEIL.cumulative
-                                            .eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.AQL.daily
-                                            .eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.AQL.cumulative
-                                            .eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                            ]),
-                          ]),
-                          _vm._v(" "),
-                          _c("tbody", { staticClass: "ship-section" }, [
                             _c("tr", [
                               _vm._m(5),
                               _vm._v(" "),
@@ -187860,6 +187329,789 @@ var render = function () {
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(6),
+                              _vm._v(" "),
+                              _vm._m(7),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Plan")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.sah_plan))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_sah_plan)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Actual")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.sah_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_sah_achive)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.sah_divi))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_sah_divi)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "eff-section" }, [
+                            _c("tr", [
+                              _vm._m(8),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(9),
+                              _vm._v(" "),
+                              _vm._m(10),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Plan %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.eff_plan))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_eff_plan)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Actual %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.eff_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_eff_achive)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "ship-section" }, [
+                            _c("tr", [
+                              _vm._m(11),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(12),
+                              _vm._v(" "),
+                              _vm._m(13),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -187918,6 +188170,18 @@ var render = function () {
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.daily_pcs)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.cumulative_pcs)),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -187983,12 +188247,24 @@ var render = function () {
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.daily_value)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.cumulative_value)),
+                                ]),
+                              ]),
                             ]),
                           ]),
                           _vm._v(" "),
                           _c("tbody", { staticClass: "ot-section" }, [
                             _c("tr", [
-                              _vm._m(6),
+                              _vm._m(14),
                               _vm._v(" "),
                               _c("td", [_vm._v("  ")]),
                               _vm._v(" "),
@@ -188039,6 +188315,10 @@ var render = function () {
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(15),
+                              _vm._v(" "),
+                              _vm._m(16),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -188048,8 +188328,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .hour_plan
+                                        _vm.resultData.prodSta.MBM.hour_plan
                                       )
                                     ),
                                   ])
@@ -188059,8 +188338,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .hour_plan
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_hour_plan
                                       )
                                     ),
                                   ])
@@ -188070,8 +188349,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .hour_plan
+                                        _vm.resultData.prodSta.CEIL.hour_plan
                                       )
                                     ),
                                   ])
@@ -188081,8 +188359,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .hour_plan
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_hour_plan
                                       )
                                     ),
                                   ])
@@ -188092,8 +188370,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .hour_plan
+                                        _vm.resultData.prodSta.AQL.hour_plan
                                       )
                                     ),
                                   ])
@@ -188103,12 +188380,26 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .hour_plan
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_hour_plan
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.hour_plan)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_hour_plan)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -188118,8 +188409,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .hour_achive
+                                        _vm.resultData.prodSta.MBM.hour_achive
                                       )
                                     ),
                                   ])
@@ -188129,8 +188419,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .hour_achive
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_hour_achive
                                       )
                                     ),
                                   ])
@@ -188140,8 +188430,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .hour_achive
+                                        _vm.resultData.prodSta.CEIL.hour_achive
                                       )
                                     ),
                                   ])
@@ -188151,8 +188440,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .hour_achive
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_hour_achive
                                       )
                                     ),
                                   ])
@@ -188162,8 +188451,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .hour_achive
+                                        _vm.resultData.prodSta.AQL.hour_achive
                                       )
                                     ),
                                   ])
@@ -188173,12 +188461,26 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .hour_achive
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_hour_achive
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.hour_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_hour_achive)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -188190,16 +188492,14 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .hour_divi < 0
+                                        _vm.resultData.prodSta.MBM.hour_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.MBM.daily
-                                            .hour_divi
+                                          _vm.resultData.prodSta.MBM.hour_divi
                                         )
                                       ),
                                     ]
@@ -188212,16 +188512,16 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .hour_divi < 0
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_hour_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.MBM.cumulative
-                                            .hour_divi
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_hour_divi
                                         )
                                       ),
                                     ]
@@ -188234,16 +188534,15 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .hour_divi < 0
+                                        _vm.resultData.prodSta.CEIL.hour_divi <
+                                        0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.CEIL.daily
-                                            .hour_divi
+                                          _vm.resultData.prodSta.CEIL.hour_divi
                                         )
                                       ),
                                     ]
@@ -188256,16 +188555,16 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .hour_divi < 0
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_hour_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.CEIL.cumulative
-                                            .hour_divi
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_hour_divi
                                         )
                                       ),
                                     ]
@@ -188278,16 +188577,14 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .hour_divi < 0
+                                        _vm.resultData.prodSta.AQL.hour_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.AQL.daily
-                                            .hour_divi
+                                          _vm.resultData.prodSta.AQL.hour_divi
                                         )
                                       ),
                                     ]
@@ -188300,21 +188597,35 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .hour_divi < 0
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_hour_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.AQL.cumulative
-                                            .hour_divi
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_hour_divi
                                         )
                                       ),
                                     ]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.hour_divi)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_hour_divi)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -188324,8 +188635,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .hour_divi_per
+                                        _vm.resultData.prodSta.MBM.hour_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -188335,7 +188645,18 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
                                           .hour_divi_per
                                       ) + " %"
                                     ),
@@ -188346,19 +188667,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .hour_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .hour_divi_per
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_hour_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -188368,8 +188678,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .hour_divi_per
+                                        _vm.resultData.prodSta.AQL.hour_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -188379,8 +188688,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .hour_divi_per
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_hour_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -188390,7 +188699,7 @@ var render = function () {
                           _vm._v(" "),
                           _c("tbody", { staticClass: "other-section" }, [
                             _c("tr", [
-                              _vm._m(7),
+                              _vm._m(17),
                               _vm._v(" "),
                               _c("td", [_vm._v("  ")]),
                               _vm._v(" "),
@@ -188441,6 +188750,10 @@ var render = function () {
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(18),
+                              _vm._v(" "),
+                              _vm._m(19),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -188450,8 +188763,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .requirement
+                                        _vm.resultData.prodSta.MBM.requirement
                                       )
                                     ),
                                   ])
@@ -188461,8 +188773,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .requirement
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_requirement
                                       )
                                     ),
                                   ])
@@ -188472,8 +188784,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .requirement
+                                        _vm.resultData.prodSta.CEIL.requirement
                                       )
                                     ),
                                   ])
@@ -188483,8 +188794,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .requirement
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_requirement
                                       )
                                     ),
                                   ])
@@ -188494,8 +188805,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .requirement
+                                        _vm.resultData.prodSta.AQL.requirement
                                       )
                                     ),
                                   ])
@@ -188505,12 +188815,26 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .requirement
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_requirement
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.requirement)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_requirement)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -188519,9 +188843,7 @@ var render = function () {
                               _vm.column.MBM
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily.lefty
-                                      )
+                                      _vm._s(_vm.resultData.prodSta.MBM.lefty)
                                     ),
                                   ])
                                 : _vm._e(),
@@ -188530,8 +188852,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .lefty
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_lefty
                                       )
                                     ),
                                   ])
@@ -188540,9 +188862,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily.lefty
-                                      )
+                                      _vm._s(_vm.resultData.prodSta.CEIL.lefty)
                                     ),
                                   ])
                                 : _vm._e(),
@@ -188551,8 +188871,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .lefty
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_lefty
                                       )
                                     ),
                                   ])
@@ -188561,9 +188881,7 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily.lefty
-                                      )
+                                      _vm._s(_vm.resultData.prodSta.AQL.lefty)
                                     ),
                                   ])
                                 : _vm._e(),
@@ -188572,12 +188890,22 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .lefty
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_lefty
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.lefty))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.cumulative_lefty)),
+                                ]),
+                              ]),
                             ]),
                           ]),
                         ]
@@ -188631,8 +188959,40 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
     return _c("td", { attrs: { rowspan: "5" } }, [
       _c("h4", { staticClass: "text-center" }, [_vm._v("SAH")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
     ])
   },
   function () {
@@ -188647,8 +189007,40 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
     return _c("td", { attrs: { rowspan: "3" } }, [
       _c("h4", { staticClass: "text-center" }, [_vm._v("Shipment")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
     ])
   },
   function () {
@@ -188663,12 +189055,44 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
     return _c("td", { attrs: { rowspan: "3" } }, [
       _c("h4", { staticClass: "text-center" }, [
         _vm._v("Employee "),
         _c("br"),
         _vm._v("(Recruit & Lefty)"),
       ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
     ])
   },
 ]

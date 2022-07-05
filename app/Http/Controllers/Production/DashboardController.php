@@ -60,11 +60,6 @@ class DashboardController extends Controller
             $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2]??0);
             $value['AQL'] = $this->getProData($aqlData, $absentUnit[3]??0);
 
-            
-            // $shipment = DB::connection('oracle')
-            //             ->table('EXPORT123')
-            //             ->get();
-            // dd($shipment);
             // production status
             $production = DB::table('group_production_status')
                 ->select('unit_id', 'production_date', 'prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'hour_plan')
@@ -123,77 +118,81 @@ class DashboardController extends Controller
                     ];
                 }
                 $prod['hour_achive'] = $value[$k]['ot_hour']??0;
-                $prod['hour_divi'] = $prod['hour_plan'] - $prod['hour_achive'];
+                $prod['hour_divi'] = number_format((float)$prod['hour_plan'] - $prod['hour_achive'], 2, '.', '');
                 $prod['hour_divi_per'] = 0;
                 if($prod['hour_divi'] != 0 && $prod['hour_plan'] !=0){
                     $prod['hour_divi_per'] = number_format((float)($prod['hour_divi']/$prod['hour_plan'])*100??0, 2, '.', '');
                 }elseif($prod['hour_plan'] !=0){
                     $prod['hour_divi_per'] = -100.00;
                 }
+                
+                // $p->daily = $prod;
+                $p = (object)$prod;
                 // requirement
                 
                 if(isset($requirement[$q])){
-                    $prod['requirement'] = collect($requirement[$q])->where('as_doj', $date)->count()??0;
-                    $p->cumulative['requirement'] = collect($requirement[$q])->count()??0;
+                    $p->requirement = collect($requirement[$q])->where('as_doj', $date)->count()??0;
+                    $p->cumulative_requirement = collect($requirement[$q])->count()??0;
                 }else{
-                    $prod['requirement'] = 0;
-                    $p->cumulative['requirement'] = 0;
+                    $p->requirement = 0;
+                    $p->cumulative_requirement = 0;
                 }
 
                 // lefty
                 
                 if(isset($lefty[$q])){
-                    $prod['lefty'] = collect($lefty[$q])->where('as_status_date', $date)->count()??0;
-                    $p->cumulative['lefty'] = collect($lefty[$q])->count()??0;
+                    $p->lefty = collect($lefty[$q])->where('as_status_date', $date)->count()??0;
+                    $p->cumulative_lefty = collect($lefty[$q])->count()??0;
                 }else{
-                    $prod['lefty'] = 0;
-                    $p->cumulative['lefty'] = 0;
+                    $p->lefty = 0;
+                    $p->cumulative_lefty = 0;
                 }
-
-                $p->daily = $prod;
-                $p->cumulative['prod_plan'] = isset($production[$q])?collect($production[$q])->sum('prod_plan'):0;
-                $p->cumulative['prod_achive'] = isset($production[$q])?collect($production[$q])->sum('prod_achive'):0;
-                $p->cumulative['sah_plan'] = isset($production[$q])?collect($production[$q])->sum('sah_plan'):0;
-                $p->cumulative['sah_achive'] = isset($production[$q])?collect($production[$q])->sum('sah_achive'):0;
-                $p->cumulative['eff_plan'] = isset($production[$q])?collect($production[$q])->sum('eff_plan'):0;
-                $p->cumulative['eff_achive'] = isset($production[$q])?collect($production[$q])->sum('eff_achive'):0;
-                $p->cumulative['prod_divi'] = ($p->cumulative['prod_achive'] - $p->cumulative['prod_plan'])??0;
-                $p->cumulative['prod_divi_per'] = 0;
-                if($p->cumulative['prod_divi'] != 0 && $p->cumulative['prod_plan'] != 0){
-                    $p->cumulative['prod_divi_per'] = number_format((float)($p->cumulative['prod_divi']/$p->cumulative['prod_plan'])*100??0, 2, '.', '');
-                }elseif($p->cumulative['prod_plan'] == 0){
-                    $p->cumulative['prod_divi_per'] = 100.00;
+                $totalDay = isset($production[$q])?collect($production[$q])->count():0;
+                $p->cumulative_prod_plan = isset($production[$q])?collect($production[$q])->sum('prod_plan'):0;
+                $p->cumulative_prod_achive = isset($production[$q])?collect($production[$q])->sum('prod_achive'):0;
+                $p->cumulative_sah_plan = isset($production[$q])?collect($production[$q])->sum('sah_plan'):0;
+                $p->cumulative_sah_achive = isset($production[$q])?collect($production[$q])->sum('sah_achive'):0;
+                $cEffPlan = isset($production[$q])?collect($production[$q])->sum('eff_plan'):0;
+                $cEffAchive = isset($production[$q])?collect($production[$q])->sum('eff_achive'):0;
+                $p->cumulative_eff_plan = $cEffPlan > 0?number_format((float)$cEffPlan/$totalDay, 2, '.', ''):0;
+                $p->cumulative_eff_achive = $cEffAchive > 0?number_format((float)$cEffAchive/$totalDay, 2, '.', ''):0;
+                $p->cumulative_prod_divi = ($p->cumulative_prod_achive - $p->cumulative_prod_plan)??0;
+                $p->cumulative_prod_divi_per = 0;
+                if($p->cumulative_prod_divi != 0 && $p->cumulative_prod_plan != 0){
+                    $p->cumulative_prod_divi_per = number_format((float)($p->cumulative_prod_divi/$p->cumulative_prod_plan)*100??0, 2, '.', '');
+                }elseif($p->cumulative_prod_plan == 0){
+                    $p->cumulative_prod_divi_per = 100.00;
                 }
-                $p->cumulative['sah_divi'] = ($p->cumulative['sah_achive'] - $p->cumulative['sah_plan'])??0;
-                $p->cumulative['sah_divi_per'] = 0;
-                if($p->cumulative['sah_divi'] != 0 && $p->cumulative['sah_plan'] != 0){
-                    $p->cumulative['sah_divi_per'] = number_format((float)($p->cumulative['sah_divi']/$p->cumulative['sah_plan'])*100??0, 2, '.', '');
-                }elseif($p->cumulative['sah_plan'] == 0){
-                    $p->cumulative['sah_divi_per'] = 100.00;
+                $p->cumulative_sah_divi = ($p->cumulative_sah_achive - $p->cumulative_sah_plan)??0;
+                $p->cumulative_sah_divi_per = 0;
+                if($p->cumulative_sah_divi != 0 && $p->cumulative_sah_plan != 0){
+                    $p->cumulative_sah_divi_per = number_format((float)($p->cumulative_sah_divi/$p->cumulative_sah_plan)*100??0, 2, '.', '');
+                }elseif($p->cumulative_sah_plan == 0){
+                    $p->cumulative_sah_divi_per = 100.00;
                 }
-                $p->cumulative['eff_divi'] = ($p->cumulative['eff_achive'] - $p->cumulative['eff_plan'])??0;
-                $p->cumulative['eff_divi_per'] = 0;
-                if($p->cumulative['eff_divi'] != 0 && $p->cumulative['eff_plan'] != 0){
-                    $p->cumulative['eff_divi_per'] = number_format((float)($p->cumulative['eff_divi']/$p->cumulative['eff_plan'])*100??0, 2, '.', '');
-                }elseif($p->cumulative['eff_plan'] == 0){
-                    $p->cumulative['eff_divi_per'] = 100.00;
+                $p->cumulative_eff_divi = ($p->cumulative_eff_achive - $p->cumulative_eff_plan)??0;
+                $p->cumulative_eff_divi_per = 0;
+                if($p->cumulative_eff_divi != 0 && $p->cumulative_eff_plan != 0){
+                    $p->cumulative_eff_divi_per = number_format((float)($p->cumulative_eff_divi/$p->cumulative_eff_plan)*100??0, 2, '.', '');
+                }elseif($p->cumulative_eff_plan == 0){
+                    $p->cumulative_eff_divi_per = 100.00;
                 }
                 
                 
-                $hourPrCout = isset($production[$q])?collect($production[$q])->count():0;
-                $hourPlan = $hourPrCout * ($prod['hour_plan']??0);
-                $p->cumulative['hour_plan'] = (float)$hourPlan??0;
-                $p->cumulative['hour_achive'] = $value[$k]['cumulaOtHour']??0;
-                $p->cumulative['hour_divi'] = (float)$p->cumulative['hour_plan'] - (float)$p->cumulative['hour_achive'];
-                $p->cumulative['hour_divi_per'] = 0;
-                if($p->cumulative['hour_divi'] != 0 && $p->cumulative['hour_plan'] !=0){
-                    $p->cumulative['hour_divi_per'] = number_format((float)($p->cumulative['hour_divi']/$p->cumulative['hour_plan'])*100??0, 2, '.', '');
-                }elseif($p->cumulative['hour_plan'] ==0){
-                    $p->cumulative['hour_divi_per'] = -100.00;
+                
+                $hourPlan = $totalDay * ($prod['hour_plan']??0);
+                $p->cumulative_hour_plan = (float)$hourPlan??0;
+                $p->cumulative_hour_achive = $value[$k]['cumulaOtHour']??0;
+                $p->cumulative_hour_divi = number_format((float)$p->cumulative_hour_plan - (float)$p->cumulative_hour_achive, 2, '.', '');
+                $p->cumulative_hour_divi_per = 0;
+                if($p->cumulative_hour_divi != 0 && $p->cumulative_hour_plan !=0){
+                    $p->cumulative_hour_divi_per = number_format((float)($p->cumulative_hour_divi/$p->cumulative_hour_plan)*100??0, 2, '.', '');
+                }elseif($p->cumulative_hour_plan ==0){
+                    $p->cumulative_hour_divi_per = -100.00;
                 }
                 return $p;
             });
-
+            
             $dailyShip = $this->getShipmentInfo($date, $date);
             $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){
                 return $q->first();
@@ -228,7 +227,7 @@ class DashboardController extends Controller
             $value['prodSta'] = $productionInfo;
             $value['ship'] = $ship;
             
-            //dd($value);
+            
             $data['value'] = $value;
             return response()->json($data);
         } catch (\Exception $e) {

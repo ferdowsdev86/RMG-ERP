@@ -21,15 +21,39 @@ class BTBController extends Controller
 
     public function store(BTBFormRequest $request)
     {
-        $btb_master = BTBMaster::create(collect($request->validated())->except('btb_child')->merge(['created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')])->all());
-
-        if($request->has('btb_child'))
-        {
-            foreach (collect($request->validated())->only('btb_child') as $key => $value) {
-                $value['btb_master_id'] = $btb_master->id;
-                dd($value);
+        $data['status']=false;
+dd($request->all());
+        DB::beginTransaction();
+        try {
+            $btb_master = BTBMaster::create(collect($request->validated())
+            ->except(['id','bank','item','btb_child'])
+            ->merge(['mr_cat_item_id'=>$request->item,'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')])
+            ->all());
+            if($btb_master)
+            {
+                if($request->has('btb_child'))
+                {
+                    $btb_child = [];
+                    foreach ($request->btb_child as $key => $value) {
+                        $btb_child[$value['pi_id']] = collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $btb_master->id])->all();
+                    }
+                    if(count($btb_child) > 0)
+                    {
+                        $btb_master->btb_child()->sync($btb_child);
+                    }
+                }
+                $data['status']=true;
+                $data['message'] = 'BTB Entry Data Has Been Saved Successfully';
+                DB::commit();
+            }else{
+                DB::rollback();
+                $data['message'] = 'Failed Save BTB Entry Data!';
             }
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
         }
+        
     }
 
     public function file_list(string $search_text)

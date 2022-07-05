@@ -13662,7 +13662,7 @@ __webpack_require__.r(__webpack_exports__);
         lc_type_id: "",
         supplier_period: "",
         remarks: "",
-        bbk_referense_no: "",
+        bbk_reference_no: "",
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
@@ -13674,7 +13674,7 @@ __webpack_require__.r(__webpack_exports__);
           amend_date: '',
           amend_value: '',
           amend_reason: '',
-          value: "",
+          amount: "",
           exchange_rate: "",
           credit_report: "",
           currency_id: "",
@@ -13684,7 +13684,7 @@ __webpack_require__.r(__webpack_exports__);
           last_ship_date: "",
           expiry_date: ""
         }],
-        total: "",
+        total_amend_amount: "",
         lc_open_charge: "",
         stamp_charge: "",
         credit_report_charge: "",
@@ -13749,7 +13749,7 @@ __webpack_require__.r(__webpack_exports__);
         lc_type_id: "",
         supplier_period: "",
         remarks: "",
-        bbk_referense_no: "",
+        bbk_reference_no: "",
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
@@ -13761,7 +13761,7 @@ __webpack_require__.r(__webpack_exports__);
           amend_date: '',
           amend_value: '',
           amend_reason: '',
-          value: "",
+          amount: "",
           exchange_rate: "",
           credit_report: "",
           currency_id: "",
@@ -13771,7 +13771,7 @@ __webpack_require__.r(__webpack_exports__);
           last_ship_date: "",
           expiry_date: ""
         }],
-        total: "",
+        total_amend_amount: "",
         lc_open_charge: "",
         stamp_charge: "",
         credit_report_charge: "",
@@ -13803,7 +13803,7 @@ __webpack_require__.r(__webpack_exports__);
         amend_date: '',
         amend_value: '',
         amend_reason: '',
-        value: "",
+        amount: "",
         exchange_rate: "",
         credit_report: "",
         currency_id: "",
@@ -13836,9 +13836,9 @@ __webpack_require__.r(__webpack_exports__);
     calculateTotalValue: function calculateTotalValue() {
       var sum_value = 0;
       Object.values(this.fields.btb_child).forEach(function (item) {
-        sum_value += item.value ? parseFloat(item.value) : 0;
+        sum_value += item.amount ? parseFloat(item.amount) : 0;
       });
-      this.fields.total = sum_value;
+      this.fields.total_amend_amount = sum_value;
     },
     onSearch: function onSearch(search, loading) {
       var _this = this;
@@ -13870,7 +13870,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.interest_type = 2, this.fields.lc_type_id = "";
       this.fields.supplier_period = "";
       this.fields.remarks = "";
-      this.fields.bbk_referense_no = "";
+      this.fields.bbk_reference_no = "";
       this.fields.cancel_amount = "";
       this.fields.cancel_date = "";
       this.fields.close_date = "";
@@ -13882,7 +13882,7 @@ __webpack_require__.r(__webpack_exports__);
         amend_date: '',
         amend_value: '',
         amend_reason: '',
-        value: "",
+        amount: "",
         exchange_rate: "",
         credit_report: "",
         currency_id: "",
@@ -13892,7 +13892,7 @@ __webpack_require__.r(__webpack_exports__);
         last_ship_date: "",
         expiry_date: ""
       }];
-      this.fields.total = "";
+      this.fields.total_amend_amount = "";
       this.fields.lc_open_charge = "";
       this.fields.stamp_charge = "";
       this.fields.credit_report_charge = "";
@@ -13929,7 +13929,6 @@ __webpack_require__.r(__webpack_exports__);
       this.suppliers = this.items.filter(function (item) {
         return parseInt(item.item_id) == parseInt(_this3.fields.item);
       })[0].supplier_list;
-      console.log(this.suppliers);
     },
     setSupllierData: function setSupllierData() {
       var _this4 = this;
@@ -140195,20 +140194,20 @@ var render = function () {
                                                     rawName: "v-model",
                                                     value:
                                                       _vm.fields
-                                                        .bbk_referense_no,
+                                                        .bbk_reference_no,
                                                     expression:
-                                                      "fields.bbk_referense_no",
+                                                      "fields.bbk_reference_no",
                                                   },
                                                 ],
                                                 staticClass: "form-control",
                                                 attrs: {
                                                   type: "text",
-                                                  id: "bbk_referense_no",
+                                                  id: "bbk_reference_no",
                                                   autocomplete: "off",
                                                 },
                                                 domProps: {
                                                   value:
-                                                    _vm.fields.bbk_referense_no,
+                                                    _vm.fields.bbk_reference_no,
                                                 },
                                                 on: {
                                                   input: function ($event) {
@@ -140219,7 +140218,7 @@ var render = function () {
                                                     }
                                                     _vm.$set(
                                                       _vm.fields,
-                                                      "bbk_referense_no",
+                                                      "bbk_reference_no",
                                                       $event.target.value
                                                     )
                                                   },
@@ -140230,7 +140229,7 @@ var render = function () {
                                                 "label",
                                                 {
                                                   attrs: {
-                                                    for: "bbk_referense_no",
+                                                    for: "bbk_reference_no",
                                                   },
                                                 },
                                                 [_vm._v("BBK Ref. No.")]
@@ -141403,9 +141402,9 @@ var render = function () {
                                                                     rawName:
                                                                       "v-model",
                                                                     value:
-                                                                      btb_child.value,
+                                                                      btb_child.amount,
                                                                     expression:
-                                                                      "btb_child.value",
+                                                                      "btb_child.amount",
                                                                   },
                                                                 ],
                                                                 staticClass:
@@ -141415,7 +141414,7 @@ var render = function () {
                                                                 },
                                                                 domProps: {
                                                                   value:
-                                                                    btb_child.value,
+                                                                    btb_child.amount,
                                                                 },
                                                                 on: {
                                                                   keyup:
@@ -141437,7 +141436,7 @@ var render = function () {
                                                                       }
                                                                       _vm.$set(
                                                                         btb_child,
-                                                                        "value",
+                                                                        "amount",
                                                                         $event
                                                                           .target
                                                                           .value
@@ -141813,9 +141812,9 @@ var render = function () {
                                                                 "v-model",
                                                               value:
                                                                 _vm.fields
-                                                                  .total,
+                                                                  .total_amend_amount,
                                                               expression:
-                                                                "fields.total",
+                                                                "fields.total_amend_amount",
                                                             },
                                                           ],
                                                           staticClass:
@@ -141826,7 +141825,8 @@ var render = function () {
                                                           },
                                                           domProps: {
                                                             value:
-                                                              _vm.fields.total,
+                                                              _vm.fields
+                                                                .total_amend_amount,
                                                           },
                                                           on: {
                                                             input: function (
@@ -141840,7 +141840,7 @@ var render = function () {
                                                               }
                                                               _vm.$set(
                                                                 _vm.fields,
-                                                                "total",
+                                                                "total_amend_amount",
                                                                 $event.target
                                                                   .value
                                                               )

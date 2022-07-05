@@ -151,18 +151,13 @@
                             </div>
                             <div class="iq-sp-body pb-0">
                                 <div class="row">
-                                    <div class="col-sm-3">
+                                    <div class="offset-sm-3 col-sm-3">
                                         <div class="form-group has-float-label has-required text-right">
-                                            <input type="number" class="form-control" id="shipment-qty" placeholder="shipment qty" required="required" v-model="fields.ship_qty"  />
-                                            <label  for="shipment-qty"> Shipment Quantity </label>
+                                            <input type="number" class="form-control" id="ot-hour-plan" placeholder="OT Hour Plan" required="required" v-model="fields.hour_plan"  />
+                                            <label  for="ot-hour-plan"> OT Hour Plan </label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-3">
-                                        <div class="form-group has-float-label has-required text-right">
-                                            <input type="number" class="form-control" id="shipment-values" placeholder="shipment values" required="required" v-model="fields.ship_values"  />
-                                            <label  for="shipment-values"> Shipment Values($) </label>
-                                        </div>
-                                    </div>
+                                    
                                     <div class="col-sm-3">
                                        <button class="btn btn-primary pull-right" type="button" @click="generate()">
                                             <i class=" fa fa-save"></i> Save
@@ -200,8 +195,7 @@ export default {
            	eff_plan: 0,
            	eff_achive: 0,
            	eff_deviation: 0,
-           	ship_qty: 0,
-           	ship_values: 0,
+           	hour_plan: 0,
         }
     };
   },

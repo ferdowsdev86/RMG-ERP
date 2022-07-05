@@ -1,0 +1,79 @@
+@media print {
+    body {-webkit-print-color-adjust: exact;}
+    .bg-success{
+        color: #fff !important;
+        background: #31c02c !important;
+        background: -moz-linear-gradient(left,#31c02c 0,#57de53 100%) !important;
+        background: -webkit-gradient(left top,right top,color-stop(0,#31c02c),color-stop(100%,#57de53)) !important;
+        background: -webkit-linear-gradient(left,#31c02c 0,#57de53 100%) !important;
+        background: -o-linear-gradient(left,#31c02c 0,#57de53 100%) !important;
+        background: -ms-linear-gradient(left,#31c02c 0,#57de53 100%) !important;
+        background: linear-gradient(to right,#31c02c 0,#57de53 100%) !important;
+    }
+    .bg-danger {
+        color: #fff;
+        background: #d84a45;
+        background: -moz-linear-gradient(left,#d84a45 0,#f26361 100%);
+        background: -webkit-gradient(left top,right top,color-stop(0,#d84a45),color-stop(100%,#f26361));
+        background: -webkit-linear-gradient(left,#d84a45 0,#f26361 100%);
+        background: -o-linear-gradient(left,#d84a45 0,#f26361 100%);
+        background: -ms-linear-gradient(left,#d84a45 0,#f26361 100%);
+        background: linear-gradient(to right,#d84a45 0,#f26361 100%);
+    }
+    .table-bordered {
+        border: 1px solid #dee2e6;
+    }
+    .table {
+        width: 100%;
+        margin-bottom: 1rem;
+        color: #212529;
+    }
+    table {
+        border-collapse: collapse;
+    }
+    .bg-warning-t {
+        background: #f1e9e6;
+    }
+    .table tbody + tbody {
+        border-top: 2px solid #dee2e6;
+    }
+    .text-center {
+        text-align: center !important;
+    }
+    h3 {
+        font-size: 1.953em;
+    }
+    h5 {
+        font-size: 1.2em;
+    }
+    .table td, .table th {
+        vertical-align: middle;
+    }
+    .bg-custom {
+        background: #d5edf0;
+    }
+    .table.item-table-head th {
+        background: #f1e9e6;
+    }
+    table.table-head th {
+        background: white;
+        position: sticky;
+        top: 0;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+        z-index: 1;
+    }
+    .table-bordered th, .table-bordered td {
+        border: 1px solid #dee2e6;
+    }
+    .table td {
+        padding: 3px 10px;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        font-family: Poppins,sans-serif;
+        font-weight: 400;
+        margin: 0;
+        line-height: 1.5;
+        color: #3f414d;
+    }
+}

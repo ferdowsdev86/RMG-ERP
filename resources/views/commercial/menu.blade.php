@@ -23,6 +23,7 @@ $segment5 = request()->segment(5);
             <a href="{{ url('commercial/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
+        @if(auth()->user()->canany(['Commercial Export']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if($segment2 == 'export') active @endif">
             <a href="#export" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Export</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -68,7 +69,8 @@ $segment5 = request()->segment(5);
                 <li><a href="{{ url('commercial/export') }}"><i class="las la-folder-plus"></i>Export Progress</a></li>
             </ul>
         </li>
-
+        @endif
+        @if(auth()->user()->canany(['Commercial Import']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if($segment2 == 'import') active @endif">
             <a href="#import" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Import</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -241,6 +243,7 @@ $segment5 = request()->segment(5);
                 </li>
             </ul>
         </li>
+        @endif
 
         <li class="menu-level @if($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i

@@ -62,21 +62,21 @@
                             <tbody class="attendance-section">
                                 <tr>
                                     <td rowspan="6"><h4 class="text-center">Attendance</h4></td>
-                                    <td>Workers</td>
+                                    <td>Workers Present</td>
                                     <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.worker }}</td>
                                     <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.worker }}</td>
                                     <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.worker }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.worker }}</b></td>
                                 </tr>
                                 <tr>
-                                    <td>Staff/Management</td>
+                                    <td>Staff/Management Present</td>
                                     <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.staff_mana }}</td>
                                     <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.staff_mana }}</td>
                                     <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.staff_mana }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.staff_mana }}</b></td>
                                 </tr>
                                 <tr>
-                                    <td>Total Employees</td>
+                                    <td>Total Present</td>
                                     <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.total }}</td>
                                     <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.total }}</td>
                                     <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.total }}</td>
@@ -148,8 +148,8 @@
                                     <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_prod_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_divi }}</td>
                                     <td class="text-center" :class="resultData.prodSta.AQL.prod_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_divi }}</td>
                                     <td class="text-center" :class="resultData.prodSta.AQL.cumulative_prod_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_divi }}</td>
-                                    <td class="text-center"><b>{{ summary.prod_divi }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_prod_divi }}</b></td>
+                                    <td class="text-center" :class="summary.prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.prod_divi }}</b></td>
+                                    <td class="text-center" :class="summary.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_prod_divi }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
@@ -205,8 +205,8 @@
                                     <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_sah_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_sah_divi }}</td>
                                     <td class="text-center" :class="resultData.prodSta.AQL.sah_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.sah_divi }}</td>
                                     <td class="text-center" :class="resultData.prodSta.AQL.cumulative_sah_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_sah_divi }}</td>
-                                    <td class="text-center"><b>{{ summary.sah_divi }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_sah_divi }}</b></td>
+                                    <td class="text-center" :class="summary.sah_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.sah_divi }}</b></td>
+                                    <td class="text-center" :class="summary.cumulative_sah_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_sah_divi }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
@@ -288,8 +288,8 @@
                                     <td class="text-center" v-if="column.CEIL">{{ resultData.ship.CEIL.cumulative_pcs }}</td>
                                     <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.daily_pcs }}</td>
                                     <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.cumulative_pcs }}</td>
-                                    <td class="text-center"><b>{{ summary.daily_pcs }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_pcs }}</b></td>
+                                    <td class="text-center"><b>{{ summary.ship_pcs }}</b></td>
+                                    <td class="text-center"><b>{{ summary.cumulative_ship_pcs }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Values</td>
@@ -299,8 +299,8 @@
                                     <td class="text-center" v-if="column.CEIL">{{ resultData.ship.CEIL.cumulative_value }}</td>
                                     <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.daily_value }}</td>
                                     <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.cumulative_value }}</td>
-                                    <td class="text-center"><b>{{ summary.daily_value }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_value }}</b></td>
+                                    <td class="text-center"><b>{{ summary.ship_value }}</b></td>
+                                    <td class="text-center"><b>{{ summary.cumulative_ship_value }}</b></td>
                                 </tr>
                                 
                             </tbody>
@@ -347,8 +347,8 @@
                                     <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_hour_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_hour_divi }}</td>
                                     <td class="text-center" :class="resultData.prodSta.AQL.hour_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.hour_divi }}</td>
                                     <td class="text-center" :class="resultData.prodSta.AQL.cumulative_hour_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_hour_divi }}</td>
-                                    <td class="text-center"><b>{{ summary.hour_divi }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_hour_divi }}</b></td>
+                                    <td class="text-center" :class="summary.hour_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.hour_divi }}</b></td>
+                                    <td class="text-center" :class="summary.cumulative_hour_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_hour_divi }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
@@ -507,7 +507,9 @@ export default {
 
         // ship
         this.summary.ship_pcs = parseInt(this.column.MBM?data.ship.MBM.daily_pcs:0) + parseInt(this.column.CEIL?data.ship.CEIL.daily_pcs:0) + parseInt(this.column.AQL?data.ship.AQL.daily_pcs:0);
-        this.summary.cumulative_ship_pcs = parseInt(this.column.MBM?data.ship.MBM.cumulative_value:0) + parseInt(this.column.CEIL?data.ship.CEIL.cumulative_value:0) + parseInt(this.column.AQL?data.ship.AQL.cumulative_value:0);
+        this.summary.cumulative_ship_pcs = parseInt(this.column.MBM?data.ship.MBM.cumulative_pcs:0) + parseInt(this.column.CEIL?data.ship.CEIL.cumulative_pcs:0) + parseInt(this.column.AQL?data.ship.AQL.cumulative_pcs:0);
+        this.summary.ship_value = parseInt(this.column.MBM?data.ship.MBM.daily_value:0) + parseInt(this.column.CEIL?data.ship.CEIL.daily_value:0) + parseInt(this.column.AQL?data.ship.AQL.daily_value:0);
+        this.summary.cumulative_ship_value = parseInt(this.column.MBM?data.ship.MBM.cumulative_value:0) + parseInt(this.column.CEIL?data.ship.CEIL.cumulative_value:0) + parseInt(this.column.AQL?data.ship.AQL.cumulative_value:0);
         // recruit
         this.summary.requirement = parseInt(this.column.MBM?data.prodSta.MBM.requirement:0) + parseInt(this.column.CEIL?data.prodSta.CEIL.requirement:0) + parseInt(this.column.AQL?data.prodSta.AQL.requirement:0);
         this.summary.cumulative_requirement = parseInt(this.column.MBM?data.prodSta.MBM.cumulative_requirement:0) + parseInt(this.column.CEIL?data.prodSta.CEIL.cumulative_requirement:0) + parseInt(this.column.AQL?data.prodSta.AQL.cumulative_requirement:0);

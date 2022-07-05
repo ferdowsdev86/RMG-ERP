@@ -170,7 +170,7 @@ class DashboardController extends Controller
                 }elseif($p->cumulative_sah_plan == 0){
                     $p->cumulative_sah_divi_per = 100.00;
                 }
-                $p->cumulative_eff_divi = ($p->cumulative_eff_achive - $p->cumulative_eff_plan)??0;
+                $p->cumulative_eff_divi = number_format((float)($p->cumulative_eff_achive - $p->cumulative_eff_plan)??0, 2, '.', '');
                 $p->cumulative_eff_divi_per = 0;
                 if($p->cumulative_eff_divi != 0 && $p->cumulative_eff_plan != 0){
                     $p->cumulative_eff_divi_per = number_format((float)($p->cumulative_eff_divi/$p->cumulative_eff_plan)*100??0, 2, '.', '');

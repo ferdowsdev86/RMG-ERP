@@ -23,3 +23,4 @@ Route::post('mbmUnit', 'Compliance\MasterController@mbmUnit');
 Route::post('masterData', 'Compliance\MasterController@masterData');
 Route::get('masterData/excel-report', 'Compliance\MasterController@masterData_excel_report');
 
+Route::get('compliance/details-report/pdf', 'Compliance\MasterController@document_pdf');

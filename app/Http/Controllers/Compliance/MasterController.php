@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Compliance;
 
 use stdClass;
 use Illuminate\Http\Request;
-use DB, Cache, Validator, Excel;
+use DB, Cache, Validator, Excel, PDF;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
 use App\Exports\Compliance\MasterReportExport;
@@ -664,5 +664,43 @@ class MasterController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function document_pdf(){
+        $start_date = date('Y-m-d');
+        $end_date = date('Y-m-d',strtotime('+14 days'));
+
+        $report_data = collect(DB::table('compliance_master_models as m')
+        ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
+        ->join('compliance_item_models as i','m.item_id','=','i.id')
+        ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+        ->select('m.*','i.name','s.sub_category_name')
+        ->whereBetween('m.expiry_date',[$start_date,$end_date])
+        ->orderBy('u.hr_unit_id','asc')
+        ->orderBy('i.name','asc')
+        ->orderBy('m.renewal_date','asc')
+        ->get())->groupBy('unit')->map(function($u,$key) use ($start_date,$end_date){
+            $unit = new stdClass;
+            $unit->unit_name = $key;
+            $unit->sub_categories = collect($u)->groupBy('sub_category_name')->map(function($s,$skey) use ($start_date,$end_date){
+                $scat = new stdClass;
+                $scat->name = $skey;
+                $scat->rowspan = collect($s)->count();
+                $scat->items = collect($s)->map(function($i) use ($start_date,$end_date){
+                    
+                    if($i->expiry_date >= $start_date && $i->expiry_date <= $end_date)
+                    {
+                        $i->bg_color = true;
+                    }else{
+                        $i->bg_color = false;
+                    }
+                    return $i;
+                })->values()->all();
+                return $scat;
+            })->values()->all();
+            return $unit;
+        })->values()->all();
+
+        return PDF::loadView('compliance.report.document-expiry-report-pdf', compact('report_data'))->download('document-report.pdf');
     }
 }

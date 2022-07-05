@@ -102,8 +102,8 @@
                                                 </div>
                                                 
                                                 <div class="form-group col-md-6 has-float-label">
-                                                    <input type="text" id="bbk_referense_no" class="form-control" v-model="fields.bbk_referense_no" autocomplete="off" />
-                                                    <label for="bbk_referense_no" >BBK Ref. No.</label>
+                                                    <input type="text" id="bbk_reference_no" class="form-control" v-model="fields.bbk_reference_no" autocomplete="off" />
+                                                    <label for="bbk_reference_no" >BBK Ref. No.</label>
                                                 </div>
                                                 <div class="form-group col-md-12 has-float-label">
                                                     <input type="text" id="remarks" class="form-control" v-model="fields.remarks" autocomplete="off" />
@@ -222,7 +222,7 @@
                                                                 </v-select>
                                                             </td>
                                                             <td>
-                                                                <input type="text" v-model="btb_child.value" @keyup="calculateTotalValue()" class="form-control wd100 text-right" />
+                                                                <input type="text" v-model="btb_child.amount" @keyup="calculateTotalValue()" class="form-control wd100 text-right" />
                                                             </td>
                                                             <td>
                                                                 <input type="text" v-model="btb_child.exchange_rate" class="form-control wd100" />
@@ -255,7 +255,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td colspan="5"></td>
-                                                            <td><input type="text" v-model="fields.total" class="form-control wd100 text-right" readonly /></td>
+                                                            <td><input type="text" v-model="fields.total_amend_amount" class="form-control wd100 text-right" readonly /></td>
                                                             <td colspan="8"></td>
                                                         </tr>
                                                     </tbody>
@@ -372,16 +372,16 @@ export default {
                 lc_type_id:"",
                 supplier_period:"",
                 remarks:"",
-                bbk_referense_no:"",
+                bbk_reference_no:"",
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
-                total:"",
+                total_amend_amount:"",
                 lc_open_charge:"",
                 stamp_charge:"",
                 credit_report_charge:"",
@@ -441,16 +441,16 @@ export default {
                 lc_type_id:"",
                 supplier_period:"",
                 remarks:"",
-                bbk_referense_no:"",
+                bbk_reference_no:"",
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
-                total:"",
+                total_amend_amount:"",
                 lc_open_charge:"",
                 stamp_charge:"",
                 credit_report_charge:"",
@@ -476,7 +476,7 @@ export default {
         addMoreChild()
         {
             this.fields.btb_child.push({id:'',btb_master_id:'',pi_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""});
         },
         removeChild(index)
@@ -505,9 +505,9 @@ export default {
         {
             let sum_value = 0;
             Object.values(this.fields.btb_child).forEach((item) => {
-                sum_value += item.value ? parseFloat(item.value) : 0;
+                sum_value += item.amount ? parseFloat(item.amount) : 0;
             });
-            this.fields.total = sum_value;
+            this.fields.total_amend_amount = sum_value;
         },
         onSearch(search, loading){
             if(search.length) {
@@ -542,16 +542,16 @@ export default {
             this.fields.lc_type_id="";
             this.fields.supplier_period="";
             this.fields.remarks="";
-            this.fields.bbk_referense_no="";
+            this.fields.bbk_reference_no="";
             this.fields.cancel_amount="";
             this.fields.cancel_date="";
             this.fields.close_date="";
             this.fields.btb_child=[{
                 id:'',btb_master_id:'',pi_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
                 marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                 }];
-            this.fields.total="";
+            this.fields.total_amend_amount="";
             this.fields.lc_open_charge="";
             this.fields.stamp_charge="";
             this.fields.credit_report_charge="";
@@ -587,7 +587,6 @@ export default {
             this.suppliers = this.items.filter((item) => {
                 return parseInt(item.item_id) == parseInt(this.fields.item)
             })[0].supplier_list;
-            console.log(this.suppliers);
         },
         setSupllierData()
         {

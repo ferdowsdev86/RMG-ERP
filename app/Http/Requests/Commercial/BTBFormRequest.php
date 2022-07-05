@@ -31,11 +31,11 @@ class BTBFormRequest extends CustomFormRequest
             "lc_type_id" => 'required',
             "supplier_period" => 'required',
             "remarks" => 'nullable',
-            "bbk_referense_no" => 'nullable',
+            "bbk_reference_no" => 'nullable',
             "cancel_amount" => 'nullable|numeric',
             "cancel_date" => 'nullable',
             "close_date" => 'nullable',
-            "total" => 'required',
+            "total_amend_amount" => 'required',
             "lc_open_charge" => 'required|numeric',
             "stamp_charge" => 'required|numeric',
             "credit_report_charge" => 'required|numeric',
@@ -68,7 +68,7 @@ class BTBFormRequest extends CustomFormRequest
                 $this->rules["btb_child.$key.amend_date"] = ['required'];
                 $this->rules["btb_child.$key.amend_value"] = ['required'];
                 $this->rules["btb_child.$key.amend_reason"] = ['required'];
-                $this->rules["btb_child.$key.value"] = ['required'];
+                $this->rules["btb_child.$key.amount"] = ['required'];
                 $this->rules["btb_child.$key.exchange_rate"] = ['nullable'];
                 $this->rules["btb_child.$key.credit_report"] = ['required'];
                 $this->rules["btb_child.$key.currency_id"] = ['required'];
@@ -83,7 +83,7 @@ class BTBFormRequest extends CustomFormRequest
                 $this->messages['btb_child.'.$key.'.amend_date.required']          = 'The amendmend date is required';
                 $this->messages['btb_child.'.$key.'.amend_value.required']          = 'The l/c amount is required';
                 $this->messages['btb_child.'.$key.'.amend_reason.required']          = 'The increase/decrease is required';
-                $this->messages['btb_child.'.$key.'.value.required']          = 'The amount is required';
+                $this->messages['btb_child.'.$key.'.amount.required']          = 'The amount is required';
                 $this->messages['btb_child.'.$key.'.credit_report.required']          = 'The credit report is required';
                 $this->messages['btb_child.'.$key.'.currency_id.required']          = 'The currency is required';
                 $this->messages['btb_child.'.$key.'.marine_cover_no.required']          = 'The marine cover no. is required';

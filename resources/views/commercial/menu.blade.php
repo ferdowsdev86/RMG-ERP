@@ -252,6 +252,7 @@ $segment5 = request()->segment(5);
                 @endif
             </ul>
         </li>
+        @endif
         @if($user->hasRole('Super Admin'))
         <li class="menu-level @if($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i

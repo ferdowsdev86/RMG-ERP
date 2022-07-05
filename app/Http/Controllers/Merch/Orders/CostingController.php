@@ -222,7 +222,7 @@ class CostingController extends Controller
     {
 
         $input = $request->all();
-        // dd($input);
+        
         $data['type'] = 'error';
         // return $input;
         // dd($input);
@@ -328,8 +328,10 @@ $term = "FOB";
             $order = OrderEntry::with('style')->findOrFail($input['order_id']);
 
             if ($order) {
+
                 $getBuyer = buyer_by_id();
                 if ($input['costing_status'] == 2 && $order->costing_status == 0) {
+
                     $order->update(['costing_status' => 2]);
                     $getProcess = OrderEntry::getCostingProcess();
                     if ($getProcess != null && count($getProcess->active_process) > 0) {
@@ -376,6 +378,9 @@ $term = "FOB";
                         Cache::forget('typewise_approval_count');
                     } else {
                         OrderEntry::where('order_id', $input['order_id'])->update(['costing_status' => 1]);
+                        $data['type'] = 'success';
+                        $data['message'] = "Costing Approved.";
+
                     }
 
                     MrTnaAction::where([
@@ -393,7 +398,7 @@ $term = "FOB";
                 // $data['message'] = "Costing Saved Successfully.";
 
             }
-
+            
             log_file_write("Costing Successfully Save", $input['order_id']);
             DB::commit();
             return response()->json($data);

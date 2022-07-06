@@ -28,8 +28,11 @@ $segment5 = request()->segment(5);
             <a href="#export" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Export</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="export" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if(auth()->user()->canany(['Sales Contract List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'export' && $segment3 == 'sales_contract' && $segment4 == 'sales_contract_list' ) active @endif"><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i
                             class="las la-folder-plus"></i>Sales Contract List</a></li>
+                @endif
+                @if($user->hasRole('Super Admin'))
                 <li>
                     <ul>
                         <li>
@@ -67,6 +70,7 @@ $segment5 = request()->segment(5);
                 <li><a href="{{ url('commercial/export/cash_incentive') }}"><i class="las la-folder-plus"></i>Cash Incentive</a></li>
                 <li><a href="{{ url('commercial/export/export_prc_correction') }}"><i class="las la-folder-plus"></i>Export PRC Correction</a></li>
                 <li><a href="{{ url('commercial/export') }}"><i class="las la-folder-plus"></i>Export Progress</a></li>
+                @endif
             </ul>
         </li>
         @endif
@@ -75,10 +79,14 @@ $segment5 = request()->segment(5);
             <a href="#import" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Import</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="import" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->hasRole('Super Admin'))
                 <li><a href="{{ url('commercial/import/pi/pi_forwarding') }}"><i class="las la-folder-plus"></i>PI Forwarding</a></li>
-
-                   <li><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
-                   <li><a href="{{ url('commercial/import/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry List</a></li>
+                @endif
+                @if(auth()->user()->canany(['PI Forwarding List']) || $user->hasRole('Super Admin'))
+                <li><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
+                @endif
+                @if($user->hasRole('Super Admin'))
+                <li><a href="{{ url('commercial/import/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry List</a></li>
 
                 <li>
                     <ul>
@@ -241,10 +249,11 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li>
+                @endif
             </ul>
         </li>
         @endif
-
+        @if($user->hasRole('Super Admin'))
         <li class="menu-level @if($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Bank</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -349,5 +358,6 @@ $segment5 = request()->segment(5);
                 <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a></li>
             </ul>
         </li>
+        @endif
     </ul>
 </nav>

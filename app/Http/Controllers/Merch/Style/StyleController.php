@@ -981,7 +981,7 @@ class StyleController extends Controller
             ->whereIn('mr_style_stl_id', $stlIds)
             ->pluck('order_id', 'mr_style_stl_id');
 
-        // dd($getSeason);
+        // dd($styleFOB);
 
         return DataTables::of($data)
             ->addIndexColumn()
@@ -1113,16 +1113,19 @@ class StyleController extends Controller
               </a>';
                 }
 
-                //Bom
-                //     $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
-                //     <i class="las la-eye icon-action"></i>
-                // </a>';
+                
                 $return .= '<a href="' . url('merch/style-costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="Style Details Costing">
                     <i class="las la-dollar-sign icon-action"></i>
                 </a>';
+                //Bom
+                $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
+                <i class="las la-file-invoice-dollar icon-action"></i>
+                </a>';
                 $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
             <i class="las la-eye icon-action"></i>
-        </a>';
+        </a>
+        ';
+        
                 $return .= "</div></div></center>";
 
                 return $return;

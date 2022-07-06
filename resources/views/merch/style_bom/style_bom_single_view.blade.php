@@ -519,7 +519,7 @@
                         <i class="fa fa-file-excel-o"></i>
                     </a>
                 </li>
-            </ul><!-- /.breadcrumb -->
+            </ul>
 
         </div><!-- /* breadcrumbs */ -->
 
@@ -550,53 +550,8 @@
                             <br>
 
                             <div class="row">
-
-                                <div class="col-md-10">
-                                    <!-- <div class="row">
-                                                        <div class="col-md-12"> -->
-                                    <div class="widget-body" style="border-radius:0;">
-
-                                        <table class="table custom-font-table" width="50%" cellpadding="0"
-                                            cellspacing="0" border="0">
-                                            <tr>
-                                                <th>Production Type</th>
-                                                <td>{{--
-                                                    (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null)
-                                                    --}}</td>
-                                                <th>Style Reference 1</th>
-                                                <td>{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
-                                                <th>Operation</th>
-                                                <td>{{ (!empty($operations->name)?$operations->name:null) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Buyer</th>
-                                                <td>{{ (!empty($style->b_name)?$style->b_name:null) }}</td>
-                                                <th>SMV/PC</th>
-                                                <td>{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
-                                                <th>Speacial Machine</th>
-                                                <td>{{ (!empty($machines->name)?$machines->name:null) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Style Reference 2</th>
-                                                <td>{{ (!empty($style->stl_product_name)?$style->stl_product_name:null)
-                                                    }}</td>
-                                                <th>Sample Type</th>
-                                                <td>{{ (!empty($samples->name)?$samples->name:null) }}</td>
-                                                <th>Remarks</th>
-                                                <td>{{ (!empty($style->stl_description)?$style->stl_description:null) }}
-                                                </td>
-                                            </tr>
-                                        </table>
-
-                                    </div>
-                                    <!--    </div>
-                                                    </div> -->
-
-
-                                </div> <!-- end col-md-9 -->
                                 <div class="col-md-2 col-sm-12">
-                                    <!-- <div class="row">
-                                                <div class="col-md-12"> -->
+                                    
                                     @if(count($styleImages) > 0)
                                     <div id="carouselExampleControls" class="carousel slide" data-ride="carousel"
                                         data-interval="2500">
@@ -636,11 +591,53 @@
                                         </div>
                                     </div>
                                     @endif
-                                    <!-- </div>
-                                            </div> -->
+                                   
 
 
                                 </div>
+
+                                <div class="col-md-10">
+                                   
+                                    <div class="widget-body" style="border-radius:0;">
+
+                                        <table class="table custom-font-table" width="50%" cellpadding="0"
+                                            cellspacing="0" border="0">
+                                            <tr>
+                                                <th>Production Type</th>
+                                                <td>{{--
+                                                    (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null)
+                                                    --}}</td>
+                                                <th>Style Reference 1</th>
+                                                <td>{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
+                                                <th>Operation</th>
+                                                <td>{{ (!empty($operations->name)?$operations->name:null) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Buyer</th>
+                                                <td>{{ (!empty($style->b_name)?$style->b_name:null) }}</td>
+                                                <th>SMV/PC</th>
+                                                <td>{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
+                                                <th>Speacial Machine</th>
+                                                <td>{{ (!empty($machines->name)?$machines->name:null) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Style Reference 2</th>
+                                                <td>{{ (!empty($style->stl_product_name)?$style->stl_product_name:null)
+                                                    }}</td>
+                                                <th>Sample Type</th>
+                                                <td>{{ (!empty($samples->name)?$samples->name:null) }}</td>
+                                                <th>Remarks</th>
+                                                <td>{{ (!empty($style->stl_description)?$style->stl_description:null) }}
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                    </div>
+                                    
+
+
+                                </div>
+                                
 
 
 
@@ -751,9 +748,9 @@
                 </div> <!-- panel body  -->
             </div><!-- panel  -->
         </div>
-        <!--/* page-content */ -->
-    </div> <!-- /* main-content-inner */  -->
-</div> <!-- /* main-content */ -->
+        
+    </div> 
+</div>
 @push('js')
 <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
 <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>

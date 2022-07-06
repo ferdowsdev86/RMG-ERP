@@ -453,6 +453,8 @@ class BOMController extends Controller
                 $data['itemCategory'] = item_category_by_id();
                 $data['getUnit'] = unit_by_id();
                 $data['getBuyer'] = buyer_by_id();
+                $data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id', $data['order']->mr_style_stl_id)->get();
+                $data['style'] = Style::getStyleIdWiseStyleInfo($data['order']->mr_style_stl_id, ['stl_id', 'stl_no','stl_smv', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name', 'stl_smv']);
 
                 $data['excelVieworder'] = DB::table('mr_order_entry AS c')
                     ->select('j.hr_unit_name', 'c.order_code', 'h.stl_no', 'g.b_name', 'c.order_qty')
@@ -479,7 +481,7 @@ class BOMController extends Controller
                     ->get();
                 // dd($excelView);
 
-                //dd($data);
+                // dd($data['excelView'][0]);
                 /// For Order download
                 if ($request->export == 'excel') {
                     $filename = 'Order-Bom';

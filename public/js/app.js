@@ -13636,15 +13636,102 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   data: function data() {
     return {
+      filterLCNumberInput: "",
       dialogDelete: false,
       dialog: false,
       pi_dialog: false,
       modalType: 'Add',
       modalTitle: '',
+      tableClass: false,
       fields: {
         id: "",
         file_id: "",
@@ -13717,7 +13804,155 @@ __webpack_require__.r(__webpack_exports__);
       pi_list: [],
       amend_currencies: [],
       amend_index: 0,
-      errors: {}
+      errors: {},
+      tableData: [],
+      search: "",
+      headers: [{
+        text: "SL",
+        align: "center",
+        sortable: false,
+        value: "index",
+        // width: "7%",
+        divider: true,
+        "class": "custom-header font12"
+      }, {
+        text: "L/C Number",
+        value: "lc_number",
+        align: "left",
+        // width: "15%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "L/C Date",
+        value: "lc_date",
+        align: "center",
+        // width: "15%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "L/C Status",
+        value: "lc_status",
+        align: "center",
+        // width: "15%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "File No.",
+        value: "file_no",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Bank",
+        value: "bank_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Item",
+        value: "item_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Supplier",
+        value: "sup_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        // class:"hidden-print"
+        "class": "font12"
+      }, {
+        text: "Currency",
+        value: "lc_currency",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Period",
+        value: "lc_period",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "From TH Date",
+        value: "from_date_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Interest Type",
+        value: "interest",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "L/C Type",
+        value: "lc_type_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Supplier Period",
+        value: "supplier_period",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "BBK Ref. No.",
+        value: "bbk_reference_no",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Close Date",
+        value: "close_date",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Actions",
+        value: "actions",
+        // width: "20%",
+        align: "center",
+        sortable: false,
+        divider: true,
+        "class": "hidden-print font12"
+      }]
     };
   },
   props: ['attributes'],
@@ -13726,11 +13961,34 @@ __webpack_require__.r(__webpack_exports__);
     // this.fields.lc_currency = "USD";
   },
   created: function created() {
-    //this.tableData = this.teams;
+    this.tableData = this.attributes.btb_master;
     this.amend_currencies = this.attributes.currencies;
   },
-  computed: {},
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterLCNumberInput) {
+        conditions.push(this.filterLCNumber);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
+  },
   methods: {
+    filterLCNumber: function filterLCNumber(item) {
+      var _item$lc_number;
+
+      return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterLCNumberInput.toLowerCase());
+    },
     addBTB: function addBTB() {
       this.fields = {
         id: "",
@@ -13793,6 +14051,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       this.amend_index = 0;
+      this.errors = {};
     },
     addMoreChild: function addMoreChild() {
       this.fields.btb_child.push({
@@ -13817,20 +14076,6 @@ __webpack_require__.r(__webpack_exports__);
     removeChild: function removeChild(index) {
       if (this.fields.btb_child.length !== 1) {
         this.fields.btb_child.splice(index, 1);
-      }
-    },
-    deleteConfirm: function deleteConfirm() {
-      try {// axios.delete('/merch/setup/team/'+this.fields.id)
-        // .then(response => {
-        //         if(response.data.status === 'success'){
-        //             var k = this.fields.index;
-        //             this.filteredData.splice(k, 1);
-        //             this.dialogDelete = false;
-        //         }
-        //         $.notify(response.data.msg, response.data.status);
-        //     })
-      } catch (e) {
-        console.log(e);
       }
     },
     calculateTotalValue: function calculateTotalValue() {
@@ -13962,12 +14207,44 @@ __webpack_require__.r(__webpack_exports__);
       var _this5 = this;
 
       axios.post('btb/store', this.fields).then(function (res) {
-        if (res.data.status === true) {} else {
+        if (res.data.status === true) {
+          _this5.filteredData.unshift(res.data.value);
+
+          $.notify(res.data.message, res.data.status === true ? 'success' : 'error');
+          _this5.dialog = false;
+        } else {
           _this5.errors = res.data.errors;
         }
       })["catch"](function (err) {
         console.log(err);
       });
+    },
+    editBTB: function editBTB() {},
+    viewBTB: function viewBTB() {},
+    deleteBTB: function deleteBTB(data, k) {
+      this.dialogDelete = true;
+      this.fields.id = data.id;
+      this.fields.lc_number = data.lc_number;
+      this.fields.index = k;
+    },
+    deleteConfirm: function deleteConfirm() {
+      var _this6 = this;
+
+      try {
+        axios["delete"]('btb/delete/' + this.fields.id).then(function (response) {
+          if (response.data.status === true) {
+            var k = _this6.fields.index;
+
+            _this6.filteredData.splice(k, 1);
+
+            _this6.dialogDelete = false;
+          }
+
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        });
+      } catch (e) {
+        console.log(e);
+      }
     }
   }
 });
@@ -67225,7 +67502,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n.form-control[data-v-6bbdf833]{\r\n    height: 40px !important;\n}\n.form-group label[data-v-6bbdf833]{\r\n    color:black !important;\n}\n.vs__search[data-v-6bbdf833]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-6bbdf833] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-6bbdf833]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6bbdf833]{\r\n    cursor: pointer;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-6bbdf833]{display: none;}\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n.form-control[data-v-6bbdf833]{\r\n    height: 40px !important;\n}\n.form-group label[data-v-6bbdf833]{\r\n    color:black !important;\n}\n.vs__search[data-v-6bbdf833]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-6bbdf833] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-6bbdf833]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6bbdf833]{\r\n    cursor: pointer;\n}\n.font12[data-v-6bbdf833]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-6bbdf833],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-6bbdf833],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-6bbdf833]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-6bbdf833]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\r\n", ""]);
 
 // exports
 
@@ -139495,7 +139772,268 @@ var render = function () {
               ),
             ]),
             _vm._v(" "),
-            _c("v-app", [_c("v-main")], 1),
+            _c(
+              "v-app",
+              [
+                _c(
+                  "v-main",
+                  [
+                    _c(
+                      "v-row",
+                      [
+                        _c("v-col", [
+                          _c(
+                            "div",
+                            { staticClass: "panel-heading" },
+                            [
+                              _c(
+                                "v-card-title",
+                                { staticClass: "custom-header" },
+                                [
+                                  _vm._v(
+                                    "\n                            BTB Entry List\n                            "
+                                  ),
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c("v-text-field", {
+                                    staticClass: "search-modify",
+                                    attrs: {
+                                      "append-icon": "mdi-magnify",
+                                      label: "Search",
+                                      "single-line": "",
+                                      "hide-details": "",
+                                    },
+                                    model: {
+                                      value: _vm.search,
+                                      callback: function ($$v) {
+                                        _vm.search = $$v
+                                      },
+                                      expression: "search",
+                                    },
+                                  }),
+                                ],
+                                1
+                              ),
+                            ],
+                            1
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass: "panel-body",
+                              attrs: { id: "printArea" },
+                            },
+                            [
+                              _c(
+                                "div",
+                                { staticClass: "col-md-12 report-header" },
+                                [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticStyle: {
+                                        "text-align": "center",
+                                        width: "100%",
+                                      },
+                                    },
+                                    [
+                                      _c(
+                                        "h5",
+                                        {
+                                          staticStyle: {
+                                            margin: "0",
+                                            "font-size": "16px",
+                                          },
+                                        },
+                                        [_c("b", [_vm._v("BTB Entry List")])]
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c("v-data-table", {
+                                staticClass:
+                                  "elevation-2 table table-bordered masterTable",
+                                class: _vm.tableClass ? "v-data-table" : "",
+                                attrs: {
+                                  headers: _vm.headers,
+                                  items: _vm.filteredData,
+                                  "items-per-page": 15,
+                                  search: _vm.search,
+                                },
+                                scopedSlots: _vm._u([
+                                  {
+                                    key: "item.index",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(
+                                              _vm.tableData.indexOf(item) + 1
+                                            ) +
+                                            "\n                                "
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "item.actions",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _c(
+                                          "div",
+                                          { staticClass: "btn-group" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass: " dropdown-toggle",
+                                                attrs: {
+                                                  type: "button",
+                                                  "data-toggle": "dropdown",
+                                                  "aria-haspopup": "true",
+                                                  "aria-expanded": "false",
+                                                  title: "Action",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "las la-cog action-icon-group",
+                                                }),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "div",
+                                              { staticClass: "dropdown-menu" },
+                                              [
+                                                _c(
+                                                  "a",
+                                                  {
+                                                    staticClass:
+                                                      "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                    attrs: { type: "button" },
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.editBTB(
+                                                          item,
+                                                          _vm.tableData.indexOf(
+                                                            item
+                                                          )
+                                                        )
+                                                      },
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("i", {
+                                                      staticClass:
+                                                        "ace-icon fa fa-pencil bigger-120",
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "span",
+                                                      {
+                                                        staticClass:
+                                                          "text-black",
+                                                      },
+                                                      [_vm._v("Edit")]
+                                                    ),
+                                                  ]
+                                                ),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "a",
+                                                  {
+                                                    staticClass:
+                                                      "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                    attrs: { type: "button" },
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.viewBTB(
+                                                          item,
+                                                          _vm.tableData.indexOf(
+                                                            item
+                                                          )
+                                                        )
+                                                      },
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("i", {
+                                                      staticClass:
+                                                        "text-warning fa fa-eye bigger-120",
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "span",
+                                                      {
+                                                        staticClass:
+                                                          "text-black",
+                                                      },
+                                                      [_vm._v("View")]
+                                                    ),
+                                                  ]
+                                                ),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "a",
+                                                  {
+                                                    staticClass:
+                                                      "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.deleteBTB(
+                                                          item,
+                                                          _vm.tableData.indexOf(
+                                                            item
+                                                          )
+                                                        )
+                                                      },
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("i", {
+                                                      staticClass:
+                                                        "fa fa-trash text-danger",
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "span",
+                                                      {
+                                                        staticClass:
+                                                          "text-black",
+                                                      },
+                                                      [_vm._v("Delete")]
+                                                    ),
+                                                  ]
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                ]),
+                              }),
+                            ],
+                            1
+                          ),
+                        ]),
+                      ],
+                      1
+                    ),
+                  ],
+                  1
+                ),
+              ],
+              1
+            ),
           ],
           1
         ),
@@ -139623,6 +140161,23 @@ var render = function () {
                                                 { attrs: { for: "file_no" } },
                                                 [_vm._v("File No.")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.file_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors.file_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139663,6 +140218,24 @@ var render = function () {
                                                 { attrs: { for: "file_no" } },
                                                 [_vm._v("L/C Status")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_status
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_status[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139713,6 +140286,23 @@ var render = function () {
                                                 { attrs: { for: "bank" } },
                                                 [_vm._v("Bank")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.bank_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors.bank_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -139755,6 +140345,23 @@ var render = function () {
                                                 { attrs: { for: "file_no" } },
                                                 [_vm._v("Item")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.item
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors.item[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139804,6 +140411,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("Supplier")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.mr_supplier_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .mr_supplier_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139855,6 +140480,24 @@ var render = function () {
                                                 { attrs: { for: "lc_number" } },
                                                 [_vm._v("L/C number")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_number
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_number[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -139905,6 +140548,23 @@ var render = function () {
                                                 { attrs: { for: "lc_date" } },
                                                 [_vm._v("L/C Date")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_date
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors.lc_date[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -139939,6 +140599,24 @@ var render = function () {
                                                 { attrs: { for: "file_no" } },
                                                 [_vm._v("Payment By")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_currency
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_currency[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139990,6 +140668,24 @@ var render = function () {
                                                 { attrs: { for: "lc_period" } },
                                                 [_vm._v("Period")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_period
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_period[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140034,6 +140730,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("From th date of")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.from_date_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .from_date_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -140078,6 +140792,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("Interest")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.interest_type
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .interest_type[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -140119,6 +140851,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("L/C Type")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_type_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_type_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -140177,6 +140927,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("Supplier Period")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.supplier_period
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .supplier_period[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140513,6 +141281,24 @@ var render = function () {
                                                   },
                                                 },
                                               }),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_open_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_open_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140570,6 +141356,24 @@ var render = function () {
                                                   },
                                                 },
                                               }),
+                                              _vm._v(" "),
+                                              _vm.errors.stamp_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .stamp_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140633,6 +141437,24 @@ var render = function () {
                                                   },
                                                 },
                                               }),
+                                              _vm._v(" "),
+                                              _vm.errors.credit_report_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .credit_report_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140696,6 +141518,25 @@ var render = function () {
                                                   },
                                                 },
                                               }),
+                                              _vm._v(" "),
+                                              _vm.errors
+                                                .vat_on_credit_report_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .vat_on_credit_report_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140754,6 +141595,24 @@ var render = function () {
                                                   },
                                                 },
                                               }),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_clause_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_clause_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140813,6 +141672,24 @@ var render = function () {
                                                   },
                                                 },
                                               }),
+                                              _vm._v(" "),
+                                              _vm.errors.dc_amendment_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .dc_amendment_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140870,6 +141747,24 @@ var render = function () {
                                                   },
                                                 },
                                               }),
+                                              _vm._v(" "),
+                                              _vm.errors.minimum_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .minimum_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                         ]),
@@ -141257,6 +142152,32 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".amend_no"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".amend_no"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c("td", [
@@ -141303,6 +142224,32 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".amend_date"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".amend_date"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c("td", [
@@ -141359,37 +142306,94 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".amend_value"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".amend_value"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c(
                                                               "td",
                                                               [
-                                                                _c("v-select", {
-                                                                  staticStyle: {
-                                                                    width:
-                                                                      "130px",
-                                                                  },
-                                                                  attrs: {
-                                                                    options:
-                                                                      _vm.amend_reason,
-                                                                  },
-                                                                  model: {
-                                                                    value:
-                                                                      btb_child.amend_reason,
-                                                                    callback:
-                                                                      function (
-                                                                        $$v
-                                                                      ) {
-                                                                        _vm.$set(
-                                                                          btb_child,
-                                                                          "amend_reason",
-                                                                          $$v
-                                                                        )
+                                                                _c(
+                                                                  "v-select",
+                                                                  {
+                                                                    staticStyle:
+                                                                      {
+                                                                        width:
+                                                                          "130px",
                                                                       },
-                                                                    expression:
-                                                                      "btb_child.amend_reason",
+                                                                    attrs: {
+                                                                      options:
+                                                                        _vm.amend_reason,
+                                                                    },
+                                                                    model: {
+                                                                      value:
+                                                                        btb_child.amend_reason,
+                                                                      callback:
+                                                                        function (
+                                                                          $$v
+                                                                        ) {
+                                                                          _vm.$set(
+                                                                            btb_child,
+                                                                            "amend_reason",
+                                                                            $$v
+                                                                          )
+                                                                        },
+                                                                      expression:
+                                                                        "btb_child.amend_reason",
+                                                                    },
                                                                   },
-                                                                }),
+                                                                  [
+                                                                    _vm.errors[
+                                                                      "btb_child." +
+                                                                        i +
+                                                                        ".amend_reason"
+                                                                    ]
+                                                                      ? _c(
+                                                                          "small",
+                                                                          {
+                                                                            staticClass:
+                                                                              "text-danger",
+                                                                          },
+                                                                          [
+                                                                            _vm._v(
+                                                                              _vm._s(
+                                                                                _vm
+                                                                                  .errors[
+                                                                                  "btb_child." +
+                                                                                    i +
+                                                                                    ".amend_reason"
+                                                                                ][0]
+                                                                              )
+                                                                            ),
+                                                                          ]
+                                                                        )
+                                                                      : _vm._e(),
+                                                                  ]
+                                                                ),
                                                               ],
                                                               1
                                                             ),
@@ -141444,6 +142448,32 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".amount"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".amount"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c("td", [
@@ -141519,6 +142549,32 @@ var render = function () {
                                                                       "btb_child.credit_report",
                                                                   },
                                                                 }),
+                                                                _vm._v(" "),
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".credit_report"
+                                                                ]
+                                                                  ? _c(
+                                                                      "small",
+                                                                      {
+                                                                        staticClass:
+                                                                          "text-danger",
+                                                                      },
+                                                                      [
+                                                                        _vm._v(
+                                                                          _vm._s(
+                                                                            _vm
+                                                                              .errors[
+                                                                              "btb_child." +
+                                                                                i +
+                                                                                ".credit_report"
+                                                                            ][0]
+                                                                          )
+                                                                        ),
+                                                                      ]
+                                                                    )
+                                                                  : _vm._e(),
                                                               ],
                                                               1
                                                             ),
@@ -141560,6 +142616,32 @@ var render = function () {
                                                                       "btb_child.currency_id",
                                                                   },
                                                                 }),
+                                                                _vm._v(" "),
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".currency_id"
+                                                                ]
+                                                                  ? _c(
+                                                                      "small",
+                                                                      {
+                                                                        staticClass:
+                                                                          "text-danger",
+                                                                      },
+                                                                      [
+                                                                        _vm._v(
+                                                                          _vm._s(
+                                                                            _vm
+                                                                              .errors[
+                                                                              "btb_child." +
+                                                                                i +
+                                                                                ".currency_id"
+                                                                            ][0]
+                                                                          )
+                                                                        ),
+                                                                      ]
+                                                                    )
+                                                                  : _vm._e(),
                                                               ],
                                                               1
                                                             ),
@@ -141608,6 +142690,32 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".marine_cover_no"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".marine_cover_no"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c("td", [
@@ -141654,6 +142762,32 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".marine_cover_date"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".marine_cover_date"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c("td", [
@@ -141700,6 +142834,32 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".lca_no"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".lca_no"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c("td", [
@@ -141746,6 +142906,32 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".last_ship_date"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".last_ship_date"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                             _vm._v(" "),
                                                             _c("td", [
@@ -141792,6 +142978,32 @@ var render = function () {
                                                                     },
                                                                 },
                                                               }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".expiry_date"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".expiry_date"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
                                                             ]),
                                                           ]
                                                         )
@@ -142203,7 +143415,13 @@ var render = function () {
               _c(
                 "v-card-title",
                 { staticClass: "font-weight-bold text-center" },
-                [_vm._v("Are you sure you want to delete?")]
+                [
+                  _c("h6", { staticClass: "delete_title" }, [
+                    _vm._v("Are you sure you want to delete "),
+                    _c("br"),
+                    _vm._v(" " + _vm._s(_vm.fields.lc_number) + "?"),
+                  ]),
+                ]
               ),
               _vm._v(" "),
               _c(
@@ -142212,25 +143430,33 @@ var render = function () {
                   _c("v-spacer"),
                   _vm._v(" "),
                   _c(
-                    "v-btn",
+                    "button",
                     {
-                      attrs: { color: "blue darken-1", text: "" },
+                      staticClass: "btn btn-danger btn-sm text-white mr-5",
+                      attrs: { text: "" },
                       on: {
                         click: function ($event) {
                           _vm.dialogDelete = false
                         },
                       },
                     },
-                    [_vm._v("Cancel")]
+                    [
+                      _c("i", { staticClass: "fa fa-times-circle" }),
+                      _vm._v(" Cancel"),
+                    ]
                   ),
                   _vm._v(" "),
                   _c(
-                    "v-btn",
+                    "button",
                     {
-                      attrs: { color: "blue darken-1", text: "" },
+                      staticClass: "btn btn-primary btn-sm text-white",
+                      attrs: { text: "" },
                       on: { click: _vm.deleteConfirm },
                     },
-                    [_vm._v("OK")]
+                    [
+                      _c("i", { staticClass: "fa fa-check-circle" }),
+                      _vm._v("Yes"),
+                    ]
                   ),
                   _vm._v(" "),
                   _c("v-spacer"),
@@ -180644,7 +181870,10 @@ var render = function () {
                         },
                       },
                     },
-                    [_c("i", { staticClass: "fa fa-trash" }), _vm._v(" Cancel")]
+                    [
+                      _c("i", { staticClass: "fa fa-times-circle" }),
+                      _vm._v(" Cancel"),
+                    ]
                   ),
                   _vm._v(" "),
                   _c(

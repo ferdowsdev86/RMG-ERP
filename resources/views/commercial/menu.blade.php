@@ -28,7 +28,7 @@ $segment5 = request()->segment(5);
             <a href="#export" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Export</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="export" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if(auth()->user()->canany(['Sales Contract List']) || $user->hasRole('Super Admin'))
+                @if(auth()->user()->canany(['Commercial Sales Contract List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'export' && $segment3 == 'sales_contract' && $segment4 == 'sales_contract_list' ) active @endif"><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i
                             class="las la-folder-plus"></i>Sales Contract List</a></li>
                 @endif

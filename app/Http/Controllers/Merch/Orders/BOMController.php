@@ -350,6 +350,7 @@ class BOMController extends Controller
     {
         try {
             $data['order'] = OrderEntry::orderInfoWithStyle($id);
+            $data['order_id'] = $id;
             $data['uomList'] = DB::table('uom')->select('measurement_name as id', 'measurement_name AS text')->get();
             //$uomList  = UOM::all();
 
@@ -479,7 +480,7 @@ class BOMController extends Controller
                     ->leftJoin('hr_unit as j', 'j.hr_unit_id', 'c.unit_id')
                     ->orderBy('b.sl', 'asc')
                     ->get();
-                // dd($excelView);
+                // dd($data);
 
                 // dd($data['excelView'][0]);
                 /// For Order download

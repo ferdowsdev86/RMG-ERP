@@ -512,14 +512,12 @@
                 </li>
                 <li class="active">Single View</li>
                 <li class="top-nav-btn">
-                    <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
-                        style="margin-left: 5px; height: 25px;"><i class="las la-print"></i>
-                    </button>
                     <a class="btn btn-sm btn-info hidden-print"
-                        href="#?export=excel" data-toggle="tooltip"
+                        href="/merch/order/orderSingleview/{{$order_id}}?export=excel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Excel Download">
                         <i class="fa fa-file-excel-o"></i>
                     </a>
+                    
                 </li>
             </ul>
 

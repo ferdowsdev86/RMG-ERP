@@ -29093,7 +29093,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       var _this = this;
 
       if (type === "buyer") {
-        this.brands = [];
+        // this.brands = [];
         this.styles = [];
         this.orders = [];
       }
@@ -29290,8 +29290,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange: function reportChange() {
       var styles = this.styles;
-      var orders = this.orders;
-      this.brands = [];
+      var orders = this.orders; // this.brands = [];
+
       this.reportShow = false;
       this.monthSection = false;
       this.yearSection = false;
@@ -29566,6 +29566,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "total_po"
         }];
       } else if (this.fields.report_type === "shipment_schedule") {
+        this.brandSection = true;
         this.styleSection = true;
         this.orderSection = true;
         this.poSection = true;
@@ -29584,42 +29585,45 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "buyer"
         }, {
           sl: 4,
-          name: "buyer_style"
+          name: "brand"
         }, {
           sl: 5,
-          name: "po_no"
+          name: "buyer_style"
         }, {
           sl: 6,
-          name: "country"
+          name: "po_no"
         }, {
           sl: 7,
-          name: "po_qty"
+          name: "country"
         }, {
           sl: 8,
-          name: "color_name"
+          name: "po_qty"
         }, {
           sl: 9,
-          name: "color_qty"
+          name: "color_name"
         }, {
           sl: 10,
-          name: "final_inspection_date"
+          name: "color_qty"
         }, {
           sl: 11,
-          name: "po_ex_fty"
+          name: "final_inspection_date"
         }, {
           sl: 12,
-          name: "tod"
+          name: "po_ex_fty"
         }, {
           sl: 13,
-          name: "cm"
+          name: "tod"
         }, {
           sl: 14,
-          name: "wsh"
+          name: "cm"
         }, {
           sl: 15,
-          name: "fob"
+          name: "wsh"
         }, {
           sl: 16,
+          name: "fob"
+        }, {
+          sl: 17,
           name: "smv"
         }];
         this.availableColumn = [{
@@ -29633,42 +29637,45 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "buyer"
         }, {
           sl: 4,
-          name: "buyer_style"
+          name: "brand"
         }, {
           sl: 5,
-          name: "po_no"
+          name: "buyer_style"
         }, {
           sl: 6,
-          name: "country"
+          name: "po_no"
         }, {
           sl: 7,
-          name: "po_qty"
+          name: "country"
         }, {
           sl: 8,
-          name: "color_name"
+          name: "po_qty"
         }, {
           sl: 9,
-          name: "color_qty"
+          name: "color_name"
         }, {
           sl: 10,
-          name: "final_inspection_date"
+          name: "color_qty"
         }, {
           sl: 11,
-          name: "po_ex_fty"
+          name: "final_inspection_date"
         }, {
           sl: 12,
-          name: "tod"
+          name: "po_ex_fty"
         }, {
           sl: 13,
-          name: "cm"
+          name: "tod"
         }, {
           sl: 14,
-          name: "wsh"
+          name: "cm"
         }, {
           sl: 15,
-          name: "fob"
+          name: "wsh"
         }, {
           sl: 16,
+          name: "fob"
+        }, {
+          sl: 17,
           name: "smv"
         }];
       } else if (this.fields.report_type === "po_cutting_sheet") {
@@ -29712,7 +29719,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
   mounted: function mounted() {
     // this.fields.year = this.attributes.year;
     // this.fields.year_month    = this.attributes.yearMonth;
-    // this.brands               = this.attributes.brands;
+    this.brands = this.attributes.brands;
     this.product_types = this.attributes.product_types;
     this.garment_types = this.attributes.garment_types;
     this.styles = this.attributes.styles;
@@ -68027,7 +68034,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
 
 // exports
 

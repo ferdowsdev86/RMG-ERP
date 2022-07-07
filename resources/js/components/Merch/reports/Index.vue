@@ -838,7 +838,7 @@ export default {
         },
         getDependentData(type) {
             if (type === "buyer") {
-                this.brands = [];
+                // this.brands = [];
                 this.styles = [];
                 this.orders = [];
             }
@@ -1029,7 +1029,7 @@ export default {
         reportChange() {
             let styles = this.styles;
             let orders = this.orders;
-            this.brands = [];
+            // this.brands = [];
             this.reportShow = false;
             this.monthSection = false;
             this.yearSection = false;
@@ -1175,6 +1175,7 @@ export default {
                     { sl: 21, name: "total_po" },
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
+                this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;
                 this.poSection = true;
@@ -1186,37 +1187,39 @@ export default {
                     { sl: 1, name: "unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "buyer" },
-                    { sl: 4, name: "buyer_style" },
-                    { sl: 5, name: "po_no" },
-                    { sl: 6, name: "country" },
-                    { sl: 7, name: "po_qty" },
-                    { sl: 8, name: "color_name" },
-                    { sl: 9, name: "color_qty" },
-                    { sl: 10, name: "final_inspection_date" },
-                    { sl: 11, name: "po_ex_fty" },
-                    { sl: 12, name: "tod" },
-                    { sl: 13, name: "cm" },
-                    { sl: 14, name: "wsh" },
-                    { sl: 15, name: "fob" },
-                    { sl: 16, name: "smv" },
+                    { sl: 4, name: "brand" },
+                    { sl: 5, name: "buyer_style" },
+                    { sl: 6, name: "po_no" },
+                    { sl: 7, name: "country" },
+                    { sl: 8, name: "po_qty" },
+                    { sl: 9, name: "color_name" },
+                    { sl: 10, name: "color_qty" },
+                    { sl: 11, name: "final_inspection_date" },
+                    { sl: 12, name: "po_ex_fty" },
+                    { sl: 13, name: "tod" },
+                    { sl: 14, name: "cm" },
+                    { sl: 15, name: "wsh" },
+                    { sl: 16, name: "fob" },
+                    { sl: 17, name: "smv" },
                 ];
                 this.availableColumn = [
-                    { sl: 1, name: "unit" },
+                     { sl: 1, name: "unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "buyer" },
-                    { sl: 4, name: "buyer_style" },
-                    { sl: 5, name: "po_no" },
-                    { sl: 6, name: "country" },
-                    { sl: 7, name: "po_qty" },
-                    { sl: 8, name: "color_name" },
-                    { sl: 9, name: "color_qty" },
-                    { sl: 10, name: "final_inspection_date" },
-                    { sl: 11, name: "po_ex_fty" },
-                    { sl: 12, name: "tod" },
-                    { sl: 13, name: "cm" },
-                    { sl: 14, name: "wsh" },
-                    { sl: 15, name: "fob" },
-                    { sl: 16, name: "smv" },
+                    { sl: 4, name: "brand" },
+                    { sl: 5, name: "buyer_style" },
+                    { sl: 6, name: "po_no" },
+                    { sl: 7, name: "country" },
+                    { sl: 8, name: "po_qty" },
+                    { sl: 9, name: "color_name" },
+                    { sl: 10, name: "color_qty" },
+                    { sl: 11, name: "final_inspection_date" },
+                    { sl: 12, name: "po_ex_fty" },
+                    { sl: 13, name: "tod" },
+                    { sl: 14, name: "cm" },
+                    { sl: 15, name: "wsh" },
+                    { sl: 16, name: "fob" },
+                    { sl: 17, name: "smv" },
                 ];
             } else if (this.fields.report_type === "po_cutting_sheet") {
                 this.styleSection = true;
@@ -1263,7 +1266,7 @@ export default {
     mounted() {
         // this.fields.year = this.attributes.year;
         // this.fields.year_month    = this.attributes.yearMonth;
-        // this.brands               = this.attributes.brands;
+        this.brands               = this.attributes.brands;
         this.product_types = this.attributes.product_types;
         this.garment_types = this.attributes.garment_types;
         this.styles = this.attributes.styles;

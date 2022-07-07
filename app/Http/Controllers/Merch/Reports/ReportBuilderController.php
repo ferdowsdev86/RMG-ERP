@@ -627,7 +627,8 @@ class ReportBuilderController extends Controller
             'c.stl_no as style',
             'f.br_name as brand',
             'c.stl_smv as smv',
-            DB::raw('0 as cm '),
+            'bc.cm',
+            // DB::raw('0 as cm '),
             'a.pcd as pcd_date',
             DB::raw('substring(a.order_year,3,2) as year'),
             \DB::raw('(CASE
@@ -657,6 +658,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
         ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
         ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+        ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
         // ->whereNotIn('a.order_code', $monthlyOracleOrders)
         ->where('a.unit_id','<>',8)
         ->where('a.order_qty','>',0)
@@ -744,7 +746,7 @@ class ReportBuilderController extends Controller
         // dd($oracleOrders,$MonthlyOracleOrders);
 
         $report_data = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob, $washCost) {
-            $q->cm =  isset($q->cm) ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
+            // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
             $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
@@ -769,7 +771,8 @@ class ReportBuilderController extends Controller
             'c.stl_no as style',
             'f.br_name as brand',
             'c.stl_smv as smv',
-            DB::raw('0 as cm '),
+            'bc.cm',
+            // DB::raw('0 as cm '),
             'a.pcd as pcd_date',
             DB::raw('substring(a.order_year,3,2) as year'),
             \DB::raw('(CASE
@@ -797,6 +800,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
         ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
         ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+        ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
         ->orderBy('a.order_year', 'desc')
         ->orderBy('a.order_month', 'desc')
         ->get())->all();
@@ -892,7 +896,7 @@ class ReportBuilderController extends Controller
         $monthlyOrder = collect($monthlyOrder)->map(function ($q,$k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList,$input,$oracleOrdersFile) {
             $q = (object)$q;
             $q->file_no = $oracleOrdersFile[$q->erp_id] ??'';
-            $q->cm = $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
+            // $q->cm = $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
             $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
@@ -2201,7 +2205,8 @@ class ReportBuilderController extends Controller
                     'c.stl_no as style',
                     'f.br_name as brand',
                     'c.stl_smv as smv',
-                    DB::raw('0 as cm '),
+                    'bc.cm',
+                    // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
                     DB::raw('substring(a.order_year,3,2) as year'),
                     \DB::raw('(CASE
@@ -2231,6 +2236,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
                 ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
                 ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+                ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 // ->whereNotIn('a.order_code', $monthlyOracleOrders)
                 ->where('a.unit_id','<>',8)
                 ->where('a.order_qty','>',0)
@@ -2330,7 +2336,7 @@ class ReportBuilderController extends Controller
             ->get()->keyBy('mr_style_stl_id');
 
             $report_data = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob, $washCost) {
-                $q->cm =  isset($q->cm) ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
+                // $q->cm =  isset($q->cm) ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
                 $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
                 $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
                 $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;

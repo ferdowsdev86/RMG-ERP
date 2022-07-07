@@ -13586,14 +13586,152 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   data: function data() {
     return {
+      filterLCNumberInput: "",
       dialogDelete: false,
       dialog: false,
+      pi_dialog: false,
       modalType: 'Add',
       modalTitle: '',
+      tableClass: false,
       fields: {
         id: "",
         file_id: "",
@@ -13611,18 +13749,19 @@ __webpack_require__.r(__webpack_exports__);
         lc_type_id: "",
         supplier_period: "",
         remarks: "",
-        bbk_referense_no: "",
+        bbk_reference_no: "",
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
         btb_child: [{
           id: '',
           btb_master_id: '',
+          pi_id: '',
           amend_no: '',
           amend_date: '',
           amend_value: '',
           amend_reason: '',
-          value: "",
+          amount: "",
           exchange_rate: "",
           credit_report: "",
           currency_id: "",
@@ -13632,7 +13771,7 @@ __webpack_require__.r(__webpack_exports__);
           last_ship_date: "",
           expiry_date: ""
         }],
-        total: "",
+        total_amend_amount: "",
         lc_open_charge: "",
         stamp_charge: "",
         credit_report_charge: "",
@@ -13662,7 +13801,158 @@ __webpack_require__.r(__webpack_exports__);
       credit_report: ['Yes', 'No'],
       items: [],
       suppliers: [],
-      pi_list: []
+      pi_list: [],
+      amend_currencies: [],
+      amend_index: 0,
+      errors: {},
+      tableData: [],
+      search: "",
+      headers: [{
+        text: "SL",
+        align: "center",
+        sortable: false,
+        value: "index",
+        // width: "7%",
+        divider: true,
+        "class": "custom-header font12"
+      }, {
+        text: "L/C Number",
+        value: "lc_number",
+        align: "left",
+        // width: "15%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "L/C Date",
+        value: "lc_date",
+        align: "center",
+        // width: "15%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "L/C Status",
+        value: "lc_status",
+        align: "center",
+        // width: "15%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "File No.",
+        value: "file_no",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Bank",
+        value: "bank_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Item",
+        value: "item_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Supplier",
+        value: "sup_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        // class:"hidden-print"
+        "class": "font12"
+      }, {
+        text: "Currency",
+        value: "lc_currency",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Period",
+        value: "lc_period",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "From TH Date",
+        value: "from_date_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Interest Type",
+        value: "interest",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "L/C Type",
+        value: "lc_type_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Supplier Period",
+        value: "supplier_period",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "BBK Ref. No.",
+        value: "bbk_reference_no",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Close Date",
+        value: "close_date",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12" // class:"hidden-print"
+
+      }, {
+        text: "Actions",
+        value: "actions",
+        // width: "20%",
+        align: "center",
+        sortable: false,
+        divider: true,
+        "class": "hidden-print font12"
+      }]
     };
   },
   props: ['attributes'],
@@ -13670,10 +13960,35 @@ __webpack_require__.r(__webpack_exports__);
     // this.$refs.searchbar.$v-text-field.focus();
     // this.fields.lc_currency = "USD";
   },
-  created: function created() {//this.tableData = this.teams;
+  created: function created() {
+    this.tableData = this.attributes.btb_master;
+    this.amend_currencies = this.attributes.currencies;
   },
-  computed: {},
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterLCNumberInput) {
+        conditions.push(this.filterLCNumber);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
+  },
   methods: {
+    filterLCNumber: function filterLCNumber(item) {
+      var _item$lc_number;
+
+      return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterLCNumberInput.toLowerCase());
+    },
     addBTB: function addBTB() {
       this.fields = {
         id: "",
@@ -13692,18 +14007,19 @@ __webpack_require__.r(__webpack_exports__);
         lc_type_id: "",
         supplier_period: "",
         remarks: "",
-        bbk_referense_no: "",
+        bbk_reference_no: "",
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
         btb_child: [{
           id: '',
           btb_master_id: '',
+          pi_id: '',
           amend_no: '',
           amend_date: '',
           amend_value: '',
           amend_reason: '',
-          value: "",
+          amount: "",
           exchange_rate: "",
           credit_report: "",
           currency_id: "",
@@ -13713,7 +14029,7 @@ __webpack_require__.r(__webpack_exports__);
           last_ship_date: "",
           expiry_date: ""
         }],
-        total: "",
+        total_amend_amount: "",
         lc_open_charge: "",
         stamp_charge: "",
         credit_report_charge: "",
@@ -13733,16 +14049,20 @@ __webpack_require__.r(__webpack_exports__);
       if (this.attributes.lc_types.length > 0) {
         this.fields.lc_type_id = this.attributes.lc_types[0].id;
       }
+
+      this.amend_index = 0;
+      this.errors = {};
     },
     addMoreChild: function addMoreChild() {
       this.fields.btb_child.push({
         id: '',
         btb_master_id: '',
+        pi_id: '',
         amend_no: '',
         amend_date: '',
         amend_value: '',
         amend_reason: '',
-        value: "",
+        amount: "",
         exchange_rate: "",
         credit_report: "",
         currency_id: "",
@@ -13758,26 +14078,12 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.btb_child.splice(index, 1);
       }
     },
-    deleteConfirm: function deleteConfirm() {
-      try {// axios.delete('/merch/setup/team/'+this.fields.id)
-        // .then(response => {
-        //         if(response.data.status === 'success'){
-        //             var k = this.fields.index;
-        //             this.filteredData.splice(k, 1);
-        //             this.dialogDelete = false;
-        //         }
-        //         $.notify(response.data.msg, response.data.status);
-        //     })
-      } catch (e) {
-        console.log(e);
-      }
-    },
     calculateTotalValue: function calculateTotalValue() {
       var sum_value = 0;
       Object.values(this.fields.btb_child).forEach(function (item) {
-        sum_value += item.value ? parseFloat(item.value) : 0;
+        sum_value += item.amount ? parseFloat(item.amount) : 0;
       });
-      this.fields.total = sum_value;
+      this.fields.total_amend_amount = sum_value;
     },
     onSearch: function onSearch(search, loading) {
       var _this = this;
@@ -13797,40 +14103,61 @@ __webpack_require__.r(__webpack_exports__);
     getFileData: function getFileData() {
       var _this2 = this;
 
-      //     this.fields.lc_status= "Foreign";
-      //     bank:"",
-      //     bank_id:"",
-      //     lc_number:"",
-      //     lc_date:"",
-      //     item:"",
-      //     mr_supplier_id:"",
-      //     lc_currency:'USD',
-      //     lc_period:"",
-      //     from_date_id:"",
-      //     interest_type:2,
-      //     lc_type_id:"",
-      //     supplier_period:"",
-      //     remarks:"",
-      //     bbk_referense_no:"",
-      //     cancel_amount:"",
-      //     cancel_date:"",
-      //     close_date:"",
-      //     btb_child:[{
-      //         id:'',btb_master_id:'',amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-      //         value:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
-      //         marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
-      //         }],
-      //     total:"",
-      //     lc_open_charge:"",
-      //     stamp_charge:"",
-      //     credit_report_charge:"",
-      //     vat_on_credit_report_charge:"",
-      //     lc_clause_charge:"",
-      //     dc_amendment_charge:"",
-      //     minimum_charge:""
-      // this.items = [];
-      // this.suppliers = [];
-      // this.pi_list = [];
+      this.fields.lc_status = "Foreign";
+      this.fields.bank = "";
+      this.fields.bank_id = "";
+      this.fields.lc_number = "";
+      this.fields.lc_date = "";
+      this.fields.item = "";
+      this.fields.mr_supplier_id = "";
+      this.fields.lc_currency = 'USD', this.fields.lc_period = "";
+      this.fields.from_date_id = "";
+      this.fields.interest_type = 2, this.fields.lc_type_id = "";
+      this.fields.supplier_period = "";
+      this.fields.remarks = "";
+      this.fields.bbk_reference_no = "";
+      this.fields.cancel_amount = "";
+      this.fields.cancel_date = "";
+      this.fields.close_date = "";
+      this.fields.btb_child = [{
+        id: '',
+        btb_master_id: '',
+        pi_id: '',
+        amend_no: '',
+        amend_date: '',
+        amend_value: '',
+        amend_reason: '',
+        amount: "",
+        exchange_rate: "",
+        credit_report: "",
+        currency_id: "",
+        marine_cover_no: "",
+        marine_cover_date: "",
+        lca_no: "",
+        last_ship_date: "",
+        expiry_date: ""
+      }];
+      this.fields.total_amend_amount = "";
+      this.fields.lc_open_charge = "";
+      this.fields.stamp_charge = "";
+      this.fields.credit_report_charge = "";
+      this.fields.vat_on_credit_report_charge = "";
+      this.fields.lc_clause_charge = "";
+      this.fields.dc_amendment_charge = "";
+      this.fields.minimum_charge = "";
+
+      if (this.attributes.btb_from_dates.length > 0) {
+        this.fields.from_date_id = this.attributes.btb_from_dates[0].id;
+      }
+
+      if (this.attributes.lc_types.length > 0) {
+        this.fields.lc_type_id = this.attributes.lc_types[0].id;
+      }
+
+      this.items = [];
+      this.suppliers = [];
+      this.pi_list = [];
+      this.amend_index = 0;
       axios.get("/commercial/import/btb/file_information/".concat(this.fields.file_id)).then(function (response) {
         _this2.selectdFileData = response.data;
         _this2.fields.bank_id = response.data.bank_id;
@@ -13847,7 +14174,6 @@ __webpack_require__.r(__webpack_exports__);
       this.suppliers = this.items.filter(function (item) {
         return parseInt(item.item_id) == parseInt(_this3.fields.item);
       })[0].supplier_list;
-      console.log(this.suppliers);
     },
     setSupllierData: function setSupllierData() {
       var _this4 = this;
@@ -13859,7 +14185,66 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.lc_date = supplier.lc_date;
       this.fields.lc_period = supplier.tenor_day;
       this.pi_list = supplier.pi_list;
-      console.log(this.pi_list);
+    },
+    showPIList: function showPIList(index) {
+      if (this.fields.mr_supplier_id) {
+        if (this.fields.btb_child[index].amend_value == '') {
+          this.pi_dialog = true;
+          this.amend_index = index;
+        }
+      } else {
+        $.notify('Please select supplier', 'error');
+      }
+    },
+    selectPI: function selectPI(pi, index) {
+      this.fields.btb_child[this.amend_index].pi_id = pi.pi_id;
+      this.fields.btb_child[this.amend_index].amend_value = pi.pi_value;
+      this.fields.btb_child[this.amend_index].last_ship_date = pi.pi_date;
+      this.fields.btb_child[this.amend_index].expiry_date = pi.pi_expiry_date;
+      this.pi_dialog = false;
+    },
+    save: function save() {
+      var _this5 = this;
+
+      axios.post('btb/store', this.fields).then(function (res) {
+        if (res.data.status === true) {
+          _this5.filteredData.unshift(res.data.value);
+
+          $.notify(res.data.message, res.data.status === true ? 'success' : 'error');
+          _this5.dialog = false;
+        } else {
+          _this5.errors = res.data.errors;
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    },
+    editBTB: function editBTB() {},
+    viewBTB: function viewBTB() {},
+    deleteBTB: function deleteBTB(data, k) {
+      this.dialogDelete = true;
+      this.fields.id = data.id;
+      this.fields.lc_number = data.lc_number;
+      this.fields.index = k;
+    },
+    deleteConfirm: function deleteConfirm() {
+      var _this6 = this;
+
+      try {
+        axios["delete"]('btb/delete/' + this.fields.id).then(function (response) {
+          if (response.data.status === true) {
+            var k = _this6.fields.index;
+
+            _this6.filteredData.splice(k, 1);
+
+            _this6.dialogDelete = false;
+          }
+
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        });
+      } catch (e) {
+        console.log(e);
+      }
     }
   }
 });
@@ -35608,6 +35993,111 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "DailyProductionCreate",
   data: function data() {
@@ -35625,7 +36115,8 @@ __webpack_require__.r(__webpack_exports__);
         CEIL: true,
         AQL: true
       },
-      resultData: []
+      resultData: [],
+      summary: []
     };
   },
   props: ["attributes"],
@@ -35636,8 +36127,6 @@ __webpack_require__.r(__webpack_exports__);
   computed: {},
   methods: {
     unitChange: function unitChange() {
-      console.log(this.fields.unit);
-
       if (this.fields.unit.length === 0) {
         this.column.MBM = true;
         this.column.CEIL = true;
@@ -35661,6 +36150,8 @@ __webpack_require__.r(__webpack_exports__);
           this.column.AQL = false;
         }
       }
+
+      this.summaryProcess();
     },
     dateChange: function dateChange() {
       this.loadProductionInfo();
@@ -35676,6 +36167,9 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         if (response.data.type === 'success') {
           _this.resultData = response.data.value;
+
+          _this.summaryProcess();
+
           setTimeout(function () {
             return _this.loader = false;
           }, 500);
@@ -35686,10 +36180,64 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
+    summaryProcess: function summaryProcess() {
+      var mbmcol = this.column.MBM ? 1 : 0;
+      var ceilcol = this.column.CEIL ? 1 : 0;
+      var aqlcol = this.column.AQL ? 1 : 0;
+      var totalcol = parseInt(mbmcol) + parseInt(ceilcol) + parseInt(aqlcol);
+      var data = this.resultData;
+      this.summary.worker = parseInt(this.column.MBM ? data.MBM.worker : 0) + parseInt(this.column.CEIL ? data.CEIL.worker : 0) + parseInt(this.column.AQL ? data.AQL.worker : 0);
+      this.summary.staff_mana = parseInt(this.column.MBM ? data.MBM.staff_mana : 0) + parseInt(this.column.CEIL ? data.CEIL.staff_mana : 0) + parseInt(this.column.AQL ? data.AQL.staff_mana : 0);
+      this.summary.total = parseInt(this.column.MBM ? data.MBM.total : 0) + parseInt(this.column.CEIL ? data.CEIL.total : 0) + parseInt(this.column.AQL ? data.AQL.total : 0);
+      var avgOt = parseFloat(this.column.MBM ? data.MBM.avgOtHour : 0) + parseFloat(this.column.CEIL ? data.CEIL.avgOtHour : 0) + parseFloat(this.column.AQL ? data.AQL.avgOtHour : 0);
+      this.summary.avgOtHour = parseFloat(avgOt / totalcol).toFixed(2);
+      var mmr = parseFloat(this.column.MBM ? data.MBM.mmr : 0) + parseFloat(this.column.CEIL ? data.CEIL.mmr : 0) + parseFloat(this.column.AQL ? data.AQL.mmr : 0);
+      this.summary.mmr = parseFloat(mmr / totalcol).toFixed(2);
+      var absent = parseFloat(this.column.MBM ? data.MBM.absentPer : 0) + parseFloat(this.column.CEIL ? data.CEIL.absentPer : 0) + parseFloat(this.column.AQL ? data.AQL.absentPer : 0);
+      this.summary.absentPer = parseFloat(absent / totalcol).toFixed(2);
+      this.typeWiseSummary('prod', 'positive');
+      this.typeWiseSummary('sah', 'positive');
+      this.typeWiseSummary('eff', 'positive');
+      this.typeWiseSummary('hour', 'negative'); // ship
+
+      this.summary.ship_pcs = parseInt(this.column.MBM ? data.ship.MBM.daily_pcs : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.daily_pcs : 0) + parseInt(this.column.AQL ? data.ship.AQL.daily_pcs : 0);
+      this.summary.cumulative_ship_pcs = parseInt(this.column.MBM ? data.ship.MBM.cumulative_pcs : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.cumulative_pcs : 0) + parseInt(this.column.AQL ? data.ship.AQL.cumulative_pcs : 0);
+      this.summary.ship_value = parseInt(this.column.MBM ? data.ship.MBM.daily_value : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.daily_value : 0) + parseInt(this.column.AQL ? data.ship.AQL.daily_value : 0);
+      this.summary.cumulative_ship_value = parseInt(this.column.MBM ? data.ship.MBM.cumulative_value : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.cumulative_value : 0) + parseInt(this.column.AQL ? data.ship.AQL.cumulative_value : 0); // recruit
+
+      this.summary.requirement = parseInt(this.column.MBM ? data.prodSta.MBM.requirement : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.requirement : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.requirement : 0);
+      this.summary.cumulative_requirement = parseInt(this.column.MBM ? data.prodSta.MBM.cumulative_requirement : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.cumulative_requirement : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.cumulative_requirement : 0); // lefty
+
+      this.summary.lefty = parseInt(this.column.MBM ? data.prodSta.MBM.lefty : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.lefty : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.lefty : 0);
+      this.summary.cumulative_lefty = parseInt(this.column.MBM ? data.prodSta.MBM.cumulative_lefty : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.cumulative_lefty : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.cumulative_lefty : 0); // console.log(this.summary)
+    },
+    typeWiseSummary: function typeWiseSummary(cat, type) {
+      var data = this.resultData;
+      this.summary[cat + '_plan'] = parseInt(this.column.MBM ? data.prodSta.MBM[cat + '_plan'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL[cat + '_plan'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL[cat + '_plan'] : 0);
+      this.summary['cumulative_' + cat + '_plan'] = parseInt(this.column.MBM ? data.prodSta.MBM['cumulative_' + cat + '_plan'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL['cumulative_' + cat + '_plan'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL['cumulative_' + cat + '_plan'] : 0);
+      this.summary[cat + '_achive'] = parseInt(this.column.MBM ? data.prodSta.MBM[cat + '_achive'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL[cat + '_achive'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL[cat + '_achive'] : 0);
+      this.summary['cumulative_' + cat + '_achive'] = parseInt(this.column.MBM ? data.prodSta.MBM['cumulative_' + cat + '_achive'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL['cumulative_' + cat + '_achive'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL['cumulative_' + cat + '_achive'] : 0);
+
+      if (type === 'positive') {
+        this.summary[cat + '_divi'] = this.summary[cat + '_achive'] - this.summary[cat + '_plan'];
+        this.summary['cumulative_' + cat + '_divi'] = this.summary['cumulative_' + cat + '_achive'] - this.summary['cumulative_' + cat + '_plan'];
+      } else {
+        this.summary[cat + '_divi'] = this.summary[cat + '_plan'] - this.summary[cat + '_achive'];
+        this.summary['cumulative_' + cat + '_divi'] = this.summary['cumulative_' + cat + '_plan'] - this.summary['cumulative_' + cat + '_achive'];
+      }
+    },
     excelDownload: function excelDownload() {
       var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#result-data").html());
       location.href = url;
       return false;
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        base_url + "/assets/css/production.css"]
+      });
+      print.render(document.getElementById("result-data"));
     }
   },
   mounted: function mounted() {
@@ -39465,30 +40013,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -67123,7 +67647,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n/* .form-control{\n    height: 30px !important;\n} */\n.vs--searchable .vs__dropdown-toggle[data-v-6bbdf833] {\n cursor:text !important;\n height: 30px !important;\n}\n.vs__search[data-v-6bbdf833], .vs__search[data-v-6bbdf833]:focus{\n    -webkit-appearance: none !important;\n       -moz-appearance: none !important;\n            appearance: none !important;\n    background: none !important;\n    border: 1px solid transparent !important;\n    border-left-color: transparent !important;\n    border-left-style: solid !important;\n    border-left-width: 1px !important;\n    border-left: none !important;\n    box-shadow: none !important;\n    color: var(--vs-search-input-color) !important;\n    flex-grow: 1 !important;\n    font-size: var(--vs-font-size) !important;\n    line-height: var(--vs-line-height) !important;\n    margin: 0 !important;\n    max-width: 100% !important;\n    outline: none !important;\n    padding: 0 7px !important;\n    width: 0 !important;\n    z-index: 1 !important;\n}\n.modal-header[data-v-6bbdf833] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-6bbdf833]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-6bbdf833]{display: none;}\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n.form-control[data-v-6bbdf833]{\r\n    height: 40px !important;\n}\n.form-group label[data-v-6bbdf833]{\r\n    color:black !important;\n}\n.vs__search[data-v-6bbdf833]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-6bbdf833] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-6bbdf833]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6bbdf833]{\r\n    cursor: pointer;\n}\n.font12[data-v-6bbdf833]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-6bbdf833],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-6bbdf833],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-6bbdf833]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-6bbdf833]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\r\n", ""]);
 
 // exports
 
@@ -67845,7 +68369,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-2da24a9d] {\n  min-width: 45px;\n}\n.report-section-fixed[data-v-2da24a9d] {\n  height: calc(100vh - 185px);\n  padding-bottom: 10px;\n  overflow: auto;\n  top: 0;\n}\n#report-section table thead tr th[data-v-2da24a9d] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-2da24a9d] {\n  padding-top: 4px;\n}\n.table-warning[data-v-2da24a9d] {\n  background-color: #fff271;\n}\n.table-danger[data-v-2da24a9d] {\n  background-color: #ff7775;\n}\n.table-success[data-v-2da24a9d] {\n  background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-2da24a9d] {\n    white-space: nowrap !important;\n    width: 80px !important;\n}\n}\n.text-block[data-v-2da24a9d] {\n  white-space: nowrap;\n  width: 80px;\n}\n.text-block-extra[data-v-2da24a9d] {\n  width: 200px;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-2da24a9d] {\r\n  min-width: 45px;\n}\n.report-section-fixed[data-v-2da24a9d] {\r\n  height: calc(100vh - 185px);\r\n  padding-bottom: 10px;\r\n  overflow: auto;\r\n  top: 0;\n}\n#report-section table thead tr th[data-v-2da24a9d] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-2da24a9d] {\r\n  padding-top: 4px;\n}\n.table-warning[data-v-2da24a9d] {\r\n  background-color: #fff271;\n}\n.table-danger[data-v-2da24a9d] {\r\n  background-color: #ff7775;\n}\n.table-success[data-v-2da24a9d] {\r\n  background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-2da24a9d] {\r\n    white-space: nowrap !important;\r\n    width: 80px !important;\n}\n}\n.text-block[data-v-2da24a9d] {\r\n  white-space: nowrap;\r\n  width: 80px;\n}\n.text-block-extra[data-v-2da24a9d] {\r\n  width: 200px;\n}\r\n", ""]);
 
 // exports
 
@@ -139393,7 +139917,268 @@ var render = function () {
               ),
             ]),
             _vm._v(" "),
-            _c("v-app", [_c("v-main")], 1),
+            _c(
+              "v-app",
+              [
+                _c(
+                  "v-main",
+                  [
+                    _c(
+                      "v-row",
+                      [
+                        _c("v-col", [
+                          _c(
+                            "div",
+                            { staticClass: "panel-heading" },
+                            [
+                              _c(
+                                "v-card-title",
+                                { staticClass: "custom-header" },
+                                [
+                                  _vm._v(
+                                    "\n                            BTB Entry List\n                            "
+                                  ),
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c("v-text-field", {
+                                    staticClass: "search-modify",
+                                    attrs: {
+                                      "append-icon": "mdi-magnify",
+                                      label: "Search",
+                                      "single-line": "",
+                                      "hide-details": "",
+                                    },
+                                    model: {
+                                      value: _vm.search,
+                                      callback: function ($$v) {
+                                        _vm.search = $$v
+                                      },
+                                      expression: "search",
+                                    },
+                                  }),
+                                ],
+                                1
+                              ),
+                            ],
+                            1
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass: "panel-body",
+                              attrs: { id: "printArea" },
+                            },
+                            [
+                              _c(
+                                "div",
+                                { staticClass: "col-md-12 report-header" },
+                                [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticStyle: {
+                                        "text-align": "center",
+                                        width: "100%",
+                                      },
+                                    },
+                                    [
+                                      _c(
+                                        "h5",
+                                        {
+                                          staticStyle: {
+                                            margin: "0",
+                                            "font-size": "16px",
+                                          },
+                                        },
+                                        [_c("b", [_vm._v("BTB Entry List")])]
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c("v-data-table", {
+                                staticClass:
+                                  "elevation-2 table table-bordered masterTable",
+                                class: _vm.tableClass ? "v-data-table" : "",
+                                attrs: {
+                                  headers: _vm.headers,
+                                  items: _vm.filteredData,
+                                  "items-per-page": 15,
+                                  search: _vm.search,
+                                },
+                                scopedSlots: _vm._u([
+                                  {
+                                    key: "item.index",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(
+                                              _vm.tableData.indexOf(item) + 1
+                                            ) +
+                                            "\n                                "
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "item.actions",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _c(
+                                          "div",
+                                          { staticClass: "btn-group" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass: " dropdown-toggle",
+                                                attrs: {
+                                                  type: "button",
+                                                  "data-toggle": "dropdown",
+                                                  "aria-haspopup": "true",
+                                                  "aria-expanded": "false",
+                                                  title: "Action",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "las la-cog action-icon-group",
+                                                }),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "div",
+                                              { staticClass: "dropdown-menu" },
+                                              [
+                                                _c(
+                                                  "a",
+                                                  {
+                                                    staticClass:
+                                                      "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                    attrs: { type: "button" },
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.editBTB(
+                                                          item,
+                                                          _vm.tableData.indexOf(
+                                                            item
+                                                          )
+                                                        )
+                                                      },
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("i", {
+                                                      staticClass:
+                                                        "ace-icon fa fa-pencil bigger-120",
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "span",
+                                                      {
+                                                        staticClass:
+                                                          "text-black",
+                                                      },
+                                                      [_vm._v("Edit")]
+                                                    ),
+                                                  ]
+                                                ),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "a",
+                                                  {
+                                                    staticClass:
+                                                      "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                    attrs: { type: "button" },
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.viewBTB(
+                                                          item,
+                                                          _vm.tableData.indexOf(
+                                                            item
+                                                          )
+                                                        )
+                                                      },
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("i", {
+                                                      staticClass:
+                                                        "text-warning fa fa-eye bigger-120",
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "span",
+                                                      {
+                                                        staticClass:
+                                                          "text-black",
+                                                      },
+                                                      [_vm._v("View")]
+                                                    ),
+                                                  ]
+                                                ),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "a",
+                                                  {
+                                                    staticClass:
+                                                      "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.deleteBTB(
+                                                          item,
+                                                          _vm.tableData.indexOf(
+                                                            item
+                                                          )
+                                                        )
+                                                      },
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("i", {
+                                                      staticClass:
+                                                        "fa fa-trash text-danger",
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "span",
+                                                      {
+                                                        staticClass:
+                                                          "text-black",
+                                                      },
+                                                      [_vm._v("Delete")]
+                                                    ),
+                                                  ]
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                ]),
+                              }),
+                            ],
+                            1
+                          ),
+                        ]),
+                      ],
+                      1
+                    ),
+                  ],
+                  1
+                ),
+              ],
+              1
+            ),
           ],
           1
         ),
@@ -139477,14 +140262,14 @@ var render = function () {
                                   _c("div", { staticClass: "row" }, [
                                     _c(
                                       "div",
-                                      { staticClass: "col-md-9 pt-4" },
+                                      { staticClass: "col-md-6 pt-4" },
                                       [
                                         _c("div", { staticClass: "row" }, [
                                           _c(
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("v-select", {
@@ -139521,6 +140306,23 @@ var render = function () {
                                                 { attrs: { for: "file_no" } },
                                                 [_vm._v("File No.")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.file_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors.file_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139529,7 +140331,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("v-select", {
@@ -139561,6 +140363,24 @@ var render = function () {
                                                 { attrs: { for: "file_no" } },
                                                 [_vm._v("L/C Status")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_status
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_status[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139569,7 +140389,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -139611,6 +140431,23 @@ var render = function () {
                                                 { attrs: { for: "bank" } },
                                                 [_vm._v("Bank")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.bank_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors.bank_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -139618,7 +140455,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("v-select", {
@@ -139653,6 +140490,23 @@ var render = function () {
                                                 { attrs: { for: "file_no" } },
                                                 [_vm._v("Item")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.item
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors.item[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139661,7 +140515,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("v-select", {
@@ -139702,6 +140556,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("Supplier")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.mr_supplier_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .mr_supplier_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139710,7 +140582,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -139753,6 +140625,24 @@ var render = function () {
                                                 { attrs: { for: "lc_number" } },
                                                 [_vm._v("L/C number")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_number
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_number[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -139760,7 +140650,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -139803,6 +140693,23 @@ var render = function () {
                                                 { attrs: { for: "lc_date" } },
                                                 [_vm._v("L/C Date")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_date
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors.lc_date[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -139810,7 +140717,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("v-select", {
@@ -139837,6 +140744,24 @@ var render = function () {
                                                 { attrs: { for: "file_no" } },
                                                 [_vm._v("Payment By")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_currency
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_currency[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139845,7 +140770,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -139888,6 +140813,24 @@ var render = function () {
                                                 { attrs: { for: "lc_period" } },
                                                 [_vm._v("Period")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_period
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_period[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -139895,7 +140838,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("v-select", {
@@ -139932,6 +140875,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("From th date of")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.from_date_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .from_date_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139940,7 +140901,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("v-select", {
@@ -139976,6 +140937,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("Interest")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.interest_type
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .interest_type[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -139984,7 +140963,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("v-select", {
@@ -140017,6 +140996,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("L/C Type")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_type_id
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_type_id[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ],
                                             1
                                           ),
@@ -140025,7 +141022,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-required has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -140075,6 +141072,24 @@ var render = function () {
                                                 },
                                                 [_vm._v("Supplier Period")]
                                               ),
+                                              _vm._v(" "),
+                                              _vm.errors.supplier_period
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .supplier_period[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -140082,7 +141097,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-4 has-required has-float-label",
+                                                "form-group col-md-6 has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -140092,20 +141107,20 @@ var render = function () {
                                                     rawName: "v-model",
                                                     value:
                                                       _vm.fields
-                                                        .bbk_referense_no,
+                                                        .bbk_reference_no,
                                                     expression:
-                                                      "fields.bbk_referense_no",
+                                                      "fields.bbk_reference_no",
                                                   },
                                                 ],
                                                 staticClass: "form-control",
                                                 attrs: {
                                                   type: "text",
-                                                  id: "bbk_referense_no",
+                                                  id: "bbk_reference_no",
                                                   autocomplete: "off",
                                                 },
                                                 domProps: {
                                                   value:
-                                                    _vm.fields.bbk_referense_no,
+                                                    _vm.fields.bbk_reference_no,
                                                 },
                                                 on: {
                                                   input: function ($event) {
@@ -140116,7 +141131,7 @@ var render = function () {
                                                     }
                                                     _vm.$set(
                                                       _vm.fields,
-                                                      "bbk_referense_no",
+                                                      "bbk_reference_no",
                                                       $event.target.value
                                                     )
                                                   },
@@ -140127,7 +141142,7 @@ var render = function () {
                                                 "label",
                                                 {
                                                   attrs: {
-                                                    for: "bbk_referense_no",
+                                                    for: "bbk_reference_no",
                                                   },
                                                 },
                                                 [_vm._v("BBK Ref. No.")]
@@ -140139,7 +141154,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-12 has-required has-float-label",
+                                                "form-group col-md-12 has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -140185,22 +141200,13 @@ var render = function () {
                                             ]
                                           ),
                                         ]),
-                                      ]
-                                    ),
-                                    _vm._v(" "),
-                                    _c(
-                                      "div",
-                                      {
-                                        staticClass:
-                                          "col-md-3 pt-4 cancel_section",
-                                      },
-                                      [
+                                        _vm._v(" "),
                                         _c("div", { staticClass: "row" }, [
                                           _c(
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-12 has-float-label",
+                                                "form-group col-md-6 has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -140256,7 +141262,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-12 has-float-label",
+                                                "form-group col-md-6 has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -140309,7 +141315,7 @@ var render = function () {
                                             "div",
                                             {
                                               staticClass:
-                                                "form-group col-md-12 has-float-label",
+                                                "form-group col-md-6 has-float-label",
                                             },
                                             [
                                               _c("input", {
@@ -140363,1330 +141369,1852 @@ var render = function () {
                                     _vm._v(" "),
                                     _c(
                                       "div",
-                                      {
-                                        staticClass:
-                                          "col-md-12 table-responsive",
-                                      },
+                                      { staticClass: "col-md-6 pt-4" },
                                       [
+                                        _c("div", { staticClass: "row" }, [
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-6 has-required has-float-label",
+                                            },
+                                            [
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "lc_open_charge",
+                                                  },
+                                                },
+                                                [_vm._v("LC Open Charge USD")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("input", {
+                                                directives: [
+                                                  {
+                                                    name: "model",
+                                                    rawName: "v-model",
+                                                    value:
+                                                      _vm.fields.lc_open_charge,
+                                                    expression:
+                                                      "fields.lc_open_charge",
+                                                  },
+                                                ],
+                                                staticClass:
+                                                  "form-control text-right",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "lc_open_charge",
+                                                  autocomplete: "off",
+                                                },
+                                                domProps: {
+                                                  value:
+                                                    _vm.fields.lc_open_charge,
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    if (
+                                                      $event.target.composing
+                                                    ) {
+                                                      return
+                                                    }
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "lc_open_charge",
+                                                      $event.target.value
+                                                    )
+                                                  },
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_open_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_open_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-6 has-required has-float-label",
+                                            },
+                                            [
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "stamp_charge",
+                                                  },
+                                                },
+                                                [_vm._v("Stamp Charge BDT")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("input", {
+                                                directives: [
+                                                  {
+                                                    name: "model",
+                                                    rawName: "v-model",
+                                                    value:
+                                                      _vm.fields.stamp_charge,
+                                                    expression:
+                                                      "fields.stamp_charge",
+                                                  },
+                                                ],
+                                                staticClass:
+                                                  "form-control text-right",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "stamp_charge",
+                                                  autocomplete: "off",
+                                                },
+                                                domProps: {
+                                                  value:
+                                                    _vm.fields.stamp_charge,
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    if (
+                                                      $event.target.composing
+                                                    ) {
+                                                      return
+                                                    }
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "stamp_charge",
+                                                      $event.target.value
+                                                    )
+                                                  },
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _vm.errors.stamp_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .stamp_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-6 has-required has-float-label",
+                                            },
+                                            [
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "credit_report_charge",
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "Credit Report Charge USD"
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("input", {
+                                                directives: [
+                                                  {
+                                                    name: "model",
+                                                    rawName: "v-model",
+                                                    value:
+                                                      _vm.fields
+                                                        .credit_report_charge,
+                                                    expression:
+                                                      "fields.credit_report_charge",
+                                                  },
+                                                ],
+                                                staticClass:
+                                                  "form-control text-right",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "credit_report_charge",
+                                                  autocomplete: "off",
+                                                },
+                                                domProps: {
+                                                  value:
+                                                    _vm.fields
+                                                      .credit_report_charge,
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    if (
+                                                      $event.target.composing
+                                                    ) {
+                                                      return
+                                                    }
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "credit_report_charge",
+                                                      $event.target.value
+                                                    )
+                                                  },
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _vm.errors.credit_report_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .credit_report_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-6 has-required has-float-label",
+                                            },
+                                            [
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "vat_on_credit_report_charge",
+                                                  },
+                                                },
+                                                [
+                                                  _vm._v(
+                                                    "Vat on Credit Charge BDT"
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("input", {
+                                                directives: [
+                                                  {
+                                                    name: "model",
+                                                    rawName: "v-model",
+                                                    value:
+                                                      _vm.fields
+                                                        .vat_on_credit_report_charge,
+                                                    expression:
+                                                      "fields.vat_on_credit_report_charge",
+                                                  },
+                                                ],
+                                                staticClass:
+                                                  "form-control text-right",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "vat_on_credit_report_charge",
+                                                  autocomplete: "off",
+                                                },
+                                                domProps: {
+                                                  value:
+                                                    _vm.fields
+                                                      .vat_on_credit_report_charge,
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    if (
+                                                      $event.target.composing
+                                                    ) {
+                                                      return
+                                                    }
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "vat_on_credit_report_charge",
+                                                      $event.target.value
+                                                    )
+                                                  },
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _vm.errors
+                                                .vat_on_credit_report_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .vat_on_credit_report_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-6 has-required has-float-label",
+                                            },
+                                            [
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "lc_clause_charge",
+                                                  },
+                                                },
+                                                [_vm._v("LC Clause Charge BDT")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("input", {
+                                                directives: [
+                                                  {
+                                                    name: "model",
+                                                    rawName: "v-model",
+                                                    value:
+                                                      _vm.fields
+                                                        .lc_clause_charge,
+                                                    expression:
+                                                      "fields.lc_clause_charge",
+                                                  },
+                                                ],
+                                                staticClass:
+                                                  "form-control text-right",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "lc_clause_charge",
+                                                  autocomplete: "off",
+                                                },
+                                                domProps: {
+                                                  value:
+                                                    _vm.fields.lc_clause_charge,
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    if (
+                                                      $event.target.composing
+                                                    ) {
+                                                      return
+                                                    }
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "lc_clause_charge",
+                                                      $event.target.value
+                                                    )
+                                                  },
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _vm.errors.lc_clause_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .lc_clause_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-6 has-required has-float-label",
+                                            },
+                                            [
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "dc_amendment_charge",
+                                                  },
+                                                },
+                                                [_vm._v("DC Amendment Charge")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("input", {
+                                                directives: [
+                                                  {
+                                                    name: "model",
+                                                    rawName: "v-model",
+                                                    value:
+                                                      _vm.fields
+                                                        .dc_amendment_charge,
+                                                    expression:
+                                                      "fields.dc_amendment_charge",
+                                                  },
+                                                ],
+                                                staticClass:
+                                                  "form-control text-right",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "dc_amendment_charge",
+                                                  autocomplete: "off",
+                                                },
+                                                domProps: {
+                                                  value:
+                                                    _vm.fields
+                                                      .dc_amendment_charge,
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    if (
+                                                      $event.target.composing
+                                                    ) {
+                                                      return
+                                                    }
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "dc_amendment_charge",
+                                                      $event.target.value
+                                                    )
+                                                  },
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _vm.errors.dc_amendment_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .dc_amendment_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group col-md-6 has-required has-float-label",
+                                            },
+                                            [
+                                              _c(
+                                                "label",
+                                                {
+                                                  attrs: {
+                                                    for: "minimum_charge",
+                                                  },
+                                                },
+                                                [_vm._v("Minimum Charge")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("input", {
+                                                directives: [
+                                                  {
+                                                    name: "model",
+                                                    rawName: "v-model",
+                                                    value:
+                                                      _vm.fields.minimum_charge,
+                                                    expression:
+                                                      "fields.minimum_charge",
+                                                  },
+                                                ],
+                                                staticClass:
+                                                  "form-control text-right",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "minimum_charge",
+                                                  autocomplete: "off",
+                                                },
+                                                domProps: {
+                                                  value:
+                                                    _vm.fields.minimum_charge,
+                                                },
+                                                on: {
+                                                  input: function ($event) {
+                                                    if (
+                                                      $event.target.composing
+                                                    ) {
+                                                      return
+                                                    }
+                                                    _vm.$set(
+                                                      _vm.fields,
+                                                      "minimum_charge",
+                                                      $event.target.value
+                                                    )
+                                                  },
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _vm.errors.minimum_charge
+                                                ? _c(
+                                                    "small",
+                                                    {
+                                                      staticClass:
+                                                        "text-danger",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.errors
+                                                            .minimum_charge[0]
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
+                                            ]
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
                                         _c(
-                                          "table",
+                                          "div",
                                           {
                                             staticClass:
-                                              "table table-hover table-sm table-bordered",
-                                            attrs: { id: "amendment_section" },
+                                              "row px-3 table-responsive",
+                                            staticStyle: {
+                                              "padding-bottom": "50px",
+                                            },
                                           },
                                           [
-                                            _c("thead", [
-                                              _c("tr", [
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [
+                                            _c(
+                                              "table",
+                                              {
+                                                staticClass:
+                                                  "table table-hover table-sm table-bordered",
+                                                attrs: {
+                                                  id: "amendment_section",
+                                                },
+                                              },
+                                              [
+                                                _c("thead", [
+                                                  _c("tr", [
                                                     _c(
-                                                      "button",
+                                                      "th",
                                                       {
                                                         staticClass:
-                                                          "btn btn-xs btn-outline-success",
-                                                        on: {
-                                                          click:
-                                                            _vm.addMoreChild,
-                                                        },
+                                                          "text-center",
                                                       },
                                                       [
-                                                        _c("i", {
-                                                          staticClass:
-                                                            "ace-icon fa fa-plus",
-                                                        }),
+                                                        _c(
+                                                          "button",
+                                                          {
+                                                            staticClass:
+                                                              "btn btn-xs btn-outline-success",
+                                                            attrs: {
+                                                              type: "button",
+                                                              "data-toggle":
+                                                                "tooltip",
+                                                              "data-placement":
+                                                                "top",
+                                                              title: "",
+                                                              "data-original-title":
+                                                                "Add More",
+                                                            },
+                                                            on: {
+                                                              click:
+                                                                _vm.addMoreChild,
+                                                            },
+                                                          },
+                                                          [
+                                                            _c("i", {
+                                                              staticClass:
+                                                                "ace-icon fa fa-plus",
+                                                            }),
+                                                          ]
+                                                        ),
                                                       ]
                                                     ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Amendment No")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Amendment Date")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("TOT L/C Amount")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Increase/Decrease")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Total")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Exchange Rate")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Credit Report")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Currency")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Marine Cover No.")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Marine Cover Date")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("LCA No.")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Last Shipment Date")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "th",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v("Expiry Date")]
-                                                ),
-                                              ]),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c(
-                                              "tbody",
-                                              [
-                                                _vm._l(
-                                                  _vm.fields.btb_child,
-                                                  function (btb_child, i) {
-                                                    return _c(
-                                                      "tr",
-                                                      { key: i },
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [_vm._v("Amendment No")]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [_vm._v("Amendment Date")]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [_vm._v("TOT L/C Amount")]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
                                                       [
-                                                        _c("td", [
-                                                          i !== 0
-                                                            ? _c(
-                                                                "button",
-                                                                {
-                                                                  staticClass:
-                                                                    "btn btn-xs btn-outline-danger",
-                                                                  on: {
-                                                                    click:
-                                                                      function (
+                                                        _vm._v(
+                                                          "Increase/Decrease"
+                                                        ),
+                                                      ]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            _vm.fields
+                                                              .btb_child[0]
+                                                              .amend_reason
+                                                          ) + " Amount"
+                                                        ),
+                                                      ]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [_vm._v("Exchange Rate")]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [_vm._v("Credit Report")]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [_vm._v("Currency")]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          "Marine Cover No."
+                                                        ),
+                                                      ]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          "Marine Cover Date"
+                                                        ),
+                                                      ]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [_vm._v("LCA No.")]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          "Last Shipment Date"
+                                                        ),
+                                                      ]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "th",
+                                                      {
+                                                        staticClass:
+                                                          "text-center",
+                                                      },
+                                                      [_vm._v("Expiry Date")]
+                                                    ),
+                                                  ]),
+                                                ]),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "tbody",
+                                                  [
+                                                    _vm._l(
+                                                      _vm.fields.btb_child,
+                                                      function (btb_child, i) {
+                                                        return _c(
+                                                          "tr",
+                                                          { key: i },
+                                                          [
+                                                            _c("td", [
+                                                              i !== 0
+                                                                ? _c(
+                                                                    "button",
+                                                                    {
+                                                                      staticClass:
+                                                                        "btn btn-xs btn-outline-danger",
+                                                                      attrs: {
+                                                                        type: "button",
+                                                                        "data-toggle":
+                                                                          "tooltip",
+                                                                        "data-placement":
+                                                                          "top",
+                                                                        title:
+                                                                          "",
+                                                                        "data-original-title":
+                                                                          "Remove",
+                                                                      },
+                                                                      on: {
+                                                                        click:
+                                                                          function (
+                                                                            $event
+                                                                          ) {
+                                                                            return _vm.removeChild(
+                                                                              i
+                                                                            )
+                                                                          },
+                                                                      },
+                                                                    },
+                                                                    [
+                                                                      _c("i", {
+                                                                        staticClass:
+                                                                          "ace-icon fa fa-trash",
+                                                                      }),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.id,
+                                                                    expression:
+                                                                      "btb_child.id",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control",
+                                                                attrs: {
+                                                                  type: "hidden",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.id,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
                                                                         $event
+                                                                          .target
+                                                                          .composing
                                                                       ) {
-                                                                        return _vm.removeChild(
-                                                                          i
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "id",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.btb_master_id,
+                                                                    expression:
+                                                                      "btb_child.btb_master_id",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control",
+                                                                attrs: {
+                                                                  type: "hidden",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.btb_master_id,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "btb_master_id",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.amend_no,
+                                                                    expression:
+                                                                      "btb_child.amend_no",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control wd100",
+                                                                attrs: {
+                                                                  type: "text",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.amend_no,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "amend_no",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".amend_no"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".amend_no"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.amend_date,
+                                                                    expression:
+                                                                      "btb_child.amend_date",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control",
+                                                                attrs: {
+                                                                  type: "date",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.amend_date,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "amend_date",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".amend_date"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".amend_date"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.amend_value,
+                                                                    expression:
+                                                                      "btb_child.amend_value",
+                                                                  },
+                                                                ],
+                                                                ref: "amend_value",
+                                                                refInFor: true,
+                                                                staticClass:
+                                                                  "form-control wd100 text-right",
+                                                                attrs: {
+                                                                  type: "text",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.amend_value,
+                                                                },
+                                                                on: {
+                                                                  focus:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      return _vm.showPIList(
+                                                                        i
+                                                                      )
+                                                                    },
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "amend_value",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".amend_value"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".amend_value"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              [
+                                                                _c(
+                                                                  "v-select",
+                                                                  {
+                                                                    staticStyle:
+                                                                      {
+                                                                        width:
+                                                                          "130px",
+                                                                      },
+                                                                    attrs: {
+                                                                      options:
+                                                                        _vm.amend_reason,
+                                                                    },
+                                                                    model: {
+                                                                      value:
+                                                                        btb_child.amend_reason,
+                                                                      callback:
+                                                                        function (
+                                                                          $$v
+                                                                        ) {
+                                                                          _vm.$set(
+                                                                            btb_child,
+                                                                            "amend_reason",
+                                                                            $$v
+                                                                          )
+                                                                        },
+                                                                      expression:
+                                                                        "btb_child.amend_reason",
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm.errors[
+                                                                      "btb_child." +
+                                                                        i +
+                                                                        ".amend_reason"
+                                                                    ]
+                                                                      ? _c(
+                                                                          "small",
+                                                                          {
+                                                                            staticClass:
+                                                                              "text-danger",
+                                                                          },
+                                                                          [
+                                                                            _vm._v(
+                                                                              _vm._s(
+                                                                                _vm
+                                                                                  .errors[
+                                                                                  "btb_child." +
+                                                                                    i +
+                                                                                    ".amend_reason"
+                                                                                ][0]
+                                                                              )
+                                                                            ),
+                                                                          ]
+                                                                        )
+                                                                      : _vm._e(),
+                                                                  ]
+                                                                ),
+                                                              ],
+                                                              1
+                                                            ),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.amount,
+                                                                    expression:
+                                                                      "btb_child.amount",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control wd100 text-right",
+                                                                attrs: {
+                                                                  type: "text",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.amount,
+                                                                },
+                                                                on: {
+                                                                  keyup:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      return _vm.calculateTotalValue()
+                                                                    },
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "amount",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".amount"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".amount"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.exchange_rate,
+                                                                    expression:
+                                                                      "btb_child.exchange_rate",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control wd100",
+                                                                attrs: {
+                                                                  type: "text",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.exchange_rate,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "exchange_rate",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              [
+                                                                _c("v-select", {
+                                                                  staticClass:
+                                                                    "wd100",
+                                                                  attrs: {
+                                                                    options:
+                                                                      _vm.credit_report,
+                                                                  },
+                                                                  model: {
+                                                                    value:
+                                                                      btb_child.credit_report,
+                                                                    callback:
+                                                                      function (
+                                                                        $$v
+                                                                      ) {
+                                                                        _vm.$set(
+                                                                          btb_child,
+                                                                          "credit_report",
+                                                                          $$v
                                                                         )
                                                                       },
+                                                                    expression:
+                                                                      "btb_child.credit_report",
                                                                   },
-                                                                },
-                                                                [
-                                                                  _c("i", {
-                                                                    staticClass:
-                                                                      "ace-icon fa fa-trash",
-                                                                  }),
+                                                                }),
+                                                                _vm._v(" "),
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".credit_report"
                                                                 ]
+                                                                  ? _c(
+                                                                      "small",
+                                                                      {
+                                                                        staticClass:
+                                                                          "text-danger",
+                                                                      },
+                                                                      [
+                                                                        _vm._v(
+                                                                          _vm._s(
+                                                                            _vm
+                                                                              .errors[
+                                                                              "btb_child." +
+                                                                                i +
+                                                                                ".credit_report"
+                                                                            ][0]
+                                                                          )
+                                                                        ),
+                                                                      ]
+                                                                    )
+                                                                  : _vm._e(),
+                                                              ],
+                                                              1
+                                                            ),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              [
+                                                                _c("v-select", {
+                                                                  staticClass:
+                                                                    "wd100",
+                                                                  attrs: {
+                                                                    options:
+                                                                      _vm.amend_currencies,
+                                                                    label:
+                                                                      "currency_name",
+                                                                    reduce:
+                                                                      function (
+                                                                        currency
+                                                                      ) {
+                                                                        return currency.id
+                                                                      },
+                                                                    placeholder:
+                                                                      "Select Currency",
+                                                                  },
+                                                                  model: {
+                                                                    value:
+                                                                      btb_child.currency_id,
+                                                                    callback:
+                                                                      function (
+                                                                        $$v
+                                                                      ) {
+                                                                        _vm.$set(
+                                                                          btb_child,
+                                                                          "currency_id",
+                                                                          $$v
+                                                                        )
+                                                                      },
+                                                                    expression:
+                                                                      "btb_child.currency_id",
+                                                                  },
+                                                                }),
+                                                                _vm._v(" "),
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".currency_id"
+                                                                ]
+                                                                  ? _c(
+                                                                      "small",
+                                                                      {
+                                                                        staticClass:
+                                                                          "text-danger",
+                                                                      },
+                                                                      [
+                                                                        _vm._v(
+                                                                          _vm._s(
+                                                                            _vm
+                                                                              .errors[
+                                                                              "btb_child." +
+                                                                                i +
+                                                                                ".currency_id"
+                                                                            ][0]
+                                                                          )
+                                                                        ),
+                                                                      ]
+                                                                    )
+                                                                  : _vm._e(),
+                                                              ],
+                                                              1
+                                                            ),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.marine_cover_no,
+                                                                    expression:
+                                                                      "btb_child.marine_cover_no",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control wd100",
+                                                                attrs: {
+                                                                  type: "text",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.marine_cover_no,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "marine_cover_no",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".marine_cover_no"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".marine_cover_no"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.marine_cover_date,
+                                                                    expression:
+                                                                      "btb_child.marine_cover_date",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control",
+                                                                attrs: {
+                                                                  type: "date",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.marine_cover_date,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "marine_cover_date",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".marine_cover_date"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".marine_cover_date"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.lca_no,
+                                                                    expression:
+                                                                      "btb_child.lca_no",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control wd100",
+                                                                attrs: {
+                                                                  type: "text",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.lca_no,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "lca_no",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".lca_no"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".lca_no"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.last_ship_date,
+                                                                    expression:
+                                                                      "btb_child.last_ship_date",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control",
+                                                                attrs: {
+                                                                  type: "date",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.last_ship_date,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "last_ship_date",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".last_ship_date"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".last_ship_date"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                            _vm._v(" "),
+                                                            _c("td", [
+                                                              _c("input", {
+                                                                directives: [
+                                                                  {
+                                                                    name: "model",
+                                                                    rawName:
+                                                                      "v-model",
+                                                                    value:
+                                                                      btb_child.expiry_date,
+                                                                    expression:
+                                                                      "btb_child.expiry_date",
+                                                                  },
+                                                                ],
+                                                                staticClass:
+                                                                  "form-control",
+                                                                attrs: {
+                                                                  type: "date",
+                                                                },
+                                                                domProps: {
+                                                                  value:
+                                                                    btb_child.expiry_date,
+                                                                },
+                                                                on: {
+                                                                  input:
+                                                                    function (
+                                                                      $event
+                                                                    ) {
+                                                                      if (
+                                                                        $event
+                                                                          .target
+                                                                          .composing
+                                                                      ) {
+                                                                        return
+                                                                      }
+                                                                      _vm.$set(
+                                                                        btb_child,
+                                                                        "expiry_date",
+                                                                        $event
+                                                                          .target
+                                                                          .value
+                                                                      )
+                                                                    },
+                                                                },
+                                                              }),
+                                                              _vm._v(" "),
+                                                              _vm.errors[
+                                                                "btb_child." +
+                                                                  i +
+                                                                  ".expiry_date"
+                                                              ]
+                                                                ? _c(
+                                                                    "small",
+                                                                    {
+                                                                      staticClass:
+                                                                        "text-danger",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          _vm
+                                                                            .errors[
+                                                                            "btb_child." +
+                                                                              i +
+                                                                              ".expiry_date"
+                                                                          ][0]
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]),
+                                                          ]
+                                                        )
+                                                      }
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c("tr", [
+                                                      _c("td", {
+                                                        attrs: { colspan: "5" },
+                                                      }),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _c("input", {
+                                                          directives: [
+                                                            {
+                                                              name: "model",
+                                                              rawName:
+                                                                "v-model",
+                                                              value:
+                                                                _vm.fields
+                                                                  .total_amend_amount,
+                                                              expression:
+                                                                "fields.total_amend_amount",
+                                                            },
+                                                          ],
+                                                          staticClass:
+                                                            "form-control wd100 text-right",
+                                                          attrs: {
+                                                            type: "text",
+                                                            readonly: "",
+                                                          },
+                                                          domProps: {
+                                                            value:
+                                                              _vm.fields
+                                                                .total_amend_amount,
+                                                          },
+                                                          on: {
+                                                            input: function (
+                                                              $event
+                                                            ) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                _vm.fields,
+                                                                "total_amend_amount",
+                                                                $event.target
+                                                                  .value
                                                               )
-                                                            : _vm._e(),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.id,
-                                                                expression:
-                                                                  "btb_child.id",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control",
-                                                            attrs: {
-                                                              type: "hidden",
                                                             },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.id,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "id",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                          _vm._v(" "),
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.btb_master_id,
-                                                                expression:
-                                                                  "btb_child.btb_master_id",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control",
-                                                            attrs: {
-                                                              type: "hidden",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.btb_master_id,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "btb_master_id",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                          _vm._v(" "),
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.amend_no,
-                                                                expression:
-                                                                  "btb_child.amend_no",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control wd100",
-                                                            attrs: {
-                                                              type: "text",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.amend_no,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "amend_no",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.amend_date,
-                                                                expression:
-                                                                  "btb_child.amend_date",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control",
-                                                            attrs: {
-                                                              type: "date",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.amend_date,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "amend_date",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.amend_value,
-                                                                expression:
-                                                                  "btb_child.amend_value",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control wd100 text-right",
-                                                            attrs: {
-                                                              type: "text",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.amend_value,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "amend_value",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "td",
-                                                          [
-                                                            _c("v-select", {
-                                                              staticClass:
-                                                                "wd100",
-                                                              attrs: {
-                                                                options:
-                                                                  _vm.amend_reason,
-                                                              },
-                                                              model: {
-                                                                value:
-                                                                  _vm.fields
-                                                                    .amend_reason,
-                                                                callback:
-                                                                  function (
-                                                                    $$v
-                                                                  ) {
-                                                                    _vm.$set(
-                                                                      _vm.fields,
-                                                                      "amend_reason",
-                                                                      $$v
-                                                                    )
-                                                                  },
-                                                                expression:
-                                                                  "fields.amend_reason",
-                                                              },
-                                                            }),
-                                                          ],
-                                                          1
-                                                        ),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.value,
-                                                                expression:
-                                                                  "btb_child.value",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control wd100 text-right",
-                                                            attrs: {
-                                                              type: "text",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.value,
-                                                            },
-                                                            on: {
-                                                              keyup: function (
-                                                                $event
-                                                              ) {
-                                                                return _vm.calculateTotalValue()
-                                                              },
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "value",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.exchange_rate,
-                                                                expression:
-                                                                  "btb_child.exchange_rate",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control wd100",
-                                                            attrs: {
-                                                              type: "text",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.exchange_rate,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "exchange_rate",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "td",
-                                                          [
-                                                            _c("v-select", {
-                                                              staticClass:
-                                                                "wd100",
-                                                              attrs: {
-                                                                options:
-                                                                  _vm.credit_report,
-                                                              },
-                                                              model: {
-                                                                value:
-                                                                  _vm.fields
-                                                                    .credit_report,
-                                                                callback:
-                                                                  function (
-                                                                    $$v
-                                                                  ) {
-                                                                    _vm.$set(
-                                                                      _vm.fields,
-                                                                      "credit_report",
-                                                                      $$v
-                                                                    )
-                                                                  },
-                                                                expression:
-                                                                  "fields.credit_report",
-                                                              },
-                                                            }),
-                                                          ],
-                                                          1
-                                                        ),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "td",
-                                                          [
-                                                            _c("v-select", {
-                                                              staticClass:
-                                                                "wd100",
-                                                              attrs: {
-                                                                placeholder:
-                                                                  "Select Currency",
-                                                              },
-                                                              model: {
-                                                                value:
-                                                                  _vm.fields
-                                                                    .currency_id,
-                                                                callback:
-                                                                  function (
-                                                                    $$v
-                                                                  ) {
-                                                                    _vm.$set(
-                                                                      _vm.fields,
-                                                                      "currency_id",
-                                                                      $$v
-                                                                    )
-                                                                  },
-                                                                expression:
-                                                                  "fields.currency_id",
-                                                              },
-                                                            }),
-                                                          ],
-                                                          1
-                                                        ),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.marine_cover_no,
-                                                                expression:
-                                                                  "btb_child.marine_cover_no",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control wd100",
-                                                            attrs: {
-                                                              type: "text",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.marine_cover_no,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "marine_cover_no",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.marine_cover_date,
-                                                                expression:
-                                                                  "btb_child.marine_cover_date",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control",
-                                                            attrs: {
-                                                              type: "date",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.marine_cover_date,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "marine_cover_date",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.lca_no,
-                                                                expression:
-                                                                  "btb_child.lca_no",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control wd100",
-                                                            attrs: {
-                                                              type: "text",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.lca_no,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "lca_no",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.last_ship_date,
-                                                                expression:
-                                                                  "btb_child.last_ship_date",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control",
-                                                            attrs: {
-                                                              type: "date",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.last_ship_date,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "last_ship_date",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                        _vm._v(" "),
-                                                        _c("td", [
-                                                          _c("input", {
-                                                            directives: [
-                                                              {
-                                                                name: "model",
-                                                                rawName:
-                                                                  "v-model",
-                                                                value:
-                                                                  btb_child.expiry_date,
-                                                                expression:
-                                                                  "btb_child.expiry_date",
-                                                              },
-                                                            ],
-                                                            staticClass:
-                                                              "form-control",
-                                                            attrs: {
-                                                              type: "date",
-                                                            },
-                                                            domProps: {
-                                                              value:
-                                                                btb_child.expiry_date,
-                                                            },
-                                                            on: {
-                                                              input: function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  btb_child,
-                                                                  "expiry_date",
-                                                                  $event.target
-                                                                    .value
-                                                                )
-                                                              },
-                                                            },
-                                                          }),
-                                                        ]),
-                                                      ]
-                                                    )
-                                                  }
+                                                          },
+                                                        }),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c("td", {
+                                                        attrs: { colspan: "8" },
+                                                      }),
+                                                    ]),
+                                                  ],
+                                                  2
                                                 ),
-                                                _vm._v(" "),
-                                                _c("tr", [
-                                                  _c("td", {
-                                                    attrs: { colspan: "5" },
-                                                  }),
-                                                  _vm._v(" "),
-                                                  _c("td", [
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value:
-                                                            _vm.fields.total,
-                                                          expression:
-                                                            "fields.total",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control wd100 text-right",
-                                                      attrs: {
-                                                        type: "text",
-                                                        readonly: "",
-                                                      },
-                                                      domProps: {
-                                                        value: _vm.fields.total,
-                                                      },
-                                                      on: {
-                                                        input: function (
-                                                          $event
-                                                        ) {
-                                                          if (
-                                                            $event.target
-                                                              .composing
-                                                          ) {
-                                                            return
-                                                          }
-                                                          _vm.$set(
-                                                            _vm.fields,
-                                                            "total",
-                                                            $event.target.value
-                                                          )
-                                                        },
-                                                      },
-                                                    }),
-                                                  ]),
-                                                  _vm._v(" "),
-                                                  _c("td", {
-                                                    attrs: { colspan: "8" },
-                                                  }),
-                                                ]),
-                                              ],
-                                              2
+                                              ]
                                             ),
-                                          ]
-                                        ),
-                                      ]
-                                    ),
-                                    _vm._v(" "),
-                                    _c(
-                                      "div",
-                                      { staticClass: "col-md-12 pt-3" },
-                                      [
-                                        _c(
-                                          "table",
-                                          {
-                                            staticClass:
-                                              "table table-borderless",
-                                            attrs: { id: "charge_section" },
-                                          },
-                                          [
-                                            _c("tr", [
-                                              _c("td", [
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "form-group" },
-                                                  [
-                                                    _c(
-                                                      "label",
-                                                      {
-                                                        attrs: {
-                                                          for: "lc_open_charge",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "LC Open Charge USD"
-                                                        ),
-                                                      ]
-                                                    ),
-                                                    _vm._v(" "),
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value:
-                                                            _vm.fields
-                                                              .lc_open_charge,
-                                                          expression:
-                                                            "fields.lc_open_charge",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control text-right",
-                                                      attrs: {
-                                                        type: "text",
-                                                        id: "lc_open_charge",
-                                                        autocomplete: "off",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          _vm.fields
-                                                            .lc_open_charge,
-                                                      },
-                                                      on: {
-                                                        input: function (
-                                                          $event
-                                                        ) {
-                                                          if (
-                                                            $event.target
-                                                              .composing
-                                                          ) {
-                                                            return
-                                                          }
-                                                          _vm.$set(
-                                                            _vm.fields,
-                                                            "lc_open_charge",
-                                                            $event.target.value
-                                                          )
-                                                        },
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                              ]),
-                                              _vm._v(" "),
-                                              _c("td", [
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "form-group" },
-                                                  [
-                                                    _c(
-                                                      "label",
-                                                      {
-                                                        attrs: {
-                                                          for: "stamp_charge",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "Stamp Charge BDT"
-                                                        ),
-                                                      ]
-                                                    ),
-                                                    _vm._v(" "),
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value:
-                                                            _vm.fields
-                                                              .stamp_charge,
-                                                          expression:
-                                                            "fields.stamp_charge",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control text-right",
-                                                      attrs: {
-                                                        type: "text",
-                                                        id: "stamp_charge",
-                                                        autocomplete: "off",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          _vm.fields
-                                                            .stamp_charge,
-                                                      },
-                                                      on: {
-                                                        input: function (
-                                                          $event
-                                                        ) {
-                                                          if (
-                                                            $event.target
-                                                              .composing
-                                                          ) {
-                                                            return
-                                                          }
-                                                          _vm.$set(
-                                                            _vm.fields,
-                                                            "stamp_charge",
-                                                            $event.target.value
-                                                          )
-                                                        },
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                              ]),
-                                              _vm._v(" "),
-                                              _c("td", [
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "form-group" },
-                                                  [
-                                                    _c(
-                                                      "label",
-                                                      {
-                                                        attrs: {
-                                                          for: "credit_report_charge",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "Credit Report Charge USD"
-                                                        ),
-                                                      ]
-                                                    ),
-                                                    _vm._v(" "),
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value:
-                                                            _vm.fields
-                                                              .credit_report_charge,
-                                                          expression:
-                                                            "fields.credit_report_charge",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control text-right",
-                                                      attrs: {
-                                                        type: "text",
-                                                        id: "credit_report_charge",
-                                                        autocomplete: "off",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          _vm.fields
-                                                            .credit_report_charge,
-                                                      },
-                                                      on: {
-                                                        input: function (
-                                                          $event
-                                                        ) {
-                                                          if (
-                                                            $event.target
-                                                              .composing
-                                                          ) {
-                                                            return
-                                                          }
-                                                          _vm.$set(
-                                                            _vm.fields,
-                                                            "credit_report_charge",
-                                                            $event.target.value
-                                                          )
-                                                        },
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                              ]),
-                                              _vm._v(" "),
-                                              _c("td", [
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "form-group" },
-                                                  [
-                                                    _c(
-                                                      "label",
-                                                      {
-                                                        attrs: {
-                                                          for: "vat_on_credit_report_charge",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "Vat on Credit Charge BDT"
-                                                        ),
-                                                      ]
-                                                    ),
-                                                    _vm._v(" "),
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value:
-                                                            _vm.fields
-                                                              .vat_on_credit_report_charge,
-                                                          expression:
-                                                            "fields.vat_on_credit_report_charge",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control text-right",
-                                                      attrs: {
-                                                        type: "text",
-                                                        id: "vat_on_credit_report_charge",
-                                                        autocomplete: "off",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          _vm.fields
-                                                            .vat_on_credit_report_charge,
-                                                      },
-                                                      on: {
-                                                        input: function (
-                                                          $event
-                                                        ) {
-                                                          if (
-                                                            $event.target
-                                                              .composing
-                                                          ) {
-                                                            return
-                                                          }
-                                                          _vm.$set(
-                                                            _vm.fields,
-                                                            "vat_on_credit_report_charge",
-                                                            $event.target.value
-                                                          )
-                                                        },
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                              ]),
-                                              _vm._v(" "),
-                                              _c("td", [
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "form-group" },
-                                                  [
-                                                    _c(
-                                                      "label",
-                                                      {
-                                                        attrs: {
-                                                          for: "lc_clause_charge",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "LC Clause Charge BDT"
-                                                        ),
-                                                      ]
-                                                    ),
-                                                    _vm._v(" "),
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value:
-                                                            _vm.fields
-                                                              .lc_clause_charge,
-                                                          expression:
-                                                            "fields.lc_clause_charge",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control text-right",
-                                                      attrs: {
-                                                        type: "text",
-                                                        id: "lc_clause_charge",
-                                                        autocomplete: "off",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          _vm.fields
-                                                            .lc_clause_charge,
-                                                      },
-                                                      on: {
-                                                        input: function (
-                                                          $event
-                                                        ) {
-                                                          if (
-                                                            $event.target
-                                                              .composing
-                                                          ) {
-                                                            return
-                                                          }
-                                                          _vm.$set(
-                                                            _vm.fields,
-                                                            "lc_clause_charge",
-                                                            $event.target.value
-                                                          )
-                                                        },
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                              ]),
-                                              _vm._v(" "),
-                                              _c("td", [
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "form-group" },
-                                                  [
-                                                    _c(
-                                                      "label",
-                                                      {
-                                                        attrs: {
-                                                          for: "dc_amendment_charge",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "DC Amendment Charge"
-                                                        ),
-                                                      ]
-                                                    ),
-                                                    _vm._v(" "),
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value:
-                                                            _vm.fields
-                                                              .dc_amendment_charge,
-                                                          expression:
-                                                            "fields.dc_amendment_charge",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control text-right",
-                                                      attrs: {
-                                                        type: "text",
-                                                        id: "dc_amendment_charge",
-                                                        autocomplete: "off",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          _vm.fields
-                                                            .dc_amendment_charge,
-                                                      },
-                                                      on: {
-                                                        input: function (
-                                                          $event
-                                                        ) {
-                                                          if (
-                                                            $event.target
-                                                              .composing
-                                                          ) {
-                                                            return
-                                                          }
-                                                          _vm.$set(
-                                                            _vm.fields,
-                                                            "dc_amendment_charge",
-                                                            $event.target.value
-                                                          )
-                                                        },
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                              ]),
-                                              _vm._v(" "),
-                                              _c("td", [
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "form-group" },
-                                                  [
-                                                    _c(
-                                                      "label",
-                                                      {
-                                                        attrs: {
-                                                          for: "minimum_charge",
-                                                        },
-                                                      },
-                                                      [_vm._v("Minimum Charge")]
-                                                    ),
-                                                    _vm._v(" "),
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value:
-                                                            _vm.fields
-                                                              .minimum_charge,
-                                                          expression:
-                                                            "fields.minimum_charge",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control text-right",
-                                                      attrs: {
-                                                        type: "text",
-                                                        id: "minimum_charge",
-                                                        autocomplete: "off",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          _vm.fields
-                                                            .minimum_charge,
-                                                      },
-                                                      on: {
-                                                        input: function (
-                                                          $event
-                                                        ) {
-                                                          if (
-                                                            $event.target
-                                                              .composing
-                                                          ) {
-                                                            return
-                                                          }
-                                                          _vm.$set(
-                                                            _vm.fields,
-                                                            "minimum_charge",
-                                                            $event.target.value
-                                                          )
-                                                        },
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                              ]),
-                                            ]),
                                           ]
                                         ),
                                       ]
@@ -141756,6 +143284,263 @@ var render = function () {
           )
         : _vm._e(),
       _vm._v(" "),
+      _vm.pi_dialog
+        ? _c(
+            "div",
+            {
+              staticClass: "modal fade show",
+              staticStyle: {
+                display: "block",
+                "padding-left": "0px",
+                background: "rgba(0,0,0,0.5)",
+                overflow: "scroll",
+              },
+              attrs: {
+                id: "splTrack-modal",
+                tabindex: "-1",
+                role: "dialog",
+                "aria-labelledby": "sizeLabel",
+                "aria-modal": "true",
+              },
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-dialog modal-lg",
+                  attrs: { role: "document" },
+                },
+                [
+                  _c("div", { staticClass: "modal-content" }, [
+                    _c("div", { staticClass: "modal-header bg-primary" }, [
+                      _c("h4", { staticClass: "modal-title text-white" }, [
+                        _vm._v("PI List"),
+                      ]),
+                      _vm._v(" "),
+                      _c(
+                        "a",
+                        {
+                          staticClass: "btn btn-danger btn-sm",
+                          attrs: {
+                            "data-toggle": "tooltip",
+                            "data-dismiss": "modal",
+                            "data-placement": "top",
+                            title: "",
+                            "data-original-title": "Back",
+                          },
+                          on: {
+                            click: function ($event) {
+                              _vm.pi_dialog = false
+                            },
+                          },
+                        },
+                        [_c("i", { staticClass: "fa fa-window-close" })]
+                      ),
+                    ]),
+                    _vm._v(" "),
+                    _c(
+                      "div",
+                      {
+                        staticClass: "modal-body",
+                        staticStyle: { padding: "0px 15px" },
+                      },
+                      [
+                        _c(
+                          "div",
+                          { staticClass: "container" },
+                          [
+                            _vm.fields.mr_supplier_id
+                              ? [
+                                  _c(
+                                    "table",
+                                    { staticClass: "table table-bordered" },
+                                    [
+                                      _vm._m(1),
+                                      _vm._v(" "),
+                                      _c(
+                                        "tbody",
+                                        [
+                                          _vm.pi_list.length === 0
+                                            ? [
+                                                _c(
+                                                  "tr",
+                                                  {
+                                                    staticClass:
+                                                      "text-center text-danger",
+                                                    attrs: { colspan: "6" },
+                                                  },
+                                                  [_vm._v("No PI Data Found")]
+                                                ),
+                                              ]
+                                            : _vm._l(
+                                                _vm.pi_list,
+                                                function (pi, index) {
+                                                  return _c(
+                                                    "tr",
+                                                    { key: index },
+                                                    [
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-center cursor-pointer",
+                                                          on: {
+                                                            click: function (
+                                                              $event
+                                                            ) {
+                                                              return _vm.selectPI(
+                                                                pi,
+                                                                index
+                                                              )
+                                                            },
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(index + 1)
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-center cursor-pointer",
+                                                          on: {
+                                                            click: function (
+                                                              $event
+                                                            ) {
+                                                              return _vm.selectPI(
+                                                                pi,
+                                                                index
+                                                              )
+                                                            },
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(pi.pi_no)
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-center cursor-pointer",
+                                                          on: {
+                                                            click: function (
+                                                              $event
+                                                            ) {
+                                                              return _vm.selectPI(
+                                                                pi,
+                                                                index
+                                                              )
+                                                            },
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(pi.pi_value)
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-center cursor-pointer",
+                                                          on: {
+                                                            click: function (
+                                                              $event
+                                                            ) {
+                                                              return _vm.selectPI(
+                                                                pi,
+                                                                index
+                                                              )
+                                                            },
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(pi.pi_qty)
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-center cursor-pointer",
+                                                          on: {
+                                                            click: function (
+                                                              $event
+                                                            ) {
+                                                              return _vm.selectPI(
+                                                                pi,
+                                                                index
+                                                              )
+                                                            },
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(pi.pi_date)
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-center cursor-pointer",
+                                                          on: {
+                                                            click: function (
+                                                              $event
+                                                            ) {
+                                                              return _vm.selectPI(
+                                                                pi,
+                                                                index
+                                                              )
+                                                            },
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              pi.pi_expiry_date
+                                                            )
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]
+                                                  )
+                                                }
+                                              ),
+                                        ],
+                                        2
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              : _vm._e(),
+                          ],
+                          2
+                        ),
+                      ]
+                    ),
+                  ]),
+                ]
+              ),
+            ]
+          )
+        : _vm._e(),
+      _vm._v(" "),
       _c(
         "v-dialog",
         {
@@ -141775,7 +143560,13 @@ var render = function () {
               _c(
                 "v-card-title",
                 { staticClass: "font-weight-bold text-center" },
-                [_vm._v("Are you sure you want to delete?")]
+                [
+                  _c("h6", { staticClass: "delete_title" }, [
+                    _vm._v("Are you sure you want to delete "),
+                    _c("br"),
+                    _vm._v(" " + _vm._s(_vm.fields.lc_number) + "?"),
+                  ]),
+                ]
               ),
               _vm._v(" "),
               _c(
@@ -141784,25 +143575,33 @@ var render = function () {
                   _c("v-spacer"),
                   _vm._v(" "),
                   _c(
-                    "v-btn",
+                    "button",
                     {
-                      attrs: { color: "blue darken-1", text: "" },
+                      staticClass: "btn btn-danger btn-sm text-white mr-5",
+                      attrs: { text: "" },
                       on: {
                         click: function ($event) {
                           _vm.dialogDelete = false
                         },
                       },
                     },
-                    [_vm._v("Cancel")]
+                    [
+                      _c("i", { staticClass: "fa fa-times-circle" }),
+                      _vm._v(" Cancel"),
+                    ]
                   ),
                   _vm._v(" "),
                   _c(
-                    "v-btn",
+                    "button",
                     {
-                      attrs: { color: "blue darken-1", text: "" },
+                      staticClass: "btn btn-primary btn-sm text-white",
+                      attrs: { text: "" },
                       on: { click: _vm.deleteConfirm },
                     },
-                    [_vm._v("OK")]
+                    [
+                      _c("i", { staticClass: "fa fa-check-circle" }),
+                      _vm._v("Yes"),
+                    ]
                   ),
                   _vm._v(" "),
                   _c("v-spacer"),
@@ -141836,6 +143635,26 @@ var staticRenderFns = [
       },
       [_c("span", { attrs: { "aria-hidden": "true" } }, [_vm._v("×")])]
     )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", [
+        _c("th", { staticClass: "text-center" }, [_vm._v("SL")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("PI No.")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("PI Value")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("PI Qty")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("PI Date")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("PI Expiry Date")]),
+      ]),
+    ])
   },
 ]
 render._withStripped = true
@@ -180119,7 +181938,10 @@ var render = function () {
                         },
                       },
                     },
-                    [_c("i", { staticClass: "fa fa-trash" }), _vm._v(" Cancel")]
+                    [
+                      _c("i", { staticClass: "fa fa-times-circle" }),
+                      _vm._v(" Cancel"),
+                    ]
                   ),
                   _vm._v(" "),
                   _c(
@@ -185561,10 +187383,10 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&":
-/*!***********************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89& ***!
-  \***********************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&":
+/*!***********************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& ***!
+  \***********************************************************************************************************************************************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -185594,7 +187416,26 @@ var render = function () {
                   },
                   [
                     _c("div", { attrs: { id: "result-section-btn" } }, [
-                      _vm._m(0),
+                      _c(
+                        "button",
+                        {
+                          staticClass: "btn btn-sm btn-primary hidden-print",
+                          staticStyle: { "margin-top": "3px" },
+                          attrs: {
+                            type: "button",
+                            "data-toggle": "tooltip",
+                            "data-placement": "top",
+                            title: "",
+                            "data-original-title": "Print Report",
+                          },
+                          on: {
+                            click: function ($event) {
+                              return _vm.printReport()
+                            },
+                          },
+                        },
+                        [_c("i", { staticClass: "las la-print" })]
+                      ),
                       _vm._v(" "),
                       _c(
                         "button",
@@ -185780,7 +187621,7 @@ var render = function () {
           _vm._v(" "),
           _c("div", { staticClass: "iq-card-body no-padding" }, [
             _vm.loader == true
-              ? _c("div", { staticClass: "pageload" }, [_vm._m(1)])
+              ? _c("div", { staticClass: "pageload" }, [_vm._m(0)])
               : _c(
                   "div",
                   { staticClass: "result-data", attrs: { id: "result-data" } },
@@ -185844,14 +187685,23 @@ var render = function () {
                                     [_vm._v("AQL")]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "th",
+                                {
+                                  staticClass: "center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [_vm._v("Total")]
+                              ),
                             ]),
                           ]),
                           _vm._v(" "),
                           _c("tbody", { staticClass: "attendance-section" }, [
                             _c("tr", [
-                              _vm._m(2),
+                              _vm._m(1),
                               _vm._v(" "),
-                              _c("td", [_vm._v("Workers")]),
+                              _c("td", [_vm._v("Workers Present")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
@@ -185885,10 +187735,19 @@ var render = function () {
                                     [_vm._v(_vm._s(_vm.resultData.AQL.worker))]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [_c("b", [_vm._v(_vm._s(_vm.summary.worker))])]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("Staff/Management")]),
+                              _c("td", [_vm._v("Staff/Management Present")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
@@ -185934,10 +187793,23 @@ var render = function () {
                                     ]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(_vm._s(_vm.summary.staff_mana)),
+                                  ]),
+                                ]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("Total Employees")]),
+                              _c("td", [_vm._v("Total Present")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
@@ -185971,6 +187843,15 @@ var render = function () {
                                     [_vm._v(_vm._s(_vm.resultData.AQL.total))]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [_c("b", [_vm._v(_vm._s(_vm.summary.total))])]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -185985,7 +187866,8 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        "(w- " +
+                                        _vm._s(_vm.resultData.MBM.ot) +
+                                          "(w- " +
                                           _vm._s(_vm.resultData.MBM.worker) +
                                           " , Avg- " +
                                           _vm._s(_vm.resultData.MBM.avgOt) +
@@ -186004,7 +187886,8 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        "(w- " +
+                                        _vm._s(_vm.resultData.CEIL.ot) +
+                                          "(w- " +
                                           _vm._s(_vm.resultData.CEIL.worker) +
                                           " , Avg- " +
                                           _vm._s(_vm.resultData.CEIL.avgOt) +
@@ -186023,7 +187906,8 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        "(w- " +
+                                        _vm._s(_vm.resultData.AQL.ot) +
+                                          "(w- " +
                                           _vm._s(_vm.resultData.AQL.worker) +
                                           " , Avg- " +
                                           _vm._s(_vm.resultData.AQL.avgOt) +
@@ -186032,6 +187916,19 @@ var render = function () {
                                     ]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(_vm._s(_vm.summary.avgOtHour)),
+                                  ]),
+                                ]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186069,6 +187966,15 @@ var render = function () {
                                     [_vm._v(_vm._s(_vm.resultData.AQL.mmr))]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [_c("b", [_vm._v(_vm._s(_vm.summary.mmr))])]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186121,12 +188027,27 @@ var render = function () {
                                     ]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  attrs: { colspan: "2" },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      _vm._s(_vm.summary.absentPer) + " %"
+                                    ),
+                                  ]),
+                                ]
+                              ),
                             ]),
                           ]),
                           _vm._v(" "),
                           _c("tbody", { staticClass: "production-section" }, [
                             _c("tr", [
-                              _vm._m(3),
+                              _vm._m(2),
                               _vm._v(" "),
                               _c("td", [_vm._v("  ")]),
                               _vm._v(" "),
@@ -186177,6 +188098,10 @@ var render = function () {
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(3),
+                              _vm._v(" "),
+                              _vm._m(4),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186186,8 +188111,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .prod_plan
+                                        _vm.resultData.prodSta.MBM.prod_plan
                                       )
                                     ),
                                   ])
@@ -186197,8 +188121,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .prod_plan
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_prod_plan
                                       )
                                     ),
                                   ])
@@ -186208,8 +188132,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .prod_plan
+                                        _vm.resultData.prodSta.CEIL.prod_plan
                                       )
                                     ),
                                   ])
@@ -186219,8 +188142,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_plan
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_prod_plan
                                       )
                                     ),
                                   ])
@@ -186230,8 +188153,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .prod_plan
+                                        _vm.resultData.prodSta.AQL.prod_plan
                                       )
                                     ),
                                   ])
@@ -186241,12 +188163,26 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_plan
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_prod_plan
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_prod_plan)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186256,8 +188192,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .prod_achive
+                                        _vm.resultData.prodSta.MBM.prod_achive
                                       )
                                     ),
                                   ])
@@ -186267,8 +188202,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .prod_achive
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_prod_achive
                                       )
                                     ),
                                   ])
@@ -186278,8 +188213,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .prod_achive
+                                        _vm.resultData.prodSta.CEIL.prod_achive
                                       )
                                     ),
                                   ])
@@ -186289,8 +188223,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_achive
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_prod_achive
                                       )
                                     ),
                                   ])
@@ -186300,8 +188234,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .prod_achive
+                                        _vm.resultData.prodSta.AQL.prod_achive
                                       )
                                     ),
                                   ])
@@ -186311,82 +188244,191 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_achive
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_prod_achive
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.prod_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_prod_achive)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
                               _c("td", [_vm._v("Variation")]),
                               _vm._v(" "),
                               _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.prod_divi <
+                                        0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
                               _vm._v(" "),
                               _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_divi
-                                      )
-                                    ),
-                                  ])
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_prod_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_prod_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class:
+                                    _vm.summary.prod_divi < 0
+                                      ? "bg-danger"
+                                      : "bg-success",
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                  ]),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class:
+                                    _vm.summary.cumulative_prod_divi < 0
+                                      ? "bg-danger"
+                                      : "bg-success",
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      _vm._s(_vm.summary.cumulative_prod_divi)
+                                    ),
+                                  ]),
+                                ]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186396,8 +188438,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .prod_divi_per
+                                        _vm.resultData.prodSta.MBM.prod_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -186407,7 +188448,18 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_prod_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
                                           .prod_divi_per
                                       ) + " %"
                                     ),
@@ -186418,19 +188470,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .prod_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .prod_divi_per
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_prod_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -186440,8 +188481,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .prod_divi_per
+                                        _vm.resultData.prodSta.AQL.prod_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -186451,8 +188491,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .prod_divi_per
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_prod_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -186461,342 +188501,6 @@ var render = function () {
                           ]),
                           _vm._v(" "),
                           _c("tbody", { staticClass: "sah-section" }, [
-                            _c("tr", [
-                              _vm._m(4),
-                              _vm._v(" "),
-                              _c("td", [_vm._v("  ")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Plan")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Actual")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Variation")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_divi
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Variation %")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .sah_divi_per
-                                      ) + " %"
-                                    ),
-                                  ])
-                                : _vm._e(),
-                            ]),
-                          ]),
-                          _vm._v(" "),
-                          _c("tbody", { staticClass: "eff-section" }, [
                             _c("tr", [
                               _vm._m(5),
                               _vm._v(" "),
@@ -186849,17 +188553,20 @@ var render = function () {
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(6),
+                              _vm._v(" "),
+                              _vm._m(7),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("Plan %")]),
+                              _c("td", [_vm._v("Plan")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .eff_plan
+                                        _vm.resultData.prodSta.MBM.sah_plan
                                       )
                                     ),
                                   ])
@@ -186869,8 +188576,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .eff_plan
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_plan
                                       )
                                     ),
                                   ])
@@ -186880,8 +188587,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .eff_plan
+                                        _vm.resultData.prodSta.CEIL.sah_plan
                                       )
                                     ),
                                   ])
@@ -186891,8 +188597,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .eff_plan
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_plan
                                       )
                                     ),
                                   ])
@@ -186902,8 +188608,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .eff_plan
+                                        _vm.resultData.prodSta.AQL.sah_plan
                                       )
                                     ),
                                   ])
@@ -186913,23 +188618,34 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .eff_plan
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_plan
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.sah_plan))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_sah_plan)
+                                  ),
+                                ]),
+                              ]),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("Actual %")]),
+                              _c("td", [_vm._v("Actual")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .eff_achive
+                                        _vm.resultData.prodSta.MBM.sah_achive
                                       )
                                     ),
                                   ])
@@ -186939,8 +188655,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .eff_achive
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_achive
                                       )
                                     ),
                                   ])
@@ -186950,8 +188666,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .eff_achive
+                                        _vm.resultData.prodSta.CEIL.sah_achive
                                       )
                                     ),
                                   ])
@@ -186961,8 +188676,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .eff_achive
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_achive
                                       )
                                     ),
                                   ])
@@ -186972,8 +188687,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .eff_achive
+                                        _vm.resultData.prodSta.AQL.sah_achive
                                       )
                                     ),
                                   ])
@@ -186983,12 +188697,190 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .eff_achive
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_achive
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.sah_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_sah_achive)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class:
+                                    _vm.summary.sah_divi < 0
+                                      ? "bg-danger"
+                                      : "bg-success",
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(_vm._s(_vm.summary.sah_divi)),
+                                  ]),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class:
+                                    _vm.summary.cumulative_sah_divi < 0
+                                      ? "bg-danger"
+                                      : "bg-success",
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      _vm._s(_vm.summary.cumulative_sah_divi)
+                                    ),
+                                  ]),
+                                ]
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -186998,9 +188890,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .eff_divi
-                                      )
+                                        _vm.resultData.prodSta.MBM.sah_divi_per
+                                      ) + " %"
                                     ),
                                   ])
                                 : _vm._e(),
@@ -187009,9 +188900,9 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .eff_divi
-                                      )
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
                                     ),
                                   ])
                                 : _vm._e(),
@@ -187020,9 +188911,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .eff_divi
-                                      )
+                                        _vm.resultData.prodSta.CEIL.sah_divi_per
+                                      ) + " %"
                                     ),
                                   ])
                                 : _vm._e(),
@@ -187031,9 +188921,9 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .eff_divi
-                                      )
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
                                     ),
                                   ])
                                 : _vm._e(),
@@ -187042,9 +188932,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .eff_divi
-                                      )
+                                        _vm.resultData.prodSta.AQL.sah_divi_per
+                                      ) + " %"
                                     ),
                                   ])
                                 : _vm._e(),
@@ -187053,18 +188942,18 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .eff_divi
-                                      )
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
                                     ),
                                   ])
                                 : _vm._e(),
                             ]),
                           ]),
                           _vm._v(" "),
-                          _c("tbody", { staticClass: "other-section" }, [
+                          _c("tbody", { staticClass: "eff-section" }, [
                             _c("tr", [
-                              _vm._m(6),
+                              _vm._m(8),
                               _vm._v(" "),
                               _c("td", [_vm._v("  ")]),
                               _vm._v(" "),
@@ -187115,17 +189004,20 @@ var render = function () {
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(9),
+                              _vm._v(" "),
+                              _vm._m(10),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("Requirement")]),
+                              _c("td", [_vm._v("Plan %")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.daily
-                                          .requirement
+                                        _vm.resultData.prodSta.MBM.eff_plan
                                       )
                                     ),
                                   ])
@@ -187135,8 +189027,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.cumulative
-                                          .requirement
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_plan
                                       )
                                     ),
                                   ])
@@ -187146,8 +189038,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.daily
-                                          .requirement
+                                        _vm.resultData.prodSta.CEIL.eff_plan
                                       )
                                     ),
                                   ])
@@ -187157,8 +189048,8 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.cumulative
-                                          .requirement
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_plan
                                       )
                                     ),
                                   ])
@@ -187168,8 +189059,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.daily
-                                          .requirement
+                                        _vm.resultData.prodSta.AQL.eff_plan
                                       )
                                     ),
                                   ])
@@ -187179,12 +189069,1111 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.cumulative
-                                          .requirement
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_plan
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.eff_plan))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_eff_plan)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Actual %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.eff_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_eff_achive)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "ship-section" }, [
+                            _c("tr", [
+                              _vm._m(11),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(12),
+                              _vm._v(" "),
+                              _vm._m(13),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Quantity")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.ship.MBM.daily_pcs)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.MBM.cumulative_pcs
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.ship.CEIL.daily_pcs)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.CEIL.cumulative_pcs
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.ship.AQL.daily_pcs)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.AQL.cumulative_pcs
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.ship_pcs))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_ship_pcs)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Values")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.MBM.daily_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.MBM.cumulative_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.CEIL.daily_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.CEIL
+                                          .cumulative_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.AQL.daily_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.ship.AQL.cumulative_value
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.ship_value)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_ship_value)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "ot-section" }, [
+                            _c("tr", [
+                              _vm._m(14),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(15),
+                              _vm._v(" "),
+                              _vm._m(16),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Plan")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_hour_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.hour_plan)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_hour_plan)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Actual")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_hour_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.hour_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_hour_achive)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.hour_divi <
+                                        0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_hour_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_hour_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class:
+                                    _vm.summary.hour_divi < 0
+                                      ? "bg-danger"
+                                      : "bg-success",
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(_vm._s(_vm.summary.hour_divi)),
+                                  ]),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class:
+                                    _vm.summary.cumulative_hour_divi < 0
+                                      ? "bg-danger"
+                                      : "bg-success",
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      _vm._s(_vm.summary.cumulative_hour_divi)
+                                    ),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_hour_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "other-section" }, [
+                            _c("tr", [
+                              _vm._m(17),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center bg-custom" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(18),
+                              _vm._v(" "),
+                              _vm._m(19),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Recruitment")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.requirement
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_requirement
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.requirement
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_requirement
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.requirement
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_requirement
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.requirement)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_requirement)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Lefty")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.prodSta.MBM.lefty)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_lefty
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.prodSta.CEIL.lefty)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_lefty
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(_vm.resultData.prodSta.AQL.lefty)
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_lefty
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.lefty))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.cumulative_lefty)),
+                                ]),
+                              ]),
                             ]),
                           ]),
                         ]
@@ -187199,27 +190188,6 @@ var render = function () {
   ])
 }
 var staticRenderFns = [
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "button",
-      {
-        staticClass: "btn btn-sm btn-primary hidden-print",
-        staticStyle: { "margin-top": "3px" },
-        attrs: {
-          type: "button",
-          onclick: "printDiv('result-data')",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "",
-          "data-original-title": "Print Report",
-        },
-      },
-      [_c("i", { staticClass: "las la-print" })]
-    )
-  },
   function () {
     var _vm = this
     var _h = _vm.$createElement
@@ -187259,8 +190227,40 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
     return _c("td", { attrs: { rowspan: "5" } }, [
       _c("h4", { staticClass: "text-center" }, [_vm._v("SAH")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
     ])
   },
   function () {
@@ -187275,8 +190275,92 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { rowspan: "2" } }, [
-      _c("h4", { staticClass: "text-center" }, [_vm._v("Employee")]),
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "3" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Shipment")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "5" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("OT Hour")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "3" } }, [
+      _c("h4", { staticClass: "text-center" }, [
+        _vm._v("Employee "),
+        _c("br"),
+        _vm._v("(Recruit & Lefty)"),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center bg-custom" }, [
+      _c("b", [_vm._v("Cumulative")]),
     ])
   },
 ]
@@ -194833,26 +197917,6 @@ var render = function () {
                                       ),
                                     ]
                                   ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "h5",
-                                    {
-                                      staticStyle: {
-                                        "text-align": "center",
-                                        margin: "4px 10px",
-                                        "font-weight": "500",
-                                      },
-                                    },
-                                    [
-                                      _vm._v(
-                                        "\n                    " +
-                                          _vm._s(_vm.fields.from_date) +
-                                          " To " +
-                                          _vm._s(_vm.fields.to_date) +
-                                          "\n                  "
-                                      ),
-                                    ]
-                                  ),
                                 ]
                               ),
                             ]),
@@ -195089,26 +198153,6 @@ var render = function () {
                                       ),
                                     ]
                                   ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "h5",
-                                    {
-                                      staticStyle: {
-                                        "text-align": "center",
-                                        margin: "4px 10px",
-                                        "font-weight": "500",
-                                      },
-                                    },
-                                    [
-                                      _vm._v(
-                                        "\n                    " +
-                                          _vm._s(_vm.fields.from_date) +
-                                          " To " +
-                                          _vm._s(_vm.fields.to_date) +
-                                          "\n                  "
-                                      ),
-                                    ]
-                                  ),
                                 ]
                               ),
                             ]),
@@ -195276,26 +198320,6 @@ var render = function () {
                                         "\n                    Store " +
                                           _vm._s(_vm.reportName) +
                                           " Report\n                  "
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "h5",
-                                    {
-                                      staticStyle: {
-                                        "text-align": "center",
-                                        margin: "4px 10px",
-                                        "font-weight": "500",
-                                      },
-                                    },
-                                    [
-                                      _vm._v(
-                                        "\n                    " +
-                                          _vm._s(_vm.fields.from_date) +
-                                          " To " +
-                                          _vm._s(_vm.fields.to_date) +
-                                          "\n                  "
                                       ),
                                     ]
                                   ),
@@ -280215,7 +283239,7 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=template&id=78fdde89& */ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&");
+/* harmony import */ var _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& */ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&");
 /* harmony import */ var _Dashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=script&lang=js& */ "./resources/js/components/Production/Dashboard.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
@@ -280227,11 +283251,11 @@ __webpack_require__.r(__webpack_exports__);
 
 var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
   _Dashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
   false,
   null,
-  null,
+  "78fdde89",
   null
   
 )
@@ -280257,19 +283281,19 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&":
-/*!*****************************************************************************************!*\
-  !*** ./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89& ***!
-  \*****************************************************************************************/
+/***/ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&":
+/*!*****************************************************************************************************!*\
+  !*** ./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& ***!
+  \*****************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=template&id=78fdde89& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

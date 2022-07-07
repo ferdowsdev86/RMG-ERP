@@ -189,7 +189,7 @@
                 <v-card-title class="font-weight-bold text-center"><h6 class="delete_title">Are you sure you want to delete?</h6></v-card-title>
                 <v-card-actions>
                 <v-spacer></v-spacer>
-                <button text @click="dialogDelete = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-trash"></i> Cancel</button>
+                <button text @click="dialogDelete = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
                 <button text @click="deleteConfirm" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
                 <v-spacer></v-spacer>
                 </v-card-actions>

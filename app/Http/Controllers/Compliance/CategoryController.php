@@ -49,7 +49,7 @@ class CategoryController extends Controller
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[
-            'category_name' => "required|unique:mysql_store.mbm_store.setup_categories"
+            'category_name' => "required"
         ]);
 
         if($validator->fails()){

@@ -7,7 +7,59 @@
                 </div>
                 <v-app>
                     <v-main>
+                        <!-- <v-container> -->
+                        <v-row>
+                        <v-col>
+                            <!-- <v-card> -->
 
+                            <div class="panel-heading">
+                            <v-card-title class="custom-header">
+                                BTB Entry List
+                                <v-spacer></v-spacer>
+                                <v-text-field
+                                class="search-modify"
+                                v-model="search"
+                                append-icon="mdi-magnify"
+                                label="Search"
+                                single-line
+                                hide-details
+                                ></v-text-field>
+                            </v-card-title>
+                            </div>
+
+                            <div class="panel-body" id="printArea">
+                                <div class="col-md-12 report-header">
+                                    <div style="text-align:center;width:100%;"><h5 style="margin:0;font-size:16px;"><b>BTB Entry List</b></h5></div>
+                                </div>
+                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" :class="tableClass ? 'v-data-table' : ''" class="elevation-2 table table-bordered masterTable">
+                                    <template #item.index="{ item }">
+                                        {{ tableData.indexOf(item) + 1 }}
+                                    </template>
+                                    <template v-slot:item.actions="{ item }" class="hidden-print">
+                                        <div class="btn-group">
+                                            <a type="button" class=" dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
+                                                <i class="las la-cog action-icon-group"></i>
+                                            </a>
+                                            <div class="dropdown-menu">
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="editBTB(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
+                                                </a>
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="viewBTB(item, tableData.indexOf(item))"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
+                                                </a>
+                                                <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="deleteBTB(item, tableData.indexOf(item))"><i class="fa fa-trash text-danger"></i> <span class="text-black">Delete</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </v-data-table>
+                            </div>
+
+                            <!-- </v-card> -->
+                        </v-col>
+                        </v-row>
+                        <!-- </v-container> -->
                     </v-main>
                 </v-app>
             </div>
@@ -38,22 +90,26 @@
                                                     <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="type to search file ...">
                                                     </v-select>
                                                     <label for="file_no" >File No.</label>
+                                                    <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <v-select v-model="fields.lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
 
                                                     </v-select>
                                                     <label for="file_no" >L/C Status</label>
+                                                    <small v-if="errors.lc_status" class="text-danger">{{ errors.lc_status[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <input type="text" id="bank" class="form-control" v-model="fields.bank" autocomplete="off" />
                                                     <label for="bank">Bank</label>
+                                                    <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <v-select v-model="fields.item" :options="items" label="item_name" :reduce="item=>item.item_id" @input="getItemData()" placeholder="Select Item">
 
                                                     </v-select>
                                                     <label for="file_no" >Item</label>
+                                                    <small v-if="errors.item" class="text-danger">{{ errors.item[0] }}</small>
                                                 </div>
                                                 
                                                 <div class="form-group col-md-6 has-required has-float-label">
@@ -61,44 +117,53 @@
 
                                                     </v-select>
                                                     <label for="mr_supplier_id" >Supplier</label>
+                                                    <small v-if="errors.mr_supplier_id" class="text-danger">{{ errors.mr_supplier_id[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" />
                                                     <label for="lc_number" >L/C number</label>
+                                                    <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <input type="text" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
                                                     <label for="lc_date" >L/C Date</label>
+                                                    <small v-if="errors.lc_date" class="text-danger">{{ errors.lc_date[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <v-select v-model="fields.lc_currency" :options="lc_currencies" id="lc_currency">
                                                     </v-select>
                                                     <label for="file_no" >Payment By</label>
+                                                    <small v-if="errors.lc_currency" class="text-danger">{{ errors.lc_currency[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <input type="text" id="lc_period" class="form-control" v-model="fields.lc_period" autocomplete="off" />
                                                     <label for="lc_period" >Period</label>
+                                                    <small v-if="errors.lc_period" class="text-danger">{{ errors.lc_period[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <v-select v-model="fields.from_date_id" :options="attributes.btb_from_dates" label="name" :reduce="from_date=>from_date.id">
 
                                                     </v-select>
                                                     <label for="from_date_id" >From th date of</label>
+                                                    <small v-if="errors.from_date_id" class="text-danger">{{ errors.from_date_id[0] }}</small>
                                                 </div>
                                                  <div class="form-group col-md-6 has-required has-float-label">
                                                     <v-select v-model="fields.interest_type" :options="lc_interest" label="value" :reduce="interest=>interest.key" id="interest_type">
                                                     </v-select>
                                                     <label for="interest_type" >Interest</label>
+                                                    <small v-if="errors.interest_type" class="text-danger">{{ errors.interest_type[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <v-select v-model="fields.lc_type_id" :options="attributes.lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
 
                                                     </v-select>
                                                     <label for="lc_type_id" >L/C Type</label>
+                                                    <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
                                                 </div>
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <input type="text" id="supplier_period" class="form-control" v-model="fields.supplier_period" autocomplete="off" />
                                                     <label for="supplier_period" >Supplier Period</label>
+                                                    <small v-if="errors.supplier_period" class="text-danger">{{ errors.supplier_period[0] }}</small>
                                                 </div>
                                                 
                                                 <div class="form-group col-md-6 has-float-label">
@@ -130,36 +195,43 @@
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <label for="lc_open_charge" >LC Open Charge USD</label>
                                                     <input type="text" id="lc_open_charge" class="form-control text-right" v-model="fields.lc_open_charge" autocomplete="off" />
+                                                    <small v-if="errors.lc_open_charge" class="text-danger">{{ errors.lc_open_charge[0] }}</small>
                                                 </div>
                                             
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <label for="stamp_charge" >Stamp Charge BDT</label>
                                                     <input type="text" id="stamp_charge" class="form-control text-right" v-model="fields.stamp_charge" autocomplete="off" />
+                                                    <small v-if="errors.stamp_charge" class="text-danger">{{ errors.stamp_charge[0] }}</small>
                                                 </div>
                                             
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <label for="credit_report_charge" >Credit Report Charge USD</label>
                                                     <input type="text" id="credit_report_charge" class="form-control text-right" v-model="fields.credit_report_charge" autocomplete="off" />
+                                                    <small v-if="errors.credit_report_charge" class="text-danger">{{ errors.credit_report_charge[0] }}</small>
                                                 </div>
                                             
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <label for="vat_on_credit_report_charge" >Vat on Credit Charge BDT</label>
                                                     <input type="text" id="vat_on_credit_report_charge" class="form-control text-right" v-model="fields.vat_on_credit_report_charge" autocomplete="off" />
+                                                    <small v-if="errors.vat_on_credit_report_charge" class="text-danger">{{ errors.vat_on_credit_report_charge[0] }}</small>
                                                 </div>
                                             
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <label for="lc_clause_charge" >LC Clause Charge BDT</label>
                                                     <input type="text" id="lc_clause_charge" class="form-control text-right" v-model="fields.lc_clause_charge" autocomplete="off" />
+                                                    <small v-if="errors.lc_clause_charge" class="text-danger">{{ errors.lc_clause_charge[0] }}</small>
                                                 </div>
                                             
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <label for="dc_amendment_charge" >DC Amendment Charge</label>
                                                     <input type="text" id="dc_amendment_charge" class="form-control text-right" v-model="fields.dc_amendment_charge" autocomplete="off" />
+                                                    <small v-if="errors.dc_amendment_charge" class="text-danger">{{ errors.dc_amendment_charge[0] }}</small>
                                                 </div>
                                         
                                                 <div class="form-group col-md-6 has-required has-float-label">
                                                     <label for="minimum_charge" >Minimum Charge</label>
                                                     <input type="text" id="minimum_charge" class="form-control text-right" v-model="fields.minimum_charge" autocomplete="off" />
+                                                    <small v-if="errors.minimum_charge" class="text-danger">{{ errors.minimum_charge[0] }}</small>
                                                 </div>
                                             </div>
 
@@ -204,25 +276,31 @@
                                                                 data-original-title="Remove" class="btn btn-xs btn-outline-danger" @click="removeChild(i)">
                                                                 <i class="ace-icon fa fa-trash"> </i>
                                                                 </button>
+
                                                             </td>
                                                             <td>
                                                                 <input type="hidden" v-model="btb_child.id" class="form-control" />
                                                                 <input type="hidden" v-model="btb_child.btb_master_id" class="form-control" />
                                                                 <input type="text" v-model="btb_child.amend_no" class="form-control wd100" />
+                                                                <small v-if="errors[`btb_child.${i}.amend_no`]" class="text-danger">{{ errors[`btb_child.${i}.amend_no`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <input type="date" v-model="btb_child.amend_date" class="form-control" />
+                                                                <small v-if="errors[`btb_child.${i}.amend_date`]" class="text-danger">{{ errors[`btb_child.${i}.amend_date`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <input type="text" v-model="btb_child.amend_value" @focus="showPIList(i)" ref="amend_value" class="form-control wd100 text-right" />
+                                                                <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <v-select v-model="btb_child.amend_reason" :options="amend_reason" style="width:130px;">
+                                                                    <small v-if="errors[`btb_child.${i}.amend_reason`]" class="text-danger">{{ errors[`btb_child.${i}.amend_reason`][0] }}</small>
 
                                                                 </v-select>
                                                             </td>
                                                             <td>
                                                                 <input type="text" v-model="btb_child.amount" @keyup="calculateTotalValue()" class="form-control wd100 text-right" />
+                                                                <small v-if="errors[`btb_child.${i}.amount`]" class="text-danger">{{ errors[`btb_child.${i}.amount`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <input type="text" v-model="btb_child.exchange_rate" class="form-control wd100" />
@@ -231,26 +309,33 @@
                                                                 <v-select v-model="btb_child.credit_report" :options="credit_report" class="wd100">
 
                                                                 </v-select>
+                                                                <small v-if="errors[`btb_child.${i}.credit_report`]" class="text-danger">{{ errors[`btb_child.${i}.credit_report`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <v-select v-model="btb_child.currency_id" :options="amend_currencies"  label="currency_name" :reduce="currency=>currency.id" placeholder="Select Currency" class="wd100">
 
                                                                 </v-select>
+                                                                <small v-if="errors[`btb_child.${i}.currency_id`]" class="text-danger">{{ errors[`btb_child.${i}.currency_id`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <input type="text" v-model="btb_child.marine_cover_no" class="form-control wd100" />
+                                                                <small v-if="errors[`btb_child.${i}.marine_cover_no`]" class="text-danger">{{ errors[`btb_child.${i}.marine_cover_no`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <input type="date" v-model="btb_child.marine_cover_date" class="form-control" />
+                                                                <small v-if="errors[`btb_child.${i}.marine_cover_date`]" class="text-danger">{{ errors[`btb_child.${i}.marine_cover_date`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <input type="text" v-model="btb_child.lca_no" class="form-control wd100" />
+                                                                <small v-if="errors[`btb_child.${i}.lca_no`]" class="text-danger">{{ errors[`btb_child.${i}.lca_no`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <input type="date" v-model="btb_child.last_ship_date" class="form-control" />
+                                                                <small v-if="errors[`btb_child.${i}.last_ship_date`]" class="text-danger">{{ errors[`btb_child.${i}.last_ship_date`][0] }}</small>
                                                             </td>
                                                             <td>
                                                                 <input type="date" v-model="btb_child.expiry_date" class="form-control" />
+                                                                <small v-if="errors[`btb_child.${i}.expiry_date`]" class="text-danger">{{ errors[`btb_child.${i}.expiry_date`][0] }}</small>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -332,11 +417,11 @@
         <!-- delete modal -->
         <v-dialog v-model="dialogDelete" max-width="500px">
             <v-card>
-                <v-card-title class="font-weight-bold text-center">Are you sure you want to delete?</v-card-title>
+                <v-card-title class="font-weight-bold text-center"><h6 class="delete_title">Are you sure you want to delete <br> {{ fields.lc_number }}?</h6></v-card-title>
                 <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
-                <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
+                <button text @click="dialogDelete = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
+                <button text @click="deleteConfirm" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
                 <v-spacer></v-spacer>
                 </v-card-actions>
             </v-card>
@@ -350,11 +435,13 @@ export default {
     name: "BTB",
     data() {
         return {
+            filterLCNumberInput: "",
             dialogDelete: false,
             dialog: false,
             pi_dialog: false,
             modalType:'Add',
             modalTitle:'',
+            tableClass:false,
             fields:{
                 id:"",
                 file_id:"",
@@ -402,7 +489,173 @@ export default {
             pi_list:[],
             amend_currencies:[],
             amend_index:0,
-            errors:{}
+            errors:{},
+            tableData:[],
+            search: "",
+            headers: [
+                {
+                    text: "SL",
+                    align: "center",
+                    sortable: false,
+                    value: "index",
+                    // width: "7%",
+                    divider: true,
+                    class: "custom-header font12",
+                },
+                {
+                    text: "L/C Number",
+                    value: "lc_number",
+                    align: "left",
+                    // width: "15%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "L/C Date",
+                    value: "lc_date",
+                    align: "center",
+                    // width: "15%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "L/C Status",
+                    value: "lc_status",
+                    align: "center",
+                    // width: "15%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "File No.",
+                    value: "file_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "Bank",
+                    value: "bank_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "Item",
+                    value: "item_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "Supplier",
+                    value: "sup_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class:"font12"
+                },
+                {
+                    text: "Currency",
+                    value: "lc_currency",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12",
+                    // class:"hidden-print"
+                },
+                {
+                    text: "Period",
+                    value: "lc_period",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12",
+                    // class:"hidden-print"
+                },
+                {
+                    text: "From TH Date",
+                    value: "from_date_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12",
+                    // class:"hidden-print"
+                },
+                {
+                    text: "Interest Type",
+                    value: "interest",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12",
+                    // class:"hidden-print"
+                },
+                {
+                    text: "L/C Type",
+                    value: "lc_type_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12",
+                    // class:"hidden-print"
+                },
+                {
+                    text: "Supplier Period",
+                    value: "supplier_period",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12",
+                    // class:"hidden-print"
+                },
+                {
+                    text: "BBK Ref. No.",
+                    value: "bbk_reference_no",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12",
+                    // class:"hidden-print"
+                },
+                {
+                    text: "Close Date",
+                    value: "close_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12",
+                    // class:"hidden-print"
+                },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    // width: "20%",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                    class:"hidden-print font12"
+                },
+            ],
         };
     },
     props: ['attributes'],
@@ -413,14 +666,36 @@ export default {
 
     },
     created() {
-        //this.tableData = this.teams;
+        this.tableData = this.attributes.btb_master;
         this.amend_currencies = this.attributes.currencies;
     },
     computed: {
+        filteredData() {
+            let conditions = [];
 
+            if (this.filterLCNumberInput) {
+                conditions.push(this.filterLCNumber);
+            }
+
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                return conditions.every((condition) => {
+                    return condition(data);
+                });
+                });
+            }
+
+            return this.tableData;
+        },
     },
 
     methods: {
+
+        filterLCNumber(item) {
+            return item.lc_number
+                ?.toLowerCase()
+                .includes(this.filterLCNumberInput.toLowerCase());
+        },
 
         addBTB(){
 
@@ -470,6 +745,7 @@ export default {
                 this.fields.lc_type_id = this.attributes.lc_types[0].id;
             }
             this.amend_index = 0;
+            this. errors={};
         },
 
 
@@ -486,21 +762,7 @@ export default {
             }
         },
 
-        deleteConfirm(){
-            try{
-                // axios.delete('/merch/setup/team/'+this.fields.id)
-                // .then(response => {
-                //         if(response.data.status === 'success'){
-                //             var k = this.fields.index;
-                //             this.filteredData.splice(k, 1);
-                //             this.dialogDelete = false;
-                //         }
-                //         $.notify(response.data.msg, response.data.status);
-                //     })
-            } catch (e){
-                console.log(e)
-            }
-        },
+        
         calculateTotalValue()
         {
             let sum_value = 0;
@@ -625,7 +887,9 @@ export default {
             .then(res => {
                 if(res.data.status === true)
                 {
-                    
+                    this.filteredData.unshift(res.data.value);
+                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
+                    this.dialog=false;
                 }else{
                     this.errors = res.data.errors;
                 }
@@ -633,12 +897,43 @@ export default {
             .catch(err=>{
                 console.log(err);
             });
-        }
+        },
+        editBTB()
+        {
+
+        },
+        viewBTB()
+        {
+
+        },
+
+        deleteBTB(data, k){
+            this.dialogDelete = true
+            this.fields.id = data.id;
+            this.fields.lc_number = data.lc_number;
+            this.fields.index = k;
+        },
+        deleteConfirm(){
+            try{
+                axios.delete('btb/delete/'+this.fields.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            var k = this.fields.index;
+                            this.filteredData.splice(k, 1);
+                            this.dialogDelete = false;
+                        }
+                        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
     }
 };
 </script>
 
 <style scoped>
+.report-header{display: none;}
 .wd100{width: 100px !important;}
 .form-control{
     height: 40px !important;
@@ -693,5 +988,18 @@ export default {
 .cancel_section{border: 1px solid #eee;}
 .cursor-pointer{
     cursor: pointer;
+}
+.font12{
+    font-size: 12px !important;
+}
+.v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
+.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
+.v-data-table > .v-data-table__wrapper > table > thead > tr > td{
+    font-size: 12px !important;
+}
+.delete_title{
+    width: 400px;
+    margin: 0 auto;
+    font-weight: bold;
 }
 </style>

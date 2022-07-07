@@ -2404,7 +2404,7 @@ class StyleController extends Controller
     public function getStyleProfileTest($styleId = null)
     {
 
-$id_on=$styleId;
+        $id_on=$styleId;
         $stylebom_id = $styleId;
         $style = DB::table("mr_style AS s")
             ->select(
@@ -2577,14 +2577,24 @@ $id_on=$styleId;
                 "s.stl_status",
                 "s.techpack", "s.costing_status"
             )
-            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id");
-        if (!auth()->user()->hasRole('Super Admin')) {
-            if (!login_user_team()->isEmpty()) {
-                $style->whereIn('s.mr_team_id', login_user_team());
-            } else {
-                $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
+            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
+            ->whereIn('b.b_id', auth()->user()->buyer_permissions());
+
+            if (!auth()->user()->hasRole('Super Admin')) {
+                // if (!login_user_team()->isEmpty()) {
+                //     $style->whereIn('s.mr_team_id', login_user_team());
+                // } else {
+                //     $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
+                // }
+
+                    if(!login_user_team()->isEmpty())
+                {
+                    $style->where(function ($q) {
+                        $q->whereIn('s.mr_team_id',login_user_team())
+                            ->orWhere('s.mr_team_id', null);
+                    });
+                }
             }
-        }
 
         // ->whereIn('b.b_id', auth()->user()->buyer_permissions())
         $style = $style->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")

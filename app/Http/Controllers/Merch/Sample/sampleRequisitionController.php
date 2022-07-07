@@ -240,6 +240,13 @@ class sampleRequisitionController extends Controller
             });
             return DataTables::of($data)
                 ->addIndexColumn()
+                ->editColumn('smp_id', function ($data) {
+                    $class='spl_req_history';
+                    return '<a   class="text-dark '.$class.'"
+                    data-splid="' . $data->req_id . '"
+
+                    >' . $data->smp_id . '</a>';
+                })
                 ->editColumn('style', function ($data) {
                     $class='splTrack';
                     if($data->tracking_status==1){
@@ -288,7 +295,7 @@ class sampleRequisitionController extends Controller
                         </div></center>";
                     return $return;
                 })
-                ->rawcolumns(['action', 'style'])
+                ->rawcolumns(['action', 'style','smp_id'])
                 ->make(true);
         }
     }
@@ -996,5 +1003,68 @@ class sampleRequisitionController extends Controller
                 $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
             }
         }
+    }
+    public function getSplReqHistory(Request $request){
+        $data = [];
+        $getSample = DB::table('mr_sample_requisition as a')
+            ->join('mr_buyer as b','a.buyer','b.b_id')
+            ->leftJoin('mr_sample_type as c','a.sample_type','c.sample_id')
+            ->join('mr_style as d','a.style','d.stl_id')
+            ->join('mr_product_type as e','a.product_type','e.prd_type_id')
+            ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
+            ->where('a.req_id',$request->splid)
+            ->where('a.tracking_status',1)
+            ->where('a.deleted_at',null)
+            ->orderBy('a.req_id','desc')
+            ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','c.sample_name as sample_type','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status','a.sample_types as types')
+            ->get();
+        $development_data = DB::table('mr_sample_tracking_development_status_history')
+        ->where('req_id',$request->splid)
+        ->get();
+        $development_data = collect($development_data);
+
+        $bulk_data = DB::table('mr_sample_tracking_bulk_status_history as a')
+            ->leftJoin('mr_sample_type as b','a.sample_id','b.sample_id')
+            ->where('req_id',$request->splid)
+            ->select('a.*','b.sample_name')
+            ->get();
+        $bulk_data = collect($bulk_data);
+
+        $getSample->map(function ($q, $key) use($bulk_data,$development_data) {
+            $p=[];
+            $q->types=$q->types??'1';
+            if($q->types =='2' || $q->types =='3'){
+                $material_status= 'Material Status';
+                $production_status = 'Production Status';
+                $dispatch_buyer='Dispatch to Buyer';
+                $send_test='Send to Test';
+                $test_status='Test Status';
+                $buyer_status='Buyer Status';
+                $p[$material_status]= $development_data->where('req_id',$q->req_id)->where('role',1)??null;
+                $p[$production_status]= $development_data->where('req_id',$q->req_id)->where('role',2)??null;
+                $p[$dispatch_buyer]= $development_data->where('req_id',$q->req_id)->where('role',3)??null;
+                $p[$send_test]= $development_data->where('req_id',$q->req_id)->where('role',4)??null;
+                $p[$test_status]= $development_data->where('req_id',$q->req_id)->where('role',5)??null;
+                $p[$buyer_status]= $development_data->where('req_id',$q->req_id)->where('role',6)??null;
+            }
+            if($q->types =='1' || $q->types =='3'){
+                $bulk_o=$bulk_data->where('req_id',$q->req_id)->where('role',2)->groupBy('sample_name')??null;
+                $production_status = 'Production Status';
+                $p[$production_status]=$bulk_data->where('req_id',$q->req_id)->where('role',1)??null;
+                if(isset($bulk_o)){
+                    foreach($bulk_o as $key=>$item){
+                        $p[$key]=$item;
+                    }
+                }
+            }
+            $q->sample=collect($p);
+            return $q;
+        });
+        $data=$getSample;
+
+        $html = view('merch.reports.sample_table', compact('data'))->render();
+
+        return  $html;
+
     }
 }

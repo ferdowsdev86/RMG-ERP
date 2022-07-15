@@ -37,7 +37,8 @@ class ReportBuilderController extends Controller
         $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
                                     return collect($buyer)->only(['b_id', 'b_name']);
                                 })->values();
-        // $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
+        $data['brands']         = Brand::select('br_id', 'br_name')->get();
+        // dd( $data['brands'] );
         $data['product_types']  = DB::table('mr_product_type')->select('prd_type_id','prd_type_name')->get();
         $data['garment_types']  = DB::table('mr_garment_type')->select('gmt_id','gmt_name')->get();
         $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
@@ -209,6 +210,12 @@ class ReportBuilderController extends Controller
                     $input['order'] = DB::table('mr_order_entry')->where('order_id', $input['order'])->value('order_code');
                 }
             }
+            if($input['report_type'] = 'shipment_schedule')
+            {
+                if (isset($input['brand'])) {
+                    $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
+                }
+            }
 
             $getData = $this->getFilterAll($input, $data);
             // Filter Report Data According To Search Parameters
@@ -244,7 +251,7 @@ class ReportBuilderController extends Controller
                         $result['to_date']   = date('Y-m-d', strtotime($input['to_date']));
                     }
                 }
-                
+
             }
 
             // dd(count($result['total_order']));
@@ -316,7 +323,7 @@ class ReportBuilderController extends Controller
             if ($input['report_type'] == 'style_details') {
                 $collection = collect($collection)->whereIn('br_id', $input['brand']);
             }
-            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 $collection = collect($collection)->whereIn('brand', $input['brand']);
             }
         }
@@ -503,6 +510,7 @@ class ReportBuilderController extends Controller
                         return strtolower($item->unit) == strtolower($input['global_search']) ||
                         strtolower($item->order_no) == strtolower($input['global_search']) ||
                         strtolower($item->buyer) == strtolower($input['global_search']) ||
+                        strtolower($item->brand) == strtolower($input['global_search']) ||
                         strtolower($item->buyer_style) == strtolower($input['global_search']) ||
                         strtolower($item->po_no) == strtolower($input['global_search']) ||
                         $item->po_qty == $input['global_search'] ||
@@ -714,8 +722,8 @@ class ReportBuilderController extends Controller
                             ->orderBy('a.mon', 'desc')
                             ->orderBy('a.yr', 'desc')
                             ->get();
-        
-        
+
+
 
         // $monthlyOracleOrders = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('order_no')->all();
         $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
@@ -726,7 +734,7 @@ class ReportBuilderController extends Controller
             $q->file_no = $oracleOrdersFile[$q->order_id]??'';
             return $q;
         });
-       
+
 
         $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
         // dd(collect($erpOrders)->count(),collect($MonthlyOracleOrders)->count(),$monthlyOrder->count());
@@ -834,8 +842,8 @@ class ReportBuilderController extends Controller
             ->get())->all();
         $orderId = collect($monthlyOrder)->pluck('order_id');
 
-        
-        
+
+
         $oracleOrders = collect($MonthlyOracleOrders)->whereNull('erp_id')->all(); // collect oracle orders onle
         $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no','erp_id')->all();
 
@@ -848,7 +856,7 @@ class ReportBuilderController extends Controller
         $mbmorderId = collect($MonthlyOracleOrders)->pluck('order_no');
 
         $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->toArray();
-        
+
 
         $styleFob = DB::table('mr_stl_bom_other_costing')
             ->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
@@ -878,9 +886,9 @@ class ReportBuilderController extends Controller
             ->select('po_code as id','mbm_order', 'po_nbr as po_no', 'qty as po_qty', 'po_gdd as po_ex_fty', DB::raw('null as clr_name'))
             ->whereIn('mbm_order', $mbmorderId)
             ->get()->groupBy('mbm_order');
-            
+
         $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
-        
+
         $input = $request->all();
         if(isset($input['po_no']) && $input['po_no'] != '')
         {
@@ -901,7 +909,7 @@ class ReportBuilderController extends Controller
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
             $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
-            
+
             $q->poList = $poList[$q->order_no] ?? [];
             if (count($q->poList) > 0) {
                 $q->total_po = collect($q->poList)->sum('po_qty');
@@ -947,6 +955,7 @@ class ReportBuilderController extends Controller
         'po.country',
         'po.qty as po_qty',
         DB::raw('null as color_name'),
+        DB::raw('null as brand'),
         'po.qty as color_qty',
         DB::raw("to_char(o.gdd,'yyyy-mm-dd') as final_inspection_date"),
         DB::raw("to_char(o.gdd + NUMTODSINTERVAL('1','DAY'),'yyyy-mm-dd') as tod"),
@@ -973,6 +982,7 @@ class ReportBuilderController extends Controller
                 'cnt.cnt_name as country',
                 'a.po_qty',
                 'mc.clr_name as color_name',
+                'f.br_name as brand',
                 'a.po_qty as color_qty',
                 'b.order_delivery_date as final_inspection_date',
                 DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
@@ -1105,9 +1115,9 @@ class ReportBuilderController extends Controller
         foreach ($period as $dt) {
             $capacity_months[] = $dt->format("m");
         }
-        
+
         $capacity_year = date('Y');
-        
+
         $mornthYear1 = collect(DB::connection('oracle')->table('mbm_order as a')
                         ->select(
                             DB::raw("CASE WHEN a.company = 'CEG' THEN 'CEIL'
@@ -1233,7 +1243,7 @@ class ReportBuilderController extends Controller
                         });
                         return collect($mdata)->sum('o_qty') > 0 ? $mdata : null;
                      })->filter();
-                    
+
             });
         // dd($mornthbyr);
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
@@ -1255,7 +1265,7 @@ class ReportBuilderController extends Controller
                         ];
                     });
             });
-        
+
         $byrTotal = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($p)->groupBy('b_name', true)
@@ -1270,7 +1280,7 @@ class ReportBuilderController extends Controller
             ->select('b.hr_unit_short_name', 'a.quantity')
             ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
             ->get();
-        
+
         $factory_capacity = collect(DB::table('factory_capacity as a')
         ->select('b.hr_unit_short_name', 'a.*',DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"))
         ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
@@ -1308,11 +1318,11 @@ class ReportBuilderController extends Controller
         $mb = [];
         $capUtilize = collect($byrmnthtot)
             ->map(function ($p, $b) use ($capacityReserv1) {
-               
+
                 $x = 0;
 
-                
-                
+
+
                 return collect($p)->map(function ($value,$key) use ($capacityReserv1, $x, $b) {
                 //    dd($key);
                 //     if ($x > 0) {
@@ -1335,17 +1345,17 @@ class ReportBuilderController extends Controller
                                 'capUtz' => 0
                             ];
                         }
-                        
+
                     } else {
                         $mb = [
                             'capUtz' => 0
                         ];
                     }
-                    
+
                     return $mb;
                 });
                 $x = $x + 1;
-                
+
             });
             // dd($capUtilize);
         $data['mornthbyr'] = $mornthbyr;
@@ -2191,10 +2201,10 @@ class ReportBuilderController extends Controller
                 foreach ($period as $dt) {
                     $months[] = $dt->format("M");
                 }
-                
+
                 $year = substr(date('Y'),2,2);
             }
-            
+
             $erpOrders = collect(DB::table('mr_order_entry as a')
                 ->select(
                     'e.hr_unit_short_name as unit',
@@ -2347,7 +2357,7 @@ class ReportBuilderController extends Controller
             $data->report = $report_data;
             $data->total_qty = $total_order_qty;
             $data->unit = $unit;
-            
+
             if(count($months) > 1)
             {
                 $data->month = collect($months)->first().'-'.collect($months)->last();

@@ -396,7 +396,6 @@ class BOMController extends Controller
                         ->get()
                         ->groupBy('mcat_id', true)
                         ->toArray();
-///////////////
 
                     $data['getItemSupplier'] = array_column($data['getBom']->toArray(), 'mr_supplier_sup_id');
                     $data['getItemSup'] = array_unique($data['getItemSupplier']);
@@ -431,7 +430,6 @@ class BOMController extends Controller
                         ->get()
                         ->groupBy('mr_cat_item_id', true)
                         ->toArray();
-                    // return $getItemUom;
                     foreach ($data['getItems'] as $key => $item) {
                         if (isset($data['getItemUom'][$item->id])) {
                             $data['itemUom'] = collect($data['getItemUom'][$item->id])->pluck('text', 'id');

@@ -1580,7 +1580,6 @@ class OrderPoBookingController extends Controller
                 $q->whereIn('a.mr_team_id', login_user_team())
                     ->orWhere('a.mr_team_id', null);
             });
-            // $query->whereIn('mr_team_id',login_user_team());
         }
         $data = $data->get();
         return DataTables::of($data)

@@ -77,14 +77,14 @@
                     data-placement="bottom" title="Create Booking" style="font-size:17px; "></a></li> --}}
                 <li class="top-nav-btn">
                     <div class="input-group">
-                        {{ Form::select('bookin_no', $bookingList, null, ['placeholder'=>'Booking Number',
-                        'id'=>'booking_no', 'class'=> 'select2-selection-custom', 'id'=>'booking_no']) }}
+                        {{-- {{ Form::select('bookin_no', $bookingList, null, ['placeholder'=>'Booking Number',
+                        'id'=>'booking_no', 'class'=> 'select2-selection-custom', 'id'=>'booking_no']) }} --}}
 
                         <div class="input-group-append">
-                            <button class="btn btn-info fa fa-eye" id="booking_view" type="button" style="font-size:14px;"
+                            {{-- <button class="btn btn-info fa fa-eye" id="booking_view" type="button" style="font-size:14px;"
                                 data-toggle="tooltip" data-placement="bottom" title="View"></button>
                             <button class="btn btn-success fa fa-pencil" id="booking_edit" type="button" style="font-size:14px;"
-                                data-toggle="tooltip" data-placement="bottom" title="Edit"></button>
+                                data-toggle="tooltip" data-placement="bottom" title="Edit"></button> --}}
                             <a type="button" class="btn btn-primary las la-plus"
                                 href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
                                 data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
@@ -114,6 +114,7 @@
                                 <th>Supplier</th>
                                 <th>Booking <br>Quantity</th>
                                 <th>Delivery Date</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -212,7 +213,13 @@
                 { data: 'booking_qty', name: 'booking_qty' },
                 // { data: 'booking_unit_price', name: 'booking_unit_price' },
                 // { data: 'booking_value', name: 'booking_value' },
-                { data: 'order_delivery_date', name: 'order_delivery_date' }
+                { data: 'order_delivery_date', name: 'order_delivery_date' },
+                {
+                    data: 'action',
+                    name: 'action',
+                    orderable: false,
+                    searchable: false
+                }
             ],
             initComplete: function () {
                 var api =  this.api();

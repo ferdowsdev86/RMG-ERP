@@ -1,6 +1,11 @@
 <template>
     <div class="panel panel-info">
         <div class="panel-body">
+            <input
+                type="hidden"
+                v-model="inputField.import_code"
+                autocomplete="off"
+            />
             <div class="row">
                 <div class="col-sm-5">
                     <div class="row">
@@ -14,6 +19,7 @@
                                     :options="resultData.countryList"
                                     label="cnt_name"
                                     :reduce="(cnt_name) => cnt_name.cnt_id"
+                                    @input="getCountryWisePortData"
                                     placeholder="Choose Country..."
                                 ></v-select>
 
@@ -24,10 +30,25 @@
                             >
                                 <v-select
                                     class="select-data"
+                                    v-model="inputField.port"
+                                    :options="port_list"
+                                    label="port_name"
+                                    :reduce="(port_name) => port_name.id"
+                                    placeholder="Choose Port..."
+                                ></v-select>
+
+                                <label for="port"> Port </label>
+                            </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
                                     v-model="inputField.bank"
                                     :options="resultData.bankList"
                                     label="bank_name"
                                     :reduce="(bank_name) => bank_name.id"
+                                    @input="getBankWiseBtbData"
                                     placeholder="Choose Bank..."
                                 ></v-select>
 
@@ -50,12 +71,15 @@
                             >
                                 <v-select
                                     class="select-data"
-                                    v-model="inputField.freight"
-                                    :options="['Collected', 'Prepaid']"
-                                    placeholder="Choose Freight..."
+                                    v-model="inputField.ilc_nbr"
+                                    :options="btb_list"
+                                    label="lc_number"
+                                    :reduce="(lc_number) => lc_number.id"
+                                    @input="setIlcWiseBtbInfo"
+                                    placeholder="Choose ILC Nbr..."
                                 ></v-select>
 
-                                <label for="freight"> Freight </label>
+                                <label for="ilc_nbr"> ILC Nbr </label>
                             </div>
                             <div
                                 class="form-group has-required has-float-label"
@@ -64,6 +88,11 @@
                                     class="select-data"
                                     v-model="inputField.ship_mode"
                                     :options="resultData.ship_mode"
+                                    label="shipping_mode_name"
+                                    :reduce="
+                                        (shipping_mode_name) =>
+                                            shipping_mode_name.id
+                                    "
                                     placeholder="Choose Ship Mode..."
                                 ></v-select>
 
@@ -72,6 +101,28 @@
                             <div
                                 class="form-group has-required has-float-label"
                             >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.ship_co"
+                                    :options="resultData.shipping_company"
+                                    label="short_name"
+                                    :reduce="(short_name) => short_name.id"
+                                    placeholder="Choose Ship. Co..."
+                                ></v-select>
+                                <label for="ship_co">Ship. Co.</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.freight"
+                                    :options="['Collected', 'Prepaid']"
+                                    placeholder="Choose Freight..."
+                                ></v-select>
+
+                                <label for="freight"> Freight </label>
+                            </div>
+
+                            <div class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.fcl"
@@ -86,9 +137,9 @@
 
                                 <label for="fcl">FCL</label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                        </div>
+                        <div class="col-6 pl-1">
+                            <div class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.doc_type"
@@ -98,9 +149,7 @@
 
                                 <label for="doc_type">Doc Type </label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="date"
                                     v-model="inputField.rcv_date"
@@ -110,24 +159,7 @@
                                 />
                                 <label for="rcv_date">Doc Rcv. Date :</label>
                             </div>
-                        </div>
-                        <div class="col-6 pl-1">
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <input
-                                    type="text"
-                                    id="ship_co"
-                                    v-model="inputField.ship_co"
-                                    class="form-control"
-                                    autocomplete="off"
-                                    placeholder="Enter Ship. Co."
-                                />
-                                <label for="ship_co">Ship. Co.</label>
-                            </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="text"
                                     id="doc_no"
@@ -138,9 +170,7 @@
                                 />
                                 <label for="doc_no">Tr.&nbsp;Doc No.</label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="date"
                                     v-model="inputField.transport_doc_date"
@@ -153,9 +183,7 @@
 
                             <div class="row my-0">
                                 <div class="col py-0 pr-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="number"
                                             v-model="inputField.weight"
@@ -167,9 +195,7 @@
                                     </div>
                                 </div>
                                 <div class="col py-0 pl-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="number"
                                             v-model="inputField.cbm"
@@ -183,9 +209,7 @@
                             </div>
                             <div class="row my-0">
                                 <div class="col py-0 pr-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="text"
                                             v-model="inputField.plog"
@@ -196,9 +220,7 @@
                                     </div>
                                 </div>
                                 <div class="col py-0 pl-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="number"
                                             v-model="inputField.res_no"
@@ -212,9 +234,7 @@
 
                             <div class="row my-0">
                                 <div class="col py-0 pr-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="number"
                                             v-model="inputField.fab_qty"
@@ -225,9 +245,7 @@
                                     </div>
                                 </div>
                                 <div class="col py-0 pl-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="number"
                                             v-model="inputField.value"
@@ -240,9 +258,7 @@
                             </div>
                             <div class="row my-0">
                                 <div class="col py-0 pr-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="text"
                                             v-model="inputField.voyage_no"
@@ -253,9 +269,7 @@
                                     </div>
                                 </div>
                                 <div class="col py-0 pl-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="text"
                                             v-model="inputField.rmks"
@@ -280,9 +294,7 @@
                 <div class="col-sm-7">
                     <div class="row">
                         <div class="col-sm-4">
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.item"
@@ -296,17 +308,7 @@
                         <div class="col-sm-4">
                             <div class="row">
                                 <div class="col pr-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <!-- <v-select
-                                            class="select-data"
-                                            v-model="inputField.file"
-                                            :options="resultData.fileList"
-                                            label="file_no"
-                                            :reduce="(file_no) => file_no.file_id"
-                                            placeholder="Choose File..."
-                                        ></v-select> -->
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="text"
                                             v-model="inputField.file"
@@ -319,22 +321,7 @@
                                     </div>
                                 </div>
                                 <div class="col pl-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <!-- <v-select
-                                            class="select-data"
-                                                v-model="inputField.unit"
-                                                :options="
-                                                    Object.values(resultData.unit)
-                                                "
-                                                label="hr_unit_short_name"
-                                                :reduce="
-                                                    (hr_unit_short_name) =>
-                                                        hr_unit_short_name.hr_unit_id
-                                                "
-                                                placeholder="Choose Unit..."
-                                            ></v-select> -->
+                                    <div class="form-group has-float-label">
                                         <input
                                             type="text"
                                             v-model="inputField.unit"
@@ -349,35 +336,15 @@
                         </div>
 
                         <div class="col-sm-4">
-                            <div class="row">
-                                <div class="col pr-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <input
-                                            type="text"
-                                            v-model="inputField.supplier"
-                                            class="form-control"
-                                            autocomplete="off"
-                                            readonly="readonly"
-                                        />
-                                        <label for="supplier">Supplier</label>
-                                    </div>
-                                </div>
-                                <div class="col pl-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <input
-                                            type="text"
-                                            v-model="inputField.ilc_nbr"
-                                            class="form-control"
-                                            autocomplete="off"
-                                            readonly="readonly"
-                                        />
-                                        <label for="ilc_nbr">ILC Nbr.</label>
-                                    </div>
-                                </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.supplier"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                />
+                                <label for="supplier">Supplier</label>
                             </div>
                         </div>
                     </div>
@@ -449,14 +416,6 @@
                                         />
                                     </td>
                                     <td>
-                                        <!-- <input
-                                            type="text"
-                                            v-model="pi_data.pi_no"
-                                            class="form-control"
-                                            autocomplete="off"
-                                            style="width: 50px"
-                                        /> -->
-
                                         <vue-autosuggest
                                             v-model="pi_data.pi_no"
                                             :suggestions="filteredOptions"
@@ -470,7 +429,7 @@
                                             :input-props="{
                                                 id: 'autosuggest__input',
                                                 class: 'form-control',
-                                                style: 'width: auto;',
+                                                style: 'width: 80px;',
                                             }"
                                         >
                                             <div
@@ -495,7 +454,12 @@
                                         {{ pi_data.mbm_order }}
                                     </td>
 
-                                    <td style="background: #089eae">
+                                    <td
+                                        style="
+                                            background: #089eae;
+                                            white-space: nowrap;
+                                        "
+                                    >
                                         {{ pi_data.p_date }}
                                     </td>
                                     <td style="background: #089eae">
@@ -503,21 +467,27 @@
                                     </td>
                                     <td>
                                         <input
-                                            type="text"
+                                            type="number"
                                             v-model="pi_data.f_qty"
                                             class="form-control"
                                             autocomplete="off"
-                                            style="width: 50px"
+                                            style="width: 70px"
                                         />
                                     </td>
                                     <td>
-                                        <input
-                                            type="text"
+                                        <v-select
+                                            class="select-data"
                                             v-model="pi_data.unit"
-                                            class="form-control"
-                                            autocomplete="off"
-                                            style="width: 50px"
-                                        />
+                                            :options="
+                                                Object.values(resultData.unit)
+                                            "
+                                            label="hr_unit_short_name"
+                                            :reduce="
+                                                (hr_unit_short_name) =>
+                                                    hr_unit_short_name.hr_unit_id
+                                            "
+                                            placeholder="Choose Unit..."
+                                        ></v-select>
                                     </td>
                                     <td style="background: #089eae">
                                         {{ pi_data.byrRef1 }}
@@ -527,20 +497,20 @@
                                     </td>
                                     <td>
                                         <input
-                                            type="text"
+                                            type="number"
                                             v-model="pi_data.value"
                                             class="form-control"
                                             autocomplete="off"
-                                            style="width: 50px"
+                                            style="width: 70px"
                                         />
                                     </td>
                                     <td>
                                         <input
-                                            type="text"
+                                            type="number"
                                             v-model="pi_data.u_price"
                                             class="form-control"
                                             autocomplete="off"
-                                            style="width: 50px"
+                                            style="width: 70px"
                                         />
                                     </td>
                                 </tr>
@@ -698,7 +668,11 @@
             <div class="row my-0">
                 <div class="col-sm-12 py-0">
                     <div class="submit-invoice invoice-save-btn pull-right">
-                        <button type="button" class="btn btn-outline-success">
+                        <button
+                            type="button"
+                            class="btn btn-outline-success"
+                            @click="save"
+                        >
                             <i class="fa fa-save"></i> Save
                         </button>
                     </div>
@@ -718,9 +692,7 @@
 
                     <v-card-text class="card-padding">
                         <v-container>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.container1"
@@ -731,9 +703,7 @@
                                 />
                                 <label for="container1">Container 1</label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.container2"
@@ -744,9 +714,7 @@
                                 />
                                 <label for="container2">Container 2</label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.container3"
@@ -757,9 +725,7 @@
                                 />
                                 <label for="container3">Container 3</label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.mother_vessel"
@@ -770,9 +736,7 @@
 
                                 <label for="mother_vessel">Mother Vessel</label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.mother_vessel1"
@@ -816,7 +780,10 @@ export default {
         return {
             dialog: false,
             resultData: [],
+            port_list: [],
+            btb_list: [],
             inputField: {
+                import_code: "",
                 pi: [
                     {
                         inv_no: "",
@@ -857,11 +824,10 @@ export default {
 
     props: ["data"],
 
-    mounted() {
-        // console.log('hi');
-    },
+    mounted() {},
     created() {
         this.resultData = this.data;
+        this.inputField.import_code = this.resultData.importCode;
     },
     computed: {
         filteredOptions() {
@@ -881,7 +847,27 @@ export default {
     methods: {
         clickHandler(item) {
             // event fired when clicking on the input
-            // console.log(item, "click");
+            if (typeof this.inputField.ilc_nbr == "undefined") {
+                $.notify("Please select ILC Nbr. First!", "error");
+            } else {
+                axios
+                    .get(
+                        "/commercial/import/local_chalan/getPiDataAtSuggestions",
+                        {
+                            params: {
+                                // pi_no: text,
+                                btb_id: this.inputField.ilc_nbr,
+                            },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.suggestions.data = response.data.value;
+                        } else {
+                            this.suggestions.data = [];
+                        }
+                    });
+            }
         },
         onSelected(pi_data) {
             this.selected = true;
@@ -896,13 +882,11 @@ export default {
                         pi_data.p_date = val.pi_date;
                         pi_data.color = val.clr_name;
                         pi_data.f_qty = val.f_qty;
-                        pi_data.unit = val.hr_unit_short_name;
+                        pi_data.unit = val.unit_id ? parseInt(val.unit_id) : "";
                         pi_data.byrRef1 = val.byr_ref1;
                         pi_data.byrRef2 = val.byr_ref2;
                         pi_data.value = val.value;
                         pi_data.u_price = val.u_price;
-
-                        console.log(val, "loop_if", pi_data);
                     } else {
                         this.inputField.pi.push({
                             inv_no: "",
@@ -913,7 +897,7 @@ export default {
                             p_date: val.pi_date,
                             color: val.clr_name,
                             f_qty: val.f_qty,
-                            unit: val.hr_unit_short_name,
+                            unit: val.unit_id ? parseInt(val.unit_id) : "",
                             byrRef1: val.byr_ref1,
                             byrRef2: val.byr_ref2,
                             value: val.value,
@@ -927,24 +911,27 @@ export default {
         onInputChange(text) {
             // event fired when the input changes
             text = text.trim();
-            if (text.length !== 0) {
-                axios
-                    .get(
-                        "/commercial/import/local_chalan/getPiDataAtSuggestions",
-                        {
-                            params: { pi_no: text },
-                        }
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.suggestions.data = response.data.value;
-                        } else {
-                            this.suggestions.data = [];
-                        }
-                    });
-            } else {
-                this.suggestions.data = [];
-            }
+            // if (text.length !== 0) {
+            //     axios
+            //         .get(
+            //             "/commercial/import/local_chalan/getPiDataAtSuggestions",
+            //             {
+            //                 params: {
+            //                     pi_no: text,
+            //                     btb_id: this.inputField.ilc_nbr,
+            //                 },
+            //             }
+            //         )
+            //         .then((response) => {
+            //             if (response.data.type === "success") {
+            //                 this.suggestions.data = response.data.value;
+            //             } else {
+            //                 this.suggestions.data = [];
+            //             }
+            //         });
+            // } else {
+            //     this.suggestions.data = [];
+            // }
             this.query = text;
         },
         /**
@@ -976,11 +963,83 @@ export default {
                     u_price: "",
                 });
             }
-            this.selected=false;
+            this.selected = false;
         },
         removePiRow(index) {
             if (this.inputField.pi.length !== 1) {
                 this.inputField.pi.splice(index, 1);
+            }
+        },
+        getCountryWisePortData() {
+            if (this.inputField.country) {
+                axios
+                    .get(
+                        "/commercial/import/local_chalan/getCountryWisePortData",
+                        {
+                            params: { cnt_id: this.inputField.country },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            if (response.data.value.length == 0) {
+                                $.notify(
+                                    "This country has no port information!",
+                                    "error"
+                                );
+                            }
+                            this.port_list = response.data.value;
+                        }
+                    });
+            }
+        },
+        getBankWiseBtbData() {
+            if (this.inputField.bank) {
+                axios
+                    .get("/commercial/import/local_chalan/getBankWiseBtbData", {
+                        params: { bank_id: this.inputField.bank },
+                    })
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            if (response.data.value.length == 0) {
+                                $.notify(
+                                    "This Bank has no ILC information!",
+                                    "error"
+                                );
+                            }
+                            this.btb_list = response.data.value;
+                        }
+                    });
+            }
+        },
+        setIlcWiseBtbInfo() {
+            if (this.inputField.ilc_nbr) {
+                this.btb_list.forEach((val) => {
+                    if (val.id == this.inputField.ilc_nbr) {
+                        this.inputField.supplier = val.sup_name;
+                        this.inputField.unit = val.hr_unit_short_name;
+                        this.inputField.file = val.file_no;
+                        this.inputField.item = val.item_name;
+                    }
+                });
+            }
+        },
+
+        save() {
+            try {
+                axios
+                    .post(
+                        "/commercial/import/local_chalan/store",
+                        this.inputField
+                    )
+                    .then(function (response) {
+                        //    console.log(response.data);
+                        if (response.data.type === "success") {
+                        }
+
+                        $.notify(response.data.message, response.data.type);
+                    });
+            } catch (e) {
+                console.log(e);
             }
         },
 
@@ -1012,6 +1071,10 @@ export default {
 };
 </script>
 <style>
+.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {
+    width: 95px;
+}
+
 .select-data .vs__selected-options {
     white-space: nowrap;
     flex-wrap: nowrap;

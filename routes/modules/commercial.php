@@ -55,6 +55,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('file_list/{search_text}', 'BTBController@file_list');
 		Route::get('file_information/{file_id}', 'BTBController@file_information');
 		Route::post('store', 'BTBController@store');
+		Route::delete('delete/{id}', 'BTBController@destroy');
 	});
 	// Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
 
@@ -113,6 +114,8 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('edit/{id}', 'ChalanController@editForm');
 		Route::post('edit/{id}', 'ChalanController@updateData');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
+		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
+		Route::get('getBankWiseBtbData', 'ChalanController@getBankWiseBtbData');
 	});
 
 

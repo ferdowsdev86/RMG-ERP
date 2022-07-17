@@ -18,6 +18,7 @@ use App\Packages\QueryExtra\QueryExtra;
 use DB;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use stdClass;
 use Yajra\DataTables\DataTables;
 
 class BOMController extends Controller
@@ -350,7 +351,7 @@ class BOMController extends Controller
 
             //style bom information
 
-            $data['styleCatMcats'] = DB::table("mr_stl_bom_n_costing")
+            $data['styleCatMcats1'] = DB::table("mr_stl_bom_n_costing")
                 ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
                 ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
                 ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
@@ -361,6 +362,32 @@ class BOMController extends Controller
                 ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
                 ->get()
                 ->groupBy('mcat_name');
+
+            $data['styleCatMcats'] = DB::table("mr_stl_bom_n_costing")
+                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
+                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
+                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
+                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
+                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
+                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
+                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
+                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
+                ->get()
+                ->groupBy('mcat_name')->map(function ($q) {
+
+                $category = new stdClass;
+                $category->categories = collect($q)->groupBy('item_name')->map(function ($i) {
+                    $item = new stdClass;
+                    $item->items = collect($i);
+                    $item->itemRowSpan = collect($i)->count();
+                    return $item;
+                })->all();
+                $category->catRowSpan = collect($q)->count();
+                return $category;
+
+            });
+
+            // dd($data['styleCatMcats'], $data['styleCatMcats1']);
 
             $data['styleCatMcatFabs'] = DB::table("mr_stl_bom_n_costing")
                 ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')

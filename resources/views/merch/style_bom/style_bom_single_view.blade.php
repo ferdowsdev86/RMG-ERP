@@ -407,7 +407,7 @@
 
     .slide-image {
         max-width: 100%;
-        height: 126px;
+        height: 176px;
         width: 200px;
         object-fit: cover;
         border-radius: 0 !important;
@@ -658,13 +658,13 @@
                             <div class="panel panel-default printArea bomClass">
 
                                 <div class="panel-collapse " id="basicInfo" style="">
-                                    <div class=" table-responsive">
+                                    <div class=" ">
 
 
                                         <br>
 
-                                        <div class="widget-body" id="" style="border-radius:0; width: 100%;">
-                                            <table class="custom-font-table table table-bordered">
+                                        <div class="widget-body " id="" style="border-radius:0; width: 100%;" >
+                                            <table class="custom-font-table table table-bordered table-responsive">
                                                 <thead>
                                                     <tr>
                                                         <th>Main Category</th>
@@ -694,36 +694,50 @@
                                                                 found for this style</h4>
                                                         </td>
                                                     </tr>
-                                                    <?php }else{ ?>
+                                                    <?php }else{ 
+                                                        $catRowSpan = 0;
+                                                        $itemRowSpan = 0;
+                                                        
+                                                        ?>
 
                                                     @foreach ($styleCatMcats as $catwise)
-                                                    @foreach ($catwise as $styleCatMcat)
+                                                    
+                                                        @foreach ($catwise->categories as  $item)
+                                                        
+                                                            @foreach ($item->items as $key => $styleCatMcat)
 
-                                                    <tr>
-                                                        <td>{{ $styleCatMcat->mcat_name}}</td>
-                                                        <td>{{ $styleCatMcat->item_name}}</td>
+                                                            <tr>
+                                                                
+                                                                
+                                                                @if ($loop->parent->index == 0)
+                                                                <td rowspan="{{$catwise->catRowSpan}}">{{ $styleCatMcat->mcat_name}}</td>
+                                                                @endif
+                                                                @if ($loop->index == 0)
+                                                                <td rowspan="{{$item->itemRowSpan}}">{{ $styleCatMcat->item_name}}</td>
+                                                                @endif
+                                                                <td>{{$styleCatMcat->item_description}}</td>
+                                                                <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                <td width="80">{{ $styleCatMcat->clr_name}}</td>
+                                                                <td>{{ $styleCatMcat->size}}</td>
 
-                                                        <td>{{ $styleCatMcat->item_description}}</td>
-                                                        <td width="80">{{ $styleCatMcat->sup_name}}</td>
-                                                        <td width="80">{{ $styleCatMcat->art_name}}</td>
-                                                        <td width="80">{{ $styleCatMcat->clr_name}}</td>
-                                                        <td>{{ $styleCatMcat->size}}</td>
 
+                                                                <td>{{ $styleCatMcat->thread_brand}}</td>
 
-                                                        <td>{{ $styleCatMcat->thread_brand}}</td>
+                                                                <td width="80">{{ $styleCatMcat->uom}}</td>
+                                                                <td>{{ $styleCatMcat->consumption}}</td>
+                                                                <td>{{ $styleCatMcat->extra_percent}}</td>
+                                                                <td>
+                                                                    <?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?>
+                                                                </td>
 
-                                                        <td width="80">{{ $styleCatMcat->uom}}</td>
-                                                        <td>{{ $styleCatMcat->consumption}}</td>
-                                                        <td>{{ $styleCatMcat->extra_percent}}</td>
-                                                        <td>
-                                                            <?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?>
-                                                        </td>
-
-                                                        <td>
-                                                            <?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?>
-                                                        </td>
-                                                    </tr>
-                                                    @endforeach
+                                                                <td>
+                                                                    <?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?>
+                                                                </td>
+                                                            </tr>
+                                                                
+                                                            @endforeach
+                                                        @endforeach
                                                     @endforeach
                                                     <?php } ?>
                                                 </tbody>

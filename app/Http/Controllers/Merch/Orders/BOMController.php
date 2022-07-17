@@ -17,7 +17,7 @@ use App\Models\Merch\Style;
 use App\Models\Merch\StyleSpecialMachine;
 use App\Models\UOM;
 use App\Packages\QueryExtra\QueryExtra;
-use DB;
+use DB,stdClass;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\DataTables;
@@ -630,7 +630,7 @@ class BOMController extends Controller
 
                 // dd($excelVieworder);
 
-                $data['excelView'] = DB::table('mr_order_bom_costing_booking AS b')
+                $data['excelView1'] = DB::table('mr_order_bom_costing_booking AS b')
                     ->select('j.hr_unit_name', 'c.order_code', 'h.stl_no', 'g.b_name', 'e.item_name', 'f.art_name', 'd.sup_name', 'b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'c.order_qty', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.thread_brand', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.garments_qty', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),
                         DB::raw('(((consumption/100)*extra_percent)+consumption)*c.order_qty as required_qty'), 'b.sl', 'b.depends_on', 'b.order_id', 'b.stl_bom_id')
                     ->where('b.order_id', $id)
@@ -643,9 +643,38 @@ class BOMController extends Controller
                     ->leftJoin('hr_unit as j', 'j.hr_unit_id', 'c.unit_id')
                     ->orderBy('b.sl', 'asc')
                     ->get();
+
+                    $data['excelView'] = DB::table('mr_order_bom_costing_booking AS b')
+                    ->select('j.hr_unit_name', 'c.order_code', 'h.stl_no', 'g.b_name', 'e.item_name', 'f.art_name', 'd.sup_name', 'b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'c.order_qty', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.thread_brand', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.garments_qty', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),
+                        DB::raw('(((consumption/100)*extra_percent)+consumption)*c.order_qty as required_qty'), 'b.sl', 'b.depends_on', 'b.order_id', 'b.stl_bom_id')
+                    ->where('b.order_id', $id)
+                    ->leftJoin('mr_order_entry as c', 'c.order_id', 'b.order_id')
+                    ->leftJoin('mr_supplier as d', 'd.sup_id', 'b.mr_supplier_sup_id')
+                    ->leftJoin('mr_cat_item as e', 'e.id', 'b.mr_cat_item_id')
+                    ->leftJoin('mr_article as f', 'f.id', 'b.mr_article_id')
+                    ->leftJoin('mr_buyer as g', 'g.b_id', 'c.mr_buyer_b_id')
+                    ->leftJoin('mr_style as h', 'h.stl_id', 'b.mr_style_stl_id')
+                    ->leftJoin('hr_unit as j', 'j.hr_unit_id', 'c.unit_id')
+                    
+                    ->get()
+                    ->groupBy('mcat_id')->map(function ($q) {
+    
+                        $category = new stdClass;
+                        $category->categories = collect($q)->groupBy('item_name')->map(function ($i) {
+                            $item = new stdClass;
+                            $item->items = collect($i);
+                            $item->itemRowSpan = collect($i)->count();
+                            return $item;
+                        })->all();
+                        $category->catRowSpan = collect($q)->count();
+                        return $category;
+        
+                    });
+
+                    
                 // dd($data);
 
-                // dd($data['excelView'][0]);
+                // dd($data['excelView']);
                 /// For Order download
                 if ($request->export == 'excel') {
                     $filename = 'Order-Bom';

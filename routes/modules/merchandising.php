@@ -163,7 +163,7 @@ Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function
 	Route::get('/bom-list', 'BOMController@index');
 	Route::post("/bom-list-data", "BOMController@getListData");
 	Route::get('bom/{id}', 'BOMController@show');
-	Route::get('orderSingleview/{id}', 'BOMController@orderSingleview');
+	Route::get('orderSingleview/{id}', 'BOMController@orderSingleviewCopy');
 	Route::post('bom-ajax-store', 'BOMController@ajaxStore');
 
 

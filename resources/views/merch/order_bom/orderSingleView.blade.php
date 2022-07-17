@@ -512,11 +512,11 @@
                 </li>
                 <li class="active">Single View</li>
                 <li class="top-nav-btn">
-                    <a class="btn btn-sm btn-info hidden-print"
+                   {{--<a class="btn btn-sm btn-info hidden-print"
                         href="/merch/order/orderSingleview/{{$order_id}}?export=excel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Excel Download">
                         <i class="fa fa-file-excel-o"></i>
-                    </a>
+                    </a> --}} 
                     
                 </li>
             </ul>
@@ -670,38 +670,52 @@
                                                         </td>
                                                     </tr>                                                    
                                                     <?php }else{ ?>
+                                                        @foreach ($excelView as $catwise)
 
-                                                    @foreach ($excelView as $orderBomItem)
+                                                            @foreach ($catwise->categories as $item)
+
+                                                                @foreach ($item->items as $orderBomItem)
+                                                        
+
+                                                                <tr>
+                                                                    
+                                                                    @if ($loop->parent->index == 0)
+                                                                    <td rowspan="{{$catwise->catRowSpan}}">{{ $itemCategory[$orderBomItem->mcat_id]->mcat_name}}</td>
+                                                                    @endif
+                                                                    @if ($loop->index == 0)
+                                                                    <td rowspan="{{$item->itemRowSpan}}">{{ $orderBomItem->item_name}}</td>
+                                                                    @endif
+                                                                    
+                                                                    <td>{{ $orderBomItem->item_description}}</td>
+                                                                    <td width="80">{{ $orderBomItem->sup_name}}</td>
+                                                                    <td width="80">{{ $orderBomItem->art_name}}</td>
+                                                                    <td width="80">{{ isset($getColor[$orderBomItem->clr_id])?$getColor[$orderBomItem->clr_id]->text:''}}</td>
+                                                                    <td>{{ $orderBomItem->size}}</td>
+
+
+                                                                    <td>{{ $orderBomItem->thread_brand}}</td>
+
+                                                                    <td width="80">{{ $orderBomItem->uom}}</td>
+                                                                    <td>{{ $orderBomItem->consumption}}</td>
+                                                                    <td>{{ $orderBomItem->extra_percent}}</td>
+                                                                    <td>
+                                                                        {{number_format(((($orderBomItem->consumption * $orderBomItem->extra_percent) / 100)+$orderBomItem->consumption),4)}}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        {{$orderBomItem->garments_qty}}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{number_format($orderBomItem->required_qty,4)}}
+                                                                    </td>
+                                                                </tr>
+                                                                @endforeach
+                                                                
+                                                            @endforeach
+                                                            
+                                                        @endforeach
+
                                                     
-
-                                                    <tr>
-                                                        <td>{{ $itemCategory[$orderBomItem->mcat_id]->mcat_name}}</td>
-                                                        <td>{{ $orderBomItem->item_name}}</td>
-
-                                                        <td>{{ $orderBomItem->item_description}}</td>
-                                                        <td width="80">{{ $orderBomItem->sup_name}}</td>
-                                                        <td width="80">{{ $orderBomItem->art_name}}</td>
-                                                        <td width="80">{{ isset($getColor[$orderBomItem->clr_id])?$getColor[$orderBomItem->clr_id]->text:''}}</td>
-                                                        <td>{{ $orderBomItem->size}}</td>
-
-
-                                                        <td>{{ $orderBomItem->thread_brand}}</td>
-
-                                                        <td width="80">{{ $orderBomItem->uom}}</td>
-                                                        <td>{{ $orderBomItem->consumption}}</td>
-                                                        <td>{{ $orderBomItem->extra_percent}}</td>
-                                                        <td>
-                                                            {{number_format(((($orderBomItem->consumption * $orderBomItem->extra_percent) / 100)+$orderBomItem->consumption),4)}}
-                                                        </td>
-
-                                                        <td>
-                                                            {{$orderBomItem->garments_qty}}
-                                                        </td>
-                                                        <td>
-                                                            {{number_format($orderBomItem->required_qty,4)}}
-                                                        </td>
-                                                    </tr>
-                                                    @endforeach
                                                     
                                                     <?php } ?>
                                                 </tbody>

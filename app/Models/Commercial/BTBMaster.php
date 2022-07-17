@@ -2,6 +2,14 @@
 
 namespace App\Models\Commercial;
 
+use App\Models\Merch\McatItem;
+use App\Models\Merch\Supplier;
+use App\Models\Commercial\Bank;
+use App\Models\Commercial\CmFile;
+use App\Models\Commercial\LcType;
+use App\Models\Commercial\BTBChild;
+use App\Models\Commercial\FromDate;
+use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -17,6 +25,16 @@ class BTBMaster extends Model
         'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by'
 
     ];
+    protected $appends = ['interest_text'];
+
+    public function getInterestTextAttribute()
+    {
+        if($this->interest_type == 1){
+            return 'With Interest';
+        }else{
+            return 'Without Interest';
+        }
+    }
 
     public function btb_child()
     {
@@ -30,6 +48,31 @@ class BTBMaster extends Model
     public function has_btb_child()
     {
         return $this->hasMany(BTBChild::class,'btb_master_id','id');
+    }
+
+    public function file()
+    {
+        return $this->belongsTo(CmFile::class,'file_id','id');
+    }
+    public function bank()
+    {
+        return $this->belongsTo(Bank::class,'bank_id','id');
+    }
+    public function item()
+    {
+        return $this->belongsTo(McatItem::class,'mr_cat_item_id','id');
+    }
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class,'mr_supplier_id','sup_id');
+    }
+    public function from_date()
+    {
+        return $this->belongsTo(FromDate::class,'from_date_id','id');
+    }
+    public function lc_type()
+    {
+        return $this->belongsTo(LcType::class,'lc_type_id','id');
     }
 
     protected $dates = [

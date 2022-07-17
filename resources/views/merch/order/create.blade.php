@@ -220,30 +220,31 @@
 						    					<label for="stl-smv" > Style SMV </label>
 						    				</div>
 						    			</div>
-						    			<div class="col">
-						    				<div class="form-group has-required has-float-label">
-												<input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
-												<label for="month" >Order Year-Month </label>
-											</div>
-						    			</div>
+
 						    		</div>
 						    	</div>
 
 						    </div>
 						    <div class="row">
+                                <div class="col-sm-4">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
+                                        <label for="month" >Order Year-Month </label>
+                                    </div>
+                                </div>
 					    		<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label">
 								        <input type="date" class="form-control" id="pcd-date" name="pcd" placeholder="Enter Planned Cut Date" required="required" value="{{ date('Y-m-d') }}"autocomplete="off" />
 								        <label for="pcd-date" > PCD </label>
 								    </div>
 						    	</div>
-						    	<div class="col-sm-4">
+						    	<div class="col-sm-2">
 						    		<div class="form-group has-required has-float-label">
 								        <input type="date" class="form-control" id="delivery-date" name="order_delivery_date" placeholder="Enter Delivery Date"required="required" value="{{ date('Y-m-d') }}"autocomplete="off" />
 								        <label for="delivery-date" > Delivery Date </label>
 								    </div>
 						    	</div>
-						    	<div class="col-sm-4">
+						    	<div class="col-sm-2">
 						    		<div class="form-group">
 								        <button class="btn btn-outline-success pull-right" type="button" id="saveBtn">
 								            <i class="fa fa-save"></i> Save

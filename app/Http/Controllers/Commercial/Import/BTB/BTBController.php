@@ -176,5 +176,15 @@ class BTBController extends Controller
         return response()->json($file_data);
     }
 
-    
+    public function show($id)
+    {
+        $data['status']=false;
+        $btb_master = BTBMaster::with('file','bank','item','supplier','from_date','lc_type','has_btb_child')->findOrFail($id);
+        if($btb_master)
+        {
+            $data['status'] = true;
+            $data['data'] = $btb_master;
+        }
+        return response()->json($data);
+    }
 }

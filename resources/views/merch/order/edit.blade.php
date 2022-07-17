@@ -21,14 +21,14 @@
 					  </div>
 		    	</div>
 		    	<div class="col-sm-6">
-		    		
+
 				    <div class="form-group has-required has-float-label">
 				        <input type="text" class="form-control" id="buyer-name" placeholder="Buyer Name" value="{!! $buyerList[$order->mr_buyer_b_id]->b_name??'' !!}" readonly />
 				        <label for="buyer-name" >Buyer Name </label>
 				    </div>
 		    	</div>
 		    </div>
-		    @php	
+		    @php
 		    	$yearMonth = $order->order_year.'-'.$order->order_month;
 		    @endphp
 		    <div class="row">
@@ -44,48 +44,46 @@
 				        <label for="style-no" > Style No </label>
 				    </div>
 		    	</div>
-		    	
-		    	
+
+
 		    </div>
-		    
+
 		    <div class="row">
-		    	<div class="col-sm-6">
-		    		<div class="form-group has-required has-float-label">
-				        <input type="month" class="form-control" id="year-month" name="ord_year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime($yearMonth)) }}"autocomplete="off" />
-				        <label for="year-month" > Year-Month </label>
-				    </div>
-		    	</div>
-		    	<div class="col-sm-6">
+		    	<div class="col-sm-4">
 		    		<div class="form-group has-required has-float-label">
     					<input type="text" class="form-control" id="season" placeholder="Season Name"required="required" value="{!! $seasonList[$order->style->mr_season_se_id]->se_name??'' !!}-{{ $order->style->stl_year }}" autocomplete="off" readonly />
-				        
+
 				        <label for="season" > Season </label>
 				    </div>
 		    	</div>
-		    	
-		    </div>
-		    <div class="row">
-		    	<div class="col-sm-6">
+                <div class="col-sm-4">
 		    		<div class="form-group has-required has-float-label">
 				        <input type="text" class="form-control" id="reference-no" name="order_ref_no" placeholder="Style No"required="required" value="{!! $order->order_ref_no !!}"autocomplete="off" />
 				        <label for="reference-no" > Reference No </label>
 				    </div>
 		    	</div>
-		    	<div class="col-sm-6">
+		    	<div class="col-sm-4">
 		    		<div class="form-group has-required has-float-label">
 				        <input type="number" id="order_qty" name="order_qty" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="{{ $order->order_qty }}" onClick="this.select()" required />
 				        <label for="order_qty" > Quantity </label>
 				    </div>
 		    	</div>
+
 		    </div>
 		    <div class="row">
-		    	<div class="col-sm-6">
+                <div class="col-sm-4">
+		    		<div class="form-group has-required has-float-label">
+				        <input type="month" class="form-control" id="year-month" name="ord_year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime($yearMonth)) }}"autocomplete="off" />
+				        <label for="year-month" > Year-Month </label>
+				    </div>
+		    	</div>
+		    	<div class="col-sm-4">
 		    		<div class="form-group has-required has-float-label">
 				        <input type="date" class="form-control" id="delivery-date" name="order_delivery_date" placeholder="Delivery Dat"required="required" value="{{ $order->order_delivery_date }}"autocomplete="off" />
 				        <label for="delivery-date" > Delivery Date </label>
 				    </div>
 		    	</div>
-		    	<div class="col-sm-6">
+		    	<div class="col-sm-4">
 		    		<div class="form-group has-required has-float-label">
 				        <input type="date" id="pcd" name="pcd" placeholder="Enter PCD" class="form-control" autocomplete="off" value="{{ $order->pcd }}" required />
 				        <label for="pcd" > PCD </label>
@@ -98,7 +96,7 @@
 		            <i class="fa fa-save"></i> Update
 		        </button>
 		    </div>
-			@endif                               
+			@endif
 		</form>
 	</div>
 </div>

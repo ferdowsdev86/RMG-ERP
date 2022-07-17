@@ -23,7 +23,7 @@
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
     <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
-    
+
 
 
     <style>
@@ -37,7 +37,7 @@
             }
 
         }
-        
+
     </style>
 </head>
 <body class="@if(request()->segment(3) =='bom' || request()->segment(2) =='style-costing'  || request()->segment(2) =='order-costing' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom') sidebar-main-menu @endif">
@@ -269,6 +269,18 @@
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     <script src="{{ asset('assets/js/bootstrap-datepicker-1-9-0.min.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>
+    <script>
+        $(document).on('select2:open', (e) => {
+            const selectId = e.target.id
+
+            $(".select2-search__field[aria-controls='select2-" + selectId + "-results']").each(function (
+                key,
+                value,
+            ){
+                value.focus();
+            })
+        })
+    </script>
 
 </body>
 </html>

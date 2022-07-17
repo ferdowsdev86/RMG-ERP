@@ -48,7 +48,7 @@ class sampleRequisitionController extends Controller
         $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
         $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name', 'sample_id');
 
-        $data['style'] = DB::table('mr_style')->pluck('stl_no', 'stl_id')->toArray();
+        $data['style'] = DB::table('mr_style')->whereIn('mr_buyer_b_id',auth()->user()->buyer_permissions())->pluck('stl_no', 'stl_id')->toArray();
         $data['season'] = DB::table('mr_season')->pluck('se_name', 'se_id')->toArray();
         $data['supplier'] = collect(supplier_by_id())->pluck('sup_name', 'sup_id')->toArray();
 
@@ -221,16 +221,15 @@ class sampleRequisitionController extends Controller
             ->join('mr_style as d','a.style','d.stl_id')
             ->join('mr_product_type as e','a.product_type','e.prd_type_id')
             ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
-            ->where('a.deleted_at',null);
-            if(!auth()->user()->hasRole('Super Admin'))
-            {
-                if(!$team->isEmpty())
-                {
-                    $data->whereIn('d.mr_team_id',$team);
-                }else{
-                    $data->whereIn('b.b_id', auth()->user()->buyer_permissions());
-                }
+            ->where('a.deleted_at',null)
+            ->whereIn('a.buyer', auth()->user()->buyer_permissions());
+            if (!login_user_team()->isEmpty()) {
+                $data->where(function ($q) {
+                    $q->whereIn('d.mr_team_id', login_user_team())
+                        ->orWhere('d.mr_team_id', null);
+                });
             }
+
             $data = $data->orderBy('a.req_id','desc')
             ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status')
             ->get();

@@ -513,11 +513,11 @@
                     <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
                         style="margin-left: 5px; height: 25px;"><i class="las la-print"></i>
                     </button>
-                    {{-- <a class="btn btn-sm btn-info hidden-print"
+                    <a class="btn btn-sm btn-info hidden-print"
                         href="/merch/style/bom-single-view/{{ $stylebom_id }}?export=excel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Excel Download">
                         <i class="fa fa-file-excel-o"></i>
-                    </a>--}}
+                    </a>
                 </li>
             </ul>
 
@@ -601,7 +601,7 @@
                                     <div class="widget-body" style="border-radius:0;">
 
                                         <table class="table custom-font-table" width="50%" cellpadding="0"
-                                            cellspacing="0" border="0">
+                                            cellspacing="0" border="0" style="height: 162px !important;">
                                             <tr>
                                                 <th>Production Type</th>
                                                 <td>{{--
@@ -694,10 +694,7 @@
                                                                 found for this style</h4>
                                                         </td>
                                                     </tr>
-                                                    <?php }else{ 
-                                                        $catRowSpan = 0;
-                                                        $itemRowSpan = 0;
-                                                        
+                                                    <?php }else{                                                         
                                                         ?>
 
                                                     @foreach ($styleCatMcats as $catwise)

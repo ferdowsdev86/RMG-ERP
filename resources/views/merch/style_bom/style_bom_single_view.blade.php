@@ -407,7 +407,7 @@
 
     .slide-image {
         max-width: 100%;
-        height: 126px;
+        height: 176px;
         width: 200px;
         object-fit: cover;
         border-radius: 0 !important;
@@ -513,13 +513,13 @@
                     <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
                         style="margin-left: 5px; height: 25px;"><i class="las la-print"></i>
                     </button>
-                    <a class="btn btn-sm btn-info hidden-print"
+                    {{-- <a class="btn btn-sm btn-info hidden-print"
                         href="/merch/style/bom-single-view/{{ $stylebom_id }}?export=excel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Excel Download">
                         <i class="fa fa-file-excel-o"></i>
-                    </a>
+                    </a>--}}
                 </li>
-            </ul><!-- /.breadcrumb -->
+            </ul>
 
         </div><!-- /* breadcrumbs */ -->
 
@@ -550,53 +550,8 @@
                             <br>
 
                             <div class="row">
-
-                                <div class="col-md-10">
-                                    <!-- <div class="row">
-                                                        <div class="col-md-12"> -->
-                                    <div class="widget-body" style="border-radius:0;">
-
-                                        <table class="table custom-font-table" width="50%" cellpadding="0"
-                                            cellspacing="0" border="0">
-                                            <tr>
-                                                <th>Production Type</th>
-                                                <td>{{--
-                                                    (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null)
-                                                    --}}</td>
-                                                <th>Style Reference 1</th>
-                                                <td>{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
-                                                <th>Operation</th>
-                                                <td>{{ (!empty($operations->name)?$operations->name:null) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Buyer</th>
-                                                <td>{{ (!empty($style->b_name)?$style->b_name:null) }}</td>
-                                                <th>SMV/PC</th>
-                                                <td>{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
-                                                <th>Speacial Machine</th>
-                                                <td>{{ (!empty($machines->name)?$machines->name:null) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Style Reference 2</th>
-                                                <td>{{ (!empty($style->stl_product_name)?$style->stl_product_name:null)
-                                                    }}</td>
-                                                <th>Sample Type</th>
-                                                <td>{{ (!empty($samples->name)?$samples->name:null) }}</td>
-                                                <th>Remarks</th>
-                                                <td>{{ (!empty($style->stl_description)?$style->stl_description:null) }}
-                                                </td>
-                                            </tr>
-                                        </table>
-
-                                    </div>
-                                    <!--    </div>
-                                                    </div> -->
-
-
-                                </div> <!-- end col-md-9 -->
                                 <div class="col-md-2 col-sm-12">
-                                    <!-- <div class="row">
-                                                <div class="col-md-12"> -->
+                                    
                                     @if(count($styleImages) > 0)
                                     <div id="carouselExampleControls" class="carousel slide" data-ride="carousel"
                                         data-interval="2500">
@@ -636,11 +591,53 @@
                                         </div>
                                     </div>
                                     @endif
-                                    <!-- </div>
-                                            </div> -->
+                                   
 
 
                                 </div>
+
+                                <div class="col-md-10">
+                                   
+                                    <div class="widget-body" style="border-radius:0;">
+
+                                        <table class="table custom-font-table" width="50%" cellpadding="0"
+                                            cellspacing="0" border="0">
+                                            <tr>
+                                                <th>Production Type</th>
+                                                <td>{{--
+                                                    (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null)
+                                                    --}}</td>
+                                                <th>Style Reference 1</th>
+                                                <td>{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
+                                                <th>Operation</th>
+                                                <td>{{ (!empty($operations->name)?$operations->name:null) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Buyer</th>
+                                                <td>{{ (!empty($style->b_name)?$style->b_name:null) }}</td>
+                                                <th>SMV/PC</th>
+                                                <td>{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
+                                                <th>Speacial Machine</th>
+                                                <td>{{ (!empty($machines->name)?$machines->name:null) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Style Reference 2</th>
+                                                <td>{{ (!empty($style->stl_product_name)?$style->stl_product_name:null)
+                                                    }}</td>
+                                                <th>Sample Type</th>
+                                                <td>{{ (!empty($samples->name)?$samples->name:null) }}</td>
+                                                <th>Remarks</th>
+                                                <td>{{ (!empty($style->stl_description)?$style->stl_description:null) }}
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                    </div>
+                                    
+
+
+                                </div>
+                                
 
 
 
@@ -661,13 +658,13 @@
                             <div class="panel panel-default printArea bomClass">
 
                                 <div class="panel-collapse " id="basicInfo" style="">
-                                    <div class=" table-responsive">
+                                    <div class=" ">
 
 
                                         <br>
 
-                                        <div class="widget-body" id="" style="border-radius:0; width: 100%;">
-                                            <table class="custom-font-table table table-bordered">
+                                        <div class="widget-body " id="" style="border-radius:0; width: 100%;" >
+                                            <table class="custom-font-table table table-bordered table-responsive">
                                                 <thead>
                                                     <tr>
                                                         <th>Main Category</th>
@@ -697,36 +694,50 @@
                                                                 found for this style</h4>
                                                         </td>
                                                     </tr>
-                                                    <?php }else{ ?>
+                                                    <?php }else{ 
+                                                        $catRowSpan = 0;
+                                                        $itemRowSpan = 0;
+                                                        
+                                                        ?>
 
                                                     @foreach ($styleCatMcats as $catwise)
-                                                    @foreach ($catwise as $styleCatMcat)
+                                                    
+                                                        @foreach ($catwise->categories as  $item)
+                                                        
+                                                            @foreach ($item->items as $key => $styleCatMcat)
 
-                                                    <tr>
-                                                        <td>{{ $styleCatMcat->mcat_name}}</td>
-                                                        <td>{{ $styleCatMcat->item_name}}</td>
+                                                            <tr>
+                                                                
+                                                                
+                                                                @if ($loop->parent->index == 0)
+                                                                <td rowspan="{{$catwise->catRowSpan}}">{{ $styleCatMcat->mcat_name}}</td>
+                                                                @endif
+                                                                @if ($loop->index == 0)
+                                                                <td rowspan="{{$item->itemRowSpan}}">{{ $styleCatMcat->item_name}}</td>
+                                                                @endif
+                                                                <td>{{$styleCatMcat->item_description}}</td>
+                                                                <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                <td width="80">{{ $styleCatMcat->clr_name}}</td>
+                                                                <td>{{ $styleCatMcat->size}}</td>
 
-                                                        <td>{{ $styleCatMcat->item_description}}</td>
-                                                        <td width="80">{{ $styleCatMcat->sup_name}}</td>
-                                                        <td width="80">{{ $styleCatMcat->art_name}}</td>
-                                                        <td width="80">{{ $styleCatMcat->clr_name}}</td>
-                                                        <td>{{ $styleCatMcat->size}}</td>
 
+                                                                <td>{{ $styleCatMcat->thread_brand}}</td>
 
-                                                        <td>{{ $styleCatMcat->thread_brand}}</td>
+                                                                <td width="80">{{ $styleCatMcat->uom}}</td>
+                                                                <td>{{ $styleCatMcat->consumption}}</td>
+                                                                <td>{{ $styleCatMcat->extra_percent}}</td>
+                                                                <td>
+                                                                    <?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?>
+                                                                </td>
 
-                                                        <td width="80">{{ $styleCatMcat->uom}}</td>
-                                                        <td>{{ $styleCatMcat->consumption}}</td>
-                                                        <td>{{ $styleCatMcat->extra_percent}}</td>
-                                                        <td>
-                                                            <?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?>
-                                                        </td>
-
-                                                        <td>
-                                                            <?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?>
-                                                        </td>
-                                                    </tr>
-                                                    @endforeach
+                                                                <td>
+                                                                    <?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?>
+                                                                </td>
+                                                            </tr>
+                                                                
+                                                            @endforeach
+                                                        @endforeach
                                                     @endforeach
                                                     <?php } ?>
                                                 </tbody>
@@ -751,9 +762,9 @@
                 </div> <!-- panel body  -->
             </div><!-- panel  -->
         </div>
-        <!--/* page-content */ -->
-    </div> <!-- /* main-content-inner */  -->
-</div> <!-- /* main-content */ -->
+        
+    </div> 
+</div>
 @push('js')
 <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
 <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>

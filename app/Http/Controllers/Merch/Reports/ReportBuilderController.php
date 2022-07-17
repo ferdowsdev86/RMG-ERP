@@ -2354,6 +2354,18 @@ class ReportBuilderController extends Controller
                 return $q;
             })->values()->all();
 
+            if(isset($request->global_search))
+            { 
+                $report_data = collect($report_data)->filter(function($item) use ($request){
+                    return strtolower($item->order_no) == strtolower($request->global_search) ||
+                    strtolower($item->buyer) == strtolower($request->global_search) ||
+                    strtolower($item->brand) == strtolower($request->global_search) ||
+                    strtolower($item->style) == strtolower($request->global_search) ;
+                });
+            }
+
+            
+
             $data->report = $report_data;
             $data->total_qty = $total_order_qty;
             $data->unit = $unit;

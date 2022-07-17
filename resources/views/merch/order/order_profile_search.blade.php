@@ -1,6 +1,6 @@
 @php use Illuminate\Support\Str; @endphp
 @extends('merch.layout')
-@section('title', 'Style Profile')
+@section('title', 'Order Profile')
 @section('main-content')
     @push('css')
         <style type="text/css">

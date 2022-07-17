@@ -512,11 +512,11 @@
                 </li>
                 <li class="active">Single View</li>
                 <li class="top-nav-btn">
-                   {{--<a class="btn btn-sm btn-info hidden-print"
+                   <a class="btn btn-sm btn-info hidden-print"
                         href="/merch/order/orderSingleview/{{$order_id}}?export=excel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Excel Download">
                         <i class="fa fa-file-excel-o"></i>
-                    </a> --}} 
+                    </a>  
                     
                 </li>
             </ul>

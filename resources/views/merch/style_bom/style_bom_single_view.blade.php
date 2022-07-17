@@ -513,11 +513,11 @@
                     <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
                         style="margin-left: 5px; height: 25px;"><i class="las la-print"></i>
                     </button>
-                    <a class="btn btn-sm btn-info hidden-print"
+                    {{-- <a class="btn btn-sm btn-info hidden-print"
                         href="/merch/style/bom-single-view/{{ $stylebom_id }}?export=excel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Excel Download">
                         <i class="fa fa-file-excel-o"></i>
-                    </a>
+                    </a>--}}
                 </li>
             </ul>
 

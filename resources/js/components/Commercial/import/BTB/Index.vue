@@ -45,7 +45,7 @@
                                                     @click="editBTB(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                 </a>
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="viewBTB(item, tableData.indexOf(item))"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
+                                                    @click="viewBTB(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                 </a>
                                                 <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="deleteBTB(item, tableData.indexOf(item))"><i class="fa fa-trash text-danger"></i> <span class="text-black">Delete</span>
@@ -427,12 +427,17 @@
             </v-card>
         </v-dialog>
         <!-- delete modal -->
+        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
     </div><!-- /.page-content -->
 </template>
 
 <script>
+import ViewModal from './ViewModal';
 export default {
     name: "BTB",
+    components: {
+        ViewModal
+    },
     data() {
         return {
             filterLCNumberInput: "",
@@ -442,6 +447,7 @@ export default {
             modalType:'Add',
             modalTitle:'',
             tableClass:false,
+            viewModal:false,
             fields:{
                 id:"",
                 file_id:"",
@@ -656,6 +662,7 @@ export default {
                     class:"hidden-print font12"
                 },
             ],
+            viewData:[]
         };
     },
     props: ['attributes'],
@@ -902,9 +909,20 @@ export default {
         {
 
         },
-        viewBTB()
+        viewBTB(data)
         {
-
+            this.viewData = [];
+            try{
+                axios.get('btb/show/'+data.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            this.viewData = response.data.data;
+                            this.viewModal = true;
+                        }
+                    })
+            } catch (e){
+                console.log(e)
+            }
         },
 
         deleteBTB(data, k){

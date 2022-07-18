@@ -18,7 +18,7 @@ class BTBMaster extends Model
 	protected $table = 'mbmcomm.btb_master';
 	protected $primaryKey = 'id';
     protected $fillable = [
-        'file_id', 'lc_status', 'bank_id', 'lc_number', 'lc_date', 'mr_cat_item_id', 'mr_supplier_id', 'lc_currency',
+        'file_id', 'lc_status', 'bank_id', 'lc_number', 'lc_date', 'mr_cat_id', 'mr_supplier_id', 'lc_currency',
         'lc_period', 'from_date_id', 'interest_type', 'lc_type_id', 'supplier_period', 'bbk_reference_no',
         'remarks', 'cancel_amount', 'cancel_date', 'close_date', 'lc_open_charge', 'stamp_charge', 
         'credit_report_charge', 'vat_on_credit_report_charge', 'lc_clause_charge', 'dc_amendment_charge',
@@ -58,10 +58,10 @@ class BTBMaster extends Model
     {
         return $this->belongsTo(Bank::class,'bank_id','id');
     }
-    public function item()
-    {
-        return $this->belongsTo(McatItem::class,'mr_cat_item_id','id');
-    }
+    // public function item()
+    // {
+    //     return $this->belongsTo(McatItem::class,'mr_cat_item_id','id');
+    // }
     public function supplier()
     {
         return $this->belongsTo(Supplier::class,'mr_supplier_id','sup_id');

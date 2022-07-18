@@ -623,19 +623,19 @@
                                     
 
                                  
-                                    @foreach ($styleCatMcats as $catwise)
+                                @foreach ($styleCatMcats as $catwise)
                                    
                                     @php
-                                    $rowspan=0;
-                                    foreach($catwise as $key=>$styleCatMcat1test)
-                                    {
-                                    foreach($styleCatMcat1test as $key=>$styleCatMcat1test2)
-                                    {
-                                        $rowspan++;
-                                    }
-                                    }
-                                   
-                                    $checkrowspan = $rowspan;
+                                        $rowspan=0;
+                                        foreach($catwise as $key=>$styleCatMcat1test)
+                                        {
+                                            foreach($styleCatMcat1test as $key=>$styleCatMcat1test2)
+                                            {
+                                                $rowspan++;
+                                            }
+                                        }
+                                    
+                                        $checkrowspan = $rowspan;
                                     @endphp
                                     
                                     @foreach ($catwise as $key=>$styleCatMcat1)

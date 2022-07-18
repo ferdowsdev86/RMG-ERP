@@ -66,7 +66,7 @@
                                             >
                                         <thead>
                                         <tr>
-                                            {{-- <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Main Category</th> --}}
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Main Category</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Item Name</th>
                                             
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Item Description</th>
@@ -96,32 +96,42 @@
                                             </td>
                                         </tr>
                                         <?php }else{ ?>
-                                            @foreach ($excelView as $orderBomItem)
-                                                {{-- @foreach ($catwise as $styleCatMcat) --}}
-                                       {{--  @php
-                                        dd($orderBomItem);
-                                        @endphp --}}
-                                            <tr>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">
-                                                    {{$orderBomItem->item_name}}
-                                                </td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->item_description}}</td>
                                             
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->sup_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->art_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ isset($getColor[$orderBomItem->clr_id])?$getColor[$orderBomItem->clr_id]->text:''}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->size}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->thread_brand}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->uom}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->consumption}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->extra_percent}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= (($orderBomItem->consumption * $orderBomItem->extra_percent) / 100)+$orderBomItem->consumption ?></td>
-                                            
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->garments_qty}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->required_qty}}</td> 
-                                            </tr>
-                                            {{-- @endforeach --}}
-                                        @endforeach
+
+                                            @foreach ($excelView as $catwise)
+                                                @foreach ($catwise->categories as $item)
+                                                    @foreach ($item->items as $orderBomItem)
+                                                
+                                                        <tr>
+                                                            @if ($loop->parent->index == 0)
+                                                            <td rowspan="{{$catwise->catRowSpan}}" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $itemCategory[$orderBomItem->mcat_id]->mcat_name}}</td>
+                                                            @endif
+                                                            @if ($loop->index == 0)
+                                                            <td rowspan="{{$item->itemRowSpan}}" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->item_name}}</td>
+                                                            @endif
+                                                            
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->item_description}}</td>
+                                                        
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->sup_name}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->art_name}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ isset($getColor[$orderBomItem->clr_id])?$getColor[$orderBomItem->clr_id]->text:''}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->size}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->thread_brand}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->uom}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->consumption}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->extra_percent}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= (($orderBomItem->consumption * $orderBomItem->extra_percent) / 100)+$orderBomItem->consumption ?></td>
+                                                        
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->garments_qty}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->required_qty}}</td> 
+                                                        </tr>
+                                                    
+                                                    @endforeach
+                                                    
+                                                @endforeach
+                                                
+                                            @endforeach
+
                                         <?php } ?>
                                         </tbody>
                                     </table>

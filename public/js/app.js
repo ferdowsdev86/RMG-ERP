@@ -30122,6 +30122,36 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "OrderDetailsModal",
@@ -30165,10 +30195,11 @@ __webpack_require__.r(__webpack_exports__);
         });
 
         if (this.searchValue != "" && this.searchValue) {
+          console.log(this.searchValue);
           resultArray = resultArray.filter(function (item) {
-            var _item$unit, _item$order_no, _item$file_no, _item$month, _item$year, _item$buyer, _item$brand, _item$style, _item$season, _JSON$stringify, _item$pcd_date, _item$ex_factory_date, _JSON$stringify2, _JSON$stringify3, _JSON$stringify4, _JSON$stringify5, _JSON$stringify6;
+            var _item$order_no, _item$brand, _item$buyer, _item$style;
 
-            return ((_item$unit = item.unit) === null || _item$unit === void 0 ? void 0 : _item$unit.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$file_no = item.file_no) === null || _item$file_no === void 0 ? void 0 : _item$file_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$month = item.month) === null || _item$month === void 0 ? void 0 : _item$month.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$year = item.year) === null || _item$year === void 0 ? void 0 : _item$year.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer = item.buyer) === null || _item$buyer === void 0 ? void 0 : _item$buyer.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$brand = item.brand) === null || _item$brand === void 0 ? void 0 : _item$brand.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style = item.style) === null || _item$style === void 0 ? void 0 : _item$style.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$season = item.season) === null || _item$season === void 0 ? void 0 : _item$season.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify = JSON.stringify(item.order_qty)) === null || _JSON$stringify === void 0 ? void 0 : _JSON$stringify.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$pcd_date = item.pcd_date) === null || _item$pcd_date === void 0 ? void 0 : _item$pcd_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$ex_factory_date = item.ex_factory_date) === null || _item$ex_factory_date === void 0 ? void 0 : _item$ex_factory_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify2 = JSON.stringify(item.smv)) === null || _JSON$stringify2 === void 0 ? void 0 : _JSON$stringify2.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify3 = JSON.stringify(item.cm)) === null || _JSON$stringify3 === void 0 ? void 0 : _JSON$stringify3.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify4 = JSON.stringify(item.wash_cm)) === null || _JSON$stringify4 === void 0 ? void 0 : _JSON$stringify4.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify5 = JSON.stringify(item.total_fob)) === null || _JSON$stringify5 === void 0 ? void 0 : _JSON$stringify5.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_JSON$stringify6 = JSON.stringify(item.sah)) === null || _JSON$stringify6 === void 0 ? void 0 : _JSON$stringify6.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+            return ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$brand = item.brand) === null || _item$brand === void 0 ? void 0 : _item$brand.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer = item.buyer) === null || _item$buyer === void 0 ? void 0 : _item$buyer.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style = item.style) === null || _item$style === void 0 ? void 0 : _item$style.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
           });
         }
 
@@ -30219,7 +30250,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     download_excel: function download_excel() {
-      this.fields.excel = 'download'; // this.report_preview();
+      this.fields.excel = "download"; // this.report_preview();
 
       var self = this;
       var query = $.param(self.fields);
@@ -30233,6 +30264,13 @@ __webpack_require__.r(__webpack_exports__);
         ]
       });
       print.render(document.getElementById("printArea"));
+    },
+    setSearchBoxTextToUrlParam: function setSearchBoxTextToUrlParam() {
+      this.fields.excel = "download"; // this.report_preview();
+
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query + "&global_search=" + encodeURIComponent(this.searchValue);
     }
   },
   created: function created() {
@@ -30240,7 +30278,7 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.unit = this.serach_params.unit;
     this.fields.month_year = this.serach_params.month_year;
     this.report_preview();
-    this.fields.excel = 'download';
+    this.fields.excel = "download";
     this.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + $.param(this.fields);
   }
 });
@@ -69682,7 +69720,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\r\n  left: 574px;\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\r\n", ""]);
 
 // exports
 
@@ -176689,15 +176727,45 @@ var render = function () {
                 [_vm._v("\n          Order Details Report\n        ")]
               ),
               _vm._v(" "),
+              _c("div", { staticClass: "icon-input" }, [
+                _c("input", {
+                  directives: [
+                    {
+                      name: "model",
+                      rawName: "v-model",
+                      value: _vm.searchValue,
+                      expression: "searchValue",
+                    },
+                  ],
+                  staticClass: "form-control float-right",
+                  staticStyle: { width: "250px" },
+                  attrs: { type: "text" },
+                  domProps: { value: _vm.searchValue },
+                  on: {
+                    input: [
+                      function ($event) {
+                        if ($event.target.composing) {
+                          return
+                        }
+                        _vm.searchValue = $event.target.value
+                      },
+                      _vm.setSearchBoxTextToUrlParam,
+                    ],
+                  },
+                }),
+                _vm._v(" "),
+                _c("i", { staticClass: "fa fa-search" }),
+              ]),
+              _vm._v(" "),
               _c(
                 "button",
                 {
-                  staticClass: "btn btn-sm btn-primary hidden-print",
+                  staticClass: "btn btn-md btn-primary hidden-print",
                   staticStyle: {
                     "font-size": "14px",
                     position: "absolute",
                     top: "12px",
-                    right: "150px",
+                    right: "70px",
                   },
                   attrs: {
                     type: "button",
@@ -176714,10 +176782,10 @@ var render = function () {
               _c(
                 "a",
                 {
-                  staticClass: "btn btn-sm btn-info hidden-print",
+                  staticClass: "btn btn-md btn-info hidden-print",
                   staticStyle: {
                     position: "absolute",
-                    right: "105px",
+                    right: "28px",
                     top: "12px",
                   },
                   attrs: {
@@ -176821,7 +176889,8 @@ var render = function () {
                                               [
                                                 _c("b", [_vm._v("Unit:")]),
                                                 _vm._v(
-                                                  _vm._s(_vm.getData.unit)
+                                                  _vm._s(_vm.getData.unit) +
+                                                    "\n                          "
                                                 ),
                                               ]
                                             ),
@@ -176836,7 +176905,8 @@ var render = function () {
                                               [
                                                 _c("b", [_vm._v("Month:")]),
                                                 _vm._v(
-                                                  _vm._s(_vm.getData.month)
+                                                  _vm._s(_vm.getData.month) +
+                                                    "\n                          "
                                                 ),
                                               ]
                                             ),
@@ -176851,7 +176921,8 @@ var render = function () {
                                               [
                                                 _c("b", [_vm._v("Year:")]),
                                                 _vm._v(
-                                                  _vm._s(_vm.getData.year)
+                                                  _vm._s(_vm.getData.year) +
+                                                    "\n                          "
                                                 ),
                                               ]
                                             ),
@@ -176875,7 +176946,7 @@ var render = function () {
                                                 : _vm._e(),
                                               _vm._v(" "),
                                               _vm._l(
-                                                _vm.resultData,
+                                                _vm.sortedData,
                                                 function (item, index) {
                                                   return [
                                                     _c("tr", { key: index }, [

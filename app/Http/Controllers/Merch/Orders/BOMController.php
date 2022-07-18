@@ -17,7 +17,7 @@ use App\Models\Merch\Style;
 use App\Models\Merch\StyleSpecialMachine;
 use App\Models\UOM;
 use App\Packages\QueryExtra\QueryExtra;
-use DB;
+use DB,stdClass;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\DataTables;
@@ -350,6 +350,7 @@ class BOMController extends Controller
     {
         try {
             $data['order'] = OrderEntry::orderInfoWithStyle($id);
+            $data['order_id'] = $id;
             $data['uomList'] = DB::table('uom')->select('measurement_name as id', 'measurement_name AS text')->get();
             //$uomList  = UOM::all();
 
@@ -395,7 +396,6 @@ class BOMController extends Controller
                         ->get()
                         ->groupBy('mcat_id', true)
                         ->toArray();
-///////////////
 
                     $data['getItemSupplier'] = array_column($data['getBom']->toArray(), 'mr_supplier_sup_id');
                     $data['getItemSup'] = array_unique($data['getItemSupplier']);
@@ -430,7 +430,6 @@ class BOMController extends Controller
                         ->get()
                         ->groupBy('mr_cat_item_id', true)
                         ->toArray();
-                    // return $getItemUom;
                     foreach ($data['getItems'] as $key => $item) {
                         if (isset($data['getItemUom'][$item->id])) {
                             $data['itemUom'] = collect($data['getItemUom'][$item->id])->pluck('text', 'id');
@@ -453,6 +452,8 @@ class BOMController extends Controller
                 $data['itemCategory'] = item_category_by_id();
                 $data['getUnit'] = unit_by_id();
                 $data['getBuyer'] = buyer_by_id();
+                $data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id', $data['order']->mr_style_stl_id)->get();
+                $data['style'] = Style::getStyleIdWiseStyleInfo($data['order']->mr_style_stl_id, ['stl_id', 'stl_no','stl_smv', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name', 'stl_smv']);
 
                 $data['excelVieworder'] = DB::table('mr_order_entry AS c')
                     ->select('j.hr_unit_name', 'c.order_code', 'h.stl_no', 'g.b_name', 'c.order_qty')
@@ -464,7 +465,7 @@ class BOMController extends Controller
 
                 // dd($excelVieworder);
 
-                $data['excelView'] = DB::table('mr_order_bom_costing_booking AS b')
+                    $data['excelView'] = DB::table('mr_order_bom_costing_booking AS b')
                     ->select('j.hr_unit_name', 'c.order_code', 'h.stl_no', 'g.b_name', 'e.item_name', 'f.art_name', 'd.sup_name', 'b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'c.order_qty', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.thread_brand', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.garments_qty', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),
                         DB::raw('(((consumption/100)*extra_percent)+consumption)*c.order_qty as required_qty'), 'b.sl', 'b.depends_on', 'b.order_id', 'b.stl_bom_id')
                     ->where('b.order_id', $id)
@@ -475,11 +476,26 @@ class BOMController extends Controller
                     ->leftJoin('mr_buyer as g', 'g.b_id', 'c.mr_buyer_b_id')
                     ->leftJoin('mr_style as h', 'h.stl_id', 'b.mr_style_stl_id')
                     ->leftJoin('hr_unit as j', 'j.hr_unit_id', 'c.unit_id')
-                    ->orderBy('b.sl', 'asc')
-                    ->get();
-                // dd($excelView);
+                    
+                    ->get()
+                    ->groupBy('mcat_id')->map(function ($q) {
+    
+                        $category = new stdClass;
+                        $category->categories = collect($q)->groupBy('item_name')->map(function ($i) {
+                            $item = new stdClass;
+                            $item->items = collect($i);
+                            $item->itemRowSpan = collect($i)->count();
+                            return $item;
+                        })->all();
+                        $category->catRowSpan = collect($q)->count();
+                        return $category;
+        
+                    });
 
-                //dd($data);
+                    
+                // dd($data);
+
+                // dd($data['excelView']);
                 /// For Order download
                 if ($request->export == 'excel') {
                     $filename = 'Order-Bom';

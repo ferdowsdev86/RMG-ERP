@@ -721,13 +721,16 @@ public function view($pi_id)
 					'c.item_name',
 					'd.art_name',
 					'e.sup_name',
-					'f.clr_name'
+					'f.clr_name',
+                    'h.stl_no'
 				])
 				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
 				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
 				->leftJoin('mr_article as d', 'a.art_id','d.id')
 				->leftJoin('mr_supplier as e', 'a.mr_supplier_sup_id','e.sup_id')
 				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
+				->leftJoin('mr_order_entry as g', 'a.order_id','g.order_id')
+				->leftJoin('mr_style as h', 'g.mr_style_stl_id','h.stl_id')
 				->where('pi_id',$pi_id)
 				->get();
 

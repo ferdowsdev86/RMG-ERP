@@ -27585,6 +27585,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'ProformaInvoice',
   props: ['pi_data'],
@@ -170653,6 +170655,10 @@ var render = function () {
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "vertical-align-center" }, [
+                          _vm._v(_vm._s(pi.stl_no)),
+                        ]),
+                        _vm._v(" "),
+                        _c("td", { staticClass: "vertical-align-center" }, [
                           _vm._v(_vm._s(pi.art_name)),
                         ]),
                         _vm._v(" "),
@@ -170990,6 +170996,8 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align-center" }, [_vm._v("Item")]),
         _vm._v(" "),
+        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("Style")]),
+        _vm._v(" "),
         _c("th", { staticClass: "vertical-align-center" }, [_vm._v("Article")]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align-center" }, [
@@ -171040,7 +171048,7 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "right" }, attrs: { colspan: "12" } },
+      { staticStyle: { "text-align": "right" }, attrs: { colspan: "13" } },
       [_c("b", [_vm._v("Total Fabric")])]
     )
   },
@@ -171050,7 +171058,7 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "right" }, attrs: { colspan: "12" } },
+      { staticStyle: { "text-align": "right" }, attrs: { colspan: "13" } },
       [_c("b", [_vm._v("Total Sewing Accessories")])]
     )
   },
@@ -171060,7 +171068,7 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "right" }, attrs: { colspan: "12" } },
+      { staticStyle: { "text-align": "right" }, attrs: { colspan: "13" } },
       [_c("b", [_vm._v("Total Finishing Accessories")])]
     )
   },
@@ -171070,7 +171078,7 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "right" }, attrs: { colspan: "12" } },
+      { staticStyle: { "text-align": "right" }, attrs: { colspan: "13" } },
       [_c("b", [_vm._v("Grand Total")])]
     )
   },

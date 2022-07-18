@@ -271,11 +271,24 @@ class ChalanController extends Controller
     #----Imort Data List----------/
     public function showList(){
 
-        $bank  = CommBank::pluck('bank_name','id');
-        $supplier = Supplier::pluck('sup_name','sup_id');
-        $unit = Unit::pluck('hr_unit_name','hr_unit_id');
+        $data  = DB::table('mbmcomm.import_master AS a')
 
-        return view('commercial/import/local_chalan/local_chalan_list', compact('supplier','unit','bank'));
+        ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name')
+        ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+        ->join('mr_country AS c','a.country_id','c.cnt_id')
+        ->join('cm_port AS d','a.port_id','d.id')
+        ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
+        ->join('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
+
+
+
+
+        ->orderByDesc('a.id')
+        ->get();
+
+
+
+        return view('commercial/import/local_chalan/local_chalan_list', compact('data'));
     }
 
     //get Import Data List Data
@@ -353,70 +366,96 @@ class ChalanController extends Controller
 
     //edit form
     public function editForm($id){
-        $importData= DB::table('cm_imp_data_entry AS de')
-                        ->where('de.id', $id)
-                        ->leftJoin('hr_unit AS u', 'u.hr_unit_id', 'de.hr_unit')
-                        ->select([
-                            'de.*',
-                            'u.hr_unit_name'
-                        ])
-                        ->first();
-        // dd($importData);
-        $bankList= CommBank::pluck('bank_name', 'id');
-        $countryList= Country::pluck('cnt_name', 'cnt_id');
-        $portList= Port::pluck('port_name', 'id');
-        $vesselList= Vessel::pluck('vessel_name', 'id');
-        $fileList= DB::table('cm_pi_master AS cpm')
-                        ->distinct('cpm.cm_file_id')
-                        ->leftJoin('cm_file AS cf', 'cf.id', 'cpm.cm_file_id')
-                        ->orderBy('cf.id', 'desc')
-                        ->pluck('cf.file_no', 'cf.id');
-        $new_file_list= [];
-        foreach ($fileList as $key => $value) {
-            if($key && $value){
-                $new_file_list[$key]= $value;
-            }
-        }
-        $fileList= $new_file_list;
+        $import_master = DB::table('mbmcomm.import_master')->where('id',$id)->first();
+        $data=[];
+        $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+        $data['document_type']=document_type();
+        // $data['bankList']= CommBank::select('bank_name', 'id')->get();
+        $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
+        $data['unit']=unit_authorization_by_id();
+        $data['importCode']= $import_master->imp_code;
 
-        $voyageList= VesselVoyage::where('cm_vessel_id', $importData->cm_vessel_id)
-                                    ->pluck('voyage_name', 'id');
+        $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
 
-        $suppliers = DB::table('cm_btb')
-                    ->where('cm_file_id', $importData->cm_file_id)
-                    ->leftJoin('mr_supplier','mr_supplier.sup_id','cm_btb.mr_supplier_sup_id')
-                    ->pluck('sup_name','sup_id');
+        $data['import_master'] = $import_master;
 
-        $ilcs= ImportController::ilcList($importData->cm_file_id, $importData->mr_supplier_sup_id);
+        $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
+        ->select('btb.*','i.item_name','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
+        ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
+        ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+        ->join('cm_file as f','btb.file_id','=','f.id')
+        ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+        ->leftJoin('cm_bank as b','btb.bank_id','=','b.id')
+        ->where('btb.id',$import_master->btb_master_id)
+        ->orderByDesc('btb.id')
+        ->get();
+
+        return view('commercial/import/consignment_data/consignment_data_edit', compact('data'));
+        // $importData= DB::table('cm_imp_data_entry AS de')
+        //                 ->where('de.id', $id)
+        //                 ->leftJoin('hr_unit AS u', 'u.hr_unit_id', 'de.hr_unit')
+        //                 ->select([
+        //                     'de.*',
+        //                     'u.hr_unit_name'
+        //                 ])
+        //                 ->first();
+        // // dd($importData);
+        // $bankList= CommBank::pluck('bank_name', 'id');
+        // $countryList= Country::pluck('cnt_name', 'cnt_id');
+        // $portList= Port::pluck('port_name', 'id');
+        // $vesselList= Vessel::pluck('vessel_name', 'id');
+        // $fileList= DB::table('cm_pi_master AS cpm')
+        //                 ->distinct('cpm.cm_file_id')
+        //                 ->leftJoin('cm_file AS cf', 'cf.id', 'cpm.cm_file_id')
+        //                 ->orderBy('cf.id', 'desc')
+        //                 ->pluck('cf.file_no', 'cf.id');
+        // $new_file_list= [];
+        // foreach ($fileList as $key => $value) {
+        //     if($key && $value){
+        //         $new_file_list[$key]= $value;
+        //     }
+        // }
+        // $fileList= $new_file_list;
+
+        // $voyageList= VesselVoyage::where('cm_vessel_id', $importData->cm_vessel_id)
+        //                             ->pluck('voyage_name', 'id');
+
+        // $suppliers = DB::table('cm_btb')
+        //             ->where('cm_file_id', $importData->cm_file_id)
+        //             ->leftJoin('mr_supplier','mr_supplier.sup_id','cm_btb.mr_supplier_sup_id')
+        //             ->pluck('sup_name','sup_id');
+
+        // $ilcs= ImportController::ilcList($importData->cm_file_id, $importData->mr_supplier_sup_id);
 
 
-        //dd($ilcs);
-        //get invoice information
-        $invoiceInfo= DB::table('cm_imp_invoice')
-                        ->where('cm_imp_data_entry_id', $id)
-                        ->first();
+        // //dd($ilcs);
+        // //get invoice information
+        // $invoiceInfo= DB::table('cm_imp_invoice')
+        //                 ->where('cm_imp_data_entry_id', $id)
+        //                 ->first();
 
 
 
-        //get All Pi List
-        $cm_pi=DB::table('cm_invoice_pi_bom as cipb')
-                ->select(
-                    'cpm.id',
-                    'cpm.pi_no',
-                    'cpm.pi_date',
-                    DB::raw('sum(cipb.shipped_qty) as shipped_qty')
-                    )
-                ->where('cipb.cm_imp_invoice_id', $invoiceInfo->id)
-                ->Join('cm_pi_master as cpm', 'cpm.id', 'cipb.cm_pi_master_id')
-                ->groupBy('cipb.cm_pi_master_id')
-                ->get();
+        // //get All Pi List
+        // $cm_pi=DB::table('cm_invoice_pi_bom as cipb')
+        //         ->select(
+        //             'cpm.id',
+        //             'cpm.pi_no',
+        //             'cpm.pi_date',
+        //             DB::raw('sum(cipb.shipped_qty) as shipped_qty')
+        //             )
+        //         ->where('cipb.cm_imp_invoice_id', $invoiceInfo->id)
+        //         ->Join('cm_pi_master as cpm', 'cpm.id', 'cipb.cm_pi_master_id')
+        //         ->groupBy('cipb.cm_pi_master_id')
+        //         ->get();
 
 
 
-        $piBomList= $this->getPIBomListEdit($importData->cm_btb_id, $invoiceInfo->id);
-        //dd($piBomList);
+        // $piBomList= $this->getPIBomListEdit($importData->cm_btb_id, $invoiceInfo->id);
+        // //dd($piBomList);
 
-        return view('commercial/import/local_chalan/chalan_data_edit', compact('importData', 'bankList', 'countryList', 'portList', 'vesselList', 'fileList', 'voyageList', 'suppliers', 'ilcs', 'invoiceInfo',  'cm_pi', 'piBomList'));
+        // return view('commercial/import/local_chalan/chalan_data_edit', compact('importData', 'bankList', 'countryList', 'portList', 'vesselList', 'fileList', 'voyageList', 'suppliers', 'ilcs', 'invoiceInfo',  'cm_pi', 'piBomList'));
     }
 
      public function getCatItemsConsClr($where, $groupBy){

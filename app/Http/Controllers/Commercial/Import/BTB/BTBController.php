@@ -95,7 +95,7 @@ class BTBController extends Controller
             {
                 $btb_master->btb_child()->detach();
             }
-            dd($btb_master->delete());
+
             $deleted = $btb_master->delete();
             if($deleted)
             {
@@ -145,6 +145,7 @@ class BTBController extends Controller
         $file_data = new stdClass;
         $file_data->bank_id = collect($pi_data)->first()->lc_open_bank_id;
         $file_data->bank_name = collect($pi_data)->first()->bank_name;
+        dd(collect($pi_data)->groupBy('sup_name'));
         $file_data->item_id = collect($pi_data)->first()->item_id;
         $file_data->item_name = collect($pi_data)->first()->item_name;
         $file_data->item_list = collect($pi_data)->groupBy('item_name')->map(function($i) use ($file_id){

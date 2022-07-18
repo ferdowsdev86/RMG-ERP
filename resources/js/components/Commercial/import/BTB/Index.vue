@@ -37,7 +37,7 @@
                                     </template>
                                     <template v-slot:item.actions="{ item }" class="hidden-print">
                                         <div class="btn-group">
-                                            <a type="button" class=" dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
+                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
                                                 <i class="las la-cog action-icon-group"></i>
                                             </a>
                                             <div class="dropdown-menu">
@@ -1019,5 +1019,9 @@ export default {
     width: 400px;
     margin: 0 auto;
     font-weight: bold;
+}
+.action-btn::after
+{
+    display: none !important;
 }
 </style>

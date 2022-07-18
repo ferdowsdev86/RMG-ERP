@@ -15,6 +15,21 @@
                             >
                                 <v-select
                                     class="select-data"
+                                    v-model="inputField.ilc_nbr"
+                                    :options="resultData.btb_list"
+                                    label="lc_number"
+                                    :reduce="(lc_number) => lc_number.id"
+                                    @input="setIlcWiseBtbInfo"
+                                    placeholder="Choose ILC Nbr..."
+                                ></v-select>
+
+                                <label for="ilc_nbr"> ILC Nbr </label>
+                            </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
                                     v-model="inputField.country"
                                     :options="resultData.countryList"
                                     label="cnt_name"
@@ -39,7 +54,7 @@
 
                                 <label for="port"> Port </label>
                             </div>
-                            <div
+                            <!-- <div
                                 class="form-group has-required has-float-label"
                             >
                                 <v-select
@@ -65,22 +80,7 @@
                                 ></v-select>
 
                                 <label for="bank_type"> Bank Type </label>
-                            </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <v-select
-                                    class="select-data"
-                                    v-model="inputField.ilc_nbr"
-                                    :options="btb_list"
-                                    label="lc_number"
-                                    :reduce="(lc_number) => lc_number.id"
-                                    @input="setIlcWiseBtbInfo"
-                                    placeholder="Choose ILC Nbr..."
-                                ></v-select>
-
-                                <label for="ilc_nbr"> ILC Nbr </label>
-                            </div>
+                            </div> -->
                             <div
                                 class="form-group has-required has-float-label"
                             >
@@ -111,7 +111,9 @@
                                 ></v-select>
                                 <label for="ship_co">Ship. Co.</label>
                             </div>
-                            <div class="form-group has-float-label">
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.freight"
@@ -137,8 +139,6 @@
 
                                 <label for="fcl">FCL</label>
                             </div>
-                        </div>
-                        <div class="col-6 pl-1">
                             <div class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
@@ -149,6 +149,8 @@
 
                                 <label for="doc_type">Doc Type </label>
                             </div>
+                        </div>
+                        <div class="col-6 pl-1">
                             <div class="form-group has-float-label">
                                 <input
                                     type="date"
@@ -159,7 +161,9 @@
                                 />
                                 <label for="rcv_date">Doc Rcv. Date :</label>
                             </div>
-                            <div class="form-group has-float-label">
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
                                 <input
                                     type="text"
                                     id="doc_no"
@@ -171,6 +175,19 @@
                                 <label for="doc_no">Tr.&nbsp;Doc No.</label>
                             </div>
                             <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    id="doc_ref"
+                                    v-model="inputField.transport_doc_ref"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    placeholder="Enter Transport Doc Ref."
+                                />
+                                <label for="doc_ref">Tr.&nbsp;Doc Ref.</label>
+                            </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
                                 <input
                                     type="date"
                                     v-model="inputField.transport_doc_date"
@@ -209,20 +226,22 @@
                             </div>
                             <div class="row my-0">
                                 <div class="col py-0 pr-1">
-                                    <div class="form-group has-float-label">
+                                    <div
+                                        class="form-group has-required has-float-label"
+                                    >
                                         <input
-                                            type="text"
-                                            v-model="inputField.plog"
+                                            type="number"
+                                            v-model="inputField.package"
                                             class="form-control"
                                             autocomplete="off"
                                         />
-                                        <label for="plog">Plog</label>
+                                        <label for="package">Package</label>
                                     </div>
                                 </div>
                                 <div class="col py-0 pl-1">
                                     <div class="form-group has-float-label">
                                         <input
-                                            type="number"
+                                            type="text"
                                             v-model="inputField.res_no"
                                             class="form-control"
                                             autocomplete="off"
@@ -336,15 +355,31 @@
                         </div>
 
                         <div class="col-sm-4">
-                            <div class="form-group has-float-label">
-                                <input
-                                    type="text"
-                                    v-model="inputField.supplier"
-                                    class="form-control"
-                                    autocomplete="off"
-                                    readonly="readonly"
-                                />
-                                <label for="supplier">Supplier</label>
+                            <div class="row">
+                                <div class="col pr-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="inputField.supplier"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                        />
+                                        <label for="supplier">Supplier</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="inputField.bank"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                        />
+                                        <label for="bank">Bank</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -726,24 +761,40 @@
                                 <label for="container3">Container 3</label>
                             </div>
                             <div class="form-group has-float-label">
-                                <input
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.mother_vessel"
+                                    :options="resultData.vesselList"
+                                    label="vessel_name"
+                                    :reduce="(vessel_name) => vessel_name.id"
+                                    placeholder="Choose Mother Vessel..."
+                                ></v-select>
+                                <!-- <input
                                     type="text"
                                     v-model="inputField.mother_vessel"
                                     class="form-control"
                                     autocomplete="off"
                                     placeholder="Enter Mother Vessel"
-                                />
+                                /> -->
 
                                 <label for="mother_vessel">Mother Vessel</label>
                             </div>
                             <div class="form-group has-float-label">
-                                <input
+                                <!-- <input
                                     type="text"
                                     v-model="inputField.mother_vessel1"
                                     class="form-control"
                                     autocomplete="off"
                                     placeholder="Enter Mother Vessel 1"
-                                />
+                                /> -->
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.mother_vessel1"
+                                    :options="resultData.vesselList"
+                                    label="vessel_name"
+                                    :reduce="(vessel_name) => vessel_name.id"
+                                    placeholder="Choose Mother Vessel 1..."
+                                ></v-select>
 
                                 <label for="mother_vessel1"
                                     >Mother Vessel 1</label
@@ -781,25 +832,25 @@ export default {
             dialog: false,
             resultData: [],
             port_list: [],
-            btb_list: [],
+            // btb_list: [],
             inputField: {
                 import_code: "",
                 pi: [
-                    {
-                        inv_no: "",
-                        inv_date: "",
-                        item: "",
-                        mbm_order: "",
-                        pi_no: "",
-                        p_date: "",
-                        color: "",
-                        f_qty: "",
-                        unit: "",
-                        byrRef1: "",
-                        byrRef2: "",
-                        value: "",
-                        u_price: "",
-                    },
+                    // {
+                    //     inv_no: "",
+                    //     inv_date: "",
+                    //     item: "",
+                    //     mbm_order: "",
+                    //     pi_no: "",
+                    //     p_date: "",
+                    //     color: "",
+                    //     f_qty: "",
+                    //     unit: "",
+                    //     byrRef1: "",
+                    //     byrRef2: "",
+                    //     value: "",
+                    //     u_price: "",
+                    // },
                 ],
 
                 // fabric: [
@@ -847,27 +898,28 @@ export default {
     methods: {
         clickHandler(item) {
             // event fired when clicking on the input
-            if (typeof this.inputField.ilc_nbr == "undefined") {
-                $.notify("Please select ILC Nbr. First!", "error");
-            } else {
-                axios
-                    .get(
-                        "/commercial/import/local_chalan/getPiDataAtSuggestions",
-                        {
-                            params: {
-                                // pi_no: text,
-                                btb_id: this.inputField.ilc_nbr,
-                            },
-                        }
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.suggestions.data = response.data.value;
-                        } else {
-                            this.suggestions.data = [];
-                        }
-                    });
-            }
+            // if (typeof this.inputField.ilc_nbr == "undefined") {
+            //     $.notify("Please select ILC Nbr. First!", "error");
+            // }
+            // else {
+            //     axios
+            //         .get(
+            //             "/commercial/import/local_chalan/getPiDataAtSuggestions",
+            //             {
+            //                 params: {
+            //                     // pi_no: text,
+            //                     btb_id: this.inputField.ilc_nbr,
+            //                 },
+            //             }
+            //         )
+            //         .then((response) => {
+            //             if (response.data.type === "success") {
+            //                 this.suggestions.data = response.data.value;
+            //             } else {
+            //                 this.suggestions.data = [];
+            //             }
+            //         });
+            // }
         },
         onSelected(pi_data) {
             this.selected = true;
@@ -876,6 +928,7 @@ export default {
             Object.values(this.suggestions.data).forEach((val) => {
                 if (val.pi_no == this.selected_pi_no) {
                     if (count_pi_data == 0) {
+                        pi_data.cm_pi_details_id = val.cm_pi_details_id;
                         pi_data.pi_no = val.pi_no;
                         pi_data.item = val.item_name;
                         pi_data.mbm_order = val.order_code;
@@ -893,6 +946,7 @@ export default {
                             inv_date: "",
                             item: val.item_name,
                             mbm_order: val.order_code,
+                            cm_pi_details_id: val.cm_pi_details_id,
                             pi_no: val.pi_no,
                             p_date: val.pi_date,
                             color: val.clr_name,
@@ -947,6 +1001,9 @@ export default {
         },
 
         addPiRow() {
+            if (typeof this.inputField.ilc_nbr == "undefined") {
+                $.notify("Please select ILC Nbr. First!", "error");
+            }
             if (this.selected) {
                 this.inputField.pi.push({
                     inv_no: "",
@@ -992,35 +1049,100 @@ export default {
                     });
             }
         },
-        getBankWiseBtbData() {
-            if (this.inputField.bank) {
-                axios
-                    .get("/commercial/import/local_chalan/getBankWiseBtbData", {
-                        params: { bank_id: this.inputField.bank },
-                    })
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            if (response.data.value.length == 0) {
-                                $.notify(
-                                    "This Bank has no ILC information!",
-                                    "error"
-                                );
-                            }
-                            this.btb_list = response.data.value;
-                        }
-                    });
-            }
-        },
+        // getBankWiseBtbData() {
+        //     if (this.inputField.bank) {
+        //         axios
+        //             .get("/commercial/import/local_chalan/getBankWiseBtbData", {
+        //                 params: { bank_id: this.inputField.bank },
+        //             })
+        //             .then((response) => {
+        //                 if (response.data.type === "success") {
+        //                     if (response.data.value.length == 0) {
+        //                         $.notify(
+        //                             "This Bank has no ILC information!",
+        //                             "error"
+        //                         );
+        //                     }
+        //                     this.btb_list = response.data.value;
+        //                 }
+        //             });
+        //     }
+        // },
         setIlcWiseBtbInfo() {
             if (this.inputField.ilc_nbr) {
-                this.btb_list.forEach((val) => {
+                this.resultData.btb_list.forEach((val) => {
                     if (val.id == this.inputField.ilc_nbr) {
                         this.inputField.supplier = val.sup_name;
                         this.inputField.unit = val.hr_unit_short_name;
                         this.inputField.file = val.file_no;
                         this.inputField.item = val.item_name;
+                        this.inputField.bank = val.bank_short_name;
                     }
                 });
+
+                axios
+                    .get(
+                        "/commercial/import/local_chalan/getPiDataAtSuggestions",
+                        {
+                            params: {
+                                // pi_no: text,
+                                btb_id: this.inputField.ilc_nbr,
+                            },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.suggestions.data = response.data.value;
+
+                            this.selected = true;
+                            // var count_pi_data = 0;
+                            this.inputField.pi = [];
+                            Object.values(this.suggestions.data).forEach(
+                                (val) => {
+                                    // console.log(val);
+                                    // if (val.pi_no == this.selected_pi_no) {
+                                    // if (count_pi_data == 0) {
+                                    //     pi_data.pi_no = val.pi_no;
+                                    //     pi_data.item = val.item_name;
+                                    //     pi_data.mbm_order = val.order_code;
+                                    //     pi_data.p_date = val.pi_date;
+                                    //     pi_data.color = val.clr_name;
+                                    //     pi_data.f_qty = val.f_qty;
+                                    //     pi_data.unit = val.unit_id
+                                    //         ? parseInt(val.unit_id)
+                                    //         : "";
+                                    //     pi_data.byrRef1 = val.byr_ref1;
+                                    //     pi_data.byrRef2 = val.byr_ref2;
+                                    //     pi_data.value = val.value;
+                                    //     pi_data.u_price = val.u_price;
+                                    // } else {
+                                    this.inputField.pi.push({
+                                        inv_no: "",
+                                        inv_date: "",
+                                        item: val.item_name,
+                                        mbm_order: val.order_code,
+                                        cm_pi_details_id: val.cm_pi_details_id,
+                                        pi_no: val.pi_no,
+                                        p_date: val.pi_date,
+                                        color: val.clr_name,
+                                        f_qty: val.f_qty,
+                                        unit: val.unit_id
+                                            ? parseInt(val.unit_id)
+                                            : "",
+                                        byrRef1: val.byr_ref1,
+                                        byrRef2: val.byr_ref2,
+                                        value: val.value,
+                                        u_price: val.u_price,
+                                    });
+                                    // }
+                                    // count_pi_data++;
+                                    // }
+                                }
+                            );
+                        } else {
+                            this.suggestions.data = [];
+                        }
+                    });
             }
         },
 
@@ -1034,6 +1156,11 @@ export default {
                     .then(function (response) {
                         //    console.log(response.data);
                         if (response.data.type === "success") {
+                            setTimeout(function () {
+                                window.location.href =
+                                    window.location.origin +
+                                    "/commercial/import/local_chalan/list";
+                            }, 500);
                         }
 
                         $.notify(response.data.message, response.data.type);

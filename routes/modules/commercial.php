@@ -115,7 +115,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::post('edit/{id}', 'ChalanController@updateData');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
-		Route::get('getBankWiseBtbData', 'ChalanController@getBankWiseBtbData');
+		// Route::get('getBankWiseBtbData', 'ChalanController@getBankWiseBtbData');
 	});
 
 

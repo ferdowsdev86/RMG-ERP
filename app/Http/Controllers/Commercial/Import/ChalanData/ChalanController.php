@@ -35,10 +35,21 @@ class ChalanController extends Controller
         $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
         $data['document_type']=document_type();
-        $data['bankList']= CommBank::select('bank_name', 'id')->get();
+        // $data['bankList']= CommBank::select('bank_name', 'id')->get();
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
         $data['unit']=unit_authorization_by_id();
         $data['importCode']= $this->autoCode();
+        $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
+        $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
+        ->select('btb.*','i.item_name','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
+        ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
+        ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+        ->join('cm_file as f','btb.file_id','=','f.id')
+        ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+        ->leftJoin('cm_bank as b','btb.bank_id','=','b.id')
+        ->whereNull('btb.close_date')
+        ->orderByDesc('btb.id')
+        ->get();
 
         return view('commercial/import/consignment_data/consignment_data_entry', compact('data'));
 
@@ -102,8 +113,10 @@ class ChalanController extends Controller
         $validator= Validator::make($request->all(), [
             'country' => 'required',
             'port' => 'required',
-            'bank' => 'required',
-            'bank_type' => 'required',
+            'freight' => 'required',
+            'transport_doc_no' => 'required',
+            'transport_doc_date' => 'required',
+            'package' => 'required',
             'ilc_nbr' => 'required|unique:mysql_commercial.mbmcomm.import_master,btb_master_id',
             'ship_mode' => 'required',
             'ship_co' => 'required'
@@ -119,14 +132,55 @@ class ChalanController extends Controller
 
         DB::beginTransaction();
         try{
-            DB::table('mbmcomm.import_master')->insert([
+            $import_id = DB::table('mbmcomm.import_master')->insertGetId([
                 'imp_code' => $request->import_code,
                 'btb_master_id' => $request->ilc_nbr,
                 'country_id' => $request->country,
                 'port_id' => $request->port,
                 'ship_company_id' => $request->ship_co,
                 'ship_mode_id' => $request->ship_mode,
+                'freight' => $request->freight,
+                'fcl' => $request->fcl,
+                'doc_type' => $request->doc_type,
+                'doc_recv_date' => $request->rcv_date,
+                'transp_doc_no1' => $request->transport_doc_no,
+                'transp_doc_no2' => $request->transport_doc_ref,
+                'transp_doc_date' => $request->transport_doc_date,
+                'weight' => $request->weight,
+                'cubic_measurement' => $request->cbm,
+                'package' => $request->package,
+                'res_no' => $request->res_no,
+                'fab_qty' => $request->fab_qty,
+                'assesment_value' => $request->value,
+                'remarks' => $request->rmks,
+                'voyage_vessel_no' => $request->voyage_no,
+                'container_1' => $request->container1,
+                'container_2' => $request->container2,
+                'container_3' => $request->container3,
+                'vessel_id' => $request->mother_vessel,
+                'vessel_id_1' => $request->mother_vessel1,
+                'created_by' => auth()->user()->id,
+
             ]);
+            if($import_id){
+                $import_child=[];
+                foreach($request->pi as $pi){
+                    $import_child[]=[
+                        'import_id' => $import_id,
+                        'cm_pi_details_id' => $pi['cm_pi_details_id']??null,
+                        'inv_no' => $pi['inv_no']??null,
+                        'inv_date' => $pi['inv_date']??null,
+                        'pi_qty' => $pi['f_qty']??null,
+                        'unit_id' => $pi['unit']??null,
+                        'value' => $pi['value']??null,
+                        'pi_unit_price' => $pi['u_price']??null,
+                        'created_by' => auth()->user()->id,
+                    ];
+
+                }
+
+                DB::table('mbmcomm.import_child')->insert($import_child);
+            }
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Consignment insert';
@@ -550,6 +604,7 @@ class ChalanController extends Controller
             ->leftJoin('mr_style as h', 'f.mr_style_stl_id','h.stl_id')
             ->select([
                     'a.*',
+                    'b.id as cm_pi_details_id',
                     'b.pi_qty as f_qty',
                     'b.pi_value as value',
                     'b.pi_unit_price as u_price',
@@ -589,25 +644,25 @@ class ChalanController extends Controller
             return $data;
         }
     }
-    public function getBankWiseBtbData(Request $request){
-        try {
-            $btb_list = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*','i.item_name','s.sup_name','f.file_no','u.hr_unit_short_name')
-                ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
-                ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-                ->join('cm_file as f','btb.file_id','=','f.id')
-                ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
-                ->where('btb.bank_id',$request->bank_id)
-                ->whereNull('btb.close_date')
-                ->orderByDesc('btb.id')
-                ->get();
-            $data['value'] = $btb_list;
-            $data['type'] = 'success';
-            return $data;
-        } catch (\Exception $e) {
-            $data['value'] = [];
-            $data['type'] = 'error';
-            return $data;
-        }
-    }
+    // public function getBankWiseBtbData(Request $request){
+    //     try {
+    //         $btb_list = DB::table('mbmcomm.btb_master as btb')
+    //             ->select('btb.*','i.item_name','s.sup_name','f.file_no','u.hr_unit_short_name')
+    //             ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
+    //             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+    //             ->join('cm_file as f','btb.file_id','=','f.id')
+    //             ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+    //             ->where('btb.bank_id',$request->bank_id)
+    //             ->whereNull('btb.close_date')
+    //             ->orderByDesc('btb.id')
+    //             ->get();
+    //         $data['value'] = $btb_list;
+    //         $data['type'] = 'success';
+    //         return $data;
+    //     } catch (\Exception $e) {
+    //         $data['value'] = [];
+    //         $data['type'] = 'error';
+    //         return $data;
+    //     }
+    // }
 }

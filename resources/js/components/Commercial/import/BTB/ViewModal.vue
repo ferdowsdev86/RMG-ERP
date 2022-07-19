@@ -29,7 +29,7 @@
                                                 <td><b>Bank</b></td>
                                                 <td>{{ item.bank.bank_name  }} </td>
                                                 <td><b>Item</b></td>
-                                                <td>{{ item.item.item_name }}</td>
+                                                <td>{{ item.item }}</td>
                                             </tr>
                                             <tr>
                                                 <td><b>L/C No.</b></td>
@@ -85,34 +85,7 @@
                                     </table>
                                 </div>
                             </div>
-                            <div class="col-sm-12 py-0">
-                                <div class="panel-body py-0">
-                                    <table class="table table-bordered">
-                                        <tbody>
-                                            <tr>
-                                                <td><b>LC Open Charge USD</b></td>
-                                                <td>{{ item.lc_open_charge }} </td>
-                                                <td><b>Stamp Charge BDT</b></td>
-                                                <td>{{ item.stamp_charge }}</td>
-                                                <td><b>Credit Report Charge USD</b></td>
-                                                <td>{{ item.credit_report_charge }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><b>Vat on Credit Charge BDT</b></td>
-                                                <td>{{ item.vat_on_credit_report_charge }} </td>
-                                                <td><b>LC Clause Charge BDT</b></td>
-                                                <td>{{ item.lc_clause_charge }}</td>
-                                                <td><b>DC Amendment Charge</b></td>
-                                                <td>{{ item.dc_amendment_charge }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><b>Minimum Charge</b></td>
-                                                <td colspan="5">{{ item.minimum_charge  }} </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
+                            
                             <div class="col-sm-12 py-0">
                                 <div class="panel-body py-0">
                                     <table class="table table-bordered">
@@ -155,6 +128,31 @@
                                                 <tr><td class="text-center text-danger" colspan="13">No Data Found</td></tr>
                                             </template>
                                             
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 py-0">
+                                <div class="panel-body py-0">
+                                    <table class="table table-bordered">
+                                        <tbody>
+                                            <tr>
+                                                <td><b>LC Open <br>Charge USD</b></td>
+                                                <td>{{ item.lc_open_charge }} </td>
+                                                <td><b>Stamp Charge <br>BDT</b></td>
+                                                <td>{{ item.stamp_charge }}</td>
+                                                <td><b>Credit Report <br>Charge USD</b></td>
+                                                <td>{{ item.credit_report_charge }}</td>
+                                                <td><b>Vat on Credit <br>Charge BDT</b></td>
+                                                <td>{{ item.vat_on_credit_report_charge }} </td>
+                                                <td><b>LC Clause <br>Charge BDT</b></td>
+                                                <td>{{ item.lc_clause_charge }}</td>
+                                                <td><b>DC Amendment <br>Charge</b></td>
+                                                <td>{{ item.dc_amendment_charge }}</td>
+                                                <td><b>Minimum <br>Charge</b></td>
+                                                <td colspan="5">{{ item.minimum_charge  }} </td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>

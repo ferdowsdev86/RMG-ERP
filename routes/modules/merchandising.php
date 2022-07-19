@@ -231,6 +231,17 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
 /*
 *--------------------------------------------------------------
+* PO (Purchase Order) Costing
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::get('/purchase-order-costing/{id}', 'PoCostingController@show');
+	Route::post('/purchase-order-costing', 'PoCostingController@store');
+	Route::get('/purchase-order-costing-by-single-po', 'PoCostingController@siglePoCost');
+});
+
+/*
+*--------------------------------------------------------------
 * Search
 *--------------------------------------------------------------
 */

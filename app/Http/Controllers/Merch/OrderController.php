@@ -324,11 +324,10 @@ class OrderController extends Controller
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where('mr_order_entry_order_id', $id)
                 ->first();
-            if ($view_type == 'search') {
+            if ($view_type == 'search' || $view_type == 'view') {
                 return view('merch.order.order_profile_search', compact(
                     'order',
                     'pagesize',
-
                     'poCatMcatFabs',
                     'poCatMcatSwings',
                     'poCatMcatFinishing',
@@ -647,27 +646,27 @@ class OrderController extends Controller
                     </a>";
                 }
 
-                $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
+                // $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
                 $bomClass = ($data->bom_status == 1) ? 'btn-primary' : 'btn-warning';
-                $bomStyle = ($data->bom_status == 1) ? 'color: #0ed3fe;' : 'color: #fda363;';
-                $return .= "<a href='" . url("merch/order/bom/$data->order_id") . "'
-                               class=\"dropdown-item btn btn-xs btn-secondary '.$bomClass.'\"
-                               data-toggle=\"tooltip\"
-                               title=\"$bomStatus\">
-                              <center>
-                              <i style=\"$bomStyle\" class=\"las la-clipboard-list icon-color-bom\"></i>
-                              </center>
-                              </a>";
+                // $bomStyle = ($data->bom_status == 1) ? 'color: #0ed3fe;' : 'color: #fda363;';
+                // $return .= "<a href='" . url("merch/order/bom/$data->order_id") . "'
+                //                class=\"dropdown-item btn btn-xs btn-secondary '.$bomClass.'\"
+                //                data-toggle=\"tooltip\"
+                //                title=\"$bomStatus\">
+                //               <center>
+                //               <i style=\"$bomStyle\" class=\"las la-clipboard-list icon-color-bom\"></i>
+                //               </center>
+                //               </a>";
 
-                $costingStatus = ($data->costing_status == 1) ? 'Edit Order Costing' : 'Create Order Costing';
+                // $costingStatus = ($data->costing_status == 1) ? 'Edit Order Costing' : 'Create Order Costing';
                 $costingStyle = ($data->costing_status == 1) ? 'color: #0ed3fe;' : 'color: #fda363;';
-                // $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
-                $return .= '<a href="' . url('merch/order/costing/' . $data->order_id) . '"
-                                class="dropdown-item btn  " data-toggle="tooltip"
-                                title="' . $costingStatus . '">
-                                <i style="' . $costingStyle . '"  class="las la-file-invoice-dollar icon-color-costing "></i>
+                
+                // $return .= '<a href="' . url('merch/order/costing/' . $data->order_id) . '"
+                //                 class="dropdown-item btn  " data-toggle="tooltip"
+                //                 title="' . $costingStatus . '">
+                //                 <i style="' . $costingStyle . '"  class="las la-file-invoice-dollar icon-color-costing "></i>
 
-                                </a>';
+                //                 </a>';
                 $return .= '<a href="' . url('merch/order-costing/' . $data->order_id) . '"
                 class="dropdown-item btn  " data-toggle="tooltip"
                 title="Order Details Costing">
@@ -689,18 +688,16 @@ class OrderController extends Controller
                 
                     $return .= '<a href="' . url('merch/order/orderSingleview/' . $data->order_id) . '"
                     class="dropdown-item btn  " data-toggle="tooltip"
-                    title="Bom View">
-                    <i class="las la-file-invoice-dollar icon-action"></i>
+                    title="BOM Generate">
+                    <i class="las la-file-invoice icon-action"></i>
     
                     </a>';
                 
-                if (auth()->user()->hasRole('Super Admin')) {
-                    $return .= "<a data-orderid='" . $data->order_id . "' data-type='Order View' class=\"add-new dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"Order View\">
-                    <center>
-                    <i class=\"las la-eye icon-action\"></i>
-                    </center>
-                    </a>";
-                }
+                
+                $return .= '<a href="' . url('merch/orders/' . $data->order_id.'?view_type=view') . '"class="dropdown-item btn  " data-toggle="tooltip"
+                    title="View Order">
+                    <i class="las la-eye icon-action"></i></a>';
+                
                 if (auth()->user()->hasRole('Super Admin')) {
                     $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
                     <center>

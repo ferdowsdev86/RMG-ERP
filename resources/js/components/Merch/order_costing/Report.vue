@@ -947,10 +947,10 @@
 	        	let price = this[type].precost_unit_price??0;
 	        	let garmentQty = this[type].garments_qty??0;
 
-	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
+	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(4);
 
 	           	this[type].extra_qty = extraConsum;
-	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
 	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 	           	if(totalPrice > 0){
 	           		this[type].precost_unit_price = totalPrice;
@@ -960,10 +960,10 @@
 	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
 	            if(this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone'){
 	            	let size = this[type].size??0
-	            	this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(2);
+	            	this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
 	            	this[type].total = parseFloat((size * totalPrice) / this[type].unit_consumption).toFixed(4);
 	            }else{
-	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(2);
+	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
 	            }
 	            this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            // this.calculateTotal();
@@ -979,10 +979,10 @@
 	        	let price = type.precost_unit_price??0;
 	        	let garmentQty = type.garments_qty??0;
 
-	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
+	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(4);
 
 	           	type.extra_qty = extraConsum;
-	           	type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+	           	type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
 	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 	           	if(totalPrice > 0){
 	           		type.precost_unit_price = totalPrice;
@@ -990,7 +990,7 @@
 	           		totalPrice = price;
 	           	}
 	            type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
-	            type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(2);
+	            type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(4);
 	            type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
 	            this.calculateCatTotal(cat);
 	        },
@@ -1108,10 +1108,10 @@
 	        	let netFob = fields.to_summary.net_fob;
 	        	// commission fob
 	        	let buyerPercent = fields.commission.buyer_comission_percent !== ''?fields.commission.buyer_comission_percent:0;
-	        	fields.to_summary.buyer_per_price = parseFloat((netFob * buyerPercent)/100).toFixed(2);
+	        	fields.to_summary.buyer_per_price = parseFloat((netFob * buyerPercent)/100).toFixed(4);
 	        	fields.to_summary.buyer_fob = parseFloat(parseFloat(netFob) + parseFloat(fields.to_summary.buyer_per_price)).toFixed(4);
 	        	let agentPercent = fields.commission.agent_comission_percent !== ''?fields.commission.agent_comission_percent:0;
-	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(2);
+	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(4);
 	        	fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(4);
 	        	fields.to_summary.total_fob = fields.to_summary.agent_fob;
 	        },

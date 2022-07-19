@@ -123,8 +123,8 @@ class PoCostingController extends Controller
                     $q->color = $color;
                     $q->unit_of_measurement = $unitOfMeasuremant;
                     $extraQty = ($q->consumption * $q->extra_percent)/100;
-                    $q->extra_qty = number_format((float)$extraQty, 2, '.', '');
-                    $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 2, '.', '');
+                    $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+                    $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
                     $q->garments_qty = ($q->garments_qty == null || $q->garments_qty == 0) ?$poQty:$q->garments_qty;
                     $q->required_qty = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
                     $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
@@ -148,8 +148,8 @@ class PoCostingController extends Controller
                     $p = (object)[];
                     $p->mcat_id = $q->mcat_id != 1?2:$q->mcat_id;
                     $extraQty = ($q->consumption * $q->extra_percent)/100;
-                    $q->extra_qty = number_format((float)$extraQty, 2, '.', '');
-                    $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 2, '.', '');
+                    $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+                    $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
                     $p->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
                     return $p;
                 });

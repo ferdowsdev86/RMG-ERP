@@ -16,10 +16,10 @@
       width: 120px !important;
     }
     #example th:nth-child(4) select{
-      width: 80px !important;
+      width: 100% !important;
     }
     #example th:nth-child(5) input{
-      width: 80px !important;
+      width: 100% !important;
     }
     #example th:nth-child(6) input{
       width: 80px !important;

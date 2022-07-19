@@ -184,4 +184,30 @@ class PoRepository implements PoInterface
         return $id;
     }
 
+    public function bomNcostStore($bomNcost)
+    {
+        $chunk = collect($bomNcost)->chunk(20);
+        foreach ($chunk as $key => $n) {        
+            DB::table('mr_po_bom_costing_booking')->insertOrIgnore(collect($n)->toArray());
+        }
+    }
+
+    public function poOtherCostStore($otherCost, $poId)
+    {
+        MrPoBomOtherCosting::updateOrCreate(
+            [
+                "po_id" => $poId
+            ],
+            $otherCost
+        );
+    }
+
+    public function removeSingleCosting($id, $poId)
+    {
+        DB::table('mr_po_bom_costing_booking')
+            ->where('po_id', $poId)
+            ->whereIn('id', $id)
+            ->delete();
+    }
+
 }

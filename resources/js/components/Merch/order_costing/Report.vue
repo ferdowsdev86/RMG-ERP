@@ -82,7 +82,7 @@
 		                                    	</td>
 		                                    	<td> {{ fab.unit_consumption }} </td>
 		                                    	<td> {{ fab.unit_of_measurement.measurement_name }} </td>
-		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')"> </td>
+		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')" readonly> </td>
 		                                    	<td> {{ fab.total }} </td>
 		                                    </tr>
 		                                </tbody>
@@ -131,7 +131,7 @@
 		                                    	</td>
 		                                    	<td> {{ trims.unit_consumption }} </td>
 		                                    	<td> {{ trims.unit_of_measurement.measurement_name }} </td>
-		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')"> </td>
+		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')" readonly> </td>
 		                                    	<td> {{ trims.total }} </td>
 		                                    </tr>
 		                                </tbody>
@@ -430,20 +430,22 @@
 		                    					<label for="color">Terms</label>
 		                    				</div>
 		                    				
-		                    				<div class="form-group has-float-label" v-if="availColumn.fob">
+		                    				<div class="form-group has-float-label" v-if="availColumn.fob || newItem.precost_fob > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_fob" @input="calPerValue('newItem')">
 		                    					<label for="size">FOB Price</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="availColumn.lc">
+		                    				<div class="form-group has-float-label" v-if="availColumn.lc || newItem.precost_lc > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_lc" @input="calPerValue('newItem')">
 		                    					<label for="size">L/C Price</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="availColumn.freight">
+		                    				<div class="form-group has-float-label" v-if="availColumn.freight || newItem.precost_freight > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_freight" @input="calPerValue('newItem')">
 		                    					<label for="size">Freight Price</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
+		                    					<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
+		                    					<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
+
 		                    					<label for="size">Unit Price</label>
 		                    				</div>
 		                    			</div>
@@ -636,7 +638,8 @@
 		                    					<label for="size">Freight Price</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')">
+		                    					<input v-if="upItem.precost_fob > 0 || upItem.precost_lc > 0 || upItem.precost_freight > 0" type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" readonly>
+		                    					<input v-else type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" >
 		                    					<label for="size">Unit Price</label>
 		                    				</div>
 		                    			</div>
@@ -948,11 +951,17 @@
 
 	           	this[type].extra_qty = extraConsum;
 	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
-	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
+	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
+	           	if(totalPrice > 0){
+	           		this[type].precost_unit_price = totalPrice;
+	           	}else{
+	           		totalPrice = price;
+	           	}
 	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
 	            if(this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone'){
 	            	let size = this[type].size??0
 	            	this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(2);
+	            	this[type].total = parseFloat((size * totalPrice) / this[type].unit_consumption).toFixed(4);
 	            }else{
 	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(2);
 	            }
@@ -973,8 +982,13 @@
 	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
 
 	           	type.extra_qty = extraConsum;
-	           	type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
-	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
+	           	type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
+	           	if(totalPrice > 0){
+	           		type.precost_unit_price = totalPrice;
+	           	}else{
+	           		totalPrice = price;
+	           	}
 	            type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
 	            type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(2);
 	            type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);

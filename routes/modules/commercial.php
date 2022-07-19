@@ -92,7 +92,11 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	UD Routes
 	------------------------------------------------------------------------------------------*/
-
+	Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function(){
+		Route::resource('/', 'UDController');
+		Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
+		
+	});
 
 	//----------------------------------UD Routes End---------------------------------------------
 

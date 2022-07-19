@@ -325,7 +325,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('buyer-sample-list', 'BuyerController@buyer_sample_list');
 	Route::post('buyer-order-list', 'BuyerController@buyer_order_list');
 
-
+	Route::resource('buyer','BuyerController');
 	//Agent
 	Route::get('agent', 'AgentController@index');
 	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');

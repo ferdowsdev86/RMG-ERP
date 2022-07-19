@@ -67,6 +67,7 @@
                                     <th class="vertical-align-center">Booking Reference</th>
                                     <th class="vertical-align-center">Main Category</th>
                                     <th class="vertical-align-center">Item</th>
+                                    <th class="vertical-align-center">Style</th>
                                     <th class="vertical-align-center">Article</th>
                                     <th class="vertical-align-center">Supplier</th>
                                     <th class="vertical-align-center">Consumption <br>& Extra (%)</th>
@@ -79,7 +80,7 @@
                                     <th class="vertical-align-center">Booking Qty</th>
                                     <th class="vertical-align-center">PI Qty</th>
                                     <th class="vertical-align-center">PI Value</th>
-                                   
+
                                 </tr>
                             </thead>
                             <tbody>
@@ -87,6 +88,7 @@
                                     <td class="vertical-align-center">{{ pi.booking_id }}</td>
                                     <td class="vertical-align-center">{{ pi.mcat_name }}</td>
                                     <td class="vertical-align-center">{{ pi.item_name }}</td>
+                                    <td class="vertical-align-center">{{ pi.stl_no }}</td>
                                     <td class="vertical-align-center">{{ pi.art_name }}</td>
                                     <td class="vertical-align-center">{{ pi.sup_name }}</td>
                                     <td class="vertical-align-center">{{ pi.consumption }}</td>
@@ -103,29 +105,29 @@
                             </tbody>
                             <tfoot class="sum-tfoot" style="text-align: right;">
                                 <tr class="tr_visible">
-                                    <td colspan="12" style="text-align: right;"><b>Total Fabric</b></td>
+                                    <td colspan="13" style="text-align: right;"><b>Total Fabric</b></td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fab_total_booking_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fab_total_pi_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fab_total_pi_value).toFixed(2) }}</td>
 
                                 </tr>
                                 <tr class="tr_visible" style="text-align: right;">
-                                    <td colspan="12" style="text-align: right;"><b>Total Sewing Accessories</b></td>
+                                    <td colspan="13" style="text-align: right;"><b>Total Sewing Accessories</b></td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.sw_total_booking_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.sw_total_pi_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.sw_total_pi_value).toFixed(2) }}</td>
-                                    
+
                                 </tr>
                                 <tr class="tr_visible" style="text-align: right;">
-                                    <td colspan="12" style="text-align: right;"><b>Total Finishing Accessories</b></td>
+                                    <td colspan="13" style="text-align: right;"><b>Total Finishing Accessories</b></td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fin_total_booking_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fin_total_pi_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fin_total_pi_value).toFixed(2) }}</td>
-                                    
+
                                 </tr>
 
                                 <tr class="tr_visible" style="text-align: right;">
-                                    <td colspan="12" style="text-align: right;"><b>Grand Total</b></td>
+                                    <td colspan="13" style="text-align: right;"><b>Grand Total</b></td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.grand_total_booking_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.grand_total_pi_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.grand_total_pi_value).toFixed(2) }}</td>

@@ -297,7 +297,7 @@ export default {
                     text: "Actions",
                     value: "actions",
                     align: "center",
-                    width: "13%",
+                    width: "130px",
                     sortable: false,
                     divider: true,
                 },

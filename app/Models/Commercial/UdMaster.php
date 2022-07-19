@@ -3,12 +3,16 @@
 namespace App\Models\Commercial;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Commercial\CmFile;
 
 class UdMaster extends Model
 {
-    protected $table= "cm_ud_master";
+    protected $table= "mbmcomm.ud_master";
     public $timestamps= true;
 
-    
+
+    public function file(){
+        return $this->belongsTo(CmFile::class,'cm_file_id','id');
+    }
 
 }

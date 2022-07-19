@@ -392,26 +392,26 @@
             // total quantity check PO quantity
             var poQuantity = $("#quantity").val(), totalQuantity = $("#totalQty").val();
             
-            if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
-                isValid = false;
-                $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
-                $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
-                $(".app-loader").hide();
-                return false;
-            }
+            // if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
+            //     isValid = false;
+            //     $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
+            //     $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
+            //     $(".app-loader").hide();
+            //     return false;
+            // }
 
             // order quantity check total PO quantity
             var orderPoQty = $("#total-po-order").val(), totalOrderQty = $("#total-order-qty").val();
-            console.log(totalOrderQty, totalQuantity, orderPoQty)
+            // console.log(totalOrderQty, totalQuantity, orderPoQty)
             // if(parseInt(totalOrderQty) < (parseInt(totalQuantity) + parseInt(orderPoQty))){
-            if(parseInt(totalOrderQty) !== (parseInt(totalQuantity) + parseInt(orderPoQty))){
-                isValid = false;
-                var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
-                // $("#quantity").notify("There are "+leftQty+" order qty", 'error');
-                $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
-                $(".app-loader").hide();
-                return false;
-            }
+            // if(parseInt(totalOrderQty) !== (parseInt(totalQuantity) + parseInt(orderPoQty))){
+            //     isValid = false;
+            //     var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
+            //     // $("#quantity").notify("There are "+leftQty+" order qty", 'error');
+            //     $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
+            //     $(".app-loader").hide();
+            //     return false;
+            // }
 
             var form = $("#poForm");
             

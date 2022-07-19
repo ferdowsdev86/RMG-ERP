@@ -405,7 +405,8 @@
 		                    					<label for="size">Freight Price</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
+		                    					<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
+		                    					<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
 		                    					<label for="size">Unit Price</label>
 		                    				</div>
 		                    			</div>
@@ -567,7 +568,8 @@
 		                    					<label for="size">Freight Price</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')">
+		                    					<input v-if="upItem.precost_fob > 0 || upItem.precost_lc > 0 || upItem.precost_freight > 0" type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" readonly>
+		                    					<input v-else type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" >
 		                    					<label for="size">Unit Price</label>
 		                    				</div>
 		                    			</div>
@@ -874,7 +876,13 @@
 
 	           	this[type].extra_qty = extraConsum;
 	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
-	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
+	           	
+	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
+	           	if(totalPrice > 0){
+	           		this[type].precost_unit_price = totalPrice;
+	           	}else{
+	           		totalPrice = price;
+	           	}
 	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
 	            // this.calculateTotal();
 	            // this.summaryChange();
@@ -892,7 +900,14 @@
 
 	           	type.extra_qty = extraConsum;
 	           	type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
-	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
+	           	
+	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
+	           	if(totalPrice > 0){
+	           		type.precost_unit_price = totalPrice;
+	           	}else{
+	           		totalPrice = price;
+	           	}
+	           	
 	            type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
 	            this.calculateCatTotal(cat);
 	        },

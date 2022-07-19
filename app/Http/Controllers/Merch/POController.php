@@ -166,6 +166,11 @@ class POController extends Controller
                 <center>
                 <i class=\"las la-file-invoice-dollar\"></i>
                 </center>
+                </a>
+                <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
+                <center>
+                <i class=\"las la-dollar-sign icon-action\"></i>
+                </center>
                 </a>";
                 if (auth()->user()->hasRole('Super Admin')) {
                     $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">

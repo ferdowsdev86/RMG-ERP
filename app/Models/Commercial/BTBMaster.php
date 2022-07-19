@@ -9,6 +9,7 @@ use App\Models\Commercial\CmFile;
 use App\Models\Commercial\LcType;
 use App\Models\Commercial\BTBChild;
 use App\Models\Commercial\FromDate;
+use App\Models\Commercial\BTBChildPI;
 use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -18,11 +19,11 @@ class BTBMaster extends Model
 	protected $table = 'mbmcomm.btb_master';
 	protected $primaryKey = 'id';
     protected $fillable = [
-        'file_id', 'lc_status', 'bank_id', 'lc_number', 'lc_date', 'mr_cat_item_id', 'mr_supplier_id', 'lc_currency',
+        'file_id', 'lc_status', 'bank_id', 'lc_number', 'lc_date', 'mr_cat_id', 'mr_supplier_id', 'lc_currency',
         'lc_period', 'from_date_id', 'interest_type', 'lc_type_id', 'supplier_period', 'bbk_reference_no',
         'remarks', 'cancel_amount', 'cancel_date', 'close_date', 'lc_open_charge', 'stamp_charge', 
         'credit_report_charge', 'vat_on_credit_report_charge', 'lc_clause_charge', 'dc_amendment_charge',
-        'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by'
+        'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by','deleted_at'
 
     ];
     protected $appends = ['interest_text'];
@@ -49,6 +50,10 @@ class BTBMaster extends Model
     {
         return $this->hasMany(BTBChild::class,'btb_master_id','id');
     }
+    public function has_btb_child_pi()
+    {
+        return $this->hasMany(BTBChildPI::class,'btb_master_id','id');
+    }
 
     public function file()
     {
@@ -58,10 +63,10 @@ class BTBMaster extends Model
     {
         return $this->belongsTo(Bank::class,'bank_id','id');
     }
-    public function item()
-    {
-        return $this->belongsTo(McatItem::class,'mr_cat_item_id','id');
-    }
+    // public function item()
+    // {
+    //     return $this->belongsTo(McatItem::class,'mr_cat_item_id','id');
+    // }
     public function supplier()
     {
         return $this->belongsTo(Supplier::class,'mr_supplier_id','sup_id');

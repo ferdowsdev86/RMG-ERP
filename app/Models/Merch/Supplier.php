@@ -10,6 +10,8 @@ class Supplier extends Model
     protected $table= 'mr_supplier';
     public $timestamps= false;
 
+    protected $guarded = [];
+
     public static function checkExistSupplier($data)
     {
     	return DB::table('mr_supplier')

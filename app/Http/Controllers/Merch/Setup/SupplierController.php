@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Models\Merch\Country;
-use App\Models\Merch\Supplier;
-use App\Models\Merch\SupplierContact;
-use App\Models\Merch\McatItem;
-use App\Models\Merch\SupplierItemType;
-use Illuminate\Support\Facades\Cache;
-use Yajra\DataTables\DataTables;
-use Validator, DB;
 use Auth;
+use Validator, DB;
+use Illuminate\Http\Request;
+use App\Models\Merch\Country;
+use App\Models\Merch\McatItem;
+use App\Models\Merch\Supplier;
+use Yajra\DataTables\DataTables;
+use App\Models\Merch\PaymentTerm;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\SupplierContact;
+use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\SupplierItemType;
 
 class SupplierController extends Controller
 {
@@ -337,7 +338,7 @@ class SupplierController extends Controller
             'sup_type'    => 'required'
         ]);
         
-//dd($request->all());
+        //dd($request->all());
         DB::beginTransaction();
         try {
             Supplier::where('sup_id', $request->sup_id)
@@ -690,4 +691,138 @@ class SupplierController extends Controller
             return back()->with('error', $bug1);
         }
     }
+
+    public function index()
+    {
+        $data['suppliers'] = DB::table('mr_supplier AS s')
+        ->select(
+            's.*',
+            'c.cnt_name')
+        ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id')
+        ->orderBy('sup_id', 'DESC')
+        ->get();
+
+        // $data['unit_id'] = DB::table('users')
+        //     ->select('hr_as_basic_info.as_unit_id')
+        //     ->join('hr_as_basic_info','users.associate_id','=','hr_as_basic_info.associate_id')
+        //     ->where('id',Auth::id())
+        //     ->pluck('as_unit_id')
+        //     ->first();
+    	$data['countries'] = Country::select('cnt_name', 'cnt_id')->orderBy('cnt_name','asc')->get();
+        $data['payment_terms'] = PaymentTerm::where('status',1)->get();
+        $data['items'] = DB::table("mr_material_category")->get();
+        $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
+        return view('merch.setup.supplier', compact('data'));
+    }
+
+    public function store(Request $request)
+    {
+
+        $data['status'] = false;
+        $collection = collect(json_decode($request->supplier_info));
+        $step = json_decode($request->step);
+        $validation = $this->input_validation($collection->all(),$step);
+        $validator = Validator::make($collection->all(),$validation['rules'],$validation['messages']);
+        if ($validator->fails()) {
+            $data["errors"] = $validator->errors();
+            $data['message'] = "Validation Errors";
+            return response()->json($data);
+        }
+        $supplier = Supplier::create($collection->except(['id','payment_term','supllier_address','supllier_contact_person','supllier_bank_account','supplier_item'])->all());
+        if($step->step3 == true || $step->step4 == true || $step->step5 == true)
+        {
+            $contact_person = [];
+            foreach ($collection['supllier_contact_person'] as $key => $value) {
+                if(!empty($value['scp_details']))
+                {
+                    $contact_person[] = [
+                        'sup_id' => $supplier->id,
+                        'scp_details' => $value['scp_details'],
+                    ];
+                }
+            }
+            if(count($contact_person) > 0)
+            {
+                SupplierContact::insert($contact_person);
+            }
+        }
+        if($step->step5 == true)
+        {
+            $item = [];
+            foreach ($collection['supplier_item'] as $key => $value) {
+                if(!empty($value))
+                {
+                    $item[] = [
+                        'mr_supplier_sup_id' => $supplier->id,
+                        'mcat_id' => $value,
+                    ];
+                }
+            }
+            if(count($item) > 0)
+            {
+                SupplierItemType::insert($item);
+            }
+        }
+        
+
+    }
+
+    private function input_validation($input,$step)
+    {
+
+        $rules = [
+            "sup_name" => "required|unique:mr_supplier,sup_name",
+            "sup_email" => "nullable|email|unique:mr_supplier,sup_email",
+            "trade" => "required",
+            "cnt_id" => "required",
+            "sup_type" => "required",
+            "tenor_day" => "required|numeric",
+            
+        ];
+        if(!empty($input['id']))
+        {
+            $rules['sup_name'][1] = "unique:mr_supplier,sup_name,".$input['id'];
+            $rules['sup_email'][2] = "unique:mr_supplier,sup_email,".$input['id'];
+        }
+        $messages = [
+            "sup_name.required" => 'The supplier name field is required',
+            "cnt_id.required" => 'The country field is required',
+        ];
+        if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true)
+        {
+            foreach ($input['supllier_address'] as $key => $value) {
+                $rules["supllier_address.$key.type"] = ['required'];
+                $rules["supllier_address.$key.road"] = ['required'];
+                $rules["supllier_address.$key.city"] = ['required'];
+                $rules["supllier_address.$key.zip"] = ['required'];
+                $rules["supllier_address.$key.country"] = ['required'];
+
+                $messages["supllier_address.$key.type.required"] = "The address type field is required";
+                $messages["supllier_address.$key.road.required"] = "The road field is required";
+                $messages["supllier_address.$key.city.required"] = "The city field is required";
+                $messages["supllier_address.$key.zip.required"] = "The zip field is required";
+                $messages["supllier_address.$key.country.required"] = "The country field is required";
+            }
+        }
+        if($step->step3 == true || $step->step4 == true || $step->step5 == true)
+        {
+            foreach ($input['supllier_contact_person'] as $key => $value) {
+                $rules["supllier_contact_person.$key.scp_details"] = ['required'];
+                $messages["supllier_contact_person.$key.scp_details.required"] = "The contact person field is required";
+            }
+        }
+        if($step->step4 == true || $step->step5 == true)
+        {
+            $rules["account_name"]="required";
+            $rules["account_no"]="required";
+            $rules["swift_code"]="required";
+            $rules["bank_name"]="required";
+            $rules["branch"]="required";
+        }
+
+
+
+        return ['rules'=>$rules,'messages'=>$messages];
+    }
+
 }

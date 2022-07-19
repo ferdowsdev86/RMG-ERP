@@ -29,8 +29,11 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('file_list/{search_text}', 'BTBController@file_list');
 		Route::get('file_information/{file_id}', 'BTBController@file_information');
 		Route::post('store', 'BTBController@store');
+		Route::post('update', 'BTBController@update');
 		Route::get('show/{id}', 'BTBController@show');
+		Route::get('edit/{id}', 'BTBController@edit');
 		Route::delete('delete/{id}', 'BTBController@destroy');
+		Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
 	});
 
 

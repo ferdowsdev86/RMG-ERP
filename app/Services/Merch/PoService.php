@@ -6,9 +6,10 @@ use App\Imports\Merch\PoFileImport;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\PurchaseOrder;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\PoRepository;
-use Excel;
-use Validator;
+use Validator, DB, Excel;
 
 class PoService
 {
@@ -1239,5 +1240,129 @@ class PoService
 
         return $dir;
 
+    }
+
+    public function poCostingStore($request)
+    {
+        $data['type'] = 'success';
+        DB::beginTransaction();
+        try {
+            $input = $request->all();
+            // dd($input);
+            // costing create or update
+            $bomCosting = [];
+            if(count($request->fabric_bom) > 0 && count($request->trims_bom) > 0){
+                $bomCosting = array_merge($request->fabric_bom, $request->trims_bom);
+            }else if(count($request->fabric_bom) > 0){
+                $bomCosting = $request->fabric_bom;
+            }else if(count($request->trims_bom) > 0){
+                $bomCosting = $request->trims_bom;
+            }
+
+            $this->poCostingProcess($bomCosting, $input['po_id']);
+            // remove costing
+            if(isset($input['remove_bom']) && count($input['remove_bom']) > 0){
+                $costingIds = array_column($input['remove_bom'], 'id');
+                $this->po->removeSingleCosting($costingIds, $input['po_id']);
+            }
+            
+            // other costing create or update
+            $otherCosting = [];
+            $otherCosting = array_merge($request->summary, $request->commission);
+            $otherCosting['net_fob'] = $request->to_summary['net_fob'];
+            $otherCosting['buyer_fob'] = $request->to_summary['buyer_fob'];
+            $otherCosting['agent_fob'] = $request->to_summary['agent_fob'];
+            $otherCosting['updated_by'] = auth()->user()->id;
+            unset($otherCosting['fabric_bom'], $otherCosting['trims_bom']);
+
+            $this->po->poOtherCostStore($otherCosting, $input['po_id']);
+            
+            DB::commit();
+            $data['message'] = "PO Costing Successfully Created";
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    public function poCostingProcess($data, $poId)
+    {
+        if(count($data) > 0){
+            $updateCosting = [];
+            $insertCosting = [];
+            // get style wise costing
+            foreach ($data as $key => $value) {
+                $value['po_id'] = $poId;
+                $value['mr_material_category_mcat_id'] = $value['mcat_id'];
+
+                // color
+                $value['clr_id'] = '';
+                if($value['color'] != null){
+                    if(isset($value['color']['id']) && $value['color']['id'] != ''){
+                        $value['clr_id'] = $value['color']['id'];
+                    }
+                }
+
+                // supplier
+                $value['mr_supplier_sup_id'] = '';
+                if($value['supplier'] != null){
+                    if(isset($value['supplier']['id']) && $value['supplier']['id'] != ''){
+                        $value['mr_supplier_sup_id'] = $value['supplier']['id'];
+                    }
+                }
+
+                // article
+                $value['mr_article_id'] = '';
+                if($value['article'] != null){
+                    if(isset($value['article']['id']) && $value['article']['id'] != ''){
+                        $value['mr_article_id'] = $value['article']['id'];
+                    }
+                }
+
+                // uom
+                $value['uom'] = '';
+                if($value['unit_of_measurement'] != null){
+                    if(isset($value['unit_of_measurement']['measurement_name']) && $value['unit_of_measurement']['measurement_name'] != ''){
+                        $value['uom'] = $value['unit_of_measurement']['measurement_name'];
+                    }
+                }
+
+                $value['sl'] = $key+1;
+                $value['precost_req_qty'] = $value['required_qty'];
+                $value['precost_value'] = $value['total_value'];
+                // $value['precost_value'] = $value['total'];
+                unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty'], $value['total_value'], $value['required_qty']);
+
+                if(isset($value['id'])){
+                    // update
+                    $value['updated_by'] = auth()->user()->id;
+                    $updateCosting[] =
+                    [
+                        'data' => $value,
+                        'keyval' => $value['id']
+                    ];
+
+                }else{
+                    // insert
+                    $value['created_by'] = auth()->user()->id;
+                    $insertCosting[] =$value;
+                }
+            }
+            
+            if(count($insertCosting) > 0){
+                $this->po->bomNcostStore($insertCosting);
+            }
+
+            if(count($updateCosting) > 0){
+                (new QueryExtra)
+                ->table('mr_po_bom_costing_booking')
+                ->whereKey('id')
+                ->bulkup($updateCosting);
+            }
+
+        }
     }
 }

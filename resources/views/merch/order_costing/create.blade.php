@@ -19,9 +19,9 @@
               <li class="active">Order Costing</li> 
               {{-- <li ><span style="display: inline-block; margin-left: 350px"> @include('merch.common.style_info')
               </span>   </li> --}}
-
+              
               <li class="top-nav-btn">
-                <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $data['id'] }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                <a class="btn btn-sm btn-info hidden-print" href="/merch/order/costingSingleview/{{ $data['id'] }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                   <i class="fa fa-file-excel-o"></i>
                 </a>
                

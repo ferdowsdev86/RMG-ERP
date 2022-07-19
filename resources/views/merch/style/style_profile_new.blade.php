@@ -685,7 +685,7 @@
                                                             <th>SMV/PC</th>
                                                             <td>{{ !empty($style->stl_smv) ? $style->stl_smv : null }}
                                                             </td>
-                                                            <th>Speacial Machine</th>
+                                                            <th>Special Machine</th>
                                                             <td>{{ !empty($machines->name) ? $machines->name : null }}
                                                             </td>
                                                         </tr>
@@ -714,16 +714,7 @@
 
                                     </div> <!-- end col-md-9 -->
                                 </div>
-
-
-
                             </div>
-
-
-
-
-
-
                         </div> <!-- end row -->
                         <div class="row">
                             <div class="col-md-12">
@@ -769,7 +760,7 @@
                                                                         <th>SMV/PC</th>
                                                                         <td>{{ !empty($style->stl_smv) ? $style->stl_smv : null }}
                                                                         </td>
-                                                                        <th>Speacial Machine</th>
+                                                                        <th>Special Machine</th>
                                                                         <td>{{ !empty($machines->name) ? $machines->name : null }}
                                                                         </td>
                                                                     </tr>
@@ -801,7 +792,7 @@
 
                                                                     <th width="10%">Item Description</th>
                                                                     <th width="10%">Supplier</th>
-                                                                    <th width="10%">Article No / Item Code</th>
+                                                                    <th width="10%">Article No</th>
                                                                     <th width="10%">Color/Shade</th>
                                                                     <th width="5%">Size/Width</th>
 
@@ -898,7 +889,7 @@
 
                                                                     <th width="10%">Item Description</th>
                                                                     <th width="10%">Supplier</th>
-                                                                    <th width="10%">Article No/ Item Code</th>
+                                                                    <th width="10%">Article No</th>
                                                                     <th width="10%">Color/ Shade</th>
                                                                     <th width="10%">Size / Width</th>
                                                                     <th width="10%">Thread Brand</th>
@@ -908,7 +899,9 @@
 
                                                                     <th width="10%">Consumption</th>
                                                                     <th width="10%">Extra (%)</th>
-                                                                    <th width="10%">UoM</th>
+                                                                    <th width="10%">UOM</th>
+                                                                    <th width="10%">Extra Qty</th>
+                                                                    <th width="10%">Unit Consumption</th>
                                                                     <th width="10%">Terms</th>
                                                                     <th width="10%">FOB</th>
                                                                     <th width="10%">L/C</th>
@@ -962,8 +955,12 @@
                                                                                     </td>
                                                                                     <td>{{ $styleCatMcat->extra_percent }}
                                                                                     </td>
-                                                                                    <td width="80">
-                                                                                        {{ $styleCatMcat->uom }}</td>
+                                                                                    <td width="80"> {{ $styleCatMcat->uom }}</td>
+                                                                                    <td>{{ ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 }}
+                                                                                    </td>
+                                                                                    <td>{{ $styleCatMcat->extra_percent != 0 ? ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 + $styleCatMcat->consumption : 0 }}
+                                                                                    </td>
+                                                                                    
                                                                                     <td>{{ $styleCatMcat->bom_term }}
                                                                                     </td>
                                                                                     <td>{{ $styleCatMcat->precost_fob }}
@@ -979,7 +976,7 @@
                                                                         <tr>
                                                                         </tr>
                                                                         <tr>
-                                                                            <th colspan="18" class="text-center"> Total
+                                                                            <th colspan="20" class="text-center"> Total
                                                                                 Fabric Price
                                                                             </th>
                                                                             <th>{{ $netFab }}</th>
@@ -1025,8 +1022,12 @@
                                                                                 <td>
                                                                                     {{ $styleCatMcat->extra_percent }}
                                                                                 </td>
-                                                                                <td width="80">
-                                                                                    {{ $styleCatMcat->uom }}</td>
+                                                                                <td width="80"> {{ $styleCatMcat->uom }}</td>
+                                                                                <td>{{ ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 }}
+                                                                                </td>
+                                                                                <td>{{ $styleCatMcat->extra_percent != 0 ? ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 + $styleCatMcat->consumption : 0 }}
+                                                                                </td>
+                                                                                
                                                                                 <td>
                                                                                     {{ $styleCatMcat->bom_term }}</td>
                                                                                 <td>
@@ -1044,8 +1045,8 @@
                                                                     <tr>
                                                                     </tr>
                                                                     <tr>
-                                                                        <th colspan="18" class="text-center"> Total
-                                                                            Sweing Accessories Price
+                                                                        <th colspan="20" class="text-center"> Total
+                                                                            Sewing Accessories Price
                                                                         </th>
                                                                         <th>{{ $netSwings }}</th>
                                                                     </tr>
@@ -1080,6 +1081,11 @@
                                                                             <td>{{ $styleCatMcat->consumption }}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent }}</td>
                                                                             <td width="80">{{ $styleCatMcat->uom }}</td>
+                                                                            <td>{{ ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 }}
+                                                                            </td>
+                                                                            <td>{{ $styleCatMcat->extra_percent != 0 ? ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 + $styleCatMcat->consumption : 0 }}
+                                                                            </td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->bom_term }}</td>
                                                                             <td>{{ $styleCatMcat->precost_fob }}</td>
                                                                             <td>{{ $styleCatMcat->precost_lc }}</td>
@@ -1091,8 +1097,8 @@
                                                                 <tr>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th colspan="18" class="text-center"> Total
-                                                                        Finising Price
+                                                                    <th colspan="20" class="text-center"> Total
+                                                                        Finishing Price
                                                                     </th>
                                                                     <th>{{ $netFinishing }}</th>
                                                                 </tr>
@@ -1107,7 +1113,7 @@
                                                                             <td>
                                                                                 {{ $special_operation->uom }}
                                                                             </td>
-                                                                            <td colspan='4'></td>
+                                                                            <td colspan='6'></td>
                                                                             <td>
                                                                                 {{ $special_operation->unit_price }}
                                                                             </td>
@@ -1123,7 +1129,7 @@
                                                                     <td class="consumption">1</td>
                                                                     <td>0</td>
                                                                     <td>Piece</td>
-                                                                    <td colspan="4"></td>
+                                                                    <td colspan="6"></td>
                                                                     <td>
                                                                         {{ isset($other_cost->testing_cost) ? $other_cost->testing_cost : '' }}
                                                                     </td>
@@ -1137,7 +1143,7 @@
                                                                     <td class="consumption">1</td>
                                                                     <td>0</td>
                                                                     <td>Piece</td>
-                                                                    <td colspan="4"></td>
+                                                                    <td colspan="6"></td>
                                                                     <td>
                                                                         {{ isset($other_cost->cm) ? $other_cost->cm : '' }}
                                                                     </td>
@@ -1147,11 +1153,11 @@
                                                                 </tr>
                                                                 <tr>
                                                                     <td colspan="10" class="text-right">
-                                                                        Commertial Cost
+                                                                        Commercial Cost
                                                                     </td>
                                                                     <td>
                                                                     </td>
-                                                                    <td colspan="6" class="text-left"></td>
+                                                                    <td colspan="8" class="text-left"></td>
                                                                     <td>
                                                                         {{ isset($other_cost->commercial_cost) ? $other_cost->commercial_cost : '' }}
                                                                     </td>
@@ -1160,7 +1166,7 @@
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th colspan="18" class="text-center">Net FOB
+                                                                    <th colspan="20" class="text-center">Net FOB
                                                                     </th>
                                                                     <th>
                                                                         {{ isset($other_cost->net_fob) ? $other_cost->net_fob : '' }}
@@ -1168,12 +1174,12 @@
                                                                 </tr>
                                                                 <tr>
                                                                     <td colspan="10" class="text-right">
-                                                                        Buyer Commision
+                                                                        Buyer Commission
                                                                     </td>
                                                                     <td>
                                                                         {{ isset($other_cost->buyer_comission_percent) ? $other_cost->buyer_comission_percent : '' }}
                                                                     </td>
-                                                                    <td colspan="6" class="text-left">
+                                                                    <td colspan="8" class="text-left">
                                                                         %
                                                                     </td>
                                                                     <td>
@@ -1187,7 +1193,7 @@
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th colspan="18" class="text-center">Buyer FOB
+                                                                    <th colspan="20" class="text-center">Buyer FOB
                                                                     </th>
                                                                     <th>
                                                                         {{ isset($other_cost->buyer_fob) ? $other_cost->buyer_fob : '' }}
@@ -1195,12 +1201,12 @@
                                                                 </tr>
                                                                 <tr>
                                                                     <td colspan="10" class="text-right">
-                                                                        Agent Commision
+                                                                        Agent Commission
                                                                     </td>
                                                                     <td>
                                                                         {{ isset($other_cost->agent_comission_percent) ? $other_cost->agent_comission_percent : '' }}
                                                                     </td>
-                                                                    <td colspan="6" class="text-left">
+                                                                    <td colspan="8" class="text-left">
                                                                         %
                                                                     </td>
                                                                     <td>
@@ -1214,14 +1220,14 @@
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th colspan="18" class="text-center">Agent FOB
+                                                                    <th colspan="20" class="text-center">Agent FOB
                                                                     </th>
                                                                     <th>
                                                                         {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
                                                                     </th>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th colspan="18" class="text-center">Total FOB
+                                                                    <th colspan="20" class="text-center">Total FOB
                                                                     </th>
                                                                     <th>
                                                                         {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
@@ -1229,7 +1235,7 @@
                                                                 </tr>
                                                             @else
                                                                 <tr>
-                                                                    <td colspan="19">
+                                                                    <td colspan="20">
                                                                         <h4 class="text-center">No
                                                                             Costing found for this
                                                                             style</h4>
@@ -1238,7 +1244,7 @@
                                                                 @endif
                                                             @else
                                                                 <tr>
-                                                                    <td colspan="19">
+                                                                    <td colspan="20">
                                                                         <h4 class="text-center">No
                                                                             Costing found for this
                                                                             style</h4>
@@ -1255,7 +1261,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <!-- Order Informantion  -->
+                                    <!-- Order Information  -->
                                     <!-- end order information -->
 
                                     <!-- Start:: Style Costing Approval History -->

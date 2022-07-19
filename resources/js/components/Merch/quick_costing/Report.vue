@@ -164,7 +164,7 @@
 	                                    <tr>
 	                                    	<td> Buyer FOB Cost </td>
 	                                    	<td>
-	                                    		<input type="text" placeholder="Buyer FOB Cost" class="form-control" autocomplete="off" v-model="summary.buyer_comission_percent" @input="singleFob('summary', 'buyer_comission_percent')">
+	                                    		<input type="number" placeholder="Buyer FOB Cost" class="form-control" autocomplete="off" v-model="summary.buyer_comission_percent" @input="singleFob('summary', 'buyer_comission_percent')">
 	                                    	</td>
 	                                    	<td>
 	                                    		<input type="text" placeholder="Buyer FOB cost" class="form-control" autocomplete="off" v-model="actSummary.buyer_comission_percent" @input="singleFob('actSummary', 'buyer_comission_percent')">
@@ -241,6 +241,8 @@
                                     <button type="button" class="btn btn-outline-success" @click="saveTemplate"> <i class="fa fa-save"></i> Save</button> 
                                 </div>
                     		</div>
+                    		<hr>
+                    		<!-- image section -->
                     	</div>
                     </div>
                 </div>

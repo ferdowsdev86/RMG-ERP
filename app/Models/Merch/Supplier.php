@@ -21,4 +21,5 @@ class Supplier extends Model
     	->first();
     }
 
+    
 }

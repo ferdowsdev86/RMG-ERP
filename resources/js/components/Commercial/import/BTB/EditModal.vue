@@ -139,7 +139,7 @@
                                             <div class="card">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">Amendmend Information</h5>
-                                                    <div class="row py-3 px-2" style="overflow-x:scroll;">
+                                                    <div class="row pt-3 pb-4 px-2" style="overflow-x:scroll;">
                                                         <table class="table table-sm table-bordered" id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
@@ -148,7 +148,7 @@
                                                                     <th class="text-center">Amendment Date</th>
                                                                     <th class="text-center">TOT L/C Amount</th>
                                                                     <th class="text-center">Increase/Decrease</th>
-                                                                    <th class="text-center">{{ fields.btb_child[0].amend_reason }} Amount</th>
+                                                                    <th class="text-center">Amount</th>
                                                                     <th class="text-center">Exchange Rate</th>
                                                                     <th class="text-center">Credit Report</th>
                                                                     <th class="text-center">Currency</th>
@@ -181,11 +181,11 @@
                                                                         <small v-if="errors[`btb_child.${i}.amend_date`]" class="text-danger">{{ errors[`btb_child.${i}.amend_date`][0] }}</small>
                                                                     </td>
                                                                     <td>
-                                                                        <input type="text" v-model="btb_child.amend_value"  class="form-control wd100 text-right" />
+                                                                        <input type="text" v-model="btb_child.amend_value" @keyup="setAmendAmount(i)" class="form-control wd100 text-right" />
                                                                         <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small>
                                                                     </td>
                                                                     <td>
-                                                                        <v-select v-model="btb_child.amend_reason" :options="amend_reason" style="width:130px;">
+                                                                        <v-select v-model="btb_child.amend_reason" :options="amend_reason" style="width:140px;">
                                                                             <small v-if="errors[`btb_child.${i}.amend_reason`]" class="text-danger">{{ errors[`btb_child.${i}.amend_reason`][0] }}</small>
 
                                                                         </v-select>
@@ -308,7 +308,7 @@
                             </div>
                             <div class="modal-footer">
                                 <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="$emit('hideModal')"><i class="las la-times"></i> Close</button>
-                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="$emit('update',fields)"><i class="las la-check"></i> Update</button>
+                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="updateData()"><i class="las la-check"></i> Update</button>
                             </div>
                         </form>
                     </div>
@@ -364,7 +364,7 @@ export default {
             lc_currencies:['USD','BDT'],
             lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
             lcStatus:[{'key':'Local','value':'Local L/C'},{'key':'Foreign','value':'Foreign L/C'}],
-            amend_reason:['New','Increase','Decrease','Others'],
+            amend_reason:['New','Increase','Decrease'],
             credit_report:['Yes','No'],
             errors:{},
         }
@@ -402,6 +402,7 @@ export default {
         this.fields.lc_clause_charge= this.item.lc_clause_charge;
         this.fields.dc_amendment_charge= this.item.dc_amendment_charge;
         this.fields.minimum_charge = this.item.minimum_charge;
+
     },
     methods:{
 
@@ -425,11 +426,17 @@ export default {
                     this.fields.btb_child[amend_index].amend_no = amend_index;
                     this.fields.btb_child[amend_index].amend_date = res.data.current_date;
                     this.fields.btb_child[amend_index].amend_value = res.data.total_pi_value;
+                    this.fields.btb_child[amend_index].amount = res.data.total_pi_value;
                     this.fields.btb_child[amend_index].last_ship_date = res.data.last_shipment_date;
                     this.fields.btb_child[amend_index].expiry_date = res.data.expiry_date;
+                    this.fields.btb_child[amend_index].amend_reason = 'Increase';
+                    this.calculateTotalValue();
                 }else{
-                    $.notify('No PI Data Found','error');
-                    this.fields.btb_child.splice(amend_index, 1);
+                    // $.notify('No PI Data Found','error');
+                    // this.fields.btb_child.splice(amend_index, 1);
+                    this.fields.btb_child[amend_index].amend_no = amend_index;
+                    this.fields.btb_child[amend_index].amend_date = res.data.current_date;
+                    this.fields.btb_child[amend_index].amend_reason = 'Decrease';
                 }
             })
             .catch(err=>{
@@ -440,6 +447,7 @@ export default {
         {
             if (this.fields.btb_child.length !== 1) {
                 this.fields.btb_child.splice(index, 1);
+                this.calculateTotalValue();
             }
         },
 
@@ -448,10 +456,38 @@ export default {
         {
             let sum_value = 0;
             Object.values(this.fields.btb_child).forEach((item) => {
-                sum_value += item.amount ? parseFloat(item.amount) : 0;
+                if(item.amend_reason === 'Decrease')
+                {
+                    sum_value -= item.amount ? parseFloat(item.amount) : 0;
+                }else{
+                    sum_value += item.amount ? parseFloat(item.amount) : 0;
+                }
+                
             });
             this.fields.total_amend_amount = sum_value;
         },
+
+        updateData(){
+            axios.post('btb/update',this.fields)
+            .then(res => {
+                if(res.data.status === true)
+                {
+                    
+                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
+                    this.$emit('update',res.data);
+                }else{
+                    this.errors = res.data.errors;
+                }
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+        },
+        setAmendAmount(i)
+        {
+            this.fields.btb_child[i].amount = this.fields.btb_child[i].amend_value;
+            this.calculateTotalValue();
+        }
     }
     
 }

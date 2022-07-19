@@ -218,7 +218,7 @@
                                                                     <th class="text-center">Amendment Date</th>
                                                                     <th class="text-center">TOT L/C Amount</th>
                                                                     <th class="text-center">Increase/Decrease</th>
-                                                                    <th class="text-center">{{ fields.btb_child[0].amend_reason }} Amount</th>
+                                                                    <th class="text-center">Amount</th>
                                                                     <th class="text-center">Exchange Rate</th>
                                                                     <th class="text-center">Credit Report</th>
                                                                     <th class="text-center">Currency</th>
@@ -497,7 +497,7 @@
         </v-dialog>
         <!-- delete modal -->
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
-        <EditModal v-if="editModal" :item="editData" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" @update="update"  @hideModal="editModal = false"  />
+        <EditModal v-if="editModal" :item="editData" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" @update="update"  @hideModal="editModal = false"  />
     </div><!-- /.page-content -->
 </template>
 
@@ -563,7 +563,7 @@ export default {
             lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
             lcStatus:[{'key':'Local','value':'Local L/C'},{'key':'Foreign','value':'Foreign L/C'}],
             selectdFileData:[],
-            amend_reason:['New','Increase','Decrease','Others'],
+            amend_reason:['New','Increase','Decrease'],
             credit_report:['Yes','No'],
             items:[],
             suppliers:[],
@@ -854,6 +854,7 @@ export default {
         {
             if (this.fields.btb_child.length !== 1) {
                 this.fields.btb_child.splice(index, 1);
+                this.calculateTotalValue();
             }
         },
 
@@ -1003,9 +1004,11 @@ export default {
             this.fields.btb_child[0].amend_no = '0';
             this.fields.btb_child[0].amend_date = supplier.lc_date;
             this.fields.btb_child[0].amend_value = supplier.total_pi_value;
+            this.fields.btb_child[0].amount = supplier.total_pi_value;
             this.fields.btb_child[0].last_ship_date = supplier.last_shipment_date;
             this.fields.btb_child[0].expiry_date = supplier.expiry_date;
             this.supplier_dialog = false;
+            this.calculateTotalValue();
         },
         save(){
             axios.post('btb/store',this.fields)
@@ -1040,31 +1043,31 @@ export default {
         },
         update(data)
         {   
-            axios.post('btb/update',data)
-            .then(res => {
-                if(res.data.status === true)
-                {
+            // axios.post('btb/update',data)
+            // .then(res => {
+            //     if(res.data.status === true)
+            //     {
                     var k = this.editIndex;
-                    this.filteredData[k].lc_date = res.data.value.lc_date;
-                    this.filteredData[k].lc_status = res.data.value.lc_status;
-                    this.filteredData[k].lc_currency = res.data.value.lc_currency;
-                    this.filteredData[k].lc_period = res.data.value.lc_period;
-                    this.filteredData[k].from_date_name = res.data.value.from_date_name;
-                    this.filteredData[k].interest = res.data.value.interest;
-                    this.filteredData[k].lc_type_name = res.data.value.lc_type_name;
-                    this.filteredData[k].supplier_period = res.data.value.supplier_period;
-                    this.filteredData[k].bbk_reference_no = res.data.value.bbk_reference_no;
-                    this.filteredData[k].close_date = res.data.value.close_date;
+                    this.filteredData[k].lc_date = data.value.lc_date;
+                    this.filteredData[k].lc_status = data.value.lc_status;
+                    this.filteredData[k].lc_currency = data.value.lc_currency;
+                    this.filteredData[k].lc_period = data.value.lc_period;
+                    this.filteredData[k].from_date_name = data.value.from_date_name;
+                    this.filteredData[k].interest = data.value.interest;
+                    this.filteredData[k].lc_type_name = data.value.lc_type_name;
+                    this.filteredData[k].supplier_period = data.value.supplier_period;
+                    this.filteredData[k].bbk_reference_no = data.value.bbk_reference_no;
+                    this.filteredData[k].close_date = data.value.close_date;
                     this.editModal=false;
-                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
+                    // $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
                     
-                }else{
-                    this.errors = res.data.errors;
-                }
-            })
-            .catch(err=>{
-                console.log(err);
-            });
+                // }else{
+                //     this.errors = res.data.errors;
+                // }
+            // })
+            // .catch(err=>{
+            //     console.log(err);
+            // });
         },
         viewBTB(data)
         {

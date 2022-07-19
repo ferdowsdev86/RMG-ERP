@@ -68,6 +68,10 @@ class BTBFormRequest extends CustomFormRequest
         {
             foreach (request()->btb_child as $key => $value) {
                 $this->rules["btb_child.$key.pi_id"] = ['required','array'];
+                if($value['amend_reason'] == 'Decrease')
+                {
+                    $this->rules["btb_child.$key.pi_id"][0] = 'nullable';
+                }
                 $this->rules["btb_child.$key.amend_no"] = ['required'];
                 $this->rules["btb_child.$key.amend_date"] = ['required'];
                 $this->rules["btb_child.$key.amend_value"] = ['required'];
@@ -82,19 +86,19 @@ class BTBFormRequest extends CustomFormRequest
                 $this->rules["btb_child.$key.last_ship_date"] = ['required'];
                 $this->rules["btb_child.$key.expiry_date"] = ['required'];
 
-                $this->messages['btb_child.'.$key.'.pi_id.required']          = 'The PI No. is required';
-                $this->messages['btb_child.'.$key.'.amend_no.required']          = 'The amendmend no. is required';
-                $this->messages['btb_child.'.$key.'.amend_date.required']          = 'The amendmend date is required';
-                $this->messages['btb_child.'.$key.'.amend_value.required']          = 'The l/c amount is required';
-                $this->messages['btb_child.'.$key.'.amend_reason.required']          = 'The increase/decrease is required';
-                $this->messages['btb_child.'.$key.'.amount.required']          = 'The amount is required';
-                $this->messages['btb_child.'.$key.'.credit_report.required']          = 'The credit report is required';
-                $this->messages['btb_child.'.$key.'.currency_id.required']          = 'The currency is required';
-                $this->messages['btb_child.'.$key.'.marine_cover_no.required']          = 'The marine cover no. is required';
-                $this->messages['btb_child.'.$key.'.marine_cover_date.required']          = 'The marine cover date is required';
-                $this->messages['btb_child.'.$key.'.lca_no.required']          = 'The lca no. is required';
-                $this->messages['btb_child.'.$key.'.last_ship_date.required']          = 'The last shipment date is required';
-                $this->messages['btb_child.'.$key.'.expiry_date.required']          = 'The expiry date is required';
+                $this->messages['btb_child.'.$key.'.pi_id.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.amend_no.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.amend_date.required']          = 'Requiredd';
+                $this->messages['btb_child.'.$key.'.amend_value.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.amend_reason.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.amount.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.credit_report.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.currency_id.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.marine_cover_no.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.marine_cover_date.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.lca_no.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.last_ship_date.required']          = 'Required';
+                $this->messages['btb_child.'.$key.'.expiry_date.required']          = 'Required';
             }
         }
         return $this->rules;

@@ -7,8 +7,10 @@ use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PoBOM;
 use App\Models\Merch\PurchaseOrder;
+use App\Models\Merch\Style;
 use App\Services\Merch\PoService;
 use DB;
 use Illuminate\Http\Request;
@@ -28,13 +30,26 @@ class PoCostingController extends Controller
             $data['id'] = $id;
             
             $data['po'] = PurchaseOrder::findOrFail($id);
+            
             if ($data['po'] == null) {
                 toastr()->error("PO Not Found!");
+                return back();
+            }
+
+            $orderInfo = OrderEntry::getOrderIdWiseOrderInfo($data['po']['mr_order_entry_order_id'], ['order_id', 'costing_status','bom_status', 'mr_team_id', 'mr_buyer_b_id', 'order_code', 'order_qty', 'order_delivery_date', 'mr_style_stl_id', 'unit_id', 'mr_season_se_id', 'order_ref_no']);
+            
+            if($orderInfo == null){
+                toastr()->error("Order Not Found!");
                 return back();
             }
             $unit = unit_by_id();
             $buyer = buyer_by_id();
             $season = season_by_id();
+            $orderInfo->unit_name = $unit[$orderInfo->unit_id]['hr_unit_name']??'';
+            $orderInfo->buyer_name = $buyer[$orderInfo->mr_buyer_b_id]->b_name??'';
+            $orderInfo->season_name = $season[$orderInfo->mr_season_se_id]->se_name??'';
+            $orderInfo->style_info = Style::getStyleIdWiseStyleInfo($orderInfo->mr_style_stl_id, ['stl_no']);
+            $data['order_info'] = $orderInfo;
             
             $data['getColor'] = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
             $data['getUom'] = collect(uom_by_id())->values();

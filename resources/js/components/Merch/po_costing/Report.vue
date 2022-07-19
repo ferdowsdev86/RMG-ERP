@@ -82,7 +82,7 @@
 		                                    	</td>
 		                                    	<td> {{ fab.unit_consumption }} </td>
 		                                    	<td> {{ fab.unit_of_measurement.measurement_name }} </td>
-		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')"> </td>
+		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')" readonly> </td>
 		                                    	<td> {{ fab.total }} </td>
 		                                    </tr>
 		                                </tbody>
@@ -131,7 +131,7 @@
 		                                    	</td>
 		                                    	<td> {{ trims.unit_consumption }} </td>
 		                                    	<td> {{ trims.unit_of_measurement.measurement_name }} </td>
-		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')"> </td>
+		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')" readonly> </td>
 		                                    	<td> {{ trims.total }} </td>
 		                                    </tr>
 		                                </tbody>
@@ -436,15 +436,15 @@
 		                    					<label for="color">Terms</label>
 		                    				</div>
 		                    				
-		                    				<div class="form-group has-float-label" v-if="availColumn.fob">
+		                    				<div class="form-group has-float-label" v-if="availColumn.fob || newItem.precost_fob > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_fob" @input="calPerValue('newItem')">
 		                    					<label for="size">FOB Price</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="availColumn.lc">
+		                    				<div class="form-group has-float-label" v-if="availColumn.lc || newItem.precost_lc > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_lc" @input="calPerValue('newItem')">
 		                    					<label for="size">L/C Price</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="availColumn.freight">
+		                    				<div class="form-group has-float-label" v-if="availColumn.freight || newItem.precost_freight > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_freight" @input="calPerValue('newItem')">
 		                    					<label for="size">Freight Price</label>
 		                    				</div>
@@ -694,11 +694,11 @@
                         <h4 class="font-weight-bold text-center"> PO Info - {{ data.po.po_no }} </h4>
                         <hr>
                         <div class="item_section">
-		                    <!-- <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
+		                    <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
 		                      <tr>
 		                        <td width="180">Internal Order No :</td>
 		                        <th id="order_code">{{ data.order_info.order_code }}</th>
-		                        <td width="180">Order Quantity :</td>
+		                        <td width="180">PO Quantity :</td>
 		                        <th class="border-0">{{ data.po.po_qty }}</th>
 		                      </tr>
 		                      <tr>
@@ -720,7 +720,7 @@
 		                        <th>{{ data.order_info.style_info.stl_no }}</th>
 		                      </tr>
 
-		                  </table> -->
+		                  </table>
 		                </div> 
                     </div>
                 </div>
@@ -990,7 +990,7 @@
 	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
 
 	           	type.extra_qty = extraConsum;
-	           	type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
+	           	type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
 	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 	           	if(totalPrice > 0){
 	           		type.precost_unit_price = totalPrice;
@@ -1155,7 +1155,7 @@
 
 	        saveCosting() {
 	        	let flag = 1;
-	        	if(this.remaining_fob >= 0 && this.remaining_fob < 1){
+	        	if(this.remaining_fob >= 0 && this.remaining_fob < 0.5){
 	        		flag = 0;
 	        	}
 	        	if(flag === 0){
@@ -1176,7 +1176,7 @@
 		                console.log(error)
 		            })
 	        	}else{
-	        		$.notify("Total order costing variance!!! ")
+	        		$.notify("Deviation can't be .5 !!! ")
 	        		this.costingExistsCheck();
 	        	}
 	        },
@@ -1360,5 +1360,7 @@
     .table.item-table-head th {
     	background: #eaeaea;
     }
-
+    .bg-danger h5{
+    	color: #fff !important;
+    }
 </style>

@@ -157,16 +157,7 @@ class POController extends Controller
                 <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
                 </center>
                 </a>
-                <a href='" . url("merch/po-bom/$data->po_id") . "' class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO BOM\">
-                <center>
-                <i class=\"las la-clipboard-list\"></i>
-                </center>
-                </a>
-                <a href='" . url("merch/po-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Costing\">
-                <center>
-                <i class=\"las la-file-invoice-dollar\"></i>
-                </center>
-                </a>
+                
                 <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
                 <center>
                 <i class=\"las la-dollar-sign icon-action\"></i>

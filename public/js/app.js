@@ -27659,7 +27659,7 @@ __webpack_require__.r(__webpack_exports__);
       var garmentQty = (_type$garments_qty = type.garments_qty) !== null && _type$garments_qty !== void 0 ? _type$garments_qty : 0;
       var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
       type.extra_qty = extraConsum;
-      type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
+      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -28972,7 +28972,7 @@ __webpack_require__.r(__webpack_exports__);
       var garmentQty = (_type$garments_qty = type.garments_qty) !== null && _type$garments_qty !== void 0 ? _type$garments_qty : 0;
       var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
       type.extra_qty = extraConsum;
-      type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
+      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -29152,7 +29152,7 @@ __webpack_require__.r(__webpack_exports__);
     saveCosting: function saveCosting() {
       var flag = 1;
 
-      if (this.remaining_fob >= 0 && this.remaining_fob < 1) {
+      if (this.remaining_fob >= 0 && this.remaining_fob < 0.5) {
         flag = 0;
       }
 
@@ -29173,7 +29173,7 @@ __webpack_require__.r(__webpack_exports__);
           console.log(error);
         });
       } else {
-        $.notify("Total order costing variance!!! ");
+        $.notify("Deviation can't be .5 !!! ");
         this.costingExistsCheck();
       }
     },
@@ -38806,7 +38806,7 @@ __webpack_require__.r(__webpack_exports__);
       var price = (_type$precost_unit_pr = type.precost_unit_price) !== null && _type$precost_unit_pr !== void 0 ? _type$precost_unit_pr : 0;
       var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
       type.extra_qty = extraConsum;
-      type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
+      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -71710,7 +71710,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.type-active[data-v-1c2937fa] {\n\t    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n\t    color: #000;\n}\n.info-box[data-v-1c2937fa]{\n\t    width: 120px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 10px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box span[data-v-1c2937fa]{display: block;}\n.info-box span.number[data-v-1c2937fa]{\n\t    display: block;\n\t    font-size: 24px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.info-box1[data-v-1c2937fa]{\n\t    width: 100px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 5px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box1 span[data-v-1c2937fa]{display: block;}\n.info-box1 span.number[data-v-1c2937fa]{\n\t    display: block;\n\t    font-size: 16px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.autosuggest__results-item[data-v-1c2937fa]{\n\t\ttext-align: left;\n}\n.table-quick thead tr th[data-v-1c2937fa] {\n        position: -webkit-sticky;\n        position: sticky;\n        top: 0;\n        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n        color: #000;\n}\n.apps-data-modal[data-v-1c2937fa]{\n    \toverflow-y: auto !important;\n}\n.cost_making[data-v-1c2937fa]{\n    \theight: calc(100vh - 305px);\n    \toverflow: auto;\n}\n.trims_cost_area tr td[data-v-1c2937fa]{\n    \tbackground: white;\n\t    position: -webkit-sticky;\n\t    position: sticky;\n\t    top: 50px;\n\t    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n\t    color: #000;\n\t    z-index: 1;\n}\n.table.item-table-head th[data-v-1c2937fa] {\n    \tbackground: #eaeaea;\n}\n\n", ""]);
+exports.push([module.i, "\n.type-active[data-v-1c2937fa] {\n\t    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n\t    color: #000;\n}\n.info-box[data-v-1c2937fa]{\n\t    width: 120px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 10px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box span[data-v-1c2937fa]{display: block;}\n.info-box span.number[data-v-1c2937fa]{\n\t    display: block;\n\t    font-size: 24px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.info-box1[data-v-1c2937fa]{\n\t    width: 100px;\n\t    border: 1px solid #d1d1d1;\n\t    border-radius: 5px;\n\t    padding: 5px;\n\t    text-align: center;\n\t    margin: 5px;\n}\n.info-box1 span[data-v-1c2937fa]{display: block;}\n.info-box1 span.number[data-v-1c2937fa]{\n\t    display: block;\n\t    font-size: 16px;\n\t    font-weight: 500;\n\t    color: #089eaf;\n}\n.autosuggest__results-item[data-v-1c2937fa]{\n\t\ttext-align: left;\n}\n.table-quick thead tr th[data-v-1c2937fa] {\n        position: -webkit-sticky;\n        position: sticky;\n        top: 0;\n        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n        color: #000;\n}\n.apps-data-modal[data-v-1c2937fa]{\n    \toverflow-y: auto !important;\n}\n.cost_making[data-v-1c2937fa]{\n    \theight: calc(100vh - 305px);\n    \toverflow: auto;\n}\n.trims_cost_area tr td[data-v-1c2937fa]{\n    \tbackground: white;\n\t    position: -webkit-sticky;\n\t    position: sticky;\n\t    top: 50px;\n\t    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n\t    color: #000;\n\t    z-index: 1;\n}\n.table.item-table-head th[data-v-1c2937fa] {\n    \tbackground: #eaeaea;\n}\n.bg-danger h5[data-v-1c2937fa]{\n    \tcolor: #fff !important;\n}\n", ""]);
 
 // exports
 
@@ -173098,6 +173098,7 @@ var render = function () {
                                           attrs: {
                                             type: "number",
                                             step: "any",
+                                            readonly: "",
                                           },
                                           domProps: {
                                             value: fab.precost_unit_price,
@@ -173423,6 +173424,7 @@ var render = function () {
                                           attrs: {
                                             type: "number",
                                             step: "any",
+                                            readonly: "",
                                           },
                                           domProps: {
                                             value: trims.precost_unit_price,
@@ -175109,7 +175111,7 @@ var render = function () {
                               1
                             ),
                             _vm._v(" "),
-                            _vm.availColumn.fob
+                            _vm.availColumn.fob || _vm.newItem.precost_fob > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -175154,7 +175156,7 @@ var render = function () {
                                 )
                               : _vm._e(),
                             _vm._v(" "),
-                            _vm.availColumn.lc
+                            _vm.availColumn.lc || _vm.newItem.precost_lc > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -175199,7 +175201,8 @@ var render = function () {
                                 )
                               : _vm._e(),
                             _vm._v(" "),
-                            _vm.availColumn.freight
+                            _vm.availColumn.freight ||
+                            _vm.newItem.precost_freight > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -177527,6 +177530,7 @@ var render = function () {
                                           attrs: {
                                             type: "number",
                                             step: "any",
+                                            readonly: "",
                                           },
                                           domProps: {
                                             value: fab.precost_unit_price,
@@ -177852,6 +177856,7 @@ var render = function () {
                                           attrs: {
                                             type: "number",
                                             step: "any",
+                                            readonly: "",
                                           },
                                           domProps: {
                                             value: trims.precost_unit_price,
@@ -179213,7 +179218,7 @@ var render = function () {
                               1
                             ),
                             _vm._v(" "),
-                            _vm.availColumn.fob
+                            _vm.availColumn.fob || _vm.newItem.precost_fob > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -179258,7 +179263,7 @@ var render = function () {
                                 )
                               : _vm._e(),
                             _vm._v(" "),
-                            _vm.availColumn.lc
+                            _vm.availColumn.lc || _vm.newItem.precost_lc > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -179303,7 +179308,8 @@ var render = function () {
                                 )
                               : _vm._e(),
                             _vm._v(" "),
-                            _vm.availColumn.freight
+                            _vm.availColumn.freight ||
+                            _vm.newItem.precost_freight > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -180839,7 +180845,98 @@ var render = function () {
                   _vm._v(" "),
                   _c("hr"),
                   _vm._v(" "),
-                  _c("div", { staticClass: "item_section" }),
+                  _c("div", { staticClass: "item_section" }, [
+                    _c(
+                      "table",
+                      {
+                        staticClass:
+                          "table custom-font-table detailTable table-bordered",
+                        attrs: {
+                          width: "50%",
+                          cellpadding: "0",
+                          cellspacing: "0",
+                          border: "0",
+                        },
+                      },
+                      [
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Internal Order No :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", { attrs: { id: "order_code" } }, [
+                            _vm._v(_vm._s(_vm.data.order_info.order_code)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("PO Quantity :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", { staticClass: "border-0" }, [
+                            _vm._v(_vm._s(_vm.data.po.po_qty)),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Buyer :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", { staticClass: "border-0" }, [
+                            _vm._v(_vm._s(_vm.data.order_info.buyer_name)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Reference No :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(_vm._s(_vm.data.order_info.order_ref_no)),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Unit :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(_vm._s(_vm.data.order_info.unit_name)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Delivery Date:"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(
+                              _vm._s(_vm.data.order_info.order_delivery_date)
+                            ),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Season :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(_vm._s(_vm.data.order_info.season_name)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { width: "180" } }, [
+                            _vm._v("Style No :"),
+                          ]),
+                          _vm._v(" "),
+                          _c("th", [
+                            _vm._v(
+                              _vm._s(_vm.data.order_info.style_info.stl_no)
+                            ),
+                          ]),
+                        ]),
+                      ]
+                    ),
+                  ]),
                 ]),
               ]
             ),
@@ -201029,7 +201126,11 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "number", step: "any" },
+                                      attrs: {
+                                        type: "number",
+                                        step: "any",
+                                        readonly: "",
+                                      },
                                       domProps: {
                                         value: fab.precost_unit_price,
                                       },
@@ -201316,7 +201417,11 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "number", step: "any" },
+                                      attrs: {
+                                        type: "number",
+                                        step: "any",
+                                        readonly: "",
+                                      },
                                       domProps: {
                                         value: trims.precost_unit_price,
                                       },
@@ -202778,7 +202883,7 @@ var render = function () {
                               1
                             ),
                             _vm._v(" "),
-                            _vm.availColumn.fob
+                            _vm.availColumn.fob || _vm.newItem.precost_fob > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -202823,7 +202928,7 @@ var render = function () {
                                 )
                               : _vm._e(),
                             _vm._v(" "),
-                            _vm.availColumn.lc
+                            _vm.availColumn.lc || _vm.newItem.precost_lc > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -202868,7 +202973,8 @@ var render = function () {
                                 )
                               : _vm._e(),
                             _vm._v(" "),
-                            _vm.availColumn.freight
+                            _vm.availColumn.freight ||
+                            _vm.newItem.precost_freight > 0
                               ? _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },

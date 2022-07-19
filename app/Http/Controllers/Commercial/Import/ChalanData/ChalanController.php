@@ -174,10 +174,10 @@ class ChalanController extends Controller
                 foreach($request->pi as $pi){
                     $import_child[]=[
                         'import_id' => $import_master_id,
-                        'cm_pi_details_id' => $pi['cm_pi_details_id']??null,
+                        // 'cm_pi_details_id' => $pi['cm_pi_details_id']??null,
                         'inv_no' => $pi['inv_no']??null,
                         'inv_date' => $pi['inv_date']??null,
-                        'pi_qty' => $pi['f_qty']??null,
+                        'shipped_qty' => $pi['f_qty']??null,
                         // 'unit_id' => $pi['unit']??null,
                         'value' => $pi['value']??null,
                         'pi_unit_price' => $pi['u_price']??null,
@@ -499,37 +499,13 @@ class ChalanController extends Controller
     }
     public function getPiData(Request $request){
         try {
-            // dd($request->btb_id);
             // $pi_ids=DB::table('mbmcomm.btb_child')->where('btb_master_id',$request->btb_id)->pluck('cm_pi_master_id')->toArray();
             $pi_ids=DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->btb_id)->pluck('cm_pi_master_id')->toArray();
-            $pi = DB::table('cm_pi_details as b')
-            ->join('cm_pi_master as a','b.pi_id','a.id')
-            // ->join('mr_order_entry as f', 'b.order_id','f.order_id')
-            // ->leftJoin('mr_material_category as c', 'b.mr_cat_item_mcat_id','c.mcat_id')
-            // ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id','d.id')
-            // ->leftJoin('mr_material_color as e', 'b.clr_id','e.clr_id')
-            // ->leftJoin('hr_unit as g', 'a.unit_id','g.hr_unit_id')
-            // ->leftJoin('mr_style as h', 'f.mr_style_stl_id','h.stl_id')
-            ->select([
-                    'a.pi_no',
-                    'b.id as cm_pi_details_id',
-                    'b.pi_qty as f_qty',
-                    'b.pi_value as value',
-                    'b.pi_unit_price as u_price',
-                    // 'c.mcat_name',
-                    // 'd.item_name',
-                    // 'e.clr_name',
-                    // 'f.order_code',
-                    // 'g.hr_unit_short_name',
-                    // 'g.hr_unit_id',
-                    // 'h.stl_no as byr_ref1',
-                    // 'h.stl_product_name as byr_ref2',
-                ])
-
+            $pi = DB::table('cm_pi_master as a')
+            ->select('a.pi_no')
             ->whereIn('a.id',$pi_ids)
             ->orderBy('a.pi_no','ASC')
-            // ->groupBy('a.pi_no')
-            // ->where('a.pi_no', 'like',  $request->pi_no . '%')
+            ->groupBy('a.pi_no')
             ->get();
             // $pi = DB::table('cm_pi_master as a')
             // ->join('cm_pi_details as b','a.id','b.pi_id')
@@ -568,7 +544,36 @@ class ChalanController extends Controller
             return $data;
         }
     }
+    public function getPiInformation(Request $request){
+        try {
 
+            $pi = DB::table('cm_pi_master as a')
+            ->join('cm_pi_details as b','a.id','b.pi_id')
+            ->join('mr_order_entry as f', 'b.order_id','f.order_id')
+            ->leftJoin('mr_style as h', 'f.mr_style_stl_id','h.stl_id')
+            ->leftJoin('mr_article as i', 'b.art_id','i.id')
+            ->select([
+                    'a.*',
+                    'b.pi_qty',
+                    'b.pi_value',
+                    'b.pi_unit_price',
+                    'h.stl_description',
+                    'i.construction',
+                ])
+
+            ->where('a.pi_no', $request->pi_no)
+            ->orderBy('a.pi_no','ASC')
+            ->get();
+
+            $data['value'] = $pi;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
     public function getCountryWisePortData(Request $request){
         try {
             $portList= Port::where('cnt_id',$request->cnt_id)->select('port_name', 'id')->get();

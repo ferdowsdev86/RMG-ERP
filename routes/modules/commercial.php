@@ -51,6 +51,8 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('edit/{id}', 'ChalanController@editForm');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
+		Route::get('getPiInformation', 'ChalanController@getPiInformation');
+
 		// Route::get('getBankWiseBtbData', 'ChalanController@getBankWiseBtbData');
 		Route::get('list', 'ChalanController@showList');
 	});

@@ -74,7 +74,7 @@ class BuyerController extends BaseController
     {
 
         $validator = Validator::make($request->all(), [
-            'march_buyer_name' => 'required|max:50',
+            'march_b_name' => 'required|max:50',
             'march_buyer_short_name' => 'required|max:50',
             'country' => 'required|max:128',
             'march_buyer_address' => 'required|max:128',
@@ -86,7 +86,7 @@ class BuyerController extends BaseController
                 ->with('error', "Incorrect Input!");
         } else {
 
-            $buyerName = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
+            $buyerName = $this->quoteReplaceHtmlEntry($request->march_b_name);
 
             $newBuyer = new Buyer();
             $newBuyer->b_name = $buyerName;
@@ -201,7 +201,7 @@ class BuyerController extends BaseController
     {
 
         $request->validate([
-            'march_buyer_name' => 'required',
+            'march_b_name' => 'required',
             'march_buyer_short_name' => 'required',
             'country' => 'required',
             'march_buyer_address' => 'required',
@@ -211,7 +211,7 @@ class BuyerController extends BaseController
         $data['type'] = 'error';
         $input = $request->all();
         // check existing buyer
-        $input['march_buyer_name'] = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
+        $input['march_b_name'] = $this->quoteReplaceHtmlEntry($request->march_b_name);
         $buyer = Buyer::checkExistBuyer($input);
 
         if ($buyer != null) {
@@ -221,7 +221,7 @@ class BuyerController extends BaseController
         // return $input;
         DB::beginTransaction();
         try {
-            $buyerName = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
+            $buyerName = $this->quoteReplaceHtmlEntry($request->march_b_name);
 
             $newBuyer = new Buyer();
             $newBuyer->b_name = $buyerName;
@@ -382,7 +382,7 @@ class BuyerController extends BaseController
 
         // dd($request->all());
         $validator = Validator::make($request->all(), [
-            'march_buyer_name' => 'required|max:50',
+            'march_b_name' => 'required|max:50',
             'march_buyer_short_name' => 'required|max:50',
             'country' => 'required|max:128',
             'march_buyer_address' => 'required|max:128',
@@ -394,7 +394,7 @@ class BuyerController extends BaseController
                 ->withInput()
                 ->with('error', "Incorrect Input!");
         } else {
-            $buyerName = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
+            $buyerName = $this->quoteReplaceHtmlEntry($request->march_b_name);
             //update Buyer Information
             $buyer_record = Buyer::where('b_id', $request->buyer_id)->update([
                 'b_name' => $buyerName,
@@ -559,7 +559,7 @@ class BuyerController extends BaseController
     {
       // dd($request->all());
         // $validator = Validator::make($request->all(), [
-        //     'march_buyer_name2' => 'required|max:11',
+        //     'march_b_name2' => 'required|max:11',
         //     'march_brand_name2' => 'required|max:50',
         //     'march_brand_short_name2' => 'required|max:50',
         //     'march_brand_contact' => 'required|max:128',
@@ -571,7 +571,7 @@ class BuyerController extends BaseController
         //         ->with('error', "Incorrect Input!");
         // } else {
             $newBrand = new Brand();
-            $newBrand->b_id = $request->march_buyer_name2;
+            $newBrand->b_id = $request->march_b_name2;
             $newBrand->br_name = $request->march_brand_name2;
             $newBrand->br_shortname = $request->march_brand_short_name2;
             $newBrand->br_country = $request->country;
@@ -604,16 +604,16 @@ class BuyerController extends BaseController
 
 
         $brand = Brand::where('br_id', $id)->first();
-        // $buyer_name=Buyer::pluck('b_name', 'b_id');
+        // $b_name=Buyer::pluck('b_name', 'b_id');
         $b_permissions = auth()->user()->buyer_permissions();
-        $buyer_name = DB::table('mr_buyer as b')
+        $b_name = DB::table('mr_buyer as b')
             ->whereIn('b.b_id', $b_permissions)
             ->pluck('b.b_name', 'b.b_id')
             ->toArray();
         $brand_contact = BrandContact::where('br_id', $id)->get();
         $country = Country::pluck('cnt_name', 'cnt_name');
 
-        return view('merch/setup/brandUpdate', compact('brand', 'buyer_name', 'brand_contact', 'country'));
+        return view('merch/setup/brandUpdate', compact('brand', 'b_name', 'brand_contact', 'country'));
 
     }
 
@@ -621,7 +621,7 @@ class BuyerController extends BaseController
     {
 
         $validator = Validator::make($request->all(), [
-            'march_buyer_name2' => 'required|max:11',
+            'march_b_name2' => 'required|max:11',
             'march_brand_name2' => 'required|max:50',
             'march_brand_short_name2' => 'required|max:50',
             'march_brand_contact' => 'required|max:128',
@@ -634,7 +634,7 @@ class BuyerController extends BaseController
         } else {
 
             $brand_record = Brand::where('br_id', $request->brand_id)->update([
-                'b_id' => $request->march_buyer_name2,
+                'b_id' => $request->march_b_name2,
                 'br_name' => $request->march_brand_name2,
                 'br_shortname' => $request->march_brand_short_name2,
                 'br_country' => $request->country
@@ -1010,7 +1010,7 @@ class BuyerController extends BaseController
     {
         // dd($request->all());
         // $request->validate([
-        //     'march_buyer_name' => 'required',
+        //     'march_b_name' => 'required',
         //     'march_buyer_short_name' => 'required',
         //     'country' => 'required',
         //     'march_buyer_address' => 'required',
@@ -1020,7 +1020,7 @@ class BuyerController extends BaseController
         $data['type'] = 'error';
         $input = $request->all();
         // check existing buyer
-        $input['march_buyer_name'] = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
+        $input['march_b_name'] = $this->quoteReplaceHtmlEntry($request->march_b_name);
         // $buyer = Buyer::checkExistBuyer($input);
 
         // if ($buyer != null) {
@@ -1030,7 +1030,7 @@ class BuyerController extends BaseController
         // return $input;
         DB::beginTransaction();
         try {
-            $buyerName = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
+            $buyerName = $this->quoteReplaceHtmlEntry($request->march_b_name);
 
             $newBuyer = new Brand();
             $newBuyer->b_id = $buyerName;
@@ -1058,5 +1058,189 @@ class BuyerController extends BaseController
             return response()->json($data);
         }
 
+    }
+
+
+    public function index()
+    {
+
+
+        $sizeModalData = array();
+
+
+        $sizeTypes = DB::table('mr_prdz_size_pallete')
+            ->orderBy('size', 'ASC')
+            ->get();
+
+        $digit = [];
+        foreach ($sizeTypes as $k => $sizeT) {
+            if ($sizeT->size_type == 'Digit') {
+                $digit[$k] = $sizeT;
+                unset($sizeTypes[$k]);
+            }
+        }
+        usort($digit, function ($a, $b) {
+            return $a->size - $b->size;
+        });
+        foreach ($digit as $k => $dig) {
+            $sizeTypes[] = $dig;
+        }
+
+        foreach ($sizeTypes as $size1) {
+            $dataGroup[$size1->size_type][] = $size1;
+        }
+
+        $sizeData1=[];
+        foreach($dataGroup as $dataGroup1){
+            $sizeData1[]=$dataGroup1;
+        }
+
+        $data['sizeModalData'] =$sizeData1;
+        $data['buyers'] = DB::table('mr_buyer')->orderBy('b_id', 'desc')->get();
+        $data['productType'] = DB::table('mr_product_type')->get();
+        $data['countries'] = Country::select('cnt_name', 'cnt_id')->orderBy('cnt_name','asc')->get();
+        $data['payment_terms'] = DB::table('payment_terms')->where('status',1)->get();
+        $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
+        return view('merch.setup.buyer', compact('data'));
+    }
+
+    public function store(Request $request)
+    {
+
+    }
+
+    private function input_validation($input,$step)
+    {
+
+        $rules = [
+            "b_name" => "required|unique:mr_buyer,b_name",
+            "buyer_email" => "nullable|email|unique:mr_buyer,buyer_email",
+            "trade" => "required",
+            "cnt_id" => "required",
+        ];
+
+        if(!empty($input['id']))
+        {
+            $rules['b_name'][1] = "unique:mr_buyer,b_name,".$input['id'];
+            $rules['buyer_email'][2] = "unique:mr_buyer,buyer_email,".$input['id'];
+        }
+        $messages = [
+            "b_name.required" => 'The buyer name field is required',
+            "cnt_id.required" => 'The country field is required',
+        ];
+        if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true || $step->step6 == true
+        || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+        {
+            foreach ($input['buyer_address'] as $key => $value) {
+                $rules["buyer_address.$key.type"] = ['required'];
+                $rules["buyer_address.$key.road"] = ['required'];
+                $rules["buyer_address.$key.city"] = ['required'];
+                $rules["buyer_address.$key.zip"] = ['required'];
+                $rules["buyer_address.$key.country"] = ['required'];
+
+                $messages["buyer_address.$key.type.required"] = "The address type field is required";
+                $messages["buyer_address.$key.road.required"] = "The road field is required";
+                $messages["buyer_address.$key.city.required"] = "The city field is required";
+                $messages["buyer_address.$key.zip.required"] = "The zip field is required";
+                $messages["buyer_address.$key.country.required"] = "The country field is required";
+            }
+        }
+
+        if($step->step3 == true || $step->step4 == true || $step->step5 == true || $step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+        {
+            foreach ($input['buyer_brand_name'] as $key => $value) {
+                $rules["buyer_brand_name.$key.br_name"] = ['required'];
+                $messages["buyer_brand_name.$key.br_name.required"] = "The brand name field is required";
+            }
+        }
+
+
+        if($step->step4 == true || $step->step5 == true || $step->step6 == true|| $step->step7 == true || $step->step8 == true || $step->step9 == true)
+        {
+            foreach ($input['buyer_contact_person'] as $key => $value) {
+                $rules["buyer_contact_person.$key.bcontact_person"] = ['required'];
+                $messages["buyer_contact_person.$key.bcontact_person.required"] = "The contact person field is required";
+            }
+        }
+
+        if($step->step5 == true || $step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+        {
+            $rules = [
+                "terms_conditions_one" => "required",
+                "terms_conditions_two" => "required",
+                "terms_conditions_three" => "required",
+            ];
+
+            $messages = [
+                "terms_conditions_one.required" => 'The terms_conditions_one field is required',
+                "terms_conditions_two.required" => 'The terms_conditions_two field is required',
+                "terms_conditions_three.required" => 'The terms_conditions_three field is required',
+            ];
+          
+        }
+
+        if($step->step6 == true|| $step->step7 == true || $step->step8 == true || $step->step9 == true)
+        {
+            foreach ($input['buyer_sample'] as $key => $value) {
+                $rules["buyer_sample.$key.scp_details"] = ['required'];
+                $messages["buyer_sample.$key.scp_details.required"] = "The buyer sample field is required";
+            }
+        }
+
+        if($step->step7 == true || $step->step8 == true || $step->step9 == true)
+        {
+            $rules = [
+                "product_type" => "required",
+                "gender" => "required",
+                "size_group" => "required",
+            ];
+            $messages = [
+                "product_type.required" => 'The product type field is required',
+                "gender.required" => 'The gender field is required',
+                "size_group.required" => 'The size group field is required',
+                
+            ];
+            
+        }
+
+        if($step->step8 == true || $step->step9 == true)
+        {
+            $rules = [
+                "season_name" => "required",
+                "start_month_year" => "required",
+                "end_month_year" => "required",
+            ];
+
+            $messages = [
+                "season_name.required" => 'The season name field is required',
+                "start_month_year.required" => 'The start month year field is required',
+                "end_month_year.required" => 'The end month year field is required',
+            ];
+        }
+
+        if($step->step9 == true)
+        {
+
+            $rules = [
+                "account_name" => "required",
+                "account_no" => "required",
+                "swift_code" => "required",
+                "bank_name" => "required",
+                "branch" => "required",
+            ];
+
+            $messages = [
+                "account_name.required" => 'The account name field is required',
+                "account_no.required" => 'The account no field is required',
+                "swift_code.required" => 'The swift code field is required',
+                "bank_name.required" => 'The swift code field is required',
+                "branch.required" => 'The branch field is required',
+            ];
+
+        }
+
+
+
+        return ['rules'=>$rules,'messages'=>$messages];
     }
 }

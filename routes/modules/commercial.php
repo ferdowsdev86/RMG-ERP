@@ -19,7 +19,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
 	Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
-	
+
 
 	// BTB Entry
 
@@ -35,52 +35,57 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::delete('delete/{id}', 'BTBController@destroy');
 		Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
 	});
-	
+
 
   });
 
 	/*----------- Import Data Entry Routes -------------------*/
 
-	
+
 
 	/*----------- Local Chalan Data Entry Routes -------------------*/
 	Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function(){
 
 		Route::get('entry', 'ChalanController@showForm');
 		Route::post('store', 'ChalanController@storeForm');
+		Route::get('edit/{id}', 'ChalanController@editForm');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
-		Route::get('getBankWiseBtbData', 'ChalanController@getBankWiseBtbData');
+		// Route::get('getBankWiseBtbData', 'ChalanController@getBankWiseBtbData');
+		Route::get('list', 'ChalanController@showList');
 	});
 
 
 	/*-------shipment status--------*/
-	
+
 
 
 
 	/*----------- Asset Data Entry Routes -------------------*/
-	
 
 
-	
+
+	// Export bill
+	Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
+	Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
+	Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 
 	//--EXPORT-Sales Contract
 
-	
+
 	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
-	
+
 
 	//--EXPORT-LC Entry
-	
+
 
 	//--EXPORT-Data Entry
 
-	
+
 
 
 	// export lc entry update screen
-	
+
 
 
 	/*-----------------------------------------------------------------------------------------
@@ -98,44 +103,44 @@ Route::group(['prefix' => 'commercial'], function(){
 	//.........
 	///---IMPORT =>FOC Entry And Update
 	//.........
-	
+
 	///---IMPORT =>FOC Entry And Update...end
 
 
 	/*--------------------Import data entry------------*/
-	
+
 	/*--------------------Import data entry end------------*/
 
 
 	/*----------------------LOcal chalan entry screen-----------*/
-	
+
 	/*----------------------LOcal chalan entry screen  end-----------*/
 
 
 	//----Asset and other data entry screen------------------*/
-	
+
 
 	// ----------- Asset data and chalan data Routes END -------------------------------
 
 	/*------------------New Import Data Entry Route*/
 	/*---------------------New Import Data Entry Routes --------------------------*/
-	
+
 
 	/*-------------------  Import Data Edit Routes by MATI -------------------------*/
-	
+
 
 	/*---------------------New Chalan Data Entry Routes---------------------------*/
-	
+
 
 	/*---------------------New Asset and Other Entry Routes-----------------------*/
-	
+
 
 
 	/*-------------------------------------------
 	// shipping guarantee date updated
 	----------------------------------------------*/
 
-	
+
 
 	// shipping guarantee date updated end----------------------------------------
 

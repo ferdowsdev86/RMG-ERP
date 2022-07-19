@@ -131,7 +131,7 @@
                                                             <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
                                                         </div>
                                                         <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <input type="text" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
+                                                            <input type="date" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
                                                             <label for="lc_date" >L/C Date</label>
                                                             <small v-if="errors.lc_date" class="text-danger">{{ errors.lc_date[0] }}</small>
                                                         </div>
@@ -497,15 +497,17 @@
         </v-dialog>
         <!-- delete modal -->
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
+        <EditModal v-if="editModal" :item="editData" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" @update="update"  @hideModal="editModal = false"  />
     </div><!-- /.page-content -->
 </template>
 
 <script>
 import ViewModal from './ViewModal';
+import EditModal from './EditModal';
 export default {
     name: "BTB",
     components: {
-        ViewModal
+        ViewModal,EditModal
     },
     data() {
         return {
@@ -518,6 +520,7 @@ export default {
             modalTitle:'',
             tableClass:false,
             viewModal:false,
+            editModal:false,
             fields:{
                 id:"",
                 file_id:"",
@@ -734,7 +737,9 @@ export default {
                     class:"hidden-print font12"
                 },
             ],
-            viewData:[]
+            viewData:[],
+            editData:[],
+            editIndex:''
         };
     },
     props: ['attributes'],
@@ -828,6 +833,7 @@ export default {
             }
             this.amend_index = 0;
             this. errors={};
+            this.editIndex = '';
             this.fields.lc_open_charge = this.attributes.lc_charge.lc_open_charge;
             this.fields.stamp_charge=this.attributes.lc_charge.stamp_charge;
             this.fields.credit_report_charge=this.attributes.lc_charge.credit_report_charge;
@@ -1023,13 +1029,42 @@ export default {
                 axios.get('btb/edit/'+data.id)
                 .then(response => {
                         if(response.data.status === true){
-                            this.viewData = response.data.data;
-                            this.viewModal = true;
+                            this.editData = response.data.data;
+                            this.editIndex = k;
+                            this.editModal = true;
                         }
                     })
             } catch (e){
                 console.log(e)
             }
+        },
+        update(data)
+        {   
+            axios.post('btb/update',data)
+            .then(res => {
+                if(res.data.status === true)
+                {
+                    var k = this.editIndex;
+                    this.filteredData[k].lc_date = res.data.value.lc_date;
+                    this.filteredData[k].lc_status = res.data.value.lc_status;
+                    this.filteredData[k].lc_currency = res.data.value.lc_currency;
+                    this.filteredData[k].lc_period = res.data.value.lc_period;
+                    this.filteredData[k].from_date_name = res.data.value.from_date_name;
+                    this.filteredData[k].interest = res.data.value.interest;
+                    this.filteredData[k].lc_type_name = res.data.value.lc_type_name;
+                    this.filteredData[k].supplier_period = res.data.value.supplier_period;
+                    this.filteredData[k].bbk_reference_no = res.data.value.bbk_reference_no;
+                    this.filteredData[k].close_date = res.data.value.close_date;
+                    this.editModal=false;
+                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
+                    
+                }else{
+                    this.errors = res.data.errors;
+                }
+            })
+            .catch(err=>{
+                console.log(err);
+            });
         },
         viewBTB(data)
         {

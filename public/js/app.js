@@ -13280,6 +13280,506 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=script&lang=js&":
+/*!******************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=script&lang=js& ***!
+  \******************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "EditModal",
+  props: ['item', 'amend_currencies', 'btb_from_dates', 'lc_types', 'index'],
+  data: function data() {
+    return {
+      fields: {
+        id: "",
+        file_id: "",
+        file_no: "",
+        lc_status: "Foreign",
+        bank: "",
+        bank_id: "",
+        lc_number: "",
+        lc_date: "",
+        item_id: [],
+        item: "",
+        mr_supplier_id: "",
+        mr_supplier: "",
+        lc_currency: 'USD',
+        lc_period: "",
+        from_date_id: "",
+        interest_type: 2,
+        lc_type_id: "",
+        supplier_period: "",
+        remarks: "",
+        bbk_reference_no: "",
+        cancel_amount: "",
+        cancel_date: "",
+        close_date: "",
+        btb_child: [{
+          id: '',
+          btb_master_id: '',
+          pi_id: [],
+          amend_no: '',
+          amend_date: '',
+          amend_value: '',
+          amend_reason: '',
+          amount: "",
+          exchange_rate: "",
+          credit_report: "",
+          currency_id: "",
+          marine_cover_no: "",
+          marine_cover_date: "",
+          lca_no: "",
+          last_ship_date: "",
+          expiry_date: ""
+        }],
+        total_amend_amount: "",
+        lc_open_charge: "",
+        stamp_charge: "",
+        credit_report_charge: "",
+        vat_on_credit_report_charge: "",
+        lc_clause_charge: "",
+        dc_amendment_charge: "",
+        minimum_charge: ""
+      },
+      lc_currencies: ['USD', 'BDT'],
+      lc_interest: [{
+        'key': 1,
+        'value': 'With Interest'
+      }, {
+        'key': 2,
+        'value': 'Without Interest'
+      }],
+      lcStatus: [{
+        'key': 'Local',
+        'value': 'Local L/C'
+      }, {
+        'key': 'Foreign',
+        'value': 'Foreign L/C'
+      }],
+      amend_reason: ['New', 'Increase', 'Decrease', 'Others'],
+      credit_report: ['Yes', 'No'],
+      errors: {}
+    };
+  },
+  created: function created() {
+    this.fields.id = this.item.id;
+    this.fields.file_id = this.item.file_id;
+    this.fields.file_no = this.item.file.file_no;
+    this.fields.lc_status = this.item.lc_status;
+    this.fields.bank = this.item.bank.bank_name;
+    this.fields.bank_id = this.item.bank_id;
+    this.fields.lc_number = this.item.lc_number;
+    this.fields.lc_date = this.item.lc_date;
+    this.fields.item_id = this.item.item_id;
+    this.fields.item = this.item.item;
+    this.fields.mr_supplier_id = this.item.mr_supplier_id;
+    this.fields.mr_supplier = this.item.supplier.sup_name;
+    this.fields.lc_currency = this.item.lc_currency;
+    this.fields.lc_period = this.item.lc_period;
+    this.fields.from_date_id = this.item.from_date_id;
+    this.fields.interest_type = parseInt(this.item.interest_type);
+    this.fields.lc_type_id = this.item.lc_type_id;
+    this.fields.supplier_period = this.item.supplier_period;
+    this.fields.remarks = this.item.remarks;
+    this.fields.bbk_reference_no = this.item.bbk_reference_no;
+    this.fields.cancel_amount = this.item.cancel_amount;
+    this.fields.cancel_date = this.item.cancel_date;
+    this.fields.close_date = this.item.close_date;
+    this.fields.btb_child = this.item.btb_child;
+    this.fields.total_amend_amount = this.item.total_amend_amount;
+    this.fields.lc_open_charge = this.item.lc_open_charge;
+    this.fields.stamp_charge = this.item.stamp_charge;
+    this.fields.credit_report_charge = this.item.credit_report_charge;
+    this.fields.vat_on_credit_report_charge = this.item.vat_on_credit_report_charge;
+    this.fields.lc_clause_charge = this.item.lc_clause_charge;
+    this.fields.dc_amendment_charge = this.item.dc_amendment_charge;
+    this.fields.minimum_charge = this.item.minimum_charge;
+  },
+  methods: {
+    addMoreChild: function addMoreChild() {
+      var _this = this;
+
+      this.fields.btb_child.push({
+        id: '',
+        btb_master_id: '',
+        pi_id: [],
+        amend_no: '',
+        amend_date: '',
+        amend_value: '',
+        amend_reason: '',
+        amount: "",
+        exchange_rate: "",
+        credit_report: "",
+        currency_id: "",
+        marine_cover_no: "",
+        marine_cover_date: "",
+        lca_no: "",
+        last_ship_date: "",
+        expiry_date: ""
+      });
+      var amend_index = this.fields.btb_child.length - 1;
+      var params = {
+        file_id: this.fields.file_id,
+        mr_supplier_id: this.fields.mr_supplier_id,
+        item_id: this.fields.item_id
+      };
+      axios.post('btb/file-and-supplier-wise-pi-data', params).then(function (res) {
+        if (res.data.total_pi_value) {
+          _this.fields.btb_child[amend_index].pi_id = res.data.pi_id;
+          _this.fields.btb_child[amend_index].amend_no = amend_index;
+          _this.fields.btb_child[amend_index].amend_date = res.data.current_date;
+          _this.fields.btb_child[amend_index].amend_value = res.data.total_pi_value;
+          _this.fields.btb_child[amend_index].last_ship_date = res.data.last_shipment_date;
+          _this.fields.btb_child[amend_index].expiry_date = res.data.expiry_date;
+        } else {
+          $.notify('No PI Data Found', 'error');
+
+          _this.fields.btb_child.splice(amend_index, 1);
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    },
+    removeChild: function removeChild(index) {
+      if (this.fields.btb_child.length !== 1) {
+        this.fields.btb_child.splice(index, 1);
+      }
+    },
+    calculateTotalValue: function calculateTotalValue() {
+      var sum_value = 0;
+      Object.values(this.fields.btb_child).forEach(function (item) {
+        sum_value += item.amount ? parseFloat(item.amount) : 0;
+      });
+      this.fields.total_amend_amount = sum_value;
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/Index.vue?vue&type=script&lang=js&":
 /*!**************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/BTB/Index.vue?vue&type=script&lang=js& ***!
@@ -13290,6 +13790,8 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _ViewModal__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ViewModal */ "./resources/js/components/Commercial/import/BTB/ViewModal.vue");
+/* harmony import */ var _EditModal__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./EditModal */ "./resources/js/components/Commercial/import/BTB/EditModal.vue");
+//
 //
 //
 //
@@ -13793,10 +14295,12 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   components: {
-    ViewModal: _ViewModal__WEBPACK_IMPORTED_MODULE_0__["default"]
+    ViewModal: _ViewModal__WEBPACK_IMPORTED_MODULE_0__["default"],
+    EditModal: _EditModal__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
   data: function data() {
     return {
@@ -13809,6 +14313,7 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: '',
       tableClass: false,
       viewModal: false,
+      editModal: false,
       fields: {
         id: "",
         file_id: "",
@@ -14032,7 +14537,9 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "hidden-print font12"
       }],
-      viewData: []
+      viewData: [],
+      editData: [],
+      editIndex: ''
     };
   },
   props: ['attributes'],
@@ -14135,6 +14642,7 @@ __webpack_require__.r(__webpack_exports__);
 
       this.amend_index = 0;
       this.errors = {};
+      this.editIndex = '';
       this.fields.lc_open_charge = this.attributes.lc_charge.lc_open_charge;
       this.fields.stamp_charge = this.attributes.lc_charge.stamp_charge;
       this.fields.credit_report_charge = this.attributes.lc_charge.credit_report_charge;
@@ -14338,24 +14846,50 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.get('btb/edit/' + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this4.viewData = response.data.data;
-            _this4.viewModal = true;
+            _this4.editData = response.data.data;
+            _this4.editIndex = k;
+            _this4.editModal = true;
           }
         });
       } catch (e) {
         console.log(e);
       }
     },
-    viewBTB: function viewBTB(data) {
+    update: function update(data) {
       var _this5 = this;
+
+      axios.post('btb/update', data).then(function (res) {
+        if (res.data.status === true) {
+          var k = _this5.editIndex;
+          _this5.filteredData[k].lc_date = res.data.value.lc_date;
+          _this5.filteredData[k].lc_status = res.data.value.lc_status;
+          _this5.filteredData[k].lc_currency = res.data.value.lc_currency;
+          _this5.filteredData[k].lc_period = res.data.value.lc_period;
+          _this5.filteredData[k].from_date_name = res.data.value.from_date_name;
+          _this5.filteredData[k].interest = res.data.value.interest;
+          _this5.filteredData[k].lc_type_name = res.data.value.lc_type_name;
+          _this5.filteredData[k].supplier_period = res.data.value.supplier_period;
+          _this5.filteredData[k].bbk_reference_no = res.data.value.bbk_reference_no;
+          _this5.filteredData[k].close_date = res.data.value.close_date;
+          _this5.editModal = false;
+          $.notify(res.data.message, res.data.status === true ? 'success' : 'error');
+        } else {
+          _this5.errors = res.data.errors;
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    },
+    viewBTB: function viewBTB(data) {
+      var _this6 = this;
 
       this.viewData = [];
 
       try {
         axios.get('btb/show/' + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this5.viewData = response.data.data;
-            _this5.viewModal = true;
+            _this6.viewData = response.data.data;
+            _this6.viewModal = true;
           }
         });
       } catch (e) {
@@ -14369,16 +14903,16 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.index = k;
     },
     deleteConfirm: function deleteConfirm() {
-      var _this6 = this;
+      var _this7 = this;
 
       try {
         axios["delete"]('btb/delete/' + this.fields.id).then(function (response) {
           if (response.data.status === true) {
-            var k = _this6.fields.index;
+            var k = _this7.fields.index;
 
-            _this6.filteredData.splice(k, 1);
+            _this7.filteredData.splice(k, 1);
 
-            _this6.dialogDelete = false;
+            _this7.dialogDelete = false;
           }
 
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
@@ -69400,6 +69934,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 // module
 exports.push([module.i, "\n.border-right-none{\r\n    border-right-style: hidden !important;\n}\n.border-left-none{\r\n    border-right-style: hidden !important;\n}\n.border-bottom-none{\r\n    border-bottom-style: hidden !important;\n}", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css&":
+/*!*************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css& ***!
+  \*************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-812195b8] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.report-header[data-v-812195b8]{display: none;}\n.wd100[data-v-812195b8]{width: 100px !important;}\n.form-control[data-v-812195b8]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-812195b8]{\r\n    color:black !important;\n}\n.vs__search[data-v-812195b8]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-812195b8] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-812195b8] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-812195b8] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-812195b8] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-812195b8]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-812195b8],#charge_section td[data-v-812195b8]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-812195b8]{border: 1px solid #eee;}\n.cursor-pointer[data-v-812195b8]{\r\n    cursor: pointer;\n}\n.font12[data-v-812195b8]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-812195b8],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-812195b8],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-812195b8]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-812195b8]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-812195b8]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-812195b8] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-812195b8] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-812195b8] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-812195b8] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-812195b8]{\r\n    margin-bottom: 0px !important;\n}\r\n", ""]);
 
 // exports
 
@@ -127174,6 +127727,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/Index.vue?vue&type=style&index=0&id=6bbdf833&scoped=true&lang=css&":
 /*!*************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/BTB/Index.vue?vue&type=style&index=0&id=6bbdf833&scoped=true&lang=css& ***!
@@ -141748,6 +142331,2904 @@ render._withStripped = true
 
 /***/ }),
 
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=template&id=812195b8&scoped=true&":
+/*!**********************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=template&id=812195b8&scoped=true& ***!
+  \**********************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c(
+    "div",
+    {
+      staticClass: "modal right fade show",
+      staticStyle: { display: "block", background: "rgba(0,0,0,0.5)" },
+      attrs: {
+        id: "right_modal_item",
+        role: "dialog",
+        "aria-labelledby": "right_modal_item",
+        "aria-modal": "true",
+      },
+    },
+    [
+      _c(
+        "div",
+        {
+          staticClass: "modal-dialog modal-lg right-modal-width",
+          attrs: { role: "document" },
+        },
+        [
+          _c("div", { staticClass: "modal-content" }, [
+            _c("div", { staticClass: "modal-header" }, [
+              _c(
+                "a",
+                {
+                  staticClass: "view prev_btn-job",
+                  attrs: {
+                    "data-toggle": "tooltip",
+                    "data-dismiss": "modal",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Back to BTB List",
+                  },
+                  on: {
+                    click: function ($event) {
+                      return _vm.$emit("hideModal")
+                    },
+                  },
+                },
+                [_c("i", { staticClass: "las la-chevron-left" })]
+              ),
+              _vm._v(" "),
+              _c(
+                "h5",
+                {
+                  staticClass:
+                    "modal-title right-modal-title text-center capitalize",
+                  attrs: { id: "modal-title-right" },
+                },
+                [
+                  _vm._v(
+                    "\n                          Edit \n                      "
+                  ),
+                ]
+              ),
+              _vm._v(" "),
+              _c(
+                "button",
+                {
+                  staticClass: "close",
+                  attrs: {
+                    type: "button",
+                    "data-dismiss": "modal",
+                    "aria-label": "Close",
+                  },
+                  on: {
+                    click: function ($event) {
+                      return _vm.$emit("hideModal")
+                    },
+                  },
+                },
+                [
+                  _c("span", { attrs: { "aria-hidden": "true" } }, [
+                    _vm._v("×"),
+                  ]),
+                ]
+              ),
+            ]),
+            _vm._v(" "),
+            _c(
+              "div",
+              {
+                staticClass: "modal-body",
+                staticStyle: { "padding-top": "40px" },
+              },
+              [
+                _c("form", { attrs: { id: "sampleModal" } }, [
+                  _c(
+                    "div",
+                    {
+                      staticClass: "modal-body",
+                      staticStyle: { padding: "10px 0 0 0" },
+                    },
+                    [
+                      _c("div", { staticClass: "container-fluid pt-3" }, [
+                        _c("div", { staticClass: "row" }, [
+                          _c("div", { staticClass: "col-md-9" }, [
+                            _c(
+                              "div",
+                              {
+                                staticClass: "card",
+                                staticStyle: { "z-index": "9 !important" },
+                              },
+                              [
+                                _c(
+                                  "div",
+                                  { staticClass: "card-body bordered" },
+                                  [
+                                    _c(
+                                      "h5",
+                                      { staticClass: "floating-title" },
+                                      [_vm._v("Basic Information")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "row py-3" }, [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.file_id,
+                                                expression: "fields.file_id",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "hidden",
+                                              id: "file_id",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.file_id,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "file_id",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.file_no,
+                                                expression: "fields.file_no",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "file_no",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.file_no,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "file_no",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "file_no" } },
+                                            [_vm._v("File No.")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.file_id
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.file_id[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("v-select", {
+                                            attrs: {
+                                              options: _vm.lcStatus,
+                                              label: "value",
+                                              reduce: function (status) {
+                                                return status.key
+                                              },
+                                              placeholder: "Select L/C Status",
+                                            },
+                                            model: {
+                                              value: _vm.fields.lc_status,
+                                              callback: function ($$v) {
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "lc_status",
+                                                  $$v
+                                                )
+                                              },
+                                              expression: "fields.lc_status",
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "file_no" } },
+                                            [_vm._v("L/C Status")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.lc_status
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.lc_status[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ],
+                                        1
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.bank,
+                                                expression: "fields.bank",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "bank",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.bank,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "bank",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "bank" } },
+                                            [_vm._v("Bank")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.bank_id
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.bank_id[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.item_id,
+                                                expression: "fields.item_id",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "hidden",
+                                              id: "item_id",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.item_id,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "item_id",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.item,
+                                                expression: "fields.item",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "item",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.item,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "item",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "file_no" } },
+                                            [_vm._v("Item")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.item
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(_vm.errors.item[0])
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value:
+                                                  _vm.fields.mr_supplier_id,
+                                                expression:
+                                                  "fields.mr_supplier_id",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "hidden",
+                                              id: "supplier_id",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.mr_supplier_id,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "mr_supplier_id",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.mr_supplier,
+                                                expression:
+                                                  "fields.mr_supplier",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "mr_supplier_id",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.mr_supplier,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "mr_supplier",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            {
+                                              attrs: { for: "mr_supplier_id" },
+                                            },
+                                            [_vm._v("Supplier")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.mr_supplier_id
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors
+                                                        .mr_supplier_id[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.lc_number,
+                                                expression: "fields.lc_number",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "lc_number",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.lc_number,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "lc_number",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "lc_number" } },
+                                            [_vm._v("L/C number")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.lc_number
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.lc_number[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.lc_date,
+                                                expression: "fields.lc_date",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "lc_date",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.lc_date,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "lc_date",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "lc_date" } },
+                                            [_vm._v("L/C Date")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.lc_date
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.lc_date[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("v-select", {
+                                            attrs: {
+                                              options: _vm.lc_currencies,
+                                              id: "lc_currency",
+                                            },
+                                            model: {
+                                              value: _vm.fields.lc_currency,
+                                              callback: function ($$v) {
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "lc_currency",
+                                                  $$v
+                                                )
+                                              },
+                                              expression: "fields.lc_currency",
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "file_no" } },
+                                            [_vm._v("Payment By")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.lc_currency
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.lc_currency[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ],
+                                        1
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.lc_period,
+                                                expression: "fields.lc_period",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "lc_period",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.lc_period,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "lc_period",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "lc_period" } },
+                                            [_vm._v("Period")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.lc_period
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.lc_period[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("v-select", {
+                                            attrs: {
+                                              options: _vm.btb_from_dates,
+                                              label: "name",
+                                              reduce: function (from_date) {
+                                                return from_date.id
+                                              },
+                                            },
+                                            model: {
+                                              value: _vm.fields.from_date_id,
+                                              callback: function ($$v) {
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "from_date_id",
+                                                  $$v
+                                                )
+                                              },
+                                              expression: "fields.from_date_id",
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "from_date_id" } },
+                                            [_vm._v("From th date of")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.from_date_id
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.from_date_id[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ],
+                                        1
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("v-select", {
+                                            attrs: {
+                                              options: _vm.lc_interest,
+                                              label: "value",
+                                              reduce: function (interest) {
+                                                return interest.key
+                                              },
+                                              id: "interest_type",
+                                            },
+                                            model: {
+                                              value: _vm.fields.interest_type,
+                                              callback: function ($$v) {
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "interest_type",
+                                                  $$v
+                                                )
+                                              },
+                                              expression:
+                                                "fields.interest_type",
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "interest_type" } },
+                                            [_vm._v("Interest")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.interest_type
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors
+                                                        .interest_type[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ],
+                                        1
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("v-select", {
+                                            attrs: {
+                                              options: _vm.lc_types,
+                                              label: "lc_type_name",
+                                              reduce: function (lc_type) {
+                                                return lc_type.id
+                                              },
+                                            },
+                                            model: {
+                                              value: _vm.fields.lc_type_id,
+                                              callback: function ($$v) {
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "lc_type_id",
+                                                  $$v
+                                                )
+                                              },
+                                              expression: "fields.lc_type_id",
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "lc_type_id" } },
+                                            [_vm._v("L/C Type")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.lc_type_id
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors.lc_type_id[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ],
+                                        1
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-required has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value:
+                                                  _vm.fields.supplier_period,
+                                                expression:
+                                                  "fields.supplier_period",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "supplier_period",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.supplier_period,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "supplier_period",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            {
+                                              attrs: { for: "supplier_period" },
+                                            },
+                                            [_vm._v("Supplier Period")]
+                                          ),
+                                          _vm._v(" "),
+                                          _vm.errors.supplier_period
+                                            ? _c(
+                                                "small",
+                                                { staticClass: "text-danger" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.errors
+                                                        .supplier_period[0]
+                                                    )
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-3 col-sm-4 has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value:
+                                                  _vm.fields.bbk_reference_no,
+                                                expression:
+                                                  "fields.bbk_reference_no",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "bbk_reference_no",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value:
+                                                _vm.fields.bbk_reference_no,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "bbk_reference_no",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            {
+                                              attrs: {
+                                                for: "bbk_reference_no",
+                                              },
+                                            },
+                                            [_vm._v("BBK Ref. No.")]
+                                          ),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group col-md-6 col-sm-12 has-float-label pr-3",
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: _vm.fields.remarks,
+                                                expression: "fields.remarks",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "remarks",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value: _vm.fields.remarks,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "remarks",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "remarks" } },
+                                            [_vm._v("Remarks")]
+                                          ),
+                                        ]
+                                      ),
+                                    ]),
+                                  ]
+                                ),
+                              ]
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-md-3" }, [
+                            _c("div", { staticClass: "card" }, [
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "card-body bordered",
+                                  staticStyle: { "min-height": "270px" },
+                                },
+                                [
+                                  _c("h5", { staticClass: "floating-title" }, [
+                                    _vm._v("Closing Information"),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("div", { staticClass: "row pt-3" }, [
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "form-group col-md-12 has-float-label",
+                                      },
+                                      [
+                                        _c("input", {
+                                          directives: [
+                                            {
+                                              name: "model",
+                                              rawName: "v-model",
+                                              value: _vm.fields.cancel_amount,
+                                              expression:
+                                                "fields.cancel_amount",
+                                            },
+                                          ],
+                                          staticClass:
+                                            "form-control text-right",
+                                          attrs: {
+                                            type: "text",
+                                            id: "cancel_amount",
+                                            autocomplete: "off",
+                                          },
+                                          domProps: {
+                                            value: _vm.fields.cancel_amount,
+                                          },
+                                          on: {
+                                            input: function ($event) {
+                                              if ($event.target.composing) {
+                                                return
+                                              }
+                                              _vm.$set(
+                                                _vm.fields,
+                                                "cancel_amount",
+                                                $event.target.value
+                                              )
+                                            },
+                                          },
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "label",
+                                          { attrs: { for: "cancel_amount" } },
+                                          [_vm._v("Cancel Amount")]
+                                        ),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "form-group col-md-12 has-float-label",
+                                      },
+                                      [
+                                        _c("input", {
+                                          directives: [
+                                            {
+                                              name: "model",
+                                              rawName: "v-model",
+                                              value: _vm.fields.cancel_date,
+                                              expression: "fields.cancel_date",
+                                            },
+                                          ],
+                                          staticClass: "form-control",
+                                          attrs: {
+                                            type: "date",
+                                            id: "cancel_date",
+                                            autocomplete: "off",
+                                          },
+                                          domProps: {
+                                            value: _vm.fields.cancel_date,
+                                          },
+                                          on: {
+                                            input: function ($event) {
+                                              if ($event.target.composing) {
+                                                return
+                                              }
+                                              _vm.$set(
+                                                _vm.fields,
+                                                "cancel_date",
+                                                $event.target.value
+                                              )
+                                            },
+                                          },
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "label",
+                                          { attrs: { for: "cancel_date" } },
+                                          [_vm._v("Cancel Date")]
+                                        ),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "form-group col-md-12 has-float-label",
+                                      },
+                                      [
+                                        _c("input", {
+                                          directives: [
+                                            {
+                                              name: "model",
+                                              rawName: "v-model",
+                                              value: _vm.fields.close_date,
+                                              expression: "fields.close_date",
+                                            },
+                                          ],
+                                          staticClass: "form-control",
+                                          attrs: {
+                                            type: "date",
+                                            id: "close_date",
+                                            autocomplete: "off",
+                                          },
+                                          domProps: {
+                                            value: _vm.fields.close_date,
+                                          },
+                                          on: {
+                                            input: function ($event) {
+                                              if ($event.target.composing) {
+                                                return
+                                              }
+                                              _vm.$set(
+                                                _vm.fields,
+                                                "close_date",
+                                                $event.target.value
+                                              )
+                                            },
+                                          },
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "label",
+                                          { attrs: { for: "close_date" } },
+                                          [_vm._v("File Close Date")]
+                                        ),
+                                      ]
+                                    ),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-md-12" }, [
+                            _c("div", { staticClass: "card" }, [
+                              _c("div", { staticClass: "card-body bordered" }, [
+                                _c("h5", { staticClass: "floating-title" }, [
+                                  _vm._v("Amendmend Information"),
+                                ]),
+                                _vm._v(" "),
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass: "row py-3 px-2",
+                                    staticStyle: { "overflow-x": "scroll" },
+                                  },
+                                  [
+                                    _c(
+                                      "table",
+                                      {
+                                        staticClass:
+                                          "table table-sm table-bordered",
+                                        attrs: { id: "amendment_section" },
+                                      },
+                                      [
+                                        _c(
+                                          "thead",
+                                          { staticClass: "bg-primary" },
+                                          [
+                                            _c("tr", [
+                                              _c("th", {
+                                                staticClass: "text-center",
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Amendment No")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Amendment Date")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("TOT L/C Amount")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Increase/Decrease")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.fields.btb_child[0]
+                                                        .amend_reason
+                                                    ) + " Amount"
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Exchange Rate")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Credit Report")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Currency")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Marine Cover No.")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Marine Cover Date")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("LCA No.")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Last Shipment Date")]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "th",
+                                                { staticClass: "text-center" },
+                                                [_vm._v("Expiry Date")]
+                                              ),
+                                            ]),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "tbody",
+                                          [
+                                            _vm._l(
+                                              _vm.fields.btb_child,
+                                              function (btb_child, i) {
+                                                return _c("tr", { key: i }, [
+                                                  _c("td", [
+                                                    i !== 0
+                                                      ? _c(
+                                                          "button",
+                                                          {
+                                                            staticClass:
+                                                              "btn btn-xs btn-danger",
+                                                            attrs: {
+                                                              type: "button",
+                                                              "data-toggle":
+                                                                "tooltip",
+                                                              "data-placement":
+                                                                "top",
+                                                              title: "Remove",
+                                                              "data-original-title":
+                                                                "Remove",
+                                                            },
+                                                            on: {
+                                                              click: function (
+                                                                $event
+                                                              ) {
+                                                                return _vm.removeChild(
+                                                                  i
+                                                                )
+                                                              },
+                                                            },
+                                                          },
+                                                          [
+                                                            _c("i", {
+                                                              staticClass:
+                                                                "ace-icon fa fa-trash",
+                                                            }),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value: btb_child.id,
+                                                          expression:
+                                                            "btb_child.id",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control",
+                                                      attrs: { type: "hidden" },
+                                                      domProps: {
+                                                        value: btb_child.id,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "id",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.btb_master_id,
+                                                          expression:
+                                                            "btb_child.btb_master_id",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control",
+                                                      attrs: { type: "hidden" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.btb_master_id,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "btb_master_id",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.amend_no,
+                                                          expression:
+                                                            "btb_child.amend_no",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control wd100 text-center",
+                                                      attrs: { type: "text" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.amend_no,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "amend_no",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".amend_no"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".amend_no"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.amend_date,
+                                                          expression:
+                                                            "btb_child.amend_date",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control",
+                                                      attrs: { type: "date" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.amend_date,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "amend_date",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".amend_date"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".amend_date"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.amend_value,
+                                                          expression:
+                                                            "btb_child.amend_value",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control wd100 text-right",
+                                                      attrs: { type: "text" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.amend_value,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "amend_value",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".amend_value"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".amend_value"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    [
+                                                      _c(
+                                                        "v-select",
+                                                        {
+                                                          staticStyle: {
+                                                            width: "130px",
+                                                          },
+                                                          attrs: {
+                                                            options:
+                                                              _vm.amend_reason,
+                                                          },
+                                                          model: {
+                                                            value:
+                                                              btb_child.amend_reason,
+                                                            callback: function (
+                                                              $$v
+                                                            ) {
+                                                              _vm.$set(
+                                                                btb_child,
+                                                                "amend_reason",
+                                                                $$v
+                                                              )
+                                                            },
+                                                            expression:
+                                                              "btb_child.amend_reason",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm.errors[
+                                                            "btb_child." +
+                                                              i +
+                                                              ".amend_reason"
+                                                          ]
+                                                            ? _c(
+                                                                "small",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-danger",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      _vm
+                                                                        .errors[
+                                                                        "btb_child." +
+                                                                          i +
+                                                                          ".amend_reason"
+                                                                      ][0]
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
+                                                        ]
+                                                      ),
+                                                    ],
+                                                    1
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.amount,
+                                                          expression:
+                                                            "btb_child.amount",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control wd100 text-right",
+                                                      attrs: { type: "text" },
+                                                      domProps: {
+                                                        value: btb_child.amount,
+                                                      },
+                                                      on: {
+                                                        keyup: function (
+                                                          $event
+                                                        ) {
+                                                          return _vm.calculateTotalValue()
+                                                        },
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "amount",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".amount"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".amount"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.exchange_rate,
+                                                          expression:
+                                                            "btb_child.exchange_rate",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control wd100",
+                                                      attrs: { type: "text" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.exchange_rate,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "exchange_rate",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    [
+                                                      _c("v-select", {
+                                                        staticClass: "wd100",
+                                                        attrs: {
+                                                          options:
+                                                            _vm.credit_report,
+                                                        },
+                                                        model: {
+                                                          value:
+                                                            btb_child.credit_report,
+                                                          callback: function (
+                                                            $$v
+                                                          ) {
+                                                            _vm.$set(
+                                                              btb_child,
+                                                              "credit_report",
+                                                              $$v
+                                                            )
+                                                          },
+                                                          expression:
+                                                            "btb_child.credit_report",
+                                                        },
+                                                      }),
+                                                      _vm._v(" "),
+                                                      _vm.errors[
+                                                        "btb_child." +
+                                                          i +
+                                                          ".credit_report"
+                                                      ]
+                                                        ? _c(
+                                                            "small",
+                                                            {
+                                                              staticClass:
+                                                                "text-danger",
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  _vm.errors[
+                                                                    "btb_child." +
+                                                                      i +
+                                                                      ".credit_report"
+                                                                  ][0]
+                                                                )
+                                                              ),
+                                                            ]
+                                                          )
+                                                        : _vm._e(),
+                                                    ],
+                                                    1
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    [
+                                                      _c("v-select", {
+                                                        staticClass: "wd100",
+                                                        attrs: {
+                                                          options:
+                                                            _vm.amend_currencies,
+                                                          label:
+                                                            "currency_name",
+                                                          reduce: function (
+                                                            currency
+                                                          ) {
+                                                            return currency.id
+                                                          },
+                                                          placeholder:
+                                                            "Select Currency",
+                                                        },
+                                                        model: {
+                                                          value:
+                                                            btb_child.currency_id,
+                                                          callback: function (
+                                                            $$v
+                                                          ) {
+                                                            _vm.$set(
+                                                              btb_child,
+                                                              "currency_id",
+                                                              $$v
+                                                            )
+                                                          },
+                                                          expression:
+                                                            "btb_child.currency_id",
+                                                        },
+                                                      }),
+                                                      _vm._v(" "),
+                                                      _vm.errors[
+                                                        "btb_child." +
+                                                          i +
+                                                          ".currency_id"
+                                                      ]
+                                                        ? _c(
+                                                            "small",
+                                                            {
+                                                              staticClass:
+                                                                "text-danger",
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  _vm.errors[
+                                                                    "btb_child." +
+                                                                      i +
+                                                                      ".currency_id"
+                                                                  ][0]
+                                                                )
+                                                              ),
+                                                            ]
+                                                          )
+                                                        : _vm._e(),
+                                                    ],
+                                                    1
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.marine_cover_no,
+                                                          expression:
+                                                            "btb_child.marine_cover_no",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control wd100",
+                                                      attrs: { type: "text" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.marine_cover_no,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "marine_cover_no",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".marine_cover_no"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".marine_cover_no"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.marine_cover_date,
+                                                          expression:
+                                                            "btb_child.marine_cover_date",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control",
+                                                      attrs: { type: "date" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.marine_cover_date,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "marine_cover_date",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".marine_cover_date"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".marine_cover_date"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.lca_no,
+                                                          expression:
+                                                            "btb_child.lca_no",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control wd100",
+                                                      attrs: { type: "text" },
+                                                      domProps: {
+                                                        value: btb_child.lca_no,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "lca_no",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".lca_no"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".lca_no"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.last_ship_date,
+                                                          expression:
+                                                            "btb_child.last_ship_date",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control",
+                                                      staticStyle: {
+                                                        width: "110px",
+                                                      },
+                                                      attrs: { type: "date" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.last_ship_date,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "last_ship_date",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".last_ship_date"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".last_ship_date"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value:
+                                                            btb_child.expiry_date,
+                                                          expression:
+                                                            "btb_child.expiry_date",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control",
+                                                      attrs: { type: "date" },
+                                                      domProps: {
+                                                        value:
+                                                          btb_child.expiry_date,
+                                                      },
+                                                      on: {
+                                                        input: function (
+                                                          $event
+                                                        ) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            btb_child,
+                                                            "expiry_date",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                      },
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _vm.errors[
+                                                      "btb_child." +
+                                                        i +
+                                                        ".expiry_date"
+                                                    ]
+                                                      ? _c(
+                                                          "small",
+                                                          {
+                                                            staticClass:
+                                                              "text-danger",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                _vm.errors[
+                                                                  "btb_child." +
+                                                                    i +
+                                                                    ".expiry_date"
+                                                                ][0]
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
+                                                  ]),
+                                                ])
+                                              }
+                                            ),
+                                            _vm._v(" "),
+                                            _c("tr", [
+                                              _c("td", [
+                                                _c(
+                                                  "button",
+                                                  {
+                                                    staticClass:
+                                                      "btn btn-xs btn-success",
+                                                    attrs: {
+                                                      type: "button",
+                                                      "data-toggle": "tooltip",
+                                                      "data-placement": "top",
+                                                      title: "Add More",
+                                                      "data-original-title":
+                                                        "Add More",
+                                                    },
+                                                    on: {
+                                                      click: _vm.addMoreChild,
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("i", {
+                                                      staticClass:
+                                                        "ace-icon fa fa-plus",
+                                                    }),
+                                                  ]
+                                                ),
+                                              ]),
+                                              _vm._v(" "),
+                                              _c("td", {
+                                                attrs: { colspan: "4" },
+                                              }),
+                                              _vm._v(" "),
+                                              _c("td", [
+                                                _c("input", {
+                                                  directives: [
+                                                    {
+                                                      name: "model",
+                                                      rawName: "v-model",
+                                                      value:
+                                                        _vm.fields
+                                                          .total_amend_amount,
+                                                      expression:
+                                                        "fields.total_amend_amount",
+                                                    },
+                                                  ],
+                                                  staticClass:
+                                                    "form-control wd100 text-right",
+                                                  attrs: {
+                                                    type: "text",
+                                                    readonly: "",
+                                                  },
+                                                  domProps: {
+                                                    value:
+                                                      _vm.fields
+                                                        .total_amend_amount,
+                                                  },
+                                                  on: {
+                                                    input: function ($event) {
+                                                      if (
+                                                        $event.target.composing
+                                                      ) {
+                                                        return
+                                                      }
+                                                      _vm.$set(
+                                                        _vm.fields,
+                                                        "total_amend_amount",
+                                                        $event.target.value
+                                                      )
+                                                    },
+                                                  },
+                                                }),
+                                              ]),
+                                              _vm._v(" "),
+                                              _c("td", {
+                                                attrs: { colspan: "8" },
+                                              }),
+                                            ]),
+                                          ],
+                                          2
+                                        ),
+                                      ]
+                                    ),
+                                  ]
+                                ),
+                              ]),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-md-12" }, [
+                            _c("div", { staticClass: "card" }, [
+                              _c("div", { staticClass: "card-body bordered" }, [
+                                _c("h5", { staticClass: "floating-title" }, [
+                                  _vm._v("Charge Information"),
+                                ]),
+                                _vm._v(" "),
+                                _c("div", { staticClass: "row py-3" }, [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group col-md-2 col-sm-4 has-float-label",
+                                    },
+                                    [
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "lc_open_charge" } },
+                                        [_vm._v("LC Open Charge USD")]
+                                      ),
+                                      _vm._v(" "),
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.fields.lc_open_charge,
+                                            expression: "fields.lc_open_charge",
+                                          },
+                                        ],
+                                        staticClass: "form-control text-right",
+                                        attrs: {
+                                          type: "text",
+                                          id: "lc_open_charge",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value: _vm.fields.lc_open_charge,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "lc_open_charge",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _vm.errors.lc_open_charge
+                                        ? _c(
+                                            "small",
+                                            { staticClass: "text-danger" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.errors.lc_open_charge[0]
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group col-md-2 col-sm-4 has-float-label",
+                                    },
+                                    [
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "stamp_charge" } },
+                                        [_vm._v("Stamp Charge BDT")]
+                                      ),
+                                      _vm._v(" "),
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.fields.stamp_charge,
+                                            expression: "fields.stamp_charge",
+                                          },
+                                        ],
+                                        staticClass: "form-control text-right",
+                                        attrs: {
+                                          type: "text",
+                                          id: "stamp_charge",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value: _vm.fields.stamp_charge,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "stamp_charge",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _vm.errors.stamp_charge
+                                        ? _c(
+                                            "small",
+                                            { staticClass: "text-danger" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.errors.stamp_charge[0]
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group col-md-2 col-sm-4 has-float-label",
+                                    },
+                                    [
+                                      _c(
+                                        "label",
+                                        {
+                                          attrs: {
+                                            for: "credit_report_charge",
+                                          },
+                                        },
+                                        [_vm._v("Credit Report Charge USD")]
+                                      ),
+                                      _vm._v(" "),
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value:
+                                              _vm.fields.credit_report_charge,
+                                            expression:
+                                              "fields.credit_report_charge",
+                                          },
+                                        ],
+                                        staticClass: "form-control text-right",
+                                        attrs: {
+                                          type: "text",
+                                          id: "credit_report_charge",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value:
+                                            _vm.fields.credit_report_charge,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "credit_report_charge",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _vm.errors.credit_report_charge
+                                        ? _c(
+                                            "small",
+                                            { staticClass: "text-danger" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.errors
+                                                    .credit_report_charge[0]
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group col-md-2 col-sm-4 has-float-label",
+                                    },
+                                    [
+                                      _c(
+                                        "label",
+                                        {
+                                          attrs: {
+                                            for: "vat_on_credit_report_charge",
+                                          },
+                                        },
+                                        [_vm._v("Vat on Credit Charge BDT")]
+                                      ),
+                                      _vm._v(" "),
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value:
+                                              _vm.fields
+                                                .vat_on_credit_report_charge,
+                                            expression:
+                                              "fields.vat_on_credit_report_charge",
+                                          },
+                                        ],
+                                        staticClass: "form-control text-right",
+                                        attrs: {
+                                          type: "text",
+                                          id: "vat_on_credit_report_charge",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value:
+                                            _vm.fields
+                                              .vat_on_credit_report_charge,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "vat_on_credit_report_charge",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _vm.errors.vat_on_credit_report_charge
+                                        ? _c(
+                                            "small",
+                                            { staticClass: "text-danger" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.errors
+                                                    .vat_on_credit_report_charge[0]
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group col-md-2 col-sm-4 has-float-label",
+                                    },
+                                    [
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "lc_clause_charge" } },
+                                        [_vm._v("LC Clause Charge BDT")]
+                                      ),
+                                      _vm._v(" "),
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.fields.lc_clause_charge,
+                                            expression:
+                                              "fields.lc_clause_charge",
+                                          },
+                                        ],
+                                        staticClass: "form-control text-right",
+                                        attrs: {
+                                          type: "text",
+                                          id: "lc_clause_charge",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value: _vm.fields.lc_clause_charge,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "lc_clause_charge",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _vm.errors.lc_clause_charge
+                                        ? _c(
+                                            "small",
+                                            { staticClass: "text-danger" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.errors.lc_clause_charge[0]
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group col-md-2 col-sm-4 has-float-label",
+                                    },
+                                    [
+                                      _c(
+                                        "label",
+                                        {
+                                          attrs: { for: "dc_amendment_charge" },
+                                        },
+                                        [_vm._v("DC Amendment Charge")]
+                                      ),
+                                      _vm._v(" "),
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value:
+                                              _vm.fields.dc_amendment_charge,
+                                            expression:
+                                              "fields.dc_amendment_charge",
+                                          },
+                                        ],
+                                        staticClass: "form-control text-right",
+                                        attrs: {
+                                          type: "text",
+                                          id: "dc_amendment_charge",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value: _vm.fields.dc_amendment_charge,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "dc_amendment_charge",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _vm.errors.dc_amendment_charge
+                                        ? _c(
+                                            "small",
+                                            { staticClass: "text-danger" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.errors
+                                                    .dc_amendment_charge[0]
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group col-md-2 col-sm-4 has-float-label",
+                                    },
+                                    [
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "minimum_charge" } },
+                                        [_vm._v("Minimum Charge")]
+                                      ),
+                                      _vm._v(" "),
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.fields.minimum_charge,
+                                            expression: "fields.minimum_charge",
+                                          },
+                                        ],
+                                        staticClass: "form-control text-right",
+                                        attrs: {
+                                          type: "text",
+                                          id: "minimum_charge",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value: _vm.fields.minimum_charge,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "minimum_charge",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _vm.errors.minimum_charge
+                                        ? _c(
+                                            "small",
+                                            { staticClass: "text-danger" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.errors.minimum_charge[0]
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                          ]),
+                        ]),
+                      ]),
+                    ]
+                  ),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "modal-footer" }, [
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-danger btn-sm text-white mr-2",
+                        attrs: { type: "button", "data-dismiss": "modal" },
+                        on: {
+                          click: function ($event) {
+                            return _vm.$emit("hideModal")
+                          },
+                        },
+                      },
+                      [
+                        _c("i", { staticClass: "las la-times" }),
+                        _vm._v(" Close"),
+                      ]
+                    ),
+                    _vm._v(" "),
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-primary btn-sm text-white",
+                        attrs: { type: "button", id: "splTrackDone" },
+                        on: {
+                          click: function ($event) {
+                            return _vm.$emit("update", _vm.fields)
+                          },
+                        },
+                      },
+                      [
+                        _c("i", { staticClass: "las la-check" }),
+                        _vm._v(" Update"),
+                      ]
+                    ),
+                  ]),
+                ]),
+              ]
+            ),
+          ]),
+        ]
+      ),
+    ]
+  )
+}
+var staticRenderFns = []
+render._withStripped = true
+
+
+
+/***/ }),
+
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/Index.vue?vue&type=template&id=6bbdf833&scoped=true&":
 /*!******************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/BTB/Index.vue?vue&type=template&id=6bbdf833&scoped=true& ***!
@@ -142728,7 +146209,7 @@ var render = function () {
                                                         staticClass:
                                                           "form-control",
                                                         attrs: {
-                                                          type: "text",
+                                                          type: "date",
                                                           id: "lc_date",
                                                           autocomplete: "off",
                                                         },
@@ -145854,6 +149335,23 @@ var render = function () {
             on: {
               hideModal: function ($event) {
                 _vm.viewModal = false
+              },
+            },
+          })
+        : _vm._e(),
+      _vm._v(" "),
+      _vm.editModal
+        ? _c("EditModal", {
+            attrs: {
+              item: _vm.editData,
+              btb_from_dates: _vm.attributes.btb_from_dates,
+              lc_types: _vm.attributes.lc_types,
+              index: _vm.editIndex,
+            },
+            on: {
+              update: _vm.update,
+              hideModal: function ($event) {
+                _vm.editModal = false
               },
             },
           })
@@ -288353,6 +291851,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_salescontract_list_vue_vue_type_template_id_dcd854de___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_salescontract_list_vue_vue_type_template_id_dcd854de___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/BTB/EditModal.vue":
+/*!*********************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/BTB/EditModal.vue ***!
+  \*********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _EditModal_vue_vue_type_template_id_812195b8_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./EditModal.vue?vue&type=template&id=812195b8&scoped=true& */ "./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=template&id=812195b8&scoped=true&");
+/* harmony import */ var _EditModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./EditModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _EditModal_vue_vue_type_style_index_0_id_812195b8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css& */ "./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _EditModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _EditModal_vue_vue_type_template_id_812195b8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _EditModal_vue_vue_type_template_id_812195b8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "812195b8",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/import/BTB/EditModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=script&lang=js&":
+/*!**********************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=script&lang=js& ***!
+  \**********************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./EditModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css&":
+/*!******************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css& ***!
+  \******************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_style_index_0_id_812195b8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/style-loader!../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=style&index=0&id=812195b8&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_style_index_0_id_812195b8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_style_index_0_id_812195b8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_style_index_0_id_812195b8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_style_index_0_id_812195b8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=template&id=812195b8&scoped=true&":
+/*!****************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=template&id=812195b8&scoped=true& ***!
+  \****************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_template_id_812195b8_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./EditModal.vue?vue&type=template&id=812195b8&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/EditModal.vue?vue&type=template&id=812195b8&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_template_id_812195b8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_EditModal_vue_vue_type_template_id_812195b8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

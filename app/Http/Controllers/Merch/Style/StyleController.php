@@ -981,7 +981,7 @@ class StyleController extends Controller
             ->whereIn('mr_style_stl_id', $stlIds)
             ->pluck('order_id', 'mr_style_stl_id');
 
-        // dd($getSeason);
+        // dd($styleFOB);
 
         return DataTables::of($data)
             ->addIndexColumn()
@@ -1113,16 +1113,19 @@ class StyleController extends Controller
               </a>';
                 }
 
-                //Bom
-                //     $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
-                //     <i class="las la-eye icon-action"></i>
-                // </a>';
+                
                 $return .= '<a href="' . url('merch/style-costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="Style Details Costing">
                     <i class="las la-dollar-sign icon-action"></i>
                 </a>';
+                //Bom
+                $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
+                <i class="las la-file-invoice-dollar icon-action"></i>
+                </a>';
                 $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
             <i class="las la-eye icon-action"></i>
-        </a>';
+        </a>
+        ';
+        
                 $return .= "</div></div></center>";
 
                 return $return;
@@ -2404,7 +2407,7 @@ class StyleController extends Controller
     public function getStyleProfileTest($styleId = null)
     {
 
-$id_on=$styleId;
+        $id_on=$styleId;
         $stylebom_id = $styleId;
         $style = DB::table("mr_style AS s")
             ->select(
@@ -2577,14 +2580,24 @@ $id_on=$styleId;
                 "s.stl_status",
                 "s.techpack", "s.costing_status"
             )
-            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id");
-        if (!auth()->user()->hasRole('Super Admin')) {
-            if (!login_user_team()->isEmpty()) {
-                $style->whereIn('s.mr_team_id', login_user_team());
-            } else {
-                $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
+            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
+            ->whereIn('b.b_id', auth()->user()->buyer_permissions());
+
+            if (!auth()->user()->hasRole('Super Admin')) {
+                // if (!login_user_team()->isEmpty()) {
+                //     $style->whereIn('s.mr_team_id', login_user_team());
+                // } else {
+                //     $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
+                // }
+
+                    if(!login_user_team()->isEmpty())
+                {
+                    $style->where(function ($q) {
+                        $q->whereIn('s.mr_team_id',login_user_team())
+                            ->orWhere('s.mr_team_id', null);
+                    });
+                }
             }
-        }
 
         // ->whereIn('b.b_id', auth()->user()->buyer_permissions())
         $style = $style->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")

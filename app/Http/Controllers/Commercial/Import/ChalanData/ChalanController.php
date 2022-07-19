@@ -32,27 +32,13 @@ class ChalanController extends Controller
     //Show Entry Form
     public function showForm(){
         $data=[];
-        $data['ship_mode']=ship_mode();
+        $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
         $data['document_type']=document_type();
         $data['bankList']= CommBank::select('bank_name', 'id')->get();
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
-        // $data['portList']= Port::pluck('port_name', 'id');
-        // $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
-        $fileList= DB::table('cm_pi_master AS cpm')
-                        ->distinct('cpm.cm_file_id')
-                        ->leftJoin('cm_file AS cf', 'cf.id', 'cpm.cm_file_id')
-                        ->orderBy('cf.id', 'desc')
-                        ->pluck('cf.file_no', 'cf.id');
-        $new_file_list= [];
-        foreach ($fileList as $key => $value) {
-            if($key && $value){
-                $new_file_list[]= ['file_id'=>$key,'file_no'=>$value];
-            }
-        }
-        $data['fileList']= $new_file_list;
         $data['unit']=unit_authorization_by_id();
-        // dd($data['unit'],$data['fileList']);
-        // $data['importCode']= $this->autoCode();
+        $data['importCode']= $this->autoCode();
 
         return view('commercial/import/consignment_data/consignment_data_entry', compact('data'));
 
@@ -113,80 +99,119 @@ class ChalanController extends Controller
 
 
     public function storeForm(Request $request){
-        // dd($request->all());
-        if ($request->isMethod('post'))
-        {
-           DB::beginTransaction();
-            try {
-                $data = $request->all();
+        $validator= Validator::make($request->all(), [
+            'country' => 'required',
+            'port' => 'required',
+            'bank' => 'required',
+            'bank_type' => 'required',
+            'ilc_nbr' => 'required|unique:mysql_commercial.mbmcomm.import_master,btb_master_id',
+            'ship_mode' => 'required',
+            'ship_co' => 'required'
+        ]);
 
-                $remaining = $this->checkPiQtyByLc($data['ilc_no']);
-
-                if($data['quantity'] <= $remaining){
-
-                    $newimp= new ImportDataEntry();
-
-                    $newimp->imp_code = $data['importcode'];
-                    $newimp->cm_file_id = $data['file_no'];
-                    $newimp->mr_supplier_sup_id = $data['supplier_no'];
-                    $newimp->cm_btb_id = $data['ilc_no'];
-                    $newimp->hr_unit = $data['unit_id'];
-                    $newimp->cm_bank_id = $data['bank'];
-                    $newimp->imp_lc_type = $data['impdatatype'];
-                    $newimp->data_type = 1;
-                    $newimp->arriving_date = $data['arriving_date'];
-                    $newimp->transp_doc_no1 = $data['tr_doc1'];
-                    $newimp->transp_doc_date = $data['tr_doc_date'];
-                    $newimp->carrier = $data['carrier'];
-                    $newimp->package     = $data['package'];
-                    $newimp->doc_type    = $data['doc_type'];
-                    $newimp->qty           = $data['quantity'];
-                    $newimp->value         = $data['value'];
-                    $newimp->save();
-
-
-
-                    $new_import = [];
-                    $input = $request->all();
-                    $last_id = $newimp->id;
-
-                    $invoice['cm_imp_data_entry_id']= $last_id;
-                    $invoice['invoice_no']= $request->invoice_no;
-                    $invoice['invoice_date']= $request->invoice_date;
-
-                    $last_invoice = DB::table('cm_imp_invoice')->insertGetId($invoice);
-
-                    //Store Invoice Data Import Invoice Table
-                    if(isset($request->shipped) && sizeof($request->shipped)>0){
-
-                        foreach ($request->shipped as $pi_key => $pi_value) {
-
-                            if(count($pi_value)>0){
-
-                                foreach ($pi_value as $bom_key => $bom_value) {
-                                    //if($bom_value['shipped_qty']>0){
-                                        $pi['cm_imp_invoice_id'] = $last_invoice;
-                                        $pi['cm_pi_master_id'] = $pi_key;
-                                        $pi['cm_pi_bom_id'] = $bom_key;
-                                        $pi['shipped_qty'] = $bom_value['shipped_qty'];
-                                        DB::table('cm_invoice_pi_bom')->insert($pi);
-                                    //}
-                                }
-                            }
-                        }
-                    }
-
-                    // $this->logFileWrite("Commercial-> Import Data Entry Saved", $last_id );
-                   DB::commit();
-                    return back()->with('success', "Chalan  Information Successfully Added!!!");
-                }else{
-                    return back()->with('error', 'Remaining quantity is less!');
-                }
-            } catch (\Exception $e) {
-               DB::rollback();
-              return back()->with('error', $e->getMessage());
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['message'][] = $message;
             }
+            $data['type'] = 'error';
+            return $data;
         }
+
+        DB::beginTransaction();
+        try{
+            DB::table('mbmcomm.import_master')->insert([
+                'imp_code' => $request->import_code,
+                'btb_master_id' => $request->ilc_nbr,
+                'country_id' => $request->country,
+                'port_id' => $request->port,
+                'ship_company_id' => $request->ship_co,
+                'ship_mode_id' => $request->ship_mode,
+            ]);
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully Consignment insert';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+
+
+        // if ($request->isMethod('post'))
+        // {
+        //    DB::beginTransaction();
+        //     try {
+        //         $data = $request->all();
+
+        //         $remaining = $this->checkPiQtyByLc($data['ilc_no']);
+
+        //         if($data['quantity'] <= $remaining){
+
+        //             $newimp= new ImportDataEntry();
+
+        //             $newimp->imp_code = $data['importcode'];
+        //             $newimp->cm_file_id = $data['file_no'];
+        //             $newimp->mr_supplier_sup_id = $data['supplier_no'];
+        //             $newimp->cm_btb_id = $data['ilc_no'];
+        //             $newimp->hr_unit = $data['unit_id'];
+        //             $newimp->cm_bank_id = $data['bank'];
+        //             $newimp->imp_lc_type = $data['impdatatype'];
+        //             $newimp->data_type = 1;
+        //             $newimp->arriving_date = $data['arriving_date'];
+        //             $newimp->transp_doc_no1 = $data['tr_doc1'];
+        //             $newimp->transp_doc_date = $data['tr_doc_date'];
+        //             $newimp->carrier = $data['carrier'];
+        //             $newimp->package     = $data['package'];
+        //             $newimp->doc_type    = $data['doc_type'];
+        //             $newimp->qty           = $data['quantity'];
+        //             $newimp->value         = $data['value'];
+        //             $newimp->save();
+
+
+
+        //             $new_import = [];
+        //             $input = $request->all();
+        //             $last_id = $newimp->id;
+
+        //             $invoice['cm_imp_data_entry_id']= $last_id;
+        //             $invoice['invoice_no']= $request->invoice_no;
+        //             $invoice['invoice_date']= $request->invoice_date;
+
+        //             $last_invoice = DB::table('cm_imp_invoice')->insertGetId($invoice);
+
+        //             //Store Invoice Data Import Invoice Table
+        //             if(isset($request->shipped) && sizeof($request->shipped)>0){
+
+        //                 foreach ($request->shipped as $pi_key => $pi_value) {
+
+        //                     if(count($pi_value)>0){
+
+        //                         foreach ($pi_value as $bom_key => $bom_value) {
+        //                             //if($bom_value['shipped_qty']>0){
+        //                                 $pi['cm_imp_invoice_id'] = $last_invoice;
+        //                                 $pi['cm_pi_master_id'] = $pi_key;
+        //                                 $pi['cm_pi_bom_id'] = $bom_key;
+        //                                 $pi['shipped_qty'] = $bom_value['shipped_qty'];
+        //                                 DB::table('cm_invoice_pi_bom')->insert($pi);
+        //                             //}
+        //                         }
+        //                     }
+        //                 }
+        //             }
+
+        //             // $this->logFileWrite("Commercial-> Import Data Entry Saved", $last_id );
+        //            DB::commit();
+        //             return back()->with('success', "Chalan  Information Successfully Added!!!");
+        //         }else{
+        //             return back()->with('error', 'Remaining quantity is less!');
+        //         }
+        //     } catch (\Exception $e) {
+        //        DB::rollback();
+        //       return back()->with('error', $e->getMessage());
+        //     }
+        // }
     }
 
     #----Imort Data List----------/
@@ -514,6 +539,7 @@ class ChalanController extends Controller
     }
     public function getPiData(Request $request){
         try {
+            $pi_ids=DB::table('mbmcomm.btb_child')->where('btb_master_id',$request->btb_id)->pluck('cm_pi_master_id')->toArray();
             $pi = DB::table('cm_pi_master as a')
             ->join('cm_pi_details as b','a.id','b.pi_id')
             ->join('mr_order_entry as f', 'b.order_id','f.order_id')
@@ -537,10 +563,45 @@ class ChalanController extends Controller
                     'h.stl_product_name as byr_ref2',
                 ])
 
+            ->whereIn('a.id',$pi_ids)
             ->orderBy('a.pi_no','ASC')
-            ->where('a.pi_no', 'like',  $request->pi_no . '%')
+            // ->where('a.pi_no', 'like',  $request->pi_no . '%')
             ->get();
             $data['value'] = $pi;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
+    public function getCountryWisePortData(Request $request){
+        try {
+            $portList= Port::where('cnt_id',$request->cnt_id)->select('port_name', 'id')->get();
+            $data['value'] = $portList;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+    public function getBankWiseBtbData(Request $request){
+        try {
+            $btb_list = DB::table('mbmcomm.btb_master as btb')
+                ->select('btb.*','i.item_name','s.sup_name','f.file_no','u.hr_unit_short_name')
+                ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
+                ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+                ->join('cm_file as f','btb.file_id','=','f.id')
+                ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+                ->where('btb.bank_id',$request->bank_id)
+                ->whereNull('btb.close_date')
+                ->orderByDesc('btb.id')
+                ->get();
+            $data['value'] = $btb_list;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

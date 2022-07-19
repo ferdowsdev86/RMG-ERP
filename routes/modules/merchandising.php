@@ -49,7 +49,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('create_bulk', 'StyleController@styleBulkForm');
 	// Route::get('style_copy_search', 'StyleController@styleCopySearchForm');
 	Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile')->middleware(['permission:Manage Style|Style View']);
-	
+
 	//delwar
 	Route::get('style_profile_test/{stl_id}', 'StyleController@getStyleProfileTest');
 
@@ -365,6 +365,9 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
 	Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
 	Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
+	
+	// Route::resource('supplier', 'SupplierController');
+
 
 	//Materials item
 	Route::get('item', 'MaterialController@itemForm');
@@ -851,6 +854,7 @@ Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
 Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
+Route::get('/getSplReqHistory', 'sampleRequisitionController@getSplReqHistory');
 
 
 

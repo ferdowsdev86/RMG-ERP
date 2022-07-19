@@ -95,31 +95,38 @@
                                                     found for this style</h4>
                                             </td>
                                         </tr>
-                                        <?php }else{ ?>
+                                        <?php }else{ ?> 
                                             @foreach ($styleCatMcats as $catwise)
-                                                @foreach ($catwise as $styleCatMcat)
-                                            <tr>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->mcat_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_name}}</td>
-                                            
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_description}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->size}}</td>
+                                                @foreach ($catwise->categories as  $item)
+                                                    @foreach ($item->items as $key => $styleCatMcat)
+                                                        <tr>
+                                                            @if ($loop->parent->index == 0)
+                                                            <td rowspan="{{$catwise->catRowSpan}}" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->mcat_name}}</td>
+                                                            @endif
+                                                            @if ($loop->index == 0)
+                                                            <td rowspan="{{$item->itemRowSpan}}" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_name}}</td>
+                                                            @endif
+                                                        
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_description}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->size}}</td>
+                                                            
+                                                            
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->thread_brand}}</td>
+                                                            
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->uom}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->consumption}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->extra_percent}}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
+                                                        
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
+                                                        </tr>
+                                                    @endforeach
+                                                @endforeach
                                                 
-                                                
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->thread_brand}}</td>
-                                                
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->uom}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->consumption}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->extra_percent}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
-                                            
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
-                                            </tr>
                                             @endforeach
-                                        @endforeach
                                         <?php } ?>
                                         </tbody>
                                     </table>

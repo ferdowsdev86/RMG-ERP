@@ -20,10 +20,10 @@ class BTBFormRequest extends CustomFormRequest
             "file_id" => 'required',
             "lc_status" => 'required',
             "bank_id" => 'required',
-            "lc_number" => 'required',
+            "lc_number" => 'required|unique:mysql_commercial.mbmcomm.btb_master,lc_number',
             "lc_date" => 'required',
             "item" => 'required',
-            "mr_supplier_id" => 'required',
+            "mr_supplier" => 'required',
             "lc_currency" => 'required',
             "lc_period" => 'required',
             "from_date_id" => 'required',
@@ -36,14 +36,18 @@ class BTBFormRequest extends CustomFormRequest
             "cancel_date" => 'nullable',
             "close_date" => 'nullable',
             "total_amend_amount" => 'required',
-            "lc_open_charge" => 'required|numeric',
-            "stamp_charge" => 'required|numeric',
-            "credit_report_charge" => 'required|numeric',
-            "vat_on_credit_report_charge" => 'required|numeric',
-            "lc_clause_charge" => 'required|numeric',
-            "dc_amendment_charge" => 'required|numeric',
-            "minimum_charge" => 'required|numeric',
+            "lc_open_charge" => 'nullable|numeric',
+            "stamp_charge" => 'nullable|numeric',
+            "credit_report_charge" => 'nullable|numeric',
+            "vat_on_credit_report_charge" => 'nullable|numeric',
+            "lc_clause_charge" => 'nullable|numeric',
+            "dc_amendment_charge" => 'nullable|numeric',
+            "minimum_charge" => 'nullable|numeric',
         ];
+        if(request()->id)
+        {
+            $this->rules['lc_number'] = "required|unique:mysql_commercial.mbmcomm.btb_master,lc_number,".request()->id;
+        }
         $this->messages = [
             "file_id.required" => "The file no. is required",
             "lc_status.required" => "The l/c status is requied",
@@ -51,7 +55,7 @@ class BTBFormRequest extends CustomFormRequest
             "lc_number.required" => "The l/c number is required",
             "lc_date.required" => "The l/c date is required",
             "item.required" => "The item is required",
-            "mr_supplier_id.required" => "The supplier is required",
+            "mr_supplier.required" => "The supplier is required",
             "lc_currency.required" => "The payment by field value is requied",
             "lc_period.required" => "The period is required",
             "from_date_id.required" => "The from th date is required",
@@ -63,7 +67,7 @@ class BTBFormRequest extends CustomFormRequest
         if(request()->has('btb_child'))
         {
             foreach (request()->btb_child as $key => $value) {
-                $this->rules["btb_child.$key.pi_id"] = ['required'];
+                $this->rules["btb_child.$key.pi_id"] = ['required','array'];
                 $this->rules["btb_child.$key.amend_no"] = ['required'];
                 $this->rules["btb_child.$key.amend_date"] = ['required'];
                 $this->rules["btb_child.$key.amend_value"] = ['required'];

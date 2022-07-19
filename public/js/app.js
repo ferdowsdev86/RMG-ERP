@@ -29665,9 +29665,9 @@ __webpack_require__.r(__webpack_exports__);
       var freight = (_this$type$precost_fr = this[type].precost_freight) !== null && _this$type$precost_fr !== void 0 ? _this$type$precost_fr : 0;
       var price = (_this$type$precost_un = this[type].precost_unit_price) !== null && _this$type$precost_un !== void 0 ? _this$type$precost_un : 0;
       var garmentQty = (_this$type$garments_q = this[type].garments_qty) !== null && _this$type$garments_q !== void 0 ? _this$type$garments_q : 0;
-      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
+      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(4);
       this[type].extra_qty = extraConsum;
-      this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+      this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -29682,10 +29682,10 @@ __webpack_require__.r(__webpack_exports__);
         var _this$type$size;
 
         var size = (_this$type$size = this[type].size) !== null && _this$type$size !== void 0 ? _this$type$size : 0;
-        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(2);
+        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(4);
         this[type].total = parseFloat(size * totalPrice / this[type].unit_consumption).toFixed(4);
       } else {
-        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(2);
+        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
       }
 
       this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4); // this.calculateTotal();
@@ -29702,9 +29702,9 @@ __webpack_require__.r(__webpack_exports__);
       var freight = (_type$precost_freight = type.precost_freight) !== null && _type$precost_freight !== void 0 ? _type$precost_freight : 0;
       var price = (_type$precost_unit_pr = type.precost_unit_price) !== null && _type$precost_unit_pr !== void 0 ? _type$precost_unit_pr : 0;
       var garmentQty = (_type$garments_qty = type.garments_qty) !== null && _type$garments_qty !== void 0 ? _type$garments_qty : 0;
-      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
+      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(4);
       type.extra_qty = extraConsum;
-      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -29714,7 +29714,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
-      type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(2);
+      type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(4);
       type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
       this.calculateCatTotal(cat);
     },
@@ -29844,10 +29844,10 @@ __webpack_require__.r(__webpack_exports__);
       var netFob = fields.to_summary.net_fob; // commission fob
 
       var buyerPercent = fields.commission.buyer_comission_percent !== '' ? fields.commission.buyer_comission_percent : 0;
-      fields.to_summary.buyer_per_price = parseFloat(netFob * buyerPercent / 100).toFixed(2);
+      fields.to_summary.buyer_per_price = parseFloat(netFob * buyerPercent / 100).toFixed(4);
       fields.to_summary.buyer_fob = parseFloat(parseFloat(netFob) + parseFloat(fields.to_summary.buyer_per_price)).toFixed(4);
       var agentPercent = fields.commission.agent_comission_percent !== '' ? fields.commission.agent_comission_percent : 0;
-      fields.to_summary.agent_per_price = parseFloat(fields.to_summary.buyer_fob * agentPercent / 100).toFixed(2);
+      fields.to_summary.agent_per_price = parseFloat(fields.to_summary.buyer_fob * agentPercent / 100).toFixed(4);
       fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(4);
       fields.to_summary.total_fob = fields.to_summary.agent_fob;
     },
@@ -30978,9 +30978,9 @@ __webpack_require__.r(__webpack_exports__);
       var freight = (_this$type$precost_fr = this[type].precost_freight) !== null && _this$type$precost_fr !== void 0 ? _this$type$precost_fr : 0;
       var price = (_this$type$precost_un = this[type].precost_unit_price) !== null && _this$type$precost_un !== void 0 ? _this$type$precost_un : 0;
       var garmentQty = (_this$type$garments_q = this[type].garments_qty) !== null && _this$type$garments_q !== void 0 ? _this$type$garments_q : 0;
-      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
+      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(4);
       this[type].extra_qty = extraConsum;
-      this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+      this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -30995,10 +30995,10 @@ __webpack_require__.r(__webpack_exports__);
         var _this$type$size;
 
         var size = (_this$type$size = this[type].size) !== null && _this$type$size !== void 0 ? _this$type$size : 0;
-        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(2);
+        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(4);
         this[type].total = parseFloat(size * totalPrice / this[type].unit_consumption).toFixed(4);
       } else {
-        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(2);
+        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
       }
 
       this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4); // this.calculateTotal();
@@ -31015,9 +31015,9 @@ __webpack_require__.r(__webpack_exports__);
       var freight = (_type$precost_freight = type.precost_freight) !== null && _type$precost_freight !== void 0 ? _type$precost_freight : 0;
       var price = (_type$precost_unit_pr = type.precost_unit_price) !== null && _type$precost_unit_pr !== void 0 ? _type$precost_unit_pr : 0;
       var garmentQty = (_type$garments_qty = type.garments_qty) !== null && _type$garments_qty !== void 0 ? _type$garments_qty : 0;
-      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
+      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(4);
       type.extra_qty = extraConsum;
-      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -31027,7 +31027,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
-      type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(2);
+      type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(4);
       type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
       this.calculateCatTotal(cat);
     },
@@ -31157,10 +31157,10 @@ __webpack_require__.r(__webpack_exports__);
       var netFob = fields.to_summary.net_fob; // commission fob
 
       var buyerPercent = fields.commission.buyer_comission_percent !== '' ? fields.commission.buyer_comission_percent : 0;
-      fields.to_summary.buyer_per_price = parseFloat(netFob * buyerPercent / 100).toFixed(2);
+      fields.to_summary.buyer_per_price = parseFloat(netFob * buyerPercent / 100).toFixed(4);
       fields.to_summary.buyer_fob = parseFloat(parseFloat(netFob) + parseFloat(fields.to_summary.buyer_per_price)).toFixed(4);
       var agentPercent = fields.commission.agent_comission_percent !== '' ? fields.commission.agent_comission_percent : 0;
-      fields.to_summary.agent_per_price = parseFloat(fields.to_summary.buyer_fob * agentPercent / 100).toFixed(2);
+      fields.to_summary.agent_per_price = parseFloat(fields.to_summary.buyer_fob * agentPercent / 100).toFixed(4);
       fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(4);
       fields.to_summary.total_fob = fields.to_summary.agent_fob;
       this.costingExistsCheck();
@@ -42971,9 +42971,9 @@ __webpack_require__.r(__webpack_exports__);
       var lc = (_this$type$precost_lc = this[type].precost_lc) !== null && _this$type$precost_lc !== void 0 ? _this$type$precost_lc : 0;
       var freight = (_this$type$precost_fr = this[type].precost_freight) !== null && _this$type$precost_fr !== void 0 ? _this$type$precost_fr : 0;
       var price = (_this$type$precost_un = this[type].precost_unit_price) !== null && _this$type$precost_un !== void 0 ? _this$type$precost_un : 0;
-      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
+      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(4);
       this[type].extra_qty = extraConsum;
-      this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+      this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -42995,9 +42995,9 @@ __webpack_require__.r(__webpack_exports__);
       var lc = (_type$precost_lc = type.precost_lc) !== null && _type$precost_lc !== void 0 ? _type$precost_lc : 0;
       var freight = (_type$precost_freight = type.precost_freight) !== null && _type$precost_freight !== void 0 ? _type$precost_freight : 0;
       var price = (_type$precost_unit_pr = type.precost_unit_price) !== null && _type$precost_unit_pr !== void 0 ? _type$precost_unit_pr : 0;
-      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(2);
+      var extraConsum = parseFloat(consumption * extraPercent / 100).toFixed(4);
       type.extra_qty = extraConsum;
-      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+      type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
       var totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 
       if (totalPrice > 0) {
@@ -43119,10 +43119,10 @@ __webpack_require__.r(__webpack_exports__);
       var netFob = fields.to_summary.net_fob; // commission fob
 
       var buyerPercent = fields.commission.buyer_comission_percent !== '' ? fields.commission.buyer_comission_percent : 0;
-      fields.to_summary.buyer_per_price = parseFloat(netFob * buyerPercent / 100).toFixed(2);
+      fields.to_summary.buyer_per_price = parseFloat(netFob * buyerPercent / 100).toFixed(4);
       fields.to_summary.buyer_fob = parseFloat(parseFloat(netFob) + parseFloat(fields.to_summary.buyer_per_price)).toFixed(4);
       var agentPercent = fields.commission.agent_comission_percent !== '' ? fields.commission.agent_comission_percent : 0;
-      fields.to_summary.agent_per_price = parseFloat(fields.to_summary.buyer_fob * agentPercent / 100).toFixed(2);
+      fields.to_summary.agent_per_price = parseFloat(fields.to_summary.buyer_fob * agentPercent / 100).toFixed(4);
       fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(4);
       fields.to_summary.total_fob = fields.to_summary.agent_fob;
     },

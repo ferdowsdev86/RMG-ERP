@@ -681,7 +681,7 @@ class SalesContractController extends Controller
 
 		// return view('commercial/export/salescontract/salescontract_edit_copy', compact('buyer','bank','unit','sales', 'amend', 'sales_order','orderLists'));
     }
-    
+
 
 	# Sales Update action
     public function salesUpdate(Request $request){
@@ -913,7 +913,7 @@ class SalesContractController extends Controller
 
     public function viewSalesContract($id)
     {
-      
+
 
         $data['buyer'] = Buyer::pluck('b_name', 'b_id');
         $data['country'] = Country::pluck('cnt_name', 'cnt_id');
@@ -934,10 +934,11 @@ class SalesContractController extends Controller
                 "m.order_qty",
                 "m.order_delivery_date",
                 "b.agent_fob",
+                "s.stl_no"
             ])
             ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-
+            ->leftJoin('mr_style AS s', 's.stl_id', '=', 'm.mr_style_stl_id')
             ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
             ->get()
             ->groupBy('cm_sales_contract_amend_id');

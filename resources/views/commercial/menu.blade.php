@@ -146,12 +146,12 @@ $segment5 = request()->segment(5);
                 <li>
                     <ul>
                         <li>
-                            <a href="#udMaster" class="iq-waves-effect collapsed" data-toggle="collapse"
-                                aria-expanded="false"><i class="las la-folder-plus"></i><span>UD Master</span><i
+                            <a href="#ud" class="iq-waves-effect collapsed" data-toggle="collapse"
+                                aria-expanded="false"><i class="las la-folder-plus"></i><span>UD</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
-                            <ul id="udMaster" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="{{ url('comm/import/ud_master/new') }}"><i class="las la-folder-plus"></i>Add New</a></li>
-                                <li><a href="{{ url('comm/import/ud_master/list') }}"><i class="las la-folder-plus"></i>UD Master List</a></li>
+                            <ul id="ud" class="iq-submenu iq-submenu-data collapse">
+                                <li><a href="{{ url('commercial/import/ud/create') }}"><i class="las la-folder-plus"></i>Add New</a></li>
+                                <li><a href="{{ url('commercial/import/ud') }}"><i class="las la-folder-plus"></i>UD List</a></li>
                             </ul>
                         </li>
                     </ul>

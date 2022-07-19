@@ -685,6 +685,15 @@ class OrderController extends Controller
                               </center>
                               </a>";
                 }
+
+                
+                    $return .= '<a href="' . url('merch/order/orderSingleview/' . $data->order_id) . '"
+                    class="dropdown-item btn  " data-toggle="tooltip"
+                    title="Bom View">
+                    <i class="las la-file-invoice-dollar icon-action"></i>
+    
+                    </a>';
+                
                 if (auth()->user()->hasRole('Super Admin')) {
                     $return .= "<a data-orderid='" . $data->order_id . "' data-type='Order View' class=\"add-new dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"Order View\">
                     <center>

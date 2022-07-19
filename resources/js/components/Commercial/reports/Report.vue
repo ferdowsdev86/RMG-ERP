@@ -256,7 +256,7 @@
                                                         <td class="text-center">{{item.qty}}</td>
                                                         <td class="text-center">{{ dateFormat(item.vsl_sail) }}</td>
                                                         <td class="text-center">{{item.ship_bill_no}}</td>
-                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td>
+                                                        <td class="text-center">{{dateFormat(item.ship_bill_dt)}}</td>
                                                         <td class="text-center">{{dateFormat(item.expected_estimate_date)}}</td>
                                                         <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
                                                     </tr>
@@ -491,7 +491,7 @@
                             <div class="report-section-fixed" v-on:scroll="onScroll">
                                 <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
                                     <tbody>
-                                        <tr v-if="resultData.length === 0">
+                                        <tr v-if="resultData.banks.length === 0">
                                             <td colspan="10">
                                                 <p class="text-center">
                                                     No Data Found!
@@ -499,7 +499,7 @@
                                             </td>
                                         </tr>
                                         <template v-else>
-                                            <template v-for="(bank, bankey) in resultData">
+                                            <template v-for="(bank, bankey) in resultData.banks">
                                                 <tr :key="bankey">
                                                     <td colspan="6" style="background-color: #6c757d !important;color:white;"><b>{{bank.name}}</b></td>
                                                 </tr>
@@ -529,13 +529,20 @@
                                                     </tr>
                                                 </template>
                                                 <tr :key="bankey+'2'">
-                                                    <td colspan="2" style="background:skyblue;"><b>{{bank.name}} BANK TOTAL</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_due) }} k</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_receive) }} k</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ parseFloat(bank.bank_total_balance) }} k</b></td>
-                                                    <td style="background:skyblue;text-align:right;"><b>{{ (parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)) }} k</b></td>
+                                                    <td colspan="2" style="background:#bbdefb;"><b>{{bank.name}} BANK TOTAL</b></td>
+                                                    <td style="background:#bbdefb;text-align:right;"><b>{{ parseFloat(bank.bank_total_due) }} k</b></td>
+                                                    <td style="background:#bbdefb;text-align:right;"><b>{{ parseFloat(bank.bank_total_receive) }} k</b></td>
+                                                    <td style="background:#bbdefb;text-align:right;"><b>{{ parseFloat(bank.bank_total_balance) }} k</b></td>
+                                                    <td style="background:#bbdefb;text-align:right;"><b>{{ (parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)) }} k</b></td>
                                                 </tr>
                                             </template>
+                                            <tr>
+                                                    <td colspan="2" style="background:#a5d6a7;"><b>GRAND TOTAL</b></td>
+                                                    <td style="background:#a5d6a7;text-align:right;"><b>{{ parseFloat(resultData.grand_total_due) }} k</b></td>
+                                                    <td style="background:#a5d6a7;text-align:right;"><b>{{ parseFloat(resultData.grand_total_receive) }} k</b></td>
+                                                    <td style="background:#a5d6a7;text-align:right;"><b>{{ parseFloat(resultData.grand_total_balance) }} k</b></td>
+                                                    <td style="background:#a5d6a7;text-align:right;"><b>{{ (parseFloat(resultData.grand_total_balance) + parseFloat(resultData.grand_total_receive) - parseFloat(resultData.grand_total_due)) }} k</b></td>
+                                            </tr>
                                         </template>
                                     </tbody>
                                 </table>

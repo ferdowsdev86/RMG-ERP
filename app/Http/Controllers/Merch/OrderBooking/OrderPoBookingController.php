@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Merch\OrderBooking;
 
 use App\Helpers\Custom;
 use App\Http\Controllers\Controller;
+use App\Jobs\EmailBookingReport;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\OrderBomCostingBooking;
@@ -12,9 +13,9 @@ use App\Models\Merch\PoBookingDetail;
 use App\Models\Merch\ProductType;
 use App\Repository\Merch\PoBomRepository;
 use DataTables;
-use DB, File;
+use DB;
+use File;
 use Illuminate\Http\Request;
-use App\Jobs\EmailBookingReport;
 use PDF;
 
 class OrderPoBookingController extends Controller
@@ -47,24 +48,24 @@ class OrderPoBookingController extends Controller
     public function getSupOrderList(Request $request)
     {
 
-		/*        $supplier_order_list = DB::select (DB::raw("select b.order_code,
-		c.item_name,
-		ms.sup_name,
-		a.precost_req_qty,
-		b.order_delivery_date,
-		a.order_id,
-		a.mr_supplier_sup_id,
-		b.unit_id
-		From mr_order_bom_costing_booking  a ,
-		mr_order_entry  b,
-		mr_supplier ms ,
-		mr_cat_item  c
-		where b.order_id = a.order_id
-		and c.id = a.mr_cat_item_id
-		and ms.sup_id=a.mr_supplier_sup_id
-		and a.mr_supplier_sup_id = ". $request->sup_id));
+        /*        $supplier_order_list = DB::select (DB::raw("select b.order_code,
+        c.item_name,
+        ms.sup_name,
+        a.precost_req_qty,
+        b.order_delivery_date,
+        a.order_id,
+        a.mr_supplier_sup_id,
+        b.unit_id
+        From mr_order_bom_costing_booking  a ,
+        mr_order_entry  b,
+        mr_supplier ms ,
+        mr_cat_item  c
+        where b.order_id = a.order_id
+        and c.id = a.mr_cat_item_id
+        and ms.sup_id=a.mr_supplier_sup_id
+        and a.mr_supplier_sup_id = ". $request->sup_id));
 
-		return ['result' => view('merch.order_booking.order_po_booking.ajax_get_supplier_order', compact('supplier_order_list'))->render()];*/
+        return ['result' => view('merch.order_booking.order_po_booking.ajax_get_supplier_order', compact('supplier_order_list'))->render()];*/
 
         // dd($request->all());
 
@@ -126,17 +127,17 @@ class OrderPoBookingController extends Controller
         //     ->orderBy('a.order_delivery_date', 'ASC')
         //     ->get();
 
-		/*select  a.order_code,c.sup_name ,d.item_name,a.order_delivery_date, b.garments_qty as req_qty
-		from mr_order_entry a,
-		mr_order_bom_costing_booking b,
-		mr_supplier c,
-		mr_cat_item d
-		where a.order_id =b.order_id
-		and b.mr_supplier_sup_id =c.sup_id
-		and b.mr_cat_item_id=d.id
-		order by  a.order_code*/
+        /*select  a.order_code,c.sup_name ,d.item_name,a.order_delivery_date, b.garments_qty as req_qty
+        from mr_order_entry a,
+        mr_order_bom_costing_booking b,
+        mr_supplier c,
+        mr_cat_item d
+        where a.order_id =b.order_id
+        and b.mr_supplier_sup_id =c.sup_id
+        and b.mr_cat_item_id=d.id
+        order by  a.order_code*/
 
-		// dd($unitId,$buyerId,$supId) ;
+        // dd($unitId,$buyerId,$supId) ;
         // return $buyerId;
 
         $bookrequired = DB::table('mr_order_entry as a')
@@ -155,9 +156,9 @@ class OrderPoBookingController extends Controller
                 'c.sup_name',
                 'd.item_name',
                 'a.order_delivery_date',
-                'b.garments_qty as req_qty','a.costing_status')
+                'b.garments_qty as req_qty', 'a.costing_status')
             ->leftJoin('mr_order_bom_costing_booking as b', 'a.order_id', 'b.order_id')
-            // ->leftJoin('mr_style as s', 'a.mr_style_stl_id', 's.stl_id')
+        // ->leftJoin('mr_style as s', 'a.mr_style_stl_id', 's.stl_id')
             ->leftJoin('mr_supplier as c', 'b.mr_supplier_sup_id', 'c.sup_id')
             ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id', 'd.id')
             ->when($unitId != null, function ($x) use ($unitId) {
@@ -174,7 +175,7 @@ class OrderPoBookingController extends Controller
             ->when($supId != null, function ($x) use ($supId) {
                 return $x->where('b.mr_supplier_sup_id', $supId);
             })
-            ->where([['b.garments_qty', '>', 0],['a.costing_status',1]])
+            ->where([['b.garments_qty', '>', 0], ['a.costing_status', 1]])
             ->get();
 
         // dd($bookrequired);
@@ -388,7 +389,7 @@ class OrderPoBookingController extends Controller
 
             $poBookingList = PoBooking::pluck('booking_ref_no', 'id')->toArray();
             $teams = auth()->user()->user_team;
-            return view("merch.order_booking.order_po_booking.order_po_booking_form", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList','teams'));
+            return view("merch.order_booking.order_po_booking.order_po_booking_form", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList', 'teams'));
         } catch (\Exception $e) {
             return $e->getMessage();
         }
@@ -450,20 +451,20 @@ class OrderPoBookingController extends Controller
         try {
             $randOrder = rand(0, 10000);
 
-            $total_booking_qty=0.00;
-            foreach($request->bookqty as $book_qty){
-                $total_booking_qty+=$book_qty;
+            $total_booking_qty = 0.00;
+            foreach ($request->bookqty as $book_qty) {
+                $total_booking_qty += $book_qty;
             }
             $booking_master = DB::table('mr_booking_masters')
-            ->insert([
-                'mr_booking_id' => $randOrder . $request->mr_supplier_sup_id,
-                'mr_buyer_b_id' => $request->mr_buyer_b_id,
-                'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
-                'delivery_date' => $request->delivery_date,
-                'mr_team_id' => $request->mr_team_id,
-                'total_booking_qty' => $total_booking_qty,
-                'created_by' => auth()->user()->id,
-            ]);
+                ->insert([
+                    'mr_booking_id' => $randOrder . $request->mr_supplier_sup_id,
+                    'mr_buyer_b_id' => $request->mr_buyer_b_id,
+                    'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
+                    'delivery_date' => $request->delivery_date,
+                    'mr_team_id' => $request->mr_team_id,
+                    'total_booking_qty' => $total_booking_qty,
+                    'created_by' => auth()->user()->id,
+                ]);
 
             for ($i = 0; $i < count($request->itemid); $i++) {
                 $bomId = $request->bomid[$i];
@@ -495,7 +496,7 @@ class OrderPoBookingController extends Controller
                     ]);
 
                 $order_booking = DB::table('mr_booking')->where('order_id', $request->orderid[$i])->get();
-               
+
                 if (!$order_booking->isEmpty()) {
                     $booking_qty = collect($order_booking)->sum('booking_qty');
                     $data = [
@@ -506,9 +507,8 @@ class OrderPoBookingController extends Controller
                     $tna_action = MrTnaAction::where([
                         'tna_action_id' => $request->orderid[$i], 'tna_action_type' => 2, 'mr_tna_library_id' => 4,
                     ])->first();
-                   
-                    if($tna_action)
-                    {
+
+                    if ($tna_action) {
                         $tna_action->update([
                             'tna_action_date' => date('Y-m-d'),
                             'data' => json_encode($data),
@@ -522,30 +522,28 @@ class OrderPoBookingController extends Controller
 
             DB::commit();
 
-            $data=$this->bookingReportData($randOrder . $request->mr_supplier_sup_id);
-            $data['filename'] = 'sales-contract-'.$randOrder.$request->mr_supplier_sup_id.'.pdf';
+            $data = $this->bookingReportData($randOrder . $request->mr_supplier_sup_id);
+            $data['filename'] = 'sales-contract-' . $randOrder . $request->mr_supplier_sup_id . '.pdf';
             $data['folder_name'] = date('d-m-Y');
-            $old_file =  public_path('/assets/files/order-booking/'.date("d-m-Y",strtotime(date('Y-m-d')." -1 day")));
-            if(File::exists($old_file)) {
+            $old_file = public_path('/assets/files/order-booking/' . date("d-m-Y", strtotime(date('Y-m-d') . " -1 day")));
+            if (File::exists($old_file)) {
                 File::deleteDirectory($old_file);
             }
             // dd($data);
-            $data['path'] = public_path('/assets/files/order-booking/'.$data['folder_name']);
-            if(!File::exists($data['path'])) {
+            $data['path'] = public_path('/assets/files/order-booking/' . $data['folder_name']);
+            if (!File::exists($data['path'])) {
 
-                File::makeDirectory($data['path'], 0777,true);
+                File::makeDirectory($data['path'], 0777, true);
             }
-            PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->save($data['path'].'/'.$data['filename']);
-            $data['email'] = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_sup_id)->pluck('sup_email')->first();
-            $data['subject'] = 'Order Booking - '.$randOrder.$request->mr_supplier_sup_id;
-            $data['body'] = 'This is to inform you that a new Order Booking No. <b>"'.$randOrder.$request->mr_supplier_sup_id.'"</b> file is attached.';
+            PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->save($data['path'] . '/' . $data['filename']);
+            $data['email'] = DB::table('mr_supplier')->where('sup_id', $request->mr_supplier_sup_id)->pluck('sup_email')->first();
+            $data['subject'] = 'Order Booking - ' . $randOrder . $request->mr_supplier_sup_id;
+            $data['body'] = 'This is to inform you that a new Order Booking No. <b>"' . $randOrder . $request->mr_supplier_sup_id . '"</b> file is attached.';
 
-            if($data['email'])
-            {
+            if ($data['email']) {
                 EmailBookingReport::dispatch($data);
             }
-            
-            
+
             toastr()->success('Successfully Saved');
             return redirect('merch/order_po_booking/');
             // return redirect('merch/order_po_booking/booking_report/' . $bookingID);
@@ -559,8 +557,8 @@ class OrderPoBookingController extends Controller
 
     public function testPdf()
     {
-        
-        $data=$this->bookingReportData('2997590');
+
+        $data = $this->bookingReportData('2997590');
         // dd($data['bookingDetails'][0]->hr_unit_name);
         return $pdf = PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->download('invoice.pdf');
     }
@@ -1508,7 +1506,7 @@ class OrderPoBookingController extends Controller
         }
     }
 
-		///// Booking List ///////////
+    ///// Booking List ///////////
 
     public function getPoOrderListData()
     {
@@ -1571,20 +1569,19 @@ class OrderPoBookingController extends Controller
         //     ->get();
         $team = login_user_team();
         $data = DB::table('mr_booking_masters as a')
-        ->select('a.mr_booking_id', 'b.b_name', 'c.sup_name', 'a.delivery_date as order_delivery_date', 'a.total_booking_qty as booking_qty');
-        if(!auth()->user()->hasRole('Super Admin'))
-        {
-            if(!$team->isEmpty())
-            {
-                $data->whereIn('a.mr_team_id',$team);
-            }else{
-                $data->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
-            }
-        }
+            ->select('a.mr_booking_id', 'b.b_name', 'c.sup_name', 'a.delivery_date as order_delivery_date', 'a.total_booking_qty as booking_qty');
+
         $data = $data->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
-        ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id', 'c.sup_id')
-        ->orderBy('a.id', 'DESC')
-        ->get();
+            ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id', 'c.sup_id')
+            ->orderBy('a.id', 'DESC')
+            ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
+        if (!login_user_team()->isEmpty()) {
+            $data->where(function ($q) {
+                $q->whereIn('a.mr_team_id', login_user_team())
+                    ->orWhere('a.mr_team_id', null);
+            });
+        }
+        $data = $data->get();
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($data) {
@@ -1684,15 +1681,15 @@ class OrderPoBookingController extends Controller
         //dd($boms);
         // dd($poList,$boms);exit;
 
-		/*        $colors = DB::table('mr_order_entry')
-		->groupBy('mr_material_color.clr_name')
-		->selectRaw('sum(mr_po_sub_style.po_sub_style_qty) as sum, mr_material_color.clr_name as clr_name, mr_material_color.clr_id')
-		->leftJoin('mr_purchase_order','mr_order_entry.order_id','=','mr_purchase_order.mr_order_entry_order_id')
-		->leftJoin('mr_po_sub_style','mr_purchase_order.po_id','=','mr_po_sub_style.po_id')
-		->leftJoin('mr_material_color','mr_po_sub_style.clr_id','=','mr_material_color.clr_id')
-		->where('mr_order_entry.order_id', $orderId)
-		->orderBy('mr_material_color.clr_name','ASC')
-		->get();*/
+        /*        $colors = DB::table('mr_order_entry')
+        ->groupBy('mr_material_color.clr_name')
+        ->selectRaw('sum(mr_po_sub_style.po_sub_style_qty) as sum, mr_material_color.clr_name as clr_name, mr_material_color.clr_id')
+        ->leftJoin('mr_purchase_order','mr_order_entry.order_id','=','mr_purchase_order.mr_order_entry_order_id')
+        ->leftJoin('mr_po_sub_style','mr_purchase_order.po_id','=','mr_po_sub_style.po_id')
+        ->leftJoin('mr_material_color','mr_po_sub_style.clr_id','=','mr_material_color.clr_id')
+        ->where('mr_order_entry.order_id', $orderId)
+        ->orderBy('mr_material_color.clr_name','ASC')
+        ->get();*/
         $colors = DB::table('mr_order_entry')
             ->groupBy('mr_material_color.clr_name')
             ->selectRaw('sum(mr_purchase_order.po_qty) as sum, mr_material_color.clr_name as clr_name, mr_material_color.clr_id')
@@ -1954,18 +1951,18 @@ class OrderPoBookingController extends Controller
         $data = $this->bookingReportData($booking_id);
         $bookingDetails = $data['bookingDetails'];
         $styleWash = $data['styleWash'];
-        $bookingTerms=$data['bookingTerms'];
+        $bookingTerms = $data['bookingTerms'];
 
-        $userName=$data['userName'];
-        $amountInWords=$data['amountInWords'];
-        $totalBooking=$data['totalBooking'];
-        $totalPrice=$data['totalPrice'];
-        $currency=$data['currency'];
-        $cuSymbol=$data['cuSymbol'];
-        $uniqueBooking=$data['uniqueBooking'];
-        $orderQty=$data['orderQty'];
+        $userName = $data['userName'];
+        $amountInWords = $data['amountInWords'];
+        $totalBooking = $data['totalBooking'];
+        $totalPrice = $data['totalPrice'];
+        $currency = $data['currency'];
+        $cuSymbol = $data['cuSymbol'];
+        $uniqueBooking = $data['uniqueBooking'];
+        $orderQty = $data['orderQty'];
 
-        return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingDetails', 'styleWash', 'bookingTerms', 'userName', 'amountInWords', 'totalBooking', 'totalPrice', 'currency', 'cuSymbol', 'uniqueBooking','orderQty'));
+        return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingDetails', 'styleWash', 'bookingTerms', 'userName', 'amountInWords', 'totalBooking', 'totalPrice', 'currency', 'cuSymbol', 'uniqueBooking', 'orderQty'));
     }
 
     public function poBookingEdit($booking_id)
@@ -2086,13 +2083,12 @@ class OrderPoBookingController extends Controller
             $poBookingList = PoBooking::pluck('booking_ref_no', 'id')->toArray();
 
             $booking_master = DB::table('mr_booking_masters')
-            ->select('mr_booking_masters.*','mr_teams.id as team_id','mr_teams.team_name')
-            ->leftJoin('mr_teams','mr_booking_masters.mr_team_id','=','mr_teams.id')
-            ->where('mr_booking_id',$booking_id)
-            ->first();
+                ->select('mr_booking_masters.*', 'mr_teams.id as team_id', 'mr_teams.team_name')
+                ->leftJoin('mr_teams', 'mr_booking_masters.mr_team_id', '=', 'mr_teams.id')
+                ->where('mr_booking_id', $booking_id)
+                ->first();
 
-
-            return view("merch.order_booking.order_po_booking.order_po_booking_edit", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList', 'bookingIdWise', 'totalBookingQty','booking_master'));
+            return view("merch.order_booking.order_po_booking.order_po_booking_edit", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList', 'bookingIdWise', 'totalBookingQty', 'booking_master'));
         } catch (\Exception $e) {
             return $e->getMessage();
         }
@@ -2121,8 +2117,9 @@ class OrderPoBookingController extends Controller
         }
     }
 
-    protected function bookingReportData($booking_id){
-        $data=[];
+    protected function bookingReportData($booking_id)
+    {
+        $data = [];
         $bookingDetails = DB::table('mr_booking as a')
             ->select([
                 'a.mr_booking_id',
@@ -2132,7 +2129,7 @@ class OrderPoBookingController extends Controller
                 'a.currency',
                 'a.size',
                 'a.booking_value',
-				'a.delivery_date',
+                'a.delivery_date',
                 'k.hr_unit_name',
                 'k.hr_unit_address',
                 'k.hr_unit_telephone',
@@ -2151,7 +2148,7 @@ class OrderPoBookingController extends Controller
                 'h.bom_term',
                 'h.bom_term',
                 'h.uom',
-				'b.order_qty'
+                'b.order_qty',
 
             ])
             ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
@@ -2168,7 +2165,7 @@ class OrderPoBookingController extends Controller
             ->where('a.mr_booking_id', $booking_id)
 
             ->get();
-		// dd($bookingDetails);
+        // dd($bookingDetails);
         $styleId = $bookingDetails[0]->stl_id;
 
         $styleWash = DB::table('mr_stl_wash_type as a')
@@ -2241,18 +2238,18 @@ class OrderPoBookingController extends Controller
         $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());
         $orderQty = collect($bookingDetails)->sortBy('order_code')->pluck('order_qty')->toArray();
 
-        $data['bookingDetails']=$bookingDetails;
-        $data['styleWash']=$styleWash;
-        $data['bookingTerms']=$bookingTerms;
+        $data['bookingDetails'] = $bookingDetails;
+        $data['styleWash'] = $styleWash;
+        $data['bookingTerms'] = $bookingTerms;
 
-        $data['userName']=$userName;
-        $data['amountInWords']=$amountInWords;
-        $data['totalBooking']=$totalBooking;
-        $data['totalPrice']=$totalPrice;
-        $data['currency']=$currency;
-        $data['cuSymbol']=$cuSymbol;
-        $data['uniqueBooking']=$uniqueBooking;
-        $data['orderQty']=$orderQty;
+        $data['userName'] = $userName;
+        $data['amountInWords'] = $amountInWords;
+        $data['totalBooking'] = $totalBooking;
+        $data['totalPrice'] = $totalPrice;
+        $data['currency'] = $currency;
+        $data['cuSymbol'] = $cuSymbol;
+        $data['uniqueBooking'] = $uniqueBooking;
+        $data['orderQty'] = $orderQty;
 
         return $data;
 

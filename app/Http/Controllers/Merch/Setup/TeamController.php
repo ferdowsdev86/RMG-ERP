@@ -121,6 +121,7 @@ class TeamController extends Controller
             if (!$team->team_user->isEmpty()) {
                 $team->team_user()->detach();
             }
+            $team->delete();
             $data['status'] = 'success';
             $data['msg'] = 'Team Data Deleted Successfully';
             Cache::forget('team_permission');

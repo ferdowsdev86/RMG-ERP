@@ -40,8 +40,8 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 
 
 Route::group(['prefix' => 'store/reports','namespace' => 'Store'], function(){
-	Route::get('/', 'ReportController@index');
-	Route::get('consumption-report', 'ReportController@consumption');
+	Route::get('builder', 'ReportController@index');
+	Route::get('builder/get-report', 'ReportController@reportData');
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){

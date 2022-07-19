@@ -16,7 +16,7 @@
                                     <th class="border-right-none">Contract Qty</th>
                                     <td class="border-left-none">: {{resultData.total_qty}}</td>
                                     <th class="border-right-none">Export Type</th>
-                                    <td>: {{  resultData.sales.lc_contract_type}} </td>  
+                                    <td>: {{  resultData.sales.lc_contract_type}} </td>
                                 </tr>
                                 <tr class="">
                                     <th class="border-right-none">Unit</th>
@@ -26,15 +26,15 @@
                                     <th class="border-right-none">Contract Value</th>
                                     <td class="border-left-none">: {{getTwoDecimal(resultData.total_value)}}</td>
                                     <th class="border-right-none"> Contract Issue Date</th>
-                                    <td>: 12/06/2022</td>
+                                    <td >: {{resultData.sales.contract_issue_date}}</td>
                                 </tr>
-                                
+
                             </table>
                         </div>
                     </div>
-                    
+
                 </div>
-                
+
 
             </div>
         </div>
@@ -42,7 +42,7 @@
     <div class="panel panel-info" v-for="item in resultData.amendData">
 	     <div class="panel-heading page-headline-bar">
                         <table class="table borderless">
-                            
+
                             <tr>
                                 <th style="border:none !important;" width="25%">Ammend No:&nbsp;{{item.amend_no}}</th>
                                 <th style="border:none !important;" width="25%">Contract Qty:&nbsp;{{item.contract_qty}}</th>
@@ -60,6 +60,7 @@
 		                            <thead>
                                         <tr>
                                           <th width="30%">Order Number</th>
+                                          <th width="30%">Style</th>
                                           <th width="30%">FOB</th>
                                           <th width="30%">Qty</th>
                                           <th width="30%">Value</th>
@@ -67,33 +68,34 @@
                                     </thead>
 
 		                            <tbody >
-                                        
-                                        
-                                          <tr v-for="order in item.details" class="edit_rows" :id="order.mr_order_entry_order_id">
+
+
+                                          <tr v-for="order in item.details" class="edit_rows">
                                             <td width="20%">{{order.order_code}}</td>
+                                            <td width="20%">{{order.stl_no}}</td>
                                             <td width="20%">{{order.agent_fob}}</td>
                                             <td width="20%">{{order.order_qty}}</td>
                                             <td width="20%">{{(order.agent_fob*order.order_qty).toFixed(2)}}</td>
                                           </tr>
-                                        
+
                                     </tbody>
 
                                     <tfoot>
-                                        <th width="20%" align="right" colspan="2" ><b>Total :</b></th>
+                                        <th width="20%" align="right" colspan="3" ><b>Total :</b></th>
 
                                             <th >{{item.contract_qty}}</th>
                                         <th width="20%">{{getTwoDecimal(item.contract_value)}}</th>
-                                    
+
                                     </tfoot>
-		                            
+
 		                        </table>
 		                    </div>
 		                </div>
 		            </div>
-	                          
+
     </div>
 </div>
-    
+
 
 
 
@@ -105,9 +107,9 @@ export default {
     name: "SalesContractView",
     data() {
         return {
-            
+
             amend_qty:0,
-            amend_order_val:0,                                  
+            amend_order_val:0,
             resultData: []
         };
     },
@@ -120,9 +122,8 @@ export default {
     },
 
     methods: {
-        
+
         getTwoDecimal (val) {
-            console.log(val)
             return parseFloat(val).toFixed(2);
         },
     },

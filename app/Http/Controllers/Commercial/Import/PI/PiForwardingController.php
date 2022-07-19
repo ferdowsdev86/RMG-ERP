@@ -679,7 +679,7 @@ public function view($pi_id)
 			$buyerList = buyer_by_id()->pluck('b_name','b_id');
 			//  dd($buyerList);
 		 	$piMaster = CmPiMaster::with('hr_unit')->find($pi_id);
-       $extensions = ['.pdf','.docx','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
+            $extensions = ['.pdf','.docx','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
 			 $pi_files = collect(DB::table('mr_file')->where([
 				 'subject_id'=> $pi_id,
 				 'subject_type' => 'PI',
@@ -694,15 +694,15 @@ public function view($pi_id)
 							 }elseif ($extension == '.docx')
 							 {
 								 $q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
- 
+
 							 }elseif ($extension == '.csv' || $extension == '.xls' || $extension == '.xlsx')
 							 {
 								 $q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
- 
+
 							 }else{
 								 $q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
 							 }
- 
+
 						 }
              $q->file_name = collect(explode('-',$q->file))->last();
 			      $q->file_path = url('/').'/'.$q->file;
@@ -721,13 +721,16 @@ public function view($pi_id)
 					'c.item_name',
 					'd.art_name',
 					'e.sup_name',
-					'f.clr_name'
+					'f.clr_name',
+                    'h.stl_no'
 				])
 				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
 				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
 				->leftJoin('mr_article as d', 'a.art_id','d.id')
 				->leftJoin('mr_supplier as e', 'a.mr_supplier_sup_id','e.sup_id')
 				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
+				->leftJoin('mr_order_entry as g', 'a.order_id','g.order_id')
+				->leftJoin('mr_style as h', 'g.mr_style_stl_id','h.stl_id')
 				->where('pi_id',$pi_id)
 				->get();
 

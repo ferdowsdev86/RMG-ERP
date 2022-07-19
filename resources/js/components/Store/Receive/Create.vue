@@ -53,7 +53,7 @@
                                     <label for="invoice-no">Invoice No </label>
                                 </div>
                             </div>
-                            
+
                             <div class='col-xs-12 col-sm-2'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="date" class="form-control" id="serviceDate" placeholder="Invoice Date" v-model="fields.invoice_date" required>
@@ -62,7 +62,7 @@
                             </div>
                         </div>
                     </div>
-                </div> 
+                </div>
 
                 <div class="item_section">
                     <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
@@ -71,6 +71,7 @@
                                 <th width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
                                 <th width="15" class="vertical-align">SL</th>
                                 <th width="220" class="vertical-align">Item </th>
+                                <th width="100" class="vertical-align">Expire Date</th>
                                 <th width="100" class="vertical-align">Rack No</th>
                                 <th width="130" class="vertical-align">UOM</th>
                                 <th width="80" class="vertical-align">Stock Qty</th>
@@ -78,9 +79,9 @@
                                 <th width="80" class="vertical-align">Price</th>
                                 <th width="80" class="vertical-align">value</th>
                             </tr>
-                            
+
                         </thead>
-                        
+
                         <tbody class="xyz-body">
                             <tr v-for="(item, k) in items" :key="k" class="text-center active">
                                 <td><button class="btn btn-xs btn-outline-danger" @click="removeRow(k, item)"><i class="ace-icon fa fa-trash"></i></button></td>
@@ -98,8 +99,9 @@
                                           <div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_details}}</div>
                                         </div>
                                     </vue-autosuggest>
-                                    
+
                                 </td>
+                                <td><input type="date" class="form-control" v-model="item.expiry_data"></td>
                                 <td>
                                     <v-select v-model="item.rack_id" :options="attributes.rack" label="rack_name" :reduce="rack_name=>rack_name.id" placeholder="Choose..." >
                                         <template slot="option.id" slot-scope="option">
@@ -125,7 +127,7 @@
                             </tr>
                         </tbody>
                     </table>
-                </div>  
+                </div>
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class='row'>
@@ -134,17 +136,17 @@
                                     <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                     <label for="remarks">Remarks</label>
                                 </div>
-                            </div> 
-                            
+                            </div>
+
                             <div class='col-xs-12 col-sm-2 pr0'>
                                 <div class="form-horizontal amount_section">
                                     <div class="form-group has-float-label">
                                         <input type="number" v-model="fields.sub_total" class="form-control" id="total-amount" placeholder="Total" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" step="any" readonly>
-                                        <label for="total-amount">Total &nbsp;</label> 
+                                        <label for="total-amount">Total &nbsp;</label>
                                     </div>
                                     <div class="form-group has-float-label mb-0">
                                         <input type="number" v-model="fields.discount_amount" class="form-control" id="total-discount" placeholder="Discount Amount" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" step="any" @input="calculateDiscount">
-                                        <label for="total-discount">Discount &nbsp;</label> 
+                                        <label for="total-discount">Discount &nbsp;</label>
                                     </div>
                                 </div>
                             </div>
@@ -152,25 +154,25 @@
                                 <div class="form-horizontal amount_section">
                                     <div class="form-group has-float-label">
                                         <input type="number" v-model="fields.paid_amount" class="form-control" id="paid-amount" placeholder="Paid Amount" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" step="any" @input="calculateDue">
-                                        <label for="paid-amount">Amount Paid &nbsp;</label> 
+                                        <label for="paid-amount">Amount Paid &nbsp;</label>
                                     </div>
                                     <div class="form-group has-float-label mb-0">
                                         <input type="number" v-model="fields.due_amount" class="form-control" id="total-due" placeholder="Due Amount" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" step="any" readonly>
-                                        <label for="total-due">Amount Due &nbsp;</label> 
+                                        <label for="total-due">Amount Due &nbsp;</label>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="submit-invoice invoice-save-btn pull-right">
-                            <button type="button" @click="saveInvoice" class="btn btn-outline-success"> <i class="fa fa-save"></i> Save</button> 
+                            <button type="button" @click="saveInvoice" class="btn btn-outline-success"> <i class="fa fa-save"></i> Save</button>
                         </div>
                     </div>
-                </div>   
+                </div>
             </div>
         </div>
     </div>
@@ -194,6 +196,7 @@ export default {
                 item_name: '',
                 item_details: '',
                 item_id: '',
+                expiry_data: '',
                 description: '',
                 rack_id: "",
                 uom_id: "",
@@ -211,7 +214,7 @@ export default {
     computed: {
         filteredOptions() {
           return [
-            { 
+            {
               data: this.getSupplier.filter(option => {
                 return option.sup_name.toLowerCase();
               })
@@ -220,7 +223,7 @@ export default {
         },
         filteredOptionsItem() {
           return [
-            { 
+            {
               data: this.getItems.filter(option => {
                 return option.item_name.toLowerCase();
               })
@@ -228,7 +231,7 @@ export default {
           ];
         }
     },
-    
+
     methods: {
         onInputChange(text) {
             if(this.fields.sup_name.length > 0 && this.fields.sup_name !== ' '){
@@ -262,11 +265,11 @@ export default {
 
         },
         getItemSelected(suggestion, k) {
-            
+
         },
         onSelected(data) {
             this.$refs.challanno.focus();
-            this.$refs.challanno.select(); 
+            this.$refs.challanno.select();
         },
         itemFocus(k){
             this.selectedKey = k;
@@ -305,7 +308,7 @@ export default {
             let subTotal = this.fields.sub_total;
             let discount = this.fields.discount_amount;
             let paid = this.fields.paid_amount;
-            this.fields.due_amount = (subTotal - discount) - paid; 
+            this.fields.due_amount = (subTotal - discount) - paid;
         },
         saveInvoice(){
             $('.app-loader').show();
@@ -313,15 +316,15 @@ export default {
             axios.post(this.url+'/store/receive', this.fields)
             .then(response => {
                 $('.app-loader').hide();
-                $.map(response.data.message, function(value, index) { 
+                $.map(response.data.message, function(value, index) {
                     $.notify(value, response.data.type);
                 });
-                
+
                 if(response.data.type === 'success'){
                     window.location.href = response.data.url;
                 }
-                
-                
+
+
             })
             .catch(error => {
                 $('.app-loader').hide();
@@ -332,7 +335,7 @@ export default {
         addRow() {
             let k = this.items.length-1;
             let itemLength = this.items.length;
-            
+
             if (typeof this.items[k] !== 'undefined') {
                 if(this.items[k].item_id === ''){
                     itemLength = 0
@@ -345,6 +348,7 @@ export default {
                     item_name: '',
                     item_details: '',
                     item_id: '',
+                    expiry_data: '',
                     description: '',
                     rack_id: "",
                     uom_id: "",
@@ -378,7 +382,7 @@ export default {
                     }
                 })
             })
-            
+
         }
     },
     mounted() {

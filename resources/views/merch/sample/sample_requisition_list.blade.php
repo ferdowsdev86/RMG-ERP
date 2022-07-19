@@ -3,28 +3,28 @@
 @section('main-content')
     @push('css')
         <style type="text/css">
-            tr td:nth-child(2) {
+            .dataTables tr td:nth-child(2) {
                 display: block;
                 width: 75px !important;
             }
 
-            tr th:nth-child(3) input {
+            .dataTables tr th:nth-child(3) input {
                 width: 80px !important;
             }
 
-            tr th:nth-child(6) input {
+            .dataTables tr th:nth-child(6) input {
                 width: 70px !important;
             }
 
-            tr th:nth-child(7) input {
+            .dataTables tr th:nth-child(7) input {
                 width: 80px !important;
             }
 
-            tr th:nth-child(8) select {
+            .dataTables tr th:nth-child(8) select {
                 width: 80px !important;
             }
 
-            tr th:nth-child(9) select {
+            .dataTables tr th:nth-child(9) select {
                 width: 100px !important;
             }
 
@@ -63,7 +63,7 @@
 
 
                     <div class="col-12 worker-list pb-3 pt-3">
-                        <table id="dataTables" class="table table-striped table-bordered"
+                        <table id="dataTables" class="dataTables table table-striped table-bordered"
                             style="overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
@@ -76,9 +76,7 @@
                                     <th>Requisition Date</th>
                                     <th>Sample Delevery Date</th>
                                     <th>Style</th>
-                                    @can('Manage Employee')
-                                        <th>Action</th>
-                                    @endcan
+                                    <th>Action</th>
                                 </tr>
                             </thead>
 
@@ -127,11 +125,51 @@
                         </div>
                     </div>
                 </div>
+                <div class="modal fade" id="splReqHistory-modal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
+                    <div class="modal-dialog modal-lg" role="document" style="margin: auto;width: auto;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title">History</h4>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body" style="overflow: auto;padding:15px">
+                                <div id="splReqHistoryModalBody" >
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div><!-- /.page-content -->
         </div>
     </div>
     @push('js')
         <script type="text/javascript">
+            $(document).on('click', '.spl_req_history', function() {
+
+                var splid = $(this).data('splid');
+                $('#splReqHistory-modal').modal('show');
+                $.ajax({
+                    url: "{{ url('merch/sample/getSplReqHistory') }}",
+                    type: 'get',
+                    data: {
+                        'splid': splid
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function(data) {
+                        $('#splReqHistoryModalBody').html(data);
+                    },
+                    error: function(error) {
+                        console.log(error)
+                    }
+                });
+
+            })
+
             $(document).on('click', '.splTrack', function() {
                 $('#splTrack-modal').modal('show');
                 var splid = $(this).data('spltrackingid');

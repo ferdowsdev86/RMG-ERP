@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Compliance;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Compliance\ComplianceItemModel;
+use App\Models\Compliance\ComplianceSubCategoryModel;
+use App\Models\Compliance\ComplianceMasterModel;
 
+use DB;
 class ComplianceController extends Controller
 {
     /**
@@ -84,19 +88,33 @@ class ComplianceController extends Controller
 
     public function compliance()
     {
-        return view('compliance.index');
+        $master = ComplianceItemModel::orderBy("id", "desc")->get();
+        $item = ComplianceMasterModel::orderBy("id", "desc")->distinct()->get();
+
+        $sub_category = collect(ComplianceSubCategoryModel::get());
+        collect($item)->map(function($q) use($sub_category,$master){
+            $iteminfo=$master->where('id',$q->item_id)->first()??null;
+            $q->name=($iteminfo)?$iteminfo->name:null;
+            $q->sub_category_id=($iteminfo)?$iteminfo->sub_category_id:null;
+            $q->category=$sub_category->where('id',$q->sub_category_id)->last()->sub_category_name ??null;
+            return $q;
+        });
+        $unit = unit_authorization_by_id();
+        $unitList = collect($unit)->pluck('hr_unit_short_name', 'hr_unit_id');
+
+        return view('compliance.index', compact("item", "unit","unitList"));
     }
 
 
     public function projectCatetory()
     {
-        
+
         return view('compliance.category');
     }
 
     public function projectSubCatetory()
     {
-       
+
         return view('compliance.subCategory');
     }
 
@@ -107,7 +125,7 @@ class ComplianceController extends Controller
 
     public function projectReport()
     {
-        
+
         return view('compliance.master');
     }
 
@@ -125,6 +143,7 @@ class ComplianceController extends Controller
     }
     public function projectReportSave(Request $request)
     {
+
         //
     }
 }

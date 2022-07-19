@@ -49,7 +49,7 @@ class CategoryController extends Controller
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[
-            'category_name' => "required|unique:mysql_store.mbm_store.setup_categories"
+            'category_name' => "required"
         ]);
 
         if($validator->fails()){
@@ -61,7 +61,7 @@ class CategoryController extends Controller
 
         $data['type'] = 'error';
         try {
-            
+
             $category = new ComplianceCategoryModel();
             $category->category_name = $request->category_name;
             $category->remarks = $request->category_remarks;
@@ -72,11 +72,9 @@ class CategoryController extends Controller
 
             $last_id = $category->id;
             $this->logFileWrite("Category Saved", $last_id);
-            Cache::forget('store_category_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
-            
+
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

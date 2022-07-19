@@ -1288,6 +1288,7 @@ Route::get('hr/reports/before-absent-after-present-report', 'Hr\Reports\DailyAct
 // yearly activity
 Route::get('hr/reports/employee-yearly-activity', 'Hr\Reports\DailyActivityReportController@employeeActivity');
 Route::get('hr/reports/employee-yearly-activity-report', 'Hr\Reports\DailyActivityReportController@employeeActivityReport');
+Route::get('hr/reports/employee-rang-wise-activity-report', 'Hr\Reports\DailyActivityReportController@employeeRangReport');
 Route::get('hr/reports/employee-yearly-activity-report-modal', 'Hr\Reports\DailyActivityReportController@employeeActivityReportModal');
 
 // Daily Attendance Report

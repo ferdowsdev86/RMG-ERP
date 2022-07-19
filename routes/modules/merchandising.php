@@ -49,7 +49,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('create_bulk', 'StyleController@styleBulkForm');
 	// Route::get('style_copy_search', 'StyleController@styleCopySearchForm');
 	Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile')->middleware(['permission:Manage Style|Style View']);
-	
+
 	//delwar
 	Route::get('style_profile_test/{stl_id}', 'StyleController@getStyleProfileTest');
 
@@ -354,6 +354,9 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
 	Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
 	Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
+	
+	// Route::resource('supplier', 'SupplierController');
+
 
 	//Materials item
 	Route::get('item', 'MaterialController@itemForm');
@@ -454,6 +457,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('buyer_wise_user_list/{buyer_id}', 'TeamController@buyer_wise_user_list');
 	Route::post('buyer_wise_team_list', 'TeamController@buyer_wise_team_list');
 	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
+
+	Route::resource('factory-capacity', 'FactoryCapacityController');
 });
 
 
@@ -724,6 +729,7 @@ Route::get('merch/reports/builder/style_wise_order_list', 'Merch\Reports\ReportB
 Route::post('merch/reports/builder/tna_traffic_light_report_data', 'Merch\Reports\ReportBuilderController@tnaTrafficLightReport');
 Route::post('merch/reports/builder/store-tna-action-data', 'Merch\Reports\ReportBuilderController@store_tna_action_data');
 Route::post('merch/reports/builder/get_dependent_data', 'Merch\Reports\ReportBuilderController@getDependentDataList');
+Route::get('merch/reports/builder/capacity_utilization_order_details_report_data', 'Merch\Reports\ReportBuilderController@capacity_utilization_order_details_report_data');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 
@@ -837,6 +843,7 @@ Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
 Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
+Route::get('/getSplReqHistory', 'sampleRequisitionController@getSplReqHistory');
 
 
 

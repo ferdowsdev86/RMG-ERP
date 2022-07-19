@@ -790,10 +790,9 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
-        // dd($request->all());
         $validator = Validator::make($request->all(), [
-            'total_amend_qty' => 'required|max:45',
-            'total_amend_value' => 'required|max:45',
+            'total_contract_qty' => 'required|max:45',
+            'total_contract_value' => 'required|max:45',
             // 'con_id' => 'required|max:11',
         ]);
 
@@ -805,7 +804,14 @@ class SalesContractController extends Controller
             //  dd($request->all());
             DB::beginTransaction();
             try {
+                if(isset($request->total_amend_qty)){
+                    $contract_qty = $request->total_amend_qty;
+                    $contract_value = $request->total_amend_value;
 
+                }else{
+                    $contract_qty = $request->total_contract_qty;
+                    $contract_value = $request->total_contract_value;
+                }
                 if(isset($request->is_amend) && $request->is_amend == 1){
                     $previous_amend_no = SalesContractAmend::where('cm_sales_contract_id', $request->con_id)
                         ->value(DB::raw('max(amend_no)'));
@@ -813,8 +819,8 @@ class SalesContractController extends Controller
 
                     $amend->amend_no = $previous_amend_no + 1;
                     $amend->elc_amend_date = date('Y-m-d');
-                    $amend->contract_qty = $request->total_amend_qty;
-                    $amend->contract_value = $request->total_amend_value;
+                    $amend->contract_qty = $contract_qty;
+                    $amend->contract_value = $contract_value;
                     $amend->cm_sales_contract_id = $request->con_id;
                     $amend->expire_date = $request->exp_date;
                     $amend->created_by = auth()->user()->id;
@@ -840,8 +846,8 @@ class SalesContractController extends Controller
                     toastr()->success('Amendment Add Successfully');
 
                 }else{
-                    $amend_qty =  $request->total_amend_qty;
-                    $amend_value = $request->total_amend_value;
+                    $amend_qty =  $contract_qty;
+                    $amend_value = $contract_value;
 
 
                     $amend = SalesContractAmend::findOrFail($request->amendment_id);

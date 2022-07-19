@@ -20,7 +20,11 @@ Vue.component('import-due-monitoring', require('./../components/Commercial/Repor
 Vue.component('sales-contact-list', require('./../components/Commercial/export/salescontract/salescontract_list.vue').default);
 Vue.component('pi-forwarding-list', require('./../components/Commercial/import/pi/pi_forwarding_list.vue').default);
 Vue.component('consignment-data-entry', require('./../components/Commercial/import/consignment_data/ConsignmentDataEntry.vue').default);
+Vue.component('consignment-data-edit', require('./../components/Commercial/import/consignment_data/ConsignmentDataEdit.vue').default);
+Vue.component('consignment-data-list', require('./../components/Commercial/import/consignment_data/ConsignmentDataList.vue').default);
 Vue.component('sales-contact-edit', require('./../components/Commercial/export/salescontract/SalesContractEdit.vue').default);
 Vue.component('sales-contact-view', require('./../components/Commercial/export/salescontract/SalesContractView.vue').default);
 Vue.component('commercial-import-btb', require('./../components/Commercial/import/BTB/Index.vue').default);
 Vue.component('consignment-on-high-seas', require('./../components/Commercial/import/import_data_update/ConsignmentOnHighSeas.vue').default);
+Vue.component('ud-create', require('./../components/Commercial/import/ud/Create.vue').default);
+Vue.component('ud-list', require('./../components/Commercial/import/ud/UdList.vue').default);

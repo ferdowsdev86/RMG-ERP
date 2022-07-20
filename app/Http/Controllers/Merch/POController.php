@@ -592,7 +592,9 @@ class POController extends Controller
                 $orderData->unit_name = $unit[$orderData->unit_id] ?? '';
                 $orderData->buyer_name = $buyer[$orderData->mr_buyer_b_id] ?? '';
             }
-
+            
+            $styleImages = DB::table('mr_style_image')->where('mr_stl_id', $orderData->mr_style_stl_id)->get();
+            
             //Size Breakdown
             $poSizeQty = collect(DB::table('mr_po_size_qty')->where('po_id', $id)->get());
             $product_size_ids = $poSizeQty->pluck('mr_product_size_id');
@@ -649,7 +651,7 @@ class POController extends Controller
                     return $q;
                 });
             }
-
+            $poBomCost = collect($poBomNCosting)->groupBy('mcat_name', true);
             $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
             $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
             $poCatMcatFinishing = $poBomNCosting->where('mr_material_category_mcat_id', 3);
@@ -668,14 +670,14 @@ class POController extends Controller
                 'color',
                 'orderData',
                 'port',
-
                 'sizeQty',
-
                 'poCatMcatFabs',
                 'poCatMcatSwings',
                 'poCatMcatFinishing',
                 'special_operations',
-                'other_cost'
+                'other_cost',
+                'styleImages',
+                'poBomCost'
             ));
         } catch (\Exception $e) {
 

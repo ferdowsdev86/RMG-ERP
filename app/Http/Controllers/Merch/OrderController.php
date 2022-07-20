@@ -310,6 +310,7 @@ class OrderController extends Controller
                     return $q;
                 });
             }
+            $orderBomCost = collect($poBomNCosting)->groupBy('mcat_name', true);
 
             $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
             $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
@@ -324,6 +325,7 @@ class OrderController extends Controller
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where('mr_order_entry_order_id', $id)
                 ->first();
+            $styleImages = DB::table('mr_style_image')->where('mr_stl_id', $order->mr_style_stl_id)->get();
             if ($view_type == 'search' || $view_type == 'view') {
                 return view('merch.order.order_profile_search', compact(
                     'order',
@@ -332,7 +334,9 @@ class OrderController extends Controller
                     'poCatMcatSwings',
                     'poCatMcatFinishing',
                     'special_operations',
-                    'other_cost'
+                    'other_cost',
+                    'styleImages',
+                    'orderBomCost'
                 ));
             } else {
                 return view('merch.order.show', compact(

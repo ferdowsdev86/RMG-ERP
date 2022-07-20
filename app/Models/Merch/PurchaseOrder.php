@@ -65,4 +65,12 @@ class PurchaseOrder extends Model
             }
         return $query->orderBy('po_id', $orderBy)->get();
     }
+
+    public static function orderWisePoQty()
+    {
+        return DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as qty'))
+            ->groupBy('mr_order_entry_order_id')
+            ->pluck('qty', 'order_id');
+    }
 }

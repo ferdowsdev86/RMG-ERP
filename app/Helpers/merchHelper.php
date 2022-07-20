@@ -219,6 +219,12 @@ if(!function_exists('custom_date_format')){
     }
 }
 
+if(!function_exists('custom_short_date_format')){
+    function custom_short_date_format($date){
+        return $date != '' || $date != null ? date('M d, y', strtotime($date)):'';
+    }
+}
+
 if(!function_exists('make_order_number')){
     function make_order_number($data, $year = null){
         $season = season_by_id();

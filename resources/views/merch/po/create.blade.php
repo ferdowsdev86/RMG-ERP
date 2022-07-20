@@ -330,17 +330,24 @@
                             <div class="col pl-0">
                                 <table class="table m-0">
                                     <tbody>
-                                    <tr>
-                                        <th align="right" class="no-padding" style="border: 0;">
-                                            Order Qty:
-                                            <span style="color: maroon;" id="odr_qty_view">{{ $order->order_qty }}</span>
-                                        </th>
-                                        <th align="center" class="no-padding" style="border: 0;">
-                                            Total PO Qty:
-                                            <span style="color: maroon;" id="po_qty_total">{{ $totalPoQty }}</span>
-                                        </th>
-
-                                    </tr>
+                                        <tr>
+                                            <th align="right" class="no-padding" style="border: 0; font-size:12px;">
+                                                Order Qty:
+                                                <span style="color: maroon; font-size:12px;" id="odr_qty_view">{{ $order->order_qty }}</span>
+                                            </th>
+                                            <th align="center" class="no-padding" style="border: 0; font-size:12px;">
+                                                Total PO Qty:
+                                                <span style="color: maroon; font-size:12px;" id="po_qty_total">{{ $totalPoQty }}</span>
+                                            </th>
+                                            <th align="center" class="no-padding" style="border: 0; font-size:12px;">
+                                            Status:
+                                            @if($order->order_qty != $totalPoQty)
+                                                <span style="color: #f64111; font-size:12px;" id="po_qty_total"> PO Incomplete</span>
+                                            @else
+                                                <span style="color: #36c271; font-size:12px;" id="po_qty_total"> PO Completed</span>
+                                            @endif
+                                            </th>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -392,26 +399,26 @@
             // total quantity check PO quantity
             var poQuantity = $("#quantity").val(), totalQuantity = $("#totalQty").val();
             
-            if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
-                isValid = false;
-                $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
-                $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
-                $(".app-loader").hide();
-                return false;
-            }
+            // if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
+            //     isValid = false;
+            //     $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
+            //     $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
+            //     $(".app-loader").hide();
+            //     return false;
+            // }
 
             // order quantity check total PO quantity
             var orderPoQty = $("#total-po-order").val(), totalOrderQty = $("#total-order-qty").val();
-            console.log(totalOrderQty, totalQuantity, orderPoQty)
+            // console.log(totalOrderQty, totalQuantity, orderPoQty)
             // if(parseInt(totalOrderQty) < (parseInt(totalQuantity) + parseInt(orderPoQty))){
-            if(parseInt(totalOrderQty) !== (parseInt(totalQuantity) + parseInt(orderPoQty))){
-                isValid = false;
-                var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
-                // $("#quantity").notify("There are "+leftQty+" order qty", 'error');
-                $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
-                $(".app-loader").hide();
-                return false;
-            }
+            // if(parseInt(totalOrderQty) !== (parseInt(totalQuantity) + parseInt(orderPoQty))){
+            //     isValid = false;
+            //     var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
+            //     // $("#quantity").notify("There are "+leftQty+" order qty", 'error');
+            //     $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
+            //     $(".app-loader").hide();
+            //     return false;
+            // }
 
             var form = $("#poForm");
             

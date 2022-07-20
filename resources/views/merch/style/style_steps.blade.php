@@ -1,3 +1,4 @@
+@push("css")
 <style type="text/css">
     .steps-div{
         padding-bottom: 0px;
@@ -31,22 +32,21 @@
 
     }
 </style>
+@endpush
 <div class="steps-div">
     <ul class="steps" style="margin-left: 0">
     <?php
         $active = '';
-        $url = '#';
+        $url = url('merch/style-costing/'.$id);
     ?>
 
     @if(isset($data['bom']))
         @php
         $active = 'class=active';
-        $url = url('merch/style_bom').'/'.$id.'/edit';
         @endphp
     @else
         @php
             $active = '';
-            $url = url('merch/style_bom').'/'.$id.'/create';
         @endphp
     @endif
         <li data-step="1"  {{$active}}>
@@ -59,19 +59,16 @@
     @if(isset($data['costing']))
         @php
         $active = 'class=active';
-        $url = url('merch/style_costing').'/'.$id.'/edit';
         @endphp
     @else
         @php
         $active = '';
-        $url = url('merch/style_costing').'/'.$id.'/create';
         @endphp
 
     @endif
     @if(!isset($data['bom']))
         @php
             $active = '';
-            $url = '#';
         @endphp
     @endif
 
@@ -85,7 +82,6 @@
     @if($data['approval'] == 1)
         @php
         $active = 'class=active';
-        $url = url('merch/style_costing').'/'.$id.'/edit';
         $color = '#5293c4';
         $tooltip = '';
         @endphp
@@ -94,14 +90,12 @@
         $active = '';
         $tooltip = 'No Approval Request';
         $color = '#CED1D6';
-        $url = url('merch/style_costing').'/'.$id.'/edit';
         @endphp
     @endif
 
     @if(!isset($data['costing']))
         @php
             $active = '';
-            $url = '#';
             $tooltip = 'Add Costing First';
         @endphp
     @endif

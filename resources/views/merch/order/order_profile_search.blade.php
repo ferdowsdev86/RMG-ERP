@@ -4,8 +4,6 @@
 @section('main-content')
     @push('css')
         <style type="text/css">
-            /*#largePreview{position: absolute;display:none;top: 0;height: auto;z-index: 100;box-shadow: 0 0 10px 5px #428BCA;left: 300px;max-width: 800px;}*/
-
             .slider-container {
                 width: 90%;
                 height: 152px !important;
@@ -16,11 +14,6 @@
                 width: 90% !important;
                 height: 100% !important;
             }
-
-            .multi-image {
-                width:
-            }
-
 
             .steps-div{
                 padding-bottom: 0px;
@@ -33,12 +26,10 @@
 
             }
             .steps>li:last-child:before {
-            max-width: 50%;
-            width: 50%;
-        }
-            /* .step{
-                transform: rotate(-48deg);
-            } */
+                max-width: 50%;
+                width: 50%;
+            }
+
             li.a{
                 text-decoration: none;
             }
@@ -53,10 +44,6 @@
                 }
 
             }
-
-
-
-
 
             .steps-div {
                 padding-bottom: 20px;
@@ -191,22 +178,7 @@
                 text-align: center;
             }
 
-            .glyphicon {
-                position: relative;
-                top: 1px;
-                display: inline-block;
-                font-family: 'Glyphicons Halflings';
-                font-weight: 400;
-                line-height: 1;
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
-            }
-
-            .glyphicon,
-            address {
-                font-style: normal;
-            }
-
+            
             .profile-picture {
                 border: 1px solid #ccc;
                 background-color: #fff;
@@ -323,19 +295,188 @@
                 vertical-align: baseline;
             }
 
-            html {
-                font-size: 10px;
-                -webkit-tap-highlight-color: transparent;
+            @media screen and (-webkit-min-device-pixel-ratio: 1.2) and (-webkit-max-device-pixel-ratio: 1.3),
+            not all .label-xlg.arrowed-in-right:after,
+            .label-xlg.arrowed-in:before {
+                border-width: 14.5px 7px;
             }
 
-            html {
-                font-family: sans-serif;
-                -ms-text-size-adjust: 100%;
-                -webkit-text-size-adjust: 100%;
+            .label-xlg.arrowed-in:before {
+                left: -7px;
+                border-width: 14px 7px;
             }
-            .widget-body{
-                border-radius: 0 !important; 
-            } 
+
+            .label.arrowed-in:before {
+                left: -5px;
+                border-width: 10px 5px;
+            }
+
+            .label-info.arrowed-in:before {
+                border-color: #3a87ad #3a87ad #3a87ad transparent;
+            }
+
+            .label.arrowed-in:before {
+                border-color: #abbac3 #abbac3 #abbac3 transparent;
+            }
+
+            .label.arrowed-in:before,
+            .label.arrowed:before {
+                display: inline-block;
+                content: "";
+                position: absolute;
+                top: 0;
+                z-index: -1;
+                border: 1px solid transparent;
+                border-right-color: #abbac3;
+            }
+
+            .label-xlg {
+                padding: .3em .7em .4em;
+                font-size: 14px;
+                line-height: 1.3;
+                height: 28px;
+            }
+
+            .label {
+                line-height: 1.15;
+                height: 20px;
+            }
+
+            .white {
+                color: #fff !important;
+            }
+
+            
+
+            @media screen and (-webkit-min-device-pixel-ratio: 1.2) and (-webkit-max-device-pixel-ratio: 1.3),
+            not all .label-xlg.arrowed-in-right:after,
+            .label-xlg.arrowed-in:before {
+                border-width: 14.5px 7px;
+            }
+
+            .label-xlg.arrowed-in-right:after {
+                right: -7px;
+                border-width: 14px 7px;
+            }
+
+            .label.arrowed-in-right:after {
+                right: -5px;
+                border-width: 10px 5px;
+            }
+
+            .label-info.arrowed-in-right:after {
+                border-color: #3a87ad transparent #3a87ad #3a87ad;
+            }
+
+            .label.arrowed-in-right:after {
+                border-color: #abbac3 transparent #abbac3 #abbac3;
+            }
+
+            .label.arrowed-in-right:after,
+            .label.arrowed-right:after {
+                display: inline-block;
+                content: "";
+                position: absolute;
+                top: 0;
+                z-index: -1;
+                border: 1px solid transparent;
+                border-left-color: #abbac3;
+            }
+
+
+            .slide-image {
+                max-width: 100%;
+                height: 160px;
+                width: auto;
+                object-fit: cover;
+            }
+
+            .infoHeader {
+
+                padding: 4px;
+                font-weight: 700;
+                color: #089eaf;
+                background: #eef4f9;
+                border-left: 3px solid #089eaf;
+                padding-left: 10px;
+                font-size: 13px;
+
+            }
+
+            .ellipsis {
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                display: block;
+                overflow: hidden;
+                width=15em;
+            }
+
+            @media print {
+                .page-content{position: absolute; top: 15px;}
+                .breadcrumbs, .iq-top-navbar{display: none;}
+                /*div1 */
+                h4 {
+                    font-size: 10pt;
+                }
+
+                div,
+                p,
+                td,
+                span,
+                strong,
+                th,
+                b {
+                    line-height: 120%;
+                    padding: 0;
+                    margin: 0;
+                    font-size: 6pt;
+                }
+
+                p {
+                    padding: 0;
+                    margin: 0;
+                }
+
+                @import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);
+
+                body {
+                    font-family: Poppins, sans-serif;
+                }
+
+                .table {
+                    width: 100%;
+                }
+
+                a {
+                    text-decoration: none !important;
+                }
+
+                .table-bordered {
+                    border-collapse: collapse;
+                }
+
+                .table-bordered th,
+                .table-bordered td {
+                    border: 1px solid #777 !important;
+                    padding: 5px;
+                }
+
+                .no-border td,
+                .no-border th {
+                    border: 0 !important;
+                    vertical-align: top;
+                }
+
+                .f-16 th,
+                .f-16 td,
+                .f-16 td b {
+                    font-size: 16px !important;
+                }
+
+                footer {
+                    display: none;
+                }
+            }
 
         </style>
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -352,10 +493,14 @@
                     </li>
                     <li class="active">Order Information</li>
                     <li class="top-nav-btn">
-                        {{-- <button class="btn btn-xs btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
+                        <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
                             style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
-                            Print
-                        </button> --}}
+                           <i class="fa fa-print"></i> Print
+                        </button>
+                        &nbsp;
+                        <a class="btn btn-sm btn-info hidden-print" href="/merch/order/costingSingleview/{{ $order->order_id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
+                          <i class="fa fa-file-excel-o"></i> Excel
+                        </a>
                     </li>
                 </ul><!-- /.breadcrumb -->
 
@@ -369,11 +514,116 @@
                     @endphp
                 <div class="panel">
                     <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="panel panel-info">
+                                            <div class="panel-heading">
+                                                <h4 class="panel-title infoHeader">
+                                                    Order Information
+                                                </h4>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-3" style="padding-left:30px;">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                @if (count($styleImages) > 0)
+                                                    <div id="carouselExampleControls" class="carousel slide"
+                                                        data-ride="carousel" data-interval="2500">
+
+                                                        <div class="carousel-inner" role="listbox">
+                                                            @foreach ($styleImages as $styleImage)
+                                                                <div
+                                                                    class=" carousel-item {{ $loop->first ? 'active' : '' }}">
+                                                                    <div
+                                                                        class="d-flex justify-content-center w-100 h-100 img-thumbnail">
+                                                                        <img class="img-fluid align-middle slide-image"
+                                                                            src="{{ asset(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}"
+                                                                            alt="No Image">
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+                                                        <a class="carousel-control-prev" href="#carouselExampleControls"
+                                                            role="button" data-slide="prev">
+                                                            <span class="carousel-control-prev-icon"
+                                                                aria-hidden="true"></span>
+
+                                                        </a>
+                                                        <a class="carousel-control-next" href="#carouselExampleControls"
+                                                            role="button" data-slide="next">
+                                                            <span class="carousel-control-next-icon"
+                                                                aria-hidden="true"></span>
+
+                                                        </a>
+                                                    </div>
+                                                @else
+                                                    <div id="carouselExampleControls" class="carousel slide"
+                                                        data-ride="carousel">
+                                                        <div class="carousel-inner" role="listbox">
+                                                            <div class="carousel-item active">
+                                                                <div class="d-flex justify-content-center w-100 h-100">
+                                                                    <img class="d-block img-fluid align-middle slide-image"
+                                                                        src="{{ asset(!empty($style->stl_img_link) ? $style->stl_img_link : 'assets/files/style/placeholder.png') }}"
+                                                                        alt="No Image">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+                                    <div class="col-md-9" style="padding-right:30px;">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="widget-body" style="border-radius:0;">
+                                                    <table class="table custom-font-table detailTable" width="50%" cellpadding="0"
+                                                    cellspacing="0" border="0">
+                                                        <tr>
+                                                            <td width="80" class="border-0">Internal Order No :</td>
+                                                            <th id="order_code" class="border-0">
+                                                                {{ !empty($order->order_code) ? $order->order_code : null }}</th>
+                                                            <td width="120" class="border-0">Order Quantity :</td>
+                                                            <th class="border-0">
+                                                                {{ !empty($order->order_qty) ? $order->order_qty : null }}</th>
+                                                            <td width="80" class="border-0">Buyer :</td>
+                                                            <th class="border-0">{!! $getBuyer[$order->mr_buyer_b_id]->b_name ?? '' !!}</th>
+                                                            <td width="120" class="border-0">Reference No :</td>
+                                                            <th class="border-0">
+                                                                {{ !empty($order->order_ref_no) ? $order->order_ref_no : null }}</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="80">Unit :</td>
+                                                            <th>{{ $getUnit[$order->unit_id]['hr_unit_name'] ?? '' }}</th>
+                                                            <td width="120">Delivery Date:</td>
+                                                            <th>{{ custom_date_format($order->order_delivery_date) }}</th>
+                                                            <td width="80">Season :</td>
+                                                            <th>{!! $getSeason[$order->style->mr_season_se_id]->se_name !!} - {{ $order->style->stl_year ?? '' }}</th>
+                                                            <td width="120">Style No :</td>
+                                                            <th>{!! $order->style->stl_no ?? '' !!}</th>
+                                                        </tr>
                         
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+
+                                    </div> <!-- end col-md-9 -->
+                                </div>
+                            </div>
+                        </div> <!-- end row -->
                         <div class="row">
                             <div class="col-md-12">
                                 <div id="accordion" class="accordion-style1 panel-group accordion-style2">
-                                    <!-- Basic Information -->
                                     <div class="panel panel-default printArea bomClass">
                                         <div class="panel-heading">
                                             <h4 class="panel-title">
@@ -382,52 +632,110 @@
                                                     <i class="bigger-110 las la-plus-circle"
                                                         data-icon-hide="las la-minus-circle"
                                                         data-icon-show="las la-plus-circle"></i>
-                                                    Order BOM and Costing Information
+                                                    BOM Information
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div class="panel-collapse multi-collapse in collapse show" id="basicInfo"
+                                            aria-expanded="true" style="">
+                                            <div class="panel-body table-responsive">
+                                                <div class="">
+                                                    
+                                                    <div class="widget-body" id="" width="100%">
+                                                        <table id="bomItemTable"
+                                                            class="custom-font-table table table-bordered table-responsive"
+                                                            width="100%">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th width="10%">Main Category</th>
+                                                                    <th width="10%">Item</th>
+
+                                                                    <th width="10%">Item Description</th>
+                                                                    <th width="10%">Supplier</th>
+                                                                    <th width="10%">Article No</th>
+                                                                    <th width="10%">Color/Shade</th>
+                                                                    <th width="5%">Size/Width</th>
+                                                                    <th width="10%">Thread Brand</th>
+                                                                    <th width="5%">UOM</th>
+                                                                    <th width="5%">Consumption</th>
+                                                                    <th width="5%">Extra (%)</th>
+                                                                    <th width="5%">Extra Qty</th>
+                                                                    <th width="5%">Per Unit Consumption</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (count($orderBomCost) == 0)
+                                                                    <tr>
+                                                                        <td colspan="15">
+                                                                            <h4 class="text-center">No BOM
+                                                                                found for this style</h4>
+                                                                        </td>
+                                                                    </tr>
+                                                                @else
+                                                                    @foreach ($orderBomCost as $catwise)
+                                                                        @foreach ($catwise as $ordCatMcat)
+                                                                            <tr>
+                                                                                <td>{{ $ordCatMcat['mcat_name'] }}</td>
+                                                                                <td>{{ $ordCatMcat['item_name'] }}</td>
+
+                                                                                <td>{{ $ordCatMcat['item_description'] }}
+                                                                                </td>
+                                                                                <td width="80">
+                                                                                    {{ $ordCatMcat['sup_name'] }}</td>
+                                                                                <td width="80">
+                                                                                    {{ $ordCatMcat['art_name'] }}</td>
+                                                                                <td width="80">
+                                                                                    {{ $ordCatMcat['clr_name'] }}</td>
+                                                                                <td>{{ $ordCatMcat['size'] }}</td>
+
+
+                                                                                <td>{{ $ordCatMcat['thread_brand'] }}
+                                                                                </td>
+
+                                                                                <td width="80">{{ $ordCatMcat['uom'] }}
+                                                                                </td>
+                                                                                <td>{{ $ordCatMcat['consumption'] }}</td>
+                                                                                <td>{{ $ordCatMcat['extra_percent'] }}
+                                                                                </td>
+                                                                                <td><?= ($ordCatMcat['consumption'] * $ordCatMcat['extra_percent']) / 100 ?>
+                                                                                </td>
+
+                                                                                <td><?= $ordCatMcat['extra_percent'] != 0 ? ($ordCatMcat['consumption'] * $ordCatMcat['extra_percent']) / 100 + $ordCatMcat['consumption'] : 0 ?>
+                                                                                </td>
+                                                                            </tr>
+                                                                        @endforeach
+                                                                    @endforeach
+                                                                @endif
+                                                            </tbody>
+                                                        </table>
+                                                        <br>
+                                                        <br>
+                                                    </div><!-- /.col -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Basic Information -->
+                                    <div class="panel panel-default printArea costClass">
+                                        <div class="panel-heading">
+                                            <h4 class="panel-title">
+                                                <a class="accordion-toggle" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#advanceInfo" aria-expanded="false">
+                                                    <i class="bigger-110 las la-plus-circle"
+                                                        data-icon-hide="las la-minus-circle"
+                                                        data-icon-show="las la-plus-circle"></i>
+                                                    Costing Information
                                                 </a>
                                             </h4>
                                             {{-- <h4 class="panel-title text-center text-uppercase" style="font-weight: 500 !important;">
                                                 Order Information
                                             </h4> --}}
                                         </div>
-                                        <div class="panel-collapse multi-collapse in collapse show" id="basicInfo"
+                                        <div class="panel-collapse collapse multi-collapse" id="advanceInfo"
                                             aria-expanded="true" style="">
                                             <div class="panel-body table-responsive">
                                                 <div class="">
-                                                    <div class="widget-body">
-                                                        <div class="row" id="">
-                                                            <div class="col-md-12">
-                                                                <table class="table custom-font-table detailTable" width="50%" cellpadding="0"
-                                                    cellspacing="0" border="0">
-                                                    <tr>
-                                                        <td width="80" class="border-0">Internal Order No :</td>
-                                                        <th id="order_code" class="border-0">
-                                                            {{ !empty($order->order_code) ? $order->order_code : null }}</th>
-                                                        <td width="120" class="border-0">Order Quantity :</td>
-                                                        <th class="border-0">
-                                                            {{ !empty($order->order_qty) ? $order->order_qty : null }}</th>
-                                                        <td width="80" class="border-0">Buyer :</td>
-                                                        <th class="border-0">{!! $getBuyer[$order->mr_buyer_b_id]->b_name ?? '' !!}</th>
-                                                        <td width="120" class="border-0">Reference No :</td>
-                                                        <th class="border-0">
-                                                            {{ !empty($order->order_ref_no) ? $order->order_ref_no : null }}</th>
-                                                    </tr>
-                                                    <tr>
-                                                        <td width="80">Unit :</td>
-                                                        <th>{{ $getUnit[$order->unit_id]['hr_unit_name'] ?? '' }}</th>
-                                                        <td width="120">Delivery Date:</td>
-                                                        <th>{{ custom_date_format($order->order_delivery_date) }}</th>
-                                                        <td width="80">Season :</td>
-                                                        <th>{!! $getSeason[$order->style->mr_season_se_id]->se_name !!} - {{ $order->style->stl_year ?? '' }}</th>
-                                                        <td width="120">Style No :</td>
-                                                        <th>{!! $order->style->stl_no ?? '' !!}</th>
-                                                    </tr>
-                    
-                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <br>
-                                                    <br>
+                                                    
                                                     <div class="widget-body" id="" width="100%">
                                                         <table id="bomCostingTable" class="custom-font-table table table-bordered table-responsive"
                                                     width="100%">
@@ -438,7 +746,7 @@
                     
                                                             <th width="10%">Item Description</th>
                                                             <th width="10%">Supplier</th>
-                                                            <th width="10%">Article No/ Item Code</th>
+                                                            <th width="10%">Article No</th>
                                                             <th width="10%">Color/ Shade</th>
                                                             <th width="10%">Size / Width</th>
                                                             <th width="10%">Thread Brand</th>
@@ -448,7 +756,9 @@
                     
                                                             <th width="10%">Consumption</th>
                                                             <th width="10%">Extra (%)</th>
-                                                            <th width="10%">UoM</th>
+                                                            <th width="10%">UOM</th>
+                                                            <th width="10%">Extra Qty</th>
+                                                            <th width="10%">Unit Consumption</th>
                                                             <th width="10%">Terms</th>
                                                             <th width="10%">FOB</th>
                                                             <th width="10%">L/C</th>
@@ -502,8 +812,11 @@
                                                                             </td>
                                                                             <td>{{ $poCatMcat['extra_percent'] }}
                                                                             </td>
-                                                                            <td width="80">
-                                                                                {{ $poCatMcat['uom'] }}</td>
+                                                                            <td width="80"> {{ $poCatMcat['uom'] }}</td>
+                                                                            <td>{{ ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 }}
+                                                                            </td>
+                                                                            <td>{{ $poCatMcat['extra_percent'] != 0 ? ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 + $poCatMcat['consumption'] : 0 }}
+                                                                            </td>
                                                                             <td>{{ $poCatMcat['bom_term'] }}
                                                                             </td>
                                                                             <td>{{ $poCatMcat['precost_fob'] }}
@@ -519,7 +832,7 @@
                                                                 <tr>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th colspan="18" class="text-center"> Total
+                                                                    <th colspan="20" class="text-center"> Total
                                                                         Fabric Price
                                                                     </th>
                                                                     <th>{{ $netFab }}</th>
@@ -569,6 +882,10 @@
                                                                         </td>
                                                                         <td width="80">
                                                                             {{ $poCatMcat['uom'] }}</td>
+                                                                        <td>{{ ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 }}
+                                                                        </td>
+                                                                        <td>{{ $poCatMcat['extra_percent'] != 0 ? ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 + $poCatMcat['consumption'] : 0 }}
+                                                                        </td>
                                                                         <td>
                                                                             {{ $poCatMcat['bom_term'] }}</td>
                                                                         <td>
@@ -587,8 +904,8 @@
                                                             <tr>
                                                             </tr>
                                                             <tr>
-                                                                <th colspan="18" class="text-center"> Total
-                                                                    Sweing Accessories Price
+                                                                <th colspan="20" class="text-center"> Total
+                                                                    Sewing Accessories Price
                                                                 </th>
                                                                 <th>{{ $netSwings }}</th>
                                                             </tr>
@@ -623,6 +940,10 @@
                                                                     <td>{{ $poCatMcat['consumption'] }}</td>
                                                                     <td>{{ $poCatMcat['extra_percent'] }}</td>
                                                                     <td width="80">{{ $poCatMcat['uom'] }}</td>
+                                                                    <td>{{ ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 }}
+                                                                    </td>
+                                                                    <td>{{ $poCatMcat['extra_percent'] != 0 ? ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 + $poCatMcat['consumption'] : 0 }}
+                                                                    </td>
                                                                     <td>{{ $poCatMcat['bom_term'] }}</td>
                                                                     <td>{{ $poCatMcat['precost_fob'] }}</td>
                                                                     <td>{{ $poCatMcat['precost_lc'] }}</td>
@@ -635,8 +956,8 @@
                                                         <tr>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="18" class="text-center"> Total
-                                                                Finising Price
+                                                            <th colspan="20" class="text-center"> Total
+                                                                Finishing Price
                                                             </th>
                                                             <th>{{ $netFinishing }}</th>
                                                         </tr>
@@ -651,7 +972,7 @@
                                                                     <td>
                                                                         {{ $special_operation->uom }}
                                                                     </td>
-                                                                    <td colspan='4'></td>
+                                                                    <td colspan='6'></td>
                                                                     <td>
                                                                         {{ $special_operation->unit_price }}
                                                                     </td>
@@ -667,7 +988,7 @@
                                                             <td class="consumption">1</td>
                                                             <td>0</td>
                                                             <td>Piece</td>
-                                                            <td colspan="4"></td>
+                                                            <td colspan="6"></td>
                                                             <td>
                                                                 {{ isset($other_cost->testing_cost) ? $other_cost->testing_cost : '' }}
                                                             </td>
@@ -681,7 +1002,7 @@
                                                             <td class="consumption">1</td>
                                                             <td>0</td>
                                                             <td>Piece</td>
-                                                            <td colspan="4"></td>
+                                                            <td colspan="6"></td>
                                                             <td>
                                                                 {{ isset($other_cost->cm) ? $other_cost->cm : '' }}
                                                             </td>
@@ -691,11 +1012,11 @@
                                                         </tr>
                                                         <tr>
                                                             <td colspan="10" class="text-right">
-                                                                Commertial Cost
+                                                                Commercial Cost
                                                             </td>
                                                             <td>
                                                             </td>
-                                                            <td colspan="6" class="text-left"></td>
+                                                            <td colspan="8" class="text-left"></td>
                                                             <td>
                                                                 {{ isset($other_cost->commercial_cost) ? $other_cost->commercial_cost : '' }}
                                                             </td>
@@ -704,7 +1025,7 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="18" class="text-center">Net FOB
+                                                            <th colspan="20" class="text-center">Net FOB
                                                             </th>
                                                             <th>
                                                                 {{ isset($other_cost->net_fob) ? $other_cost->net_fob : '' }}
@@ -712,12 +1033,12 @@
                                                         </tr>
                                                         <tr>
                                                             <td colspan="10" class="text-right">
-                                                                Buyer Commision
+                                                                Buyer Commission
                                                             </td>
                                                             <td>
                                                                 {{ isset($other_cost->buyer_comission_percent) ? $other_cost->buyer_comission_percent : '' }}
                                                             </td>
-                                                            <td colspan="6" class="text-left">
+                                                            <td colspan="8" class="text-left">
                                                                 %
                                                             </td>
                                                             <td>
@@ -731,7 +1052,7 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="18" class="text-center">Buyer FOB
+                                                            <th colspan="20" class="text-center">Buyer FOB
                                                             </th>
                                                             <th>
                                                                 {{ isset($other_cost->buyer_fob) ? $other_cost->buyer_fob : '' }}
@@ -739,12 +1060,12 @@
                                                         </tr>
                                                         <tr>
                                                             <td colspan="10" class="text-right">
-                                                                Agent Commision
+                                                                Agent Commission
                                                             </td>
                                                             <td>
                                                                 {{ isset($other_cost->agent_comission_percent) ? $other_cost->agent_comission_percent : '' }}
                                                             </td>
-                                                            <td colspan="6" class="text-left">
+                                                            <td colspan="8" class="text-left">
                                                                 %
                                                             </td>
                                                             <td>
@@ -758,14 +1079,14 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="18" class="text-center">Agent FOB
+                                                            <th colspan="20" class="text-center">Agent FOB
                                                             </th>
                                                             <th>
                                                                 {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
                                                             </th>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="18" class="text-center">Total FOB
+                                                            <th colspan="20" class="text-center">Total FOB
                                                             </th>
                                                             <th>
                                                                 {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
@@ -773,7 +1094,7 @@
                                                         </tr>
                                                     @else
                                                         <tr>
-                                                            <td colspan="19">
+                                                            <td colspan="20">
                                                                 <h4 class="text-center">No
                                                                     Costing found for this
                                                                     style</h4>
@@ -782,9 +1103,9 @@
                                                         @endif
                                                     @else
                                                         <tr>
-                                                            <td colspan="19">
+                                                            <td colspan="20">
                                                                 <h4 class="text-center">No
-                                                                    Bom & Costing found for this
+                                                                    BOM & Costing found for this
                                                                     PO</h4>
                                                             </td>
                                                         </tr>
@@ -801,7 +1122,7 @@
 
                                     <!-- Advance Information -->
                                     
-                                    <!-- Order Informantion  -->
+                                    <!-- Order Information  -->
                                     <!-- end order information -->
 
                                     
@@ -818,9 +1139,7 @@
                 </div> <!-- /* main-content-inner */  -->
             </div> <!-- /* main-content */ -->
             @push('js')
-                <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-                <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
- 
+                
             @endpush
         @endsection
 

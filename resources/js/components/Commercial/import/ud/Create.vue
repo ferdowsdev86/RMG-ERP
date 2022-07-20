@@ -351,7 +351,7 @@ export default {
               this.piData = [];
             }
 
-            // window.location.href = "/commercial/import/ud";
+            window.location.href = "/commercial/import/ud/amendment/"+response.data.id;
             $.notify(response.data.message, response.data.type);
           });
       } catch (e) {

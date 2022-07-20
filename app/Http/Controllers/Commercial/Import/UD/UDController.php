@@ -92,6 +92,7 @@ class UDController extends Controller
 
             }
             $this->logFileWrite("Ud Saved", $last_id);
+            $data['id'] = $last_id;
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
             return response($data);
@@ -164,5 +165,39 @@ class UDController extends Controller
         'pim.mr_supplier_sup_id','s.sup_name','i.id as item_id','i.item_name','pid.order_id','pid.booking_qty','pid.delivery_date','pid.pi_unit_price','pid.uom','m.measurement_name','mc.mcat_name','mc.mcat_id')
         ->get();
         return response()->json($pi_data);
+    }
+
+    public function amendmentForm($id)
+    { 
+        $data['file_no'] = CmFile::get();       
+        $data['ud'] = UdMaster::where('id', $id)->first();
+        $data['amend'] = UdAmend::where('ud_master_id', $id)
+            ->get()->keyBy('id');
+        $data['total_qty'] = collect($data['amend'])->sum('amend_qty');
+        
+
+        $ud_child = DB::table('mbmcomm.ud_child AS uc')
+            ->select([
+                'uc.*','pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
+                'pim.mr_supplier_sup_id','s.sup_name','i.id as item_id','i.item_name','pid.order_id','pid.booking_qty','pid.delivery_date','pid.pi_unit_price','pid.uom','m.measurement_name','mc.mcat_name','mc.mcat_id'
+            ])
+            ->join('cm_pi_details as pid','uc.pi_id','=','pid.pi_id')
+            ->join('cm_pi_master as pim','uc.pi_id','=','pim.id')
+            ->join('uom as m','pid.uom','=','m.id')
+            ->join('mr_material_category as mc', 'uc.mcat_id','mc.mcat_id')
+            ->join('mr_cat_item as i','uc.item_id','=','i.id')
+            ->join('mr_supplier as s','uc.sup_id','=','s.sup_id')
+            ->where('uc.ud_id',$id)
+            ->orderBy('uc.ud_amend_id', 'ASC')
+            ->get()
+            ->groupBy('ud_amend_id');
+
+        $data['amendData'] = collect($data['amend'])->map(function($q, $k)use($ud_child){
+            $q->details = $ud_child[$q->id]??[];
+            return $q;
+        });
+
+        // dd($data);
+        return view('commercial.import.ud.amend',compact('data'));
     }
 }

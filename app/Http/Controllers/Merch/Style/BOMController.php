@@ -387,7 +387,7 @@ class BOMController extends Controller
 
             });
 
-            dd($data['styleCatMcats']);
+            // dd($data['styleCatMcats']);
 
             $data['styleCatMcatFabs'] = DB::table("mr_stl_bom_n_costing")
                 ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')

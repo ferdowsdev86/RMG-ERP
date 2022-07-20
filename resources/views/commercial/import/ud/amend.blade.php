@@ -1,0 +1,32 @@
+@extends('commercial.layout')
+@section('title', 'UD Amend')
+@section('main-content')
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#"> Commercial </a>
+                </li> 
+                <li>
+                    <a href="#"> UD </a>
+                </li>
+                <li class="active"> Amend </li>
+                <li class="top-nav-btn">
+                    <a href="{{ url('commercial/import/ud')}}" type="button" class='btn btn-xs btn-primary text-white article-update' data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud List"><i class="ace-icon fa fa-list bigger-120"></i></a>
+                </li>
+            </ul><!-- /.breadcrumb --> 
+        </div>
+        @include('inc/message')
+        <ud-amend :data="{{ json_encode($data) }}" />
+
+    </div>
+</div>
+
+@push('js')
+    <script type="text/javascript">
+    
+    </script>
+@endpush
+@endsection

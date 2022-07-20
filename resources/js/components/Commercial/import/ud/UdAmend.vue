@@ -13,6 +13,7 @@
                 v-model="fields.ud_no"
                 autocomplete="off"
                 required
+                readonly
               />
               <label for="ud_no"> UD NO </label>
             </div>
@@ -26,20 +27,23 @@
                 v-model="fields.ud_date"
                 autocomplete="off"
                 required
+                readonly
               />
               <label for="ud_date"> UD Date </label>
             </div>
           </div>
           <div class="col-4">
+            
             <div class="form-group has-required has-float-label">
+                
               <v-select
                 v-model="fields.file_id"
-                :options="data.file_no"
+                :options="files"
                 label="file_no"
-                :reduce="(file_no) => file_no.id"
+                :reduce="(files) => files.file_no"
                 placeholder="Select File"
               >
-                <template slot="option.id" slot-scope="option"> </template>
+                
               </v-select>
               <label for="file"> File </label>
             </div>
@@ -52,6 +56,7 @@
                 v-model="fields.remarks"
                 autocomplete="off"
                 required
+                readonly
               />
               <label for="ud_remarks"> Remarks </label>
             </div>
@@ -142,6 +147,95 @@
             </table>
           </div>
         </div>
+        
+        <br>
+        <div class="row">
+        <div class="col form-horizontal">
+            
+            <div class="p-3">
+    
+                <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
+                
+                <li v-for="(item, k) in data.amend" class="nav-item" >
+                    <a data-toggle="tab" :data-amendment-no="item.amend_no" :data-amend_id="item.id"  class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" :href="'#tab_'+item.amend_no" :class="[
+                            item.amend_no == 0 ? 'active' : '',
+                        ]">
+                    <i class="green ace-icon fa fa-list bigger-120"></i>
+                    Amend No: <span style="font-weight: 600">{{item.amend_no}}</span>
+                    </a>
+                    
+                </li>
+                
+                
+                </ul>
+            <hr>
+            <div class="tabbable">
+                
+                <div class="tab-content no-border" >
+                
+                
+                <div v-for="(pi, key) in data.amendData" :id="'tab_'+pi.amend_no" class="tab-pane" :class="[
+                            pi.amend_no == 0 ? ' in active' : '',
+                        ]">
+                    <div class="col-sm-12 table-responsive p-0">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                    <tr>
+                                    <th width="10%">PI</th>
+                                    <th width="10%">Category</th>
+                                    <th width="10%">Item</th>
+                                    <th width="10%">Supplier</th>
+                                    <th width="10%">PI Qty</th>
+                                    <th width="10%">Unit Price</th>
+                                    <th width="10%">UOM</th>
+                                    <th width="10%">Value</th>
+                                    <th width="10%">Garment Qty</th>
+                                    <th width="10%">Delivery Date</th>
+                                    </tr>
+                                </thead>
+                            <tbody>
+                            
+                                    
+                                    <tr v-for="(detailsData, detailsKey) in pi.details" class="edit_rows" >
+                                        <td width="10%">{{detailsData.pi_no}}</td>
+                                        <td width="10%">{{detailsData.mcat_name}}</td>
+                                        <td width="10%">{{detailsData.item_name}}</td>
+                                        <td width="10%">{{detailsData.sup_name}}</td>
+                                        <td width="10%">{{detailsData.total_pi_qty}}</td>
+                                        <td width="10%">{{detailsData.pi_unit_price}}</td>
+                                        <td width="10%">{{detailsData.measurement_name}}</td>
+                                        <td width="10%">{{detailsData.total_pi_value}}</td>
+                                        <td width="10%">{{detailsData.booking_qty}}</td>
+                                        <td width="10%">{{detailsData.delivery_date}}</td>
+                                        
+                                        
+                                    </tr>
+
+                                    
+                                </tbody>
+                            
+
+                                <tfoot>
+                                    <th width="20%" align="right" colspan="9" ><b>Total :</b></th>
+                                    <th>
+                                        {{ calculateAmendQty(pi.details) }}
+                                    </th>
+                                    
+                                
+                                </tfoot>
+                            
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- /#home -->
+                </div>
+            </div>
+            </div>
+
+        </div>
+        </div>
+                          
       </div>
       <!-- /.end panel body -->
     </div>
@@ -301,14 +395,19 @@ export default {
       },
       checkedItems: [],
       piData: [],
-
+      files:[],
       saveButton: false,
     };
   },
   props: ["data"],
   mounted() {},
   created() {
-    // console.log(this.data)
+    this.fields.ud_no = this.data.ud.ud_no;
+    this.fields.file_id = this.data.ud.cm_file_id;
+    this.fields.remarks = this.data.ud.remarks;
+    this.fields.ud_date = this.data.ud.ud_date;
+    this.files = this.data.file_no;
+    console.log(this.data)
   },
   computed: {},
 
@@ -365,20 +464,18 @@ export default {
       }, 0);
       this.fields.ud_amend_qty = pi_qty;
       return pi_qty;   
+    },
+    calculateAmendQty: function (values) { 
+      var amend_qty =  values.reduce((acc, val) => {
+        return acc + parseInt(val.total_pi_qty);
+      }, 0);
+      
+      return amend_qty;   
     }
   },
 };
 </script>
 
 <style>
-.ud-info {
-  height: calc(100vh - 305px);
-  overflow: auto;
-  position: relative;
-}
-.ud-footer {
-  position: sticky;
-  background: #fff;
-  bottom: 0;
-}
+
 </style>

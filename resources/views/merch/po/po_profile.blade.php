@@ -408,8 +408,8 @@
 
             .slide-image {
                 max-width: 100%;
-                height: 200px;
-                width: 200px;
+                height: 160px;
+                width: auto;
                 object-fit: cover;
             }
 
@@ -435,7 +435,8 @@
 
             @media print {
 
-
+                .page-content{position: absolute; top: 15px;}
+                .breadcrumbs, .iq-top-navbar{display: none;}
                 /*div1 */
                 h4 {
                     font-size: 10pt;
@@ -515,10 +516,14 @@
                     </li>
                     <li class="active">PO Profile</li>
                     <li class="top-nav-btn">
-                        <button class="btn btn-xs btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
+                        <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
                             style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
-                            Print
+                           <i class="fa fa-print"></i> Print
                         </button>
+                        &nbsp;
+                        <a class="btn btn-sm btn-info hidden-print" href="/merch/po-excel-view/{{ $po->id }}?export_costing=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
+                          <i class="fa fa-file-excel-o"></i> Excel
+                        </a>
                     </li>
                 </ul><!-- /.breadcrumb -->
 
@@ -542,7 +547,58 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-12" style="padding-right:30px;padding-left:30px;">
+                                    <div class="col-md-3" style="padding-left:30px;">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                @if (count($styleImages) > 0)
+                                                    <div id="carouselExampleControls" class="carousel slide"
+                                                        data-ride="carousel" data-interval="2500">
+
+                                                        <div class="carousel-inner" role="listbox">
+                                                            @foreach ($styleImages as $styleImage)
+                                                                <div
+                                                                    class=" carousel-item {{ $loop->first ? 'active' : '' }}">
+                                                                    <div
+                                                                        class="d-flex justify-content-center w-100 h-100 img-thumbnail">
+                                                                        <img class="img-fluid align-middle slide-image"
+                                                                            src="{{ asset(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}"
+                                                                            alt="No Image">
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+                                                        <a class="carousel-control-prev" href="#carouselExampleControls"
+                                                            role="button" data-slide="prev">
+                                                            <span class="carousel-control-prev-icon"
+                                                                aria-hidden="true"></span>
+
+                                                        </a>
+                                                        <a class="carousel-control-next" href="#carouselExampleControls"
+                                                            role="button" data-slide="next">
+                                                            <span class="carousel-control-next-icon"
+                                                                aria-hidden="true"></span>
+
+                                                        </a>
+                                                    </div>
+                                                @else
+                                                    <div id="carouselExampleControls" class="carousel slide"
+                                                        data-ride="carousel">
+                                                        <div class="carousel-inner" role="listbox">
+                                                            <div class="carousel-item active">
+                                                                <div class="d-flex justify-content-center w-100 h-100">
+                                                                    <img class="d-block img-fluid align-middle slide-image"
+                                                                        src="{{ asset(!empty($style->stl_img_link) ? $style->stl_img_link : 'assets/files/style/placeholder.png') }}"
+                                                                        alt="No Image">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+                                    <div class="col-md-9" style="padding-right:30px;">
                                         <div class="row">
                                             <div class="col-md-12">
                                                 <div class="widget-body" style="border-radius:0;">
@@ -608,64 +664,99 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <div id="accordion" class="accordion-style1 panel-group accordion-style2">
+                                    
+                                    <!-- Basic Information -->
                                     <div class="panel panel-default printArea bomClass">
                                         <div class="panel-heading">
                                             <h4 class="panel-title">
                                                 <a class="accordion-toggle" data-toggle="collapse" data-parent="#accordion"
-                                                    href="#sizeBreakdown" aria-expanded="false">
+                                                    href="#basicInfo" aria-expanded="false">
                                                     <i class="bigger-110 las la-plus-circle"
                                                         data-icon-hide="las la-minus-circle"
                                                         data-icon-show="las la-plus-circle"></i>
-                                                    Size Breakdown
+                                                    BOM Information
                                                 </a>
                                             </h4>
                                         </div>
-                                        <div class="panel-collapse multi-collapse in collapse show" id="sizeBreakdown"
+                                        <div class="panel-collapse multi-collapse in collapse show" id="basicInfo"
                                             aria-expanded="true" style="">
-                                            <div class=" col-md-12">
-                                                <table class="table table-striped table-bordered table-head">
-                                                    @php $flag = 0; @endphp
-                                                    @if (count($sizeQty) > 0)
-                                                        @foreach ($sizeQty->chunk(5) as $item)
+                                            <div class="panel-body table-responsive">
+                                                <div class="">
+                                                    
+                                                    <div class="widget-body" id="" width="100%">
+                                                        <table id="bomItemTable"
+                                                            class="custom-font-table table table-bordered table-responsive"
+                                                            width="100%">
                                                             <thead>
-                                                                @if ($flag == 0)
-                                                                    @php $flag = 1; @endphp
-                                                                    <tr>
-                                                                        @foreach ($item as $s)
-                                                                            <th>Size</th>
-                                                                            <th>Quantity
-                                                                            </th>
-                                                                        @endforeach
-                                                                    </tr>
-                                                                @endif
+                                                                <tr>
+                                                                    <th width="10%">Main Category</th>
+                                                                    <th width="10%">Item</th>
+
+                                                                    <th width="10%">Item Description</th>
+                                                                    <th width="10%">Supplier</th>
+                                                                    <th width="10%">Article No</th>
+                                                                    <th width="10%">Color/Shade</th>
+                                                                    <th width="5%">Size/Width</th>
+                                                                    <th width="10%">Thread Brand</th>
+                                                                    <th width="5%">UOM</th>
+                                                                    <th width="5%">Consumption</th>
+                                                                    <th width="5%">Extra (%)</th>
+                                                                    <th width="5%">Extra Qty</th>
+                                                                    <th width="5%">Per Unit Consumption</th>
+                                                                </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr>
-                                                                    @foreach ($item as $k => $sizqty)
-                                                                        <td>{{ $sizqty['mr_product_pallete_name'] }}
+                                                                @if (count($poBomCost) == 0)
+                                                                    <tr>
+                                                                        <td colspan="15">
+                                                                            <h4 class="text-center">No BOM
+                                                                                found for this style</h4>
                                                                         </td>
-                                                                        <td>
-                                                                            {{ $sizqty['qty'] }}
-                                                                        </td>
-                                                                    @endforeach
-                                                                </tr>
-                                                            </tbody>
-                                                        @endforeach
-                                                    @else
-                                                        <tr>
-                                                            <td colspan="15">
-                                                                <h4 class="text-center">No Size
-                                                                    found for this PO</h4>
-                                                            </td>
-                                                        </tr>
-                                                    @endif
-                                                </table>
-                                            </div>
+                                                                    </tr>
+                                                                @else
+                                                                    @foreach ($poBomCost as $catwise)
+                                                                        @foreach ($catwise as $pCatMcat)
+                                                                            <tr>
+                                                                                <td>{{ $pCatMcat['mcat_name'] }}</td>
+                                                                                <td>{{ $pCatMcat['item_name'] }}</td>
 
+                                                                                <td>{{ $pCatMcat['item_description'] }}
+                                                                                </td>
+                                                                                <td width="80">
+                                                                                    {{ $pCatMcat['sup_name'] }}</td>
+                                                                                <td width="80">
+                                                                                    {{ $pCatMcat['art_name'] }}</td>
+                                                                                <td width="80">
+                                                                                    {{ $pCatMcat['clr_name'] }}</td>
+                                                                                <td>{{ $pCatMcat['size'] }}</td>
+
+
+                                                                                <td>{{ $pCatMcat['thread_brand'] }}
+                                                                                </td>
+
+                                                                                <td width="80">{{ $pCatMcat['uom'] }}
+                                                                                </td>
+                                                                                <td>{{ $pCatMcat['consumption'] }}</td>
+                                                                                <td>{{ $pCatMcat['extra_percent'] }}
+                                                                                </td>
+                                                                                <td><?= ($pCatMcat['consumption'] * $pCatMcat['extra_percent']) / 100 ?>
+                                                                                </td>
+
+                                                                                <td><?= $pCatMcat['extra_percent'] != 0 ? ($pCatMcat['consumption'] * $pCatMcat['extra_percent']) / 100 + $pCatMcat['consumption'] : 0 ?>
+                                                                                </td>
+                                                                            </tr>
+                                                                        @endforeach
+                                                                    @endforeach
+                                                                @endif
+                                                            </tbody>
+                                                        </table>
+                                                        <br>
+                                                        <br>
+                                                    </div><!-- /.col -->
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                    <!-- Basic Information -->
-                                    
                                     <!-- Advance Information -->
                                     <div class="panel panel-default printArea costClass pnintNone">
 
@@ -678,7 +769,7 @@
                                                     <i class="bigger-110 las la-plus-circle"
                                                         data-icon-hide="las la-minus-circle"
                                                         data-icon-show="las la-plus-circle"></i>
-                                                    BOM & Costing Information
+                                                    Costing Information
                                                 </a>
                                             </h4>
                                         </div>
@@ -1072,6 +1163,62 @@
                                         </div>
                                     </div>
                                     <!-- Order Information  -->
+                                    <div class="panel panel-default printArea sizeClass">
+                                        <div class="panel-heading">
+                                            <h4 class="panel-title">
+                                                <a class="accordion-toggle" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#sizeBreakdown" aria-expanded="false">
+                                                    <i class="bigger-110 las la-plus-circle"
+                                                        data-icon-hide="las la-minus-circle"
+                                                        data-icon-show="las la-plus-circle"></i>
+                                                    Size Breakdown
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div class="panel-collapse collapse multi-collapse" id="sizeBreakdown"
+                                            aria-expanded="true" style="">
+                                            <div class=" col-md-12">
+                                                <table class="table table-striped table-bordered table-head">
+                                                    @php $flag = 0; @endphp
+                                                    @if (count($sizeQty) > 0)
+                                                        @foreach ($sizeQty->chunk(5) as $item)
+                                                            <thead>
+                                                                @if ($flag == 0)
+                                                                    @php $flag = 1; @endphp
+                                                                    <tr>
+                                                                        @foreach ($item as $s)
+                                                                            <th>Size</th>
+                                                                            <th>Quantity
+                                                                            </th>
+                                                                        @endforeach
+                                                                    </tr>
+                                                                @endif
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    @foreach ($item as $k => $sizqty)
+                                                                        <td>{{ $sizqty['mr_product_pallete_name'] }}
+                                                                        </td>
+                                                                        <td>
+                                                                            {{ $sizqty['qty'] }}
+                                                                        </td>
+                                                                    @endforeach
+                                                                </tr>
+                                                            </tbody>
+                                                        @endforeach
+                                                    @else
+                                                        <tr>
+                                                            <td colspan="15">
+                                                                <h4 class="text-center">No Size
+                                                                    found for this PO</h4>
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                </table>
+                                            </div>
+
+                                        </div>
+                                    </div>
                                 </div><!-- end row -->
 
                             </div> <!-- panel body  -->

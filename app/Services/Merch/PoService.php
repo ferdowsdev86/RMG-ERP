@@ -704,10 +704,10 @@ class PoService
             $dataFormat['message'] = 'Size not found!';
             return $dataFormat;
         }
-        if((int)$totalPoQty != (int)$request->order_qty){
-            $dataFormat['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
-            return $dataFormat;
-        }
+        // if((int)$totalPoQty != (int)$request->order_qty){
+        //     $dataFormat['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
+        //     return $dataFormat;
+        // }
 
         $input = $request->all();
 
@@ -874,11 +874,11 @@ class PoService
             }
             $multiPo[] = $colorWise;
         }
-        if((int)$totalPoQty != (int)$request->order_qty){
-            $resultData['type'] = 'error';
-            $resultData['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
-            return $resultData;
-        }
+        // if((int)$totalPoQty != (int)$request->order_qty){
+        //     $resultData['type'] = 'error';
+        //     $resultData['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
+        //     return $resultData;
+        // }
         $input = $request->all();
         // purchase order file
         $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
@@ -1099,11 +1099,11 @@ class PoService
             $resultData['message'] = 'Size not found!';
             return $resultData;
         }
-        if((int)$totalPoQty != (int)$request->order_qty){
-            $resultData['type'] = 'error';
-            $resultData['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
-            return $resultData;
-        }
+        // if((int)$totalPoQty != (int)$request->order_qty){
+        //     $resultData['type'] = 'error';
+        //     $resultData['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
+        //     return $resultData;
+        // }
         $input = $request->all();
         // purchase order file
         $fname = $summeryValue[0]['po_no'] . ',' . end($summeryValue)['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);

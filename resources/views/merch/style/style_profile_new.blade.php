@@ -4,8 +4,6 @@
 @section('main-content')
     @push('css')
         <style type="text/css">
-            /*#largePreview{position: absolute;display:none;top: 0;height: auto;z-index: 100;box-shadow: 0 0 10px 5px #428BCA;left: 300px;max-width: 800px;}*/
-
             .slider-container {
                 width: 90%;
                 height: 152px !important;
@@ -16,11 +14,6 @@
                 width: 90% !important;
                 height: 100% !important;
             }
-
-            .multi-image {
-                width:
-            }
-
 
             .steps-div{
                 padding-bottom: 0px;
@@ -36,9 +29,7 @@
                 max-width: 50%;
                 width: 50%;
             }
-            /* .step{
-                transform: rotate(-48deg);
-            } */
+
             li.a{
                 text-decoration: none;
             }
@@ -53,10 +44,6 @@
                 }
 
             }
-
-
-
-
 
             .steps-div {
                 padding-bottom: 20px;
@@ -191,22 +178,7 @@
                 text-align: center;
             }
 
-            .glyphicon {
-                position: relative;
-                top: 1px;
-                display: inline-block;
-                font-family: 'Glyphicons Halflings';
-                font-weight: 400;
-                line-height: 1;
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
-            }
-
-            .glyphicon,
-            address {
-                font-style: normal;
-            }
-
+            
             .profile-picture {
                 border: 1px solid #ccc;
                 background-color: #fff;
@@ -323,18 +295,6 @@
                 vertical-align: baseline;
             }
 
-            html {
-                font-size: 10px;
-                -webkit-tap-highlight-color: transparent;
-            }
-
-            html {
-                font-family: sans-serif;
-                -ms-text-size-adjust: 100%;
-                -webkit-text-size-adjust: 100%;
-            }
-
-
             @media screen and (-webkit-min-device-pixel-ratio: 1.2) and (-webkit-max-device-pixel-ratio: 1.3),
             not all .label-xlg.arrowed-in-right:after,
             .label-xlg.arrowed-in:before {
@@ -386,25 +346,7 @@
                 color: #fff !important;
             }
 
-            select,
-            input[type=email],
-            span,
-            input[type=url],
-            input[type=search],
-            input[type=tel],
-            input[type=color],
-            input[type=text],
-            input[type=password],
-            input[type=datetime],
-            input[type=datetime-local],
-            input[type=date],
-            input[type=month],
-            input[type=time],
-            input[type=week],
-            input[type=number],
-            textarea {
-                font-size: 11px;
-            }
+            
 
             @media screen and (-webkit-min-device-pixel-ratio: 1.2) and (-webkit-max-device-pixel-ratio: 1.3),
             not all .label-xlg.arrowed-in-right:after,
@@ -444,8 +386,8 @@
 
             .slide-image {
                 max-width: 100%;
-                height: 200px;
-                width: 200px;
+                height: 160px;
+                width: auto;
                 object-fit: cover;
             }
 
@@ -470,8 +412,8 @@
             }
 
             @media print {
-
-
+                .page-content{position: absolute; top: 15px;}
+                .breadcrumbs, .iq-top-navbar{display: none;}
                 /*div1 */
                 h4 {
                     font-size: 10pt;
@@ -541,7 +483,7 @@
     @endpush
     <div class="main-content">
         <div class="main-content-inner">
-            <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <div class="breadcrumbs ace-save-state hidden-print" id="breadcrumbs">
                 <ul class="breadcrumb">
                     <li>
                         <a href="/"><i class="ace-icon fa fa-home home-icon"></i> Merchandising</a>
@@ -554,10 +496,14 @@
                     </li>
                     <li class="active">Style Profile</li>
                     <li class="top-nav-btn">
-                        <button class="btn btn-xs btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
+                        <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
                             style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
-                            Print
+                           <i class="fa fa-print"></i> Print
                         </button>
+                        &nbsp;
+                        <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $style->stl_id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
+                          <i class="fa fa-file-excel-o"></i> Excel
+                        </a>
                     </li>
                 </ul><!-- /.breadcrumb -->
 
@@ -573,9 +519,7 @@
                                         <div class="panel panel-info">
                                             <div class="panel-heading">
                                                 <h4 class="panel-title infoHeader">
-
                                                     Style Information
-
                                                 </h4>
                                             </div>
                                         </div>
@@ -598,7 +542,7 @@
                                                                     <div
                                                                         class="d-flex justify-content-center w-100 h-100 img-thumbnail">
                                                                         <img class="img-fluid align-middle slide-image"
-                                                                            src="{{ asset(!empty($styleImage->image) ? $styleImage->image : 'assets/images/avatars/profile-pic.jpg') }}"
+                                                                            src="{{ asset(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}"
                                                                             alt="No Image">
                                                                     </div>
                                                                 </div>
@@ -624,7 +568,7 @@
                                                             <div class="carousel-item active">
                                                                 <div class="d-flex justify-content-center w-100 h-100">
                                                                     <img class="d-block img-fluid align-middle slide-image"
-                                                                        src="{{ asset(!empty($style->stl_img_link) ? $style->stl_img_link : 'assets/images/avatars/profile-pic.jpg') }}"
+                                                                        src="{{ asset(!empty($style->stl_img_link) ? $style->stl_img_link : 'assets/files/style/placeholder.png') }}"
                                                                         alt="No Image">
                                                                 </div>
                                                             </div>
@@ -736,51 +680,7 @@
                                             aria-expanded="true" style="">
                                             <div class="panel-body table-responsive">
                                                 <div class="">
-                                                    <div class="widget-body">
-                                                        <div class="row" id="">
-                                                            <div class="col-md-12">
-                                                                <table class="table table-responsive custom-font-table"
-                                                                    width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                                    <tr>
-                                                                        <th width="15%">Production Type</th>
-                                                                        <td width="15%">{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
-                                                                        <th width="15%">Style Reference 1</th>
-                                                                        <td width="15%">
-                                                                            {{ !empty($style->stl_no) ? $style->stl_no : null }}
-                                                                        </td>
-                                                                        <th width="15%">Operation</th>
-                                                                        <td width="15%">
-                                                                            {{ !empty($operations->name) ? $operations->name : null }}
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <th>Buyer</th>
-                                                                        <td>{{ !empty($style->b_name) ? $style->b_name : null }}
-                                                                        </td>
-                                                                        <th>SMV/PC</th>
-                                                                        <td>{{ !empty($style->stl_smv) ? $style->stl_smv : null }}
-                                                                        </td>
-                                                                        <th>Special Machine</th>
-                                                                        <td>{{ !empty($machines->name) ? $machines->name : null }}
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <th>Style Reference 2</th>
-                                                                        <td>{{ !empty($style->stl_product_name) ? $style->stl_product_name : null }}
-                                                                        </td>
-                                                                        <th>Sample Type</th>
-                                                                        <td>{{ !empty($samples->name) ? $samples->name : null }}
-                                                                        </td>
-                                                                        <th>Remarks</th>
-                                                                        <td>{{ !empty($style->stl_description) ? $style->stl_description : null }}
-                                                                        </td>
-                                                                    </tr>
-                                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <br>
-                                                    <br>
+                                                    
                                                     <div class="widget-body" id="" width="100%">
                                                         <table id="bomItemTable"
                                                             class="custom-font-table table table-bordered table-responsive"
@@ -1265,7 +1165,7 @@
                                     <!-- end order information -->
 
                                     <!-- Start:: Style Costing Approval History -->
-                                    @if($style->costing_status != 0)
+                                    {{-- @if($style->costing_status != 0)
                                     <div class="panel panel-default printArea costClass pnintNone">
                                         <div class="panel-heading pagebreak">
                                             <h4 class="panel-title">
@@ -1327,7 +1227,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @endif
+                                    @endif --}}
                                     <!-- End:: Style Costing Approval History -->
                                 </div>
                             </div> <!-- END col md 12 -->
@@ -1342,325 +1242,7 @@
                 </div> <!-- /* main-content-inner */  -->
             </div> <!-- /* main-content */ -->
             @push('js')
-                <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-                <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
-
-                <script type="text/javascript">
-                    $(document).ready(function() {
-                        /*
-                         * NEW BOM ITEM
-                         * -----------------------
-                         */
-                        function getItem(item_id, category_id) {
-                            $.ajax({
-                                url: "{{ url('merch/style_bom/get_item_data') }}",
-                                data: {
-                                    item_id,
-                                    category_id
-                                },
-                                success: function(data) {
-                                    $("#bomItemTable tbody").append(data);
-                                },
-                                error: function(xhr) {
-                                    console.log(xhr)
-                                }
-                            });
-                        }
-
-                        var modal = $("#newBomModal");
-                        $("body").on("click", "#newBomModalDone", function(e) {
-
-                            // ------table actions----------
-                            var table_item = [];
-                            $("body #bomItemTable > tbody > tr").each(function(i, v) {
-                                table_item.push($(this).attr("id"));
-                            });
-
-                            //-------- modal actions ------------------
-                            modal.find('.modal-body input[type=checkbox]').each(function(i, v) {
-                                var item = $(this).val();
-                                var category = $(this).prev().val();
-                                //--------------------------------------
-                                if ($(this).prop("checked") == true) {
-                                    if (table_item.length == 0) {
-                                        getItem(item, category);
-                                    } else if (table_item.includes(item) == false) {
-                                        getItem(item, category);
-                                    }
-                                } else {
-                                    $("body #bomItemTable > tbody").find('tr[id="' + item + '"]').remove();
-                                }
-                            });
-                            modal.modal('hide');
-                        });
-
-                        // get item
-
-                        /*
-                         * --------CALCULATE TOTAL---------
-                         */
-                        $("body").on("keyup", ".calc", function() {
-                            var consumption = $(this).parent().parent().find(".consumption").val();
-                            var extra = $(this).parent().parent().find(".extra").val();
-                            var qty = parseFloat(((parseFloat(consumption) / 100) * parseFloat(extra))).toFixed(2);
-                            var total = (parseFloat(qty) + parseFloat(consumption)).toFixed(2);
-                            $(this).parent().parent().find(".qty").val(qty);
-                            $(this).parent().parent().find(".total").val(total);
-                        });
-
-
-                        /*
-                         * GET ARTICLE, COMPOSITION AND CONSTRUCTION
-                         * -------------------------------------------
-                         */
-                        $("body").on("change", ".supplier", function() {
-                            var that = $(this);
-                            // load article
-                            $.ajax({
-                                url: "{{ url('merch/style_bom/get_article_by_supplier') }}",
-                                data: {
-                                    "supplier_id": that.val(),
-                                    "name": "mr_article_id[]",
-                                    "selected": "",
-                                    "option": {
-                                        "class": "form-control input-sm no-select",
-                                        "placeholder": "Select"
-                                    }
-                                },
-                                success: function(data) {
-                                    that.parent().next().html(data);
-                                },
-                                error: function(xhr) {
-                                    console.log(xhr)
-                                }
-                            });
-
-                            // load composition
-                            $.ajax({
-                                url: "{{ url('merch/style_bom/get_composition_by_supplier') }}",
-                                data: {
-                                    "supplier_id": that.val(),
-                                    "name": "mr_composition_id[]",
-                                    "selected": "",
-                                    "option": {
-                                        "class": "form-control input-sm no-select",
-                                        "placeholder": "Select"
-                                    }
-                                },
-                                success: function(data) {
-                                    that.parent().next().next().html(data);
-                                },
-                                error: function(xhr) {
-                                    console.log(xhr)
-                                }
-                            });
-
-                            // load construction
-                            $.ajax({
-                                url: "{{ url('merch/style_bom/get_construction_by_supplier') }}",
-                                data: {
-                                    "supplier_id": that.val(),
-                                    "name": "mr_construction_id[]",
-                                    "selected": "",
-                                    "option": {
-                                        "class": "form-control input-sm no-select",
-                                        "placeholder": "Select",
-                                        "data-validation": "required"
-                                    }
-                                },
-                                success: function(data) {
-                                    that.parent().next().next().next().html(data);
-                                },
-                                error: function(xhr) {
-                                    console.log(xhr)
-                                }
-                            });
-                        });
-
-
-                        /*
-                         * NEW ARTICLE
-                         * -------------------------------------------
-                         */
-                        $('.newArticleModal').on('show.bs.modal', function(e) {
-                            var modal = $(this);
-                            var button = $(e.relatedTarget);
-                            var supplier_id = button.parent().parent().parent().parent().find(
-                                ".supplier option:selected").val();
-                            var supplier_name = button.parent().parent().parent().parent().find(
-                                ".supplier option:selected").text();
-                            modal.find("#supplier_id").val(supplier_id);
-                            modal.find("#supplier_name").val(supplier_name);
-
-                            // new article
-                            $("#newArticle").on("submit", function(e) {
-                                e.preventDefault();
-                                var that = $(this);
-                                $.ajax({
-                                    url: "{{ url('merch/style_bom/new_article') }}",
-                                    dataType: "json",
-                                    data: {
-                                        "supplier_id": that.find("#supplier_id").val(),
-                                        "article_name": that.find("#article_name").val(),
-                                        "name": "mr_article_id[]",
-                                        "selected": "",
-                                        "option": {
-                                            "class": "form-control input-sm no-select article",
-                                            "placeholder": "Select"
-                                        }
-                                    },
-                                    success: function(data) {
-                                        if (data.status) {
-                                            button.parent().parent().parent().html(data.result);
-                                            modal.find("#supplier_id").val("");
-                                            modal.find("#supplier_name").val("");
-                                            modal.find("#article_name").val("");
-                                            modal.find(".message").html("");
-                                            $('.newArticleModal').modal('hide');
-                                            that.unbind('submit');
-                                        } else {
-                                            modal.find(".message").html(
-                                                "<div class='alert alert-danger'>" + data
-                                                .message + "</div>");
-                                        }
-                                    },
-                                    error: function(xhr) {
-                                        console.log(xhr)
-                                    }
-                                });
-                            });
-                        });
-
-                        /*
-                         * NEW COMPOSITION
-                         * -------------------------------------------
-                         */
-                        $('.newCompositionModal').on('show.bs.modal', function(e) {
-                            var modal = $(this);
-                            var button = $(e.relatedTarget);
-                            var supplier_id = button.parent().parent().parent().parent().find(
-                                ".supplier option:selected").val();
-                            var supplier_name = button.parent().parent().parent().parent().find(
-                                ".supplier option:selected").text();
-                            modal.find("#supplier_id").val(supplier_id);
-                            modal.find("#supplier_name").val(supplier_name);
-
-                            // new article
-                            $("#newComposition").on("submit", function(e) {
-                                e.preventDefault();
-                                var that = $(this);
-                                $.ajax({
-                                    url: "{{ url('merch/style_bom/new_composition') }}",
-                                    dataType: "json",
-                                    data: {
-                                        "supplier_id": that.find("#supplier_id").val(),
-                                        "composition_name": that.find("#composition_name").val(),
-                                        "name": "mr_composition_id[]",
-                                        "selected": "",
-                                        "option": {
-                                            "class": "form-control input-sm no-select article",
-                                            "placeholder": "Select"
-                                        }
-                                    },
-                                    success: function(data) {
-                                        if (data.status) {
-                                            button.parent().parent().parent().html(data.result);
-                                            modal.find("#supplier_id").val("");
-                                            modal.find("#supplier_name").val("");
-                                            modal.find("#composition_name").val("");
-                                            modal.find(".message").html("");
-                                            $('.newCompositionModal').modal('hide');
-                                            that.unbind('submit');
-                                        } else {
-                                            modal.find(".message").html(
-                                                "<div class='alert alert-danger'>" + data
-                                                .message + "</div>");
-                                        }
-                                    },
-                                    error: function(xhr) {
-                                        console.log(xhr)
-                                    }
-                                });
-                            });
-                        });
-
-
-                        /*
-                         * NEW CONSTRUCTION
-                         * -------------------------------------------
-                         */
-                        $('.newConstructionModal').on('show.bs.modal', function(e) {
-                            var modal = $(this);
-                            var button = $(e.relatedTarget);
-                            var supplier_id = button.parent().parent().parent().parent().find(
-                                ".supplier option:selected").val();
-                            var supplier_name = button.parent().parent().parent().parent().find(
-                                ".supplier option:selected").text();
-                            modal.find("#supplier_id").val(supplier_id);
-                            modal.find("#supplier_name").val(supplier_name);
-
-                            // new article
-                            $("#newConstruction").on("submit", function(e) {
-                                e.preventDefault();
-                                var that = $(this);
-                                $.ajax({
-                                    url: "{{ url('merch/style_bom/new_construction') }}",
-                                    dataType: "json",
-                                    data: {
-                                        "supplier_id": that.find("#supplier_id").val(),
-                                        "construction_name": that.find("#construction_name").val(),
-                                        "name": "mr_construction_id[]",
-                                        "selected": "",
-                                        "option": {
-                                            "class": "form-control input-sm no-select article",
-                                            "placeholder": "Select"
-                                        }
-                                    },
-                                    success: function(data) {
-                                        if (data.status) {
-                                            button.parent().parent().parent().html(data.result);
-                                            modal.find("#supplier_id").val("");
-                                            modal.find("#supplier_name").val("");
-                                            modal.find("#construction_name").val("");
-                                            modal.find(".message").html("");
-                                            $('.newConstructionModal').modal('hide');
-                                            that.unbind('submit');
-                                        } else {
-                                            modal.find(".message").html(
-                                                "<div class='alert alert-danger'>" + data
-                                                .message + "</div>");
-                                        }
-                                    },
-                                    error: function(xhr) {
-                                        console.log(xhr)
-                                    }
-                                });
-                            });
-                        });
-
-                        /*
-                         * COLOR LIST WITH BACKGROUND COLOR
-                         * -------------------------------------------
-                         */
-                        $("body").on("click", "select.color", function() {
-                            $("body select.color option").each(function(i, v) {
-                                $(this).css('background-color', $(this).text());
-                            });
-                            $(this).css('background-color', $(this).find('option:selected').text());
-                        });
-
-                    });
-                    // function myFunction() {
-                    // 	$('#accordion .collapse').addClass("in");
-                    // 	//document.body.style.visibility = 'hidden';
-                    // 	//var WinPrint = window.open('', '', 'width=900,height=650');
-                    // 	$('#costing ').removeClass("table-responsive");
-                    // 		window.print();
-                    //     location.reload();
-
-                    //  }
-                </script>
-
+                
                 <script type="text/javascript">
                     function printMultipleDiv() {
                         var divsToPrint = document.getElementsByClassName('printArea');

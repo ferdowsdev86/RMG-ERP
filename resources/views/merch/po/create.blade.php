@@ -331,23 +331,21 @@
                                 <table class="table m-0">
                                     <tbody>
                                         <tr>
-                                            <th align="right" class="no-padding" style="border: 0; font-size:13px;">
+                                            <th align="right" class="no-padding" style="border: 0; font-size:12px;">
                                                 Order Qty:
-                                                <span style="color: maroon; font-size:13px;" id="odr_qty_view">{{ $order->order_qty }}</span>
+                                                <span style="color: maroon; font-size:12px;" id="odr_qty_view">{{ $order->order_qty }}</span>
                                             </th>
-                                            <th align="center" class="no-padding" style="border: 0; font-size:13px;">
+                                            <th align="center" class="no-padding" style="border: 0; font-size:12px;">
                                                 Total PO Qty:
-                                                <span style="color: maroon; font-size:13px;" id="po_qty_total">{{ $totalPoQty }}</span>
+                                                <span style="color: maroon; font-size:12px;" id="po_qty_total">{{ $totalPoQty }}</span>
                                             </th>
-                                            <th align="center" class="no-padding" style="border: 0; font-size:13px;">
+                                            <th align="center" class="no-padding" style="border: 0; font-size:12px;">
                                             Status:
-                                                <span style="color: maroon; font-size:13px;" id="po_qty_total">
-                                                    @if($order->order_qty != $totalPoQty)
-                                                    PO Incomplete
-                                                    @else
-                                                    PO Completed
-                                                    @endif
-                                                </span>
+                                            @if($order->order_qty != $totalPoQty)
+                                                <span style="color: #f64111; font-size:12px;" id="po_qty_total"> PO Incomplete</span>
+                                            @else
+                                                <span style="color: #36c271; font-size:12px;" id="po_qty_total"> PO Completed</span>
+                                            @endif
                                             </th>
                                         </tr>
                                     </tbody>

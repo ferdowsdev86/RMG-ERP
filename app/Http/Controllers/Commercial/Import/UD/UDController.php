@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Import\UD;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Commercial\UdMaster;
+use App\Models\Commercial\UdAmend;
 use App\Models\Commercial\UdChild;
 use App\Models\Commercial\CmFile;
 use DB, Validator, DataTables;
@@ -42,9 +43,10 @@ class UDController extends Controller
      */
     public function store(Request $request)
     {
+        // dd($request->all());
         $validator= Validator::make($request->all(),[
             'ud_no' => 'required',
-            'ud_amend_no' => 'required'
+            'ud_date' => 'required'
         ]);
 
         if($validator->fails()){
@@ -59,28 +61,37 @@ class UDController extends Controller
         try {
             $ud = new UdMaster();
             $ud->ud_no = $request->ud_no;
-            $ud->ud_amend_no = $request->ud_amend_no;
+            $ud->ud_date = $request->ud_date;
+            $ud->remarks = $request->remarks;
             $ud->cm_file_id = $request->file_id;
             $ud->created_by = auth()->user()->id;
             $ud->save();
             $last_id  = $ud->id;
-            $this->logFileWrite("Ud Saved", $last_id);
+
+            $amendId = UdAmend::insertGetId([
+                'amend_no' => 0,
+                'amend_date' => date('Y-m-d'),
+                'amend_qty' => $request->ud_amend_qty,
+                'ud_master_id' => $last_id
+            ]);
             
             if($ud->save()){
-                if(isset($request->checkedItems)){
-                    for($i = 0; $i < sizeof($request->checkedItems) ; $i++){
+                if(isset($request->items)){
+                    for($i = 0; $i < sizeof($request->items) ; $i++){
                         DB::table('mbmcomm.ud_child')->insert([
                             'ud_id' => $last_id,
-                            'pi_id' => $request->checkedItems[$i]['pi_id'],
-                            'item_id' => $request->checkedItems[$i]['item_id'],
-                            'mcat_id' => $request->checkedItems[$i]['mcat_id'],
-                            'sup_id' => $request->checkedItems[$i]['mr_supplier_sup_id']
+                            'pi_id' => $request->items[$i]['pi_id'],
+                            'item_id' => $request->items[$i]['item_id'],
+                            'mcat_id' => $request->items[$i]['mcat_id'],
+                            'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
+                            'ud_amend_id' => $amendId
                             
                         ]);                        
                     }
                 }
 
             }
+            $this->logFileWrite("Ud Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
             return response($data);
@@ -142,6 +153,7 @@ class UDController extends Controller
         ->join('mr_material_category as mc', 'pid.mr_cat_item_mcat_id','mc.mcat_id')
         ->join('mr_cat_item as i','pid.mr_cat_item_id','=','i.id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
+        ->join('uom as m','pid.uom','=','m.id')
         ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
         ->join('cm_bank as b','sc.lc_open_bank_id','=','b.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
@@ -149,9 +161,8 @@ class UDController extends Controller
         ->orderBy('mc.mcat_id')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-        'pim.mr_supplier_sup_id','s.sup_name','i.id as item_id','i.item_name','pid.order_id','pid.pi_unit_price','mc.mcat_name','mc.mcat_id')
+        'pim.mr_supplier_sup_id','s.sup_name','i.id as item_id','i.item_name','pid.order_id','pid.booking_qty','pid.delivery_date','pid.pi_unit_price','pid.uom','m.measurement_name','mc.mcat_name','mc.mcat_id')
         ->get();
-        
         return response()->json($pi_data);
     }
 }

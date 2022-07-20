@@ -707,7 +707,7 @@
                                                                 
                                                                 
                                                                 @if ($loop->parent->index == 0)
-                                                                <td rowspan="{{$catwise->catRowSpan}}">{{ $styleCatMcat->mcat_name}}</td>
+                                                                <td rowspan="{{$catwise->catRowSpan}}">{{ $styleCatMcat->mcat_name}} {{$loop->parent->index}}</td>
                                                                 @endif
                                                                 @if ($loop->index == 0)
                                                                 <td rowspan="{{$item->itemRowSpan}}">{{ $styleCatMcat->item_name}}</td>

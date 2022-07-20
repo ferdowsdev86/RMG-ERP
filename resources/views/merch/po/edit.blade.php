@@ -129,15 +129,24 @@
 				        		<table class="table m-0">
                                     <tbody>
                                         <tr>
-                                            <th align="right" class="no-padding" style="border: 0;">
+                                            <th align="right" class="no-padding" style="border: 0; font-size:13px;">
                                                 Order Qty:
-                                                <span style="color: maroon;" id="odr_qty_view">{{ $order->order_qty }}</span>
+                                                <span style="color: maroon; font-size:13px;" id="odr_qty_view">{{ $order->order_qty }}</span>
                                             </th>
-                                            <th align="center" class="no-padding" style="border: 0;">
+                                            <th align="center" class="no-padding" style="border: 0; font-size:13px;">
                                                 Total PO Qty:
-                                                <span style="color: maroon;" id="po_qty_total">{{ $totalPoQty }}</span>
+                                                <span style="color: maroon; font-size:13px;" id="po_qty_total">{{ $totalPoQty }}</span>
                                             </th>
-
+                                            <th align="center" class="no-padding" style="border: 0; font-size:13px;">
+                                            Status:
+	                                            <span style="color: maroon; font-size:13px;" id="po_qty_total">
+	                                                @if($order->order_qty != $totalPoQty)
+	                                                PO Incomplete
+	                                                @else
+	                                                PO Completed
+	                                                @endif
+	                                            </span>
+	                                        </th>
                                         </tr>
                                     </tbody>
                                 </table>

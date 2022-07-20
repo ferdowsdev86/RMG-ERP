@@ -36,14 +36,12 @@ class ChalanController extends Controller
         $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
         $data['document_type']=document_type();
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
-        // $data['unit']=unit_authorization_by_id();
         $data['importCode']= $this->autoCode();
         $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
         $data['currencyList']= DB::table('currencies')->get();
         $data['uomList']= DB::table('uom')->get();
         $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
         ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
-        // ->join('mr_material_category as i','btb.mr_cat_id','=','i.mcat_id')
         ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
         ->join('cm_file as f','btb.file_id','=','f.id')
         ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
@@ -60,9 +58,9 @@ class ChalanController extends Controller
             $i = 0;
             foreach($mr_cat_ids as $key => $cat_id){
                 if($cat_id=='1'){
-                    $q->item_name .='Fabric';
+                    $q->item_name .='Fab';
                 }else{
-                    $q->item_name .='Accessories';
+                    $q->item_name .='Acc';
                 }
                 if(++$i != $numItems) {
                     $q->item_name .=', ';
@@ -161,9 +159,6 @@ class ChalanController extends Controller
                 'acc_value' => $request->acc_value,
                 'acc_currency_id' => $request->acc_currency,
                 'voyage_vessel_no' => $request->voyage_no,
-                'container_1' => $request->container1,
-                'container_2' => $request->container2,
-                'container_3' => $request->container3,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->mother_vessel1,
                 'created_by' => auth()->user()->id,
@@ -174,19 +169,26 @@ class ChalanController extends Controller
                 foreach($request->pi as $pi){
                     $import_child[]=[
                         'import_id' => $import_master_id,
-                        'cm_pi_details_id' => $pi['cm_pi_details_id']??null,
                         'inv_no' => $pi['inv_no']??null,
                         'inv_date' => $pi['inv_date']??null,
-                        'pi_qty' => $pi['f_qty']??null,
-                        // 'unit_id' => $pi['unit']??null,
+                        'shipped_qty' => $pi['f_qty']??null,
                         'value' => $pi['value']??null,
                         'pi_unit_price' => $pi['u_price']??null,
                         'created_by' => auth()->user()->id,
                     ];
 
                 }
-
                 DB::table('mbmcomm.import_child')->insert($import_child);
+
+                $import_child_container=[];
+                foreach($request->container as $container){
+                    $import_child_container[]=[
+                        'import_id' => $import_master_id,
+                        'name' => $container['container_name']??null,
+                        'size' => $container['container_size']??null,
+                    ];
+                }
+                DB::table('mbmcomm.import_child_container')->insert($import_child_container);
             }
             DB::commit();
             $data['type'] = 'success';
@@ -214,21 +216,14 @@ class ChalanController extends Controller
         ->join('cm_port AS d','a.port_id','d.id')
         ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
         ->join('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
-
-
-
-
         ->orderByDesc('a.id')
         ->get();
-
-
 
         return view('commercial/import/local_chalan/local_chalan_list', compact('data'));
     }
 
     //get Import Data List Data
     public function getChalanListData(){
-
         $data = DB::table('cm_imp_data_entry as cmpde')
             ->select(
                 "cmpde.id",
@@ -304,7 +299,6 @@ class ChalanController extends Controller
         $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
         $data['document_type']=document_type();
-        // $data['bankList']= CommBank::select('bank_name', 'id')->get();
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
         $data['unit']=unit_authorization_by_id();
         $data['importCode']= $import_master->imp_code;
@@ -499,66 +493,14 @@ class ChalanController extends Controller
     }
     public function getPiData(Request $request){
         try {
-            // dd($request->btb_id);
-            // $pi_ids=DB::table('mbmcomm.btb_child')->where('btb_master_id',$request->btb_id)->pluck('cm_pi_master_id')->toArray();
             $pi_ids=DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->btb_id)->pluck('cm_pi_master_id')->toArray();
-            $pi = DB::table('cm_pi_details as b')
-            ->join('cm_pi_master as a','b.pi_id','a.id')
-            // ->join('mr_order_entry as f', 'b.order_id','f.order_id')
-            // ->leftJoin('mr_material_category as c', 'b.mr_cat_item_mcat_id','c.mcat_id')
-            // ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id','d.id')
-            // ->leftJoin('mr_material_color as e', 'b.clr_id','e.clr_id')
-            // ->leftJoin('hr_unit as g', 'a.unit_id','g.hr_unit_id')
-            // ->leftJoin('mr_style as h', 'f.mr_style_stl_id','h.stl_id')
-            ->select([
-                    'a.pi_no',
-                    'b.id as cm_pi_details_id',
-                    'b.pi_qty as f_qty',
-                    'b.pi_value as value',
-                    'b.pi_unit_price as u_price',
-                    // 'c.mcat_name',
-                    // 'd.item_name',
-                    // 'e.clr_name',
-                    // 'f.order_code',
-                    // 'g.hr_unit_short_name',
-                    // 'g.hr_unit_id',
-                    // 'h.stl_no as byr_ref1',
-                    // 'h.stl_product_name as byr_ref2',
-                ])
-
+            $pi = DB::table('cm_pi_master as a')
+            ->select('a.pi_no')
             ->whereIn('a.id',$pi_ids)
             ->orderBy('a.pi_no','ASC')
-            // ->groupBy('a.pi_no')
-            // ->where('a.pi_no', 'like',  $request->pi_no . '%')
+            ->groupBy('a.pi_no')
             ->get();
-            // $pi = DB::table('cm_pi_master as a')
-            // ->join('cm_pi_details as b','a.id','b.pi_id')
-            // ->join('mr_order_entry as f', 'b.order_id','f.order_id')
-            // // ->leftJoin('mr_material_category as c', 'b.mr_cat_item_mcat_id','c.mcat_id')
-            // ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id','d.id')
-            // ->leftJoin('mr_material_color as e', 'b.clr_id','e.clr_id')
-            // ->leftJoin('hr_unit as g', 'a.unit_id','g.hr_unit_id')
-            // ->leftJoin('mr_style as h', 'f.mr_style_stl_id','h.stl_id')
-            // ->select([
-            //         'a.*',
-            //         'b.id as cm_pi_details_id',
-            //         'b.pi_qty as f_qty',
-            //         'b.pi_value as value',
-            //         'b.pi_unit_price as u_price',
-            //         // 'c.mcat_name',
-            //         'd.item_name',
-            //         'e.clr_name',
-            //         'f.order_code',
-            //         'g.hr_unit_short_name',
-            //         'g.hr_unit_id',
-            //         'h.stl_no as byr_ref1',
-            //         'h.stl_product_name as byr_ref2',
-            //     ])
 
-            // ->whereIn('a.id',$pi_ids)
-            // ->orderBy('a.pi_no','ASC')
-            // // ->where('a.pi_no', 'like',  $request->pi_no . '%')
-            // ->get();
             $data['value'] = $pi;
             $data['type'] = 'success';
             return $data;
@@ -568,7 +510,36 @@ class ChalanController extends Controller
             return $data;
         }
     }
+    public function getPiInformation(Request $request){
+        try {
 
+            $pi = DB::table('cm_pi_master as a')
+            ->join('cm_pi_details as b','a.id','b.pi_id')
+            ->join('mr_order_entry as f', 'b.order_id','f.order_id')
+            ->leftJoin('mr_style as h', 'f.mr_style_stl_id','h.stl_id')
+            ->leftJoin('mr_article as i', 'b.art_id','i.id')
+            ->select([
+                    'a.*',
+                    'b.pi_qty',
+                    'b.pi_value',
+                    'b.pi_unit_price',
+                    'h.stl_description',
+                    'i.construction',
+                ])
+
+            ->where('a.pi_no', $request->pi_no)
+            ->orderBy('a.pi_no','ASC')
+            ->get();
+
+            $data['value'] = $pi;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
     public function getCountryWisePortData(Request $request){
         try {
             $portList= Port::where('cnt_id',$request->cnt_id)->select('port_name', 'id')->get();
@@ -581,25 +552,5 @@ class ChalanController extends Controller
             return $data;
         }
     }
-    // public function getBankWiseBtbData(Request $request){
-    //     try {
-    //         $btb_list = DB::table('mbmcomm.btb_master as btb')
-    //             ->select('btb.*','i.item_name','s.sup_name','f.file_no','u.hr_unit_short_name')
-    //             ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
-    //             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-    //             ->join('cm_file as f','btb.file_id','=','f.id')
-    //             ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
-    //             ->where('btb.bank_id',$request->bank_id)
-    //             ->whereNull('btb.close_date')
-    //             ->orderByDesc('btb.id')
-    //             ->get();
-    //         $data['value'] = $btb_list;
-    //         $data['type'] = 'success';
-    //         return $data;
-    //     } catch (\Exception $e) {
-    //         $data['value'] = [];
-    //         $data['type'] = 'error';
-    //         return $data;
-    //     }
-    // }
+
 }

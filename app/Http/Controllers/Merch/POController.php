@@ -87,7 +87,7 @@ class POController extends Controller
         $styleSqlData = $styleData->toSql();
 
         $queryData = DB::table('mr_purchase_order AS po')
-            ->select(["o.order_id", "o.order_code", "o.mr_buyer_b_id", "o.unit_id", "o.created_by", 'po.po_no',
+            ->select(["o.order_id", "o.order_code", "o.mr_buyer_b_id", "o.unit_id", "o.created_by", 'o.order_qty', 'po.po_no',
                 'po.po_qty', 'po.remarks', 'po.po_ex_fty', 'po.po_delivery_country', 'po.country_fob', 'po.clr_id', 'po.po_id', 'stl.stl_no', 'stl.mr_team_id',
             ]);
         // ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions());
@@ -107,14 +107,15 @@ class POController extends Controller
             }
         }
         $data = $queryData->get();
+        $orderPoQty = PurchaseOrder::orderWisePoQty();
         // dd($data);
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('b_name', function ($data) use ($getBuyer) {
-                return $getBuyer[$data->mr_buyer_b_id]->b_name ?? '';
+                return $getBuyer[$data->mr_buyer_b_id]->b_shortname ?? '';
             })
             ->addColumn('hr_unit_name', function ($data) use ($getUnit) {
-                return $getUnit[$data->unit_id]['hr_unit_name'] ?? '';
+                return $getUnit[$data->unit_id]['hr_unit_short_name'] ?? '';
             })
             ->addColumn('po_color', function ($data) use ($getColor) {
                 return $getColor[$data->clr_id]->clr_name ?? '';
@@ -127,6 +128,14 @@ class POController extends Controller
 
             ->editColumn('po_ex_fty', function ($data) {
                 return custom_date_format($data->po_ex_fty);
+            })
+            ->addColumn('po_status', function ($data)use($orderPoQty){
+                $totalPoQty = $orderPoQty[$data->order_id]??0;
+                if($totalPoQty != $data->order_qty){
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Incomplete"><i class="lar la-times-circle text-red f-25"></i></a>';
+                }else{
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
+                }
             })
         // ->addColumn('action', function ($data) {
         //     $action_buttons = "<div class=\"btn-group\">
@@ -157,14 +166,10 @@ class POController extends Controller
                 <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
                 </center>
                 </a>
-                <a href='" . url("merch/po-bom/$data->po_id") . "' class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO BOM\">
+                
+                <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
                 <center>
-                <i class=\"las la-clipboard-list\"></i>
-                </center>
-                </a>
-                <a href='" . url("merch/po-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Costing\">
-                <center>
-                <i class=\"las la-file-invoice-dollar\"></i>
+                <i class=\"las la-dollar-sign icon-action\"></i>
                 </center>
                 </a>";
                 if (auth()->user()->hasRole('Super Admin')) {
@@ -180,7 +185,7 @@ class POController extends Controller
 
                 return $action_buttons;
             })
-            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'action'])
+            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'action', 'po_status'])
             ->make(true);
     }
 
@@ -596,7 +601,9 @@ class POController extends Controller
                 $orderData->unit_name = $unit[$orderData->unit_id] ?? '';
                 $orderData->buyer_name = $buyer[$orderData->mr_buyer_b_id] ?? '';
             }
-
+            
+            $styleImages = DB::table('mr_style_image')->where('mr_stl_id', $orderData->mr_style_stl_id)->get();
+            
             //Size Breakdown
             $poSizeQty = collect(DB::table('mr_po_size_qty')->where('po_id', $id)->get());
             $product_size_ids = $poSizeQty->pluck('mr_product_size_id');
@@ -653,7 +660,7 @@ class POController extends Controller
                     return $q;
                 });
             }
-
+            $poBomCost = collect($poBomNCosting)->groupBy('mcat_name', true);
             $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
             $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
             $poCatMcatFinishing = $poBomNCosting->where('mr_material_category_mcat_id', 3);
@@ -672,14 +679,14 @@ class POController extends Controller
                 'color',
                 'orderData',
                 'port',
-
                 'sizeQty',
-
                 'poCatMcatFabs',
                 'poCatMcatSwings',
                 'poCatMcatFinishing',
                 'special_operations',
-                'other_cost'
+                'other_cost',
+                'styleImages',
+                'poBomCost'
             ));
         } catch (\Exception $e) {
 

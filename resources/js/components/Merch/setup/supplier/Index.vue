@@ -175,7 +175,9 @@
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">
-                                        <a  class='btn btn-xs btn-danger text-white'  ><i class="fa fa-trash"></i></a>
+                                        <a  class='btn btn-xs btn-primary text-white'  @click="editItem(item, tableData.indexOf(item))" ><i class="fa fa-edit"></i></a>
+                                        <a  class='btn btn-xs btn-warning text-white'  @click="viewItem(item)" ><i class="fa fa-eye"></i></a>
+                                        <a  class='btn btn-xs btn-danger text-white'  @click="deleteItem(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     </template>
                                     </v-data-table>
                                 </div>
@@ -520,7 +522,7 @@
                                                         
                                                     </div>
                                                     <div class="col-md-12 pt-3">
-                                                            <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="save()">
+                                                            <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="modalType === 'Add' ? save() : update() ">
                                                                 <i class="fa fa-save"></i>
                                                                 Save Now
                                                             </button>
@@ -641,7 +643,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -692,7 +694,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center pull-left text-white"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -810,7 +812,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -850,7 +852,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-md-12">
-                                                        <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="save()">
+                                                        <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save and Confirm
                                                         </button>
                                                         <button class="btn btn-warning nextBtn btn-sm pull-right text-white"
@@ -870,6 +872,20 @@
                 </div>
             </div>
         </div>
+
+        <!-- delete modal -->
+        <v-dialog v-model="dialogDelete" max-width="500px">
+            <v-card>
+                <v-card-title class="font-weight-bold text-center"><h6 class="delete_title">Are you sure you want to delete <br> {{ fields.sup_name }}?</h6></v-card-title>
+                <v-card-actions>
+                <v-spacer></v-spacer>
+                <button text @click="dialogDelete = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
+                <button text @click="deleteConfirm" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
+                <v-spacer></v-spacer>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+        <!-- delete modal -->
     </div>
 </template>
 <script>
@@ -1176,6 +1192,94 @@ export default {
                    .then((response) => {
                        if(response.data.status === true)
                        {
+                            this.filteredData.unshift(response.data.value);
+                            $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                            this.supplierModal=false;
+                       }else{
+                        this.errors = response.data.errors;
+                        console.log(this.errors);
+                       }
+                   })
+                   .catch(err => console.log(err));
+        },
+        editItem(data, k)
+        {
+            try{
+                axios.get('/merch/setup/supplier/'+data.sup_id+'/edit')
+                .then(response => {
+                        if(response.data.status === true){
+                            this.fields.index = k;
+                            this.fields= {
+                                id: response.data.supplier.id,
+                                cnt_id:parseInt(response.data.supplier.cnt_id),
+                                sup_name:response.data.supplier.sup_name,
+                                sup_email:response.data.supplier.sup_email,
+                                sup_address:response.data.supplier.sup_address,
+                                sup_type:response.data.supplier.sup_type,
+                                tenor_day:response.data.supplier.tenor_day,
+                                phone:response.data.supplier.phone,
+                                mobile:response.data.supplier.mobile,
+                                tin:response.data.supplier.tin,
+                                trade:response.data.supplier.trade,
+                                bin:response.data.supplier.bin,
+                                vat:response.data.supplier.vat,
+                                website:response.data.supplier.website,
+                                owner_name:response.data.supplier.owner_name,
+                                owner_nid:response.data.supplier.owner_nid,
+                                owner_contact:response.data.supplier.owner_contact,
+                                
+                                payment_term: response.data.supplier_payment_term.length > 0 ? response.data.supplier_payment_term : [{id:'',term:'', percentage:'', days:'', type:''}],
+                                supllier_address: response.data.supplier_address.length > 0 ? response.data.supplier_address : [{id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country:'',address:''}],
+                                supllier_contact_person: response.data.supplier_contact.length > 0 ? response.data.supplier_contact : [{scp_id:'',sup_id:'',scp_details:''}],
+                                supllier_bank_account: response.data.supplier_bank.id ? response.data.supplier_bank : {id:'',mr_supplier_id:'',account_name:'',account_no:'',swift_code:'',bank_name:'',branch:'',currency_id:''},
+                                supplier_item:response.data.supplier_item,
+                            };
+
+                            this.supplier_photo= "";
+                            this.bank_guarantee= "";
+                            this.step1=true;
+                            this.step2=false;
+                            this.step3=false;
+                            this.step4=false;
+                            this.step5=false;
+                            this.modalType = 'Edit';
+                            this.modalTitle = `Edit ${this.fields.sup_name}`;
+                            this.supplierModal = true;
+                        }else{
+                            $.notify(response.data.message, 'error');
+                        }
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        update()
+        {
+            
+            const config = {
+                headers: {
+                'content-type': 'multipart/form-data',
+                }
+            }
+            let formData = new FormData();
+            formData.append('supplier_photo', this.supplier_photo);
+            // formData.append('authorization_letter', this.authorization_letter);
+            formData.append('bank_guarantee', this.bank_guarantee);
+            formData.append('supplier_info',JSON.stringify(this.fields));
+            formData.append('step',JSON.stringify({
+                step1:this.step1,
+                step2:this.step2,
+                step3:this.step3,
+                step4:this.step4,
+                step5:this.step5
+            }));
+
+            this.errors = {};
+            
+            axios.post("/merch/setup/supplier-update",formData, config)
+                   .then((response) => {
+                       if(response.data.status === true)
+                       {
 
                        }else{
                         this.errors = response.data.errors;
@@ -1183,6 +1287,32 @@ export default {
                        }
                    })
                    .catch(err => console.log(err));
+        },
+        viewItem(data)
+        {
+
+        },
+        deleteItem(data, k)
+        {
+            this.dialogDelete = true
+            this.fields.id = data.id;
+            this.fields.sup_name = data.sup_name;
+            this.fields.index = k;
+        },
+        deleteConfirm(){
+            try{
+                axios.delete('/merch/setup/supplier/delete/'+this.fields.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            var k = this.fields.index;
+                            this.filteredData.splice(k, 1);
+                            this.dialogDelete = false;
+                        }
+                        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                    })
+            } catch (e){
+                console.log(e)
+            }
         },
         nextStep(step)
         {

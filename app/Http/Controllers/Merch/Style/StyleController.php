@@ -2649,12 +2649,12 @@ class StyleController extends Controller
 
             $other_cost = BomOtherCosting::where('mr_style_stl_id', $stylebom_id)->first();
             // dd($other_cost);exit;
-            $orders = DB::table('mr_order_entry')
-                ->leftJoin('mr_buyer', 'mr_order_entry.mr_buyer_b_id', '=', 'mr_buyer.b_id')
-                ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
-                ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
-                ->where('mr_style_stl_id', $stylebom_id)
-                ->get();
+            // $orders = DB::table('mr_order_entry')
+            //     ->leftJoin('mr_buyer', 'mr_order_entry.mr_buyer_b_id', '=', 'mr_buyer.b_id')
+            //     ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
+            //     ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
+            //     ->where('mr_style_stl_id', $stylebom_id)
+            //     ->get();
             // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
             $styleImages = [];
@@ -2691,7 +2691,7 @@ class StyleController extends Controller
                 "styleCatMcatFinishing",
                 "other_cost",
                 "special_operations",
-                "orders",
+                // "orders",
                 'style_steps',
                 'uploaded_techpack',
                 'costing_history'

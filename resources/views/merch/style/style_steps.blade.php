@@ -1,3 +1,4 @@
+@push("css")
 <style type="text/css">
     .steps-div{
         padding-bottom: 0px;
@@ -31,6 +32,7 @@
 
     }
 </style>
+@endpush
 <div class="steps-div">
     <ul class="steps" style="margin-left: 0">
     <?php

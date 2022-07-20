@@ -148,6 +148,9 @@ input::placeholder, ::placeholder{
 .f-9{
     font-size: 9px;
 }
+.f-25{
+    font-size: 25px !important;
+}
 p.f-9 span, p.f-9 span font{
     font-size: 9px;
 }
@@ -602,6 +605,12 @@ table.table-head th {
 }
 .text-red{
     color: red !important;
+}
+.text-green{
+    color: green !important;
+}
+.text-yellow{
+    color: #e08745 !important;
 }
 .progress{
     height: 2rem;

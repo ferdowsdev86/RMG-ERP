@@ -12,11 +12,11 @@
     #example th:nth-child(2) input{
       width: 80px !important;
     }
-    #example th:nth-child(3) select{
-      width: 120px !important;
-    }
-    #example th:nth-child(4) select{
+    #example th:nth-child(4) input{
       width: 100% !important;
+    }
+    #example th:nth-child(3) select{
+      width: 55px !important;
     }
     #example th:nth-child(5) input{
       width: 100% !important;
@@ -68,9 +68,9 @@
 @endpush
 @php
   $unitList = unit_by_id();
-  $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');
+  $unitList = collect($unitList)->pluck('hr_unit_short_name', 'hr_unit_id');
   $buyerList  = buyer_by_id();
-  $buyerList = collect($buyerList)->pluck('b_name', 'b_id');
+  $buyerList = collect($buyerList)->pluck('b_shortname', 'b_id');
 @endphp
 <div class="main-content">
     <div class="main-content-inner">
@@ -109,6 +109,7 @@
                                     <th width="10%">Qty.</th>
                                     <th width="10%">Value</th>
                                     <th width="10%">Ex-fty</th>
+                                    <th width="10%">PO</th>
                                     <th width="8%">Action</th>
                                 </tr>
                             </thead>
@@ -262,6 +263,7 @@ $(document).ready(function(){
             { data: 'po_qty', name: 'po_qty' },
             { data: 'country_fob', name: 'country_fob' },
             { data: 'po_ex_fty', name: 'po_ex_fty' },
+            { data: 'po_status', name: 'po_status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
 

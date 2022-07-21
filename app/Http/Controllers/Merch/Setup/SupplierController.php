@@ -1031,15 +1031,18 @@ class SupplierController extends Controller
             if($step->step4 == true || $step->step5 == true)
             {
                 $bank = SupplierBankAccount::find($collection['supllier_bank_account']->id);
-                $bank_guarantee = $bank->bank_guarantee;
-                if ($request->hasFile("bank_guarantee")) {
-                    $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'supplier-bank-guarantee/');
+                if($bank){
+                    $bank_guarantee = $bank->bank_guarantee;
+                    if ($request->hasFile("bank_guarantee")) {
+                        $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'supplier-bank-guarantee/');
+                    }
+                    $bank->update(collect($collection['supllier_bank_account'])->merge([
+                        'updated_by'=>auth()->user()->id,
+                        'updated_at' => date('Y-m-d H:i:s'),
+                        'bank_guarantee'=>$bank_guarantee
+                    ])->all());
                 }
-                $bank->update(collect($collection['supllier_bank_account'])->merge([
-                    'updated_by'=>auth()->user()->id,
-                    'updated_at' => date('Y-m-d H:i:s'),
-                    'bank_guarantee'=>$bank_guarantee
-                ])->all());
+               
             }
             if($step->step5 == true)
             {

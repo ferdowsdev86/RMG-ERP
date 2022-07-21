@@ -8,4 +8,6 @@ class BuyerContact extends Model
 {
     protected $table= 'mr_buyer_contact';
     public $timestamps= false;
+
+    protected $guarded = [];
 }

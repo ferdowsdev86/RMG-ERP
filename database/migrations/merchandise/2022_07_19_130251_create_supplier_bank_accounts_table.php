@@ -20,9 +20,8 @@ class CreateSupplierBankAccountsTable extends Migration
                 $table->unsignedBigInteger('mr_supplier_id');
                 $table->string('account_name');
                 $table->string('account_no');
-                $table->string('swift_code');
-                $table->string('bank_name');
-                $table->string('branch');
+                $table->unsignedBigInteger('bank_id');
+                $table->unsignedBigInteger('bank_branch_id')->nullable();
                 $table->unsignedBigInteger('currency_id')->nullable();
                 $table->string('bank_guarantee')->nullable();
                 $table->unsignedBigInteger('created_by')->nullable();

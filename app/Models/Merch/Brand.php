@@ -8,6 +8,12 @@ class Brand extends Model
 {
     protected $table= 'mr_brand';
     public $timestamps= false;
+    /**
+     * The attributes that aren't mass assignable.
+     *
+     * @var array
+     */
+    protected $guarded = [];
 
     public static function getBuyerWiseBrand($buyer)
     {

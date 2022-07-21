@@ -20,6 +20,12 @@ class Buyer extends BaseModel
     public $timestamps= false;
     protected $primaryKey = 'b_id';
 
+    /**
+     * The attributes that aren't mass assignable.
+     *
+     * @var array
+     */
+    protected $guarded = [];
     // All Buyer list
     public static function getBuyerList()
     {

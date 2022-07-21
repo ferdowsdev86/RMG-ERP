@@ -717,6 +717,11 @@ class SupplierController extends Controller
         $data['payment_terms'] = PaymentTerm::where('status',1)->get();
         $data['items'] = DB::table("mr_material_category")->get();
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
+        $banks = DB::table('bank')->select('id','bank_name')->get();
+        $data['banks'] = collect($banks)->map(function($q){
+            $q->branches = collect(DB::table('bank_branch')->select('id','bank_id','branch_name')->where('bank_id',$q->id)->get())->all();
+            return $q;
+        });
         return view('merch.setup.supplier', compact('data'));
     }
 
@@ -726,25 +731,7 @@ class SupplierController extends Controller
         $data['status'] = false;
         $collection = collect(json_decode($request->supplier_info));
         $step = json_decode($request->step);
-        // dd($collection);
-        // $validation = $this->input_validation($collection->all(),$step);
-        // $validator = Validator::make($collection->all(),$validation['rules'],$validation['messages']);
-        // if ($validator->fails()) {
-        //     $data["errors"] = $validator->errors();
-        //     $data['message'] = "Validation Errors";
-        //     return response()->json($data);
-        // }
-        // dd(collect($request->supllier_bank_account)->first()->merge([
-        //     'mr_supplier_id' => $supplier->id,
-        //     'created_by'=>auth()->user()->id,
-        //     'created_at' => date('Y-m-d H:i:s')
-        // ])->all());
-        // dd(collect($collection['supllier_bank_account'])->merge([
-        //     'mr_supplier_id' => 1,
-        //     'created_by'=>auth()->user()->id,
-        //     'created_at' => date('Y-m-d H:i:s')
-        // ])->all());
-        // dd($collection);
+
         DB::beginTransaction();
         try {
             $unit_id = DB::table('users')
@@ -791,7 +778,7 @@ class SupplierController extends Controller
                 $address = [];
                 foreach ($collection['supllier_address'] as $key => $value) {
            
-                    if(!empty($value->type) && !empty($value->road) && !empty($value->city) && !empty($value->zip) && !empty($value->country))
+                    if(!empty($value->type) && !empty($value->address) && !empty($value->city) && !empty($value->zip) && !empty($value->country_id))
                     {
                         $address[] = [
                             'mr_supplier_id' => $supplier->id,
@@ -800,7 +787,7 @@ class SupplierController extends Controller
                             'village' => $value->village,
                             'city' => $value->city,
                             'zip' => $value->zip,
-                            'country' => $value->type,
+                            'country_id' => $value->country_id,
                             'address' => $value->address,
                             'created_by'=>auth()->user()->id,
                             'created_at' => date('Y-m-d H:i:s')
@@ -889,27 +876,217 @@ class SupplierController extends Controller
             $supplier_item = SupplierItemType::where('mr_supplier_sup_id',$supplier)->get();
             $data['supplier'] = DB::table('mr_supplier')->selectRaw('sup_id AS id,
             cnt_id,sup_name,sup_email,sup_address,sup_type,tenor_day,phone,
-            mobile,tin,trade,bin,vat,website,owner_name,owner_nid,owner_contact')->where('sup_id',$supplier)->first();
-            $data['supplier_address'] = SupplierAddress::selectRaw('id, mr_supplier_id,  `type`, road, village, city, zip, country,address')->where('mr_supplier_id',$supplier)->get();
+            mobile,tin,trade,bin,vat,website,owner_name,owner_nid,owner_contact,terms_conditions')->where('sup_id',$supplier)->first();
+            $data['supplier_address'] = collect(SupplierAddress::selectRaw('id, mr_supplier_id,  type, road, village, city, zip, country_id,address')
+            ->where('mr_supplier_id',$supplier)->get())->map(function($q){
+                $q->country_id = (int) $q->country_id;
+                return $q;
+            });
             $data['supplier_contact'] = SupplierContact::where('sup_id',$supplier)->get();
             $data['supplier_bank'] = SupplierBankAccount::where('mr_supplier_id',$supplier)->first();
             $data['supplier_item'] = !$supplier_item->isEmpty() ? collect($supplier_item)->pluck('mcat_id')->all() : [];
-            $data['supplier_payment_term'] = SupplierPaymentTerm::select('mr_supplier_id', 'payment_term_id as term', 'payment_percent as percentage', 'day_duration as days', 'type')->where('mr_supplier_id',$supplier)->get();
+            $data['supplier_payment_term'] = collect(SupplierPaymentTerm::select('mr_supplier_id', 'payment_term_id as term', 'payment_percent as percentage', 
+            'day_duration as days', 'type')->where('mr_supplier_id',$supplier)->get())->map(function($q){
+                $q->type = (int) $q->type;
+                return $q;
+            });
             $data['status'] = true;
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
         
-        // dd($data
-        // //,$supplierData,$supplier_payment_term,$supplier_address,$supplier_contact,$supplier_bank,$supplier_item
-        // );
         return response()->json($data);
         
     }
 
     public function update(Request $request)
     {
-        
+        $data['status'] = false;
+        $collection = collect(json_decode($request->supplier_info));
+        $step = json_decode($request->step);
+        DB::beginTransaction();
+        try {
+            
+            $supplier = Supplier::where('sup_id',$collection['id'])->first();
+            $supplier_data = $collection->except(['id','payment_term','supllier_address',
+            'supllier_contact_person','supllier_bank_account','supplier_item','index']);
+
+            if ($request->hasFile("supplier_photo")) {
+                $owner_photo = $this->upload_file($request->file('supplier_photo'), 'supplier-photo/');
+                $supplier_data = collect($supplier_data)->merge(['owner_photo'=>$owner_photo]);
+            }
+            $supplier->update($supplier_data->all());
+
+            if($collection['payment_term'])
+            {
+                $old_payment_terms = collect(SupplierPaymentTerm::where('mr_supplier_id',$supplier->sup_id)->pluck('id'))->all();
+                $new_payment_terms    = collect($collection['payment_term'])->pluck('id')->all();
+                $remove_payment_terms = array_diff($old_payment_terms,$new_payment_terms);
+              
+                foreach ($collection['payment_term'] as $key => $value) {
+
+                    if(!empty($value->id))
+                    {
+                        SupplierPaymentTerm::findOrFail($value->id)->update([
+                            'mr_supplier_id' => $supplier->sup_id,
+                            'type' => $value->type,
+                            'payment_term_id' => $value->term, 
+                            'payment_percent' => $value->percentage, 
+                            'day_duration' => $value->days,
+                            'updated_by'=>auth()->user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                    }else{
+                        if(!empty($value->term) && !empty($value->percentage) && !empty($value->days) && !empty($value->type))
+                        {
+                            
+                            SupplierPaymentTerm::create([
+                                'mr_supplier_id' => $supplier->sup_id,
+                                'type' => $value->type,
+                                'payment_term_id' => $value->term, 
+                                'payment_percent' => $value->percentage, 
+                                'day_duration' => $value->days,
+                                'created_by'=>auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
+                        }
+                    }
+           
+
+                }
+
+                if(!empty($remove_payment_terms) && count($remove_payment_terms) > 0)
+                {
+                    SupplierPaymentTerm::whereIn('id',$remove_payment_terms)->delete();
+                }
+            }
+
+            if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true)
+            {
+                $old_supllier_address = collect(SupplierAddress::where('mr_supplier_id',$supplier->sup_id)->pluck('id'))->all();
+                $new_supllier_address    = collect($collection['supllier_address'])->pluck('id')->all();
+                $remove_supllier_address = array_diff($old_supllier_address,$new_supllier_address);
+                $address = [];
+                foreach ($collection['supllier_address'] as $key => $value) {
+                    if(!empty($value->id))
+                    {
+                        SupplierAddress::find($value->id)->update([
+                            'type' => $value->type,
+                            'road' => $value->road,
+                            'village' => $value->village,
+                            'city' => $value->city,
+                            'zip' => $value->zip,
+                            'country_id' => $value->country_id,
+                            'address' => $value->address,
+                            'updated_by'=>auth()->user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                    }else{
+                        if(!empty($value->type) && !empty($value->address) && !empty($value->city) && !empty($value->zip) && !empty($value->country_id))
+                        {
+                            SupplierAddress::create([
+                                'mr_supplier_id' => $supplier->sup_id,
+                                'type' => $value->type,
+                                'road' => $value->road,
+                                'village' => $value->village,
+                                'city' => $value->city,
+                                'zip' => $value->zip,
+                                'country_id' => $value->country_id,
+                                'address' => $value->address,
+                                'created_by'=>auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
+                        }
+                    }
+                    
+                }
+                if(!empty($remove_supllier_address) && count($remove_supllier_address) > 0)
+                {
+                    SupplierAddress::whereIn('id',$remove_supllier_address)->delete();
+                }
+            }
+            
+            if($step->step3 == true || $step->step4 == true || $step->step5 == true)
+            {
+                $old_contact_person = collect(SupplierContact::where('sup_id',$supplier->sup_id)->pluck('scp_id'))->all();
+                $new_contact_person    = collect($collection['supllier_contact_person'])->pluck('scp_id')->all();
+                $remove_contact_person = array_diff($old_contact_person,$new_contact_person);
+                $contact_person = [];
+                foreach ($collection['supllier_contact_person'] as $key => $value) {
+                    if(!empty($value->scp_id))
+                    {
+                        SupplierContact::where('scp_id',$value->scp_id)->update(['scp_details' => $value->scp_details]);
+                    }else{
+                        SupplierContact::create([
+                            'sup_id' => $supplier->sup_id,
+                            'scp_details' => $value->scp_details,
+                        ]);
+                    }
+                }
+                if(!empty($remove_contact_person) && count($remove_contact_person) > 0)
+                {
+                    SupplierContact::whereIn('scp_id',$remove_contact_person)->delete();
+                }
+            }
+            if($step->step4 == true || $step->step5 == true)
+            {
+                $bank = SupplierBankAccount::find($collection['supllier_bank_account']->id);
+                $bank_guarantee = $bank->bank_guarantee;
+                if ($request->hasFile("bank_guarantee")) {
+                    $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'supplier-bank-guarantee/');
+                }
+                $bank->update(collect($collection['supllier_bank_account'])->merge([
+                    'updated_by'=>auth()->user()->id,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                    'bank_guarantee'=>$bank_guarantee
+                ])->all());
+            }
+            if($step->step5 == true)
+            {
+                $old_item = collect( SupplierItemType::where('mr_supplier_sup_id',$supplier->sup_id)
+                ->pluck('mcat_id'))->all();
+                $new_item    = $collection['supplier_item'];
+                $remove_item = array_diff($old_item,$new_item);
+                // dd($old_item,$new_item,$remove_item,$collection['supplier_item']);
+                foreach ($collection['supplier_item'] as $key => $value) {
+                    if($value)
+                    {
+                        $value_data = SupplierItemType::where([
+                            'mr_supplier_sup_id' => $supplier->sup_id,
+                            'mcat_id' => $value,
+                        ])->exists();
+                        if(!$value_data)
+                        {
+                            SupplierItemType::create([
+                                'mr_supplier_sup_id' => $supplier->sup_id,
+                                'mcat_id' => $value,
+                            ]);
+                        }
+                    }
+                }
+                if(!empty($remove_item) && count($remove_item) > 0)
+                {
+                    SupplierItemType::where('mr_supplier_sup_id',$supplier->sup_id)->whereIn('mcat_id',$remove_item)->delete();
+                }
+            }
+            
+            $data['value'] = DB::table('mr_supplier AS s')
+            ->select(
+                's.*',
+                'c.cnt_name')
+            ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id')
+            ->where('sup_id',$supplier->sup_id)
+            ->first();
+            $data['status'] = true;
+            $data['message'] = "Supplier Data Has Been Saved Successfully";
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
     }
 
     private function input_validation($input,$step)

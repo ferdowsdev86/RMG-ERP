@@ -472,7 +472,6 @@ class ChalanController extends Controller
             'transport_doc_no' => 'required',
             'transport_doc_date' => 'required',
             'package' => 'required',
-            // 'ilc_nbr' => 'required|unique:mysql_commercial.mbmcomm.import_master,btb_master_id,'.$this->ilc_nbr,,
             'ship_mode' => 'required',
             'ship_co' => 'required'
         ]);
@@ -489,8 +488,6 @@ class ChalanController extends Controller
         try{
             $import_master_id = $request->import_master_id;
             DB::table('mbmcomm.import_master')->update([
-                // 'imp_code' => $request->import_code,
-                // 'btb_master_id' => $request->ilc_nbr,
                 'country_id' => $request->country,
                 'port_id' => $request->port,
                 'ship_company_id' => $request->ship_co,
@@ -516,39 +513,37 @@ class ChalanController extends Controller
                 'voyage_vessel_no' => $request->voyage_no,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->mother_vessel1,
-                // 'created_by' => auth()->user()->id,
 
             ]);
-            // dd($import_master_id,$request->all());
-            // if($import_master_id){
-                DB::table('mbmcomm.import_child')->where('import_id',$import_master_id)->delete();
-                $import_child=[];
-                foreach($request->pi as $pi){
-                    $import_child[]=[
-                        'import_id' => $import_master_id,
-                        'inv_no' => $pi['inv_no']??null,
-                        'inv_date' => $pi['inv_date']??null,
-                        'shipped_qty' => $pi['f_qty']??null,
-                        'value' => $pi['value']??null,
-                        'pi_unit_price' => $pi['u_price']??null,
-                        'pi_no' => $pi['pi_no']??null,
-                        'created_by' => auth()->user()->id,
-                    ];
 
-                }
-                DB::table('mbmcomm.import_child')->insert($import_child);
+            DB::table('mbmcomm.import_child')->where('import_id',$import_master_id)->delete();
+            $import_child=[];
+            foreach($request->pi as $pi){
+                $import_child[]=[
+                    'import_id' => $import_master_id,
+                    'inv_no' => $pi['inv_no']??null,
+                    'inv_date' => $pi['inv_date']??null,
+                    'shipped_qty' => $pi['f_qty']??null,
+                    'value' => $pi['value']??null,
+                    'pi_unit_price' => $pi['u_price']??null,
+                    'pi_no' => $pi['pi_no']??null,
+                    'created_by' => auth()->user()->id,
+                ];
 
-                DB::table('mbmcomm.import_child_container')->where('import_id',$import_master_id)->delete();
-                $import_child_container=[];
-                foreach($request->container as $container){
-                    $import_child_container[]=[
-                        'import_id' => $import_master_id,
-                        'name' => $container['container_name']??null,
-                        'size' => $container['container_size']??null,
-                    ];
-                }
-                DB::table('mbmcomm.import_child_container')->insert($import_child_container);
-            // }
+            }
+            DB::table('mbmcomm.import_child')->insert($import_child);
+
+            DB::table('mbmcomm.import_child_container')->where('import_id',$import_master_id)->delete();
+            $import_child_container=[];
+            foreach($request->container as $container){
+                $import_child_container[]=[
+                    'import_id' => $import_master_id,
+                    'name' => $container['container_name']??null,
+                    'size' => $container['container_size']??null,
+                ];
+            }
+            DB::table('mbmcomm.import_child_container')->insert($import_child_container);
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Consignment Update';

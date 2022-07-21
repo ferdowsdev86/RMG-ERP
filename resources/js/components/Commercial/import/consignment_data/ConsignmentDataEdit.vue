@@ -10,21 +10,6 @@
                 <div class="col-sm-5">
                     <div class="row">
                         <div class="col-6 pr-1">
-                            <!-- <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <v-select
-                                    class="select-data"
-                                    v-model="inputField.ilc_nbr"
-                                    :options="resultData.btb_list"
-                                    label="lc_number"
-                                    :reduce="(lc_number) => lc_number.id"
-                                    @input="setIlcWiseBtbInfo"
-                                    placeholder="Choose ILC Nbr..."
-                                ></v-select>
-
-                                <label for="ilc_nbr"> ILC Nbr </label>
-                            </div> -->
                             <div
                                 class="form-group has-required has-float-label"
                             >

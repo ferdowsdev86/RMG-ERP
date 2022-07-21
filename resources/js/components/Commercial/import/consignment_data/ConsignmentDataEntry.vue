@@ -935,6 +935,33 @@ export default {
             total_inputed_qty: 0,
             inputField: {
                 import_code: "",
+                f_uom: "",
+                f_currency: "",
+                acc_uom: "",
+                acc_currency: "",
+
+                ilc_nbr: "",
+                country: "",
+                port: "",
+                ship_mode: "",
+                ship_co: "",
+                freight: "",
+                doc_type: "",
+                mother_vessel1: "",
+                mother_vessel: "",
+                rcv_date: "",
+                transport_doc_no: "",
+                transport_doc_ref: "",
+                transport_doc_date: "",
+                weight: "",
+                cbm: "",
+                package: "",
+                voyage_no: "",
+                fab_qty: "",
+                f_value: "",
+                acc_qty: "",
+                acc_value: "",
+                fcl: "",
                 pi: [],
                 container: [],
             },
@@ -1151,6 +1178,7 @@ export default {
                 });
         },
         getCountryWisePortData() {
+            this.inputField.port = "";
             if (this.inputField.country) {
                 axios
                     .get(
@@ -1182,7 +1210,13 @@ export default {
             this.inputField.bank = "";
             this.inputField.total_amend_amount = "";
             this.inputField.fab_qty = "";
+            this.inputField.f_uom = "";
+            this.inputField.f_value = "";
+            this.inputField.f_currency = "";
             this.inputField.acc_qty = "";
+            this.inputField.acc_uom = "";
+            this.inputField.acc_value = "";
+            this.inputField.acc_currency = "";
             this.totalQtyCheck = false;
             this.total_inputed_qty = 0;
             this.totalPiInputedQtyCheck = false;

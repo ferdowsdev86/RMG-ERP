@@ -1431,9 +1431,15 @@ class BuyerController extends BaseController
             $buyer_size_group = DB::table("mr_product_size_group")->select(
                 'id','size_grp_product_type as product_type','size_grp_gender as gender','size_grp_name as size_group','b_id'
             )->where('b_id',$buyer)->first();
-            $buyer_size_group->size_list = collect(DB::table("mr_product_size")->where("mr_product_size_group_id",$buyer_size_group->id)
-            ->pluck('mr_product_pallete_name'))->all();
-            $data['buyer_size_group'] = $buyer_size_group;
+            if($buyer_size_group)
+            {$buyer_size_group->size_list = collect(DB::table("mr_product_size")->where("mr_product_size_group_id",$buyer_size_group->id)
+                ->pluck('mr_product_pallete_name'))->all();
+                $data['buyer_size_group'] = $buyer_size_group;
+
+            }else{
+                $data['buyer_size_group'] = "";
+            }
+            
             // dd($data['buyer_size_group']);
             $data['status'] = true;
         } catch (\Throwable $th) {

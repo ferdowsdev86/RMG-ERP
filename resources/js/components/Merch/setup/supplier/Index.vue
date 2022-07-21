@@ -1164,6 +1164,7 @@ export default {
             this.step5=false;
             this.modalType = 'Add';
             this.modalTitle = `Add New Supplier`;
+             this.errors = {};
         },
 
         branchList(){
@@ -1258,6 +1259,7 @@ export default {
         },
         editItem(data, k)
         {
+             this.errors = {};
             try{
                 axios.get('/merch/setup/supplier/'+data.sup_id+'/edit')
                 .then(response => {
@@ -1419,8 +1421,6 @@ export default {
                 if(this.fields.sup_name && this.fields.trade && this.fields.tenor_day && this.fields.sup_type && this.fields.cnt_id && this.fields.terms_conditions){
                     this.step1=false;
                     this.step2=true;
-                }else{
-                    alert();
                 }
             }
             if(step === 3)

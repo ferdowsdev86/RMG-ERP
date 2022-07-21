@@ -779,10 +779,10 @@ class SalesContractController extends Controller
             $valeus['subject_id'] = $id;
             $valeus['subject_type'] = 'sales_contract';
             $fileName = MrFile::files($valeus);
-        $amendData = collect($amend)->map(function($q, $k)use($sales_order){
-            $q->details = $sales_order[$q->id]??[];
-            return $q;
-        });
+            $amendData = collect($amend)->map(function($q, $k)use($sales_order){
+                $q->details = $sales_order[$q->id]??[];
+                return $q;
+            });
 
         return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value','fileName'));
     }
@@ -790,6 +790,7 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
+         dd($request->all());
         $validator = Validator::make($request->all(), [
             'total_contract_qty' => 'required|max:45',
             'total_contract_value' => 'required|max:45',

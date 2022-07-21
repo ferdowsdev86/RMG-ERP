@@ -33,9 +33,7 @@
             </div>
           </div>
           <div class="col-4">
-            
             <div class="form-group has-required has-float-label">
-                
               <v-select
                 v-model="fields.file_id"
                 :options="files"
@@ -43,7 +41,6 @@
                 :reduce="(files) => files.file_no"
                 placeholder="Select File"
               >
-                
               </v-select>
               <label for="file"> File </label>
             </div>
@@ -62,26 +59,60 @@
             </div>
           </div>
           <div class="col-md-4">
-            <div class="form-group">
-              <button
-                type="button"
-                class="btn btn-outline-success btn-md"
-                @click="searchItem()"
-                style="width: 100%; border-radius: 5px"
+            <div class="row">
+              <div class="col-8" style="padding-bottom: 0px !important">
+                <div class="form-group" style="margin-bottom: 0px !important">
+                  <button
+                    type="button"
+                    class="btn btn-outline-success btn-md"
+                    @click="searchItem()"
+                    style="width: 100%; border-radius: 5px"
+                  >
+                    <i class="fa fa-refresh"></i> Search
+                  </button>
+                </div>
+              </div>
+              <div
+                class="col-4"
+                style="
+                  padding-bottom: 0px !important;
+                  margin-top: 7px !important;
+                "
               >
-                <i class="fa fa-refresh"></i> Search
-              </button>
+                <div
+                  class="
+                    custom-control custom-checkbox custom-control-inline
+                    move-checkbox
+                  "
+                >
+                  <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    :id="'amend_checkBox'"
+                    v-model="fields.isAmend"
+                  />
+                  <label
+                    class="custom-control-label"
+                    style="padding-left: 15px"
+                    :for="'amend_checkBox'"
+                    >Amendment</label
+                  >
+                </div>
+              </div>
             </div>
-            <div class="form-group">
-              <!-- <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:100%;border-radius: 5px;">Add Order</button> -->
-              <button
-                type="button"
-                class="btn btn-primary btn-sm"
-                @click="save()"
-                style="width: 100%; border-radius: 5px"
-              >
-                Save
-              </button>
+            <div class="row">
+              <div class="col">
+                <div class="form-group">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    @click="save()"
+                    style="width: 100%; border-radius: 5px"
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -107,23 +138,24 @@
               <thead>
                 <tr>
                   <th style="vertical-align: middle" width="10%">PI No</th>
-                    <th style="vertical-align: middle" width="10%">Category</th>
-                    <th style="vertical-align: middle" width="10%">Item</th>
-                    <th style="vertical-align: middle" width="10%">Supplier</th>
-                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                    <th style="vertical-align: middle" width="10%">
-                      Unit Price
-                    </th>
-                    <th style="vertical-align: middle" width="10%">UOM</th>
-                    <th style="vertical-align: middle" width="10%">Value</th>
-                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
-                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
-                    
+                  <th style="vertical-align: middle" width="10%">Category</th>
+                  <th style="vertical-align: middle" width="10%">Item</th>
+                  <th style="vertical-align: middle" width="10%">Supplier</th>
+                  <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                  <th style="vertical-align: middle" width="10%">Unit Price</th>
+                  <th style="vertical-align: middle" width="10%">UOM</th>
+                  <th style="vertical-align: middle" width="10%">Value</th>
+                  <th style="vertical-align: middle" width="10%">
+                    Garment Qty
+                  </th>
+                  <th style="vertical-align: middle" width="10%">
+                    Delivery Date
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="(item, k) in fields.items" v-bind:key="k">
-                  <td>{{item.pi_no}}</td>
+                  <td>{{ item.pi_no }}</td>
                   <td>
                     {{ item.mcat_name }}
                   </td>
@@ -131,111 +163,109 @@
                   <td>{{ item.sup_name }}</td>
                   <td>{{ item.total_pi_qty }}</td>
                   <td>{{ item.pi_unit_price }}</td>
-                  <td>{{item.measurement_name}}</td>
+                  <td>{{ item.measurement_name }}</td>
                   <td>{{ item.total_pi_value }}</td>
-                  <td>{{item.booking_qty}}</td>
-                  <td>{{item.delivery_date}}</td>
+                  <td>{{ item.booking_qty }}</td>
+                  <td>{{ item.delivery_date }}</td>
                 </tr>
               </tbody>
               <tfoot>
-                    <th colspan="9"><b>Total :</b></th>
-                    <th>
-                        {{ calculateTotalQty(fields.items) }}
-                    </th>
-                    
-                </tfoot>
+                <th colspan="9"><b>Total :</b></th>
+                <th>
+                  {{ calculateTotalQty(fields.items) }}
+                </th>
+              </tfoot>
             </table>
           </div>
         </div>
-        
-        <br>
+
+        <br />
         <div class="row">
-        <div class="col form-horizontal">
-            
+          <div class="col form-horizontal">
             <div class="p-3">
-    
-                <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
-                
-                <li v-for="(item, k) in data.amend" class="nav-item" >
-                    <a data-toggle="tab" :data-amendment-no="item.amend_no" :data-amend_id="item.id"  class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" :href="'#tab_'+item.amend_no" :class="[
-                            item.amend_no == 0 ? 'active' : '',
-                        ]">
+              <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
+                <li v-for="(item, k) in data.amend" class="nav-item">
+                  <a
+                    data-toggle="tab"                    
+                    class="amend-active-tav nav-link"
+                    role="tab"
+                    @click="setAmendId(item)"
+                    aria-controls="home"
+                    aria-selected="true"
+                    :href="'#tab_' + item.amend_no"
+                    :class="[item.amend_no == 0 ? 'active' : '']"
+                  >
                     <i class="green ace-icon fa fa-list bigger-120"></i>
-                    Amend No: <span style="font-weight: 600">{{item.amend_no}}</span>
-                    </a>
-                    
+                    Amend No:
+                    <span style="font-weight: 600">{{ item.amend_no }}</span>
+                  </a>
                 </li>
-                
-                
-                </ul>
-            <hr>
-            <div class="tabbable">
-                
-                <div class="tab-content no-border" >
-                
-                
-                <div v-for="(pi, key) in data.amendData" :id="'tab_'+pi.amend_no" class="tab-pane" :class="[
-                            pi.amend_no == 0 ? ' in active' : '',
-                        ]">
+              </ul>
+              <hr />
+              <div class="tabbable">
+                <div class="tab-content no-border">
+                  <div
+                    v-for="(pi, key) in data.amendData"
+                    :id="'tab_' + pi.amend_no"
+                    class="tab-pane"
+                    :class="[pi.amend_no == 0 ? ' in active' : '']"
+                  >
                     <div class="col-sm-12 table-responsive p-0">
-                        <table class="table table-bordered table-striped">
-                            <thead>
-                                    <tr>
-                                    <th width="10%">PI</th>
-                                    <th width="10%">Category</th>
-                                    <th width="10%">Item</th>
-                                    <th width="10%">Supplier</th>
-                                    <th width="10%">PI Qty</th>
-                                    <th width="10%">Unit Price</th>
-                                    <th width="10%">UOM</th>
-                                    <th width="10%">Value</th>
-                                    <th width="10%">Garment Qty</th>
-                                    <th width="10%">Delivery Date</th>
-                                    </tr>
-                                </thead>
-                            <tbody>
-                            
-                                    
-                                    <tr v-for="(detailsData, detailsKey) in pi.details" class="edit_rows" >
-                                        <td width="10%">{{detailsData.pi_no}}</td>
-                                        <td width="10%">{{detailsData.mcat_name}}</td>
-                                        <td width="10%">{{detailsData.item_name}}</td>
-                                        <td width="10%">{{detailsData.sup_name}}</td>
-                                        <td width="10%">{{detailsData.total_pi_qty}}</td>
-                                        <td width="10%">{{detailsData.pi_unit_price}}</td>
-                                        <td width="10%">{{detailsData.measurement_name}}</td>
-                                        <td width="10%">{{detailsData.total_pi_value}}</td>
-                                        <td width="10%">{{detailsData.booking_qty}}</td>
-                                        <td width="10%">{{detailsData.delivery_date}}</td>
-                                        
-                                        
-                                    </tr>
+                      <table class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th width="10%">PI</th>
+                            <th width="10%">Category</th>
+                            <th width="10%">Item</th>
+                            <th width="10%">Supplier</th>
+                            <th width="10%">PI Qty</th>
+                            <th width="10%">Unit Price</th>
+                            <th width="10%">UOM</th>
+                            <th width="10%">Value</th>
+                            <th width="10%">Garment Qty</th>
+                            <th width="10%">Delivery Date</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            v-for="(detailsData, detailsKey) in pi.details"
+                            class="edit_rows"
+                          >
+                            <td width="10%">{{ detailsData.pi_no }}</td>
+                            <td width="10%">{{ detailsData.mcat_name }}</td>
+                            <td width="10%">{{ detailsData.item_name }}</td>
+                            <td width="10%">{{ detailsData.sup_name }}</td>
+                            <td width="10%">{{ detailsData.total_pi_qty }}</td>
+                            <td width="10%">{{ detailsData.pi_unit_price }}</td>
+                            <td width="10%">
+                              {{ detailsData.measurement_name }}
+                            </td>
+                            <td width="10%">
+                              {{ detailsData.total_pi_value }}
+                            </td>
+                            <td width="10%">{{ detailsData.booking_qty }}</td>
+                            <td width="10%">{{ detailsData.delivery_date }}</td>
+                          </tr>
+                        </tbody>
 
-                                    
-                                </tbody>
-                            
-
-                                <tfoot>
-                                    <th width="20%" align="right" colspan="9" ><b>Total :</b></th>
-                                    <th>
-                                        {{ calculateAmendQty(pi.details) }}
-                                    </th>
-                                    
-                                
-                                </tfoot>
-                            
-                        </table>
+                        <tfoot>
+                          <th width="20%" align="right" colspan="9">
+                            <b>Total :</b>
+                          </th>
+                          <th>
+                            {{ calculateAmendQty(pi.details) }}
+                          </th>
+                        </tfoot>
+                      </table>
                     </div>
-                </div>
-                
-                <!-- /#home -->
-                </div>
-            </div>
-            </div>
+                  </div>
 
+                  <!-- /#home -->
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        </div>
-                          
       </div>
       <!-- /.end panel body -->
     </div>
@@ -307,8 +337,12 @@
                     </th>
                     <th style="vertical-align: middle" width="10%">UOM</th>
                     <th style="vertical-align: middle" width="10%">Value</th>
-                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
-                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
+                    <th style="vertical-align: middle" width="10%">
+                      Garment Qty
+                    </th>
+                    <th style="vertical-align: middle" width="10%">
+                      Delivery Date
+                    </th>
                     <th style="vertical-align: middle" width="2%">
                       &nbsp; &nbsp;
                     </th>
@@ -316,18 +350,18 @@
                 </thead>
                 <tbody>
                   <tr v-for="(item, k) in piData" v-bind:key="k">
-                    <td>{{item.pi_no}}</td>
-                  <td>
-                    {{ item.mcat_name }}
-                  </td>
-                  <td>{{ item.item_name }}</td>
-                  <td>{{ item.sup_name }}</td>
-                  <td>{{ item.total_pi_qty }}</td>
-                  <td>{{ item.pi_unit_price }}</td>
-                  <td>{{item.measurement_name}}</td>
-                  <td>{{ item.total_pi_value }}</td>
-                  <td>{{item.booking_qty}}</td>
-                  <td>{{item.delivery_date}}</td>
+                    <td>{{ item.pi_no }}</td>
+                    <td>
+                      {{ item.mcat_name }}
+                    </td>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.sup_name }}</td>
+                    <td>{{ item.total_pi_qty }}</td>
+                    <td>{{ item.pi_unit_price }}</td>
+                    <td>{{ item.measurement_name }}</td>
+                    <td>{{ item.total_pi_value }}</td>
+                    <td>{{ item.booking_qty }}</td>
+                    <td>{{ item.delivery_date }}</td>
                     <td class="">
                       <div
                         class="
@@ -349,9 +383,7 @@
                       </div>
                     </td>
                   </tr>
-                  
                 </tbody>
-                
               </table>
             </div>
           </div>
@@ -387,15 +419,19 @@ export default {
     return {
       fields: {
         file_id: "",
+        ud_id: "",
         ud_no: "",
         remarks: "",
         ud_date: "",
+        ud_amend_id: "",
+        ud_amend_no: "",
         ud_amend_qty: 0,
         items: [],
+        isAmend: "",
       },
       checkedItems: [],
       piData: [],
-      files:[],
+      files: [],
       saveButton: false,
     };
   },
@@ -406,6 +442,8 @@ export default {
     this.fields.file_id = this.data.ud.cm_file_id;
     this.fields.remarks = this.data.ud.remarks;
     this.fields.ud_date = this.data.ud.ud_date;
+    this.fields.ud_id = this.data.ud.id;
+    // this.fields.ud_amend_id = this.data.ud.id;
     this.files = this.data.file_no;
     console.log(this.data)
   },
@@ -418,7 +456,7 @@ export default {
         .get(`/commercial/import/ud/get_pi_info/${this.fields.file_id}`)
         .then((response) => {
           this.piData = response.data;
-          console.log(this.piData);
+          // console.log(this.piData);
         })
         .catch((error) => {
           console.log(error);
@@ -436,21 +474,20 @@ export default {
     save() {
       try {
         axios
-          .post("/commercial/import/ud", this.fields)
+          .post("/commercial/import/ud/amendment", this.fields)
 
           .then((response) => {
-            //    console.log(response.data);
+            console.log(response.data);
             if (response.data.type === "success") {
               this.fields = {
                 file_id: "",
                 ud_no: "",
-                ud_amend_no: "",
                 checkedItems: [],
               };
               this.piData = [];
             }
 
-            // window.location.href = "/commercial/import/ud";
+            location.reload;
             $.notify(response.data.message, response.data.type);
           });
       } catch (e) {
@@ -458,24 +495,31 @@ export default {
         console.log(e);
       }
     },
-    calculateTotalQty: function (values) { 
-      var pi_qty =  values.reduce((acc, val) => {
+    calculateTotalQty: function (values) {
+      var pi_qty = values.reduce((acc, val) => {
         return acc + parseInt(val.total_pi_qty);
       }, 0);
       this.fields.ud_amend_qty = pi_qty;
-      return pi_qty;   
+      return pi_qty;
     },
-    calculateAmendQty: function (values) { 
-      var amend_qty =  values.reduce((acc, val) => {
+    calculateAmendQty: function (values) {
+      var amend_qty = values.reduce((acc, val) => {
         return acc + parseInt(val.total_pi_qty);
       }, 0);
+
+      return amend_qty;
+    },
+    setAmendId(item) {
       
-      return amend_qty;   
-    }
+        setInterval(() => {
+        this.fields.ud_amend_id = item.id;
+        this.fields.ud_amend_no = item.amend_no;
+      }, 500)
+
+    },
   },
 };
 </script>
 
 <style>
-
 </style>

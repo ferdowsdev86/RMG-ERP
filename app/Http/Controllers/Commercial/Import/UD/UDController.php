@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Commercial\Import\UD;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Commercial\UdMaster;
-use App\Models\Commercial\UdAmend;
-use App\Models\Commercial\UdChild;
 use App\Models\Commercial\CmFile;
-use DB, Validator, DataTables;
+use App\Models\Commercial\UdAmend;
+use App\Models\Commercial\UdMaster;
+use DB;
+use Illuminate\Http\Request;
+use Validator;
 
 class UDController extends Controller
 {
@@ -18,10 +18,10 @@ class UDController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {   
+    {
         // $cashIncentiveCountry = UdMaster::with(['country'])->orderBy('id', 'desc')->get();
         $data = UdMaster::with(['file'])->orderBy('id', 'desc')->get();
-        return view('commercial.import.ud.list',compact('data'));
+        return view('commercial.import.ud.list', compact('data'));
     }
 
     /**
@@ -32,7 +32,7 @@ class UDController extends Controller
     public function create()
     {
         $data['file_no'] = CmFile::get();
-        return view('commercial.import.ud.create',compact('data'));
+        return view('commercial.import.ud.create', compact('data'));
     }
 
     /**
@@ -44,15 +44,15 @@ class UDController extends Controller
     public function store(Request $request)
     {
         // dd($request->all());
-        $validator= Validator::make($request->all(),[
+        $validator = Validator::make($request->all(), [
             'ud_no' => 'required',
-            'ud_date' => 'required'
+            'ud_date' => 'required',
         ]);
 
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
                 $data['type'] = 'error';
-                $data['message']= $message;
+                $data['message'] = $message;
             }
             return response($data);
         }
@@ -66,27 +66,34 @@ class UDController extends Controller
             $ud->cm_file_id = $request->file_id;
             $ud->created_by = auth()->user()->id;
             $ud->save();
-            $last_id  = $ud->id;
+            $last_id = $ud->id;
 
             $amendId = UdAmend::insertGetId([
                 'amend_no' => 0,
                 'amend_date' => date('Y-m-d'),
                 'amend_qty' => $request->ud_amend_qty,
-                'ud_master_id' => $last_id
+                'ud_master_id' => $last_id,
+                'created_by' => auth()->user()->id,
             ]);
-            
-            if($ud->save()){
-                if(isset($request->items)){
-                    for($i = 0; $i < sizeof($request->items) ; $i++){
+
+            if ($ud->save()) {
+                if (isset($request->items)) {
+                    for ($i = 0; $i < sizeof($request->items); $i++) {
                         DB::table('mbmcomm.ud_child')->insert([
                             'ud_id' => $last_id,
                             'pi_id' => $request->items[$i]['pi_id'],
+                            'pi_details_id' => $request->items[$i]['pi_details_id'],
                             'item_id' => $request->items[$i]['item_id'],
                             'mcat_id' => $request->items[$i]['mcat_id'],
                             'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
-                            'ud_amend_id' => $amendId
-                            
-                        ]);                        
+                            'ud_amend_id' => $amendId,
+                            'created_by' => auth()->user()->id,
+
+                        ]);
+
+                        DB::table('cm_pi_details')
+                            ->where('id', $request->items[$i]['pi_details_id'])
+                            ->update(['cm_ud_status' => 1]);
                     }
                 }
 
@@ -94,7 +101,7 @@ class UDController extends Controller
             $this->logFileWrite("Ud Saved", $last_id);
             $data['id'] = $last_id;
             $data['type'] = 'success';
-            $data['message']= 'Successfully Created';
+            $data['message'] = 'Successfully Created';
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -150,54 +157,163 @@ class UDController extends Controller
     public function piInfo($file_id)
     {
         $pi_data = DB::table('cm_sales_contract_order as o')
-        ->join('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
-        ->join('mr_material_category as mc', 'pid.mr_cat_item_mcat_id','mc.mcat_id')
-        ->join('mr_cat_item as i','pid.mr_cat_item_id','=','i.id')
-        ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
-        ->join('uom as m','pid.uom','=','m.id')
-        ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
-        ->join('cm_bank as b','sc.lc_open_bank_id','=','b.id')
-        ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->where('sc.file_no_id',$file_id)
-        ->orderBy('mc.mcat_id')
-        ->select(
-            'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-        'pim.mr_supplier_sup_id','s.sup_name','i.id as item_id','i.item_name','pid.order_id','pid.booking_qty','pid.delivery_date','pid.pi_unit_price','pid.uom','m.measurement_name','mc.mcat_name','mc.mcat_id')
-        ->get();
+            ->join('cm_pi_details as pid', 'o.mr_order_entry_order_id', '=', 'pid.order_id')
+            ->join('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
+            ->join('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
+            ->join('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
+            ->join('uom as m', 'pid.uom', '=', 'm.id')
+            ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
+            ->join('cm_bank as b', 'sc.lc_open_bank_id', '=', 'b.id')
+            ->join('mr_supplier as s', 'pim.mr_supplier_sup_id', '=', 's.sup_id')
+            ->where('sc.file_no_id', $file_id)
+            ->where('pid.cm_ud_status', '!=', 1)
+            ->orderBy('mc.mcat_id')
+            ->select(
+                'pim.id as pi_id', 'pid.id as pi_details_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pim.total_pi_value', 'pim.total_pi_qty',
+                'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price', 'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id')
+            ->get();
+
         return response()->json($pi_data);
     }
 
     public function amendmentForm($id)
-    { 
-        $data['file_no'] = CmFile::get();       
+    {
+        $data['file_no'] = CmFile::get();
         $data['ud'] = UdMaster::where('id', $id)->first();
         $data['amend'] = UdAmend::where('ud_master_id', $id)
             ->get()->keyBy('id');
         $data['total_qty'] = collect($data['amend'])->sum('amend_qty');
-        
 
         $ud_child = DB::table('mbmcomm.ud_child AS uc')
             ->select([
-                'uc.*','pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-                'pim.mr_supplier_sup_id','s.sup_name','i.id as item_id','i.item_name','pid.order_id','pid.booking_qty','pid.delivery_date','pid.pi_unit_price','pid.uom','m.measurement_name','mc.mcat_name','mc.mcat_id'
+                'uc.*', 'pim.id as pi_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pim.total_pi_value', 'pim.total_pi_qty',
+                'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price', 'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id',
             ])
-            ->join('cm_pi_details as pid','uc.pi_id','=','pid.pi_id')
-            ->join('cm_pi_master as pim','uc.pi_id','=','pim.id')
-            ->join('uom as m','pid.uom','=','m.id')
-            ->join('mr_material_category as mc', 'uc.mcat_id','mc.mcat_id')
-            ->join('mr_cat_item as i','uc.item_id','=','i.id')
-            ->join('mr_supplier as s','uc.sup_id','=','s.sup_id')
-            ->where('uc.ud_id',$id)
+            ->join('cm_pi_details as pid', 'uc.pi_details_id', '=', 'pid.id')
+            ->join('cm_pi_master as pim', 'uc.pi_id', '=', 'pim.id')
+            ->join('uom as m', 'pid.uom', '=', 'm.id')
+            ->join('mr_material_category as mc', 'uc.mcat_id', 'mc.mcat_id')
+            ->join('mr_cat_item as i', 'uc.item_id', '=', 'i.id')
+            ->join('mr_supplier as s', 'uc.sup_id', '=', 's.sup_id')
+            ->where('uc.ud_id', $id)
             ->orderBy('uc.ud_amend_id', 'ASC')
             ->get()
             ->groupBy('ud_amend_id');
 
-        $data['amendData'] = collect($data['amend'])->map(function($q, $k)use($ud_child){
-            $q->details = $ud_child[$q->id]??[];
+        $data['amendData'] = collect($data['amend'])->map(function ($q, $k) use ($ud_child) {
+
+            $q->details = $ud_child[$q->id] ?? [];
             return $q;
         });
 
-        // dd($data);
-        return view('commercial.import.ud.amend',compact('data'));
+        return view('commercial.import.ud.amend', compact('data'));
+    }
+
+    public function amendmentStore(Request $request)
+    {
+        // dd($request->all());
+        $validator = Validator::make($request->all(), [
+            'file_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return back()
+                ->withInput()
+                ->with('error', "Incorrect Input!");
+        } else {
+            $data['type'] = 'error';
+            DB::beginTransaction();
+            try {
+
+                if (isset($request->isAmend) && $request->isAmend == true) {
+                    $previous_amend_no = UdAmend::where('ud_master_id', $request->ud_id)
+                        ->value(DB::raw('max(amend_no)'));
+                    $amend = new UdAmend();
+                    $amend->amend_no = $previous_amend_no + 1;
+                    $amend->amend_date = date('Y-m-d');
+                    $amend->amend_qty = $request->ud_amend_qty;
+                    $amend->ud_master_id = $request->ud_id;
+                    $amend->created_by = auth()->user()->id;
+
+                    $amend->save();
+                    // dd($amend->save());
+                    $last_id = $amend->id;
+                    if ($amend->save()) {
+                        if (isset($request->items)) {
+                            for ($i = 0; $i < sizeof($request->items); $i++) {
+                                DB::table('mbmcomm.ud_child')->insert([
+                                    'ud_id' => $request->ud_id,
+                                    'pi_id' => $request->items[$i]['pi_id'],
+                                    'pi_details_id' => $request->items[$i]['pi_details_id'],
+                                    'item_id' => $request->items[$i]['item_id'],
+                                    'mcat_id' => $request->items[$i]['mcat_id'],
+                                    'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
+                                    'ud_amend_id' => $last_id,
+                                    'created_by' => auth()->user()->id,
+
+                                ]);
+
+                                DB::table('cm_pi_details')
+                                    ->where('id', $request->items[$i]['pi_details_id'])
+                                    ->update(['cm_ud_status' => 1]);
+                            }
+                        }
+
+                    }
+
+                    $this->logFileWrite("Ud Amendment Saved", $last_id);
+                    $data['type'] = 'success';
+                    $data['message'] = 'Amendment Created'; //log entry
+
+                } else {
+                    $amend = UdAmend::findOrFail($request->ud_amend_id);
+                    $prev_amend_qty = $amend->amend_qty;
+                    $amend->amend_qty = $prev_amend_qty + $request->ud_amend_qty;
+                    $amend->updated_by = auth()->user()->id;
+                    $amend->save();
+                    if ($amend->save()) {
+                        
+                        if (isset($request->items)) {
+                            
+                            for ($i = 0; $i < sizeof($request->items); $i++) {
+                                DB::table('mbmcomm.ud_child')->insert([
+                                    'ud_id' => $request->ud_id,
+                                    'pi_id' => $request->items[$i]['pi_id'],
+                                    'pi_details_id' => $request->items[$i]['pi_details_id'],
+                                    'item_id' => $request->items[$i]['item_id'],
+                                    'mcat_id' => $request->items[$i]['mcat_id'],
+                                    'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
+                                    'ud_amend_id' => $request->ud_amend_id,
+                                    'created_by' => auth()->user()->id,
+
+                                ]);
+                                 
+                                
+                                DB::table('cm_pi_details')
+                                    ->where('id', $request->items[$i]['pi_details_id'])
+                                    ->update(['cm_ud_status' => 1]);
+                                
+                            }
+                           
+                        }
+
+                    }
+
+                    $this->logFileWrite("Ud Amendment Updated", $request->ud_amend_id);
+                    $data['type'] = 'success';
+                    $data['message'] = 'Ud Amendment Updated';
+                }
+
+                DB::commit();
+                return response($data);
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                $msg = $e->getMessage();
+                return back()
+                    ->with('error', $msg);
+            }
+
+        }
     }
 }

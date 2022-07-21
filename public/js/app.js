@@ -19419,17 +19419,53 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "CreateUD",
   data: function data() {
     return {
       fields: {
         file_id: "",
+        ud_id: "",
         ud_no: "",
         remarks: "",
         ud_date: "",
+        ud_amend_id: "",
+        ud_amend_no: "",
         ud_amend_qty: 0,
-        items: []
+        items: [],
+        isAmend: ""
       },
       checkedItems: [],
       piData: [],
@@ -19444,6 +19480,8 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.file_id = this.data.ud.cm_file_id;
     this.fields.remarks = this.data.ud.remarks;
     this.fields.ud_date = this.data.ud.ud_date;
+    this.fields.ud_id = this.data.ud.id; // this.fields.ud_amend_id = this.data.ud.id;
+
     this.files = this.data.file_no;
     console.log(this.data);
   },
@@ -19454,8 +19492,7 @@ __webpack_require__.r(__webpack_exports__);
 
       this.saveButton = false;
       axios.get("/commercial/import/ud/get_pi_info/".concat(this.fields.file_id)).then(function (response) {
-        _this.piData = response.data;
-        console.log(_this.piData);
+        _this.piData = response.data; // console.log(this.piData);
       })["catch"](function (error) {
         console.log(error);
         _this.errors = true;
@@ -19472,19 +19509,19 @@ __webpack_require__.r(__webpack_exports__);
       var _this2 = this;
 
       try {
-        axios.post("/commercial/import/ud", this.fields).then(function (response) {
-          //    console.log(response.data);
+        axios.post("/commercial/import/ud/amendment", this.fields).then(function (response) {
+          console.log(response.data);
+
           if (response.data.type === "success") {
             _this2.fields = {
               file_id: "",
               ud_no: "",
-              ud_amend_no: "",
               checkedItems: []
             };
             _this2.piData = [];
-          } // window.location.href = "/commercial/import/ud";
+          }
 
-
+          location.reload;
           $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
@@ -19504,6 +19541,14 @@ __webpack_require__.r(__webpack_exports__);
         return acc + parseInt(val.total_pi_qty);
       }, 0);
       return amend_qty;
+    },
+    setAmendId: function setAmendId(item) {
+      var _this3 = this;
+
+      setInterval(function () {
+        _this3.fields.ud_amend_id = item.id;
+        _this3.fields.ud_amend_no = item.amend_no;
+      }, 500);
     }
   }
 });
@@ -162715,41 +162760,143 @@ var render = function () {
           ]),
           _vm._v(" "),
           _c("div", { staticClass: "col-md-4" }, [
-            _c("div", { staticClass: "form-group" }, [
+            _c("div", { staticClass: "row" }, [
               _c(
-                "button",
+                "div",
                 {
-                  staticClass: "btn btn-outline-success btn-md",
-                  staticStyle: { width: "100%", "border-radius": "5px" },
-                  attrs: { type: "button" },
-                  on: {
-                    click: function ($event) {
-                      return _vm.searchItem()
+                  staticClass: "col-8",
+                  staticStyle: { "padding-bottom": "0px !important" },
+                },
+                [
+                  _c(
+                    "div",
+                    {
+                      staticClass: "form-group",
+                      staticStyle: { "margin-bottom": "0px !important" },
                     },
+                    [
+                      _c(
+                        "button",
+                        {
+                          staticClass: "btn btn-outline-success btn-md",
+                          staticStyle: {
+                            width: "100%",
+                            "border-radius": "5px",
+                          },
+                          attrs: { type: "button" },
+                          on: {
+                            click: function ($event) {
+                              return _vm.searchItem()
+                            },
+                          },
+                        },
+                        [
+                          _c("i", { staticClass: "fa fa-refresh" }),
+                          _vm._v(" Search\n                "),
+                        ]
+                      ),
+                    ]
+                  ),
+                ]
+              ),
+              _vm._v(" "),
+              _c(
+                "div",
+                {
+                  staticClass: "col-4",
+                  staticStyle: {
+                    "padding-bottom": "0px !important",
+                    "margin-top": "7px !important",
                   },
                 },
                 [
-                  _c("i", { staticClass: "fa fa-refresh" }),
-                  _vm._v(" Search\n            "),
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "\n                  custom-control custom-checkbox custom-control-inline\n                  move-checkbox\n                ",
+                    },
+                    [
+                      _c("input", {
+                        directives: [
+                          {
+                            name: "model",
+                            rawName: "v-model",
+                            value: _vm.fields.isAmend,
+                            expression: "fields.isAmend",
+                          },
+                        ],
+                        staticClass: "custom-control-input",
+                        attrs: { type: "checkbox", id: "amend_checkBox" },
+                        domProps: {
+                          checked: Array.isArray(_vm.fields.isAmend)
+                            ? _vm._i(_vm.fields.isAmend, null) > -1
+                            : _vm.fields.isAmend,
+                        },
+                        on: {
+                          change: function ($event) {
+                            var $$a = _vm.fields.isAmend,
+                              $$el = $event.target,
+                              $$c = $$el.checked ? true : false
+                            if (Array.isArray($$a)) {
+                              var $$v = null,
+                                $$i = _vm._i($$a, $$v)
+                              if ($$el.checked) {
+                                $$i < 0 &&
+                                  _vm.$set(
+                                    _vm.fields,
+                                    "isAmend",
+                                    $$a.concat([$$v])
+                                  )
+                              } else {
+                                $$i > -1 &&
+                                  _vm.$set(
+                                    _vm.fields,
+                                    "isAmend",
+                                    $$a.slice(0, $$i).concat($$a.slice($$i + 1))
+                                  )
+                              }
+                            } else {
+                              _vm.$set(_vm.fields, "isAmend", $$c)
+                            }
+                          },
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c(
+                        "label",
+                        {
+                          staticClass: "custom-control-label",
+                          staticStyle: { "padding-left": "15px" },
+                          attrs: { for: "amend_checkBox" },
+                        },
+                        [_vm._v("Amendment")]
+                      ),
+                    ]
+                  ),
                 ]
               ),
             ]),
             _vm._v(" "),
-            _c("div", { staticClass: "form-group" }, [
-              _c(
-                "button",
-                {
-                  staticClass: "btn btn-primary btn-sm",
-                  staticStyle: { width: "100%", "border-radius": "5px" },
-                  attrs: { type: "button" },
-                  on: {
-                    click: function ($event) {
-                      return _vm.save()
+            _c("div", { staticClass: "row" }, [
+              _c("div", { staticClass: "col" }, [
+                _c("div", { staticClass: "form-group" }, [
+                  _c(
+                    "button",
+                    {
+                      staticClass: "btn btn-primary btn-sm",
+                      staticStyle: { width: "100%", "border-radius": "5px" },
+                      attrs: { type: "button" },
+                      on: {
+                        click: function ($event) {
+                          return _vm.save()
+                        },
+                      },
                     },
-                  },
-                },
-                [_vm._v("\n              Save\n            ")]
-              ),
+                    [_vm._v("\n                  Save\n                ")]
+                  ),
+                ]),
+              ]),
             ]),
           ]),
         ]),
@@ -162816,9 +162963,9 @@ var render = function () {
                   _vm._v(" "),
                   _c("th", [
                     _vm._v(
-                      "\n                      " +
+                      "\n                " +
                         _vm._s(_vm.calculateTotalQty(_vm.fields.items)) +
-                        "\n                  "
+                        "\n              "
                     ),
                   ]),
                 ]),
@@ -162847,19 +162994,24 @@ var render = function () {
                         class: [item.amend_no == 0 ? "active" : ""],
                         attrs: {
                           "data-toggle": "tab",
-                          "data-amendment-no": item.amend_no,
-                          "data-amend_id": item.id,
                           role: "tab",
                           "aria-controls": "home",
                           "aria-selected": "true",
                           href: "#tab_" + item.amend_no,
+                        },
+                        on: {
+                          click: function ($event) {
+                            return _vm.setAmendId(item)
+                          },
                         },
                       },
                       [
                         _c("i", {
                           staticClass: "green ace-icon fa fa-list bigger-120",
                         }),
-                        _vm._v("\n                  Amend No: "),
+                        _vm._v(
+                          "\n                  Amend No:\n                  "
+                        ),
                         _c("span", { staticStyle: { "font-weight": "600" } }, [
                           _vm._v(_vm._s(item.amend_no)),
                         ]),
@@ -162970,9 +163122,11 @@ var render = function () {
                                             { attrs: { width: "10%" } },
                                             [
                                               _vm._v(
-                                                _vm._s(
-                                                  detailsData.measurement_name
-                                                )
+                                                "\n                            " +
+                                                  _vm._s(
+                                                    detailsData.measurement_name
+                                                  ) +
+                                                  "\n                          "
                                               ),
                                             ]
                                           ),
@@ -162982,9 +163136,11 @@ var render = function () {
                                             { attrs: { width: "10%" } },
                                             [
                                               _vm._v(
-                                                _vm._s(
-                                                  detailsData.total_pi_value
-                                                )
+                                                "\n                            " +
+                                                  _vm._s(
+                                                    detailsData.total_pi_value
+                                                  ) +
+                                                  "\n                          "
                                               ),
                                             ]
                                           ),
@@ -163022,11 +163178,11 @@ var render = function () {
                                   _vm._v(" "),
                                   _c("th", [
                                     _vm._v(
-                                      "\n                                      " +
+                                      "\n                          " +
                                         _vm._s(
                                           _vm.calculateAmendQty(pi.details)
                                         ) +
-                                        "\n                                  "
+                                        "\n                        "
                                     ),
                                   ]),
                                 ]),
@@ -163099,9 +163255,9 @@ var render = function () {
                               _vm._v(" "),
                               _c("td", [
                                 _vm._v(
-                                  "\n                  " +
+                                  "\n                    " +
                                     _vm._s(item.mcat_name) +
-                                    "\n                "
+                                    "\n                  "
                                 ),
                               ]),
                               _vm._v(" "),
@@ -163298,7 +163454,7 @@ var staticRenderFns = [
             staticStyle: { "vertical-align": "middle" },
             attrs: { width: "10%" },
           },
-          [_vm._v("\n                    Unit Price\n                  ")]
+          [_vm._v("Unit Price")]
         ),
         _vm._v(" "),
         _c(
@@ -163325,7 +163481,7 @@ var staticRenderFns = [
             staticStyle: { "vertical-align": "middle" },
             attrs: { width: "10%" },
           },
-          [_vm._v("Garment Qty")]
+          [_vm._v("\n                  Garment Qty\n                ")]
         ),
         _vm._v(" "),
         _c(
@@ -163334,7 +163490,7 @@ var staticRenderFns = [
             staticStyle: { "vertical-align": "middle" },
             attrs: { width: "10%" },
           },
-          [_vm._v("Delivery Date")]
+          [_vm._v("\n                  Delivery Date\n                ")]
         ),
       ]),
     ])
@@ -163521,7 +163677,7 @@ var staticRenderFns = [
             staticStyle: { "vertical-align": "middle" },
             attrs: { width: "10%" },
           },
-          [_vm._v("Garment Qty")]
+          [_vm._v("\n                    Garment Qty\n                  ")]
         ),
         _vm._v(" "),
         _c(
@@ -163530,7 +163686,7 @@ var staticRenderFns = [
             staticStyle: { "vertical-align": "middle" },
             attrs: { width: "10%" },
           },
-          [_vm._v("Delivery Date")]
+          [_vm._v("\n                    Delivery Date\n                  ")]
         ),
         _vm._v(" "),
         _c(

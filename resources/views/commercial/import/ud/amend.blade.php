@@ -14,6 +14,7 @@
                 </li>
                 <li class="active"> Amend </li>
                 <li class="top-nav-btn">
+                    <a href="{{ url('commercial/import/ud/create')}}" type="button" class='btn btn-xs btn-primary text-white article-update' data-toggle="tooltip" data-placement="top" title="" data-original-title="Create Ud"><i class="ace-icon fa fa-plus bigger-120"></i></a>
                     <a href="{{ url('commercial/import/ud')}}" type="button" class='btn btn-xs btn-primary text-white article-update' data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud List"><i class="ace-icon fa fa-list bigger-120"></i></a>
                 </li>
             </ul><!-- /.breadcrumb --> 

@@ -1018,7 +1018,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
             ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
             ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
-            ->leftJoin('mr_style_operation_n_cost as wsh', function ($join) {
+            ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                 $join->on('b.mr_style_stl_id', '=', 'wsh.mr_style_stl_id')
                     ->where('wsh.mr_operation_opr_id', 9)
                     ->where('wsh.opr_type', 2);

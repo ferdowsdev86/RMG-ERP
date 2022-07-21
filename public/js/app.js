@@ -39602,6 +39602,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.step5 = false;
       this.step6 = false, this.step7 = false, this.step8 = false, this.step9 = false, this.modalType = 'Add';
       this.modalTitle = "Add New Buyer";
+      this.errors = {};
     },
     onPhotoChange: function onPhotoChange(e) {
       this.buyer_photo = e.target.files[0];
@@ -39738,6 +39739,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     editItem: function editItem(data, k) {
       var _this3 = this;
 
+      this.errors = {};
+
       try {
         axios.get('/merch/setup/buyer/' + data.b_id + '/edit').then(function (response) {
           if (response.data.status === true) {
@@ -39795,7 +39798,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 b_id: '',
                 sample_name: ''
               }],
-              buyer_season: response.data.buyer_season.se_id ? response.data.buyer_season : {
+              buyer_season: response.data.buyer_season ? response.data.buyer_season : {
                 se_id: '',
                 se_name: '',
                 b_id: '',
@@ -42251,6 +42254,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.step5 = false;
       this.modalType = 'Add';
       this.modalTitle = "Add New Supplier";
+      this.errors = {};
     },
     branchList: function branchList() {
       var _this = this;
@@ -42357,6 +42361,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     editItem: function editItem(data, k) {
       var _this3 = this;
+
+      this.errors = {};
 
       try {
         axios.get('/merch/setup/supplier/' + data.sup_id + '/edit').then(function (response) {
@@ -42548,8 +42554,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         if (this.fields.sup_name && this.fields.trade && this.fields.tenor_day && this.fields.sup_type && this.fields.cnt_id && this.fields.terms_conditions) {
           this.step1 = false;
           this.step2 = true;
-        } else {
-          alert();
         }
       }
 

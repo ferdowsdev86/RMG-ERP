@@ -965,15 +965,24 @@
 	           	}else{
 	           		totalPrice = price;
 	           	}
-	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
-	            if(this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone'){
+	            this[type].total = parseFloat(this[type].unit_consumption * totalPrice).toFixed(4);
+	            
+	            if(this[type].item_name === 'Thread'){
 	            	let size = this[type].size??0
-	            	this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
-	            	this[type].total = parseFloat((size * totalPrice) / this[type].unit_consumption).toFixed(4);
+	            	if(this[type].unit_of_measurement.measurement_name === 'Cone' && size > 0){
+	            		this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            	}else{
+	            		this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
+	            	}
+	            	if(size > 0){
+	            		this[type].total = parseFloat((this[type].unit_consumption * totalPrice) / size).toFixed(4);
+	            	}
+	            	
+	            	this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
 	            }else{
 	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
+	            	this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            }
-	            this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },

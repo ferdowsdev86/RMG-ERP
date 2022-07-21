@@ -907,7 +907,7 @@ class SupplierController extends Controller
         DB::beginTransaction();
         try {
             
-            $supplier = Supplier::where('sup_id',$collection['id'])->first();
+            $supplier = Supplier::findOrFail($collection['id']);
             $supplier_data = $collection->except(['id','payment_term','supllier_address',
             'supllier_contact_person','supllier_bank_account','supplier_item','index']);
 

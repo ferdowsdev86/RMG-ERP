@@ -49,6 +49,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('entry', 'ChalanController@showForm');
 		Route::post('store', 'ChalanController@storeForm');
 		Route::get('edit/{id}', 'ChalanController@editForm');
+        Route::post('edit/{id}', 'ChalanController@updateData');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
 		Route::get('getPiInformation', 'ChalanController@getPiInformation');

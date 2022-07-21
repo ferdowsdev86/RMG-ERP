@@ -16410,51 +16410,147 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_Data_Entry",
   data: function data() {
     return {
       dialog: false,
+      pi_dialog: false,
+      pi_dialog_header_title: "",
+      pi_dialog_done_btn_for_add: false,
+      pi_dialog_done_btn_for_edit: false,
+      pi_field_edit_index: false,
       resultData: [],
       port_list: [],
-      // btb_list: [],
+      pi_information: [],
+      totalQtyCheck: false,
+      totalPiInputedQtyCheck: false,
+      totalPiValue: "",
+      totalPiQuantity: 0,
+      total_inputed_qty: 0,
       inputField: {
+        import_master_id: "",
+        f_uom: "",
+        f_currency: "",
+        acc_uom: "",
+        acc_currency: "",
         import_code: "",
-        pi: [// {
-          //     inv_no: "",
-          //     inv_date: "",
-          //     item: "",
-          //     mbm_order: "",
-          //     pi_no: "",
-          //     p_date: "",
-          //     color: "",
-          //     f_qty: "",
-          //     unit: "",
-          //     byrRef1: "",
-          //     byrRef2: "",
-          //     value: "",
-          //     u_price: "",
-          // },
-        ] // fabric: [
-        //     {
-        //         code: "",
-        //         color_code: "1234",
-        //         color_name: "red",
-        //         color_patern: "#pop",
-        //         unit_price: "11",
-        //         qty_doc: "",
-        //         qty_s_revi: "13",
-        //     },
-        // ],
-        // totalFabricQty: 0,
-
+        ilc_nbr: "",
+        country: "",
+        port: "",
+        ship_mode: "",
+        ship_co: "",
+        freight: "",
+        doc_type: "",
+        mother_vessel1: "",
+        mother_vessel: "",
+        rcv_date: "",
+        transport_doc_no: "",
+        transport_doc_ref: "",
+        transport_doc_date: "",
+        weight: "",
+        cbm: "",
+        "package": "",
+        voyage_no: "",
+        fab_qty: "",
+        f_value: "",
+        acc_qty: "",
+        acc_value: "",
+        fcl: "",
+        pi: [],
+        container: []
       },
+      pi_input: [{
+        inv_no: "",
+        inv_date: "",
+        pi_no: "",
+        u_price: "",
+        f_qty: "",
+        value: ""
+      }],
       query: "",
       selected: false,
       selected_pi_no: "",
       suggestions: {
         data: []
-      }
+      },
+      Fabric_field: false,
+      Accessories_field: false
     };
   },
   props: ["data"],
@@ -16462,8 +16558,39 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.resultData = this.data;
     this.inputField.import_code = this.resultData.importCode;
+    this.inputField.import_master_id = this.resultData.import_master.id;
     this.inputField.ilc_nbr = this.resultData.import_master.btb_master_id;
     this.setIlcWiseBtbInfo();
+    this.inputField.country = parseInt(this.resultData.import_master.country_id);
+    this.getCountryWisePortData();
+    this.inputField.port = parseInt(this.resultData.import_master.port_id);
+    this.inputField.ship_mode = this.resultData.import_master.ship_mode_id;
+    this.inputField.ship_co = this.resultData.import_master.ship_company_id;
+    this.inputField.freight = this.resultData.import_master.freight;
+    this.inputField.doc_type = this.resultData.import_master.doc_type;
+    this.inputField.mother_vessel1 = this.resultData.import_master.vessel_id_1;
+    this.inputField.mother_vessel = this.resultData.import_master.vessel_id;
+    this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
+    this.inputField.transport_doc_no = this.resultData.import_master.transp_doc_no1;
+    this.inputField.transport_doc_ref = this.resultData.import_master.transp_doc_no2;
+    this.inputField.transport_doc_date = this.resultData.import_master.transp_doc_date;
+    this.inputField.weight = this.resultData.import_master.weight;
+    this.inputField.cbm = this.resultData.import_master.cubic_measurement;
+    this.inputField["package"] = this.resultData.import_master["package"];
+    this.inputField.voyage_no = this.resultData.import_master.voyage_vessel_no;
+    this.inputField.fab_qty = this.resultData.import_master.fab_qty;
+    this.inputField.f_uom = this.resultData.import_master.fab_uom_id;
+    this.inputField.f_value = this.resultData.import_master.fab_value;
+    this.inputField.f_currency = this.resultData.import_master.fab_currency_id;
+    this.inputField.acc_qty = this.resultData.import_master.acc_qty;
+    this.inputField.acc_uom = this.resultData.import_master.acc_uom_id;
+    this.inputField.acc_value = this.resultData.import_master.acc_value;
+    this.inputField.acc_currency = this.resultData.import_master.acc_currency_id;
+    this.checkTotalQuantity();
+    this.inputField.fcl = parseInt(this.resultData.import_master.fcl);
+    this.inputField.container = this.resultData.import_child_container;
+    this.inputField.pi = this.resultData.import_child;
+    this.totalPiQty();
   },
   computed: {
     filteredOptions: function filteredOptions() {
@@ -16477,141 +16604,162 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    clickHandler: function clickHandler(item) {// event fired when clicking on the input
-      // if (typeof this.inputField.ilc_nbr == "undefined") {
-      //     $.notify("Please select ILC Nbr. First!", "error");
-      // }
-      // else {
-      //     axios
-      //         .get(
-      //             "/commercial/import/local_chalan/getPiDataAtSuggestions",
-      //             {
-      //                 params: {
-      //                     // pi_no: text,
-      //                     btb_id: this.inputField.ilc_nbr,
-      //                 },
-      //             }
-      //         )
-      //         .then((response) => {
-      //             if (response.data.type === "success") {
-      //                 this.suggestions.data = response.data.value;
-      //             } else {
-      //                 this.suggestions.data = [];
-      //             }
-      //         });
-      // }
-    },
-    onSelected: function onSelected(pi_data) {
+    clickHandler: function clickHandler(item) {
       var _this2 = this;
 
-      this.selected = true;
-      var count_pi_data = 0;
-      Object.values(this.suggestions.data).forEach(function (val) {
-        if (val.pi_no == _this2.selected_pi_no) {
-          if (count_pi_data == 0) {
-            pi_data.cm_pi_details_id = val.cm_pi_details_id;
-            pi_data.pi_no = val.pi_no;
-            pi_data.item = val.item_name;
-            pi_data.mbm_order = val.order_code;
-            pi_data.p_date = val.pi_date;
-            pi_data.color = val.clr_name;
-            pi_data.f_qty = val.f_qty;
-            pi_data.unit = val.unit_id ? parseInt(val.unit_id) : "";
-            pi_data.byrRef1 = val.byr_ref1;
-            pi_data.byrRef2 = val.byr_ref2;
-            pi_data.value = val.value;
-            pi_data.u_price = val.u_price;
-          } else {
-            _this2.inputField.pi.push({
-              inv_no: "",
-              inv_date: "",
-              item: val.item_name,
-              mbm_order: val.order_code,
-              cm_pi_details_id: val.cm_pi_details_id,
-              pi_no: val.pi_no,
-              p_date: val.pi_date,
-              color: val.clr_name,
-              f_qty: val.f_qty,
-              unit: val.unit_id ? parseInt(val.unit_id) : "",
-              byrRef1: val.byr_ref1,
-              byrRef2: val.byr_ref2,
-              value: val.value,
-              u_price: val.u_price
-            });
+      // event fired when clicking on the input
+      if (typeof this.inputField.ilc_nbr == "undefined") {
+        $.notify("Please select ILC Nbr. First!", "error");
+      } else {
+        axios.get("/commercial/import/local_chalan/getPiDataAtSuggestions", {
+          params: {
+            btb_id: this.inputField.ilc_nbr
           }
-
-          count_pi_data++;
-        }
-      });
+        }).then(function (response) {
+          if (response.data.type === "success") {
+            _this2.suggestions.data = response.data.value;
+          } else {
+            _this2.suggestions.data = [];
+          }
+        });
+      }
+    },
+    onSelected: function onSelected(item) {
+      this.pi_input.pi_no = item.item.pi_no;
+      this.getPiInformation(item.item.pi_no);
     },
     onInputChange: function onInputChange(text) {
       // event fired when the input changes
-      text = text.trim(); // if (text.length !== 0) {
-      //     axios
-      //         .get(
-      //             "/commercial/import/local_chalan/getPiDataAtSuggestions",
-      //             {
-      //                 params: {
-      //                     pi_no: text,
-      //                     btb_id: this.inputField.ilc_nbr,
-      //                 },
-      //             }
-      //         )
-      //         .then((response) => {
-      //             if (response.data.type === "success") {
-      //                 this.suggestions.data = response.data.value;
-      //             } else {
-      //                 this.suggestions.data = [];
-      //             }
-      //         });
-      // } else {
-      //     this.suggestions.data = [];
-      // }
-
+      text = text.trim();
       this.query = text;
     },
-
-    /**
-     * This is what the <input/> value is set to when you are selecting a suggestion.
-     */
     getSuggestionValue: function getSuggestionValue(suggestion) {
+      // This is what the <input/> value is set to when you are selecting a suggestion.
       this.selected_pi_no = suggestion.item.pi_no;
       return suggestion.item.pi_no;
     },
     focusMe: function focusMe(e) {// FocusEvent
-      // console.log(e);
     },
-    addPiRow: function addPiRow() {
-      if (typeof this.inputField.ilc_nbr == "undefined") {
+    addContainerRow: function addContainerRow() {
+      this.inputField.container.push({
+        container_name: "",
+        container_size: ""
+      });
+    },
+    removeContainerRow: function removeContainerRow(index) {
+      var result = confirm("Want to delete?");
+
+      if (result) {
+        this.inputField.container.splice(index, 1);
+      }
+    },
+    addPiInfo: function addPiInfo() {
+      this.pi_input.inv_no = "";
+      this.pi_input.inv_date = "";
+      this.pi_input.pi_no = "";
+      this.pi_input.u_price = "";
+      this.pi_input.f_qty = "";
+      this.pi_input.value = "";
+      this.pi_information = [];
+
+      if (typeof this.inputField.ilc_nbr == "undefined" || this.inputField.ilc_nbr == null) {
         $.notify("Please select ILC Nbr. First!", "error");
+      } else {
+        this.pi_dialog_header_title = "Add New Item for PI";
+        this.pi_dialog_done_btn_for_add = true;
+        this.pi_dialog_done_btn_for_edit = false;
+        this.pi_dialog = true;
       }
-
-      if (this.selected) {
+    },
+    editPiInfo: function editPiInfo(pi_data, index) {
+      this.pi_input.inv_no = pi_data.inv_no;
+      this.pi_input.inv_date = pi_data.inv_date;
+      this.pi_input.pi_no = pi_data.pi_no;
+      this.pi_input.u_price = pi_data.u_price;
+      this.pi_input.f_qty = pi_data.f_qty;
+      this.pi_input.value = pi_data.value;
+      this.pi_dialog_header_title = "Edit Item for PI";
+      this.pi_dialog_done_btn_for_add = false;
+      this.pi_dialog_done_btn_for_edit = true;
+      this.pi_field_edit_index = index;
+      this.getPiInformation(pi_data.pi_no);
+      this.pi_dialog = true;
+    },
+    savePiInfo: function savePiInfo() {
+      if (this.pi_input.inv_no.trim() != "" && this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
         this.inputField.pi.push({
-          inv_no: "",
-          inv_date: "",
-          item: "",
-          mbm_order: "",
-          pi_no: "",
-          p_date: "",
-          f_qty: "",
-          unit: "",
-          byrRef1: "",
-          byrRef2: "",
-          value: "",
-          u_price: ""
+          inv_no: this.pi_input.inv_no.trim(),
+          inv_date: this.pi_input.inv_date,
+          pi_no: this.pi_input.pi_no,
+          f_qty: this.pi_input.f_qty,
+          value: this.pi_input.value,
+          u_price: this.pi_input.u_price
         });
+        this.totalPiQty();
+        this.pi_dialog = false;
+      } else {
+        $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
       }
-
-      this.selected = false;
+    },
+    updatePiInfo: function updatePiInfo() {
+      if (this.pi_input.inv_no.trim() != "" && this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
+        this.inputField.pi[this.pi_field_edit_index].inv_no = this.pi_input.inv_no.trim();
+        this.inputField.pi[this.pi_field_edit_index].inv_date = this.pi_input.inv_date;
+        this.inputField.pi[this.pi_field_edit_index].pi_no = this.pi_input.pi_no;
+        this.inputField.pi[this.pi_field_edit_index].f_qty = this.pi_input.f_qty;
+        this.inputField.pi[this.pi_field_edit_index].value = this.pi_input.value;
+        this.inputField.pi[this.pi_field_edit_index].u_price = this.pi_input.u_price;
+        this.totalPiQty();
+        this.pi_dialog = false;
+      } else {
+        $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
+      }
+    },
+    totalPiQty: function totalPiQty() {
+      var totalQty = 0;
+      var totalValue = 0;
+      this.inputField.pi.forEach(function (val) {
+        totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+        totalValue += val.value ? parseFloat(val.value) : 0;
+      });
+      this.totalPiQuantity = totalQty;
+      this.totalPiValue = totalValue;
+      this.checkPiQtyAndInputedQty();
+    },
+    checkPiQtyAndInputedQty: function checkPiQtyAndInputedQty() {
+      if (parseFloat(this.totalPiQuantity) > parseFloat(this.total_inputed_qty)) {
+        this.totalPiInputedQtyCheck = true;
+      } else {
+        this.totalPiInputedQtyCheck = false;
+      }
     },
     removePiRow: function removePiRow(index) {
-      if (this.inputField.pi.length !== 1) {
+      var result = confirm("Want to delete?");
+
+      if (result) {
         this.inputField.pi.splice(index, 1);
+        this.totalPiQty();
       }
     },
-    getCountryWisePortData: function getCountryWisePortData() {
+    getPiInformation: function getPiInformation(pi_no) {
       var _this3 = this;
+
+      axios.get("/commercial/import/local_chalan/getPiInformation", {
+        params: {
+          pi_no: pi_no
+        }
+      }).then(function (response) {
+        if (response.data.type === "success") {
+          _this3.pi_information = response.data.value;
+        } else {
+          _this3.pi_information = [];
+        }
+      });
+    },
+    getCountryWisePortData: function getCountryWisePortData() {
+      var _this4 = this;
+
+      this.inputField.port = "";
 
       if (this.inputField.country) {
         axios.get("/commercial/import/local_chalan/getCountryWisePortData", {
@@ -16624,138 +16772,92 @@ __webpack_require__.r(__webpack_exports__);
               $.notify("This country has no port information!", "error");
             }
 
-            _this3.port_list = response.data.value;
+            _this4.port_list = response.data.value;
           }
         });
       }
     },
-    // getBankWiseBtbData() {
-    //     if (this.inputField.bank) {
-    //         axios
-    //             .get("/commercial/import/local_chalan/getBankWiseBtbData", {
-    //                 params: { bank_id: this.inputField.bank },
-    //             })
-    //             .then((response) => {
-    //                 if (response.data.type === "success") {
-    //                     if (response.data.value.length == 0) {
-    //                         $.notify(
-    //                             "This Bank has no ILC information!",
-    //                             "error"
-    //                         );
-    //                     }
-    //                     this.btb_list = response.data.value;
-    //                 }
-    //             });
-    //     }
-    // },
     setIlcWiseBtbInfo: function setIlcWiseBtbInfo() {
-      var _this4 = this;
+      var _this5 = this;
+
+      this.Accessories_field = false;
+      this.Fabric_field = false;
+      this.inputField.supplier = "";
+      this.inputField.unit = "";
+      this.inputField.file = "";
+      this.inputField.item = "";
+      this.inputField.bank = "";
+      this.inputField.total_amend_amount = "";
+      this.inputField.fab_qty = "";
+      this.inputField.f_uom = "";
+      this.inputField.f_value = "";
+      this.inputField.f_currency = "";
+      this.inputField.acc_qty = "";
+      this.inputField.acc_uom = "";
+      this.inputField.acc_value = "";
+      this.inputField.acc_currency = "";
+      this.totalQtyCheck = false;
+      this.total_inputed_qty = 0;
+      this.totalPiInputedQtyCheck = false;
+      this.inputField.pi = [];
 
       if (this.inputField.ilc_nbr) {
         this.resultData.btb_list.forEach(function (val) {
-          if (val.id == _this4.inputField.ilc_nbr) {
-            _this4.inputField.supplier = val.sup_name;
-            _this4.inputField.unit = val.hr_unit_short_name;
-            _this4.inputField.file = val.file_no;
-            _this4.inputField.item = val.item_name;
-            _this4.inputField.bank = val.bank_short_name;
-          }
-        });
-        axios.get("/commercial/import/local_chalan/getPiDataAtSuggestions", {
-          params: {
-            // pi_no: text,
-            btb_id: this.inputField.ilc_nbr
-          }
-        }).then(function (response) {
-          if (response.data.type === "success") {
-            _this4.suggestions.data = response.data.value;
-            _this4.selected = true; // var count_pi_data = 0;
+          if (val.id == _this5.inputField.ilc_nbr) {
+            _this5.inputField.supplier = val.sup_name;
+            _this5.inputField.unit = val.hr_unit_short_name;
+            _this5.inputField.file = val.file_no;
+            _this5.inputField.item = val.item_name;
+            _this5.inputField.bank = val.bank_short_name;
+            _this5.inputField.total_amend_amount = val.total_amend_amount;
 
-            _this4.inputField.pi = [];
-            Object.values(_this4.suggestions.data).forEach(function (val) {
-              // console.log(val);
-              // if (val.pi_no == this.selected_pi_no) {
-              // if (count_pi_data == 0) {
-              //     pi_data.pi_no = val.pi_no;
-              //     pi_data.item = val.item_name;
-              //     pi_data.mbm_order = val.order_code;
-              //     pi_data.p_date = val.pi_date;
-              //     pi_data.color = val.clr_name;
-              //     pi_data.f_qty = val.f_qty;
-              //     pi_data.unit = val.unit_id
-              //         ? parseInt(val.unit_id)
-              //         : "";
-              //     pi_data.byrRef1 = val.byr_ref1;
-              //     pi_data.byrRef2 = val.byr_ref2;
-              //     pi_data.value = val.value;
-              //     pi_data.u_price = val.u_price;
-              // } else {
-              _this4.inputField.pi.push({
-                inv_no: "",
-                inv_date: "",
-                item: val.item_name,
-                mbm_order: val.order_code,
-                cm_pi_details_id: val.cm_pi_details_id,
-                pi_no: val.pi_no,
-                p_date: val.pi_date,
-                color: val.clr_name,
-                f_qty: val.f_qty,
-                unit: val.unit_id ? parseInt(val.unit_id) : "",
-                byrRef1: val.byr_ref1,
-                byrRef2: val.byr_ref2,
-                value: val.value,
-                u_price: val.u_price
-              }); // }
-              // count_pi_data++;
-              // }
-
-            });
-          } else {
-            _this4.suggestions.data = [];
+            if (val.item_ids) {
+              val.item_ids.forEach(function (itemval) {
+                if (itemval == "1") {
+                  _this5.Fabric_field = true;
+                } else if (itemval == "2" || itemval == "3") {
+                  _this5.Accessories_field = true;
+                }
+              });
+            }
           }
         });
       }
     },
-    save: function save() {
-      try {
-        axios.post("/commercial/import/local_chalan/store", this.inputField).then(function (response) {
-          //    console.log(response.data);
-          if (response.data.type === "success") {
-            setTimeout(function () {
-              window.location.href = window.location.origin + "/commercial/import/local_chalan/list";
-            }, 500);
-          }
+    checkTotalQuantity: function checkTotalQuantity() {
+      var fab_qty = this.inputField.fab_qty ? parseFloat(this.inputField.fab_qty) : 0;
+      var acc_qty = this.inputField.acc_qty ? parseFloat(this.inputField.acc_qty) : 0;
+      var total_amend_amount = this.inputField.total_amend_amount ? parseFloat(this.inputField.total_amend_amount) : 0;
+      this.total_inputed_qty = fab_qty + acc_qty;
 
-          $.notify(response.data.message, response.data.type);
-        });
+      if (fab_qty + acc_qty > total_amend_amount) {
+        this.totalQtyCheck = true;
+      } else {
+        this.totalQtyCheck = false;
+      }
+
+      this.checkPiQtyAndInputedQty();
+    },
+    update: function update() {
+      try {
+        if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
+          console.log(this.totalQtyCheck, this.totalPiInputedQtyCheck);
+          $.notify("Quantity must be less than or equal total Quantity!", "error");
+        } else {
+          axios.post("/commercial/import/local_chalan/edit/" + this.inputField.import_master_id, this.inputField).then(function (response) {
+            if (response.data.type === "success") {
+              setTimeout(function () {
+                window.location.href = window.location.origin + "/commercial/import/local_chalan/list";
+              }, 500);
+            }
+
+            $.notify(response.data.message, response.data.type);
+          });
+        }
       } catch (e) {
         console.log(e);
       }
-    } // addFabricRow() {
-    //     this.inputField.fabric.push({
-    //         code: "",
-    //         color_code: "1234",
-    //         color_name: "red",
-    //         color_patern: "#pop",
-    //         unit_price: "11",
-    //         qty_doc: "",
-    //         qty_s_revi: "13",
-    //     });
-    // },
-    // removeFabricRow(index) {
-    //     if (this.inputField.fabric.length !== 1) {
-    //         this.inputField.fabric.splice(index, 1);
-    //     }
-    //     this.totalFabricQty();
-    // },
-    // totalFabricQty() {
-    //     var combainTotal = 0;
-    //     Object.values(this.inputField.fabric).forEach((val) => {
-    //         combainTotal += val.qty_doc ? parseFloat(val.qty_doc) : 0;
-    //     });
-    //     this.inputField.totalFabricQty = combainTotal;
-    // },
-
+    }
   }
 });
 
@@ -17706,6 +17808,32 @@ __webpack_require__.r(__webpack_exports__);
       total_inputed_qty: 0,
       inputField: {
         import_code: "",
+        f_uom: "",
+        f_currency: "",
+        acc_uom: "",
+        acc_currency: "",
+        ilc_nbr: "",
+        country: "",
+        port: "",
+        ship_mode: "",
+        ship_co: "",
+        freight: "",
+        doc_type: "",
+        mother_vessel1: "",
+        mother_vessel: "",
+        rcv_date: "",
+        transport_doc_no: "",
+        transport_doc_ref: "",
+        transport_doc_date: "",
+        weight: "",
+        cbm: "",
+        "package": "",
+        voyage_no: "",
+        fab_qty: "",
+        f_value: "",
+        acc_qty: "",
+        acc_value: "",
+        fcl: "",
         pi: [],
         container: []
       },
@@ -17893,6 +18021,8 @@ __webpack_require__.r(__webpack_exports__);
     getCountryWisePortData: function getCountryWisePortData() {
       var _this4 = this;
 
+      this.inputField.port = "";
+
       if (this.inputField.country) {
         axios.get("/commercial/import/local_chalan/getCountryWisePortData", {
           params: {
@@ -17921,7 +18051,13 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.bank = "";
       this.inputField.total_amend_amount = "";
       this.inputField.fab_qty = "";
+      this.inputField.f_uom = "";
+      this.inputField.f_value = "";
+      this.inputField.f_currency = "";
       this.inputField.acc_qty = "";
+      this.inputField.acc_uom = "";
+      this.inputField.acc_value = "";
+      this.inputField.acc_currency = "";
       this.totalQtyCheck = false;
       this.total_inputed_qty = 0;
       this.totalPiInputedQtyCheck = false;
@@ -17998,6 +18134,14 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -156632,37 +156776,6 @@ var render = function () {
                     _c("v-select", {
                       staticClass: "select-data",
                       attrs: {
-                        options: [
-                          { label: "Yes", value: 1 },
-                          { label: "NO", value: 0 },
-                        ],
-                        label: "label",
-                        reduce: function (label) {
-                          return label.value
-                        },
-                        placeholder: "Choose FCL...",
-                      },
-                      model: {
-                        value: _vm.inputField.fcl,
-                        callback: function ($$v) {
-                          _vm.$set(_vm.inputField, "fcl", $$v)
-                        },
-                        expression: "inputField.fcl",
-                      },
-                    }),
-                    _vm._v(" "),
-                    _c("label", { attrs: { for: "fcl" } }, [_vm._v("FCL")]),
-                  ],
-                  1
-                ),
-                _vm._v(" "),
-                _c(
-                  "div",
-                  { staticClass: "form-group has-float-label" },
-                  [
-                    _c("v-select", {
-                      staticClass: "select-data",
-                      attrs: {
                         options: _vm.resultData.document_type,
                         placeholder: "Choose Doc Type...",
                       },
@@ -156682,6 +156795,85 @@ var render = function () {
                   1
                 ),
                 _vm._v(" "),
+                _c(
+                  "div",
+                  { staticClass: "form-group has-float-label" },
+                  [
+                    _c("v-select", {
+                      staticClass: "select-data",
+                      attrs: {
+                        options: _vm.resultData.vesselList,
+                        label: "vessel_name",
+                        reduce: function (vessel_name) {
+                          return vessel_name.id
+                        },
+                        placeholder: "Choose Feeder Vessel...",
+                      },
+                      model: {
+                        value: _vm.inputField.mother_vessel1,
+                        callback: function ($$v) {
+                          _vm.$set(_vm.inputField, "mother_vessel1", $$v)
+                        },
+                        expression: "inputField.mother_vessel1",
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "mother_vessel1" } }, [
+                      _vm._v("Feeder Vessel"),
+                    ]),
+                  ],
+                  1
+                ),
+                _vm._v(" "),
+                _c(
+                  "div",
+                  { staticClass: "form-group has-float-label" },
+                  [
+                    _c("v-select", {
+                      staticClass: "select-data",
+                      attrs: {
+                        options: _vm.resultData.vesselList,
+                        label: "vessel_name",
+                        reduce: function (vessel_name) {
+                          return vessel_name.id
+                        },
+                        placeholder: "Choose Mother Vessel...",
+                      },
+                      model: {
+                        value: _vm.inputField.mother_vessel,
+                        callback: function ($$v) {
+                          _vm.$set(_vm.inputField, "mother_vessel", $$v)
+                        },
+                        expression: "inputField.mother_vessel",
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "mother_vessel" } }, [
+                      _vm._v("Mother Vessel"),
+                    ]),
+                  ],
+                  1
+                ),
+                _vm._v(" "),
+                _c(
+                  "a",
+                  {
+                    staticClass: "btn btn-sm btn-primary text-white col-12",
+                    attrs: { type: "button" },
+                    on: {
+                      click: function ($event) {
+                        _vm.dialog = true
+                      },
+                    },
+                  },
+                  [
+                    _vm._v("Container\n                            "),
+                    _c("i", { staticClass: "ace-icon fa fa-plus bigger-120" }),
+                  ]
+                ),
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "col-6 pl-1" }, [
                 _c("div", { staticClass: "form-group has-float-label" }, [
                   _c("input", {
                     directives: [
@@ -156717,9 +156909,7 @@ var render = function () {
                     _vm._v("Doc Rcv. Date :"),
                   ]),
                 ]),
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col-6 pl-1" }, [
+                _vm._v(" "),
                 _c(
                   "div",
                   { staticClass: "form-group has-required has-float-label" },
@@ -156958,112 +157148,6 @@ var render = function () {
                           {
                             name: "model",
                             rawName: "v-model",
-                            value: _vm.inputField.res_no,
-                            expression: "inputField.res_no",
-                          },
-                        ],
-                        staticClass: "form-control",
-                        attrs: { type: "text", autocomplete: "off" },
-                        domProps: { value: _vm.inputField.res_no },
-                        on: {
-                          input: function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.inputField,
-                              "res_no",
-                              $event.target.value
-                            )
-                          },
-                        },
-                      }),
-                      _vm._v(" "),
-                      _c("label", { attrs: { for: "res_no" } }, [
-                        _vm._v("Res No."),
-                      ]),
-                    ]),
-                  ]),
-                ]),
-                _vm._v(" "),
-                _c("div", { staticClass: "row my-0" }, [
-                  _c("div", { staticClass: "col py-0 pr-1" }, [
-                    _c("div", { staticClass: "form-group has-float-label" }, [
-                      _c("input", {
-                        directives: [
-                          {
-                            name: "model",
-                            rawName: "v-model",
-                            value: _vm.inputField.fab_qty,
-                            expression: "inputField.fab_qty",
-                          },
-                        ],
-                        staticClass: "form-control",
-                        attrs: { type: "number", autocomplete: "off" },
-                        domProps: { value: _vm.inputField.fab_qty },
-                        on: {
-                          input: function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.inputField,
-                              "fab_qty",
-                              $event.target.value
-                            )
-                          },
-                        },
-                      }),
-                      _vm._v(" "),
-                      _c("label", { attrs: { for: "fab_qty" } }, [
-                        _vm._v("Fab Qty"),
-                      ]),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col py-0 pl-1" }, [
-                    _c("div", { staticClass: "form-group has-float-label" }, [
-                      _c("input", {
-                        directives: [
-                          {
-                            name: "model",
-                            rawName: "v-model",
-                            value: _vm.inputField.value,
-                            expression: "inputField.value",
-                          },
-                        ],
-                        staticClass: "form-control",
-                        attrs: { type: "number", autocomplete: "off" },
-                        domProps: { value: _vm.inputField.value },
-                        on: {
-                          input: function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.inputField,
-                              "value",
-                              $event.target.value
-                            )
-                          },
-                        },
-                      }),
-                      _vm._v(" "),
-                      _c("label", { attrs: { for: "value" } }, [
-                        _vm._v("Value $"),
-                      ]),
-                    ]),
-                  ]),
-                ]),
-                _vm._v(" "),
-                _c("div", { staticClass: "row my-0" }, [
-                  _c("div", { staticClass: "col py-0 pr-1" }, [
-                    _c("div", { staticClass: "form-group has-float-label" }, [
-                      _c("input", {
-                        directives: [
-                          {
-                            name: "model",
-                            rawName: "v-model",
                             value: _vm.inputField.voyage_no,
                             expression: "inputField.voyage_no",
                           },
@@ -157090,56 +157174,314 @@ var render = function () {
                       ]),
                     ]),
                   ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col py-0 pl-1" }, [
-                    _c("div", { staticClass: "form-group has-float-label" }, [
-                      _c("input", {
-                        directives: [
-                          {
-                            name: "model",
-                            rawName: "v-model",
-                            value: _vm.inputField.rmks,
-                            expression: "inputField.rmks",
-                          },
-                        ],
-                        staticClass: "form-control",
-                        attrs: { type: "text", autocomplete: "off" },
-                        domProps: { value: _vm.inputField.rmks },
-                        on: {
-                          input: function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.inputField,
-                              "rmks",
-                              $event.target.value
-                            )
-                          },
-                        },
-                      }),
-                      _vm._v(" "),
-                      _c("label", { attrs: { for: "rmks" } }, [_vm._v("Rmks")]),
-                    ]),
-                  ]),
                 ]),
                 _vm._v(" "),
-                _c(
-                  "a",
-                  {
-                    staticClass: "btn btn-sm btn-primary text-white col-12",
-                    attrs: { type: "button" },
-                    on: {
-                      click: function ($event) {
-                        _vm.dialog = true
-                      },
-                    },
-                  },
-                  [
-                    _vm._v("Container & Vessel\n                            "),
-                    _c("i", { staticClass: "ace-icon fa fa-plus bigger-120" }),
-                  ]
-                ),
+                _vm.Fabric_field
+                  ? _c("div", [
+                      _c("div", { staticClass: "row my-0" }, [
+                        _c("div", { staticClass: "col-6 py-0 pr-1" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.inputField.fab_qty,
+                                    expression: "inputField.fab_qty",
+                                  },
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "number", autocomplete: "off" },
+                                domProps: { value: _vm.inputField.fab_qty },
+                                on: {
+                                  input: [
+                                    function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.inputField,
+                                        "fab_qty",
+                                        $event.target.value
+                                      )
+                                    },
+                                    _vm.checkTotalQuantity,
+                                  ],
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "fab_qty" } }, [
+                                _vm._v("Fab Qty"),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-6 py-0 pl-1" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("v-select", {
+                                staticClass: "select-data",
+                                attrs: {
+                                  options: _vm.resultData.uomList,
+                                  label: "measurement_short_name",
+                                  reduce: function (measurement_short_name) {
+                                    return measurement_short_name.id
+                                  },
+                                  placeholder: "UOM",
+                                },
+                                model: {
+                                  value: _vm.inputField.f_uom,
+                                  callback: function ($$v) {
+                                    _vm.$set(_vm.inputField, "f_uom", $$v)
+                                  },
+                                  expression: "inputField.f_uom",
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "f_uom" } }, [
+                                _vm._v("UOM"),
+                              ]),
+                            ],
+                            1
+                          ),
+                        ]),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "row my-0" }, [
+                        _c("div", { staticClass: "col-6 py-0 pr-1" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.inputField.f_value,
+                                    expression: "inputField.f_value",
+                                  },
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "number", autocomplete: "off" },
+                                domProps: { value: _vm.inputField.f_value },
+                                on: {
+                                  input: function ($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      _vm.inputField,
+                                      "f_value",
+                                      $event.target.value
+                                    )
+                                  },
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "f_value" } }, [
+                                _vm._v("Fab Value"),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-6 py-0 pl-1" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("v-select", {
+                                staticClass: "select-data",
+                                attrs: {
+                                  options: _vm.resultData.currencyList,
+                                  label: "currency_name",
+                                  reduce: function (currency_name) {
+                                    return currency_name.id
+                                  },
+                                  placeholder: "Currency",
+                                },
+                                model: {
+                                  value: _vm.inputField.f_currency,
+                                  callback: function ($$v) {
+                                    _vm.$set(_vm.inputField, "f_currency", $$v)
+                                  },
+                                  expression: "inputField.f_currency",
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "f_currency" } }, [
+                                _vm._v("Currency"),
+                              ]),
+                            ],
+                            1
+                          ),
+                        ]),
+                      ]),
+                    ])
+                  : _vm._e(),
+                _vm._v(" "),
+                _vm.Accessories_field
+                  ? _c("div", [
+                      _c("div", { staticClass: "row my-0" }, [
+                        _c("div", { staticClass: "col-6 py-0 pr-1" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.inputField.acc_qty,
+                                    expression: "inputField.acc_qty",
+                                  },
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "number", autocomplete: "off" },
+                                domProps: { value: _vm.inputField.acc_qty },
+                                on: {
+                                  input: [
+                                    function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.inputField,
+                                        "acc_qty",
+                                        $event.target.value
+                                      )
+                                    },
+                                    _vm.checkTotalQuantity,
+                                  ],
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "acc_qty" } }, [
+                                _vm._v("Acc Qty"),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-6 py-0 pl-1" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("v-select", {
+                                staticClass: "select-data",
+                                attrs: {
+                                  options: _vm.resultData.uomList,
+                                  label: "measurement_short_name",
+                                  reduce: function (measurement_short_name) {
+                                    return measurement_short_name.id
+                                  },
+                                  placeholder: "UOM",
+                                },
+                                model: {
+                                  value: _vm.inputField.acc_uom,
+                                  callback: function ($$v) {
+                                    _vm.$set(_vm.inputField, "acc_uom", $$v)
+                                  },
+                                  expression: "inputField.acc_uom",
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "acc_uom" } }, [
+                                _vm._v("UOM"),
+                              ]),
+                            ],
+                            1
+                          ),
+                        ]),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "row my-0" }, [
+                        _c("div", { staticClass: "col-6 py-0 pr-1" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.inputField.acc_value,
+                                    expression: "inputField.acc_value",
+                                  },
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "number", autocomplete: "off" },
+                                domProps: { value: _vm.inputField.acc_value },
+                                on: {
+                                  input: function ($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      _vm.inputField,
+                                      "acc_value",
+                                      $event.target.value
+                                    )
+                                  },
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "f_value" } }, [
+                                _vm._v("Acc Value"),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-6 py-0 pl-1" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("v-select", {
+                                staticClass: "select-data",
+                                attrs: {
+                                  options: _vm.resultData.currencyList,
+                                  label: "currency_name",
+                                  reduce: function (currency_name) {
+                                    return currency_name.id
+                                  },
+                                  placeholder: "Currency",
+                                },
+                                model: {
+                                  value: _vm.inputField.acc_currency,
+                                  callback: function ($$v) {
+                                    _vm.$set(
+                                      _vm.inputField,
+                                      "acc_currency",
+                                      $$v
+                                    )
+                                  },
+                                  expression:
+                                    "\n                                                inputField.acc_currency\n                                            ",
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "f_currency" } }, [
+                                _vm._v("Currency"),
+                              ]),
+                            ],
+                            1
+                          ),
+                        ]),
+                      ]),
+                    ])
+                  : _vm._e(),
               ]),
             ]),
           ]),
@@ -157147,34 +157489,82 @@ var render = function () {
           _c("div", { staticClass: "col-sm-7" }, [
             _c("div", { staticClass: "row" }, [
               _c("div", { staticClass: "col-sm-4" }, [
-                _c("div", { staticClass: "form-group has-float-label" }, [
-                  _c("input", {
-                    directives: [
-                      {
-                        name: "model",
-                        rawName: "v-model",
-                        value: _vm.inputField.item,
-                        expression: "inputField.item",
-                      },
-                    ],
-                    staticClass: "form-control",
-                    attrs: {
-                      type: "text",
-                      autocomplete: "off",
-                      readonly: "readonly",
-                    },
-                    domProps: { value: _vm.inputField.item },
-                    on: {
-                      input: function ($event) {
-                        if ($event.target.composing) {
-                          return
-                        }
-                        _vm.$set(_vm.inputField, "item", $event.target.value)
-                      },
-                    },
-                  }),
+                _c("div", { staticClass: "row" }, [
+                  _c("div", { staticClass: "col pr-1" }, [
+                    _c("div", { staticClass: "form-group has-float-label" }, [
+                      _c("input", {
+                        directives: [
+                          {
+                            name: "model",
+                            rawName: "v-model",
+                            value: _vm.inputField.item,
+                            expression: "inputField.item",
+                          },
+                        ],
+                        staticClass: "form-control",
+                        attrs: {
+                          type: "text",
+                          autocomplete: "off",
+                          readonly: "readonly",
+                        },
+                        domProps: { value: _vm.inputField.item },
+                        on: {
+                          input: function ($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.$set(
+                              _vm.inputField,
+                              "item",
+                              $event.target.value
+                            )
+                          },
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "item" } }, [_vm._v("Item")]),
+                    ]),
+                  ]),
                   _vm._v(" "),
-                  _c("label", { attrs: { for: "item" } }, [_vm._v("Item")]),
+                  _c("div", { staticClass: "col pl-1" }, [
+                    _c("div", { staticClass: "form-group has-float-label" }, [
+                      _c("input", {
+                        directives: [
+                          {
+                            name: "model",
+                            rawName: "v-model",
+                            value: _vm.inputField.total_amend_amount,
+                            expression:
+                              "\n                                            inputField.total_amend_amount\n                                        ",
+                          },
+                        ],
+                        staticClass: "form-control",
+                        style: _vm.totalQtyCheck ? "background: red;" : "",
+                        attrs: {
+                          type: "text",
+                          autocomplete: "off",
+                          readonly: "readonly",
+                        },
+                        domProps: { value: _vm.inputField.total_amend_amount },
+                        on: {
+                          input: function ($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.$set(
+                              _vm.inputField,
+                              "total_amend_amount",
+                              $event.target.value
+                            )
+                          },
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "total_amend_amount" } }, [
+                        _vm._v("Total Qty"),
+                      ]),
+                    ]),
+                  ]),
                 ]),
               ]),
               _vm._v(" "),
@@ -157338,10 +157728,23 @@ var render = function () {
             _c("hr"),
             _vm._v(" "),
             _c(
+              "a",
+              {
+                staticClass: "btn btn-sm btn-outline-success",
+                attrs: { type: "button" },
+                on: { click: _vm.addPiInfo },
+              },
+              [
+                _c("i", { staticClass: "ace-icon fa fa-plus bigger-120" }),
+                _vm._v(" Add New\n                    PI\n                "),
+              ]
+            ),
+            _vm._v(" "),
+            _c(
               "div",
               {
                 staticClass: "row consignment-pi-table table-responsive",
-                staticStyle: { height: "320px" },
+                staticStyle: { height: "340px", width: "auto" },
               },
               [
                 _c(
@@ -157351,419 +157754,150 @@ var render = function () {
                     staticStyle: { "text-align": "center" },
                   },
                   [
-                    _c("thead", [
-                      _c("tr", [
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _c(
-                            "button",
-                            {
-                              staticClass: "btn btn-xs btn-outline-success",
-                              on: { click: _vm.addPiRow },
-                            },
-                            [_c("i", { staticClass: "ace-icon fa fa-plus" })]
-                          ),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("Inv. No."),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("Inv. Date"),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("PI. No."),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [_vm._v("Item")]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("MBM Order"),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("P. Date"),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("Color"),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("F. Qty"),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [_vm._v("Unit")]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("byr. Ref1"),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("byr. Ref2"),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("Value"),
-                        ]),
-                        _vm._v(" "),
-                        _c("th", { attrs: { scope: "col" } }, [
-                          _vm._v("U. Price"),
-                        ]),
-                      ]),
-                    ]),
+                    _vm._m(0),
                     _vm._v(" "),
                     _c(
                       "tbody",
-                      _vm._l(_vm.inputField.pi, function (pi_data, index) {
-                        return _c("tr", { key: index }, [
-                          _c("td", [
-                            _c(
-                              "button",
-                              {
-                                staticClass: "btn btn-xs btn-outline-danger",
-                                on: {
-                                  click: function ($event) {
-                                    return _vm.removePiRow(index)
-                                  },
-                                },
-                              },
-                              [_c("i", { staticClass: "ace-icon fa fa-trash" })]
-                            ),
-                          ]),
-                          _vm._v(" "),
-                          _c("td", [
-                            _c("input", {
-                              directives: [
+                      [
+                        _vm._l(_vm.inputField.pi, function (pi_data, index) {
+                          return _c("tr", { key: index }, [
+                            _c("td", [
+                              _c(
+                                "button",
                                 {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: pi_data.inv_no,
-                                  expression: "pi_data.inv_no",
-                                },
-                              ],
-                              staticClass: "form-control",
-                              staticStyle: { width: "50px" },
-                              attrs: { type: "text", autocomplete: "off" },
-                              domProps: { value: pi_data.inv_no },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    pi_data,
-                                    "inv_no",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                          ]),
-                          _vm._v(" "),
-                          _c("td", [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: pi_data.inv_date,
-                                  expression: "pi_data.inv_date",
-                                },
-                              ],
-                              staticClass: "form-control",
-                              attrs: { type: "date", autocomplete: "off" },
-                              domProps: { value: pi_data.inv_date },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    pi_data,
-                                    "inv_date",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                          ]),
-                          _vm._v(" "),
-                          _c(
-                            "td",
-                            [
-                              _c("vue-autosuggest", {
-                                attrs: {
-                                  suggestions: _vm.filteredOptions,
-                                  "get-suggestion-value":
-                                    _vm.getSuggestionValue,
-                                  "input-props": {
-                                    id: "autosuggest__input",
-                                    class: "form-control",
-                                    style: "width: 80px;",
-                                  },
-                                },
-                                on: {
-                                  focus: _vm.focusMe,
-                                  click: _vm.clickHandler,
-                                  input: _vm.onInputChange,
-                                  selected: function ($event) {
-                                    return _vm.onSelected(pi_data)
-                                  },
-                                },
-                                scopedSlots: _vm._u(
-                                  [
-                                    {
-                                      key: "default",
-                                      fn: function (ref) {
-                                        var suggestion = ref.suggestion
-                                        return _c(
-                                          "div",
-                                          {
-                                            staticStyle: {
-                                              display: "flex",
-                                              "align-items": "center",
-                                            },
-                                          },
-                                          [
-                                            _c(
-                                              "div",
-                                              {
-                                                staticStyle: {
-                                                  "{ display":
-                                                    "'flex', color: 'navyblue'}",
-                                                },
-                                              },
-                                              [
-                                                _vm._v(
-                                                  "\n                                                " +
-                                                    _vm._s(
-                                                      suggestion.item.pi_no
-                                                    ) +
-                                                    "\n                                            "
-                                                ),
-                                              ]
-                                            ),
-                                          ]
-                                        )
-                                      },
+                                  staticClass: "btn btn-xs btn-outline-danger",
+                                  on: {
+                                    click: function ($event) {
+                                      return _vm.removePiRow(index)
                                     },
-                                  ],
-                                  null,
-                                  true
-                                ),
-                                model: {
-                                  value: pi_data.pi_no,
-                                  callback: function ($$v) {
-                                    _vm.$set(pi_data, "pi_no", $$v)
                                   },
-                                  expression: "pi_data.pi_no",
                                 },
-                              }),
-                            ],
-                            1
-                          ),
-                          _vm._v(" "),
-                          _c("td", { staticStyle: { background: "#089eae" } }, [
-                            _vm._v(
-                              "\n                                    " +
-                                _vm._s(pi_data.item) +
-                                "\n                                "
-                            ),
-                          ]),
-                          _vm._v(" "),
-                          _c("td", { staticStyle: { background: "#089eae" } }, [
-                            _vm._v(
-                              "\n                                    " +
-                                _vm._s(pi_data.mbm_order) +
-                                "\n                                "
-                            ),
-                          ]),
-                          _vm._v(" "),
-                          _c(
-                            "td",
-                            {
-                              staticStyle: {
-                                background: "#089eae",
-                                "white-space": "nowrap",
-                              },
-                            },
-                            [
+                                [
+                                  _c("i", {
+                                    staticClass: "ace-icon fa fa-trash",
+                                  }),
+                                ]
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
+                              _c(
+                                "a",
+                                {
+                                  attrs: { href: "#" },
+                                  on: {
+                                    click: function ($event) {
+                                      return _vm.editPiInfo(pi_data, index)
+                                    },
+                                  },
+                                },
+                                [
+                                  _vm._v(
+                                    "\n                                        " +
+                                      _vm._s(pi_data.inv_no) +
+                                      "\n                                    "
+                                  ),
+                                ]
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
                               _vm._v(
                                 "\n                                    " +
-                                  _vm._s(pi_data.p_date) +
+                                  _vm._s(pi_data.inv_date) +
                                   "\n                                "
                               ),
-                            ]
-                          ),
-                          _vm._v(" "),
-                          _c("td", { staticStyle: { background: "#089eae" } }, [
-                            _vm._v(
-                              "\n                                    " +
-                                _vm._s(pi_data.color) +
-                                "\n                                "
-                            ),
-                          ]),
-                          _vm._v(" "),
-                          _c("td", [
-                            _c("input", {
-                              directives: [
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
+                              _vm._v(
+                                "\n                                    " +
+                                  _vm._s(pi_data.pi_no) +
+                                  "\n                                "
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
+                              _vm._v(
+                                "\n                                    " +
+                                  _vm._s(pi_data.u_price) +
+                                  "\n                                "
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
+                              _vm._v(
+                                "\n                                    " +
+                                  _vm._s(pi_data.f_qty) +
+                                  "\n                                "
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
+                              _vm._v(
+                                "\n                                    " +
+                                  _vm._s(pi_data.value) +
+                                  "\n                                "
+                              ),
+                            ]),
+                          ])
+                        }),
+                        _vm._v(" "),
+                        _vm.inputField.pi.length > 0
+                          ? _c("tr", [
+                              _c("td", { attrs: { colspan: "5" } }, [
+                                _vm._v("Total"),
+                              ]),
+                              _vm._v(" "),
+                              _c(
+                                "td",
                                 {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: pi_data.f_qty,
-                                  expression: "pi_data.f_qty",
+                                  style: _vm.totalPiInputedQtyCheck
+                                    ? "background: red;"
+                                    : "",
                                 },
-                              ],
-                              staticClass: "form-control",
-                              staticStyle: { width: "70px" },
-                              attrs: { type: "number", autocomplete: "off" },
-                              domProps: { value: pi_data.f_qty },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    pi_data,
-                                    "f_qty",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                          ]),
-                          _vm._v(" "),
-                          _c(
-                            "td",
-                            [
-                              _c("v-select", {
-                                staticClass: "select-data",
-                                attrs: {
-                                  options: Object.values(_vm.resultData.unit),
-                                  label: "hr_unit_short_name",
-                                  reduce: function (hr_unit_short_name) {
-                                    return hr_unit_short_name.hr_unit_id
-                                  },
-                                  placeholder: "Choose Unit...",
-                                },
-                                model: {
-                                  value: pi_data.unit,
-                                  callback: function ($$v) {
-                                    _vm.$set(pi_data, "unit", $$v)
-                                  },
-                                  expression: "pi_data.unit",
-                                },
-                              }),
-                            ],
-                            1
-                          ),
-                          _vm._v(" "),
-                          _c("td", { staticStyle: { background: "#089eae" } }, [
-                            _vm._v(
-                              "\n                                    " +
-                                _vm._s(pi_data.byrRef1) +
-                                "\n                                "
-                            ),
-                          ]),
-                          _vm._v(" "),
-                          _c("td", { staticStyle: { background: "#089eae" } }, [
-                            _vm._v(
-                              "\n                                    " +
-                                _vm._s(pi_data.byrRef2) +
-                                "\n                                "
-                            ),
-                          ]),
-                          _vm._v(" "),
-                          _c("td", [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: pi_data.value,
-                                  expression: "pi_data.value",
-                                },
-                              ],
-                              staticClass: "form-control",
-                              staticStyle: { width: "70px" },
-                              attrs: { type: "number", autocomplete: "off" },
-                              domProps: { value: pi_data.value },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    pi_data,
-                                    "value",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                          ]),
-                          _vm._v(" "),
-                          _c("td", [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: pi_data.u_price,
-                                  expression: "pi_data.u_price",
-                                },
-                              ],
-                              staticClass: "form-control",
-                              staticStyle: { width: "70px" },
-                              attrs: { type: "number", autocomplete: "off" },
-                              domProps: { value: pi_data.u_price },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    pi_data,
-                                    "u_price",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                          ]),
-                        ])
-                      }),
-                      0
+                                [
+                                  _vm._v(
+                                    "\n                                    " +
+                                      _vm._s(_vm.totalPiQuantity) +
+                                      "\n                                "
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c("td", [_vm._v(_vm._s(_vm.totalPiValue))]),
+                            ])
+                          : _vm._e(),
+                      ],
+                      2
                     ),
                   ]
                 ),
               ]
             ),
-          ]),
-        ]),
-        _vm._v(" "),
-        _c("div", { staticClass: "row my-0" }, [
-          _c("div", { staticClass: "col-sm-12 py-0" }, [
-            _c(
-              "div",
-              { staticClass: "submit-invoice invoice-save-btn pull-right" },
-              [
+            _vm._v(" "),
+            _c("div", { staticClass: "row my-0" }, [
+              _c("div", { staticClass: "col-sm-12 py-0" }, [
                 _c(
-                  "button",
-                  {
-                    staticClass: "btn btn-outline-success",
-                    attrs: { type: "button" },
-                    on: { click: _vm.save },
-                  },
+                  "div",
+                  { staticClass: "submit-invoice invoice-save-btn pull-right" },
                   [
-                    _c("i", { staticClass: "fa fa-save" }),
-                    _vm._v(" Save\n                    "),
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-outline-success",
+                        attrs: { type: "button" },
+                        on: { click: _vm.update },
+                      },
+                      [
+                        _c("i", { staticClass: "fa fa-save" }),
+                        _vm._v(" Update\n                            "),
+                      ]
+                    ),
                   ]
                 ),
-              ]
-            ),
+              ]),
+            ]),
           ]),
         ]),
       ]),
@@ -157793,7 +157927,7 @@ var render = function () {
                       { staticClass: "font-weight-bold modal-h4 text-center" },
                       [
                         _vm._v(
-                          "\n                        Container and Vessel Information\n                    "
+                          "\n                        Container Information\n                    "
                         ),
                       ]
                     ),
@@ -157804,191 +157938,205 @@ var render = function () {
                     { staticClass: "card-padding" },
                     [
                       _c("v-container", [
-                        _c(
-                          "div",
-                          { staticClass: "form-group has-float-label" },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.inputField.container1,
-                                  expression: "inputField.container1",
-                                },
+                        _c("div", { staticClass: "row" }, [
+                          _c("div", { staticClass: "col-6" }, [
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("v-select", {
+                                  staticClass: "select-data",
+                                  attrs: {
+                                    options: [
+                                      { label: "FCL", value: 1 },
+                                      { label: "LCL", value: 0 },
+                                    ],
+                                    label: "label",
+                                    reduce: function (label) {
+                                      return label.value
+                                    },
+                                    placeholder: "Choose Container Type...",
+                                  },
+                                  model: {
+                                    value: _vm.inputField.fcl,
+                                    callback: function ($$v) {
+                                      _vm.$set(_vm.inputField, "fcl", $$v)
+                                    },
+                                    expression: "inputField.fcl",
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "fcl" } }, [
+                                  _vm._v("Container Type"),
+                                ]),
                               ],
-                              staticClass: "form-control",
-                              attrs: {
-                                type: "text",
-                                id: "container1",
-                                autocomplete: "off",
-                                placeholder: "Enter Container 1",
+                              1
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-6" }),
+                        ]),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          {
+                            staticClass:
+                              "row consignment-pi-table table-responsive mt-1",
+                            staticStyle: { height: "320px", width: "auto" },
+                          },
+                          [
+                            _c(
+                              "table",
+                              {
+                                staticClass:
+                                  "table table-hover table-sm table-bordered",
+                                staticStyle: { "text-align": "center" },
                               },
-                              domProps: { value: _vm.inputField.container1 },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    _vm.inputField,
-                                    "container1",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c("label", { attrs: { for: "container1" } }, [
-                              _vm._v("Container 1"),
-                            ]),
+                              [
+                                _c("thead", [
+                                  _c("tr", [
+                                    _c(
+                                      "th",
+                                      {
+                                        staticStyle: { width: "50px" },
+                                        attrs: { scope: "col" },
+                                      },
+                                      [
+                                        _c(
+                                          "button",
+                                          {
+                                            staticClass:
+                                              "btn btn-xs btn-outline-success",
+                                            on: { click: _vm.addContainerRow },
+                                          },
+                                          [
+                                            _c("i", {
+                                              staticClass:
+                                                "ace-icon fa fa-plus",
+                                            }),
+                                          ]
+                                        ),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c("th", { attrs: { scope: "col" } }, [
+                                      _vm._v("Container"),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("th", { attrs: { scope: "col" } }, [
+                                      _vm._v("Size"),
+                                    ]),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c(
+                                  "tbody",
+                                  _vm._l(
+                                    _vm.inputField.container,
+                                    function (container_data, index) {
+                                      return _c("tr", { key: index }, [
+                                        _c("td", [
+                                          _c(
+                                            "button",
+                                            {
+                                              staticClass:
+                                                "btn btn-xs btn-outline-danger",
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.removeContainerRow(
+                                                    index
+                                                  )
+                                                },
+                                              },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "ace-icon fa fa-trash",
+                                              }),
+                                            ]
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value:
+                                                  container_data.container_name,
+                                                expression:
+                                                  "\n                                                    container_data.container_name\n                                                ",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value:
+                                                container_data.container_name,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  container_data,
+                                                  "container_name",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value:
+                                                  container_data.container_size,
+                                                expression:
+                                                  "\n                                                    container_data.container_size\n                                                ",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value:
+                                                container_data.container_size,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  container_data,
+                                                  "container_size",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                        ]),
+                                      ])
+                                    }
+                                  ),
+                                  0
+                                ),
+                              ]
+                            ),
                           ]
-                        ),
-                        _vm._v(" "),
-                        _c(
-                          "div",
-                          { staticClass: "form-group has-float-label" },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.inputField.container2,
-                                  expression: "inputField.container2",
-                                },
-                              ],
-                              staticClass: "form-control",
-                              attrs: {
-                                type: "text",
-                                id: "container2",
-                                autocomplete: "off",
-                                placeholder: "Enter Container 2",
-                              },
-                              domProps: { value: _vm.inputField.container2 },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    _vm.inputField,
-                                    "container2",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c("label", { attrs: { for: "container2" } }, [
-                              _vm._v("Container 2"),
-                            ]),
-                          ]
-                        ),
-                        _vm._v(" "),
-                        _c(
-                          "div",
-                          { staticClass: "form-group has-float-label" },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.inputField.container3,
-                                  expression: "inputField.container3",
-                                },
-                              ],
-                              staticClass: "form-control",
-                              attrs: {
-                                type: "text",
-                                id: "container3",
-                                autocomplete: "off",
-                                placeholder: "Enter Container 3",
-                              },
-                              domProps: { value: _vm.inputField.container3 },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    _vm.inputField,
-                                    "container3",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c("label", { attrs: { for: "container3" } }, [
-                              _vm._v("Container 3"),
-                            ]),
-                          ]
-                        ),
-                        _vm._v(" "),
-                        _c(
-                          "div",
-                          { staticClass: "form-group has-float-label" },
-                          [
-                            _c("v-select", {
-                              staticClass: "select-data",
-                              attrs: {
-                                options: _vm.resultData.vesselList,
-                                label: "vessel_name",
-                                reduce: function (vessel_name) {
-                                  return vessel_name.id
-                                },
-                                placeholder: "Choose Mother Vessel...",
-                              },
-                              model: {
-                                value: _vm.inputField.mother_vessel,
-                                callback: function ($$v) {
-                                  _vm.$set(_vm.inputField, "mother_vessel", $$v)
-                                },
-                                expression: "inputField.mother_vessel",
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c("label", { attrs: { for: "mother_vessel" } }, [
-                              _vm._v("Mother Vessel"),
-                            ]),
-                          ],
-                          1
-                        ),
-                        _vm._v(" "),
-                        _c(
-                          "div",
-                          { staticClass: "form-group has-float-label" },
-                          [
-                            _c("v-select", {
-                              staticClass: "select-data",
-                              attrs: {
-                                options: _vm.resultData.vesselList,
-                                label: "vessel_name",
-                                reduce: function (vessel_name) {
-                                  return vessel_name.id
-                                },
-                                placeholder: "Choose Mother Vessel 1...",
-                              },
-                              model: {
-                                value: _vm.inputField.mother_vessel1,
-                                callback: function ($$v) {
-                                  _vm.$set(
-                                    _vm.inputField,
-                                    "mother_vessel1",
-                                    $$v
-                                  )
-                                },
-                                expression: "inputField.mother_vessel1",
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c("label", { attrs: { for: "mother_vessel1" } }, [
-                              _vm._v("Mother Vessel 1"),
-                            ]),
-                          ],
-                          1
                         ),
                       ]),
                     ],
@@ -158042,6 +158190,533 @@ var render = function () {
             ],
             1
           ),
+          _vm._v(" "),
+          _c(
+            "v-dialog",
+            {
+              attrs: { persistent: "", "max-width": "750px" },
+              model: {
+                value: _vm.pi_dialog,
+                callback: function ($$v) {
+                  _vm.pi_dialog = $$v
+                },
+                expression: "pi_dialog",
+              },
+            },
+            [
+              _c(
+                "v-card",
+                [
+                  _c("v-card-title", { staticClass: "modal-card-title" }, [
+                    _c(
+                      "h6",
+                      { staticClass: "font-weight-bold modal-h4 text-center" },
+                      [
+                        _vm._v(
+                          "\n                        " +
+                            _vm._s(_vm.pi_dialog_header_title) +
+                            "\n                    "
+                        ),
+                      ]
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c(
+                    "v-card-text",
+                    { staticClass: "card-padding" },
+                    [
+                      _c("v-container", [
+                        _c(
+                          "div",
+                          {
+                            staticClass: "row",
+                            staticStyle: { "margin-top": "0px" },
+                          },
+                          [
+                            _c(
+                              "div",
+                              {
+                                staticClass: "row",
+                                staticStyle: { "margin-top": "8px" },
+                              },
+                              [
+                                _c("div", { staticClass: "col" }, [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group has-required has-float-label",
+                                    },
+                                    [
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.pi_input.inv_no,
+                                            expression: "pi_input.inv_no",
+                                          },
+                                        ],
+                                        staticClass: "form-control",
+                                        attrs: {
+                                          type: "text",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value: _vm.pi_input.inv_no,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.pi_input,
+                                              "inv_no",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "inv_no" } },
+                                        [_vm._v("Inv. No.")]
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group has-required has-float-label",
+                                    },
+                                    [
+                                      _c("vue-autosuggest", {
+                                        attrs: {
+                                          suggestions: _vm.filteredOptions,
+                                          "get-suggestion-value":
+                                            _vm.getSuggestionValue,
+                                          "input-props": {
+                                            id: "autosuggest__input",
+                                            class: "form-control",
+                                          },
+                                        },
+                                        on: {
+                                          focus: _vm.focusMe,
+                                          click: _vm.clickHandler,
+                                          input: _vm.onInputChange,
+                                          selected: _vm.onSelected,
+                                        },
+                                        scopedSlots: _vm._u([
+                                          {
+                                            key: "default",
+                                            fn: function (ref) {
+                                              var suggestion = ref.suggestion
+                                              return _c(
+                                                "div",
+                                                {
+                                                  staticStyle: {
+                                                    display: "flex",
+                                                    "align-items": "center",
+                                                  },
+                                                },
+                                                [
+                                                  _c(
+                                                    "div",
+                                                    {
+                                                      staticStyle: {
+                                                        "{ display":
+                                                          "'flex', color: 'navyblue'}",
+                                                      },
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        "\n                                                    " +
+                                                          _vm._s(
+                                                            suggestion.item
+                                                              .pi_no
+                                                          ) +
+                                                          "\n                                                "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                ]
+                                              )
+                                            },
+                                          },
+                                        ]),
+                                        model: {
+                                          value: _vm.pi_input.pi_no,
+                                          callback: function ($$v) {
+                                            _vm.$set(_vm.pi_input, "pi_no", $$v)
+                                          },
+                                          expression: "pi_input.pi_no",
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c("label", { attrs: { for: "pi_no" } }, [
+                                        _vm._v("PI. No."),
+                                      ]),
+                                    ],
+                                    1
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c("div", { staticClass: "col" }, [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass: "form-group has-float-label",
+                                    },
+                                    [
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.pi_input.inv_date,
+                                            expression: "pi_input.inv_date",
+                                          },
+                                        ],
+                                        staticClass: "form-control",
+                                        attrs: {
+                                          type: "date",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value: _vm.pi_input.inv_date,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.pi_input,
+                                              "inv_date",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "inv_date" } },
+                                        [_vm._v("Inv. Date")]
+                                      ),
+                                    ]
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c("div", { staticClass: "col" }, [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass: "form-group has-float-label",
+                                    },
+                                    [
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.pi_input.u_price,
+                                            expression: "pi_input.u_price",
+                                          },
+                                        ],
+                                        staticClass: "form-control",
+                                        attrs: {
+                                          type: "number",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: {
+                                          value: _vm.pi_input.u_price,
+                                        },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.pi_input,
+                                              "u_price",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "u_price" } },
+                                        [_vm._v("Unit Price")]
+                                      ),
+                                    ]
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c("div", { staticClass: "col" }, [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass:
+                                        "form-group has-required has-float-label",
+                                    },
+                                    [
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.pi_input.f_qty,
+                                            expression: "pi_input.f_qty",
+                                          },
+                                        ],
+                                        staticClass: "form-control",
+                                        attrs: {
+                                          type: "number",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: { value: _vm.pi_input.f_qty },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.pi_input,
+                                              "f_qty",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c("label", { attrs: { for: "f_qty" } }, [
+                                        _vm._v("Qty"),
+                                      ]),
+                                    ]
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c("div", { staticClass: "col" }, [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass: "form-group has-float-label",
+                                    },
+                                    [
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.pi_input.value,
+                                            expression: "pi_input.value",
+                                          },
+                                        ],
+                                        staticClass: "form-control",
+                                        attrs: {
+                                          type: "number",
+                                          autocomplete: "off",
+                                        },
+                                        domProps: { value: _vm.pi_input.value },
+                                        on: {
+                                          input: function ($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.pi_input,
+                                              "value",
+                                              $event.target.value
+                                            )
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c("label", { attrs: { for: "value" } }, [
+                                        _vm._v("Value"),
+                                      ]),
+                                    ]
+                                  ),
+                                ]),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "row consignment-pi-table table-responsive",
+                                staticStyle: { height: "220px", width: "auto" },
+                              },
+                              [
+                                _c(
+                                  "table",
+                                  {
+                                    staticClass:
+                                      "table table-hover table-sm table-bordered",
+                                    staticStyle: { "text-align": "center" },
+                                  },
+                                  [
+                                    _c("thead", [
+                                      _c("tr", [
+                                        _c("th", { attrs: { scope: "col" } }, [
+                                          _vm._v("DESC."),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("th", { attrs: { scope: "col" } }, [
+                                          _vm._v("CONS."),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("th", { attrs: { scope: "col" } }, [
+                                          _vm._v("U. PRICE"),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("th", { attrs: { scope: "col" } }, [
+                                          _vm._v("QTY"),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("th", { attrs: { scope: "col" } }, [
+                                          _vm._v("VALUE"),
+                                        ]),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c(
+                                      "tbody",
+                                      _vm._l(
+                                        _vm.pi_information,
+                                        function (pi_info_data, index) {
+                                          return _c("tr", { key: index }, [
+                                            _c("td", [
+                                              _vm._v(
+                                                "\n                                                " +
+                                                  _vm._s(
+                                                    pi_info_data.stl_description
+                                                  ) +
+                                                  "\n                                            "
+                                              ),
+                                            ]),
+                                            _vm._v(" "),
+                                            _c("td", [
+                                              _vm._v(
+                                                "\n                                                " +
+                                                  _vm._s(
+                                                    pi_info_data.construction
+                                                  ) +
+                                                  "\n                                            "
+                                              ),
+                                            ]),
+                                            _vm._v(" "),
+                                            _c("td", [
+                                              _vm._v(
+                                                "\n                                                " +
+                                                  _vm._s(
+                                                    pi_info_data.pi_unit_price
+                                                  ) +
+                                                  "\n                                            "
+                                              ),
+                                            ]),
+                                            _vm._v(" "),
+                                            _c("td", [
+                                              _vm._v(
+                                                "\n                                                " +
+                                                  _vm._s(pi_info_data.pi_qty) +
+                                                  "\n                                            "
+                                              ),
+                                            ]),
+                                            _vm._v(" "),
+                                            _c("td", [
+                                              _vm._v(
+                                                "\n                                                " +
+                                                  _vm._s(
+                                                    pi_info_data.pi_value
+                                                  ) +
+                                                  "\n                                            "
+                                              ),
+                                            ]),
+                                          ])
+                                        }
+                                      ),
+                                      0
+                                    ),
+                                  ]
+                                ),
+                              ]
+                            ),
+                          ]
+                        ),
+                      ]),
+                    ],
+                    1
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "v-card-actions",
+                    [
+                      _c("v-spacer"),
+                      _vm._v(" "),
+                      _c(
+                        "v-btn",
+                        {
+                          attrs: { color: "blue darken-1", text: "" },
+                          on: {
+                            click: function ($event) {
+                              _vm.pi_dialog = false
+                            },
+                          },
+                        },
+                        [
+                          _vm._v(
+                            "\n                        Close\n                    "
+                          ),
+                        ]
+                      ),
+                      _vm._v(" "),
+                      _vm.pi_dialog_done_btn_for_add
+                        ? _c(
+                            "v-btn",
+                            {
+                              attrs: { color: "blue darken-1" },
+                              on: { click: _vm.savePiInfo },
+                            },
+                            [
+                              _vm._v(
+                                "\n                        Done\n                    "
+                              ),
+                            ]
+                          )
+                        : _vm._e(),
+                      _vm._v(" "),
+                      _vm.pi_dialog_done_btn_for_edit
+                        ? _c(
+                            "v-btn",
+                            {
+                              attrs: { color: "blue darken-1" },
+                              on: { click: _vm.updatePiInfo },
+                            },
+                            [
+                              _vm._v(
+                                "\n                        Done\n                    "
+                              ),
+                            ]
+                          )
+                        : _vm._e(),
+                    ],
+                    1
+                  ),
+                ],
+                1
+              ),
+            ],
+            1
+          ),
         ],
         1
       ),
@@ -158049,7 +158724,30 @@ var render = function () {
     1
   )
 }
-var staticRenderFns = []
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", [
+        _c("th", { attrs: { scope: "col" } }),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Inv. No.")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Inv. Date")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("PI. No.")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("U. Price")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Qty")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Value")]),
+      ]),
+    ])
+  },
+]
 render._withStripped = true
 
 
@@ -160500,16 +161198,18 @@ var render = function () {
                                       "a",
                                       {
                                         staticClass:
-                                          "btn btn-xs btn-info text-white",
+                                          "btn btn-xs btn-success text-white",
                                         attrs: {
                                           type: "button",
-                                          href: "view/" + item.id,
+                                          href:
+                                            "/comm/import/import-data-update/consignment/seas/" +
+                                            item.id,
                                         },
                                       },
                                       [
                                         _c("i", {
                                           staticClass:
-                                            "ace-icon fa fa-eye bigger-120",
+                                            "ace-icon fa fa-pencil bigger-120",
                                         }),
                                       ]
                                     ),

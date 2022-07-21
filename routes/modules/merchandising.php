@@ -883,7 +883,7 @@ Route::get('/getproductionfromoracle', 'Merch\Merch_api\getMbmOrder@fetchproduct
 // 	Route::get('/create', 'StyleController@showForm');
 // 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
 
-
+Route::get('merch/test-check', 'Merch\TestController@check');
 
 
 //PO BOM .............

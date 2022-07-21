@@ -29703,20 +29703,30 @@ __webpack_require__.r(__webpack_exports__);
         totalPrice = price;
       }
 
-      this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+      this[type].total = parseFloat(this[type].unit_consumption * totalPrice).toFixed(4);
 
-      if (this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone') {
+      if (this[type].item_name === 'Thread') {
         var _this$type$size;
 
         var size = (_this$type$size = this[type].size) !== null && _this$type$size !== void 0 ? _this$type$size : 0;
-        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(4);
-        this[type].total = parseFloat(size * totalPrice / this[type].unit_consumption).toFixed(4);
+
+        if (this[type].unit_of_measurement.measurement_name === 'Cone' && size > 0) {
+          this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(4);
+        } else {
+          this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
+        }
+
+        if (size > 0) {
+          this[type].total = parseFloat(this[type].unit_consumption * totalPrice / size).toFixed(4);
+        }
+
+        this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
       } else {
         this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
-      }
-
-      this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4); // this.calculateTotal();
+        this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
+      } // this.calculateTotal();
       // this.summaryChange();
+
     },
     calPriceValue: function calPriceValue(k, cat) {
       var _type$consumption, _type$extra_percent, _type$precost_fob, _type$precost_lc, _type$precost_freight, _type$precost_unit_pr, _type$garments_qty;
@@ -29952,7 +29962,8 @@ __webpack_require__.r(__webpack_exports__);
       this.categtoryType.name = cat;
       this.categtoryType.key = k;
       var bomItem = this.fields[this.categtoryType.bom][k];
-      this.upItem = JSON.parse(JSON.stringify(bomItem));
+      this.upItem = JSON.parse(JSON.stringify(bomItem)); // this.availColumn.fob = bomItem.precost_fob > 0?true:false;
+
       this.getTypeItems = [];
       $("#updateItemModal").modal('show');
     },
@@ -31016,20 +31027,30 @@ __webpack_require__.r(__webpack_exports__);
         totalPrice = price;
       }
 
-      this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+      this[type].total = parseFloat(this[type].unit_consumption * totalPrice).toFixed(4);
 
-      if (this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone') {
+      if (this[type].item_name === 'Thread') {
         var _this$type$size;
 
         var size = (_this$type$size = this[type].size) !== null && _this$type$size !== void 0 ? _this$type$size : 0;
-        this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(4);
-        this[type].total = parseFloat(size * totalPrice / this[type].unit_consumption).toFixed(4);
+
+        if (this[type].unit_of_measurement.measurement_name === 'Cone' && size > 0) {
+          this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption / size).toFixed(4);
+        } else {
+          this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
+        }
+
+        if (size > 0) {
+          this[type].total = parseFloat(this[type].unit_consumption * totalPrice / size).toFixed(4);
+        }
+
+        this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
       } else {
         this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
-      }
-
-      this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4); // this.calculateTotal();
+        this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
+      } // this.calculateTotal();
       // this.summaryChange();
+
     },
     calPriceValue: function calPriceValue(k, cat) {
       var _type$consumption, _type$extra_percent, _type$precost_fob, _type$precost_lc, _type$precost_freight, _type$precost_unit_pr, _type$garments_qty;
@@ -181871,14 +181892,51 @@ var render = function () {
                                 },
                                 [
                                   _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.availColumn,
+                                        expression: "availColumn",
+                                      },
+                                    ],
                                     staticClass:
                                       "custom-control-input bg-primary",
                                     attrs: { type: "checkbox", id: k },
-                                    domProps: { value: k },
+                                    domProps: {
+                                      value: k,
+                                      checked: Array.isArray(_vm.availColumn)
+                                        ? _vm._i(_vm.availColumn, k) > -1
+                                        : _vm.availColumn,
+                                    },
                                     on: {
-                                      change: function ($event) {
-                                        return _vm.avaiColumnChagne(k)
-                                      },
+                                      change: [
+                                        function ($event) {
+                                          var $$a = _vm.availColumn,
+                                            $$el = $event.target,
+                                            $$c = $$el.checked ? true : false
+                                          if (Array.isArray($$a)) {
+                                            var $$v = k,
+                                              $$i = _vm._i($$a, $$v)
+                                            if ($$el.checked) {
+                                              $$i < 0 &&
+                                                (_vm.availColumn = $$a.concat([
+                                                  $$v,
+                                                ]))
+                                            } else {
+                                              $$i > -1 &&
+                                                (_vm.availColumn = $$a
+                                                  .slice(0, $$i)
+                                                  .concat($$a.slice($$i + 1)))
+                                            }
+                                          } else {
+                                            _vm.availColumn = $$c
+                                          }
+                                        },
+                                        function ($event) {
+                                          return _vm.avaiColumnChagne(k)
+                                        },
+                                      ],
                                     },
                                   }),
                                   _vm._v(" "),

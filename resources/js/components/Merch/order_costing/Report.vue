@@ -307,7 +307,7 @@
 			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
-			                                <input type="checkbox" :value="k" :id="k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
+			                                <input type="checkbox" v-model="availColumn" :value="k" :id="k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
 			                                <label :for="k" class="custom-control-label capitalize">{{ k }} Cost</label>
 			                            </div>
 			                        </div>
@@ -957,15 +957,24 @@
 	           	}else{
 	           		totalPrice = price;
 	           	}
-	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
-	            if(this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone'){
+	            this[type].total = parseFloat(this[type].unit_consumption * totalPrice).toFixed(4);
+	            if(this[type].item_name === 'Thread'){
 	            	let size = this[type].size??0
-	            	this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
-	            	this[type].total = parseFloat((size * totalPrice) / this[type].unit_consumption).toFixed(4);
+	            	if(this[type].unit_of_measurement.measurement_name === 'Cone' && size > 0){
+	            		this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            	}else{
+	            		this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
+	            	}
+	            	if(size > 0){
+	            		this[type].total = parseFloat((this[type].unit_consumption * totalPrice) / size).toFixed(4);
+	            	}
+	            	
+	            	this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
 	            }else{
 	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
+	            	this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            }
-	            this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
+	            
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },
@@ -1189,6 +1198,7 @@
             	this.categtoryType.key = k;
             	let bomItem = this.fields[this.categtoryType.bom][k];
             	this.upItem = JSON.parse(JSON.stringify(bomItem));
+            	// this.availColumn.fob = bomItem.precost_fob > 0?true:false;
             	
             	this.getTypeItems = [];
 	        	$("#updateItemModal").modal('show');

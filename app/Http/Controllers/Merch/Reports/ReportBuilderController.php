@@ -993,6 +993,7 @@ class ReportBuilderController extends Controller
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
                 'wsh.unit_price as wsh',
+                // DB::raw('null as wsh'),
                 \DB::raw('(CASE
             WHEN b.order_month = "1" THEN "Jan"
             WHEN b.order_month = "2" THEN "Feb"
@@ -1012,14 +1013,14 @@ class ReportBuilderController extends Controller
             )
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
-            ->leftJoin('mr_material_color as mc', 'mc.clr_id', '=', 'a.clr_id')
+            ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
             ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
             ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
             ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
             ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
             ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
-                $join->on('b.mr_style_stl_id', '=', 'wsh.mr_style_stl_id')
+                $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
                     ->where('wsh.mr_operation_opr_id', 9)
                     ->where('wsh.opr_type', 2);
             })

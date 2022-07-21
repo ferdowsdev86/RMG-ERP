@@ -138,7 +138,7 @@ $segment5 = request()->segment(5);
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="chalanEntry" class="iq-submenu iq-submenu-data collapse">
                                 <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'entry') active @endif"><a href="{{ url('commercial/import/local_chalan/entry') }}"><i class="las la-folder-plus"></i>Consignment Data Entry</a></li>
-                                <li><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment Data List</a></li>
+                                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'list') active @endif"><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment Data List</a></li>
                             </ul>
                         </li>
                     </ul>

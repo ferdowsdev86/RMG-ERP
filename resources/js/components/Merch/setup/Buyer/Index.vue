@@ -1597,6 +1597,7 @@ export default {
 
             this.modalType = 'Add';
             this.modalTitle = `Add New Buyer`;
+            this.errors = {};
         },
         onPhotoChange(e) {
             this.buyer_photo = e.target.files[0];
@@ -1721,6 +1722,7 @@ export default {
         },
         editItem(data, k)
         {
+             this.errors = {};
             try{
                 axios.get('/merch/setup/buyer/'+data.b_id+'/edit')
                 .then(response => {
@@ -1753,7 +1755,7 @@ export default {
                                 buyer_brand: response.data.buyer_brand.length > 0 ? response.data.buyer_brand : [{br_id:'',b_id:'',br_name:''}],
                                 buyer_contact_person: response.data.buyer_contact.length > 0 ? response.data.buyer_contact : [{bcont_id:'',b_id:'',bcontact_person:''}],
                                 buyer_sample: response.data.buyer_sample.length > 0 ? response.data.buyer_sample : [{sample_id:'',b_id:'',sample_name:''}],
-                                buyer_season: response.data.buyer_season.se_id ? response.data.buyer_season : {se_id:'',se_name:'',b_id:'',se_start:'',se_end:''},
+                                buyer_season: response.data.buyer_season ? response.data.buyer_season : {se_id:'',se_name:'',b_id:'',se_start:'',se_end:''},
                                 buyer_bank_account: response.data.buyer_bank ? response.data.buyer_bank : {id:'',mr_buyer_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                                 buyer_size_group: response.data.buyer_size_group.size_group ? response.data.buyer_size_group : {id:"",product_type:"",gender:"",size_group:"",size_list:[]},
                                 index: k

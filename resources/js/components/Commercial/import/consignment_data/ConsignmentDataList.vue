@@ -97,12 +97,20 @@
                                         ></a>
                                         <a
                                             type="button"
+                                            class="btn btn-xs btn-success text-white"
+                                            :href="`/comm/import/import-data-update/consignment/seas/${item.id}`"
+                                            ><i
+                                                class="ace-icon fa fa-pencil bigger-120"
+                                            ></i
+                                        ></a>
+                                        <!-- <a
+                                            type="button"
                                             class="btn btn-xs btn-info text-white"
                                             :href="`view/${item.id}`"
                                             ><i
                                                 class="ace-icon fa fa-eye bigger-120"
                                             ></i
-                                        ></a>
+                                        ></a> -->
                                     </template>
                                 </v-data-table>
                             </div>

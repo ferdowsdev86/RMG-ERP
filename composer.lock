@@ -3370,16 +3370,16 @@
         },
         {
             "name": "phpoffice/phpspreadsheet",
-            "version": "1.24.0",
+            "version": "1.24.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPOffice/PhpSpreadsheet.git",
-                "reference": "ebe8745c92a7cac4514d040758393b5399633b83"
+                "reference": "69991111e05fca3ff7398e1e7fca9ebed33efec6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPOffice/PhpSpreadsheet/zipball/ebe8745c92a7cac4514d040758393b5399633b83",
-                "reference": "ebe8745c92a7cac4514d040758393b5399633b83",
+                "url": "https://api.github.com/repos/PHPOffice/PhpSpreadsheet/zipball/69991111e05fca3ff7398e1e7fca9ebed33efec6",
+                "reference": "69991111e05fca3ff7398e1e7fca9ebed33efec6",
                 "shasum": ""
             },
             "require": {
@@ -3468,9 +3468,9 @@
             ],
             "support": {
                 "issues": "https://github.com/PHPOffice/PhpSpreadsheet/issues",
-                "source": "https://github.com/PHPOffice/PhpSpreadsheet/tree/1.24.0"
+                "source": "https://github.com/PHPOffice/PhpSpreadsheet/tree/1.24.1"
             },
-            "time": "2022-07-09T13:49:09+00:00"
+            "time": "2022-07-18T19:50:48+00:00"
         },
         {
             "name": "phpoption/phpoption",
@@ -3953,7 +3953,6 @@
         },
         {
             "name": "psy/psysh",
-<<<<<<< HEAD
             "version": "v0.11.7",
             "source": {
                 "type": "git",
@@ -3964,18 +3963,6 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/bobthecow/psysh/zipball/77fc7270031fbc28f9a7bea31385da5c4855cb7a",
                 "reference": "77fc7270031fbc28f9a7bea31385da5c4855cb7a",
-=======
-            "version": "v0.11.6",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/bobthecow/psysh.git",
-                "reference": "3f5b5f8aaa979fbd0d1783173f4c82ad529fe621"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/bobthecow/psysh/zipball/3f5b5f8aaa979fbd0d1783173f4c82ad529fe621",
-                "reference": "3f5b5f8aaa979fbd0d1783173f4c82ad529fe621",
->>>>>>> 2324ad559916bb51abe7784bd26416150312dbcc
                 "shasum": ""
             },
             "require": {
@@ -4036,15 +4023,9 @@
             ],
             "support": {
                 "issues": "https://github.com/bobthecow/psysh/issues",
-<<<<<<< HEAD
                 "source": "https://github.com/bobthecow/psysh/tree/v0.11.7"
             },
             "time": "2022-07-07T13:49:11+00:00"
-=======
-                "source": "https://github.com/bobthecow/psysh/tree/v0.11.6"
-            },
-            "time": "2022-07-03T16:40:23+00:00"
->>>>>>> 2324ad559916bb51abe7784bd26416150312dbcc
         },
         {
             "name": "queueworker/sansdaemon",
@@ -7852,7 +7833,6 @@
     "packages-dev": [
         {
             "name": "barryvdh/laravel-debugbar",
-<<<<<<< HEAD
             "version": "v3.7.0",
             "source": {
                 "type": "git",
@@ -7863,18 +7843,6 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/barryvdh/laravel-debugbar/zipball/3372ed65e6d2039d663ed19aa699956f9d346271",
                 "reference": "3372ed65e6d2039d663ed19aa699956f9d346271",
-=======
-            "version": "v3.6.8",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/barryvdh/laravel-debugbar.git",
-                "reference": "814b36a08a60f4159cdcbb1c466a6a0027440b6c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/barryvdh/laravel-debugbar/zipball/814b36a08a60f4159cdcbb1c466a6a0027440b6c",
-                "reference": "814b36a08a60f4159cdcbb1c466a6a0027440b6c",
->>>>>>> 2324ad559916bb51abe7784bd26416150312dbcc
                 "shasum": ""
             },
             "require": {
@@ -7933,11 +7901,7 @@
             ],
             "support": {
                 "issues": "https://github.com/barryvdh/laravel-debugbar/issues",
-<<<<<<< HEAD
                 "source": "https://github.com/barryvdh/laravel-debugbar/tree/v3.7.0"
-=======
-                "source": "https://github.com/barryvdh/laravel-debugbar/tree/v3.6.8"
->>>>>>> 2324ad559916bb51abe7784bd26416150312dbcc
             },
             "funding": [
                 {
@@ -7949,11 +7913,7 @@
                     "type": "github"
                 }
             ],
-<<<<<<< HEAD
             "time": "2022-07-11T09:26:42+00:00"
-=======
-            "time": "2022-06-08T15:03:05+00:00"
->>>>>>> 2324ad559916bb51abe7784bd26416150312dbcc
         },
         {
             "name": "doctrine/instantiator",

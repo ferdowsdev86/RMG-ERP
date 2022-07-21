@@ -49,6 +49,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('entry', 'ChalanController@showForm');
 		Route::post('store', 'ChalanController@storeForm');
 		Route::get('edit/{id}', 'ChalanController@editForm');
+        Route::post('edit/{id}', 'ChalanController@updateData');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
 		Route::get('getPiInformation', 'ChalanController@getPiInformation');
@@ -80,7 +81,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::post('commercial/export/sales_contract/sales_contract_store', 'Commercial\Export\Salescontract\SalesContractController@salesStore');
 	Route::get('commercial/export/sales_contract/getorderlist', 'Commercial\Export\Salescontract\SalesContractController@getOrderList');
 	Route::get('commercial/export/sales_contract/getorderlist_for_amend', 'Commercial\Export\Salescontract\SalesContractController@getOrderListForAmendment');
-	
+
 	Route::get('commercial/export/sales_contract/sales_contract_get_data', 'Commercial\Export\Salescontract\SalesContractController@getData');
 	Route::get('commercial/export/sales_contract/sales_contract_edit/{id}', 'Commercial\Export\Salescontract\SalesContractController@edit');
 	Route::get('commercial/export/sales_contract/sales_contract_download/{id}', 'Commercial\Export\Salescontract\SalesContractController@download');
@@ -161,6 +162,18 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	// shipping guarantee date updated end----------------------------------------
 
+    // route file
+    Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\Xinnah\Import'], function(){
+
+        //pass book and volume number entry section
+
+        // import data update section
+        Route::group(['prefix' => 'import-data-update'], function(){
+            Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
+        });
+
+        //asset/others pi entry section
+    });
 
 	//-------------SETUP--------------------------//
 

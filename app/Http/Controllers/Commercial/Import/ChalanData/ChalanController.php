@@ -174,6 +174,7 @@ class ChalanController extends Controller
                         'shipped_qty' => $pi['f_qty']??null,
                         'value' => $pi['value']??null,
                         'pi_unit_price' => $pi['u_price']??null,
+                        'pi_no' => $pi['pi_no']??null,
                         'created_by' => auth()->user()->id,
                     ];
 
@@ -200,9 +201,6 @@ class ChalanController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
-
-
-
     }
 
     #----Imort Data List----------/
@@ -294,35 +292,62 @@ class ChalanController extends Controller
 
     //edit form
     public function editForm($id){
-        $import_master = DB::table('mbmcomm.import_master')->where('id',$id)->first();
-        $data=[];
-        $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
-        $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
-        $data['document_type']=document_type();
-        $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
-        $data['unit']=unit_authorization_by_id();
-        $data['importCode']= $import_master->imp_code;
+        try {
+            $data=[];
+            $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
 
-        $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
 
-        $data['import_master'] = $import_master;
+            $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
+            $data['import_child'] = DB::table('mbmcomm.import_child')->select('inv_no', 'inv_date', 'pi_no', 'shipped_qty AS f_qty', 'value', 'pi_unit_price AS u_price')->where('import_id',$id)->get()->toArray();
 
-        $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-        ->select('btb.*','i.item_name','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
-        ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
-        ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-        ->join('cm_file as f','btb.file_id','=','f.id')
-        ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
-        ->leftJoin('cm_bank as b','btb.bank_id','=','b.id')
-        ->where('btb.id',$import_master->btb_master_id)
-        ->orderByDesc('btb.id')
-        ->get();
 
-        return view('commercial/import/consignment_data/consignment_data_edit', compact('data'));
+            $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
+            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+            $data['document_type']=document_type();
+            $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
+            $data['importCode']= $data['import_master']->imp_code;
+            $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
+            $data['currencyList']= DB::table('currencies')->get();
+            $data['uomList']= DB::table('uom')->get();
+            $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
+            ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
+            ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+            ->join('cm_file as f','btb.file_id','=','f.id')
+            ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+            ->leftJoin('cm_bank as b','btb.bank_id','=','b.id')
+            ->where('btb.id', $data['import_master']->btb_master_id)
+            ->orderByDesc('btb.id')
+            ->get();
+            collect($data['btb_list'])->map(function ($q,$k)  {
+                $q->item_name="";
+                $mr_cat_ids=explode(',',$q->mr_cat_id);
+                $q->item_ids=$mr_cat_ids;
 
+                $numItems = count($mr_cat_ids);
+                $i = 0;
+                foreach($mr_cat_ids as $key => $cat_id){
+                    if($cat_id=='1'){
+                        $q->item_name .='Fab';
+                    }else{
+                        $q->item_name .='Acc';
+                    }
+                    if(++$i != $numItems) {
+                        $q->item_name .=', ';
+                    }
+
+                }
+                return $q;
+            });
+
+            return view('commercial/import/consignment_data/consignment_data_edit', compact('data'));
+        } catch (\Exception $e) {
+            $msg= $e->getMessage();
+            return redirect('commercial/import/local_chalan/list')
+                    ->with('error', $msg);
+        }
     }
 
-     public function getCatItemsConsClr($where, $groupBy){
+    public function getCatItemsConsClr($where, $groupBy){
         $categories = DB::table('mr_order_booking As mob')
                         ->Join("cm_pi_bom as cpb","mob.id" ,"cpb.mr_order_booking_id")
                         ->leftJoin('mr_order_bom_costing_booking AS b','b.id','mob.mr_order_bom_costing_booking_id')
@@ -440,56 +465,150 @@ class ChalanController extends Controller
 
     //Import Data Update
     public function updateData(Request $request){
-        if ($request->isMethod('post'))
-        {
-           DB::beginTransaction();
-            try {
-                $data = $request->all();
-                ImportDataEntry::where('id', $data['data_entry_id'])
-                    ->update([
-                        'cm_bank_id'            => $data['bank'],
-                        'imp_lc_type'           => $data['impdatatype'],
-                        'transp_doc_no1'        => $data['tr_doc1'],
-                        'transp_doc_date'       => $data['tr_doc_date'],
-                        'imp_lc_type'           => $data['impdatatype'],
-                        'carrier'               => $data['carrier'],
-                        'package'               => $data['package'],
-                        'doc_type'              => $data['doc_type'],
-                        'doc_recv_date'         => $data['docdate'],
-                        'qty'                   => $data['quantity'],
-                        'value'                 => $data['value'],
-                        'arriving_date'         => $data['arriving_date']
-                    ]);
+        $validator= Validator::make($request->all(), [
+            'country' => 'required',
+            'port' => 'required',
+            'freight' => 'required',
+            'transport_doc_no' => 'required',
+            'transport_doc_date' => 'required',
+            'package' => 'required',
+            'ship_mode' => 'required',
+            'ship_co' => 'required'
+        ]);
 
-                DB::table('cm_imp_invoice')
-                    ->where('id', $data['invoice_id'])
-                    ->update([
-                        'invoice_no'    => $data['invoice_no'],
-                        'invoice_date'  => $data['invoice_date']
-                    ]);
-
-
-                $new_import = [];
-                $input = $request->all();
-
-                $last_invoice = $data['invoice_id'];
-
-                if(isset($request->shipped) && sizeof($request->shipped)>0){
-                    foreach ($request->shipped as $key => $value) {
-                        $up = CmInvoicePiBom::find($key);
-                        $up->shipped_qty = $value;
-                        $up->save();
-                    }
-                }
-
-
-               DB::commit();
-                return back()->with('success', "Import Data Information Successfully Updated!!!");
-            } catch (\Exception $e) {
-               DB::rollback();
-              return back()->with('error', $e->getMessage());
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['message'][] = $message;
             }
+            $data['type'] = 'error';
+            return $data;
         }
+
+        DB::beginTransaction();
+        try{
+            $import_master_id = $request->import_master_id;
+            DB::table('mbmcomm.import_master')->update([
+                'country_id' => $request->country,
+                'port_id' => $request->port,
+                'ship_company_id' => $request->ship_co,
+                'ship_mode_id' => $request->ship_mode,
+                'freight' => $request->freight,
+                'fcl' => $request->fcl,
+                'doc_type' => $request->doc_type,
+                'doc_recv_date' => $request->rcv_date,
+                'transp_doc_no1' => $request->transport_doc_no,
+                'transp_doc_no2' => $request->transport_doc_ref,
+                'transp_doc_date' => $request->transport_doc_date,
+                'weight' => $request->weight,
+                'cubic_measurement' => $request->cbm,
+                'package' => $request->package,
+                'fab_qty' => $request->fab_qty,
+                'fab_uom_id' => $request->f_uom,
+                'fab_value' => $request->f_value,
+                'fab_currency_id' => $request->f_currency,
+                'acc_qty' => $request->acc_qty,
+                'acc_uom_id' => $request->acc_uom,
+                'acc_value' => $request->acc_value,
+                'acc_currency_id' => $request->acc_currency,
+                'voyage_vessel_no' => $request->voyage_no,
+                'vessel_id' => $request->mother_vessel,
+                'vessel_id_1' => $request->mother_vessel1,
+
+            ]);
+
+            DB::table('mbmcomm.import_child')->where('import_id',$import_master_id)->delete();
+            $import_child=[];
+            foreach($request->pi as $pi){
+                $import_child[]=[
+                    'import_id' => $import_master_id,
+                    'inv_no' => $pi['inv_no']??null,
+                    'inv_date' => $pi['inv_date']??null,
+                    'shipped_qty' => $pi['f_qty']??null,
+                    'value' => $pi['value']??null,
+                    'pi_unit_price' => $pi['u_price']??null,
+                    'pi_no' => $pi['pi_no']??null,
+                    'created_by' => auth()->user()->id,
+                ];
+
+            }
+            DB::table('mbmcomm.import_child')->insert($import_child);
+
+            DB::table('mbmcomm.import_child_container')->where('import_id',$import_master_id)->delete();
+            $import_child_container=[];
+            foreach($request->container as $container){
+                $import_child_container[]=[
+                    'import_id' => $import_master_id,
+                    'name' => $container['container_name']??null,
+                    'size' => $container['container_size']??null,
+                ];
+            }
+            DB::table('mbmcomm.import_child_container')->insert($import_child_container);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully Consignment Update';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+
+
+
+
+        // dd($request->all());
+        // if ($request->isMethod('post'))
+        // {
+        //    DB::beginTransaction();
+        //     try {
+        //         $data = $request->all();
+        //         ImportDataEntry::where('id', $data['data_entry_id'])
+        //             ->update([
+        //                 'cm_bank_id'            => $data['bank'],
+        //                 'imp_lc_type'           => $data['impdatatype'],
+        //                 'transp_doc_no1'        => $data['tr_doc1'],
+        //                 'transp_doc_date'       => $data['tr_doc_date'],
+        //                 'imp_lc_type'           => $data['impdatatype'],
+        //                 'carrier'               => $data['carrier'],
+        //                 'package'               => $data['package'],
+        //                 'doc_type'              => $data['doc_type'],
+        //                 'doc_recv_date'         => $data['docdate'],
+        //                 'qty'                   => $data['quantity'],
+        //                 'value'                 => $data['value'],
+        //                 'arriving_date'         => $data['arriving_date']
+        //             ]);
+
+        //         DB::table('cm_imp_invoice')
+        //             ->where('id', $data['invoice_id'])
+        //             ->update([
+        //                 'invoice_no'    => $data['invoice_no'],
+        //                 'invoice_date'  => $data['invoice_date']
+        //             ]);
+
+
+        //         $new_import = [];
+        //         $input = $request->all();
+
+        //         $last_invoice = $data['invoice_id'];
+
+        //         if(isset($request->shipped) && sizeof($request->shipped)>0){
+        //             foreach ($request->shipped as $key => $value) {
+        //                 $up = CmInvoicePiBom::find($key);
+        //                 $up->shipped_qty = $value;
+        //                 $up->save();
+        //             }
+        //         }
+
+
+        //        DB::commit();
+        //         return back()->with('success', "Import Data Information Successfully Updated!!!");
+        //     } catch (\Exception $e) {
+        //        DB::rollback();
+        //       return back()->with('error', $e->getMessage());
+        //     }
+        // }
     }
     public function getPiData(Request $request){
         try {

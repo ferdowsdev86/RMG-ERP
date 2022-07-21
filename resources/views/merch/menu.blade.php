@@ -318,8 +318,8 @@
 
 
                     @if(auth()->user()->canany(['Buyer Manage', 'Buyer List']) || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'setup' && $segment3=='buyer_info') active @endif">
-                            <a href="{{ url('merch/setup/buyer_info') }}"><i class="las la-folder-plus"></i> Buyer </a>
+                        <li class="@if($segment2 == 'setup' && $segment3=='buyer') active @endif">
+                            <a href="{{ url('merch/setup/buyer') }}"><i class="las la-folder-plus"></i> Buyer </a>
                         </li>
                     @endif
 

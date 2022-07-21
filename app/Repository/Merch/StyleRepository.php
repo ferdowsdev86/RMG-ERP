@@ -162,7 +162,7 @@ class StyleRepository
 
     public function removeSingleCosting($id, $stlId)
     {
-        DB::table('mr_stl_bom_other_costing')
+        DB::table('mr_stl_bom_n_costing')
             ->where('mr_style_stl_id', $stlId)
             ->whereIn('id', $id)
             ->delete();

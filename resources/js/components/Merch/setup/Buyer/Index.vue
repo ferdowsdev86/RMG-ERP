@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addSupplier"><i class="las la-plus-circle"></i> Add New</button>
+                    <button class="btn btn-primary btn-sm" @click="addBuyer"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -143,39 +143,28 @@
                                         </div>
                                         </v-menu>
                                     </template>
-                                    <template v-slot:header.buyer_type="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterTypeInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterTypeInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the search term"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterTypeInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">
-                                        <a  class='btn btn-xs btn-danger text-white'  ><i class="fa fa-trash"></i></a>
+                                         <div class="btn-group">
+                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
+                                                <i class="las la-cog action-icon-group"></i>
+                                            </a>
+                                            <div class="dropdown-menu">
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="editItem(item, tableData.indexOf(item))"><i class="ace-icon fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
+                                                </a>
+                                                <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="viewBTB(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
+                                                </a>
+                                                <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="deleteBTB(item, tableData.indexOf(item))"><i class="fa fa-trash text-danger"></i> <span class="text-black">Delete</span>
+                                                </a> -->
+                                            </div>
+                                        </div>
+                                        <!-- <a  class='btn btn-xs btn-primary text-white'  @click="editItem(item, tableData.indexOf(item))" ><i class="fa fa-edit"></i></a>
+                                        <a  class='btn btn-xs btn-danger text-white'  ><i class="fa fa-trash"></i></a> -->
                                     </template>
                                     </v-data-table>
                                 </div>
@@ -187,15 +176,15 @@
                 </v-app>
             </div>
         </div>
-        <div id="right_modal_item" v-if="supplierModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+        <div id="right_modal_item" v-if="buyerModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="supplierModal=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                        <a class="view prev_btn-job" @click="buyerModal=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalTitle }} </h5>
-                        <button type="button" class="close"  @click="supplierModal=false" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close"  @click="buyerModal=false" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -287,10 +276,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="short_name" v-model="fields.buyer_short_name"
+                                                                            id="short_name" v-model="fields.b_shortname"
                                                                             placeholder="Short Name" autocomplete="off" />
                                                                         <label for="short_name">Short Name</label>
-                                                                         <small v-if="errors.buyer_short_name" class="text-danger">{{ errors.buyer_short_name[0] }}</small>
+                                                                         <small v-if="errors.b_shortname" class="text-danger">{{ errors.b_shortname[0] }}</small>
                                                                     </div>
                                                                 </div>
 
@@ -301,7 +290,7 @@
                                                                     <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="Phone" v-model="fields.buyer_phone"
+                                                                            id="Phone" v-model="fields.phone"
                                                                             placeholder="Phone" autocomplete="off" />
                                                                         <label for="phone">Phone</label>
                                                                     </div>
@@ -311,7 +300,7 @@
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
                                                                             id="mobile"
-                                                                            v-model="fields.buyer_mobile"
+                                                                            v-model="fields.mobile"
                                                                             placeholder="format: 01700000000"
                                                                             autocomplete="off" />
                                                                         <label for="mobile">Mobile No</label>
@@ -341,7 +330,7 @@
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-3 p-1">
-                                                                    <div class="form-group has-float-label has-required"
+                                                                    <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
                                                                             id="o_i_trade" v-model="fields.trade"
@@ -392,7 +381,7 @@
                                                                 <div class="col-3 p-1">
                                                                     <div class="form-group has-float-label" style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="agent" v-model="fields.agent"
+                                                                            id="agent" v-model="fields.local_agent"
                                                                             placeholder="Agent" autocomplete="off" />
                                                                         <label for="agent">Agent</label>
                                                                       
@@ -555,7 +544,7 @@
                                                         
                                                     </div>
                                                     <div class="col-md-12 pt-3">
-                                                            <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="save()">
+                                                            <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="modalType === 'Add' ? save() : update()">
                                                                 <i class="fa fa-save"></i>
                                                                 Save Now
                                                             </button>
@@ -593,14 +582,14 @@
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-6 p-1">
-                                                                            <div class="form-group has-float-label has-required"
+                                                                            <div class="form-group has-float-label"
                                                                                 style="margin-bottom: 0px">
                                                                                 <input type="text" class="form-control"
                                                                                     id="road"
                                                                                     v-model="address.road"
                                                                                     placeholder="Road" autocomplete="off" />
                                                                                 <label for="road">Road</label>
-                                                                                <small v-if="errors[`buyer_address.${i}.road`]" class="text-danger">{{ errors[`buyer_address.${i}.road`][0] }}</small>
+                                                                                <!-- <small v-if="errors[`buyer_address.${i}.road`]" class="text-danger">{{ errors[`buyer_address.${i}.road`][0] }}</small> -->
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-6 p-1">
@@ -637,21 +626,24 @@
                                                                         <div class="col-6 p-1">
                                                                             <div class="form-group has-float-label has-required"
                                                                                 style="margin-bottom: 0px">
-                                                                                <input type="text" class="form-control"
+                                                                                <v-select v-model="address.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country">
+                                                                        </v-select>
+                                                                                <!-- <input type="text" class="form-control"
                                                                                     id="country"
                                                                                     v-model="address.country"
-                                                                                    placeholder="Country" autocomplete="off" />
+                                                                                    placeholder="Country" autocomplete="off" /> -->
                                                                                 <label for="country">Country</label>
-                                                                                <small v-if="errors[`buyer_address.${i}.country`]" class="text-danger">{{ errors[`buyer_address.${i}.country`][0] }}</small>
+                                                                                <small v-if="errors[`buyer_address.${i}.country_id`]" class="text-danger">{{ errors[`buyer_address.${i}.country_id`][0] }}</small>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-12 p-1">
-                                                                            <div class="form-group has-float-label"
+                                                                            <div class="form-group has-float-label has-required"
                                                                                 style="margin-bottom: 0px">
                                                                                 <textarea class="form-control" rows="2"
                                                                                     id="address"
                                                                                     v-model="address.address"></textarea>
-                                                                                <label for="address">Address (If Necessary)</label>
+                                                                                <label for="address">Address</label>
+                                                                                <small v-if="errors[`buyer_address.${i}.address`]" class="text-danger">{{ errors[`buyer_address.${i}.address`][0] }}</small>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -676,7 +668,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update()">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -698,15 +690,15 @@
                                                     <div class="col-md-12 p-0">
                                                         <div class=" text-left pb-3">
                                                             <div class="row">
-                                                                <div class="col-8 p-1 d-flex justify-content-between" v-for="(brand_name,i) in fields.buyer_brand_name" :key="i">
+                                                                <div class="col-8 p-1 d-flex justify-content-between" v-for="(brand,i) in fields.buyer_brand" :key="i">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px;width: 80%;">
                                                                         <input type="text" class="form-control"
-                                                                            :id="'brand_name'+i"
-                                                                            v-model="brand_name.br_name"
+                                                                            :id="'brand'+i"
+                                                                            v-model="brand.br_name"
                                                                             placeholder="Brand name" autocomplete="off" />
                                                                         <label :for="'brand'+i">Brand Name</label>
-                                                                        <small v-if="errors[`buyer_brand_name.${i}.br_name`]" class="text-danger">{{ errors[`buyer_brand_name.${i}.br_name`][0] }}</small>
+                                                                        <small v-if="errors[`buyer_brand.${i}.br_name`]" class="text-danger">{{ errors[`buyer_brand.${i}.br_name`][0] }}</small>
                                                                     </div>
                                                                     <button v-if="i !== 0"
                                                                         class="btn btn-xs btn-danger text-white"
@@ -727,7 +719,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center pull-left text-white"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update()">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -779,7 +771,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center pull-left text-white"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update()">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -803,17 +795,33 @@
                                                         <div class=" text-left">
                                                           
                                                             <div class="row pb-5">
-                                                           <div class="col-12 p-1">
-                                                                            <div class="form-group has-float-label has-required"
-                                                                                style="margin-bottom: 0px">
-                                                                                <textarea class="form-control" rows="2"
+                                                                <div class="col-12 p-1">
+                                                                    <div class="form-group has-float-label has-required"
+                                                                                        style="margin-bottom: 0px">
+                                                                                        <editor v-model="fields.terms_conditions_one"
+                                                                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                                                                    :init="{
+                                                                                                        height: 500,
+                                                                                                        menubar: false,
+                                                                                                        plugins: [
+                                                                                                        'advlist autolink lists link charmap print preview anchor',
+                                                                                                        'searchreplace visualblocks code fullscreen',
+                                                                                                        'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                                                                        ],
+                                                                                                        toolbar:
+                                                                                                        'undo redo | formatselect | bold italic backcolor | \
+                                                                                                        alignleft aligncenter alignright alignjustify | \
+                                                                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                                                                    }"
+                                                                                                    />
+                                                                                <!-- <textarea class="form-control" rows="2"
                                                                                     id="address"
                                                                                     v-model="fields.terms_conditions_one"
-                                                                                   ></textarea>
-                                                                                   <label for="address">Terms & Conditions One</label>
-                                                                                   <small v-if="errors.terms_conditions_one" class="text-danger">{{ errors.terms_conditions_one[0] }}</small>
-                                                                            </div>
-                                                                        </div>
+                                                                                   ></textarea> -->
+                                                                        <label for="address">Terms & Conditions One</label>
+                                                                        <small v-if="errors.terms_conditions_one" class="text-danger">{{ errors.terms_conditions_one[0] }}</small>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -825,10 +833,26 @@
                                                          <div class="col-12 p-1">
                                                                             <div class="form-group has-float-label has-required"
                                                                                 style="margin-bottom: 0px">
-                                                                                <textarea class="form-control" rows="2"
+                                                                                <editor v-model="fields.terms_conditions_two"
+       api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+       :init="{
+         height: 500,
+         menubar: false,
+         plugins: [
+           'advlist autolink lists link charmap print preview anchor',
+           'searchreplace visualblocks code fullscreen',
+           'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+         ],
+         toolbar:
+           'undo redo | formatselect | bold italic backcolor | \
+           alignleft aligncenter alignright alignjustify | \
+           bullist numlist outdent indent | removeformat | help | table tableofcontents'
+       }"
+     />
+                                                                                <!-- <textarea class="form-control" rows="2"
                                                                                     id="address"
                                                                                     v-model="fields.terms_conditions_two"
-                                                                                    ></textarea>
+                                                                                    ></textarea> -->
                                                                                     <label for="address">Terms & Conditions Two</label>
                                                                                     <small v-if="errors.terms_conditions_two" class="text-danger">{{ errors.terms_conditions_two[0] }}</small>
                                                                             </div>
@@ -844,10 +868,26 @@
                                                          <div class="col-12 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                                 style="margin-bottom: 0px">
-                                                                                <textarea class="form-control" rows="2"
+                                                                                <editor v-model="fields.terms_conditions_three"
+       api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+       :init="{
+         height: 500,
+         menubar: false,
+         plugins: [
+           'advlist autolink lists link charmap print preview anchor',
+           'searchreplace visualblocks code fullscreen',
+           'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+         ],
+         toolbar:
+           'undo redo | formatselect | bold italic backcolor | \
+           alignleft aligncenter alignright alignjustify | \
+           bullist numlist outdent indent | removeformat | help | table tableofcontents'
+       }"
+     />
+                                                                                <!-- <textarea class="form-control" rows="2"
                                                                                     id="address"
                                                                                     v-model="fields.terms_conditions_three"
-                                                                                    ></textarea>
+                                                                                    ></textarea> -->
                                                                             <label for="address">Terms & Conditions Three</label>
                                                                             <small v-if="errors.terms_conditions_three" class="text-danger">{{ errors.terms_conditions_three[0] }}</small>
                                                                     </div>
@@ -857,7 +897,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update()">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -882,26 +922,26 @@
                                                     <div class="col-md-12 p-0">
                                                           <div class=" text-left pb-3">
                                                             <div class="row">
-                                                                <div class="col-8 p-1 d-flex justify-content-between" v-for="(buyer_sample,i) in fields.buyer_sample" :key="i">
+                                                                <div class="col-8 p-1 d-flex justify-content-between" v-for="(sample,i) in fields.buyer_sample" :key="i">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px;width: 80%;">
                                                                         <input type="text" class="form-control"
-                                                                            :id="'buyer_sample'+i"
-                                                                            v-model="buyer_sample.scp_details"
+                                                                            :id="'sample'+i"
+                                                                            v-model="sample.sample_name"
                                                                             placeholder="name" autocomplete="off" />
-                                                                        <label :for="'buyer_sample'+i">Buyer Sample Type</label>
-                                                                        <small v-if="errors[`buyer_sample.${i}.scp_details`]" class="text-danger">{{ errors[`buyer_sample.${i}.scp_details`][0] }}</small>
+                                                                        <label :for="'sample'+i">Buyer Sample Type</label>
+                                                                        <small v-if="errors[`sample.${i}.sample_name`]" class="text-danger">{{ errors[`sample.${i}.sample_name`][0] }}</small>
                                                                     </div>
                                                                     <button v-if="i !== 0"
                                                                         class="btn btn-xs btn-danger text-white"
-                                                                        @click="removeBuyerRow(i)">
+                                                                        @click="removeSampleRow(i)">
                                                                         <i
                                                                             class="ace-icon fa fa-trash"></i>
                                                                     </button>
                                                                 </div>
                                                                 <div class="col-md-12">
                                                                     <button type="button" class="btn btn-xs btn-success text-white"
-                                                                                            @click="addBuyerRow">
+                                                                                            @click="addSampleRow">
                                                                                             <i class="ace-icon fa fa-plus"></i>
                                                                                         </button>
                                                                 </div>
@@ -911,7 +951,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update()">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -939,119 +979,130 @@
                                                                 </h3>
                                                           </div>
                                                         </div>
-                                                           <div class="row">
+                                                        <div class="row">
+                                                            <div class="col-4 p-1">
+                                                                <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <v-select v-model="fields.buyer_size_group.product_type" :options="productType" label="prd_type_name" :reduce="product=>product.prd_type_name" id="product"> </v-select>
+                                                                    <label for="name">Product Type</label>
+                                                                        <small v-if="errors.product_type" class="text-danger">{{ errors.product_type[0] }}</small>
+                                                                </div>
+                                                            </div>
+
+                                                                    
+
                                                                 <div class="col-4 p-1">
-                                                                    <div class="form-group has-float-label has-required"
-                                                                        style="margin-bottom: 0px">
-                                                                        <v-select v-model="fields.product_type" :options="productType" label="prd_type_name" :reduce="product=>product.prd_type_id" id="product"> </v-select>
-                                                                        <label for="name">Product Type</label>
-                                                                         <small v-if="errors.product_type" class="text-danger">{{ errors.product_type[0] }}</small>
-                                                                    </div>
-                                                                </div>
-
-                                                                        
-
-                                                                 <div class="col-4 p-1">
-                                                                    <div class="form-group has-float-label has-required"
-                                                                        style="margin-bottom: 0px">
-                                                                        <v-select v-model="fields.gender" :options="gender" label="gender" :reduce="gender=>gender" id="gender"></v-select>
-                                                                        <label for="name">Gender</label>
-                                                                        <small v-if="errors.gender" class="text-danger">{{ errors.gender[0] }}</small>
-                                                                    </div>
-                                                                </div>
-
-                                                                 <div class="col-4 p-1">
-                                                                    <div class="form-group has-float-label has-required"
-                                                                        style="margin-bottom: 0px">
-                                                                        <input type="text" class="form-control"
-                                                                            id="name" v-model="fields.size_group"
-                                                                            placeholder="Name" autocomplete="off" />
-                                                                        <label for="name">Size Group</label>
-                                                                         <small v-if="errors.size_group" class="text-danger">{{ errors.size_group[0] }}</small>
-                                                                    </div>
+                                                                <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <v-select v-model="fields.buyer_size_group.gender" :options="gender" label="gender" :reduce="gender=>gender" id="gender"></v-select>
+                                                                    <label for="name">Gender</label>
+                                                                    <small v-if="errors.gender" class="text-danger">{{ errors.gender[0] }}</small>
                                                                 </div>
                                                             </div>
 
-                                                            <div class="row">
-                                                          <div class="col-2">
+                                                                <div class="col-4 p-1">
+                                                                <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <input type="text" class="form-control"
+                                                                        id="name" v-model="fields.buyer_size_group.size_group"
+                                                                        placeholder="Name" autocomplete="off" />
+                                                                    <label for="name">Size Group</label>
+                                                                        <small v-if="errors.size_group" class="text-danger">{{ errors.size_group[0] }}</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-12">
                                                                 <h5 class="mb-1 ">
-                                                                        Select Size Group:
+                                                                    Select Size Group:
                                                                 </h5>
-                                                          </div>
-                                                          <div class="col-7">
-                                                            <div class="row">
-                                                              <div class="col"><button class="btn btn-light btn-sm text-center text-success " @click="sizeGroupStep('step_size1')" type="button">M</button></div>
-                                                              <div class="col"><button class="btn btn-light btn-sm text-center text-success " @click="sizeGroupStep('step_size2')" type="button">Y</button></div>
-                                                              <div class="col"><button class="btn btn-light btn-sm text-center text-success " @click="sizeGroupStep('step_size3')" type="button">D/L</button></div>
-                                                              <div class="col"><button class="btn btn-light btn-sm text-center text-success " @click="sizeGroupStep('step_size4')" type="button">DL</button></div>
-                                                              <div class="col"><button class="btn btn-light btn-sm text-center text-success " @click="sizeGroupStep('step_size5')" type="button">D/D</button></div>
-                                                              <div class="col"><button class="btn btn-light btn-sm text-center text-success " @click="sizeGroupStep('step_size6')" type="button">DxD</button></div>
-                                                              <div class="col"><button class="btn btn-light btn-sm text-center text-success " @click="sizeGroupStep('step_size7')" type="button">L</button></div>
-                                                              <div class="col"><button class="btn btn-light btn-sm text-center text-success " @click="sizeGroupStep('step_size8')" type="button">Digit</button></div>
                                                             </div>
-                                                            
-                                                          </div>
+                                                            <div class="col-12">
+
+                                                                <accordion class="mb-4" v-for="(size,i) in sizeGroup" :key="i">
+                                                                    <template v-slot:title>
+                                                                        <span class="font-semibold text-xl">{{ i }}</span>
+                                                                    </template>
+                                                                    <template v-slot:content>
+                                                                        <template v-if="i === 'M' || i === 'Y' || i === 'L'">
+                                                                            <ul class="checkbox row m-0 p-0" style="list-style:none;border: 1px solid #dddddd;">
+                                                                                <div v-for="(s,si) in size" :key="si" class="col-sm-2 col-xs-2 py-2">
+                                                                                    <li>
+                                                                                        <input type='checkbox' v-model="fields.buyer_size_group.size_list" class='group-input-size' :id="'size_'+s" :value="s" />
+                                                                                        <label :for="'size_'+s">{{ s }}</label>
+                                                                                    </li> 
+                                                                                </div>
+                                                                            </ul>
+                                                                        </template>
+                                                                        <template v-if="i === 'D/L' || i === 'DL' || i === 'D/D' || i === 'DxD'">
+                                                                            <ul class="checkbox row m-0 p-0" style="list-style:none;border: 1px solid #dddddd;">
+                                                                                <div class="col-md-12 px-3" v-for="(ss,ssi) in size" :key="ssi">
+                                                                                    <div class="row m-0" style="background: rgba(252, 219, 141,0.6);">
+                                                                                        <div class="col-md-1 py-2">{{ ssi }}</div>
+                                                                                        <div class="col-md-11 py-2">
+                                                                                            <div class="row p-0 m-0">
+                                                                                                <div v-for="(s,si) in ss" :key="ssi+si" class="col-sm-2 col-xs-2 py-0 bb-2">
+                                                                                                    <li>
+                                                                                                        <input type='checkbox' v-model="fields.buyer_size_group.size_list" class='group-input-size' :id="'size_'+ss" :value="s.size" />
+                                                                                                        <label :for="'size_'+ss">{{ s.size }}</label>
+                                                                                                    </li> 
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    
+                                                                                </div>
+                                                                            </ul>
+                                                                        </template>
+                                                                        <template v-if="i === 'Digit'">
+                                                                            <ul class="checkbox row m-0 p-0" style="list-style:none;border: 1px solid #dddddd;">
+                                                                                <div class="col-md-12 px-3" v-for="(ss,ssi) in size" :key="ssi">
+                                                                                    <template v-for="(s,si) in ss">
+                                                                                    <div class="row m-0" :key="si" style="background: rgba(252, 219, 141,0.6);">
+                                                                                        <div class="col-md-1 py-2">{{ si }}</div>
+                                                                                        <div class="col-md-11 py-2">
+                                                                                            <div class="row p-0 m-0">
+                                                                                                <div v-for="(sz,szi) in s" :key="szi" class="col-sm-2 col-xs-2 py-0 bb-2">
+                                                                                                    <li>
+                                                                                                        <input type='checkbox' v-model="fields.buyer_size_group.size_list" class='group-input-size' :id="'size_'+szi" :value="sz" />
+                                                                                                        <label :for="'size_'+szi">{{ sz }}</label>
+                                                                                                    </li> 
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    </template>
+                                                                                    
+                                                                                    
+                                                                                </div>
+                                                                            </ul>
+                                                                        </template>
+                                                                    </template>
+                                                                </accordion>
+
+    <!-- <accordion class="mb-8">
+      <template v-slot:title>
+        <span class="font-semibold text-xl">Accordion 2</span>
+      </template>
+      <template v-slot:content>
+        <p>
+          <b>Lorem</b>, ipsum dolor sit amet consectetur adipisicing elit. Quia,
+          porro. Non a excepturi, voluptatibus ipsam magnam, eligendi,
+          accusantium ipsa quae quis praesentium voluptate saepe ullam sint ea
+          itaque consectetur impedit?
+        </p>
+      </template>
+    </accordion> -->
+                                                            </div>
                                                         </div>
                                                          
-                                                         <div class="row border" v-if="step_size1">
-                                                             <span class="col-2 form-check"   v-for="(sizeGroup0,j) in sizeGroup[0]" :key="j">
-                                                            <input type="checkbox" />
-                                                             <span class="checkbox-label">{{ sizeGroup0.size}}</span>
-                                                            </span>
-                                                        </div>
-
-                                                         <div class="row border" v-if="step_size2">
-                                                             <span class="col-2 form-check"   v-for="(sizeGroup1,j1) in sizeGroup[1]" :key="j1">
-                                                            <input type="checkbox" />
-                                                             <span class="checkbox-label">{{ sizeGroup1.size}}</span>
-                                                            </span>
-                                                        </div>
-                                                         <div class="row m-2 border" v-if="step_size3">
-                                                             <span class="col-2 form-check"   v-for="(sizeGroup2,j2) in sizeGroup[2]" :key="j2">
-                                                            <input type="checkbox" />
-                                                             <span class="checkbox-label">{{ sizeGroup2.size}}</span>
-                                                            </span>
-                                                        </div>
-
-                                                         <div class="row m-2 border" v-if="step_size4">
-                                                             <span class="col-2 form-check"   v-for="(sizeGroup3,j3) in sizeGroup[3]" :key="j3">
-                                                            <input type="checkbox" />
-                                                             <span class="checkbox-label">{{ sizeGroup3.size}}</span>
-                                                            </span>
-                                                        </div>
-
-                                                         <div class="row m-2 border" v-if="step_size5">
-                                                             <span class="col-2 form-check"   v-for="(sizeGroup5,j5) in sizeGroup[4]" :key="j5">
-                                                            <input type="checkbox" />
-                                                             <span class="checkbox-label">{{ sizeGroup5.size}}</span>
-                                                            </span>
-                                                        </div>
-
-                                                         <div class="row border" v-if="step_size6">
-                                                             <span class="col-2 form-check"   v-for="(sizeGroup6,j6) in sizeGroup[5]" :key="j6">
-                                                            <input type="checkbox" />
-                                                             <span class="checkbox-label">{{ sizeGroup6.size}}</span>
-                                                            </span>
-                                                        </div>
-
-                                                         <div class="row m-2 border" v-if="step_size7">
-                                                             <span class="col-2 form-check"   v-for="(sizeGroup7,j7) in sizeGroup[6]" :key="j7">
-                                                            <input type="checkbox" />
-                                                             <span class="checkbox-label">{{ sizeGroup7.size}}</span>
-                                                            </span>
-                                                        </div>
-
-                                                         <div class="row m-2 border" v-if="step_size8">
-                                                             <span class="col-2 form-check"   v-for="(sizeGroup8,j8) in sizeGroup[7]" :key="j8">
-                                                            <input type="checkbox" />
-                                                             <span class="checkbox-label">{{ sizeGroup8.size}}</span>
-                                                            </span>
-                                                        </div>
+                                                      
                                                        
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update()">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -1077,10 +1128,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="name" v-model="fields.season_name"
+                                                                            id="name" v-model="fields.buyer_season.se_name"
                                                                             placeholder="Name" autocomplete="off" />
                                                                         <label for="name">Season Name</label>
-                                                                         <small v-if="errors.season_name" class="text-danger">{{ errors.season_name[0] }}</small>
+                                                                         <small v-if="errors.se_name" class="text-danger">{{ errors.se_name[0] }}</small>
                                                                     </div>
                                                                 </div>
 
@@ -1089,10 +1140,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="month" class="form-control"
-                                                                            id="name" v-model="fields.start_month_year"
+                                                                            id="name" v-model="fields.buyer_season.se_start"
                                                                             placeholder="Name" autocomplete="off" />
                                                                         <label for="name">Start Month Year</label>
-                                                                         <small v-if="errors.start_month_year" class="text-danger">{{ errors.start_month_year[0] }}</small>
+                                                                         <small v-if="errors.se_start" class="text-danger">{{ errors.se_start[0] }}</small>
                                                                       
                                                                     </div>
                                                                 </div>
@@ -1101,10 +1152,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="month" class="form-control"
-                                                                            id="name" v-model="fields.end_month_year"
+                                                                            id="name" v-model="fields.buyer_season.se_end"
                                                                             placeholder="Name" autocomplete="off" />
                                                                         <label for="name">End Month Year</label>
-                                                                         <small v-if="errors.end_month_year" class="text-danger">{{ errors.end_month_year[0] }}</small>
+                                                                         <small v-if="errors.se_end" class="text-danger">{{ errors.se_end[0] }}</small>
                                                                        
                                                                     </div>
                                                                 </div>
@@ -1113,7 +1164,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update()">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -1171,39 +1222,29 @@
                                                                 <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="text" class="form-control"
-                                                                            id="mobileNo"
-                                                                            v-model="fields.buyer_bank_account.swift_code"
-                                                                            placeholder="Swift Code"
-                                                                            autocomplete="off" />
-                                                                        <label for="contactNo">Swift Code</label>
-                                                                         <small v-if="errors.swift_code" class="text-danger">{{ errors.swift_code[0] }}</small>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="col-3 p-1">
-                                                                    <div class="form-group has-float-label has-required"
-                                                                        style="margin-bottom: 0px">
-                                                                        <input type="text" class="form-control"
-                                                                            id="Photo" v-model="fields.buyer_bank_account.bank_name"
+                                                                        <v-select v-model="fields.buyer_bank_account.bank_id" @input="branchList()" :options="bankList"  label="bank_name" :reduce="bank=>bank.id" placeholder="Select bank" class="wd100"></v-select>
+                                                                        <!-- <input type="text" class="form-control"
+                                                                            id="Photo" v-model="fields.buyer_bank_account.bank_id"
                                                                             placeholder="Bank Name"
-                                                                            autocomplete="off" />
-                                                                        <label class="gender" for="gender">Bank Name</label>
-                                                                             <small v-if="errors.bank_name" class="text-danger">{{ errors.bank_name[0] }}</small>
+                                                                            autocomplete="off" /> -->
+                                                                        <label class="bank_id" for="bank_id">Bank Name</label>
+                                                                             <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-3 p-1">
-                                                                    <div class="form-group has-float-label has-required"
+                                                                <div class="col-4 p-1">
+                                                                    <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="text" class="form-control"
+                                                                        <v-select v-model="fields.buyer_bank_account.bank_branch_id" :options="bankBranchList"  label="branch_name" :reduce="branch=>branch.id" placeholder="Select branch" class="wd100"></v-select>
+                                                                        <!-- <input type="text" class="form-control"
                                                                             id="Photo" v-model="fields.buyer_bank_account.branch"
                                                                             placeholder="Bank Name"
-                                                                            autocomplete="off" />
-                                                                        <label class="gender"
-                                                                            for="gender">Branch</label>
-                                                                             <small v-if="errors.branch" class="text-danger">{{ errors.branch[0] }}</small>
+                                                                            autocomplete="off" /> -->
+                                                                        <label class="branch"
+                                                                            for="branch">Branch</label>
+                                                                             <!-- <small v-if="errors.branch" class="text-danger">{{ errors.branch[0] }}</small> -->
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-3 p-1">
+                                                                <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
                                                                         <v-select v-model="fields.buyer_bank_account.currency_id" :options="currencyList"  label="currency_name" :reduce="currency=>currency.id" placeholder="Select Currency" class="wd100">
@@ -1214,7 +1255,7 @@
                                                                             for="currency">Currency</label>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-3 p-1">
+                                                                <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="file" class="form-control"
@@ -1231,7 +1272,7 @@
                                                         
                                                     </div>
                                                     <div class="col-md-12">
-                                                        <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="save()">
+                                                        <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="modalType === 'Add' ? save() : update()">
                                                             <i class="fa fa-save"></i> Save and Confirm
                                                         </button>
                                                         <button class="btn btn-warning nextBtn btn-sm pull-right text-white"
@@ -1254,16 +1295,21 @@
     </div>
 </template>
 <script>
+import Editor from '@tinymce/tinymce-vue';
+import Accordion from "./Accordion";
 export default {
     name: "MerchSupplier",
+    components: {
+     'editor': Editor,'accordion':Accordion,
+    },
     data() {
         return {
+            isOpen: false,
             filterNameInput: "",
             filterPhoneInput: "",
             filterMobileInput: "",
             filterEmailInput: "",
-            filterTypeInput: "",
-            supplierModal: false,
+            buyerModal: false,
             dialogDelete: false,
             dialog: false,
             modalType:'Add',
@@ -1277,25 +1323,15 @@ export default {
             step7:false,
             step8:false,
             step9:false,
-            step_size1:true,
-            step_size2:false,
-            step_size3:false,
-            step_size4:false,
-            step_size5:false,
-            step_size6:false,
-            step_size7:false,
-            step_size8:false,
             fields: {
-                id: "",
-                cnt_id:"",
+                b_id: "",
                 b_name:"",
-                buyer_short_name:"",
+                b_shortname:"",
                 buyer_email:"",
-                buyer_address:"",
-                cnt_id:"",
-                buyer_type:"",
+                b_address:"",
                 phone:"",
                 mobile:"",
+                cnt_id:"",
                 tin:"",
                 trade:"",
                 bin:"",
@@ -1303,39 +1339,45 @@ export default {
                 website:"",
                 owner_name:"",
                 owner_nid:"",
-                season_name:"",                                                            
-                start_month_year:"",
-                end_month_year:"",
                 owner_contact:"",
                 terms_conditions_one:"",
                 terms_conditions_two:"",
                 terms_conditions_three:"",
+                local_agent:"",
+
                 payment_term:[
                     {id:'',term:'', percentage:'', days:'', type:''}
                 ],
                 buyer_address: [
-                    {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country:'',address:''}
+                    {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',zip:'',country_id:'',address:''}
                 ],
                 buyer_contact_person:[
                     {bcont_id:'',b_id:'',bcontact_person:''}
                 ],
-                buyer_brand_name:[
+                buyer_brand:[
                     {br_id:'',b_id:'',br_name:''}
                 ],
                 buyer_sample:[
-                    {bcont_id:'',buyer_id:'',scp_details:''}
+                    {sample_id:'',b_id:'',sample_name:''}
                 ],
-                buyer_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',swift_code:'',bank_name:'',branch:'',currency_id:''},
-                
+                buyer_size_group:{
+                    product_type:"",
+                    gender:"",
+                    size_group:"",
+                    size_list:[]
+                },
+                buyer_season:{se_id:'',se_name:'',b_id:'',se_start:'',se_end:''},
+                buyer_bank_account:{id:'',mr_buyer_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
             },
             gender:["Men's", "Ladies","Boys/Girls", "Girls","Women's", "Men's & Ladies", "Baby Boys/Girls"],
-            itemList: [],
+            bankList: [],
+            bankBranchList: [],
             product_type:[],
             currencyList: [],
             countryList: [],
             paymentTermList:[],
             sizeGroup:[],
-            supplier_photo: "",
+            buyer_photo: "",
             bank_guarantee: "",
             types: ["Foreign", "Local"],
             search: "",
@@ -1375,16 +1417,48 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Address",
-                    value: "b_address",
+                    text: "Email",
+                    value: "buyer_email",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
                     divider: true,
                 },
                 {
-                    text: "Contact Persons",
-                    value: "b_id",
+                    text: "Phone",
+                    value: "phone",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "TIN No.",
+                    value: "tin",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Trade No.",
+                    value: "trade",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "BIN No.",
+                    value: "bin",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "VAT No.",
+                    value: "vat",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
@@ -1408,12 +1482,12 @@ export default {
     props: ["attributes"],
     created() {
         this.tableData = this.attributes.buyers;    
-        this.itemList = this.attributes.items;
         this.productType = this.attributes.productType;    
         this.currencyList = this.attributes.currencies;    
         this.countryList = this.attributes.countries;    
+        this.bankList = this.attributes.banks;    
         this.paymentTermList = this.attributes.payment_terms;  
-        this.sizeGroup = this.attributes.sizeModalData;  
+        this.sizeGroup = this.attributes.size_group;  
     },
     computed: {
         filteredData() {
@@ -1432,9 +1506,7 @@ export default {
             if (this.filterEmailInput) {
                 conditions.push(this.filterEmail);
             }
-            if (this.filterTypeInput) {
-                conditions.push(this.filterType);
-            }
+
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
@@ -1446,6 +1518,7 @@ export default {
         }
     },
     methods: {
+
         filterName(item) {
             return item.b_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },
@@ -1458,21 +1531,15 @@ export default {
         filterEmail(item) {
             return item.buyer_email?.toLowerCase().includes(this.filterEmailInput.toLowerCase());
         },
-        filterType(item) {
-            return item.buyer_type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-        },
-        addSupplier()
+
+        addBuyer()
         {
             this.fields= {
-                id: "",
-                product_type:"",
-                gender:"",
-                size_group:"",
+                b_id: "",
                 b_name:"",
-                buyer_short_name:"",
+                b_shortname:"",
                 buyer_email:"",
-                buyer_address:"",
-                buyer_type:"",
+                b_address:"",
                 phone:"",
                 mobile:"",
                 cnt_id:"",
@@ -1484,34 +1551,40 @@ export default {
                 owner_name:"",
                 owner_nid:"",
                 owner_contact:"",
-                season_name:"",                                                            
-                start_month_year:"",
-                end_month_year:"",
                 terms_conditions_one:"",
                 terms_conditions_two:"",
                 terms_conditions_three:"",
+                local_agent:"",
+                
                 payment_term:[
                     {id:'',term:'', percentage:'', days:'', type:''}
                 ],
                 buyer_address: [
-                    {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country:'',address:''}
+                    {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',zip:'',country_id:'',address:''}
                 ],
                 buyer_contact_person:[
                     {bcont_id:'',b_id:'',bcontact_person:''}
                 ],
-                buyer_brand_name:[
+                buyer_brand:[
                     {br_id:'',b_id:'',br_name:''}
                 ],
                 buyer_sample:[
-                    {bcont_id:'',buyer_id:'',scp_details:''}
+                    {sample_id:'',b_id:'',sample_name:''}
                 ],
-                buyer_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',swift_code:'',bank_name:'',branch:'',currency_id:''},
-                supplier_item:[],
+                buyer_size_group:{
+                    product_type:"",
+                    gender:"",
+                    size_group:"",
+                    size_list:[]
+                },
+                buyer_season:{se_id:'',se_name:'',b_id:'',se_start:'',se_end:''},
+                buyer_bank_account:{id:'',mr_buyer_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
             };
-
-            this.supplier_photo= "";
+            this.bankBranchList = [];
+            this.buyer_photo= "";
             this.bank_guarantee= "";
-            this.supplierModal = true;
+            this.buyerModal = true;
+
             this.step1=true;
             this.step2=false;
             this.step3=false;
@@ -1521,19 +1594,13 @@ export default {
             this.step7=false,
             this.step8=false,
             this.step9=false,
-            this.step_size1=true,
-            this.step_size2=false,
-            this.step_size3=false,
-            this.step_size4=false,
-            this.step_size5=false,
-            this.step_size6=false,
-            this.step_size7=false,
-            this.step_size8=false,
+
             this.modalType = 'Add';
             this.modalTitle = `Add New Buyer`;
+            this.errors = {};
         },
         onPhotoChange(e) {
-            this.supplier_photo = e.target.files[0];
+            this.buyer_photo = e.target.files[0];
         },
 
         onBankGuaranteeChange(e) {
@@ -1550,9 +1617,10 @@ export default {
                 this.fields.payment_term.splice(index, 1);
             }
         },
+
         addAddressRow()
         {
-            this.fields.buyer_address.push({id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country:'',address:''});
+            this.fields.buyer_address.push({id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',zip:'',country_id:'',address:''});
         },
         removeAddressRow(index)
         {
@@ -1575,108 +1643,28 @@ export default {
 
         addBrandNameRow()
         {
-            this.fields.buyer_brand_name.push({br_id:'',b_id:'',br_name:''});
+            this.fields.buyer_brand.push({br_id:'',b_id:'',br_name:''});
         },
         removeBrandNameRow(index)
         {
-            if (this.fields.buyer_brand_name.length !== 1) {
-                this.fields.buyer_brand_name.splice(index, 1);
+            if (this.fields.buyer_brand.length !== 1) {
+                this.fields.buyer_brand.splice(index, 1);
             }
         },
 
-         addBuyerRow()
+        addSampleRow()
         {
-            this.fields.buyer_sample.push({bcont_id:'',buyer_id:'',scp_details:''});
+            this.fields.buyer_sample.push({sample_id:'',b_id:'',sample_name:''});
         },
-        removeBuyerRow(index)
+        removeSampleRow(index)
         {
             if (this.fields.buyer_sample.length !== 1) {
                 this.fields.buyer_sample.splice(index, 1);
             }
         },
-        sizeGroupStep(i){
-            if (i == "step_size1") {
-                    this.step_size1=true;
-                    this.step_size2=false;
-                    this.step_size3=false;
-                    this.step_size4=false;
-                    this.step_size5=false;
-                    this.step_size6=false;
-                    this.step_size7=false;
-                    this.step_size8=false;
-            }
-            if (i == "step_size2") {
-               this.step_size1=false;
-                    this.step_size2=true;
-                    this.step_size3=false;
-                    this.step_size4=false;
-                    this.step_size5=false;
-                    this.step_size6=false;
-                    this.step_size7=false;
-                    this.step_size8=false;
-            }
-            if (i == "step_size3") {
-                this.step_size1=false;
-                    this.step_size2=false;
-                    this.step_size3=true;
-                    this.step_size4=false;
-                    this.step_size5=false;
-                    this.step_size6=false;
-                    this.step_size7=false;
-                    this.step_size8=false;
-            }
-            if (i == "step_size4") {
-              this.step_size1=false;
-                    this.step_size2=false;
-                    this.step_size3=false;
-                    this.step_size4=true;
-                    this.step_size5=false;
-                    this.step_size6=false;
-                    this.step_size7=false;
-                    this.step_size8=false;
-            }
-            if (i == "step_size5") {
-               this.step_size1=false;
-                    this.step_size2=false;
-                    this.step_size3=false;
-                    this.step_size4=false;
-                    this.step_size5=true;
-                    this.step_size6=false;
-                    this.step_size7=false;
-                    this.step_size8=false;
-            }
-            if (i == "step_size6") {
-                this.step_size1=false;
-                    this.step_size2=false;
-                    this.step_size3=false;
-                    this.step_size4=false;
-                    this.step_size5=false;
-                    this.step_size6=true;
-                    this.step_size7=false;
-                    this.step_size8=false;
-            }
-            if (i == "step_size7") {
-                this.step_size1=false;
-                    this.step_size2=false;
-                    this.step_size3=false;
-                    this.step_size4=false;
-                    this.step_size5=false;
-                    this.step_size6=false;
-                    this.step_size7=true;
-                    this.step_size8=false;
-            }
-            if (i == "step_size8") {
-               this.step_size1=false;
-                    this.step_size2=false;
-                    this.step_size3=false;
-                    this.step_size4=false;
-                    this.step_size5=false;
-                    this.step_size6=false;
-                    this.step_size7=false;
-                    this.step_size8=true;
-            }
-        },
-         setPaymentTermValue(i)
+
+        
+        setPaymentTermValue(i)
         {
             const term = this.fields.payment_term[i].term;
             const payment_term = this.paymentTermList.filter(item => item.id === term);
@@ -1687,6 +1675,12 @@ export default {
                 this.fields.payment_term[i].type = parseInt(payment_term[0].type);
             }
         },
+        branchList(){
+            this.bankBranchList = this.bankList.filter((bank) => {
+                return parseInt(bank.id) == parseInt(this.fields.buyer_bank_account.bank_id)
+            })[0].branches;
+        },
+
         save()
         {
             const config = {
@@ -1695,8 +1689,8 @@ export default {
                 }
             }
             let formData = new FormData();
-            formData.append('supplier_photo', this.supplier_photo);
-            formData.append('authorization_letter', this.authorization_letter);
+            formData.append('buyer_photo', this.buyer_photo);
+            // formData.append('authorization_letter', this.authorization_letter);
             formData.append('bank_guarantee', this.bank_guarantee);
             formData.append('buyer_info',JSON.stringify(this.fields));
             formData.append('step',JSON.stringify({
@@ -1716,7 +1710,125 @@ export default {
                    .then((response) => {
                        if(response.data.status === true)
                        {
+                            this.filteredData.unshift(response.data.value);
+                            $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                            this.buyerModal=false;
+                       }else{
+                        this.errors = response.data.errors;
+                        console.log(this.errors);
+                       }
+                   })
+                   .catch(err => console.log(err));
+        },
+        editItem(data, k)
+        {
+             this.errors = {};
+            try{
+                axios.get('/merch/setup/buyer/'+data.b_id+'/edit')
+                .then(response => {
+                        if(response.data.status === true){
+                            this.fields= {
 
+                                b_id: response.data.buyer.b_id,
+                                cnt_id:parseInt(response.data.buyer.cnt_id),
+                                b_name:response.data.buyer.b_name,
+                                b_shortname:response.data.buyer.b_shortname,
+                                buyer_email:response.data.buyer.buyer_email,
+                                b_address:response.data.buyer.b_address,
+                                phone:response.data.buyer.phone,
+                                mobile:response.data.buyer.mobile,
+                                tin:response.data.buyer.tin,
+                                trade:response.data.buyer.trade,
+                                bin:response.data.buyer.bin,
+                                vat:response.data.buyer.vat,
+                                website:response.data.buyer.website,
+                                owner_name:response.data.buyer.owner_name,
+                                owner_nid:response.data.buyer.owner_nid,
+                                owner_contact:response.data.buyer.owner_contact,
+                                terms_conditions_one:response.data.buyer.terms_conditions_one,
+                                terms_conditions_two:response.data.buyer.terms_conditions_two,
+                                terms_conditions_three:response.data.buyer.terms_conditions_three,
+                                local_agent:response.data.buyer.local_agent,
+                                
+                                payment_term: response.data.buyer_payment_term.length > 0 ? response.data.buyer_payment_term : [{id:'',term:'', percentage:'', days:'', type:''}],
+                                buyer_address: response.data.buyer_address.length > 0 ? response.data.buyer_address : [{id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',zip:'',country_id:'',address:''}],
+                                buyer_brand: response.data.buyer_brand.length > 0 ? response.data.buyer_brand : [{br_id:'',b_id:'',br_name:''}],
+                                buyer_contact_person: response.data.buyer_contact.length > 0 ? response.data.buyer_contact : [{bcont_id:'',b_id:'',bcontact_person:''}],
+                                buyer_sample: response.data.buyer_sample.length > 0 ? response.data.buyer_sample : [{sample_id:'',b_id:'',sample_name:''}],
+                                buyer_season: response.data.buyer_season ? response.data.buyer_season : {se_id:'',se_name:'',b_id:'',se_start:'',se_end:''},
+                                buyer_bank_account: response.data.buyer_bank ? response.data.buyer_bank : {id:'',mr_buyer_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
+                                buyer_size_group: response.data.buyer_size_group.size_group ? response.data.buyer_size_group : {id:"",product_type:"",gender:"",size_group:"",size_list:[]},
+                                index: k
+                            };
+                            if(response.data.buyer_bank)
+                            {
+                                this.branchList();
+                            }
+                            
+                            this.buyer_photo= "";
+                            this.bank_guarantee= "";
+                            this.step1=true;
+                            this.step2=false;
+                            this.step3=false;
+                            this.step4=false;
+                            this.step5=false;
+                            this.step6=false;
+                            this.step7=false;
+                            this.step8=false;
+                            this.step9=false;
+                            this.modalType = 'Edit';
+                            this.modalTitle = `Edit ${this.fields.b_name}`;
+                            this.buyerModal = true;
+                        }else{
+                            $.notify(response.data.message, 'error');
+                        }
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        update()
+        {
+            const config = {
+                headers: {
+                'content-type': 'multipart/form-data',
+                }
+            }
+            let formData = new FormData();
+            formData.append('buyer_photo', this.buyer_photo);
+            // formData.append('authorization_letter', this.authorization_letter);
+            formData.append('bank_guarantee', this.bank_guarantee);
+            formData.append('buyer_info',JSON.stringify(this.fields));
+            formData.append('step',JSON.stringify({
+                step1:this.step1,
+                step2:this.step2,
+                step3:this.step3,
+                step4:this.step4,
+                step5:this.step5,
+                step6:this.step6,
+                step7:this.step7,
+                step8:this.step8,
+                step9:this.step9,
+            }));
+
+            this.errors = {};
+            
+            axios.post("/merch/setup/buyer-update",formData, config)
+                   .then((response) => {
+                       if(response.data.status === true)
+                       {
+                            var k = this.fields.index;
+                            this.filteredData[k].b_name = response.data.value.b_name;
+                            this.filteredData[k].b_shortname = response.data.value.b_shortname;
+                            this.filteredData[k].local_agent = response.data.value.local_agent;
+                            this.filteredData[k].buyer_email = response.data.value.buyer_email;
+                            this.filteredData[k].phone = response.data.value.phone;
+                            this.filteredData[k].tin = response.data.value.tin;
+                            this.filteredData[k].trade = response.data.value.trade;
+                            this.filteredData[k].bin = response.data.value.bin;
+                            this.filteredData[k].vat = response.data.value.vat;
+                            $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                            this.buyerModal=false;
                        }else{
                         this.errors = response.data.errors;
                         console.log(this.errors);
@@ -1731,26 +1843,22 @@ export default {
             {
                 this.errors = {
                     b_name:[],
-                    trade:[],
                     country:[],
-                    buyer_short_name:[]
+                    b_shortname:[]
                 };
                 if(this.fields.b_name == '')
                 {
                     this.errors.b_name=["The buyer name field is required"];
                 }
-                 if(this.fields.buyer_short_name == '')
+                 if(this.fields.b_shortname == '')
                 {
-                    this.errors.buyer_short_name=["The buyer short name field is required"];
-                }
-                if(this.fields.trade == ''){
-                    this.errors.trade=["The trade field is required"];
+                    this.errors.b_shortname=["The buyer short name field is required"];
                 }
                 if(this.fields.cnt_id == ''){
                     this.errors.cnt_id=["The country type field is required"];
                 }
               
-                if(this.fields.b_name && this.fields.trade && this.fields.cnt_id){
+                if(this.fields.b_name && this.fields.b_shortname && this.fields.cnt_id){
                     this.step1=false;
                     this.step2=true;
                 }
@@ -1759,17 +1867,17 @@ export default {
             {
                 this.errors = {
                     [`buyer_address.0.type`]:[],
-                    [`buyer_address.0.road`]:[],
+                    [`buyer_address.0.address`]:[],
                     [`buyer_address.0.city`]:[],
                     [`buyer_address.0.zip`]:[],
-                    [`buyer_address.0.country`]:[],
+                    [`buyer_address.0.country_id`]:[],
                 };
                 if(this.fields.buyer_address[0].type == '')
                 {
                     this.errors[`buyer_address.0.type`] = ["The address type field is required"];
                 }
-                if(this.fields.buyer_address[0].road == ''){
-                    this.errors[`buyer_address.0.road`] = ["The road field is required"];
+                if(this.fields.buyer_address[0].address == ''){
+                    this.errors[`buyer_address.0.address`] = ["The address field is required"];
                 }
                 if(this.fields.buyer_address[0].city == ''){
                     this.errors[`buyer_address.0.city`] = ["The city field is required"];
@@ -1777,10 +1885,11 @@ export default {
                 if(this.fields.buyer_address[0].zip == ''){
                    this.errors[`buyer_address.0.zip`] = ["The zip field is required"];
                 }
-                if(this.fields.buyer_address[0].country == ''){
-                   this.errors[`buyer_address.0.country`] = ["The country field is required"];
+                if(this.fields.buyer_address[0].country_id == ''){
+                   this.errors[`buyer_address.0.country_id`] = ["The country field is required"];
                 }
-                if(this.fields.buyer_address[0].type && this.fields.buyer_address[0].road && this.fields.buyer_address[0].city && this.fields.buyer_address[0].zip && this.fields.buyer_address[0].country){
+                if(this.fields.buyer_address[0].type && this.fields.buyer_address[0].address && 
+                this.fields.buyer_address[0].city && this.fields.buyer_address[0].zip && this.fields.buyer_address[0].country_id){
                     this.step2=false;
                     this.step3=true;
                 }
@@ -1788,11 +1897,11 @@ export default {
              if(step === 4)
             {
                 this.errors = {
-                    [`buyer_brand_name.0.br_name`]:[]
+                    [`buyer_brand.0.br_name`]:[]
                 };
-                if(this.fields.buyer_brand_name[0].br_name == '')
+                if(this.fields.buyer_brand[0].br_name == '')
                 {
-                    this.errors[`buyer_brand_name.0.br_name`] = ["The brand field is required"];
+                    this.errors[`buyer_brand.0.br_name`] = ["The brand field is required"];
                 }else{
                     this.step3=false;
                     this.step4=true;
@@ -1828,7 +1937,7 @@ export default {
                     this.errors.terms_conditions_two=["The terms conditions two field is required"];
                 }
                 if(this.fields.terms_conditions_three == ''){
-                    this.errors.terms_conditions_three=["The terms_conditions_three field is required"];
+                    this.errors.terms_conditions_three=["The terms conditions three field is required"];
                 }
                 if(this.fields.terms_conditions_one && this.fields.terms_conditions_two && this.fields.terms_conditions_three){
                   this.step5=false;
@@ -1838,12 +1947,12 @@ export default {
             }
             if(step === 7)
             {
-             this.errors = {
-                    [`buyer_sample.0.scp_details`]:[]
+                this.errors = {
+                    [`buyer_sample.0.sample_name`]:[]
                 };
-                if(this.fields.buyer_sample[0].scp_details == '')
+                if(this.fields.buyer_sample[0].sample_name == '')
                 {
-                    this.errors[`buyer_sample.0.scp_details`] = ["The sample field is required"];
+                    this.errors[`buyer_sample.0.sample_name`] = ["The sample name field is required"];
                 }else{
                     this.step6=false;
                     this.step7=true;
@@ -1858,17 +1967,17 @@ export default {
                       gender:[],
                       size_group:[],
                 };
-                if(this.fields.product_type == ''){
+                if(this.fields.buyer_size_group.product_type == ''){
                     this.errors.product_type=["The product type field is required"];
                 }
-                if(this.fields.gender == ''){
+                if(this.fields.buyer_size_group.gender == ''){
                     this.errors.gender=["The gender field is required"];
                 }
-                if(this.fields.size_group == ''){
+                if(this.fields.buyer_size_group.size_group == ''){
                     this.errors.size_group=["The size group field is required"];
                 }
               
-                if(this.fields.product_type && this.fields.gender && this.fields.size_group){
+                if(this.fields.buyer_size_group.product_type && this.fields.buyer_size_group.gender && this.fields.buyer_size_group.size_group){
                     this.step7=false;
                     this.step8=true;
                 }
@@ -1878,27 +1987,24 @@ export default {
             if(step === 9)
             {
                this.errors = {
-                      season_name:[],
-                      start_month_year:[],
-                      end_month_year:[],
+                      se_name:[],
+                      se_start:[],
+                      se_end:[],
                 };
-                if(this.fields.season_name == ''){
-                    this.errors.season_name=["The season name field is required"];
+                if(this.fields.buyer_season.se_name == ''){
+                    this.errors.se_name=["The season name field is required"];
                 }
-                if(this.fields.start_month_year == ''){
-                    this.errors.start_month_year=["The start month year field is required"];
+                if(this.fields.buyer_season.se_start == ''){
+                    this.errors.se_start=["The start month year field is required"];
                 }
-                if(this.fields.end_month_year == ''){
-                    this.errors.end_month_year=["The end month year field is required"];
+                if(this.fields.buyer_season.se_end == ''){
+                    this.errors.se_end=["The end month year field is required"];
                 }
               
-                if(this.fields.season_name && this.fields.start_month_year && this.fields.end_month_year){
+                if(this.fields.buyer_season.se_name && this.fields.buyer_season.se_start && this.fields.buyer_season.se_end){
                     this.step8=false;
                     this.step9=true;
                 }
-
-
-
                     
             }
         },
@@ -1971,5 +2077,9 @@ export default {
  width:0;
  z-index:1;
  height: 20px;
+}
+.action-btn::after
+{
+    display: none !important;
 }
 </style>

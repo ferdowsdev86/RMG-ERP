@@ -19,6 +19,7 @@ use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\TnaLibrary;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Notifications\Merch\PlannerNotification;
+use Illuminate\Support\Str;
 use App\User;
 use DB;
 use Illuminate\Http\Request;
@@ -40,9 +41,10 @@ class OrderController extends Controller
     public function index()
     {
         $unitList = unit_by_id();
-        $unitList = collect($unitList)->pluck('hr_unit_name', 'hr_unit_id');
+        $unitList = collect($unitList)->pluck('hr_unit_short_name', 'hr_unit_id');
         $buyerList = buyer_by_id();
-        $buyerList = collect($buyerList)->pluck('b_name', 'b_id');
+        $buyerList = collect($buyerList)->pluck('b_shortname', 'b_id');
+
         $brandList = brand_by_id();
         return view("merch.order.list", compact('unitList', 'buyerList', 'brandList'));
     }
@@ -310,6 +312,7 @@ class OrderController extends Controller
                     return $q;
                 });
             }
+            $orderBomCost = collect($poBomNCosting)->groupBy('mcat_name', true);
 
             $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
             $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
@@ -324,6 +327,7 @@ class OrderController extends Controller
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where('mr_order_entry_order_id', $id)
                 ->first();
+            $styleImages = DB::table('mr_style_image')->where('mr_stl_id', $order->mr_style_stl_id)->get();
             if ($view_type == 'search' || $view_type == 'view') {
                 return view('merch.order.order_profile_search', compact(
                     'order',
@@ -332,7 +336,9 @@ class OrderController extends Controller
                     'poCatMcatSwings',
                     'poCatMcatFinishing',
                     'special_operations',
-                    'other_cost'
+                    'other_cost',
+                    'styleImages',
+                    'orderBomCost'
                 ));
             } else {
                 return view('merch.order.show', compact(
@@ -533,97 +539,112 @@ class OrderController extends Controller
         // return $getUnit;
 
         $data = OrderEntry::getOrderListWithStyleResIdWise();
-
+        $orderPoQty = PurchaseOrder::orderWisePoQty();
+        
         $orderIds = collect($data)->pluck('order_id');
         $orderFOB = DB::table('mr_order_bom_other_costing')
-            ->whereIn('mr_order_entry_order_id', $orderIds)
+            //->whereIn('mr_order_entry_order_id', $orderIds)
             ->pluck('agent_fob', 'mr_order_entry_order_id');
         return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn('costing_status_color', ' ')
-            ->addColumn('status_color', ' ')
+            // ->addColumn('costing_status_color', ' ')
+            // ->addColumn('status_color', ' ')
             ->addColumn('order_code', function ($data) {
                 return '<a class="add-new" id="order-view-' . $data->order_id . '" data-orderid="' . $data->order_id . '" data-type="Order View" data-toggle="tooltip" data-placement="top" title="" data-original-title="Order View">' . $data->order_code . '</a>';
             })
             ->addColumn('b_name', function ($data) use ($getBuyer) {
-                return $getBuyer[$data->mr_buyer_b_id]->b_name ?? '';
+                return $getBuyer[$data->mr_buyer_b_id]->b_shortname ?? '';
             })
             ->addColumn('hr_unit_name', function ($data) use ($getUnit) {
-                return $getUnit[$data->unit_id]['hr_unit_name'] ?? '';
+                return $getUnit[$data->unit_id]['hr_unit_short_name'] ?? '';
             })
             ->editColumn('br_name', function ($data) use ($getBrand) {
                 return $getBrand[$data->style->mr_brand_br_id]->br_name ?? '';
             })
             ->addColumn('se_name', function ($data) use ($getSeason) {
                 $seName = $getSeason[$data->style->mr_season_se_id]->se_name ?? '';
-                return $seName . '-' . $data->style->stl_year ?? '';
+                return $seName . '-' . date('y', strtotime($data->style->stl_year)) ?? '';
             })
             ->addColumn('stl_no', function ($data) {
-                return $data->style->stl_no ?? '';
+                // return Str::limit($data->style->stl_no ?? '', 50 , ' ...');
+                return $data->style->stl_no??'';
+            })
+            ->addColumn('po_status', function ($data)use($orderPoQty){
+                $totalPoQty = $orderPoQty[$data->order_id]??0;
+                if($totalPoQty != $data->order_qty){
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Incomplete"><i class="lar la-times-circle text-red f-25"></i></a>';
+                }else{
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
+                }
             })
             ->editColumn('order_delivery_date', function ($data) {
-                return custom_date_format($data->order_delivery_date);
+                return custom_short_date_format($data->order_delivery_date);
             })
             ->editColumn('fob', function ($data) use ($orderFOB) {
                 return $orderFOB[$data->order_id] ?? 0;
             })
-            ->editColumn('costing_status_color', function ($data) {
-                $backgroundColor = '';
-                if ($data->bom_status == 1 && $data->costing_status == 2) {
-                    $backgroundColor = 'bg-warning';
-                } else if ($data->bom_status == 1 && $data->costing_status == 1) {
-                    $backgroundColor = 'bg-success';
-                } else if ($data->bom_status == 1 && $data->costing_status == 3) {
-                    $backgroundColor = 'bg-danger';
-                } else {
-                    $backgroundColor = 'bg-primary';
-                }
-                return $backgroundColor;
-            })
-            ->editColumn('status_color', function ($data) {
-                $backgroundColor = '';
-                if ($data->unit_change_status == 1) {
-                    $backgroundColor = 'bg-warning';
-                } else if ($data->unit_change_status == 2) {
-                    $backgroundColor = 'bg-success';
-                } else if ($data->unit_change_status == 3) {
-                    $backgroundColor = 'bg-danger';
-                } else {
-                    $backgroundColor = 'bg-primary';
-                }
-                return $backgroundColor;
-            })
+            
+            // ->editColumn('costing_status_color', function ($data) {
+            //     $backgroundColor = '';
+            //     if ($data->bom_status == 1 && $data->costing_status == 2) {
+            //         $backgroundColor = 'bg-warning';
+            //     } else if ($data->bom_status == 1 && $data->costing_status == 1) {
+            //         $backgroundColor = 'bg-success';
+            //     } else if ($data->bom_status == 1 && $data->costing_status == 3) {
+            //         $backgroundColor = 'bg-danger';
+            //     } else {
+            //         $backgroundColor = 'bg-primary';
+            //     }
+            //     return $backgroundColor;
+            // })
+            // ->editColumn('status_color', function ($data) {
+            //     $backgroundColor = '';
+            //     if ($data->unit_change_status == 1) {
+            //         $backgroundColor = 'bg-warning';
+            //     } else if ($data->unit_change_status == 2) {
+            //         $backgroundColor = 'bg-success';
+            //     } else if ($data->unit_change_status == 3) {
+            //         $backgroundColor = 'bg-danger';
+            //     } else {
+            //         $backgroundColor = 'bg-primary';
+            //     }
+            //     return $backgroundColor;
+            // })
             ->editColumn('costing_status', function ($data) {
                 $costingStatus = 'pending';
                 $backgroundColor = '';
                 if ($data->bom_status == 1 && $data->costing_status == 2) {
-                    $costingStatus = 'Approval Process';
-                    $backgroundColor = 'bg-warning';
+                    $costingStatus = '<i class="las la-recycle text-yellow f-25"></i>';
+                    $msg = 'Costing On Process';
                 } else if ($data->bom_status == 1 && $data->costing_status == 1) {
-                    $costingStatus = 'Costing Approved';
-                    $backgroundColor = 'bg-success';
+                    $costingStatus = '<i class="las la-check-circle text-green f-25"></i>';
+                    $msg = 'Costing Approved';
                 } else if ($data->bom_status == 1 && $data->costing_status == 3) {
-                    $costingStatus = 'Costing Rejected';
-                    $backgroundColor = 'bg-danger';
+                    $costingStatus = '<i class="lar la-times-circle text-red f-25"></i>';
+                    $msg = 'Costing Rejected';
                 } else {
-                    $costingStatus = 'Incomplete';
-                    $backgroundColor = 'bg-primary';
+                    $costingStatus = '<i class="las la-exclamation-triangle text-yellow f-25"></i>';
+                    $msg = 'Costing Incomplete';
                 }
-                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showApprovalHistory(' . $data->order_id . ',1)">' . $costingStatus . '</a>';
+                return $html = '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="'.$msg.'" href="javascript::void(0);" style="color:white !important" onClick="showApprovalHistory(' . $data->order_id . ',1)">' . $costingStatus . '</a>';
 
             })
             ->editColumn('status', function ($data) {
-                $changeStatus = 'No Change';
                 if ($data->unit_change_status == 1) {
-                    $changeStatus = 'Approval Process';
+                    $changeStatus = '<i class="las la-recycle text-yellow f-25"></i>';
+                    $msg = 'Unit Change On Process';
                 } else if ($data->unit_change_status == 2) {
-                    $changeStatus = 'Change Approved';
+                    $changeStatus = '<i class="las la-check-circle text-green f-25"></i>';
+                    $msg = 'Unit Change Approved';
                 } else if ($data->unit_change_status == 3) {
-                    $changeStatus = 'Change Rejected';
+                    $changeStatus = '<i class="lar la-times-circle text-red f-25"></i>';
+                    $msg = 'Unit Change Rejected';
                 } else {
-                    $changeStatus = 'No Change';
+                    $changeStatus = '<i class="las la-minus text-black f-25"></i>';
+                    $msg = 'No Unit Change';
                 }
-                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showApprovalHistory(' . $data->order_id . ',2)">' . $changeStatus . '</a>';
+                
+                return $html = '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="'.$msg.'" href="javascript::void(0);" style="color:white !important" onClick="showApprovalHistory(' . $data->order_id . ',2)">' . $changeStatus . '</a>';
 
             })
             ->addColumn('action', function ($data) {
@@ -710,7 +731,7 @@ class OrderController extends Controller
                 return $return;
             })
 
-            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob', 'costing_status', 'status', 'action'])
+            ->rawColumns(['order_code', 'po_status', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob', 'costing_status', 'status', 'action'])
             ->make(true);
     }
 

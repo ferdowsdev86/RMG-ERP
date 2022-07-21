@@ -872,10 +872,10 @@
 	        	let freight = this[type].precost_freight??0;
 	        	let price = this[type].precost_unit_price??0;
 
-	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
+	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(4);
 
 	           	this[type].extra_qty = extraConsum;
-	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
 	           	
 	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 	           	if(totalPrice > 0){
@@ -896,10 +896,10 @@
 	        	let freight = type.precost_freight??0;
 	        	let price = type.precost_unit_price??0;
 
-	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
+	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(4);
 
 	           	type.extra_qty = extraConsum;
-	           	type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
+	           	type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
 	           	
 	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
 	           	if(totalPrice > 0){
@@ -1014,10 +1014,10 @@
 	        	let netFob = fields.to_summary.net_fob;
 	        	// commission fob
 	        	let buyerPercent = fields.commission.buyer_comission_percent !== ''?fields.commission.buyer_comission_percent:0;
-	        	fields.to_summary.buyer_per_price = parseFloat((netFob * buyerPercent)/100).toFixed(2);
+	        	fields.to_summary.buyer_per_price = parseFloat((netFob * buyerPercent)/100).toFixed(4);
 	        	fields.to_summary.buyer_fob = parseFloat(parseFloat(netFob) + parseFloat(fields.to_summary.buyer_per_price)).toFixed(4);
 	        	let agentPercent = fields.commission.agent_comission_percent !== ''?fields.commission.agent_comission_percent:0;
-	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(2);
+	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(4);
 	        	fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(4);
 	        	fields.to_summary.total_fob = fields.to_summary.agent_fob;
 	        },

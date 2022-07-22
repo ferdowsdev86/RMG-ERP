@@ -483,7 +483,7 @@ class StyleService
                 // $value['precost_value'] = $value['total'];
                 unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty']);
 
-                if (isset($value['id'])) {
+                if (isset($value['id']) && $value['id'] != null) {
                     // update
                     $value['updated_by'] = auth()->user()->id;
                     $updateCosting[] =

@@ -781,7 +781,6 @@ class SupplierController extends Controller
            
                     if(!empty($value->type) && !empty($value->address) && !empty($value->city) && !empty($value->zip) && !empty($value->country_id))
                     {
-                        dd($value);
                         $address[] = [
                             'mr_supplier_id' => $supplier->sup_id,
                             'type' => $value->type,

@@ -4,9 +4,10 @@ namespace App\Models\Commercial;
 
 use App\Models\Merch\McatItem;
 use App\Models\Merch\Supplier;
-use App\Models\Commercial\Bank;
+
 use App\Models\Commercial\CmFile;
 use App\Models\Commercial\LcType;
+use App\Models\GlobalSetting\Bank;
 use App\Models\Commercial\BTBChild;
 use App\Models\Commercial\FromDate;
 use App\Models\Commercial\BTBChildPI;

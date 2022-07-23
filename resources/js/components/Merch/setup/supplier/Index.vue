@@ -708,6 +708,15 @@
                                                                         <label :for="'contact'+i">Contact Person Name</label>
                                                                         <small v-if="errors[`supllier_contact_person.${i}.scp_details`]" class="text-danger">{{ errors[`supllier_contact_person.${i}.scp_details`][0] }}</small>
                                                                     </div>
+                                                                    <div class="form-group mx-3 has-float-label has-required"
+                                                                        style="margin-bottom: 0px;width: 80%;">
+                                                                        <input type="text" class="form-control"
+                                                                            :id="'contact_no'+i"
+                                                                            v-model="contact_person.contact_no"
+                                                                            placeholder="contact no" autocomplete="off" />
+                                                                        <label :for="'contact_no'+i">Contact No.</label>
+                                                                        <small v-if="errors[`supllier_contact_person.${i}.contact_no`]" class="text-danger">{{ errors[`supllier_contact_person.${i}.contact_no`][0] }}</small>
+                                                                    </div>
                                                                     <button v-if="i !== 0"
                                                                         class="btn btn-xs btn-danger text-white"
                                                                         @click="removeContactRow(i)">
@@ -976,7 +985,7 @@ export default {
                     {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country_id:'',address:''}
                 ],
                 supllier_contact_person:[
-                    {scp_id:'',sup_id:'',scp_details:''}
+                    {scp_id:'',sup_id:'',scp_details:'',contact_no:''}
                 ],
                 supllier_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                 supplier_item:[],
@@ -1148,7 +1157,7 @@ export default {
                     {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country_id:'',address:''}
                 ],
                 supllier_contact_person:[
-                    {scp_id:'',sup_id:'',scp_details:''}
+                    {scp_id:'',sup_id:'',scp_details:'',contact_no:''}
                 ],
                 supllier_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                 supplier_item:[],
@@ -1203,7 +1212,7 @@ export default {
         },
         addContactRow()
         {
-            this.fields.supllier_contact_person.push({scp_id:'',sup_id:'',scp_details:''});
+            this.fields.supllier_contact_person.push({scp_id:'',sup_id:'',scp_details:'',contact_no:''});
         },
         removeContactRow(index)
         {
@@ -1286,7 +1295,7 @@ export default {
                                 terms_conditions:response.data.supplier.terms_conditions,
                                 payment_term: response.data.supplier_payment_term.length > 0 ? response.data.supplier_payment_term : [{id:'',term:'', percentage:'', days:'', type:''}],
                                 supllier_address: response.data.supplier_address.length > 0 ? response.data.supplier_address : [{id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country_id:'',address:''}],
-                                supllier_contact_person: response.data.supplier_contact.length > 0 ? response.data.supplier_contact : [{scp_id:'',sup_id:'',scp_details:''}],
+                                supllier_contact_person: response.data.supplier_contact.length > 0 ? response.data.supplier_contact : [{scp_id:'',sup_id:'',scp_details:'',contact_no:''}],
                                 supllier_bank_account: response.data.supplier_bank ? response.data.supplier_bank : {id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                                 supplier_item:response.data.supplier_item,
                                 index:k
@@ -1399,23 +1408,23 @@ export default {
                     cnt_id:[],
                     terms_conditions:[],
                 };
-                if(this.fields.sup_name == '')
+                if(!this.fields.sup_name)
                 {
                     this.errors.sup_name=["The supplier name field is required"];
                 }
-                if(this.fields.trade == ''){
+                if(!this.fields.trade){
                     this.errors.trade=["The trade field is required"];
                 }
-                if(this.fields.tenor_day == ''){
+                if(!this.fields.tenor_day){
                     this.errors.tenor_day=["The tenor day field is required"];
                 }
-                if(this.fields.sup_type == ''){
+                if(!this.fields.sup_type){
                     this.errors.sup_type=["The supplier type field is required"];
                 }
-                if(this.fields.cnt_id == ''){
+                if(!this.fields.cnt_id){
                     this.errors.cnt_id=["The country field is required"];
                 }
-                if(this.fields.terms_conditions == ''){
+                if(!this.fields.terms_conditions){
                     this.errors.terms_conditions=["The terms conditions field is required"];
                 }
                 if(this.fields.sup_name && this.fields.trade && this.fields.tenor_day && this.fields.sup_type && this.fields.cnt_id && this.fields.terms_conditions){
@@ -1432,20 +1441,20 @@ export default {
                     [`supllier_address.0.country_id`]:[],
                     [`supllier_address.0.address`]:[],
                 };
-                if(this.fields.supllier_address[0].type == '')
+                if(!this.fields.supllier_address[0].type)
                 {
                     this.errors[`supllier_address.0.type`] = ["The address type field is required"];
                 }
-                if(this.fields.supllier_address[0].city == ''){
+                if(!this.fields.supllier_address[0].city){
                     this.errors[`supllier_address.0.city`] = ["The city field is required"];
                 }
-                if(this.fields.supllier_address[0].zip == ''){
+                if(!this.fields.supllier_address[0].zip){
                    this.errors[`supllier_address.0.zip`] = ["The zip field is required"];
                 }
-                if(this.fields.supllier_address[0].country_id == ''){
+                if(!this.fields.supllier_address[0].country_id){
                    this.errors[`supllier_address.0.country_id`] = ["The country field is required"];
                 }
-                if(this.fields.supllier_address[0].address == ''){
+                if(!this.fields.supllier_address[0].address){
                    this.errors[`supllier_address.0.address`] = ["The address field is required"];
                 }
                 if(this.fields.supllier_address[0].type && this.fields.supllier_address[0].address && this.fields.supllier_address[0].city 
@@ -1457,12 +1466,20 @@ export default {
             if(step === 4)
             {
                 this.errors = {
-                    [`supllier_contact_person.0.scp_details`]:[]
+                    [`supllier_contact_person.0.scp_details`]:[],
+                    [`supllier_contact_person.0.contact_no`]:[],
                 };
-                if(this.fields.supllier_contact_person[0].scp_details == '')
+                if(!this.fields.supllier_contact_person[0].scp_details)
                 {
                     this.errors[`supllier_contact_person.0.scp_details`] = ["The contact person field is required"];
-                }else{
+                }
+
+                if(!this.fields.supllier_contact_person[0].contact_no)
+                {
+                    this.errors[`supllier_contact_person.0.contact_no`] = ["The contact no field is required"];
+                }
+                
+                if(this.fields.supllier_contact_person[0].scp_details && this.fields.supllier_contact_person[0].contact_no){
                     this.step3=false;
                     this.step4=true;
                 }
@@ -1474,14 +1491,14 @@ export default {
                     account_no:[],
                     bank_id:[],
                 };
-                if(this.fields.supllier_bank_account.account_name == '')
+                if(!this.fields.supllier_bank_account.account_name)
                 {
                     this.errors.account_name=["The account name field is required"];
                 }
-                if(this.fields.supllier_bank_account.account_no == ''){
+                if(!this.fields.supllier_bank_account.account_no){
                     this.errors.account_no=["The account no field is required"];
                 }
-                if(this.fields.supllier_bank_account.bank_id == ''){
+                if(!this.fields.supllier_bank_account.bank_id){
                     this.errors.bank_id=["The bank name field is required"];
                 }
 

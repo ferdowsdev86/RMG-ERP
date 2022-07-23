@@ -28,6 +28,17 @@ class ImportDataUpdateController extends Controller
             ->where('btb.id', $data['import_master']->btb_master_id)
             ->orderByDesc('btb.id')
             ->first();
+            $item_cat_id = explode(',',$data['btb_list']->mr_cat_id);
+            $data['fab_item'] = false;
+            $data['acc_item'] = false;
+
+            foreach($item_cat_id as $cat_id){
+                if($cat_id=='1'){
+                    $data['fab_item'] =true;
+                }else{
+                    $data['acc_item'] =true;
+                }
+            }
             $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
             $data['uomList']= DB::table('uom')->get();
             $data['currencyList']= DB::table('currencies')->get();
@@ -145,10 +156,10 @@ class ImportDataUpdateController extends Controller
                 'fab_value' => $request->fab_value,
 
                 'fab_currency_id' => $request->f_currency,
-                // 'acc_qty' => $request->acc_qty,
-                // 'acc_uom_id' => $request->acc_uom,
-                // 'acc_value' => $request->acc_value,
-                // 'acc_currency_id' => $request->acc_currency,
+                'acc_qty' => $request->acc_qty,
+                'acc_uom_id' => $request->acc_uom,
+                'acc_value' => $request->acc_value,
+                'acc_currency_id' => $request->acc_currency,
                 // 'voyage_vessel_no' => $request->voyage_no,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->feeder_vessel,

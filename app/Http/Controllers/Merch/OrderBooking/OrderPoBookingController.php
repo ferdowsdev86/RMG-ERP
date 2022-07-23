@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers\Merch\OrderBooking;
 
-use App\Helpers\Custom;
-use App\Http\Controllers\Controller;
-use App\Jobs\EmailBookingReport;
-use App\Models\Merch\MrOrderBooking;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\PoBooking;
-use App\Models\Merch\PoBookingDetail;
-use App\Models\Merch\ProductType;
-use App\Repository\Merch\PoBomRepository;
-use DataTables;
 use DB;
-use File;
-use Illuminate\Http\Request;
 use PDF;
+use File;
+use DataTables;
+use App\Helpers\Custom;
+use Illuminate\Http\Request;
+use App\Models\Merch\Supplier;
+use App\Models\Merch\PoBooking;
+use App\Jobs\EmailBookingReport;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\ProductType;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\MrOrderBooking;
+use App\Models\Merch\PoBookingDetail;
+use App\Repository\Merch\PoBomRepository;
+use App\Models\Merch\OrderBomCostingBooking;
 
 class OrderPoBookingController extends Controller
 {
@@ -2178,21 +2179,27 @@ class OrderPoBookingController extends Controller
         $styleWash = implode(',', $styleWash);
 
         $supplier_id = $bookingDetails[0]->sup_id;
-        $bookingTerms = DB::table('mr_booking_terms')
-            ->select([
-                'term_title',
-                'term_details',
-                'status',
-            ])
-            ->where('supplier_id', $supplier_id)
-            ->get();
+        // $bookingTerms = DB::table('mr_booking_terms')
+        //     ->select([
+        //         'term_title',
+        //         'term_details',
+        //         'status',
+        //     ])
+        //     ->where('supplier_id', $supplier_id)
+        //     ->get();
+        $delivery_date = $bookingDetails[0]->delivery_date ?? '';
+        $replace_key = ['{DELIVERY_DATE}'];
+        $replace_key_value = [$delivery_date];
+
+        $supplier_data = Supplier::findOrFail($supplier_id);
+        $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
+
 
         $findUser = DB::table('users as a')
             ->select([
                 'a.name',
             ])
             ->where('a.id', $bookingDetails[0]->created_by)
-
             ->get();
         $userName = $findUser[0]->name;
 

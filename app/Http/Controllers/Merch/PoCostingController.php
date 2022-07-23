@@ -48,7 +48,7 @@ class PoCostingController extends Controller
             $orderInfo->unit_name = $unit[$orderInfo->unit_id]['hr_unit_name']??'';
             $orderInfo->buyer_name = $buyer[$orderInfo->mr_buyer_b_id]->b_name??'';
             $orderInfo->season_name = $season[$orderInfo->mr_season_se_id]->se_name??'';
-            $orderInfo->style_info = Style::getStyleIdWiseStyleInfo($orderInfo->mr_style_stl_id, ['stl_no']);
+            $orderInfo->style_info = Style::getStyleIdWiseStyleSelectedInfo($orderInfo->mr_style_stl_id, ['stl_no']);
             $data['order_info'] = $orderInfo;
             
             $data['getColor'] = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();

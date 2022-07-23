@@ -26680,15 +26680,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         type: []
       }, _defineProperty(_this$errors, "branch_informtion.0.branch_name", []), _defineProperty(_this$errors, "branch_informtion.0.branch_code", []), _defineProperty(_this$errors, "branch_informtion.0.routing_no", []), _defineProperty(_this$errors, "branch_informtion.0.swift_code", []), _defineProperty(_this$errors, "branch_informtion.0.address", []), _this$errors);
 
-      if (this.fields.bank_name == '' && this.fields.short_code == '' && this.fields.type == '' && this.fields.branch_informtion[0].branch_name == '' && this.fields.branch_informtion[0].branch_code == '' && this.fields.branch_informtion[0].routing_no == '' && this.fields.branch_informtion[0].swift_code == '' && this.fields.branch_informtion[0].address == '') {
+      if (!this.fields.bank_name && !this.fields.short_code && !this.fields.type && !this.fields.branch_informtion[0].branch_name && !this.fields.branch_informtion[0].branch_code && !this.fields.branch_informtion[0].routing_no && !this.fields.branch_informtion[0].swift_code && !this.fields.branch_informtion[0].address) {
         this.errors["bank_name"] = ["The bank name field is required"];
         this.errors["type"] = ["The type field is required"];
         this.errors["short_code"] = ["The short  code field is required"];
-        this.errors["branch_informtion.0.branch_name"] = ["The branch name type field is required"];
-        this.errors["branch_informtion.0.branch_code"] = ["The branch code type field is required"];
-        this.errors["branch_informtion.0.routing_no"] = ["The routing no type field is required"];
-        this.errors["branch_informtion.0.swift_code"] = ["The swift code type field is required"];
-        this.errors["branch_informtion.0.address"] = ["The address type field is required"];
+        this.errors["branch_informtion.0.branch_name"] = ["The branch name field is required"];
+        this.errors["branch_informtion.0.branch_code"] = ["The branch code field is required"];
+        this.errors["branch_informtion.0.routing_no"] = ["The routing no field is required"];
+        this.errors["branch_informtion.0.swift_code"] = ["The swift code field is required"];
+        this.errors["branch_informtion.0.address"] = ["The address field is required"];
       } else {
         axios.post("/bank_account", this.fields).then(function (response) {
           console.log(_this3.filteredData);
@@ -39364,7 +39364,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Accordion__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Accordion */ "./resources/js/components/Merch/setup/Buyer/Accordion.vue");
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
-//
 //
 //
 //
@@ -176205,7 +176204,7 @@ var render = function () {
                                                                               "form-control",
                                                                             attrs:
                                                                               {
-                                                                                type: "number",
+                                                                                type: "text",
                                                                                 id: "branch_code",
                                                                                 placeholder:
                                                                                   "Branch Code",
@@ -176329,7 +176328,7 @@ var render = function () {
                                                                               "form-control",
                                                                             attrs:
                                                                               {
-                                                                                type: "number",
+                                                                                type: "text",
                                                                                 id: "routing_no",
                                                                                 placeholder:
                                                                                   "Routing No",
@@ -177981,7 +177980,7 @@ var render = function () {
                                                                         staticClass:
                                                                           "form-control",
                                                                         attrs: {
-                                                                          type: "number",
+                                                                          type: "text",
                                                                           id: "branch_code",
                                                                           placeholder:
                                                                             "Branch Code",
@@ -178098,7 +178097,7 @@ var render = function () {
                                                                         staticClass:
                                                                           "form-control",
                                                                         attrs: {
-                                                                          type: "number",
+                                                                          type: "text",
                                                                           id: "routing_no",
                                                                           placeholder:
                                                                             "Routing No",

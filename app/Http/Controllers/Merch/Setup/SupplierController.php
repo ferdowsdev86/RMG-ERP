@@ -810,6 +810,7 @@ class SupplierController extends Controller
                         $contact_person[] = [
                             'sup_id' => $supplier->id,
                             'scp_details' => $value->scp_details,
+                            'contact_no' => $value->contact_no,
                         ];
                     }
                 }
@@ -877,11 +878,12 @@ class SupplierController extends Controller
             $data['supplier'] = DB::table('mr_supplier')->selectRaw('sup_id AS id,
             cnt_id,sup_name,sup_email,sup_address,sup_type,tenor_day,phone,
             mobile,tin,trade,bin,vat,website,owner_name,owner_nid,owner_contact,terms_conditions')->where('sup_id',$supplier)->first();
-            $data['supplier_address'] = collect(SupplierAddress::selectRaw('id, mr_supplier_id,  type, road, village, city, zip, country_id,address')
-            ->where('mr_supplier_id',$supplier)->get())->map(function($q){
+            $supplier_address = SupplierAddress::selectRaw('id, mr_supplier_id,  type, road, village, city, zip, country_id,address')
+            ->where('mr_supplier_id',$supplier)->get();
+            $data['supplier_address'] = !$supplier_address->isEmpty() ? collect($supplier_address)->map(function($q){
                 $q->country_id = (int) $q->country_id;
                 return $q;
-            });
+            }) : [];
             $data['supplier_contact'] = SupplierContact::where('sup_id',$supplier)->get();
             $data['supplier_bank'] = SupplierBankAccount::where('mr_supplier_id',$supplier)->first();
             $data['supplier_item'] = !$supplier_item->isEmpty() ? collect($supplier_item)->pluck('mcat_id')->all() : [];
@@ -1015,11 +1017,12 @@ class SupplierController extends Controller
                 foreach ($collection['supllier_contact_person'] as $key => $value) {
                     if(!empty($value->scp_id))
                     {
-                        SupplierContact::where('scp_id',$value->scp_id)->update(['scp_details' => $value->scp_details]);
+                        SupplierContact::where('scp_id',$value->scp_id)->update(['scp_details' => $value->scp_details,'contact_no' => $value->contact_no]);
                     }else{
                         SupplierContact::create([
                             'sup_id' => $supplier->sup_id,
                             'scp_details' => $value->scp_details,
+                            'contact_no' => $value->contact_no,
                         ]);
                     }
                 }

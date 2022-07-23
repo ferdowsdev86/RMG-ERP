@@ -1312,6 +1312,7 @@ class BuyerController extends BaseController
                         $buyer_contact_person[] = [
                             'b_id' => $buyer->b_id,
                             'bcontact_person' => $value->bcontact_person,
+                            'contact_no' => $value->contact_no,
                         ];
                     }
                 }
@@ -1413,16 +1414,20 @@ class BuyerController extends BaseController
             b_name,b_shortname,buyer_email,b_address,phone,mobile,cnt_id,tin,trade,bin,vat,website,
             owner_name,owner_nid,owner_contact,terms_conditions_one,terms_conditions_two,terms_conditions_three,
             local_agent')->where('b_id',$buyer)->first();
-            $data['buyer_payment_term'] = collect(BuyerPaymentTerm::select('mr_buyer_id', 'payment_term_id as term', 
-            'payment_percent as percentage', 'day_duration as days', 'type')->where('mr_buyer_id',$buyer)->get())->map(function($q){
+
+            $buyer_payment_term = BuyerPaymentTerm::select('mr_buyer_id', 'payment_term_id as term', 
+            'payment_percent as percentage', 'day_duration as days', 'type')->where('mr_buyer_id',$buyer)->get();
+            $data['buyer_payment_term'] = !$buyer_payment_term->isEmpty() ? collect($buyer_payment_term)->map(function($q){
                 $q->type = (int) $q->type;
                 return $q;
-            });
-            $data['buyer_address'] = collect(BuyerAddress::selectRaw('id, mr_buyer_id,  type, road, village,
-             city, zip, country_id,address')->where('mr_buyer_id',$buyer)->get())->map(function($q){
+            }) : [];
+            $buyer_address = BuyerAddress::selectRaw('id, mr_buyer_id,  type, road, village,
+            city, zip, country_id,address')->where('mr_buyer_id',$buyer)->get();
+
+            $data['buyer_address'] = !$buyer_address->isEmpty() ? collect($buyer_address)->map(function($q){
                 $q->country_id = (int) $q->country_id;
                 return $q;
-            });
+            }) : [];
             $data['buyer_brand'] = Brand::where('b_id',$buyer)->get();
             $data['buyer_contact'] = BuyerContact::where('b_id',$buyer)->get();
             $data['buyer_sample'] = DB::table("mr_sample_type")->where('b_id',$buyer)->get();
@@ -1603,12 +1608,12 @@ class BuyerController extends BaseController
                         $contact = BuyerContact::where('bcont_id',$value->bcont_id)->first();
                         if($contact)
                         {
-                            $contact->update(['bcontact_person' => $value->bcontact_person]);
+                            $contact->update(['bcontact_person' => $value->bcontact_person,'contact_no' => $value->contact_no]);
                         }
                     }else{
                         if(!empty($value->bcontact_person))
                         {
-                            BuyerContact::create(['b_id' => $buyer->b_id,'bcontact_person' => $value->bcontact_person]);
+                            BuyerContact::create(['b_id' => $buyer->b_id,'bcontact_person' => $value->bcontact_person,'contact_no' => $value->contact_no]);
                         }
                     }
                 }

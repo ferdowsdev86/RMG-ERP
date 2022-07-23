@@ -49,9 +49,10 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('entry', 'ChalanController@showForm');
 		Route::post('store', 'ChalanController@storeForm');
 		Route::get('edit/{id}', 'ChalanController@editForm');
+        Route::post('edit/{id}', 'ChalanController@updateData');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
-		// Route::get('getBankWiseBtbData', 'ChalanController@getBankWiseBtbData');
+		Route::get('getPiInformation', 'ChalanController@getPiInformation');
 		Route::get('list', 'ChalanController@showList');
 	});
 
@@ -75,7 +76,21 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 
+	Route::get('commercial/export/sales_contract/sales_contract_entry', 'Commercial\Export\Salescontract\SalesContractController@entryForm');
+	Route::get('commercial/export/sales_contract/getcontractlist', 'Commercial\Export\Salescontract\SalesContractController@getContractList');
+	Route::post('commercial/export/sales_contract/sales_contract_store', 'Commercial\Export\Salescontract\SalesContractController@salesStore');
+	Route::get('commercial/export/sales_contract/getorderlist', 'Commercial\Export\Salescontract\SalesContractController@getOrderList');
+	Route::get('commercial/export/sales_contract/getorderlist_for_amend', 'Commercial\Export\Salescontract\SalesContractController@getOrderListForAmendment');
 
+	Route::get('commercial/export/sales_contract/sales_contract_get_data', 'Commercial\Export\Salescontract\SalesContractController@getData');
+	Route::get('commercial/export/sales_contract/sales_contract_edit/{id}', 'Commercial\Export\Salescontract\SalesContractController@edit');
+	Route::get('commercial/export/sales_contract/sales_contract_download/{id}', 'Commercial\Export\Salescontract\SalesContractController@download');
+
+    Route::post('commercial/export/sales_contract/insert_bank_and_file_data/', 'Commercial\Export\Salescontract\SalesContractController@insert_bank_and_file_data');
+	Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
+
+	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
+	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
 	//--EXPORT-LC Entry
 
 
@@ -95,7 +110,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function(){
 		Route::resource('/', 'UDController');
 		Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
-		
+
 	});
 
 	//----------------------------------UD Routes End---------------------------------------------
@@ -144,6 +159,19 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	// shipping guarantee date updated end----------------------------------------
 
+    // route file
+    Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\Xinnah\Import'], function(){
+
+        //pass book and volume number entry section
+
+        // import data update section
+        Route::group(['prefix' => 'import-data-update'], function(){
+            Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
+            Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
+        });
+
+        //asset/others pi entry section
+    });
 
 	//-------------SETUP--------------------------//
 

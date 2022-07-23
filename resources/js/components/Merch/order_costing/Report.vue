@@ -82,7 +82,7 @@
 		                                    	</td>
 		                                    	<td> {{ fab.unit_consumption }} </td>
 		                                    	<td> {{ fab.unit_of_measurement.measurement_name }} </td>
-		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')"> </td>
+		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')" readonly> </td>
 		                                    	<td> {{ fab.total }} </td>
 		                                    </tr>
 		                                </tbody>
@@ -131,7 +131,7 @@
 		                                    	</td>
 		                                    	<td> {{ trims.unit_consumption }} </td>
 		                                    	<td> {{ trims.unit_of_measurement.measurement_name }} </td>
-		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')"> </td>
+		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')" readonly> </td>
 		                                    	<td> {{ trims.total }} </td>
 		                                    </tr>
 		                                </tbody>
@@ -430,20 +430,22 @@
 		                    					<label for="color">Terms</label>
 		                    				</div>
 		                    				
-		                    				<div class="form-group has-float-label" v-if="availColumn.fob">
+		                    				<div class="form-group has-float-label" v-if="availColumn.fob || newItem.precost_fob > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_fob" @input="calPerValue('newItem')">
 		                    					<label for="size">FOB Price</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="availColumn.lc">
+		                    				<div class="form-group has-float-label" v-if="availColumn.lc || newItem.precost_lc > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_lc" @input="calPerValue('newItem')">
 		                    					<label for="size">L/C Price</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="availColumn.freight">
+		                    				<div class="form-group has-float-label" v-if="availColumn.freight || newItem.precost_freight > 0">
 		                    					<input type="text" class="form-control" v-model="newItem.precost_freight" @input="calPerValue('newItem')">
 		                    					<label for="size">Freight Price</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
+		                    					<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
+		                    					<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
+
 		                    					<label for="size">Unit Price</label>
 		                    				</div>
 		                    			</div>
@@ -636,7 +638,8 @@
 		                    					<label for="size">Freight Price</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')">
+		                    					<input v-if="upItem.precost_fob > 0 || upItem.precost_lc > 0 || upItem.precost_freight > 0" type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" readonly>
+		                    					<input v-else type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" >
 		                    					<label for="size">Unit Price</label>
 		                    				</div>
 		                    			</div>
@@ -944,19 +947,34 @@
 	        	let price = this[type].precost_unit_price??0;
 	        	let garmentQty = this[type].garments_qty??0;
 
-	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
+	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(4);
 
 	           	this[type].extra_qty = extraConsum;
-	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(2);
-	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
-	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
-	            if(this[type].item_name === 'Thread' && this[type].unit_of_measurement.measurement_name === 'Cone'){
+	           	this[type].unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
+	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
+	           	if(totalPrice > 0){
+	           		this[type].precost_unit_price = totalPrice;
+	           	}else{
+	           		totalPrice = price;
+	           	}
+	            this[type].total = parseFloat(this[type].unit_consumption * totalPrice).toFixed(4);
+	            if(this[type].item_name === 'Thread'){
 	            	let size = this[type].size??0
-	            	this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(2);
+	            	if(this[type].unit_of_measurement.measurement_name === 'Cone' && size > 0){
+	            		this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            	}else{
+	            		this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
+	            	}
+	            	if(size > 0){
+	            		this[type].total = parseFloat((this[type].unit_consumption * totalPrice) / size).toFixed(4);
+	            	}
+	            	
+	            	this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
 	            }else{
-	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(2);
+	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
+	            	this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            }
-	            this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
+	            
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },
@@ -970,13 +988,18 @@
 	        	let price = type.precost_unit_price??0;
 	        	let garmentQty = type.garments_qty??0;
 
-	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(2);
+	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(4);
 
 	           	type.extra_qty = extraConsum;
-	           	type.unit_consumption = parseFloat(extraConsum) + parseFloat(consumption);
-	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight) + parseFloat(price);
+	           	type.unit_consumption = parseFloat(parseFloat(extraConsum) + parseFloat(consumption)).toFixed(4);
+	           	let totalPrice = parseFloat(fob) + parseFloat(lc) + parseFloat(freight);
+	           	if(totalPrice > 0){
+	           		type.precost_unit_price = totalPrice;
+	           	}else{
+	           		totalPrice = price;
+	           	}
 	            type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
-	            type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(2);
+	            type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(4);
 	            type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
 	            this.calculateCatTotal(cat);
 	        },
@@ -1094,10 +1117,10 @@
 	        	let netFob = fields.to_summary.net_fob;
 	        	// commission fob
 	        	let buyerPercent = fields.commission.buyer_comission_percent !== ''?fields.commission.buyer_comission_percent:0;
-	        	fields.to_summary.buyer_per_price = parseFloat((netFob * buyerPercent)/100).toFixed(2);
+	        	fields.to_summary.buyer_per_price = parseFloat((netFob * buyerPercent)/100).toFixed(4);
 	        	fields.to_summary.buyer_fob = parseFloat(parseFloat(netFob) + parseFloat(fields.to_summary.buyer_per_price)).toFixed(4);
 	        	let agentPercent = fields.commission.agent_comission_percent !== ''?fields.commission.agent_comission_percent:0;
-	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(2);
+	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(4);
 	        	fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(4);
 	        	fields.to_summary.total_fob = fields.to_summary.agent_fob;
 	        },
@@ -1119,10 +1142,11 @@
 	                $('.app-loader').hide();
 	                $.notify(response.data.message, response.data.type);
 	                if(response.data.type === 'success'){
-	                	if(this.fields.type === 'approval'){
-	                		this.data.order.costing_status = '1';
-	                		location.reload();
-	                	}
+	                	location.reload();
+	                	// if(this.fields.type === 'approval'){
+	                	// 	this.data.order.costing_status = '1';
+	                	// 	location.reload();
+	                	// }
 	                }
 	            })
 	            .catch(error => {
@@ -1175,6 +1199,7 @@
             	this.categtoryType.key = k;
             	let bomItem = this.fields[this.categtoryType.bom][k];
             	this.upItem = JSON.parse(JSON.stringify(bomItem));
+            	// this.availColumn.fob = bomItem.precost_fob > 0?true:false;
             	
             	this.getTypeItems = [];
 	        	$("#updateItemModal").modal('show');
@@ -1219,6 +1244,7 @@
             	let list = this.fields[cat+'_bom'];
             	selectItems.map(function(value) {
             		let newValue = JSON.parse(JSON.stringify(value));
+            		newValue.id = null;
             		newValue.sl = Math.floor(Math.random() * (10 - 1 + 1)) + 1+99;
 				    // list.push(newValue);
 				    let index = list.indexOf(value);

@@ -231,6 +231,17 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
 /*
 *--------------------------------------------------------------
+* PO (Purchase Order) Costing
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::get('/purchase-order-costing/{id}', 'PoCostingController@show');
+	Route::post('/purchase-order-costing', 'PoCostingController@store');
+	Route::get('/purchase-order-costing-by-single-po', 'PoCostingController@siglePoCost');
+});
+
+/*
+*--------------------------------------------------------------
 * Search
 *--------------------------------------------------------------
 */
@@ -315,6 +326,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('buyer-order-list', 'BuyerController@buyer_order_list');
 
 	Route::resource('buyer','BuyerController');
+	Route::post('buyer-update','BuyerController@update');
 	//Agent
 	Route::get('agent', 'AgentController@index');
 	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
@@ -347,15 +359,16 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('season_input', 'SeasonController@searchSeason');
 
 	//Supplier
-	Route::get('supplier', 'SupplierController@showForm');
-	Route::get('supplier_data', 'SupplierController@getData');
-	Route::post('supplier', 'SupplierController@saveData');
-	Route::post('ajax_save_supplier', 'SupplierController@ajaxSaveSupplier');
-	Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
-	Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
-	Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
+	// Route::get('supplier', 'SupplierController@showForm');
+	// Route::get('supplier_data', 'SupplierController@getData');
+	// Route::post('supplier', 'SupplierController@saveData');
+	// Route::post('ajax_save_supplier', 'SupplierController@ajaxSaveSupplier');
+	// Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
+	// Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
+	// Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
 	
-	// Route::resource('supplier', 'SupplierController');
+	Route::resource('supplier', 'SupplierController');
+	Route::post('supplier-update', 'SupplierController@update');
 
 
 	//Materials item
@@ -871,7 +884,7 @@ Route::get('/getproductionfromoracle', 'Merch\Merch_api\getMbmOrder@fetchproduct
 // 	Route::get('/create', 'StyleController@showForm');
 // 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
 
-
+Route::get('merch/test-check', 'Merch\TestController@check');
 
 
 //PO BOM .............

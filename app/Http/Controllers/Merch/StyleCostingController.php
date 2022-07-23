@@ -134,10 +134,10 @@ class StyleCostingController extends Controller
                     $q->color = $color;
                     $q->unit_of_measurement = $unitOfMeasuremant;
                     $extraQty = ($q->consumption * $q->extra_percent)/100;
-                    $q->extra_qty = number_format((float)$extraQty, 2, '.', '');
-                    $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 2, '.', '');
+                    $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+                    $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
                     // $extraConsum = 
-                    $q->total = number_format((float)($q->unit_consumption * ($q->precost_unit_price + $q->precost_fob + $q->precost_lc + $q->precost_freight)), 4, '.', '');
+                    $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
                     return $q;
                 });
                 
@@ -252,10 +252,10 @@ class StyleCostingController extends Controller
                     $q->color = $color;
                     $q->unit_of_measurement = $unitOfMeasuremant;
                     $extraQty = ($q->consumption * $q->extra_percent)/100;
-                    $q->extra_qty = number_format((float)$extraQty, 2, '.', '');
-                    $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 2, '.', '');
+                    $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+                    $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
                     // $extraConsum = 
-                    $q->total = number_format((float)($q->unit_consumption * ($q->precost_unit_price + $q->precost_fob + $q->precost_lc + $q->precost_freight)), 4, '.', '');
+                    $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
                     unset($q->cost_tem_id);
                     return $q;
                 });

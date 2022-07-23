@@ -11,6 +11,13 @@ class SupplierItemType extends Model
     protected $table= 'mr_supplier_item_type';
     public $timestamps= false;
 
+    /**
+     * The attributes that aren't mass assignable.
+     *
+     * @var array
+     */
+    protected $guarded = [];
+
     public function supplier()
     {
     	return $this->belongsTo(Supplier::class, 'mr_supplier_sup_id', 'sup_id');

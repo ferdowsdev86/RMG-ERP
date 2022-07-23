@@ -61,7 +61,7 @@ class ArticleController extends Controller
     #-----------------------------------------------------------#
     $validator= Validator::make($request->all(), [
       "supplier"         => "required|max:11",
-      "art_name"         =>"required|unique:mr_article",
+      "art_name"         =>"required",
       "composition"      => "max:145",
       "art_construction" => "max:145"
     ]);

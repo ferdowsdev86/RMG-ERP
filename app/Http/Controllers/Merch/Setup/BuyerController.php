@@ -2,21 +2,26 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
+use stdClass;
 use Validator, DB, PDF;
+use App\Traits\FileUpload;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\BrandContact;
+use App\Models\Merch\BuyerAddress;
 use App\Models\Merch\BuyerContact;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\BuyerBankAccount;
+use App\Models\Merch\BuyerPaymentTerm;
 use App\Http\Controllers\BaseController;
 
 class BuyerController extends BaseController
 {
-
+    use FileUpload;
     public function __construct(Buyer $model)
     {
         $this->model = $model;
@@ -1061,8 +1066,7 @@ class BuyerController extends BaseController
 
     public function index()
     {
-        $sizeModalData = array();
-
+        $dataGroup = [];
         $sizeTypes = DB::table('mr_prdz_size_pallete')
             ->orderBy('size', 'ASC')
             ->get();
@@ -1083,26 +1087,640 @@ class BuyerController extends BaseController
         foreach ($sizeTypes as $size1) {
             $dataGroup[$size1->size_type][] = $size1;
         }
+        // dd(collect($dataGroup['Digit'])->chunk(10));
+        $sizeGroup = [];
+        
+        $size_group = collect($dataGroup)->map(function($s,$key){
+            $new_dxd = [];
+            
+            if(in_array($key, ['DxD','D/D','D/L','DL'])) {
+                
+                foreach ($s as $g)
+                {
+                    if($key=='DL'){
+                        list($second_size,$first_size) = preg_split('/(?<=[0-9])(?=[a-z]+)/i', $g->size);
+                    } else {
+                        list($first_size,$second_size) = explode($key[1], $g->size);
+                    }
+                
+                    $new_dxd[$first_size][] = $g;
+                }
+                
+            }
+            $digitCount = 0;
+            if(!in_array($key, ['DxD','D/D','D/L','DL'])){
+                if($key == 'Digit'){
+                    $new_dxd = collect($s)->chunk(10)->map(function($q){
+                        $index = collect($q)->first()->size;
+                        $p[$index.'-'.(int)($index+9)] = collect($q)->pluck('size')->all();
+                        return $p;
+                    })->all();
+                }else{
+                    foreach ($s as $g)
+                    {
+                        $new_dxd[] = $g->size;
+                    }
+                }
+                // foreach ($s as $g)
+                // {
+                   
+                //     if(in_array($key, ['L','Digit'])){
+                //         if($key == 'Digit'){      
+                                                      
+                //             if($digitCount == 0){
 
-        $sizeData1=[];
-        foreach($dataGroup as $dataGroup1){
-            $sizeData1[]=$dataGroup1;
-        }
+                //                 $new_dxd[$g->size.'-'.(int)($g->size+9)] = [];
+                //             }
+                            
+                //             // <div class="col-sm-2 col-xs-2" style="background-color: #dbdbdb; padding-right: 0">
+                //             //     <li class=''>
+                //             //     <input type='checkbox' class='group-input-size' name="selected_size[]" id="size_{{ $g->id }}" value="{{ $g->id }}" />
+                //             //     <label for="size_{{ $g->id }}">{{ $g->size }}</label>
+                //             //     </li> 
+                //             // </div>
+                //             $new_dxd[$g->size.'-'.(int)($g->size+9)][] = $g->size;
+                            
+                //             $digitCount++;
+                //             if($digitCount == 10){
+                //                 $digitCount = 0;
+                //             }
+                //         }else{
+                //             $new_dxd[] = $g->size;
+                //         }
+                //     }else{
+                //         $new_dxd[] = $g->size;
+                //     }
+                // }
+            }
+            return $new_dxd;
+            
+        })->filter();
 
-        $data['sizeModalData'] =$sizeData1;
+        // dd($size_group['L'],$size_group['Digit']);
+        // $sizeModalData = array();
+
+
+        // $sizeTypes = DB::table('mr_prdz_size_pallete')
+        //     ->orderBy('size', 'ASC')
+        //     ->get();
+
+        // $digit = [];
+        // foreach ($sizeTypes as $k => $sizeT) {
+        //     if ($sizeT->size_type == 'Digit') {
+        //         $digit[$k] = $sizeT;
+        //         unset($sizeTypes[$k]);
+        //     }
+        // }
+        // usort($digit, function ($a, $b) {
+        //     return $a->size - $b->size;
+        // });
+        // foreach ($digit as $k => $dig) {
+        //     $sizeTypes[] = $dig;
+        // }
+
+        // foreach ($sizeTypes as $size1) {
+        //     $dataGroup[$size1->size_type][] = $size1;
+        // }
+
+        // $sizeData1=[];
+        // foreach($dataGroup as $dataGroup1){
+        //     $sizeData1[]=$dataGroup1;
+        // }
+        // dd($size_group);
+        $data['size_group'] =$size_group;
         $data['buyers'] = DB::table('mr_buyer')->orderBy('b_id', 'desc')->get();
         $data['productType'] = DB::table('mr_product_type')->get();
         $data['countries'] = Country::select('cnt_name', 'cnt_id')->orderBy('cnt_name','asc')->get();
         $data['payment_terms'] = DB::table('payment_terms')->where('status',1)->get();
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
+
+        $banks = DB::table('bank')->select('id','bank_name')->get();
+        $data['banks'] = collect($banks)->map(function($q){
+            $q->branches = collect(DB::table('bank_branch')->select('id','bank_id','branch_name')->where('bank_id',$q->id)->get())->all();
+            return $q;
+        });
         return view('merch.setup.buyer', compact('data'));
     }
 
     public function store(Request $request)
     {
-    
+        $data['status'] = false;
+        // dd($request->all());
+        $collection = collect(json_decode($request->buyer_info));
+        $step = json_decode($request->step);
+        DB::beginTransaction();
+        try {
+            $buyer_data = $collection->except(['id','payment_term','buyer_address',
+            'buyer_contact_person','buyer_brand','buyer_sample','buyer_size_group','buyer_season','buyer_bank_account']);
 
+            if ($request->hasFile("buyer_photo")) {
+                $owner_photo = $this->upload_file($request->file('buyer_photo'), 'buyer-photo/');
+                $buyer_data = collect($buyer_data)->merge(['owner_photo'=>$owner_photo]);
+            }
+
+            $buyer = $this->model->create($buyer_data->all());
+            $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $last_id;
+            DB::table('users')
+                ->where('id', auth()->user()->id)
+                ->update(['buyer_permissions' => $updateBuyerPermission]);
+            //Buyer Payment Term
+            if($collection['payment_term'])
+            {
+                $payment = [];
+                foreach ($collection['payment_term'] as $key => $value) {
+                    if(!empty($value->term) && !empty($value->percentage) && !empty($value->days) && !empty($value->type))
+                    {
+                        $payment[] = [
+                            'mr_buyer_id' => $buyer->b_id,
+                            'type' => $value->type,
+                            'payment_term_id' => $value->term, 
+                            'payment_percent' => $value->percentage, 
+                            'day_duration' => $value->days,
+                            'created_by'=>auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s')
+                        ];
+                    }
+                }
+                if(count($payment) > 0)
+                {
+                    BuyerPaymentTerm::insert($payment);
+                }
+            }
+
+            //Buyer Address
+            if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true || 
+            $step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $address = [];
+                foreach ($collection['buyer_address'] as $key => $value) {
+           
+                    if(!empty($value->type) && !empty($value->city) && !empty($value->zip) && !empty($value->country_id) && !empty($value->address))
+                    {
+                        $address[] = [
+                            'mr_buyer_id' => $buyer->b_id,
+                            'type' => $value->type,
+                            'road' => $value->road,
+                            'village' => $value->village,
+                            'city' => $value->city,
+                            'zip' => $value->zip,
+                            'country_id' => $value->country_id,
+                            'address' => $value->address,
+                            'created_by'=>auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s')
+                        ];
+                    }
+                }
+                if(count($address) > 0)
+                {
+                    BuyerAddress::insert($address);
+                }
+            }
+
+            //Buyer Brand
+            if($step->step3 == true || $step->step4 == true || $step->step5 == true || 
+            $step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $buyer_brand = [];
+                foreach ($collection['buyer_brand'] as $key => $value) {
+                
+                    if(!empty($value->br_name))
+                    {
+                        $buyer_brand[] = [
+                            'b_id' => $buyer->b_id,
+                            'br_name' => $value->br_name,
+                        ];
+                    }
+                }
+                if(count($buyer_brand) > 0)
+                {
+                    Brand::insert($buyer_brand);
+                }
+            }
+
+            //Buyer Contact Person
+            if($step->step4 == true || $step->step5 == true || 
+            $step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $buyer_contact_person = [];
+                foreach ($collection['buyer_contact_person'] as $key => $value) {
+                
+                    if(!empty($value->bcontact_person))
+                    {
+                        $buyer_contact_person[] = [
+                            'b_id' => $buyer->b_id,
+                            'bcontact_person' => $value->bcontact_person,
+                        ];
+                    }
+                }
+                if(count($buyer_contact_person) > 0)
+                {
+                    BuyerContact::insert($buyer_contact_person);
+                }
+            }
+
+            
+            //Buyer Sample
+            if($step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $buyer_sample = [];
+                foreach ($collection['buyer_sample'] as $key => $value) {
+                
+                    if(!empty($value->sample_name))
+                    {
+                        $buyer_sample[] = [
+                            'b_id' => $buyer->b_id,
+                            'sample_name' => $value->sample_name,
+                        ];
+                    }
+                }
+                if(count($buyer_sample) > 0)
+                {
+                    DB::table("mr_sample_type")->insert($buyer_sample);
+                }
+            }
+
+            //Buyer Size Group
+            if($step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $buyer_size_group = $collection['buyer_size_group'];
+                $mr_product_size_group_id = DB::table("mr_product_size_group")->insertGetId([
+                    "size_grp_product_type" => $buyer_size_group->product_type,
+                    "size_grp_gender" => $buyer_size_group->gender,
+                    "size_grp_name" => $buyer_size_group->size_group,
+                    "b_id" => $buyer->b_id,
+                ]);
+                if (!empty($mr_product_size_group_id)) {
+                    foreach ($buyer_size_group->size_list as $size) {
+                        if($size)
+                        {
+                            DB::table("mr_product_size")->insert([
+                                "mr_product_size_group_id" => $mr_product_size_group_id,
+                                "mr_product_pallete_name" => $size,
+                            ]);
+                        }
+                        
+                    }
+                }
+            }
+
+            //Buyer Season
+            if($step->step8 == true || $step->step9 == true)
+            {
+                DB::table("mr_season")->insert([collect($collection['buyer_season'])->merge([
+                    'b_id' => $buyer->b_id,
+                    'created_by'=>auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ])->all()]);
+            }
+
+            //Buyer Bank Account
+            if($step->step9 == true)
+            {
+                $bank_guarantee = '';
+                if ($request->hasFile("bank_guarantee")) {
+                    $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'buyer-bank-guarantee/');
+                }
+                BuyerBankAccount::create(collect($collection['buyer_bank_account'])->merge([
+                    'mr_buyer_id' => $buyer->b_id,
+                    'created_by'=>auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'bank_guarantee'=>$bank_guarantee
+                ])->all());
+            }
+            $data['value'] = DB::table('mr_buyer')->where('b_id', $buyer->b_id)->first();
+            $data['status'] = true;
+            $data['message'] = "Data Has Been Saved Successfully";
+            if (Cache::has('buyer_by_id')) {
+                Cache::forget('buyer_by_id');
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
+
+    public function edit($buyer)
+    {
+        $data['status'] = false;
+        try {
+
+            $data['buyer'] = DB::table('mr_buyer')->selectRaw('b_id,
+            b_name,b_shortname,buyer_email,b_address,phone,mobile,cnt_id,tin,trade,bin,vat,website,
+            owner_name,owner_nid,owner_contact,terms_conditions_one,terms_conditions_two,terms_conditions_three,
+            local_agent')->where('b_id',$buyer)->first();
+            $data['buyer_payment_term'] = collect(BuyerPaymentTerm::select('mr_buyer_id', 'payment_term_id as term', 
+            'payment_percent as percentage', 'day_duration as days', 'type')->where('mr_buyer_id',$buyer)->get())->map(function($q){
+                $q->type = (int) $q->type;
+                return $q;
+            });
+            $data['buyer_address'] = collect(BuyerAddress::selectRaw('id, mr_buyer_id,  type, road, village,
+             city, zip, country_id,address')->where('mr_buyer_id',$buyer)->get())->map(function($q){
+                $q->country_id = (int) $q->country_id;
+                return $q;
+            });
+            $data['buyer_brand'] = Brand::where('b_id',$buyer)->get();
+            $data['buyer_contact'] = BuyerContact::where('b_id',$buyer)->get();
+            $data['buyer_sample'] = DB::table("mr_sample_type")->where('b_id',$buyer)->get();
+            $data['buyer_bank'] = BuyerBankAccount::where('mr_buyer_id',$buyer)->first();
+            $data['buyer_season'] = DB::table("mr_season")->where('b_id',$buyer)->first();
+            $buyer_size_group = DB::table("mr_product_size_group")->select(
+                'id','size_grp_product_type as product_type','size_grp_gender as gender','size_grp_name as size_group','b_id'
+            )->where('b_id',$buyer)->first();
+            if($buyer_size_group)
+            {$buyer_size_group->size_list = collect(DB::table("mr_product_size")->where("mr_product_size_group_id",$buyer_size_group->id)
+                ->pluck('mr_product_pallete_name'))->all();
+                $data['buyer_size_group'] = $buyer_size_group;
+
+            }else{
+                $data['buyer_size_group'] = "";
+            }
+            
+            // dd($data['buyer_size_group']);
+            $data['status'] = true;
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        
+        // dd($data
+        // //,$supplierData,$supplier_payment_term,$supplier_address,$supplier_contact,$supplier_bank,$supplier_item
+        // );
+        return response()->json($data);
+        
+    }
+
+    public function update(Request $request)
+    {
+        $data['status'] = false;
+        // dd($request->all());
+        $collection = collect(json_decode($request->buyer_info));
+        $step = json_decode($request->step);
+        DB::beginTransaction();
+        try {
+     
+            $buyer = $this->model->where('b_id',$collection['b_id'])->first();
+            $buyer_data = $collection->except(['id','payment_term','buyer_address',
+            'buyer_contact_person','buyer_brand','buyer_sample','buyer_size_group','buyer_season','buyer_bank_account','index']);
+      
+            if ($request->hasFile("buyer_photo")) {
+                $owner_photo = $this->upload_file($request->file('buyer_photo'), 'buyer-photo/');
+                $buyer_data = collect($buyer_data)->merge(['owner_photo'=>$owner_photo]);
+            }
+            $buyer->update($buyer_data->all());
+
+            if($collection['payment_term'])
+            {
+                $old_payment_terms = collect(BuyerPaymentTerm::where('mr_buyer_id',$buyer->b_id)->pluck('id'))->all();
+                $new_payment_terms    = collect($collection['payment_term'])->pluck('id')->all();
+                $remove_payment_terms = array_diff($old_payment_terms,$new_payment_terms);
+                // $payment = [];
+                foreach ($collection['payment_term'] as $key => $value) {
+
+                    if(!empty($value->id))
+                    {
+                        BuyerPaymentTerm::findOrFail($value->id)->update([
+                            'mr_buyer_id' => $buyer->b_id,
+                            'type' => $value->type,
+                            'payment_term_id' => $value->term, 
+                            'payment_percent' => $value->percentage, 
+                            'day_duration' => $value->days,
+                            'updated_by'=>auth()->user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                    }else{
+                        if(!empty($value->term) && !empty($value->percentage) && !empty($value->days) && !empty($value->type))
+                        {
+                            BuyerPaymentTerm::create([
+                                'mr_buyer_id' => $buyer->b_id,
+                                'type' => $value->type,
+                                'payment_term_id' => $value->term, 
+                                'payment_percent' => $value->percentage, 
+                                'day_duration' => $value->days,
+                                'created_by'=>auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
+                        }
+                    }
+                }
+                if(!empty($remove_payment_terms) && count($remove_payment_terms) > 0)
+                {
+                    BuyerPaymentTerm::whereIn('id',$remove_payment_terms)->delete();
+                }
+            }
+
+
+            //Buyer Address
+            if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true || 
+            $step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $old_buyer_address = collect(BuyerAddress::where('mr_buyer_id',$buyer->b_id)->pluck('id'))->all();
+                $new_buyer_address    = collect($collection['buyer_address'])->pluck('id')->all();
+                $remove_buyer_address = array_diff($old_buyer_address,$new_buyer_address);
+                foreach ($collection['buyer_address'] as $key => $value) {
+                    if(!empty($value->id))
+                    {
+                        BuyerAddress::find($value->id)->update([
+                            'type' => $value->type,
+                            'road' => $value->road,
+                            'village' => $value->village,
+                            'city' => $value->city,
+                            'zip' => $value->zip,
+                            'country_id' => $value->country_id,
+                            'address' => $value->address,
+                            'updated_by'=>auth()->user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                    }else{
+                        if(!empty($value->type) && !empty($value->city) && !empty($value->zip) && !empty($value->country_id) && !empty($value->address))
+                        {
+                            BuyerAddress::create([
+                                'mr_buyer_id' => $buyer->b_id,
+                                'type' => $value->type,
+                                'road' => $value->road,
+                                'village' => $value->village,
+                                'city' => $value->city,
+                                'zip' => $value->zip,
+                                'country_id' => $value->country_id,
+                                'address' => $value->address,
+                                'created_by'=>auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
+                        }
+                    }
+                    
+                }
+                if(!empty($remove_buyer_address) && count($remove_buyer_address) > 0)
+                {
+                    BuyerAddress::whereIn('id',$remove_buyer_address)->delete();
+                }
+            }
+
+            //Buyer Brand
+            if($step->step3 == true || $step->step4 == true || $step->step5 == true || 
+            $step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $old_buyer_brand = collect(Brand::where('b_id',$buyer->b_id)->pluck('br_id'))->all();
+                $new_buyer_brand    = collect($collection['buyer_brand'])->pluck('br_id')->all();
+                $remove_buyer_brand = array_diff($old_buyer_brand,$new_buyer_brand);
+                foreach ($collection['buyer_brand'] as $key => $value) {
+                    if(!empty($value->br_id))
+                    {
+                        $brand = Brand::where('br_id',$value->br_id)->first();
+                        if($brand)
+                        {
+                            $brand->update(['br_name' => $value->br_name]);
+                        }
+                    }else{
+                        if(!empty($value->br_name))
+                        {
+                            Brand::create([
+                                'b_id' => $buyer->b_id,
+                                'br_name' => $value->br_name,
+                            ]);
+                        }
+                    }
+                }
+                if(!empty($remove_buyer_brand) && count($remove_buyer_brand) > 0)
+                {
+                    Brand::whereIn('br_id',$remove_buyer_brand)->delete();
+                }
+            }
+
+            //Buyer Contact Person
+            if($step->step4 == true || $step->step5 == true || 
+            $step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $old_contact_person = collect(BuyerContact::where('b_id',$buyer->b_id)->pluck('bcont_id'))->all();
+                $new_contact_person    = collect($collection['buyer_contact_person'])->pluck('bcont_id')->all();
+                $remove_contact_person = array_diff($old_contact_person,$new_contact_person);
+                foreach ($collection['buyer_contact_person'] as $key => $value) {
+                    if(!empty($value->bcont_id))
+                    {
+                        $contact = BuyerContact::where('bcont_id',$value->bcont_id)->first();
+                        if($contact)
+                        {
+                            $contact->update(['bcontact_person' => $value->bcontact_person]);
+                        }
+                    }else{
+                        if(!empty($value->bcontact_person))
+                        {
+                            BuyerContact::create(['b_id' => $buyer->b_id,'bcontact_person' => $value->bcontact_person]);
+                        }
+                    }
+                }
+                if(!empty($remove_contact_person) && count($remove_contact_person) > 0)
+                {
+                    BuyerContact::whereIn('bcont_id',$remove_contact_person)->delete();
+                }
+            }
+
+            //Buyer Sample
+            if($step->step6 == true || $step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $old_buyer_sample = collect(DB::table("mr_sample_type")->where('b_id',$buyer->b_id)->pluck('sample_id'))->all();
+                $new_buyer_sample    = collect($collection['buyer_sample'])->pluck('sample_id')->all();
+                $remove_buyer_sample = array_diff($old_buyer_sample,$new_buyer_sample);
+                foreach ($collection['buyer_sample'] as $key => $value) {
+                    if(!empty($value->sample_id))
+                    {
+                        $sample = DB::table("mr_sample_type")->where('sample_id',$value->sample_id);
+                        if($sample)
+                        {
+                            $sample->update(['sample_name' => $value->sample_name]);
+                        }
+                    }else{
+                        if(!empty($value->sample_name))
+                        {
+                            DB::table("mr_sample_type")->insert([[
+                                'b_id' => $buyer->b_id,
+                                'sample_name' => $value->sample_name,
+                            ]]);
+                        }
+                    }
+                }
+                if(!empty($remove_buyer_sample) && count($remove_buyer_sample) > 0)
+                {
+                    DB::table("mr_sample_type")->whereIn('sample_id',$remove_buyer_sample)->delete();
+                }
+            }
+
+            //Buyer Size Group
+            if($step->step7 == true || $step->step8 == true || $step->step9 == true)
+            {
+                $buyer_size_group = $collection['buyer_size_group'];
+                DB::table("mr_product_size_group")->where('id',$buyer_size_group->id)->update([
+                    "size_grp_product_type" => $buyer_size_group->product_type,
+                    "size_grp_gender" => $buyer_size_group->gender,
+                    "size_grp_name" => $buyer_size_group->size_group,
+                    "b_id" => $buyer->b_id,
+                ]);
+                $old_size = collect( DB::table("mr_product_size")
+                ->where('mr_product_size_group_id',$buyer_size_group->id)->pluck('mr_product_pallete_name'))->all();
+                $new_size    = $buyer_size_group->size_list;
+                $remove_size = array_diff($old_size,$new_size);
+               
+                if (!empty($buyer_size_group->size_list) && count($buyer_size_group->size_list) > 0) {
+                    foreach ($buyer_size_group->size_list as $size) {
+                        if($size)
+                        {
+                            $size_data =  DB::table("mr_product_size")->where([
+                                "mr_product_size_group_id" => $buyer_size_group->id,
+                                "mr_product_pallete_name" => $size,
+                            ])->exists();
+                            if(!$size_data)
+                            {
+                                DB::table("mr_product_size")->insert([
+                                    "mr_product_size_group_id" => $buyer_size_group->id,
+                                    "mr_product_pallete_name" => $size,
+                                ]);
+                            }
+                        }
+                    }
+                }
+                if(!empty($remove_size) && count($remove_size) > 0)
+                {
+                    DB::table("mr_product_size")->where('mr_product_size_group_id',$buyer_size_group->id)
+                    ->whereIn('mr_product_pallete_name',$remove_size)->delete();
+                }
+            }
+
+            //Buyer Season
+            if($step->step8 == true || $step->step9 == true)
+            {
+                DB::table("mr_season")->where('se_id',$collection['buyer_season']->se_id)->update(
+                    collect($collection['buyer_season'])
+                    ->only(['se_name','se_start','se_end'])
+                    ->merge(['updated_by'=>auth()->user()->id,
+                    'updated_at' => date('Y-m-d H:i:s')
+                    ])->all());
+            }
+
+            //Buyer Bank Account
+            if($step->step9 == true)
+            {
+                $bank = BuyerBankAccount::find($collection['buyer_bank_account']->id);
+                $bank_guarantee = $bank->bank_guarantee;
+                if ($request->hasFile("bank_guarantee")) {
+                    $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'buyer-bank-guarantee/');
+                }
+                $bank->update(collect($collection['buyer_bank_account'])->merge([
+                    'updated_by'=>auth()->user()->id,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                    'bank_guarantee'=>$bank_guarantee
+                ])->all());
+            }
+            $data['value'] = DB::table('mr_buyer')->where('b_id', $buyer->b_id)->first();
+            $data['status'] = true;
+            $data['message'] = "Data Has Been Updated Successfully";
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
 
     private function input_validation($input,$step)
     {

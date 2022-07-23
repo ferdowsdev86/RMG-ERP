@@ -175,7 +175,9 @@
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">
-                                        <a  class='btn btn-xs btn-danger text-white'  ><i class="fa fa-trash"></i></a>
+                                        <a  class='btn btn-xs btn-primary text-white'  @click="editItem(item, tableData.indexOf(item))" ><i class="fa fa-edit"></i></a>
+                                        <a  class='btn btn-xs btn-warning text-white'  @click="viewItem(item)" ><i class="fa fa-eye"></i></a>
+                                        <a  class='btn btn-xs btn-danger text-white'  @click="deleteItem(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     </template>
                                     </v-data-table>
                                 </div>
@@ -419,6 +421,40 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
+                                                            <div class="row pb-5">
+                                                                <div class="col-12">
+                                                                    <h3 class="mb-1 border-left-heading">
+                                                                        Terms & Conditions:
+                                                                    </h3>
+                                                                </div>
+                                                                <div class="col-12 p-1">
+                                                                    <div class="form-group has-float-label has-required"
+                                                                                        style="margin-bottom: 0px">
+                                                                                        <editor v-model="fields.terms_conditions"
+                                                                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                                                                    :init="{
+                                                                                                        height: 500,
+                                                                                                        menubar: false,
+                                                                                                        plugins: [
+                                                                                                        'advlist autolink lists link charmap print preview anchor',
+                                                                                                        'searchreplace visualblocks code fullscreen',
+                                                                                                        'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                                                                        ],
+                                                                                                        toolbar:
+                                                                                                        'undo redo | formatselect | bold italic backcolor | \
+                                                                                                        alignleft aligncenter alignright alignjustify | \
+                                                                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                                                                    }"
+                                                                                                    />
+                                                                                <!-- <textarea class="form-control" rows="2"
+                                                                                    id="address"
+                                                                                    v-model="fields.terms_conditions_one"
+                                                                                   ></textarea> -->
+                                                                        <label for="address">Terms & Conditions</label>
+                                                                        <small v-if="errors.terms_conditions" class="text-danger">{{ errors.terms_conditions[0] }}</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                             <div class="row">
                                                                 <div class="col-12">
                                                                     <h3 class="mb-1 border-left-heading">
@@ -520,7 +556,7 @@
                                                         
                                                     </div>
                                                     <div class="col-md-12 pt-3">
-                                                            <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="save()">
+                                                            <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="modalType === 'Add' ? save() : update() ">
                                                                 <i class="fa fa-save"></i>
                                                                 Save Now
                                                             </button>
@@ -558,14 +594,14 @@
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-6 p-1">
-                                                                            <div class="form-group has-float-label has-required"
+                                                                            <div class="form-group has-float-label"
                                                                                 style="margin-bottom: 0px">
                                                                                 <input type="text" class="form-control"
                                                                                     id="road"
                                                                                     v-model="address.road"
                                                                                     placeholder="Road" autocomplete="off" />
                                                                                 <label for="road">Road</label>
-                                                                                <small v-if="errors[`supllier_address.${i}.road`]" class="text-danger">{{ errors[`supllier_address.${i}.road`][0] }}</small>
+                                                                                <!-- <small v-if="errors[`supllier_address.${i}.road`]" class="text-danger">{{ errors[`supllier_address.${i}.road`][0] }}</small> -->
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-6 p-1">
@@ -602,21 +638,20 @@
                                                                         <div class="col-6 p-1">
                                                                             <div class="form-group has-float-label has-required"
                                                                                 style="margin-bottom: 0px">
-                                                                                <input type="text" class="form-control"
-                                                                                    id="country"
-                                                                                    v-model="address.country"
-                                                                                    placeholder="Country" autocomplete="off" />
+                                                                                <v-select v-model="address.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country">
+                                                                        </v-select>
                                                                                 <label for="country">Country</label>
                                                                                 <small v-if="errors[`supllier_address.${i}.country`]" class="text-danger">{{ errors[`supllier_address.${i}.country`][0] }}</small>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-12 p-1">
-                                                                            <div class="form-group has-float-label"
+                                                                            <div class="form-group has-float-label  has-required"
                                                                                 style="margin-bottom: 0px">
                                                                                 <textarea class="form-control" rows="2"
                                                                                     id="address"
                                                                                     v-model="address.address"></textarea>
-                                                                                <label for="address">Address (If Necessary)</label>
+                                                                                <label for="address">Address</label>
+                                                                                <small v-if="errors[`buyer_address.${i}.address`]" class="text-danger">{{ errors[`buyer_address.${i}.address`][0] }}</small>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -641,7 +676,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -692,7 +727,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center pull-left text-white"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -748,16 +783,21 @@
                                                                 <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="text" class="form-control"
-                                                                            id="mobileNo"
-                                                                            v-model="fields.supllier_bank_account.swift_code"
-                                                                            placeholder="Swift Code"
-                                                                            autocomplete="off" />
-                                                                        <label for="contactNo">Swift Code</label>
-                                                                         <small v-if="errors.swift_code" class="text-danger">{{ errors.swift_code[0] }}</small>
+                                                                        <v-select v-model="fields.supllier_bank_account.bank_id" @input="branchList()" :options="bankList"  label="bank_name" :reduce="bank=>bank.id" placeholder="Select bank" class="wd100"></v-select>
+                                                                        <label class="bank_id" for="bank_id">Bank Name</label>
+                                                                             <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-3 p-1">
+                                                                <div class="col-4 p-1">
+                                                                    <div class="form-group has-float-label"
+                                                                        style="margin-bottom: 0px">
+                                                                        <v-select v-model="fields.supllier_bank_account.bank_branch_id" :options="bankBranchList"  label="branch_name" :reduce="branch=>branch.id" placeholder="Select branch" class="wd100"></v-select>
+                                                                        <label class="branch"
+                                                                            for="branch">Branch</label>
+                                                                             <!-- <small v-if="errors.branch" class="text-danger">{{ errors.branch[0] }}</small> -->
+                                                                    </div>
+                                                                </div>
+                                                                <!-- <div class="col-3 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
@@ -780,7 +820,7 @@
                                                                             for="gender">Branch</label>
                                                                              <small v-if="errors.branch" class="text-danger">{{ errors.branch[0] }}</small>
                                                                     </div>
-                                                                </div>
+                                                                </div> -->
                                                                 <div class="col-3 p-1">
                                                                     <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
@@ -810,7 +850,7 @@
                                                     </div>
                                                     <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm text-center text-white pull-left"
-                                                            type="button"  @click="save()">
+                                                            type="button"  @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save Now
                                                         </button>
                                                         
@@ -850,7 +890,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-md-12">
-                                                        <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="save()">
+                                                        <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save and Confirm
                                                         </button>
                                                         <button class="btn btn-warning nextBtn btn-sm pull-right text-white"
@@ -870,11 +910,29 @@
                 </div>
             </div>
         </div>
+
+        <!-- delete modal -->
+        <v-dialog v-model="dialogDelete" max-width="500px">
+            <v-card>
+                <v-card-title class="font-weight-bold text-center"><h6 class="delete_title">Are you sure you want to delete <br> {{ fields.sup_name }}?</h6></v-card-title>
+                <v-card-actions>
+                <v-spacer></v-spacer>
+                <button text @click="dialogDelete = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
+                <button text @click="deleteConfirm" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
+                <v-spacer></v-spacer>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+        <!-- delete modal -->
     </div>
 </template>
 <script>
+import Editor from '@tinymce/tinymce-vue'
 export default {
     name: "MerchSupplier",
+    components: {
+     'editor': Editor
+    },
     data() {
         return {
             filterNameInput: "",
@@ -910,19 +968,22 @@ export default {
                 owner_name:"",
                 owner_nid:"",
                 owner_contact:"",
+                terms_conditions:"",
                 payment_term:[
                     {id:'',term:'', percentage:'', days:'', type:''}
                 ],
                 supllier_address: [
-                    {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country:'',address:''}
+                    {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country_id:'',address:''}
                 ],
                 supllier_contact_person:[
                     {scp_id:'',sup_id:'',scp_details:''}
                 ],
-                supllier_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',swift_code:'',bank_name:'',branch:'',currency_id:''},
+                supllier_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                 supplier_item:[],
             },
             
+            bankList: [],
+            bankBranchList:[],
             itemList: [],
             currencyList: [],
             countryList: [],
@@ -1010,6 +1071,7 @@ export default {
         this.itemList = this.attributes.items;    
         this.currencyList = this.attributes.currencies;    
         this.countryList = this.attributes.countries;    
+        this.bankList = this.attributes.banks;  
         this.paymentTermList = this.attributes.payment_terms;    
     },
     computed: {
@@ -1078,19 +1140,20 @@ export default {
                 owner_name:"",
                 owner_nid:"",
                 owner_contact:"",
+                terms_conditions:"",
                 payment_term:[
                     {id:'',term:'', percentage:'', days:'', type:''}
                 ],
                 supllier_address: [
-                    {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country:'',address:''}
+                    {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country_id:'',address:''}
                 ],
                 supllier_contact_person:[
                     {scp_id:'',sup_id:'',scp_details:''}
                 ],
-                supllier_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',swift_code:'',bank_name:'',branch:'',currency_id:''},
+                supllier_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                 supplier_item:[],
             };
-
+            this.bankBranchList = [];
             this.supplier_photo= "";
             this.bank_guarantee= "";
             this.supplierModal = true;
@@ -1101,6 +1164,14 @@ export default {
             this.step5=false;
             this.modalType = 'Add';
             this.modalTitle = `Add New Supplier`;
+             this.errors = {};
+        },
+
+        branchList(){
+            this.bankBranchList = this.bankList.filter((bank) => {
+                return parseInt(bank.id) == parseInt(this.fields.supllier_bank_account.bank_id)
+            })[0].branches;
+  
         },
         onPhotoChange(e) {
             this.supplier_photo = e.target.files[0];
@@ -1122,7 +1193,7 @@ export default {
         },
         addAddressRow()
         {
-            this.fields.supllier_address.push({id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country:'',address:''});
+            this.fields.supllier_address.push({id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country_id:'',address:''});
         },
         removeAddressRow(index)
         {
@@ -1176,13 +1247,144 @@ export default {
                    .then((response) => {
                        if(response.data.status === true)
                        {
-
+                            this.filteredData.unshift(response.data.value);
+                            $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                            this.supplierModal=false;
                        }else{
                         this.errors = response.data.errors;
                         console.log(this.errors);
                        }
                    })
                    .catch(err => console.log(err));
+        },
+        editItem(data, k)
+        {
+             this.errors = {};
+            try{
+                axios.get('/merch/setup/supplier/'+data.sup_id+'/edit')
+                .then(response => {
+                        if(response.data.status === true){
+                            // this.fields.index = k;
+                            this.fields= {
+                                id: response.data.supplier.id,
+                                cnt_id:parseInt(response.data.supplier.cnt_id),
+                                sup_name:response.data.supplier.sup_name,
+                                sup_email:response.data.supplier.sup_email,
+                                sup_address:response.data.supplier.sup_address,
+                                sup_type:response.data.supplier.sup_type,
+                                tenor_day:response.data.supplier.tenor_day,
+                                phone:response.data.supplier.phone,
+                                mobile:response.data.supplier.mobile,
+                                tin:response.data.supplier.tin,
+                                trade:response.data.supplier.trade,
+                                bin:response.data.supplier.bin,
+                                vat:response.data.supplier.vat,
+                                website:response.data.supplier.website,
+                                owner_name:response.data.supplier.owner_name,
+                                owner_nid:response.data.supplier.owner_nid,
+                                owner_contact:response.data.supplier.owner_contact,
+                                terms_conditions:response.data.supplier.terms_conditions,
+                                payment_term: response.data.supplier_payment_term.length > 0 ? response.data.supplier_payment_term : [{id:'',term:'', percentage:'', days:'', type:''}],
+                                supllier_address: response.data.supplier_address.length > 0 ? response.data.supplier_address : [{id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',village:'',zip:'',country_id:'',address:''}],
+                                supllier_contact_person: response.data.supplier_contact.length > 0 ? response.data.supplier_contact : [{scp_id:'',sup_id:'',scp_details:''}],
+                                supllier_bank_account: response.data.supplier_bank ? response.data.supplier_bank : {id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
+                                supplier_item:response.data.supplier_item,
+                                index:k
+                            };
+                            if(response.data.supplier_bank)
+                            {
+                                this.branchList(); 
+                            }
+                                 
+                            this.supplier_photo= "";
+                            this.bank_guarantee= "";
+                            this.step1=true;
+                            this.step2=false;
+                            this.step3=false;
+                            this.step4=false;
+                            this.step5=false;
+                            this.modalType = 'Edit';
+                            this.modalTitle = `Edit ${this.fields.sup_name}`;
+                            this.supplierModal = true;
+                        }else{
+                            $.notify(response.data.message, 'error');
+                        }
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        update()
+        {
+            const config = {
+                headers: {
+                'content-type': 'multipart/form-data',
+                }
+            }
+            let formData = new FormData();
+            formData.append('supplier_photo', this.supplier_photo);
+            // formData.append('authorization_letter', this.authorization_letter);
+            formData.append('bank_guarantee', this.bank_guarantee);
+            formData.append('supplier_info',JSON.stringify(this.fields));
+            formData.append('step',JSON.stringify({
+                step1:this.step1,
+                step2:this.step2,
+                step3:this.step3,
+                step4:this.step4,
+                step5:this.step5
+            }));
+
+            this.errors = {};
+            
+            axios.post("/merch/setup/supplier-update",formData, config)
+                   .then((response) => {
+                       if(response.data.status === true)
+                       {
+                            var k = this.fields.index;
+                            this.filteredData[k].sup_name = response.data.value.sup_name;
+                            this.filteredData[k].sup_email = response.data.value.sup_email;
+                            this.filteredData[k].phone = response.data.value.phone;
+                            this.filteredData[k].mobile = response.data.value.mobile;
+                            this.filteredData[k].sup_type = response.data.value.sup_type;
+                            this.filteredData[k].cnt_name = response.data.value.cnt_name;
+                            // this.filteredData[k].tin = response.data.value.tin;
+                            // this.filteredData[k].trade = response.data.value.trade;
+                            // this.filteredData[k].bin = response.data.value.bin;
+                            // this.filteredData[k].vat = response.data.value.vat;
+                            $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                            this.supplierModal=false;
+                       }else{
+                        this.errors = response.data.errors;
+                        console.log(this.errors);
+                       }
+                   })
+                   .catch(err => console.log(err));
+        },
+        viewItem(data)
+        {
+
+        },
+        deleteItem(data, k)
+        {
+            this.dialogDelete = true
+            this.fields.id = data.id;
+            this.fields.sup_name = data.sup_name;
+            this.fields.index = k;
+        },
+        deleteConfirm(){
+            try{
+                axios.delete('/merch/setup/supplier/delete/'+this.fields.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            var k = this.fields.index;
+                            this.filteredData.splice(k, 1);
+                            this.dialogDelete = false;
+                        }
+                        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                    })
+            } catch (e){
+                console.log(e)
+            }
         },
         nextStep(step)
         {
@@ -1195,6 +1397,7 @@ export default {
                     tenor_day:[],
                     sup_type:[],
                     cnt_id:[],
+                    terms_conditions:[],
                 };
                 if(this.fields.sup_name == '')
                 {
@@ -1212,7 +1415,10 @@ export default {
                 if(this.fields.cnt_id == ''){
                     this.errors.cnt_id=["The country field is required"];
                 }
-                if(this.fields.sup_name && this.fields.trade && this.fields.tenor_day && this.fields.sup_type && this.fields.cnt_id){
+                if(this.fields.terms_conditions == ''){
+                    this.errors.terms_conditions=["The terms conditions field is required"];
+                }
+                if(this.fields.sup_name && this.fields.trade && this.fields.tenor_day && this.fields.sup_type && this.fields.cnt_id && this.fields.terms_conditions){
                     this.step1=false;
                     this.step2=true;
                 }
@@ -1221,17 +1427,14 @@ export default {
             {
                 this.errors = {
                     [`supllier_address.0.type`]:[],
-                    [`supllier_address.0.road`]:[],
                     [`supllier_address.0.city`]:[],
                     [`supllier_address.0.zip`]:[],
-                    [`supllier_address.0.country`]:[],
+                    [`supllier_address.0.country_id`]:[],
+                    [`supllier_address.0.address`]:[],
                 };
                 if(this.fields.supllier_address[0].type == '')
                 {
                     this.errors[`supllier_address.0.type`] = ["The address type field is required"];
-                }
-                if(this.fields.supllier_address[0].road == ''){
-                    this.errors[`supllier_address.0.road`] = ["The road field is required"];
                 }
                 if(this.fields.supllier_address[0].city == ''){
                     this.errors[`supllier_address.0.city`] = ["The city field is required"];
@@ -1239,10 +1442,14 @@ export default {
                 if(this.fields.supllier_address[0].zip == ''){
                    this.errors[`supllier_address.0.zip`] = ["The zip field is required"];
                 }
-                if(this.fields.supllier_address[0].country == ''){
-                   this.errors[`supllier_address.0.country`] = ["The country field is required"];
+                if(this.fields.supllier_address[0].country_id == ''){
+                   this.errors[`supllier_address.0.country_id`] = ["The country field is required"];
                 }
-                if(this.fields.supllier_address[0].type && this.fields.supllier_address[0].road && this.fields.supllier_address[0].city && this.fields.supllier_address[0].zip && this.fields.supllier_address[0].country){
+                if(this.fields.supllier_address[0].address == ''){
+                   this.errors[`supllier_address.0.address`] = ["The address field is required"];
+                }
+                if(this.fields.supllier_address[0].type && this.fields.supllier_address[0].address && this.fields.supllier_address[0].city 
+                && this.fields.supllier_address[0].zip && this.fields.supllier_address[0].country_id){
                     this.step2=false;
                     this.step3=true;
                 }
@@ -1265,9 +1472,7 @@ export default {
                 this.errors = {
                     account_name:[],
                     account_no:[],
-                    swift_code:[],
-                    bank_name:[],
-                    branch:[],
+                    bank_id:[],
                 };
                 if(this.fields.supllier_bank_account.account_name == '')
                 {
@@ -1276,17 +1481,12 @@ export default {
                 if(this.fields.supllier_bank_account.account_no == ''){
                     this.errors.account_no=["The account no field is required"];
                 }
-                if(this.fields.supllier_bank_account.swift_code == ''){
-                    this.errors.swift_code=["The swift code field is required"];
+                if(this.fields.supllier_bank_account.bank_id == ''){
+                    this.errors.bank_id=["The bank name field is required"];
                 }
-                if(this.fields.supllier_bank_account.bank_name == ''){
-                    this.errors.bank_name=["The bank name field is required"];
-                }
-                if(this.fields.supllier_bank_account.branch == ''){
-                    this.errors.branch=["The branch field is required"];
-                }
-                if(this.fields.supllier_bank_account.account_name && this.fields.supllier_bank_account.account_no && this.fields.supllier_bank_account.swift_code
-                && this.fields.supllier_bank_account.bank_name && this.fields.supllier_bank_account.branch){
+
+                if(this.fields.supllier_bank_account.account_name && this.fields.supllier_bank_account.account_no
+                && this.fields.supllier_bank_account.bank_id){
                     this.step4=false;
                     this.step5=true;
                 }

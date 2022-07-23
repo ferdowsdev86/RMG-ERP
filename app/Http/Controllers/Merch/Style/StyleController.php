@@ -1066,33 +1066,23 @@ class StyleController extends Controller
 
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
-          <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
-              <i class=\"las la-cog action-icon-group\"></i>
-          </a>";
+                <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\"><i class=\"las la-cog action-icon-group\"></i></a>";
                 $return .= "<div class=\"dropdown-menu\">";
                 if (isset($styleOrder[$data->stl_id])) {
                     if (auth()->user()->hasRole('Super Admin')) {
-                        $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
-                  <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
-            </a>";
+                        $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                     }
-                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
-                  <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
-            </a>";
+                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
                     //View
 
                 } else {
-                    $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
-                  <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
-            </a>";
+                    $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
                 if (!isset($styleOrder[$data->stl_id])) {
                     // BOM
-                    $bomStatus = ($data->bom_status == 1) ? 'Edit Style BOM' : 'Create Style BOM';
-                    $bomClass = ($data->bom_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
-                    $return .= '<a href="' . url('merch/style/bom/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="' . $bomStatus . '">
-                        <i class="las la-clipboard-list ' . $bomClass . '"></i>
-                    </a>';
+                    // $bomStatus = ($data->bom_status == 1) ? 'Edit Style BOM' : 'Create Style BOM';
+                    // $bomClass = ($data->bom_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
+                    // $return .= '<a href="' . url('merch/style/bom/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="' . $bomStatus . '"><i class="las la-clipboard-list ' . $bomClass . '"></i></a>';
 
                     //View
                     //   $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
@@ -1100,17 +1090,13 @@ class StyleController extends Controller
                     // </a>';
 
                     // Costing
-                    $costingStatus = ($data->costing_status == 1) ? 'Edit Style Costing' : 'Create Style Costing';
-                    $costingClass = ($data->costing_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
-                    $return .= '<a href="' . url('merch/style/costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="' . $costingStatus . '">
-                        <i class="las la-file-invoice-dollar ' . $costingClass . '"></i>
-                    </a>';
+                    // $costingStatus = ($data->costing_status == 1) ? 'Edit Style Costing' : 'Create Style Costing';
+                    // $costingClass = ($data->costing_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
+                    // $return .= '<a href="' . url('merch/style/costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="' . $costingStatus . '"><i class="las la-file-invoice-dollar ' . $costingClass . '"></i></a>';
                 }
                 // process to order
                 if ($data->bom_status == 1 && $data->costing_status == 1) {
-                    $return .= '<a href="' . url('merch/orders/create?stl_id=' . $data->stl_id) . '" class="dropdown-item btn btn-sm" data-toggle="tooltip" title="Process To Order">
-                  <i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i>
-              </a>';
+                    $return .= '<a href="' . url('merch/orders/create?stl_id=' . $data->stl_id) . '" class="dropdown-item btn btn-sm" data-toggle="tooltip" title="Process To Order"><i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i></a>';
                 }
 
                 
@@ -1118,13 +1104,8 @@ class StyleController extends Controller
                     <i class="las la-dollar-sign icon-action"></i>
                 </a>';
                 //Bom
-                $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
-                <i class="las la-file-invoice-dollar icon-action"></i>
-                </a>';
-                $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
-            <i class="las la-eye icon-action"></i>
-        </a>
-        ';
+                $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="BOM Generate"><i class="las la-file-invoice icon-action"></i></a>';
+                $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style"><i class="las la-eye icon-action"></i></a>';
         
                 $return .= "</div></div></center>";
 
@@ -2401,8 +2382,6 @@ class StyleController extends Controller
 
         return view("merch/style/style_steps", compact('data', 'id'))->render();
     }
-   
-
     
     public function getStyleProfileTest($styleId = null)
     {
@@ -2554,9 +2533,6 @@ class StyleController extends Controller
     
     }
 
-
-
-
     public function getStyleProfile($styleId = null)
     {
         $stylebom_id = $styleId;
@@ -2650,7 +2626,7 @@ class StyleController extends Controller
                 ->first();
 
             //style bom information
-            $styleCatMcats = DB::table("mr_stl_bom_n_costing")
+            $styleCosting = DB::table("mr_stl_bom_n_costing")
                 ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
                 ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
                 ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
@@ -2659,44 +2635,12 @@ class StyleController extends Controller
                 ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
                 ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
                 ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-                ->get()
-                ->groupBy('mcat_name');
-            $styleCatMcatFabs = DB::table("mr_stl_bom_n_costing")
-                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 1)
                 ->get();
+            $styleCatMcats = collect($styleCosting)->groupBy('mcat_name', true);
+            $styleCatMcatFabs = collect($styleCosting)->where('mr_material_category_mcat_id', 1);
+            $styleCatMcatSwings = collect($styleCosting)->where('mr_material_category_mcat_id', 2);
+            $styleCatMcatFinishing = collect($styleCosting)->where('mr_material_category_mcat_id', 3);
 
-            $styleCatMcatSwings = DB::table("mr_stl_bom_n_costing")
-                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 2)
-                ->get();
-
-            $styleCatMcatFinishing = DB::table("mr_stl_bom_n_costing")
-                ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-                ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-                ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-                ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-                ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-                ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-                ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-                ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
-                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id', 3)
-                ->get();
-            //dd($styleCatMcats);exit;
             $special_operations = DB::table("mr_style_operation_n_cost AS oc")
                 ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
                 ->where("oc.mr_style_stl_id", $stylebom_id)
@@ -2705,12 +2649,12 @@ class StyleController extends Controller
 
             $other_cost = BomOtherCosting::where('mr_style_stl_id', $stylebom_id)->first();
             // dd($other_cost);exit;
-            $orders = DB::table('mr_order_entry')
-                ->leftJoin('mr_buyer', 'mr_order_entry.mr_buyer_b_id', '=', 'mr_buyer.b_id')
-                ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
-                ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
-                ->where('mr_style_stl_id', $stylebom_id)
-                ->get();
+            // $orders = DB::table('mr_order_entry')
+            //     ->leftJoin('mr_buyer', 'mr_order_entry.mr_buyer_b_id', '=', 'mr_buyer.b_id')
+            //     ->leftJoin('mr_brand', 'mr_order_entry.mr_brand_br_id', '=', 'mr_brand.br_id')
+            //     ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
+            //     ->where('mr_style_stl_id', $stylebom_id)
+            //     ->get();
             // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
             $styleImages = [];
@@ -2747,7 +2691,7 @@ class StyleController extends Controller
                 "styleCatMcatFinishing",
                 "other_cost",
                 "special_operations",
-                "orders",
+                // "orders",
                 'style_steps',
                 'uploaded_techpack',
                 'costing_history'
@@ -2757,8 +2701,6 @@ class StyleController extends Controller
         }
     
     }
-
-  
 
     # Write Every Events in Log File
     public function logFileWrite($message, $event_id)

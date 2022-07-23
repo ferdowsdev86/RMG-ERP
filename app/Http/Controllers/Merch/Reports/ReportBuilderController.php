@@ -957,8 +957,8 @@ class ReportBuilderController extends Controller
         DB::raw('null as color_name'),
         DB::raw('null as brand'),
         'po.qty as color_qty',
-        DB::raw("to_char(o.gdd,'yyyy-mm-dd') as final_inspection_date"),
-        DB::raw("to_char(o.gdd + NUMTODSINTERVAL('1','DAY'),'yyyy-mm-dd') as tod"),
+        DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') as final_inspection_date"),
+        DB::raw("to_char(po.po_gdd + NUMTODSINTERVAL('1','DAY'),'yyyy-mm-dd') as tod"),
         DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') as po_ex_fty"),
         's.cm',
         'po.po_fob as fob',
@@ -984,13 +984,16 @@ class ReportBuilderController extends Controller
                 'mc.clr_name as color_name',
                 'f.br_name as brand',
                 'a.po_qty as color_qty',
-                'b.order_delivery_date as final_inspection_date',
-                DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
+                'a.po_ex_fty as final_inspection_date',
+                DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
+                // 'b.order_delivery_date as final_inspection_date',
+                // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
                 'a.po_ex_fty',
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
                 'wsh.unit_price as wsh',
+                // DB::raw('null as wsh'),
                 \DB::raw('(CASE
             WHEN b.order_month = "1" THEN "Jan"
             WHEN b.order_month = "2" THEN "Feb"
@@ -1010,14 +1013,14 @@ class ReportBuilderController extends Controller
             )
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
-            ->leftJoin('mr_material_color as mc', 'mc.clr_id', '=', 'a.clr_id')
+            ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
             ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
             ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
             ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
             ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
-            ->leftJoin('mr_style_operation_n_cost as wsh', function ($join) {
-                $join->on('b.mr_style_stl_id', '=', 'wsh.mr_style_stl_id')
+            ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
+                $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
                     ->where('wsh.mr_operation_opr_id', 9)
                     ->where('wsh.opr_type', 2);
             })

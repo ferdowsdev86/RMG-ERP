@@ -9,57 +9,31 @@
         font-size: 12px;
         font-weight: bold;
     }
-    /* #example th:nth-child(2) input{
-      width: 90px !important;
-    }
-    #example th:nth-child(3) input{
-      width: 70px !important;
-    } 
-    #example th:nth-child(4) select{
-      width: 100px !important;
-    }
-    #example th:nth-child(5) select{
-      width: 60px !important;
-    }
-    #example th:nth-child(6) input{
-      width: 60px !important;
-    }
-    #example th:nth-child(7) input{
-      width: 70px !important;
-    }
-    #example th:nth-child(8) input{
-      width: 100px !important;
-    }
-    #example th:nth-child(9) input{
-      width: 60px !important;
-    }
-    #example th:nth-child(10) input{
-      width: 60px !important;
-    } */
+    
     #example th:nth-child(2) input{
       width: 95% !important;
     }
-    #example th:nth-child(3) input{
+    #example th:nth-child(4) input{
       width: 95% !important;
     }
-    #example th:nth-child(4) select{
-      width: 100% !important;
+    #example th:nth-child(3) select{
+      width: 55px !important;
     }
     #example th:nth-child(5) input{
-      width: 100% !important;
+      width: 70px !important;
     }
     
     #example th:nth-child(6) input{
-      width: 95% !important;
+      width: 55px !important;
     }
     #example th:nth-child(7) input{
-      width: 90% !important;
+      width: 150px !important;
     }
     #example th:nth-child(8) input{
-      width: 100% !important;
+      width: 50px !important;
     }
     #example th:nth-child(9) input{
-      width: 95% !important;
+      width: 60px !important;
     }
     #example th:nth-child(10) input{
       width: 95% !important;
@@ -79,10 +53,7 @@
       content: "none";
 
     }
-    
-  
-
-      
+     
 </style>
 @endpush
 @section('main-content')
@@ -115,7 +86,6 @@
                                 <tr class="success">
                                     <th width="2%">SL.</th>
                                     <th width="8%">Order No</th>
-                                    <th width="5%">Order Ref. No</th>
                                     <th width="15%">Unit</th>
                                     <th width="10%">Buyer</th>
                                     <th width="8%">Brand</th>
@@ -124,8 +94,9 @@
                                     <th width="5%">Quantity</th>
                                     <th width="9%">Delivery Date</th>
                                     <th width="5%">FOB</th>
-                                    <th width="10%">Costing Status</th>
-                                    <th width="10%">Unit Change Status</th>
+                                    <th width="10%">Costing</th>
+                                    <th width="5%">PO</th>
+                                    <th width="10%">Unit</th>
                                     <th width="2%">Action</th>
                                 </tr>
                             </thead>
@@ -225,7 +196,7 @@ $(document).on('change','#unit-name', function(){
                 $("#res-quantity").val(changedUnitResQty);
               }else{
                 $("#res-quantity").val(0);
-                $.notify("No Researvation. Please Create Researvation first!!", 'error');
+                $.notify("No Reservation. Please Create Reservation first!!", 'error');
               }
                 
             },
@@ -313,11 +284,11 @@ $(document).on('click', '#itemBtn', function(event) {
 });
 
 $(document).ready(function(){ 
-    var searchable = [1,2,4,5,6,7,8,9];
-    var selectable = [3];
-    var exportColName = ['Sl','Order No','Order Reference No','Unit','Buyer', 'Brand', 'Season','Style No','Order Qty.', 'Delivery Date', 'FOB'];
+    var searchable = [1,3,4,5,6,7,8,9];
+    var selectable = [2];
+    var exportColName = ['Sl','Order No','PO status','Unit','Buyer', 'Brand', 'Season','Style No','Order Qty.', 'Delivery Date', 'FOB'];
     var dropdownList = {
-        '3' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
+        '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
         // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
         // {{-- '5' :[@foreach($brandList as $e) <?php echo "'$e'," ?> @endforeach], --}}
         // {{-- '5' :[@foreach($seasonList as $e) <?php echo "'$e'," ?> @endforeach], --}}
@@ -326,6 +297,7 @@ $(document).ready(function(){
     var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
     var dt = $('#example').DataTable({
         order: [], //reset auto order
+        lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
         processing: true,
         language: {
           processing: '<i class="fa fa-spinner fa-spin orange bigger-500" style="font-size:60px;margin-top:50px;z-index:100;"></i>'
@@ -414,7 +386,6 @@ $(document).ready(function(){
         columns: [  
             { data: 'DT_RowIndex', name: 'DT_RowIndex' },
             { data: 'order_code', name: 'order_code' },
-            { data: 'order_ref_no', name: 'order_ref_no' },
             { data: 'hr_unit_name', name: 'hr_unit_name' },
             { data: 'b_name',  name: 'b_name' },
             { data: 'br_name', name: 'br_name' },
@@ -424,12 +395,15 @@ $(document).ready(function(){
             { data: 'order_delivery_date', name: 'order_delivery_date' },
             { data: 'fob', name: 'fob' },
             { data: 'costing_status', name: 'costing_status' },
+            { data: 'po_status', name: 'po_status' },
             { data: 'status', name: 'status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
         createdRow: (row, data, dataIndex, cells) => {
-                $(cells[11]).addClass([data.costing_status_color,'text-center']);
-                $(cells[12]).addClass([data.status_color,'text-center']);
+                // $(cells[10]).addClass([data.po_status_color,'text-center']);
+                // $(cells[10]).addClass([data.costing_status_color,'text-center']);
+                // $(cells[12]).addClass([data.status_color,'text-center']);
+                $(cells[10]).addClass('text-center');
                 $(cells[13]).addClass('text-center');
             },
 

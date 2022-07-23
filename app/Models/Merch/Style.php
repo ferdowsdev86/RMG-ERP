@@ -79,6 +79,16 @@ class Style extends Model
         return $query->first();
     }
 
+    public static function getStyleIdWiseStyleSelectedInfo($id, $selectedField)
+    {
+        $query = DB::table("mr_style")
+        ->where("stl_id", $id);
+        if($selectedField != 'all'){
+            $query->select($selectedField);
+        }
+        return $query->first();
+    }
+
     public static function getSeasonStyleBuyerIdWise($buyerid)
     {
         $season = DB::table('mr_season');

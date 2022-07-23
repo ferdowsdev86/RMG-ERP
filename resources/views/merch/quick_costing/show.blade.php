@@ -784,7 +784,7 @@
                                                                                     $buyer_comission_percent_conf_cost = isset($data->costTemplateSummary->where('status', 1)->first()['buyer_comission_percent']) ? $data->costTemplateSummary->where('status', 1)->first()['buyer_comission_percent'] : 0;
                                                                                     $buyer_comission_percent_deviation = $buyer_comission_percent_mkt_cost - $buyer_comission_percent_conf_cost;
                                                                                 @endphp
-                                                                                <td> Buyer FOB Cost </td>
+                                                                                <td> Buyer FOB Cost(%) </td>
                                                                                 <td>
                                                                                     {{ $buyer_comission_percent_mkt_cost }}
                                                                                 </td>
@@ -802,7 +802,7 @@
                                                                                     $agent_comission_percent_conf_cost = isset($data->costTemplateSummary->where('status', 1)->first()['agent_comission_percent']) ? $data->costTemplateSummary->where('status', 1)->first()['agent_comission_percent'] : 0;
                                                                                     $agent_comission_percent_deviation = $agent_comission_percent_mkt_cost - $agent_comission_percent_conf_cost;
                                                                                 @endphp
-                                                                                <td> Agent FOB Cost </td>
+                                                                                <td> Agent FOB Cost(%) </td>
                                                                                 <td>
                                                                                     {{ $agent_comission_percent_mkt_cost }}
                                                                                 </td>

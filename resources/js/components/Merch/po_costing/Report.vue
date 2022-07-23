@@ -717,7 +717,7 @@
 		                        <td width="180">Season :</td>
 		                        <th>{{ data.order_info.season_name }}</th>
 		                        <td width="180">Style No :</td>
-		                        <th>{{ data.order_info.style_info.stl_no }}</th>
+		                        <th>{{ data.order_info.style_info !== null?data.order_info.style_info.stl_no:'' }}</th>
 		                      </tr>
 
 		                  </table>

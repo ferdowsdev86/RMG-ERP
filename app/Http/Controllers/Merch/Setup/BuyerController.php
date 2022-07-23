@@ -72,7 +72,6 @@ class BuyerController extends BaseController
 
     public function buyerInfoStore(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             'march_b_name' => 'required|max:50',
             'march_buyer_short_name' => 'required|max:50',
@@ -98,12 +97,12 @@ class BuyerController extends BaseController
 
             // update buyer permission in database user table
             $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $last_id;
-            DB::table('users')
+                DB::table('users')
                 ->where('id', auth()->user()->id)
                 ->update(['buyer_permissions' => $updateBuyerPermission]);
 
             for ($i = 0; $i < sizeof($request->march_buyer_contact); $i++) {
-                BuyerContact::insert([
+                     BuyerContact::insert([
                     'b_id' => $last_id,
                     'bcontact_person' => $this->quoteReplaceHtmlEntry($request->march_buyer_contact[$i])
                 ]);
@@ -124,6 +123,7 @@ class BuyerController extends BaseController
             //add sample type
 
             if (!empty($last_id)) {
+                
                 foreach ($request->sample_name as $sampleName) {
                     if (!empty($sampleName)) {
                         try {
@@ -199,8 +199,7 @@ class BuyerController extends BaseController
 
     public function ajaxSaveBuyer(Request $request)
     {
-
-        $request->validate([
+         $request->validate([
             'march_b_name' => 'required',
             'march_buyer_short_name' => 'required',
             'country' => 'required',
@@ -222,7 +221,6 @@ class BuyerController extends BaseController
         DB::beginTransaction();
         try {
             $buyerName = $this->quoteReplaceHtmlEntry($request->march_b_name);
-
             $newBuyer = new Buyer();
             $newBuyer->b_name = $buyerName;
             $newBuyer->local_agent = $this->quoteReplaceHtmlEntry($request->march_buyer_agent);
@@ -1063,15 +1061,11 @@ class BuyerController extends BaseController
 
     public function index()
     {
-
-
         $sizeModalData = array();
-
 
         $sizeTypes = DB::table('mr_prdz_size_pallete')
             ->orderBy('size', 'ASC')
             ->get();
-
         $digit = [];
         foreach ($sizeTypes as $k => $sizeT) {
             if ($sizeT->size_type == 'Digit') {
@@ -1106,6 +1100,7 @@ class BuyerController extends BaseController
 
     public function store(Request $request)
     {
+    
 
     }
 

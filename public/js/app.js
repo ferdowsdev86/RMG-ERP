@@ -183372,51 +183372,14 @@ var render = function () {
                                 },
                                 [
                                   _c("input", {
-                                    directives: [
-                                      {
-                                        name: "model",
-                                        rawName: "v-model",
-                                        value: _vm.availColumn,
-                                        expression: "availColumn",
-                                      },
-                                    ],
                                     staticClass:
                                       "custom-control-input bg-primary",
                                     attrs: { type: "checkbox", id: k },
-                                    domProps: {
-                                      value: k,
-                                      checked: Array.isArray(_vm.availColumn)
-                                        ? _vm._i(_vm.availColumn, k) > -1
-                                        : _vm.availColumn,
-                                    },
+                                    domProps: { value: k },
                                     on: {
-                                      change: [
-                                        function ($event) {
-                                          var $$a = _vm.availColumn,
-                                            $$el = $event.target,
-                                            $$c = $$el.checked ? true : false
-                                          if (Array.isArray($$a)) {
-                                            var $$v = k,
-                                              $$i = _vm._i($$a, $$v)
-                                            if ($$el.checked) {
-                                              $$i < 0 &&
-                                                (_vm.availColumn = $$a.concat([
-                                                  $$v,
-                                                ]))
-                                            } else {
-                                              $$i > -1 &&
-                                                (_vm.availColumn = $$a
-                                                  .slice(0, $$i)
-                                                  .concat($$a.slice($$i + 1)))
-                                            }
-                                          } else {
-                                            _vm.availColumn = $$c
-                                          }
-                                        },
-                                        function ($event) {
-                                          return _vm.avaiColumnChagne(k)
-                                        },
-                                      ],
+                                      change: function ($event) {
+                                        return _vm.avaiColumnChagne(k)
+                                      },
                                     },
                                   }),
                                   _vm._v(" "),
@@ -190049,7 +190012,11 @@ var render = function () {
                           _vm._v(" "),
                           _c("th", [
                             _vm._v(
-                              _vm._s(_vm.data.order_info.style_info.stl_no)
+                              _vm._s(
+                                _vm.data.order_info.style_info !== null
+                                  ? _vm.data.order_info.style_info.stl_no
+                                  : ""
+                              )
                             ),
                           ]),
                         ]),

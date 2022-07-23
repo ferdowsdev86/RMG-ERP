@@ -307,7 +307,7 @@
 			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
-			                                <input type="checkbox" v-model="availColumn" :value="k" :id="k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
+			                                <input type="checkbox" :value="k" :id="k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
 			                                <label :for="k" class="custom-control-label capitalize">{{ k }} Cost</label>
 			                            </div>
 			                        </div>

@@ -51,6 +51,14 @@
          </li>
          @endif
 
+         <li class="menu-level @if($segment2 == 'setup') active @endif">
+            <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="fa fa-usd" ></i>
+               <span>Global Setting</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li class="@if($segment2 == 'setup' && $segment3 == 'bank_account_type') active @endif"><a href="{{ url('bank_account') }}"><i class="las la-folder-plus"></i>Bank Account</a></li>
+            </ul>
+        </li>
+
 
 
          @if(auth()->user()->hasRole('Super Admin'))

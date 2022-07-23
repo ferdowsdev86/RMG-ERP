@@ -164,7 +164,7 @@
                                     autocomplete="off"
                                     placeholder="Enter Transport Doc No."
                                 />
-                                <label for="doc_no">Tr.&nbsp;Doc No.</label>
+                                <label for="doc_no">Master BL#</label>
                             </div>
                             <div class="form-group has-float-label">
                                 <input
@@ -175,7 +175,7 @@
                                     autocomplete="off"
                                     placeholder="Enter Transport Doc Ref."
                                 />
-                                <label for="doc_ref">Tr.&nbsp;Doc Ref.</label>
+                                <label for="doc_ref">House BL#</label>
                             </div>
                             <div
                                 class="form-group has-required has-float-label"

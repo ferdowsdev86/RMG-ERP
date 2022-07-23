@@ -10,31 +10,43 @@ use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
 use App\Models\Commercial\Vessel;
 use App\Models\Commercial\Port;
-use DB;
+use DB, Validator;
 
 class ImportDataUpdateController extends Controller
 {
-  public function index($type)
-  {
-    if($type == 'seas' || $type == 'port'){
-        $data=[];
-        $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
-        $data['portList']= Port::select('port_name', 'id')->get();
-        $data['document_type']=document_type();
+    public function index($id)
+    {
+        try {
+            $data=[];
+            $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
+            $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
+            ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
+            ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+            ->join('cm_file as f','btb.file_id','=','f.id')
+            ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+            ->leftJoin('cm_bank as b','btb.bank_id','=','b.id')
+            ->where('btb.id', $data['import_master']->btb_master_id)
+            ->orderByDesc('btb.id')
+            ->first();
+            $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
+            $data['uomList']= DB::table('uom')->get();
+            $data['currencyList']= DB::table('currencies')->get();
+            $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
 
 
-        return view('commercial/import/import_data_update/consignment_on_high_seas', compact('data'));
-    //   $data['type'] = $type;
-    //   $data['getFiles'] = ImportDataEntry::getFileWise();
-    //   $data['getValuePackage'] = ImportDataEntry::getValuePackageWise();
-    //   $data['getTransDocNo'] = ImportDataEntry::getTransportDocNoWise();
-    //   $data['getAgent'] = Agent::get();
-    //   return view('commercial.xinnah.import.data_update.index', $data);
+
+
+
+            // $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
+            $data['portList']= Port::select('port_name', 'id')->get();
+            $data['document_type']=document_type();
+
+            return view('commercial/import/import_data_update/consignment_on_high_seas', compact('data'));
+        } catch (\Exception $e) {
+            $msg= $e->getMessage();
+            return redirect()->back()->with('error', $msg);
+        }
     }
-  	return redirect()->back()->with('error', 'This url not found, please try again');
-
-
-  }
 
   public function fileWiseValue($fId)
   {
@@ -83,37 +95,126 @@ class ImportDataUpdateController extends Controller
     }
   }
 
-  public function saveData(Request $request)
-  {
-    // dd($request->all());exit;
-    $input = $request->except(['_token']);
-    $consignmentSeaPort = ConsignmentSeaPort::checkExistsDB($input);
-    //return $input;
+    public function saveData(Request $request)
+    {
 
-    try {
-      if($consignmentSeaPort != null){
-        $consignmentSeaPortId = $consignmentSeaPort->id;
-        if($input['page_type'] == 'seas'){
 
-          $getData = ConsignmentSeaPort::updateConsignmentSeaInfo($consignmentSeaPortId, $input);
-          $msg = 'Successfull consignment sea updated info';
-        }elseif($input['page_type'] == 'port'){
-          $getData = ConsignmentSeaPort::updateConsignmentPortInfo($consignmentSeaPortId, $input);
-          $msg = 'Successfull consignment port updated info';
+        // dd($request->all(),$request->import_master_id);
+
+        $validator= Validator::make($request->all(), [
+            // 'country' => 'required',
+            // 'port' => 'required',
+            // 'freight' => 'required',
+            'master_bL' => 'required',
+            // 'transport_doc_date' => 'required',
+            // 'package' => 'required',
+            // 'ship_mode' => 'required',
+            // 'ship_co' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            $data['type'] = 'error';
+            return $data;
         }
 
-      }else{
-        $input = $request->except(['_token', 'page_type']);
-        $consignmentSeaPortId = ConsignmentSeaPort::insertGetId($input);
-        $msg = 'Successfull consignment sea create';
-      }
-      $this->logFileWrite($msg, $consignmentSeaPortId);
-      return redirect()->back()->with('success', $msg);
-    } catch (\Exception $e) {
-      $bug1 = $e->errorInfo[2];
-      return redirect()->back()->with('error', $bug1);
+        DB::beginTransaction();
+        try{
+            $import_master_id = $request->import_master_id;
+            DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
+                // 'country_id' => $request->country,
+                // 'port_id' => $request->port,
+                // 'ship_company_id' => $request->ship_co,
+                // 'ship_mode_id' => $request->ship_mode,
+                // 'freight' => $request->freight,
+                'fcl' => $request->fcl_lcl,
+                'doc_type' => $request->doc_type,
+
+                // 'doc_recv_date' => $request->rcv_date,
+                'transp_doc_no1' => $request->master_bL,
+                'transp_doc_no2' => $request->house_bL,
+                // 'transp_doc_date' => $request->transport_doc_date,
+                'weight' => $request->weight, //loo
+                'cubic_measurement' => $request->cbm, //looo
+
+                // 'package' => $request->package,
+                'fab_qty' => $request->fab_qty,
+                'fab_uom_id' => $request->f_uom,
+                'fab_value' => $request->fab_value,
+
+                'fab_currency_id' => $request->f_currency,
+                // 'acc_qty' => $request->acc_qty,
+                // 'acc_uom_id' => $request->acc_uom,
+                // 'acc_value' => $request->acc_value,
+                // 'acc_currency_id' => $request->acc_currency,
+                // 'voyage_vessel_no' => $request->voyage_no,
+                'vessel_id' => $request->mother_vessel,
+                'vessel_id_1' => $request->feeder_vessel,
+
+            ]);
+
+
+
+            DB::table('mbmcomm.import_child_container')->where('import_id',$import_master_id)->delete();
+            $import_child_container=[];
+            foreach($request->container as $container){
+                $import_child_container[]=[
+                    'import_id' => $import_master_id,
+                    'name' => $container['container_name']??null,
+                    'size' => $container['container_size']??null,
+                ];
+            }
+            DB::table('mbmcomm.import_child_container')->insert($import_child_container);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully Consignment on High Seas Saved';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+
+
+
+
+
+
+
+        // dd($request->all(),$request->import_master_id);
+        // exit;
+        // $input = $request->except(['_token']);
+        // $consignmentSeaPort = ConsignmentSeaPort::checkExistsDB($input);
+        // //return $input;
+
+        // try {
+        //   if($consignmentSeaPort != null){
+        //     $consignmentSeaPortId = $consignmentSeaPort->id;
+        //     if($input['page_type'] == 'seas'){
+
+        //       $getData = ConsignmentSeaPort::updateConsignmentSeaInfo($consignmentSeaPortId, $input);
+        //       $msg = 'Successfull consignment sea updated info';
+        //     }elseif($input['page_type'] == 'port'){
+        //       $getData = ConsignmentSeaPort::updateConsignmentPortInfo($consignmentSeaPortId, $input);
+        //       $msg = 'Successfull consignment port updated info';
+        //     }
+
+        //   }else{
+        //     $input = $request->except(['_token', 'page_type']);
+        //     $consignmentSeaPortId = ConsignmentSeaPort::insertGetId($input);
+        //     $msg = 'Successfull consignment sea create';
+        //   }
+        //   $this->logFileWrite($msg, $consignmentSeaPortId);
+        //   return redirect()->back()->with('success', $msg);
+        // } catch (\Exception $e) {
+        //   $bug1 = $e->errorInfo[2];
+        //   return redirect()->back()->with('error', $bug1);
+        // }
     }
-  }
   public function list($type)
   {
     if($type == 'seas'){

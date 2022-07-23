@@ -13208,8 +13208,8 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data"],
   mounted: function mounted() {
     this.inputField.file = this.resultData.sales.file_no_id;
-    this.inputField.supplier_bank = this.resultData.sales.btb_bank_id ? parseInt(this.resultData.sales.btb_bank_id) : null;
-    this.inputField.buyer_bank = this.resultData.sales.lc_open_bank_id ? parseInt(this.resultData.sales.lc_open_bank_id) : null;
+    this.inputField.supplier_bank = this.resultData.sales.btb_bank_id ? this.resultData.sales.btb_bank_id : null;
+    this.inputField.buyer_bank = this.resultData.sales.lc_open_bank_id ? this.resultData.sales.lc_open_bank_id : null;
     this.inputField.value = this.resultData.sales.initial_value;
     this.inputField.currency = this.resultData.sales.currency_type;
   },

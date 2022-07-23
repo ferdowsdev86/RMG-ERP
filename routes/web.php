@@ -59,6 +59,10 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::get('/search-merchandisisng', 'MerchandisingSearchController@search');
 	Route::post('/search-merchandisisng/suggestion','MerchandisingSearchController@suggestion');
 
+	//global setting
+	Route::resource('bank_account','BankController');
+	
+
 });
 
 Route::group(['middleware' => 'auth'], function(){

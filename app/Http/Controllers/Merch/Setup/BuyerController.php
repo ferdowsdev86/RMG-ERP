@@ -77,7 +77,6 @@ class BuyerController extends BaseController
 
     public function buyerInfoStore(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             'march_b_name' => 'required|max:50',
             'march_buyer_short_name' => 'required|max:50',
@@ -103,12 +102,12 @@ class BuyerController extends BaseController
 
             // update buyer permission in database user table
             $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $last_id;
-            DB::table('users')
+                DB::table('users')
                 ->where('id', auth()->user()->id)
                 ->update(['buyer_permissions' => $updateBuyerPermission]);
 
             for ($i = 0; $i < sizeof($request->march_buyer_contact); $i++) {
-                BuyerContact::insert([
+                     BuyerContact::insert([
                     'b_id' => $last_id,
                     'bcontact_person' => $this->quoteReplaceHtmlEntry($request->march_buyer_contact[$i])
                 ]);
@@ -129,6 +128,7 @@ class BuyerController extends BaseController
             //add sample type
 
             if (!empty($last_id)) {
+                
                 foreach ($request->sample_name as $sampleName) {
                     if (!empty($sampleName)) {
                         try {
@@ -204,8 +204,7 @@ class BuyerController extends BaseController
 
     public function ajaxSaveBuyer(Request $request)
     {
-
-        $request->validate([
+         $request->validate([
             'march_b_name' => 'required',
             'march_buyer_short_name' => 'required',
             'country' => 'required',
@@ -227,7 +226,6 @@ class BuyerController extends BaseController
         DB::beginTransaction();
         try {
             $buyerName = $this->quoteReplaceHtmlEntry($request->march_b_name);
-
             $newBuyer = new Buyer();
             $newBuyer->b_name = $buyerName;
             $newBuyer->local_agent = $this->quoteReplaceHtmlEntry($request->march_buyer_agent);
@@ -1072,7 +1070,6 @@ class BuyerController extends BaseController
         $sizeTypes = DB::table('mr_prdz_size_pallete')
             ->orderBy('size', 'ASC')
             ->get();
-
         $digit = [];
         foreach ($sizeTypes as $k => $sizeT) {
             if ($sizeT->size_type == 'Digit') {
@@ -1090,7 +1087,7 @@ class BuyerController extends BaseController
         foreach ($sizeTypes as $size1) {
             $dataGroup[$size1->size_type][] = $size1;
         }
-        // dd(collect($dataGroup['Digit'])->chunk(10));
+
         $sizeGroup = [];
         
         $size_group = collect($dataGroup)->map(function($s,$key){
@@ -1124,79 +1121,17 @@ class BuyerController extends BaseController
                         $new_dxd[] = $g->size;
                     }
                 }
-                // foreach ($s as $g)
-                // {
-                   
-                //     if(in_array($key, ['L','Digit'])){
-                //         if($key == 'Digit'){      
-                                                      
-                //             if($digitCount == 0){
-
-                //                 $new_dxd[$g->size.'-'.(int)($g->size+9)] = [];
-                //             }
-                            
-                //             // <div class="col-sm-2 col-xs-2" style="background-color: #dbdbdb; padding-right: 0">
-                //             //     <li class=''>
-                //             //     <input type='checkbox' class='group-input-size' name="selected_size[]" id="size_{{ $g->id }}" value="{{ $g->id }}" />
-                //             //     <label for="size_{{ $g->id }}">{{ $g->size }}</label>
-                //             //     </li> 
-                //             // </div>
-                //             $new_dxd[$g->size.'-'.(int)($g->size+9)][] = $g->size;
-                            
-                //             $digitCount++;
-                //             if($digitCount == 10){
-                //                 $digitCount = 0;
-                //             }
-                //         }else{
-                //             $new_dxd[] = $g->size;
-                //         }
-                //     }else{
-                //         $new_dxd[] = $g->size;
-                //     }
-                // }
             }
             return $new_dxd;
             
         })->filter();
 
-        // dd($size_group['L'],$size_group['Digit']);
-        // $sizeModalData = array();
-
-
-        // $sizeTypes = DB::table('mr_prdz_size_pallete')
-        //     ->orderBy('size', 'ASC')
-        //     ->get();
-
-        // $digit = [];
-        // foreach ($sizeTypes as $k => $sizeT) {
-        //     if ($sizeT->size_type == 'Digit') {
-        //         $digit[$k] = $sizeT;
-        //         unset($sizeTypes[$k]);
-        //     }
-        // }
-        // usort($digit, function ($a, $b) {
-        //     return $a->size - $b->size;
-        // });
-        // foreach ($digit as $k => $dig) {
-        //     $sizeTypes[] = $dig;
-        // }
-
-        // foreach ($sizeTypes as $size1) {
-        //     $dataGroup[$size1->size_type][] = $size1;
-        // }
-
-        // $sizeData1=[];
-        // foreach($dataGroup as $dataGroup1){
-        //     $sizeData1[]=$dataGroup1;
-        // }
-        // dd($size_group);
         $data['size_group'] =$size_group;
         $data['buyers'] = DB::table('mr_buyer')->orderBy('b_id', 'desc')->get();
         $data['productType'] = DB::table('mr_product_type')->get();
         $data['countries'] = Country::select('cnt_name', 'cnt_id')->orderBy('cnt_name','asc')->get();
         $data['payment_terms'] = DB::table('payment_terms')->where('status',1)->get();
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
-
         $banks = DB::table('bank')->select('id','bank_name')->get();
         $data['banks'] = collect($banks)->map(function($q){
             $q->branches = collect(DB::table('bank_branch')->select('id','bank_id','branch_name')->where('bank_id',$q->id)->get())->all();
@@ -1222,7 +1157,7 @@ class BuyerController extends BaseController
             }
 
             $buyer = $this->model->create($buyer_data->all());
-            $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $last_id;
+            $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $buyer->b_id;
             DB::table('users')
                 ->where('id', auth()->user()->id)
                 ->update(['buyer_permissions' => $updateBuyerPermission]);
@@ -1312,6 +1247,7 @@ class BuyerController extends BaseController
                         $buyer_contact_person[] = [
                             'b_id' => $buyer->b_id,
                             'bcontact_person' => $value->bcontact_person,
+                            'contact_no' => $value->contact_no,
                         ];
                     }
                 }
@@ -1413,16 +1349,20 @@ class BuyerController extends BaseController
             b_name,b_shortname,buyer_email,b_address,phone,mobile,cnt_id,tin,trade,bin,vat,website,
             owner_name,owner_nid,owner_contact,terms_conditions_one,terms_conditions_two,terms_conditions_three,
             local_agent')->where('b_id',$buyer)->first();
-            $data['buyer_payment_term'] = collect(BuyerPaymentTerm::select('mr_buyer_id', 'payment_term_id as term', 
-            'payment_percent as percentage', 'day_duration as days', 'type')->where('mr_buyer_id',$buyer)->get())->map(function($q){
+
+            $buyer_payment_term = BuyerPaymentTerm::select('mr_buyer_id', 'payment_term_id as term', 
+            'payment_percent as percentage', 'day_duration as days', 'type')->where('mr_buyer_id',$buyer)->get();
+            $data['buyer_payment_term'] = !$buyer_payment_term->isEmpty() ? collect($buyer_payment_term)->map(function($q){
                 $q->type = (int) $q->type;
                 return $q;
-            });
-            $data['buyer_address'] = collect(BuyerAddress::selectRaw('id, mr_buyer_id,  type, road, village,
-             city, zip, country_id,address')->where('mr_buyer_id',$buyer)->get())->map(function($q){
+            }) : [];
+            $buyer_address = BuyerAddress::selectRaw('id, mr_buyer_id,  type, road, village,
+            city, zip, country_id,address')->where('mr_buyer_id',$buyer)->get();
+
+            $data['buyer_address'] = !$buyer_address->isEmpty() ? collect($buyer_address)->map(function($q){
                 $q->country_id = (int) $q->country_id;
                 return $q;
-            });
+            }) : [];
             $data['buyer_brand'] = Brand::where('b_id',$buyer)->get();
             $data['buyer_contact'] = BuyerContact::where('b_id',$buyer)->get();
             $data['buyer_sample'] = DB::table("mr_sample_type")->where('b_id',$buyer)->get();
@@ -1603,12 +1543,12 @@ class BuyerController extends BaseController
                         $contact = BuyerContact::where('bcont_id',$value->bcont_id)->first();
                         if($contact)
                         {
-                            $contact->update(['bcontact_person' => $value->bcontact_person]);
+                            $contact->update(['bcontact_person' => $value->bcontact_person,'contact_no' => $value->contact_no]);
                         }
                     }else{
                         if(!empty($value->bcontact_person))
                         {
-                            BuyerContact::create(['b_id' => $buyer->b_id,'bcontact_person' => $value->bcontact_person]);
+                            BuyerContact::create(['b_id' => $buyer->b_id,'bcontact_person' => $value->bcontact_person,'contact_no' => $value->contact_no]);
                         }
                     }
                 }

@@ -1538,12 +1538,14 @@ class BuyerController extends BaseController
                 $new_contact_person    = collect($collection['buyer_contact_person'])->pluck('bcont_id')->all();
                 $remove_contact_person = array_diff($old_contact_person,$new_contact_person);
                 foreach ($collection['buyer_contact_person'] as $key => $value) {
+                    // dd($value);
                     if(!empty($value->bcont_id))
                     {
+                        
                         $contact = BuyerContact::where('bcont_id',$value->bcont_id)->first();
                         if($contact)
                         {
-                            $contact->update(['bcontact_person' => $value->bcontact_person,'contact_no' => $value->contact_no]);
+                            $contact->update(['bcontact_person' => $value->bcontact_person, 'contact_no' => $value->contact_no]);
                         }
                     }else{
                         if(!empty($value->bcontact_person))
@@ -1631,27 +1633,51 @@ class BuyerController extends BaseController
             //Buyer Season
             if($step->step8 == true || $step->step9 == true)
             {
-                DB::table("mr_season")->where('se_id',$collection['buyer_season']->se_id)->update(
-                    collect($collection['buyer_season'])
-                    ->only(['se_name','se_start','se_end'])
-                    ->merge(['updated_by'=>auth()->user()->id,
-                    'updated_at' => date('Y-m-d H:i:s')
-                    ])->all());
+                
+                $season = DB::table("mr_season")->where('se_id',$collection['buyer_season']->se_id)->first();
+                if($season){
+                    DB::table("mr_season")->where('se_id',$collection['buyer_season']->se_id)->update(
+                        collect($collection['buyer_season'])
+                        ->only(['se_name','se_start','se_end'])
+                        ->merge(['updated_by'=>auth()->user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                        ])->all());
+                }else{
+                    DB::table("mr_season")->insert([collect($collection['buyer_season'])->merge([
+                        'b_id' => $buyer->b_id,
+                        'created_by'=>auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ])->all()]);
+                }
+                
             }
 
             //Buyer Bank Account
             if($step->step9 == true)
             {
                 $bank = BuyerBankAccount::find($collection['buyer_bank_account']->id);
-                $bank_guarantee = $bank->bank_guarantee;
-                if ($request->hasFile("bank_guarantee")) {
-                    $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'buyer-bank-guarantee/');
+                if($bank){
+                    $bank_guarantee = $bank->bank_guarantee;
+                    if ($request->hasFile("bank_guarantee")) {
+                        $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'buyer-bank-guarantee/');
+                    }
+                    $bank->update(collect($collection['buyer_bank_account'])->merge([
+                        'updated_by'=>auth()->user()->id,
+                        'updated_at' => date('Y-m-d H:i:s'),
+                        'bank_guarantee'=>$bank_guarantee
+                    ])->all());
+                }else{
+                    $bank_guarantee = '';
+                    if ($request->hasFile("bank_guarantee")) {
+                        $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'buyer-bank-guarantee/');
+                    }
+                    BuyerBankAccount::create(collect($collection['buyer_bank_account'])->merge([
+                        'mr_buyer_id' => $buyer->b_id,
+                        'created_by'=>auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'bank_guarantee'=>$bank_guarantee
+                    ])->all());
                 }
-                $bank->update(collect($collection['buyer_bank_account'])->merge([
-                    'updated_by'=>auth()->user()->id,
-                    'updated_at' => date('Y-m-d H:i:s'),
-                    'bank_guarantee'=>$bank_guarantee
-                ])->all());
             }
             $data['value'] = DB::table('mr_buyer')->where('b_id', $buyer->b_id)->first();
             $data['status'] = true;

@@ -8,6 +8,7 @@ class Brand extends Model
 {
     protected $table= 'mr_brand';
     public $timestamps= false;
+    protected $primaryKey = 'br_id';
     /**
      * The attributes that aren't mass assignable.
      *

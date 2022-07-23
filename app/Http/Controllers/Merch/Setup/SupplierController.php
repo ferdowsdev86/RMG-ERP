@@ -781,6 +781,7 @@ class SupplierController extends Controller
            
                     if(!empty($value->type) && !empty($value->address) && !empty($value->city) && !empty($value->zip) && !empty($value->country_id))
                     {
+                        dd($value);
                         $address[] = [
                             'mr_supplier_id' => $supplier->sup_id,
                             'type' => $value->type,
@@ -1043,6 +1044,17 @@ class SupplierController extends Controller
                     $bank->update(collect($collection['supllier_bank_account'])->merge([
                         'updated_by'=>auth()->user()->id,
                         'updated_at' => date('Y-m-d H:i:s'),
+                        'bank_guarantee'=>$bank_guarantee
+                    ])->all());
+                }else{
+                    $bank_guarantee = '';
+                    if ($request->hasFile("bank_guarantee")) {
+                        $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'supplier-bank-guarantee/');
+                    }
+                    SupplierBankAccount::create(collect($collection['supllier_bank_account'])->merge([
+                        'mr_supplier_id' => $supplier->sup_id,
+                        'created_by'=>auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
                         'bank_guarantee'=>$bank_guarantee
                     ])->all());
                 }

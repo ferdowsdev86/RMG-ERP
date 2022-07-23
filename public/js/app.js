@@ -31239,6 +31239,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       bom_title: '',
       emptyItem: {
+        id: null,
         item_name: '',
         item_description: '',
         mr_material_category_mcat_id: '',
@@ -32557,6 +32558,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       bom_title: '',
       emptyItem: {
+        id: null,
         item_name: '',
         item_description: '',
         mr_material_category_mcat_id: '',
@@ -44895,6 +44897,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       bom_title: '',
       emptyItem: {
+        id: null,
         item_name: '',
         item_description: '',
         mr_material_category_mcat_id: '',

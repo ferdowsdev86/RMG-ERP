@@ -3,8 +3,8 @@ namespace App\Http\Controllers\Merch\Salescontract;
 
 use DB;
 use Auth;
-use File, PDF;
 use App\User;
+use File, PDF;
 use Validator;
 use DataTables;
 use App\Models\Hr\Unit;
@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
 use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\BuyerAddress;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\SalesContract;
 use App\Jobs\SendEmailToBuyerWithAttachment;
@@ -928,8 +929,8 @@ class SalesContractController extends Controller
         $sales->total_qty = collect($amend)->sum('contract_qty');
         $sales->total_value = collect($amend)->sum('contract_value');
 
-
-
+        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+// dd($buyer_address);
         $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([
                 "co.*",

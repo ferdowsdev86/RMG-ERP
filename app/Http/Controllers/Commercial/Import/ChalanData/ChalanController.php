@@ -487,7 +487,7 @@ class ChalanController extends Controller
         DB::beginTransaction();
         try{
             $import_master_id = $request->import_master_id;
-            DB::table('mbmcomm.import_master')->update([
+            DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
                 'country_id' => $request->country,
                 'port_id' => $request->port,
                 'ship_company_id' => $request->ship_co,

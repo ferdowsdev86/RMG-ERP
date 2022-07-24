@@ -79,15 +79,31 @@
                                     </td>
                                     <td width="50%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
                                         <p><b>BUYER'S BANK</b></p>
+
                                 </tr>
                                 <tr>
                                     <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
                                         <p><b>{{ $sales->mr_buyer->b_name }}</b></p>
-                                        <p>{{ $sales->mr_buyer->b_address }}<br>
-                                            {{ $sales->mr_buyer->b_country }}.</p>
+                                        <p>
+                                            @if ($sales->buyer_address)
+                                            <p>{{ $sales->buyer_address->address.', '.$sales->buyer_address->city.' - '.$sales->buyer_address->zip }}<br>
+                                                {{ $sales->buyer_address->country_name }}.</p>
+                                            @else
+                                            <p>{{ $sales->mr_buyer->b_address }}<br>
+                                                {{ $sales->mr_buyer->b_country }}.</p>
+                                            @endif
+                                        </p>
+                                        
                                     </td>
                                     <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
-                                        <p></p>
+                                        <p>
+                                            @if ($sales->buyer_address)
+                                            <p>
+                                                {{ $sales->buyer_bank->bank_name }}<br>
+                                                {{ $sales->buyer_bank->address }}<br>
+                                                {{ $sales->buyer_bank->branch_name }}.</p>
+                                            @endif
+                                        </p>
                                     </td>
                                 </tr>
                                 <tr>

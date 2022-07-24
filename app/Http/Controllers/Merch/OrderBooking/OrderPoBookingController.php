@@ -2,26 +2,28 @@
 
 namespace App\Http\Controllers\Merch\OrderBooking;
 
-use App\Helpers\Custom;
-use App\Http\Controllers\Controller;
-use App\Jobs\EmailBookingReport;
-use App\Models\Merch\MrOrderBooking;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\PoBooking;
-use App\Models\Merch\PoBookingDetail;
-use App\Models\Merch\ProductType;
-use App\Repository\Merch\PoBomRepository;
-use DataTables;
 use DB;
-use File;
-use Illuminate\Http\Request;
 use PDF;
+use File;
+use DataTables;
+use App\Helpers\Custom;
+use Illuminate\Http\Request;
+use App\Models\Merch\Supplier;
+use App\Models\Merch\PoBooking;
+use App\Jobs\EmailBookingReport;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\ProductType;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\MrOrderBooking;
+use App\Models\Merch\PoBookingDetail;
+use App\Repository\Merch\PoBomRepository;
+use App\Models\Merch\OrderBomCostingBooking;
 
 class OrderPoBookingController extends Controller
 {
 
     private $poBomRepository;
+    private $replace_key = ['{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];
 
     public function __construct(PoBomRepository $poBomRepository)
     {
@@ -2178,21 +2180,39 @@ class OrderPoBookingController extends Controller
         $styleWash = implode(',', $styleWash);
 
         $supplier_id = $bookingDetails[0]->sup_id;
-        $bookingTerms = DB::table('mr_booking_terms')
-            ->select([
-                'term_title',
-                'term_details',
-                'status',
-            ])
-            ->where('supplier_id', $supplier_id)
-            ->get();
+        // $bookingTerms = DB::table('mr_booking_terms')
+        //     ->select([
+        //         'term_title',
+        //         'term_details',
+        //         'status',
+        //     ])
+        //     ->where('supplier_id', $supplier_id)
+        //     ->get();
+        $delivery_date = $bookingDetails[0]->delivery_date ?? '';
+        $supplier_data = Supplier::findOrFail($supplier_id);
+        $supllier_bank = DB::table('supplier_bank_accounts as sb')
+        ->select('sb.*','b.bank_name','br.branch_name','br.address','br.swift_code')
+        ->join('bank as b','sb.bank_id','=','b.id')
+        ->join('bank_branch as br','sb.bank_branch_id','=','br.id')
+        ->where('sb.mr_supplier_id',$supplier_id)
+        ->first();
+       
+        $bank_name = $bank_address = $bank_branch = $swift_code = '';
+        $bank_name = $supllier_bank ? $supllier_bank->bank_name : '';
+        $bank_address = $supllier_bank ? $supllier_bank->address : '';
+        $bank_branch = $supllier_bank ? $supllier_bank->branch_name : '';
+        $swift_code = $supllier_bank ? $supllier_bank->swift_code : '';
+        $replace_key_value = [$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
+
+        $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
+        
+
 
         $findUser = DB::table('users as a')
             ->select([
                 'a.name',
             ])
             ->where('a.id', $bookingDetails[0]->created_by)
-
             ->get();
         $userName = $findUser[0]->name;
 

@@ -741,7 +741,7 @@ class SupplierController extends Controller
             ->pluck('as_unit_id')
             ->first();
             $supplier_data = $collection->except(['id','payment_term','supllier_address',
-            'supllier_contact_person','supllier_bank_account','supplier_item'])->merge(['unit_id'=>$unit_id]);
+            'supllier_contact_person','supllier_bank_account','supplier_item'])->merge(['unit_id'=>$unit_id ?? '']);
 
             if ($request->hasFile("supplier_photo")) {
                 $owner_photo = $this->upload_file($request->file('supplier_photo'), 'supplier-photo/');
@@ -758,7 +758,7 @@ class SupplierController extends Controller
                     if(!empty($value->term) && !empty($value->percentage) && !empty($value->days) && !empty($value->type))
                     {
                         $payment[] = [
-                            'mr_supplier_id' => $supplier->id,
+                            'mr_supplier_id' => $supplier->sup_id,
                             'type' => $value->type,
                             'payment_term_id' => $value->term, 
                             'payment_percent' => $value->percentage, 
@@ -773,6 +773,7 @@ class SupplierController extends Controller
                     SupplierPaymentTerm::insert($payment);
                 }
             }
+
             if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true)
             {
                 $address = [];
@@ -780,8 +781,9 @@ class SupplierController extends Controller
            
                     if(!empty($value->type) && !empty($value->address) && !empty($value->city) && !empty($value->zip) && !empty($value->country_id))
                     {
+                        dd($value);
                         $address[] = [
-                            'mr_supplier_id' => $supplier->id,
+                            'mr_supplier_id' => $supplier->sup_id,
                             'type' => $value->type,
                             'road' => $value->road,
                             'village' => $value->village,
@@ -808,8 +810,9 @@ class SupplierController extends Controller
                     if(!empty($value->scp_details))
                     {
                         $contact_person[] = [
-                            'sup_id' => $supplier->id,
+                            'sup_id' => $supplier->sup_id,
                             'scp_details' => $value->scp_details,
+                            'contact_no' => $value->contact_no,
                         ];
                     }
                 }
@@ -825,7 +828,7 @@ class SupplierController extends Controller
                     $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'supplier-bank-guarantee/');
                 }
                 SupplierBankAccount::create(collect($collection['supllier_bank_account'])->merge([
-                    'mr_supplier_id' => $supplier->id,
+                    'mr_supplier_id' => $supplier->sup_id,
                     'created_by'=>auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s'),
                     'bank_guarantee'=>$bank_guarantee
@@ -839,7 +842,7 @@ class SupplierController extends Controller
                     if(!empty($value))
                     {
                         $item[] = [
-                            'mr_supplier_sup_id' => $supplier->id,
+                            'mr_supplier_sup_id' => $supplier->sup_id,
                             'mcat_id' => $value,
                         ];
                     }
@@ -855,7 +858,7 @@ class SupplierController extends Controller
                 's.*',
                 'c.cnt_name')
             ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id')
-            ->where('sup_id',$supplier->id)
+            ->where('sup_id',$supplier->sup_id)
             ->first();
             $data['status'] = true;
             $data['message'] = "Supplier Data Has Been Saved Successfully";
@@ -877,11 +880,12 @@ class SupplierController extends Controller
             $data['supplier'] = DB::table('mr_supplier')->selectRaw('sup_id AS id,
             cnt_id,sup_name,sup_email,sup_address,sup_type,tenor_day,phone,
             mobile,tin,trade,bin,vat,website,owner_name,owner_nid,owner_contact,terms_conditions')->where('sup_id',$supplier)->first();
-            $data['supplier_address'] = collect(SupplierAddress::selectRaw('id, mr_supplier_id,  type, road, village, city, zip, country_id,address')
-            ->where('mr_supplier_id',$supplier)->get())->map(function($q){
+            $supplier_address = SupplierAddress::selectRaw('id, mr_supplier_id,  type, road, village, city, zip, country_id,address')
+            ->where('mr_supplier_id',$supplier)->get();
+            $data['supplier_address'] = !$supplier_address->isEmpty() ? collect($supplier_address)->map(function($q){
                 $q->country_id = (int) $q->country_id;
                 return $q;
-            });
+            }) : [];
             $data['supplier_contact'] = SupplierContact::where('sup_id',$supplier)->get();
             $data['supplier_bank'] = SupplierBankAccount::where('mr_supplier_id',$supplier)->first();
             $data['supplier_item'] = !$supplier_item->isEmpty() ? collect($supplier_item)->pluck('mcat_id')->all() : [];
@@ -1015,11 +1019,12 @@ class SupplierController extends Controller
                 foreach ($collection['supllier_contact_person'] as $key => $value) {
                     if(!empty($value->scp_id))
                     {
-                        SupplierContact::where('scp_id',$value->scp_id)->update(['scp_details' => $value->scp_details]);
+                        SupplierContact::where('scp_id',$value->scp_id)->update(['scp_details' => $value->scp_details,'contact_no' => $value->contact_no]);
                     }else{
                         SupplierContact::create([
                             'sup_id' => $supplier->sup_id,
                             'scp_details' => $value->scp_details,
+                            'contact_no' => $value->contact_no,
                         ]);
                     }
                 }
@@ -1039,6 +1044,17 @@ class SupplierController extends Controller
                     $bank->update(collect($collection['supllier_bank_account'])->merge([
                         'updated_by'=>auth()->user()->id,
                         'updated_at' => date('Y-m-d H:i:s'),
+                        'bank_guarantee'=>$bank_guarantee
+                    ])->all());
+                }else{
+                    $bank_guarantee = '';
+                    if ($request->hasFile("bank_guarantee")) {
+                        $bank_guarantee = $this->upload_file($request->file('bank_guarantee'), 'supplier-bank-guarantee/');
+                    }
+                    SupplierBankAccount::create(collect($collection['supllier_bank_account'])->merge([
+                        'mr_supplier_id' => $supplier->sup_id,
+                        'created_by'=>auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
                         'bank_guarantee'=>$bank_guarantee
                     ])->all());
                 }

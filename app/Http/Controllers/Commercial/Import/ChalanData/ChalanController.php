@@ -45,7 +45,7 @@ class ChalanController extends Controller
         ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
         ->join('cm_file as f','btb.file_id','=','f.id')
         ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
-        ->leftJoin('cm_bank as b','btb.bank_id','=','b.id')
+        ->leftJoin('bank as b','btb.bank_id','=','b.id')
         ->whereNull('btb.close_date')
         ->orderByDesc('btb.id')
         ->get();
@@ -314,7 +314,7 @@ class ChalanController extends Controller
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
-            ->leftJoin('cm_bank as b','btb.bank_id','=','b.id')
+            ->leftJoin('bank as b','btb.bank_id','=','b.id')
             ->where('btb.id', $data['import_master']->btb_master_id)
             ->orderByDesc('btb.id')
             ->get();
@@ -487,7 +487,7 @@ class ChalanController extends Controller
         DB::beginTransaction();
         try{
             $import_master_id = $request->import_master_id;
-            DB::table('mbmcomm.import_master')->update([
+            DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
                 'country_id' => $request->country,
                 'port_id' => $request->port,
                 'ship_company_id' => $request->ship_co,

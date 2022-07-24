@@ -103,9 +103,17 @@
         padding-top: 7px !important;
         padding-bottom: 6px !important;
     }
+    .terms_conditions h1,
+    .terms_conditions h2,
+    .terms_conditions h3,
+    .terms_conditions h4,
+    .terms_conditions h5,
+    .terms_conditions h6
+    {font-weight: bold !important;}
 
-
-
+    .terms_conditions{
+        font-size: 14px;
+    }
     @media print {
 
 
@@ -177,7 +185,7 @@
                                 </div>
                                 <table class="table table-borderless">
                                     <tr>
-                                        <td style="text-align:center;"><h1 style="margin:0;text-align:center;font-weight:600">{{ $bookingDetails[0]->hr_unit_name??'' }}</h1></td></tr>
+                                        <td style="text-align:center;"><h3 style="margin:0;text-align:center;font-weight:600">{{ $bookingDetails[0]->hr_unit_name??'' }}</h3></td></tr>
                                     <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600">
                                         {{ $bookingDetails[0]->hr_unit_address??'' }} </h6></tr>
                                     <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600"> Email:
@@ -285,8 +293,25 @@
                             </div>
                         </div>
                         <br>
-                        <div class="row fs-10">
-                            @if(count($bookingTerms) >0)
+                        <div class="row fs-10 terms_conditions">
+                            @if (!empty($bookingTerms))
+                                <div class="col-sm-12 pl-custom px-3">
+                                    {!! $bookingTerms !!}
+                                </div>
+                            @else
+                            <div class="col-sm-12">
+                                <table>
+                                    <tr>
+                                        <td class="font-style-red" style="font-size: 14px !important;">
+                                            No boking terms added for supplier
+                                            {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse
+                                            setup->Booking Terms.
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            @endif
+                            {{-- @if(count($bookingTerms) >0)
                             <div class="col-sm-12 pl-custom">
                                 @php
                                 $i=2;
@@ -329,7 +354,7 @@
                                     </tr>
                                 </table>
                             </div>
-                            @endif
+                            @endif --}}
                         </div>
                         <br>
                         <div class="row fs-10">
@@ -350,6 +375,7 @@
 @push('js')
 <script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script type="text/javascript">
+$('.terms_conditions table').addClass('table table-borderless');
 $('#excel').click(function(){
     var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#PrintArea').html())
     location.href=url;
@@ -361,7 +387,7 @@ function printReport() {
     var print = new SimplePrint({
         styles: [
             base_url + "/assets/css/bootstrap-5-2-0.css",
-            base_url + "/assets/css/custom-print.css",
+            base_url + "/assets/css/print/merch/custom-print.css",
         ],
     });
 

@@ -604,9 +604,8 @@ class SalesContractController extends Controller
         $data['total_qty'] = collect($amend)->sum('contract_qty');
         $data['total_value'] = collect($amend)->sum('contract_value');
 
-		$data['bank']=Bank::select('bank_name','id')->get();
+		$data['bank']=DB::table('bank')->whereNull('deleted_at')->select('bank_name','id')->get();
         $data['file']=DB::table('cm_file')->select('id','file_no')->get();
-
         $data['currency_mode']=collect(currency_mode())->map(function ($value,$key) {
             $q=[];
             $q['label']=$value;

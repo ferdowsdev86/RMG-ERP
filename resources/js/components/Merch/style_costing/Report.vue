@@ -660,6 +660,7 @@
             
             bom_title: '',
             emptyItem:{
+            	id:null,
             	item_name: '',
                 item_description: '',
                 mr_material_category_mcat_id: '',
@@ -1039,10 +1040,11 @@
 	                $('.app-loader').hide();
 	                $.notify(response.data.message, response.data.type);
 	                if(response.data.type === 'success'){
-	                	if(this.fields.type === 'approval'){
-	                		this.params.style.costing_status = '1';
-	                		location.reload();
-	                	}
+	                	location.reload();
+	                	// if(this.fields.type === 'approval'){
+	                	// 	this.params.style.costing_status = '1';
+	                	// 	location.reload();
+	                	// }
 	                }
 	            })
 	            .catch(error => {
@@ -1139,6 +1141,7 @@
             	let list = this.fields[cat+'_bom'];
             	selectItems.map(function(value) {
             		let newValue = JSON.parse(JSON.stringify(value));
+            		newValue.id = null;
             		newValue.sl = Math.floor(Math.random() * (10 - 1 + 1)) + 1+99;
 				    // list.push(newValue);
 				    let index = list.indexOf(value);

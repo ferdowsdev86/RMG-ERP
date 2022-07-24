@@ -131,7 +131,7 @@ class ReportBuilderController extends Controller
         $result['year'] = '';
         $result['month'] = '';
         $input = $request->all();
-        // dd($input);
+
         if (!isset($request->unit)) {
             $input['unit'] = [];
         }
@@ -210,7 +210,7 @@ class ReportBuilderController extends Controller
                     $input['order'] = DB::table('mr_order_entry')->where('order_id', $input['order'])->value('order_code');
                 }
             }
-            if($input['report_type'] = 'shipment_schedule')
+            if($input['report_type'] == 'shipment_schedule')
             {
                 if (isset($input['brand'])) {
                     $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
@@ -222,6 +222,7 @@ class ReportBuilderController extends Controller
             if ($input['report_type'] == 'order_details') {
                 $result['total_order'] = collect($getData)->sum('order_qty');
             }
+        
             if ($input['report_type'] == 'order_po_details') {
                 $Ordermap = collect($getData)->groupBy('year', true)
                             ->map(function ($q) {

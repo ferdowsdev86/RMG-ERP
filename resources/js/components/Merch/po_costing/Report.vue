@@ -717,7 +717,7 @@
 		                        <td width="180">Season :</td>
 		                        <th>{{ data.order_info.season_name }}</th>
 		                        <td width="180">Style No :</td>
-		                        <th>{{ data.order_info.style_info.stl_no }}</th>
+		                        <th>{{ data.order_info.style_info !== null?data.order_info.style_info.stl_no:'' }}</th>
 		                      </tr>
 
 		                  </table>
@@ -751,6 +751,7 @@
             
             bom_title: '',
             emptyItem:{
+            	id:null,
             	item_name: '',
                 item_description: '',
                 mr_material_category_mcat_id: '',
@@ -1277,6 +1278,7 @@
             	let list = this.fields[cat+'_bom'];
             	selectItems.map(function(value) {
             		let newValue = JSON.parse(JSON.stringify(value));
+            		newValue.id = null;
             		newValue.sl = Math.floor(Math.random() * (10 - 1 + 1)) + 1+99;
 				    // list.push(newValue);
 				    let index = list.indexOf(value);

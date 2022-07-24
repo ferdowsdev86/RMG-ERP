@@ -68,7 +68,8 @@ class PoRepository implements PoInterface
             foreach ($params['value'] as $key => $value) {
 
                 $sizeId = $getSize[$key] ?? '';
-                $value = (float) str_replace(',', '', $value);
+                // $value = (float) str_replace(',', '', $value);
+                $value = (float) str_replace( array(',', '.'), '', $value);
                 if ($value > 0) {
                     if ($sizeId == '') {
                         // insert create

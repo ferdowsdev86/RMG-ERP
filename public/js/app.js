@@ -11189,8 +11189,7 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.ud_id = this.data.ud.id;
     this.fields.ud_amend_id = this.data.amend_0_id.id;
     this.files = this.data.file_no;
-    this.amendMentData = this.data;
-    console.log(this.data);
+    this.amendMentData = this.data; // console.log(this.data);
   },
   computed: {},
   methods: {
@@ -11217,15 +11216,13 @@ __webpack_require__.r(__webpack_exports__);
 
       try {
         axios.post("/commercial/import/ud/amendment", this.fields).then(function (response) {
-          console.log(response.data);
-
+          // console.log(response.data);
           if (response.data.type === "success") {
-            _this3.piData = [];
+            setTimeout(_this3.piData = [], 1000);
+            setTimeout(console.log(_this3.piData), 3000);
             _this3.amendMentData = response.data.updated_data;
-            console.log(_this3.piData);
           }
 
-          window.location.reload;
           $.notify(response.data.message, response.data.type);
         });
       } catch (e) {

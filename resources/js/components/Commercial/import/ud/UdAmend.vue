@@ -454,7 +454,7 @@ export default {
     this.fields.ud_amend_id = this.data.amend_0_id.id;
     this.files = this.data.file_no;
     this.amendMentData = this.data;
-    console.log(this.data);
+    // console.log(this.data);
   },
   computed: {},
 
@@ -486,15 +486,15 @@ export default {
           .post("/commercial/import/ud/amendment", this.fields)
 
           .then((response) => {
-            console.log(response.data);
+            // console.log(response.data);
             if (response.data.type === "success") {
               
-              this.piData = [];
+              
+              setTimeout(this.piData = [], 1000);
+              setTimeout(console.log(this.piData), 3000);
               this.amendMentData = response.data.updated_data;
-              console.log(this.piData);
             }
 
-            window.location.reload;
             $.notify(response.data.message, response.data.type);
           });
       } catch (e) {

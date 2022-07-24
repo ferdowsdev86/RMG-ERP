@@ -110,18 +110,10 @@ class ImportDataUpdateController extends Controller
     {
 
 
-        // dd($request->all(),$request->import_master_id);
 
         $validator= Validator::make($request->all(), [
-            // 'country' => 'required',
-            // 'port' => 'required',
-            // 'freight' => 'required',
             'master_bL' => 'required',
             'vsl_berth' => 'required',
-            // 'transport_doc_date' => 'required',
-            // 'package' => 'required',
-            // 'ship_mode' => 'required',
-            // 'ship_co' => 'required'
         ]);
 
         if($validator->fails()){
@@ -146,35 +138,27 @@ class ImportDataUpdateController extends Controller
         try{
             $import_master_id = $request->import_master_id;
             DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
-                // 'country_id' => $request->country,
-                // 'port_id' => $request->port,
-                // 'ship_company_id' => $request->ship_co,
-                // 'ship_mode_id' => $request->ship_mode,
-                // 'freight' => $request->freight,
+
                 'fcl' => $request->fcl_lcl,
                 'doc_type' => $request->doc_type,
 
-                // 'doc_recv_date' => $request->rcv_date,
                 'transp_doc_no1' => $request->master_bL,
                 'transp_doc_no2' => $request->house_bL,
-                // 'transp_doc_date' => $request->transport_doc_date,
                 'weight' => $request->weight,
                 'cubic_measurement' => $request->cbm,
                 'vsl_berth' => $request->vsl_berth,
                 'eta_ctg' => $request->eta_ctg,
                 'document_dsp' => $request->document_dsp,
 
-                // 'package' => $request->package,
                 'fab_qty' => $request->fab_qty,
                 'fab_uom_id' => $request->f_uom,
                 'fab_value' => $request->fab_value,
-
+                'transp_doc_date' => $request->doc_date,
                 'fab_currency_id' => $request->f_currency,
                 'acc_qty' => $request->acc_qty,
                 'acc_uom_id' => $request->acc_uom,
                 'acc_value' => $request->acc_value,
                 'acc_currency_id' => $request->acc_currency,
-                // 'voyage_vessel_no' => $request->voyage_no,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->feeder_vessel,
 
@@ -203,42 +187,6 @@ class ImportDataUpdateController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
-
-
-
-
-
-
-
-        // dd($request->all(),$request->import_master_id);
-        // exit;
-        // $input = $request->except(['_token']);
-        // $consignmentSeaPort = ConsignmentSeaPort::checkExistsDB($input);
-        // //return $input;
-
-        // try {
-        //   if($consignmentSeaPort != null){
-        //     $consignmentSeaPortId = $consignmentSeaPort->id;
-        //     if($input['page_type'] == 'seas'){
-
-        //       $getData = ConsignmentSeaPort::updateConsignmentSeaInfo($consignmentSeaPortId, $input);
-        //       $msg = 'Successfull consignment sea updated info';
-        //     }elseif($input['page_type'] == 'port'){
-        //       $getData = ConsignmentSeaPort::updateConsignmentPortInfo($consignmentSeaPortId, $input);
-        //       $msg = 'Successfull consignment port updated info';
-        //     }
-
-        //   }else{
-        //     $input = $request->except(['_token', 'page_type']);
-        //     $consignmentSeaPortId = ConsignmentSeaPort::insertGetId($input);
-        //     $msg = 'Successfull consignment sea create';
-        //   }
-        //   $this->logFileWrite($msg, $consignmentSeaPortId);
-        //   return redirect()->back()->with('success', $msg);
-        // } catch (\Exception $e) {
-        //   $bug1 = $e->errorInfo[2];
-        //   return redirect()->back()->with('error', $bug1);
-        // }
     }
     public function list()
     {
@@ -341,15 +289,7 @@ class ImportDataUpdateController extends Controller
                 }
             }
             $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
-            $data['uomList']= DB::table('uom')->get();
-            $data['currencyList']= DB::table('currencies')->get();
-            $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
 
-
-
-
-
-            // $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
             $data['portList']= Port::select('port_name', 'id')->get();
             $data['document_type']=document_type();
 
@@ -357,6 +297,52 @@ class ImportDataUpdateController extends Controller
         } catch (\Exception $e) {
             $msg= $e->getMessage();
             return redirect()->back()->with('error', $msg);
+        }
+    }
+    public function savePortData(Request $request)
+    {
+
+
+
+        $validator= Validator::make($request->all(), [
+            // 'master_bL' => 'required',
+            'vsl_berth' => 'required',
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            $data['type'] = 'error';
+            return $data;
+        }
+
+        DB::beginTransaction();
+        try{
+            $import_master_id = $request->import_master_id;
+            DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
+
+                'doc_type' => $request->doc_type,
+
+                'vsl_berth' => $request->vsl_berth,
+                'eta_ctg' => $request->eta_ctg,
+                'document_dsp' => $request->document_dsp,
+                'transp_doc_date' => $request->doc_date,
+
+                'vessel_id_1' => $request->feeder_vessel,
+
+            ]);
+
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully Consignment on Port Saved';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
         }
     }
 

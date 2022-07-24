@@ -171,7 +171,7 @@
                                     id="doc_date"
                                     autocomplete="off"
                                 />
-                                <label for="doc_date">Tr. Doc Date</label>
+                                <label for="doc_date">Doc Date</label>
                             </div>
 
                             <div class="row my-0">

@@ -619,6 +619,7 @@ export default {
         this.inputField.container = this.resultData.import_child_container;
         this.Fabric_field = this.resultData.fab_item;
         this.Accessories_field = this.resultData.acc_item;
+        this.inputField.doc_date =this.resultData.import_master.transp_doc_date;
     },
     computed: {},
     methods: {

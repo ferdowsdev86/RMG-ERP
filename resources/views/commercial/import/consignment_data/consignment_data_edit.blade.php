@@ -20,6 +20,11 @@
                         <a href="#">Consignment Data</a>
                     </li>
                     <li class="active"> Consignment Data Edit</li>
+                    <li class="top-nav-btn">
+                        <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="Consignment Data List" data-original-title="Consignment Data List" href="{{ url('commercial/import/local_chalan/list') }}">
+                            <i class="las la-list"></i>
+                        </a>
+                    </li>
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')

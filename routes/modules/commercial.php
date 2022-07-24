@@ -160,12 +160,13 @@ Route::group(['prefix' => 'commercial'], function(){
 	// shipping guarantee date updated end----------------------------------------
 
     // route file
-    Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\Xinnah\Import'], function(){
+    Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\SeasOrPort\Import'], function(){
 
         //pass book and volume number entry section
 
         // import data update section
         Route::group(['prefix' => 'import-data-update'], function(){
+            Route::get('consignment/list', 'ImportDataUpdateController@list');
             Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
             Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
         });

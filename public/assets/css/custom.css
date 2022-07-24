@@ -26,7 +26,19 @@ p.search-title{
     margin:10px 0;
     color: rgba(8, 155, 171, 1);
 }
-
+.dropdown-inline-flex.show{
+    display: inline-flex !important;
+    padding: 8px;
+}
+.btn-dropdown-icon{
+    padding: 2px 8px;
+}
+.dropdown-inline-flex .btn-dropdown-icon{
+    border-right: 1px solid #ccc;
+}
+.dropdown-inline-flex .btn-dropdown-icon:last-child{
+    border-right: 0px;
+}
 input::placeholder, ::placeholder{
     font-size: 12px;
 }

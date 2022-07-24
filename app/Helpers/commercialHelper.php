@@ -22,7 +22,7 @@ if(!function_exists('currency_mode')){
 if(!function_exists('document_type')){
     function document_type()
     {
-       return ['SAD', 'NNP', 'NNC'];
+       return ['Mail', 'Courier'];
 
     }
 }

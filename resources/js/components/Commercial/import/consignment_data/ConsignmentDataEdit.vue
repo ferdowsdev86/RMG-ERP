@@ -118,16 +118,6 @@
 
                                 <label for="mother_vessel">Mother Vessel</label>
                             </div>
-
-                            <a
-                                type="button"
-                                class="btn btn-sm btn-primary text-white col-12"
-                                @click="dialog = true"
-                                >Container
-                                <i class="ace-icon fa fa-plus bigger-120"></i
-                            ></a>
-                        </div>
-                        <div class="col-6 pl-1">
                             <div class="form-group has-float-label">
                                 <input
                                     type="date"
@@ -138,6 +128,15 @@
                                 />
                                 <label for="rcv_date">Doc Rcv. Date :</label>
                             </div>
+                            <a
+                                type="button"
+                                class="btn btn-sm btn-primary text-white col-12"
+                                @click="dialog = true"
+                                >Container
+                                <i class="ace-icon fa fa-plus bigger-120"></i
+                            ></a>
+                        </div>
+                        <div class="col-6 pl-1">
                             <div
                                 class="form-group has-required has-float-label"
                             >

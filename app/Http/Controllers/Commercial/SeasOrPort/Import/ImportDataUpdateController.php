@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Commercial\Xinnah\Import;
+namespace App\Http\Controllers\Commercial\SeasOrPort\Import;
 
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Agent;
@@ -20,7 +20,7 @@ class ImportDataUpdateController extends Controller
             $data=[];
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-            ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
+            ->select('btb.*', 's.sup_name', 's.sup_code','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
@@ -129,6 +129,8 @@ class ImportDataUpdateController extends Controller
             }
             $data['type'] = 'error';
             return $data;
+        }else{
+            dd(DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->first());
         }
 
         DB::beginTransaction();
@@ -226,16 +228,23 @@ class ImportDataUpdateController extends Controller
         //   return redirect()->back()->with('error', $bug1);
         // }
     }
-  public function list($type)
-  {
-    if($type == 'seas'){
+    public function list()
+    {
+        $data  = DB::table('mbmcomm.import_master AS a')
+            ->select('a.*', DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ), 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name','g.file_no AS file', 's.sup_name')
+            ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+            ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
+            ->join('mr_country AS c','a.country_id','c.cnt_id')
+            ->join('cm_port AS d','a.port_id','d.id')
+            ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
+            ->join('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
+            ->join('cm_file as g', 'b.file_id', 'g.id')
+            ->orderByDesc('a.id')
+            ->get();
+        return view('commercial/import/import_data_update/consignment_list', compact('data'));
 
-      return view('commercial.xinnah.import.data_update.list_of_sea');
-    }elseif($type == 'port'){
-      return view('commercial.xinnah.import.data_update.list_of_port');
     }
-    return redirect()->back()->with('error', 'This url not found, please try again');
-  }
+
   public function listOfSeaData()
   {
     $data = ConsignmentSeaPort::getListOfSeas();

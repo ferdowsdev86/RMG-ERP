@@ -79,15 +79,16 @@ $segment5 = request()->segment(5);
             <a href="#import" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Import</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="import" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->hasRole('Super Admin'))
+                {{-- @if($user->hasRole('Super Admin'))
                 <li><a href="{{ url('commercial/import/pi/pi_forwarding') }}"><i class="las la-folder-plus"></i>PI Forwarding</a></li>
-                @endif
+                @endif --}}
                 @if(auth()->user()->canany(['PI Forwarding List']) || $user->hasRole('Super Admin'))
                 <li><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
                 @endif
                 @if($user->hasRole('Super Admin'))
                 <li><a href="{{ url('commercial/import/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry List</a></li>
-
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'list') active @endif"><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment List</a></li>
+                <li class="@if($segment1 == 'comm' && $segment2 == 'import' && $segment3 == 'import-data-update' && $segment4 == 'consignment' && $segment5 == 'list') active @endif"><a href="{{ url('comm/import/import-data-update/consignment/list') }}"><i class="las la-folder-plus"></i>High Seas/Port List</a></li>
                 <li>
                     <ul>
                         <li>
@@ -126,19 +127,6 @@ $segment5 = request()->segment(5);
                             <ul id="importData" class="iq-submenu iq-submenu-data collapse">
                                 <li><a href="{{ url('commercial/import/import_data/entry') }}"><i class="las la-folder-plus"></i>Import Data Entry</a></li>
                                 <li><a href="{{ url('commercial/import/import_data/list') }}"><i class="las la-folder-plus"></i>Import Data List</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-                <li>
-                    <ul>
-                        <li>
-                            <a href="#chalanEntry" class="iq-waves-effect collapsed" data-toggle="collapse"
-                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Consignment Data</span><i
-                                    class="las la-angle-right iq-arrow-right"></i></a>
-                            <ul id="chalanEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'entry') active @endif"><a href="{{ url('commercial/import/local_chalan/entry') }}"><i class="las la-folder-plus"></i>Consignment Data Entry</a></li>
-                                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'list') active @endif"><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment Data List</a></li>
                             </ul>
                         </li>
                     </ul>

@@ -23,6 +23,7 @@ class OrderPoBookingController extends Controller
 {
 
     private $poBomRepository;
+    private $replace_key = ['{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];
 
     public function __construct(PoBomRepository $poBomRepository)
     {
@@ -2188,11 +2189,23 @@ class OrderPoBookingController extends Controller
         //     ->where('supplier_id', $supplier_id)
         //     ->get();
         $delivery_date = $bookingDetails[0]->delivery_date ?? '';
-        $replace_key = ['{DELIVERY_DATE}'];
-        $replace_key_value = [$delivery_date];
-
         $supplier_data = Supplier::findOrFail($supplier_id);
-        $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
+        $supllier_bank = DB::table('supplier_bank_accounts as sb')
+        ->select('sb.*','b.bank_name','br.branch_name','br.address','br.swift_code')
+        ->join('bank as b','sb.bank_id','=','b.id')
+        ->join('bank_branch as br','sb.bank_branch_id','=','br.id')
+        ->where('sb.mr_supplier_id',$supplier_id)
+        ->first();
+       
+        $bank_name = $bank_address = $bank_branch = $swift_code = '';
+        $bank_name = $supllier_bank ? $supllier_bank->bank_name : '';
+        $bank_address = $supllier_bank ? $supllier_bank->address : '';
+        $bank_branch = $supllier_bank ? $supllier_bank->branch_name : '';
+        $swift_code = $supllier_bank ? $supllier_bank->swift_code : '';
+        $replace_key_value = [$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
+
+        $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
+        
 
 
         $findUser = DB::table('users as a')

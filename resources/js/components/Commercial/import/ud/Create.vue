@@ -1,260 +1,375 @@
 <template>
-    <div>
-        <div class="search-costing">
-            <div class="panel">
-                <div class="panel-body">
-                    <form>
-                        <div class="row">
-                            
-                            <div class="col-3">
-                                
-                            </div>
-                            
-                            <div class="col-4">
-                                <div class="form-group has-required has-float-label">
-                                  <v-select v-model="fields.file_id" :options="data.file_no" label="file_no" :reduce="file_no=>file_no.id" placeholder="Select File">
-                                        <template slot="option.id" slot-scope="option">
-                                          
-                                        </template>
-                                      </v-select>
-                                  <label for="country" > File </label>
-                                </div>
-                                
-                            </div>
-                            <div class="col-2">
-                                <button type="button" class="btn btn-outline-success btn-md" @click="searchItem()"><i class="fa fa-refresh"></i> Search</button>
-                                
-                            </div>
-                            <div class="col-3">
-                                
-                            </div>
-                        </div>
-                    </form>
-                </div>
+  <div>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-4">
+            <div class="form-group has-required has-float-label">
+              <input
+                type="text"
+                id="ud_no"
+                placeholder="Enter UD No"
+                class="form-control"
+                v-model="fields.ud_no"
+                autocomplete="off"
+                required
+              />
+              <label for="ud_no"> UD NO </label>
             </div>
+
+            <div class="form-group has-required has-float-label">
+              <input
+                type="date"
+                id="ud_date"
+                placeholder="Enter UD Date"
+                class="form-control"
+                v-model="fields.ud_date"
+                autocomplete="off"
+                required
+              />
+              <label for="ud_date"> UD Date </label>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="form-group has-required has-float-label">
+              <v-select
+                v-model="fields.file_id"
+                :options="data.file_no"
+                label="file_no"
+                :reduce="(file_no) => file_no.id"
+                placeholder="Select File"
+              >
+                <template slot="option.id" slot-scope="option"> </template>
+              </v-select>
+              <label for="file"> File </label>
+            </div>
+            <div class="form-group has-required has-float-label">
+              <input
+                type="text"
+                id="ud_remarks"
+                placeholder="Enter Remarks"
+                class="form-control"
+                v-model="fields.remarks"
+                autocomplete="off"
+                required
+              />
+              <label for="ud_remarks"> Remarks </label>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-group">
+              <button
+                type="button"
+                class="btn btn-outline-success btn-md"
+                @click="searchItem()"
+                style="width: 100%; border-radius: 5px"
+              >
+                <i class="fa fa-refresh"></i> Search
+              </button>
+            </div>
+            <div class="form-group">
+              <!-- <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:100%;border-radius: 5px;">Add Order</button> -->
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                @click="save()"
+                style="width: 100%; border-radius: 5px"
+              >
+                Save
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="load-costing">
-            <div class="iq-card ud-info">
-                <div class="iq-card-header d-flex m-0 customize-header">
-                   <div class="iq-header-title w-100">
-                      	<h4 class="card-title capitalize inline">
-	                       PI Info
-	                    </h4>
-                   </div>
-                </div>
-                <div class="iq-card-body">
+      </div>
+      <!-- /.end panel body -->
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">
+        <h6>Pi Info</h6>
+      </div>
+
+      <div class="panel-body">
+        <div class="row">
+          <div class="col">
+            <table
+              class="table custom-font-table detailTable table-bordered"
+              width="50%"
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+            >
+              <thead>
+                <tr>
+                  <th style="vertical-align: middle" width="10%">PI No</th>
+                    <th style="vertical-align: middle" width="10%">Category</th>
+                    <th style="vertical-align: middle" width="10%">Item</th>
+                    <th style="vertical-align: middle" width="10%">Supplier</th>
+                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                    <th style="vertical-align: middle" width="10%">
+                      Unit Price
+                    </th>
+                    <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Value</th>
+                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
+                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
                     
-                    <div class="row ud-body">
-                        <div class="col">
-                            <table class="table table-bordered  table-fixed table-head" width="50%" cellpadding="0" cellspacing="0" border="0">
-                                <thead>
-                                    <tr>
-                                        <th style="vertical-align: middle;" width="20%">Category</th>
-                                        <th style="vertical-align: middle;" width="10%">Item</th>
-                                        <th style="vertical-align: middle;" width="10%">Supplier</th>
-                                        <th style="vertical-align: middle;" width="10%">Qty</th>
-                                        <th style="vertical-align: middle;" width="10%">Unit Price</th>
-                                        <th style="vertical-align: middle;" width="10%">Value</th>
-                                        <th style="vertical-align: middle;" width="1%"> &nbsp; </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-	                                    <tr v-for="(item,k) in piData" v-bind:key="k">
-	                                    	
-	                                    	<td>
-	                                    		
-	                                    		{{ item.mcat_name }}
-	                                    	</td>
-	                                    	<td> {{ item.item_name }} </td>
-	                                    	<td> {{ item.sup_name}} </td>
-	                                    	<td> {{ item.total_pi_qty }} </td>
-	                                    	<td> {{ item.pi_unit_price }} </td>
-	                                    	<td> {{ item.total_pi_value }} </td>
-	                                    	<td class="">
-	                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-					                              <input type="checkbox" class="custom-control-input"  :id="'item-check-'+item.item_id+item.pi_id+k" v-model="fields.checkedItems" :value="item">
-					                              <label class="custom-control-label" :for="'item-check-'+item.item_id+item.pi_id+k"></label>
-					                           </div>
-	                                    	</td>
-	                                    </tr>
-	                                </tbody>
-		                  </table>
-                          
-                          
-                        </div>
-                    </div>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(item, k) in fields.items" v-bind:key="k">
+                  <td>{{item.pi_no}}</td>
+                  <td>
+                    {{ item.mcat_name }}
+                  </td>
+                  <td>{{ item.item_name }}</td>
+                  <td>{{ item.sup_name }}</td>
+                  <td>{{ item.total_pi_qty }}</td>
+                  <td>{{ item.pi_unit_price }}</td>
+                  <td>{{item.measurement_name}}</td>
+                  <td>{{ item.total_pi_value }}</td>
+                  <td>{{item.booking_qty}}</td>
+                  <td>{{item.delivery_date}}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                    <th colspan="9"><b>Total :</b></th>
+                    <th>
+                        {{ calculateTotalQty(fields.items) }}
+                    </th>
                     
-                    <div class="row ud-footer" style="border-top:1px solid #eee">
-                        
-                        <div class="col-5">
-                            <div class="form-group has-required has-float-label">
-                                <input type="text" id="ud_no"  placeholder="Enter UD No" class="form-control" v-model="fields.ud_no" autocomplete="off" required/>
-                                <label for="ud_no" > UD NO </label>
-                            </div>
-                        </div>
-                        <div class="col-5">
-                            <div class="form-group has-required has-float-label">
-                                <input type="text" id="ud_amend_no"  placeholder="Enter UD Amend No" class="form-control" v-model="fields.ud_amend_no" autocomplete="off" required/>
-                                <label for="ud_amend_no" > UD Amend NO </label>
-                            </div>
-                        </div>
-                        <div class="col-2">
-                            <button v-if="this.saveButton" type="button" class="btn btn-outline-success btn-md float-right" @click="save()"><i class="fa fa-save"></i> Save</button>
-                            <button v-else type="button" class="btn btn-outline-success btn-md float-right" @click="selectItem()"><i class="fa fa-check"></i> Select</button>
-                        </div>
-                    </div>
-                    
-                </div>
+                </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- /.end panel body -->
+    </div>
+    <!--New Modal End -->
+    <div
+      class="modal right fade"
+      id="piItemInfoModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="right_modal_lg-group"
+    >
+      <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <a
+              class="view prev_btn"
+              data-toggle="tooltip"
+              data-dismiss="modal"
+              data-placement="top"
+              title=""
+              data-original-title="Back to Report"
+            >
+              <i class="las la-chevron-left"></i>
+            </a>
+            <h5
+              class="modal-title right-modal-title text-center"
+              id="modal-title-right-group"
+            ></h5>
+            <div class="form-group has-float-label select-search-group">
+              <input
+                id="orderSearch"
+                type="text"
+                class="text form-control"
+                placeholder="Search Order"
+              />
+              <label for="orderSearch">Search: </label>
+            </div>
+
+            <button
+              type="button"
+              class="close"
+              data-dismiss="modal"
+              aria-label="Close"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div
+              class="modal-content-result content-result"
+              id="body_result_section"
+            >
+              <table
+                class="table table-responsive table-bordered table-striped"
+                width="50%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+              >
+                <thead>
+                  <tr>
+                    <th style="vertical-align: middle" width="10%">PI No</th>
+                    <th style="vertical-align: middle" width="10%">Category</th>
+                    <th style="vertical-align: middle" width="10%">Item</th>
+                    <th style="vertical-align: middle" width="10%">Supplier</th>
+                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                    <th style="vertical-align: middle" width="10%">
+                      Unit Price
+                    </th>
+                    <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Value</th>
+                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
+                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
+                    <th style="vertical-align: middle" width="2%">
+                      &nbsp; &nbsp;
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, k) in piData" v-bind:key="k">
+                    <td>{{item.pi_no}}</td>
+                  <td>
+                    {{ item.mcat_name }}
+                  </td>
+                  <td>{{ item.item_name }}</td>
+                  <td>{{ item.sup_name }}</td>
+                  <td>{{ item.total_pi_qty }}</td>
+                  <td>{{ item.pi_unit_price }}</td>
+                  <td>{{item.measurement_name}}</td>
+                  <td>{{ item.total_pi_value }}</td>
+                  <td>{{item.booking_qty}}</td>
+                  <td>{{item.delivery_date}}</td>
+                    <td class="">
+                      <div
+                        class="
+                          custom-control custom-checkbox custom-control-inline
+                          move-checkbox
+                        "
+                      >
+                        <input
+                          type="checkbox"
+                          class="custom-control-input"
+                          :id="'item-check-' + item.item_id + item.pi_id + k"
+                          v-model="checkedItems"
+                          :value="item"
+                        />
+                        <label
+                          class="custom-control-label"
+                          :for="'item-check-' + item.item_id + item.pi_id + k"
+                        ></label>
+                      </div>
+                    </td>
+                  </tr>
+                  
+                </tbody>
                 
+              </table>
             </div>
-        </div>
-
-
-        <div class="modal fade apps-modal apps-data-modal" id="piItemInfoModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 300px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area p-4">
-                        <h4 class="font-weight-bold text-center"> Pi Info </h4>
-                        <hr>
-                        <div class="item_section">
-		                    <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
-                                <thead>
-                                    <tr>
-                                        <th style="vertical-align: middle;" width="20%">Category</th>
-                                        <th style="vertical-align: middle;" width="10%">Item</th>
-                                        <th style="vertical-align: middle;" width="10%">Supplier</th>
-                                        <th style="vertical-align: middle;" width="10%">Qty</th>
-                                        <th style="vertical-align: middle;" width="10%">Unit Price</th>
-                                        <th style="vertical-align: middle;" width="10%">Value</th>
-                                        <th style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-	                                    <tr v-for="(item,k) in piData" v-bind:key="k">
-	                                    	
-	                                    	<td>
-	                                    		
-	                                    		{{ item.mcat_name }}
-	                                    	</td>
-	                                    	<td> {{ item.item_name }} </td>
-	                                    	<td> {{ item.sup_name}} </td>
-	                                    	<td> {{ item.total_pi_qty }} </td>
-	                                    	<td> {{ item.pi_unit_price }} </td>
-	                                    	<td> {{ item.total_pi_value }} </td>
-	                                    	<td class="">
-	                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-					                              <input type="checkbox" class="custom-control-input"  :id="'item-check-'+item.item_id+item.pi_id+k" >
-					                              <label class="custom-control-label" :for="'item-check-'+item.item_id+item.pi_id+k"></label>
-					                           </div>
-	                                    	</td>
-	                                    </tr>
-	                                </tbody>
-		                  </table>
-		                </div> 
-                    </div>
-                </div>
+          </div>
+          <div class="modal-footer">
+            <div class="inner_buttons">
+              <button
+                class="btn btn-sm btn-outline-success confirm-disbursed"
+                @click="selectItem()"
+                tabindex="0"
+              >
+                <i class="las la-check"></i> Done
+              </button>
+              <a
+                class="prev_btn btn btn-outline-danger btn-sm"
+                data-toggle="tooltip"
+                data-dismiss="modal"
+                ><i class="las la-times"></i> Cancel
+              </a>
             </div>
+          </div>
         </div>
-        
-    </div><!-- /.page-content -->
+      </div>
+    </div>
+    <!--New Modal End -->
+  </div>
+  <!-- /.page-content -->
 </template>
 
 <script>
 export default {
-    name: "CreateUD",
-    data() {
-        return {            
-            fields:{
-                file_id:"",
-                ud_no:"",
-                ud_amend_no:"",
-                checkedItems:[]
-            },
-            piData:[],
-            
-            saveButton:false
-        };
-    },
-    props: ['data'],
-    mounted() {    
+  name: "CreateUD",
+  data() {
+    return {
+      fields: {
+        file_id: "",
+        ud_no: "",
+        remarks: "",
+        ud_date: "",
+        ud_amend_qty: 0,
+        items: [],
+      },
+      checkedItems: [],
+      piData: [],
 
-    },
-    created() {
-
-        // console.log(this.data)    
-
-        },
-    computed: {
+      saveButton: false,
+    };
   },
-   
-   
-    methods: {
-        searchItem(){
-            this.saveButton = false
-            axios.get(`/commercial/import/ud/get_pi_info/${this.fields.file_id}`)
-                .then(response => {
-                    this.piData = response.data;
-                    console.log(this.piData);
-                })
-                .catch(error => {
-                    console.log(error)
-                    this.errors = true
-                });
-	        	
-            	
-	        	// $("#piItemInfoModal").modal('show');
-	        },
-        selectItem(){
-                if(this.fields.checkedItems.length > 0){
-                    this.piData = this.fields.checkedItems;
-                    this.saveButton = true
-                }
-                
-	        },
-        save(){
-            
-            try{
-                axios.post('/commercial/import/ud', this.fields)
-               
-                .then(response => {
-                    //    console.log(response.data);
-                        if(response.data.type === 'success'){
-                            
-                            this.fields={
-                                file_id:"",
-                                ud_no:"",
-                                ud_amend_no:"",
-                                checkedItems:[]
-                            };
-                            this.piData = [];
-                            
-                        }
-                        
-                        window.location.href = '/commercial/import/ud'
-                        $.notify(response.data.message, response.data.type);
-                    })
-            } catch (e){
-                $.notify(response.data.message, response.data.type);
-                console.log(e)
-            }
-        }
+  props: ["data"],
+  mounted() {},
+  created() {
+    // console.log(this.data)
+  },
+  computed: {},
 
+  methods: {
+    searchItem() {
+      this.saveButton = false;
+      axios
+        .get(`/commercial/import/ud/get_pi_info/${this.fields.file_id}`)
+        .then((response) => {
+          this.piData = response.data;
+          console.log(this.piData);
+        })
+        .catch((error) => {
+          console.log(error);
+          this.errors = true;
+        });
+
+      $("#piItemInfoModal").modal("show");
+    },
+    selectItem() {
+      if (this.checkedItems.length > 0) {
+        this.fields.items = this.checkedItems;
+        $("#piItemInfoModal").modal("hide");
+      }
+    },
+    save() {
+      try {
+        axios
+          .post("/commercial/import/ud", this.fields)
+
+          .then((response) => {
+            //    console.log(response.data);
+            if (response.data.type === "success") {
+              this.fields = {
+                file_id: "",
+                ud_no: "",
+                ud_amend_no: "",
+                checkedItems: [],
+              };
+              this.piData = [];
+            }
+
+            window.location.href = "/commercial/import/ud/amendment/"+response.data.id;
+            $.notify(response.data.message, response.data.type);
+          });
+      } catch (e) {
+        $.notify(response.data.message, response.data.type);
+        console.log(e);
+      }
+    },
+    calculateTotalQty: function (values) { 
+      var pi_qty =  values.reduce((acc, val) => {
+        return acc + parseInt(val.total_pi_qty);
+      }, 0);
+      this.fields.ud_amend_qty = pi_qty;
+      return pi_qty;   
     }
+  },
 };
 </script>
 
 <style>
-.ud-info{
-    height: calc(100vh - 305px);
-    overflow: auto;
-    position: relative;
-}
-.ud-footer{
-    position:sticky;
-    background: #fff;
-    bottom: 0;
-}
-
 
 </style>

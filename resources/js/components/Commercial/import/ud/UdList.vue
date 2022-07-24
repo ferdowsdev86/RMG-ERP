@@ -97,6 +97,25 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
+
+                                        <template
+                                            v-slot:item.actions="{ item }"
+                                        >
+                                        
+                                            <a
+                                                :href="
+                                                    '/commercial/import/ud/amendment/' +
+                                                    item.id
+                                                "
+                                                type="button"
+                                                class="btn btn-xs btn-primary text-white article-update"
+                                                data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Amend"
+                                                ><i
+                                                    class="ace-icon fa fa-pencil bigger-120"
+                                                ></i
+                                            ></a>
+                                            
+                                        </template>
                                         
                                     </v-data-table>
                                 </div>
@@ -143,13 +162,13 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Ud Amend NO",
-                    value: "ud_amend_no",
+                    text: "Actions",
+                    value: "actions",
                     align: "center",
-
-                    filterable: true,
+                    width: "130px",
+                    sortable: false,
                     divider: true,
-                }
+                },
             ],
             tableData: [],
         };

@@ -21,12 +21,12 @@ class BTBController extends Controller
         DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
          ELSE 'Without Interest' END AS interest"))
         ->join('cm_file as f','btb.file_id','=','f.id')
-        ->join('cm_bank as b','btb.bank_id','=','b.id')
+        ->join('bank as b','btb.bank_id','=','b.id')
         // ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
         ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
         ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
         ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
-        ->whereNull('deleted_at')
+        ->whereNull('btb.deleted_at')
         ->orderByDesc('btb.id')
         ->get())->map(function($q){
             $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$q->mr_cat_id))->pluck('mcat_name');
@@ -87,7 +87,7 @@ class BTBController extends Controller
                 DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
                  ELSE 'Without Interest' END AS interest"))
                 ->join('cm_file as f','btb.file_id','=','f.id')
-                ->join('cm_bank as b','btb.bank_id','=','b.id')
+                ->join('bank as b','btb.bank_id','=','b.id')
                 ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
                 ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
                 ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
@@ -236,7 +236,7 @@ class BTBController extends Controller
                 DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
                  ELSE 'Without Interest' END AS interest"))
                 ->join('cm_file as f','btb.file_id','=','f.id')
-                ->join('cm_bank as b','btb.bank_id','=','b.id')
+                ->join('bank as b','btb.bank_id','=','b.id')
                 ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
                 ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
                 ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
@@ -328,7 +328,7 @@ class BTBController extends Controller
         ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
         ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
-        ->join('cm_bank as b','sc.lc_open_bank_id','=','b.id')
+        ->join('bank as b','sc.lc_open_bank_id','=','b.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where('sc.file_no_id',$file_id)
         ->orderBy('o.mr_order_entry_order_id')
@@ -379,7 +379,7 @@ class BTBController extends Controller
         ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
         ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
-        ->join('cm_bank as b','sc.lc_open_bank_id','=','b.id')
+        ->join('bank as b','sc.lc_open_bank_id','=','b.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id]])
         ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)

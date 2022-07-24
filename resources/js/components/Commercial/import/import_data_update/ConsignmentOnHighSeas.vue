@@ -136,25 +136,23 @@
                     </div>
                     <div class="form-group has-required has-float-label">
                         <input
-                            type="number"
-                            v-model="inputField.weight"
-                            class="form-control"
-                            id="weight"
+                            type="date"
+                            v-model="inputField.shipment_date"
+                            class="datepicker form-control"
+                            id="doc_date"
                             autocomplete="off"
-                            placeholder="Enter Weight"
                         />
-                        <label for="weight">Weight(KG)</label>
+                        <label for="doc_date">Shipment Date</label>
                     </div>
                     <div class="form-group has-required has-float-label">
                         <input
-                            type="number"
-                            v-model="inputField.cbm"
+                            type="text"
+                            v-model="inputField.shipped_by"
                             class="form-control"
-                            id="cbm"
                             autocomplete="off"
-                            placeholder="Enter CBM"
+                            placeholder="Enter Goods Shipped By"
                         />
-                        <label for="cbm">CBM</label>
+                        <label for="value">Goods Shipped By</label>
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -168,7 +166,134 @@
                         />
                         <label for="supplier">Supplier</label>
                     </div>
+                    <div class="form-group has-required has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.master_bL"
+                            class="form-control"
+                            autocomplete="off"
+                            placeholder="Enter Master BL"
+                        />
+                        <label for="value">Master BL#</label>
+                    </div>
+                    <div class="form-group has-required has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.house_bL"
+                            class="form-control"
+                            autocomplete="off"
+                            placeholder="Enter Master BL"
+                        />
+                        <label for="value">House BL#</label>
+                    </div>
 
+                    <div class="form-group has-required has-float-label">
+                        <input
+                            type="number"
+                            v-model="inputField.eta_ctg"
+                            class="form-control"
+                            autocomplete="off"
+                        />
+                        <label for="eta_ctg">ETA. Ctg</label>
+                    </div>
+                    <div class="form-group has-required has-float-label">
+                        <input
+                            type="number"
+                            v-model="inputField.document_dsp"
+                            class="form-control"
+                            autocomplete="off"
+                        />
+                        <label for="document_dsp">Document Dsp</label>
+                    </div>
+                    <div class="form-group has-required has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.vsl_berth"
+                            class="form-control"
+                            autocomplete="off"
+                            placeholder="Enter Vsl Berth"
+                        />
+                        <label for="value">Vsl Berth</label>
+                    </div>
+                    <a
+                        type="button"
+                        class="btn btn-sm btn-primary text-white col-12"
+                        @click="dialog = true"
+                        >Container <i class="ace-icon fa fa-plus bigger-120"></i
+                    ></a>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group has-required has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.pkg"
+                            class="form-control"
+                            autocomplete="off"
+                            readonly="readonly"
+                        />
+                        <label for="pkg">PKG</label>
+                    </div>
+
+                    <div class="row my-0">
+                        <div class="col-6 py-0 pr-1">
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="text"
+                                    v-model="inputField.s_g"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="s_g">S.G.#</label>
+                            </div>
+                        </div>
+                        <div class="col-6 py-0 pl-1">
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="number"
+                                    v-model="inputField.f_unit"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="f_unit">F Unit</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row my-0">
+                        <div class="col-6 py-0 pr-1">
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="number"
+                                    v-model="inputField.weight"
+                                    class="form-control"
+                                    id="weight"
+                                    autocomplete="off"
+                                    placeholder="Enter Weight"
+                                />
+                                <label for="weight">Weight(KG)</label>
+                            </div>
+                        </div>
+                        <div class="col-6 py-0 pl-1">
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="number"
+                                    v-model="inputField.cbm"
+                                    class="form-control"
+                                    id="cbm"
+                                    autocomplete="off"
+                                    placeholder="Enter CBM"
+                                />
+                                <label for="cbm">CBM</label>
+                            </div>
+                        </div>
+                    </div>
                     <div v-if="Fabric_field">
                         <div class="row my-0">
                             <div class="col-6 py-0 pr-1">
@@ -230,131 +355,67 @@
                             </div>
                         </div>
                     </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.master_bL"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter Master BL"
-                        />
-                        <label for="value">Master BL#</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.house_bL"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter Master BL"
-                        />
-                        <label for="value">House BL#</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.s_g"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter S.G.#"
-                        />
-                        <label for="s_g">S.G.#</label>
-                    </div>
-                    <a
-                        type="button"
-                        class="btn btn-sm btn-primary text-white col-12"
-                        @click="dialog = true"
-                        >Container <i class="ace-icon fa fa-plus bigger-120"></i
-                    ></a>
-                    <!-- <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.cont_size_1"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter Cont# & Size 1"
-                        />
-                        <label for="value">Cont# & Size 1</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.cont_size_2"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter Cont# & Size 2"
-                        />
-                        <label for="value">Cont# & Size 2</label>
-                    </div> -->
-                </div>
-                <div class="col-sm-3">
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.pkg"
-                            class="form-control"
-                            autocomplete="off"
-                            readonly="readonly"
-                        />
-                        <label for="pkg">PKG</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="date"
-                            v-model="inputField.shipment_date"
-                            class="datepicker form-control"
-                            id="doc_date"
-                            autocomplete="off"
-                        />
-                        <label for="doc_date">Shipment Date</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.shipped_by"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter Goods Shipped By"
-                        />
-                        <label for="value">Goods Shipped By</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="number"
-                            v-model="inputField.f_unit"
-                            class="form-control"
-                            autocomplete="off"
-                        />
-                        <label for="f_unit">F Unit</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="number"
-                            v-model="inputField.eta_ctg"
-                            class="form-control"
-                            autocomplete="off"
-                        />
-                        <label for="eta_ctg">ETA. Ctg</label>
-                    </div>
+                    <div v-if="Accessories_field">
+                        <div class="row my-0">
+                            <div class="col-6 py-0 pr-1">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="number"
+                                        v-model="inputField.acc_qty"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        @input="checkTotalQuantity"
+                                    />
+                                    <label for="acc_qty">Acc Qty</label>
+                                </div>
+                            </div>
+                            <div class="col-6 py-0 pl-1">
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                        class="select-data"
+                                        v-model="inputField.acc_uom"
+                                        :options="resultData.uomList"
+                                        label="measurement_short_name"
+                                        :reduce="
+                                            (measurement_short_name) =>
+                                                measurement_short_name.id
+                                        "
+                                        placeholder="UOM"
+                                    ></v-select>
 
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="number"
-                            v-model="inputField.document_dsp"
-                            class="form-control"
-                            autocomplete="off"
-                        />
-                        <label for="document_dsp">Document Dsp</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.vsl_berth"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter Vsl Berth"
-                        />
-                        <label for="value">Vsl Berth</label>
+                                    <label for="acc_uom">UOM</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row my-0">
+                            <div class="col-6 py-0 pr-1">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="number"
+                                        v-model="inputField.acc_value"
+                                        class="form-control"
+                                        autocomplete="off"
+                                    />
+                                    <label for="f_value">Acc Value</label>
+                                </div>
+                            </div>
+                            <div class="col-6 py-0 pl-1">
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                        class="select-data"
+                                        v-model="inputField.acc_currency"
+                                        :options="resultData.currencyList"
+                                        label="currency_name"
+                                        :reduce="
+                                            (currency_name) => currency_name.id
+                                        "
+                                        placeholder="Currency"
+                                    ></v-select>
+
+                                    <label for="f_currency">Currency</label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -515,9 +576,12 @@ export default {
                 doc_type: "",
                 f_uom: "",
                 f_currency: "",
+                acc_uom: "",
+                acc_currency:"",
                 container: [],
             },
-            Fabric_field: true,
+            Fabric_field: false,
+            Accessories_field: false,
         };
     },
 
@@ -548,7 +612,15 @@ export default {
         this.inputField.f_uom = this.resultData.import_master.fab_uom_id;
         this.inputField.f_currency =
             this.resultData.import_master.fab_currency_id;
+        this.inputField.acc_qty = this.resultData.import_master.acc_qty;
+        this.inputField.acc_uom = this.resultData.import_master.acc_uom_id;
+
+        this.inputField.acc_value = this.resultData.import_master.acc_value;
+        this.inputField.acc_currency =
+            this.resultData.import_master.acc_currency_id;
         this.inputField.container = this.resultData.import_child_container;
+        this.Fabric_field = this.resultData.fab_item;
+        this.Accessories_field = this.resultData.acc_item;
         //fab_currency_id
     },
     computed: {},

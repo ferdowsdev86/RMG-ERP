@@ -1,0 +1,12 @@
+@media print{
+    .terms_conditions h1,
+    .terms_conditions h2,
+    .terms_conditions h3,
+    .terms_conditions h4,
+    .terms_conditions h5,
+    .terms_conditions h6
+    {font-weight: bold !important;}
+    p,td,span{
+        font-size: 12pt !important;
+    }
+}

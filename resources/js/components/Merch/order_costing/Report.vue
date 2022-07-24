@@ -746,6 +746,7 @@
             
             bom_title: '',
             emptyItem:{
+            	id:null,
             	item_name: '',
                 item_description: '',
                 mr_material_category_mcat_id: '',

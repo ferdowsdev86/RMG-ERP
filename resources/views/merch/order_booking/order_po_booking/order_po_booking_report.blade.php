@@ -103,9 +103,17 @@
         padding-top: 7px !important;
         padding-bottom: 6px !important;
     }
+    .terms_conditions h1,
+    .terms_conditions h2,
+    .terms_conditions h3,
+    .terms_conditions h4,
+    .terms_conditions h5,
+    .terms_conditions h6
+    {font-weight: bold !important;}
 
-
-
+    .terms_conditions{
+        font-size: 14px;
+    }
     @media print {
 
 
@@ -177,7 +185,7 @@
                                 </div>
                                 <table class="table table-borderless">
                                     <tr>
-                                        <td style="text-align:center;"><h1 style="margin:0;text-align:center;font-weight:600">{{ $bookingDetails[0]->hr_unit_name??'' }}</h1></td></tr>
+                                        <td style="text-align:center;"><h3 style="margin:0;text-align:center;font-weight:600">{{ $bookingDetails[0]->hr_unit_name??'' }}</h3></td></tr>
                                     <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600">
                                         {{ $bookingDetails[0]->hr_unit_address??'' }} </h6></tr>
                                     <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600"> Email:
@@ -379,7 +387,7 @@ function printReport() {
     var print = new SimplePrint({
         styles: [
             base_url + "/assets/css/bootstrap-5-2-0.css",
-            base_url + "/assets/css/custom-print.css",
+            base_url + "/assets/css/print/merch/custom-print.css",
         ],
     });
 

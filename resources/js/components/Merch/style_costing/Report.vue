@@ -657,7 +657,7 @@
             	commission: {},
             	remove_bom: []
             },
-            
+            load_ref_id:'',
             bom_title: '',
             emptyItem:{
             	id:null,
@@ -737,13 +737,16 @@
             styleCostingPreview(){
         		let data = this.params;
         		let stlFlag = 0;
+        		let stlStatus = 'ref';
               	if(typeof this.params.type_value.stl_id === 'undefined' || this.params.type_value.stl_id === ''){
               		this.params.type_value = {
               			stl_id: this.$attrs.stl_id,
               			type: 'style'
               		}
               		stlFlag = 1;
+              		stlStatus = 'owner';
               	}
+              	
               	this.fields.stl_id = this.params.style.stl_id??'';
               	let sId = this.params.type_value.stl_id??'';
               	let showUrl = this.url+'/merch/style-costing-by-single-style';
@@ -751,9 +754,11 @@
               		showUrl = this.url+'/merch/style-costing-by-single-quick-costing';
               	}
 
+              	this.load_ref_id = sId;
               	axios.get(showUrl, {
                   params: {
-                    stl_id: sId
+                    stl_id: sId,
+                    stl_status: stlStatus
                   }
               	})
               	.then(response => {
@@ -1033,14 +1038,15 @@
 
 	        saveCosting() {
 	        	$('.app-loader').show();
-	        	this.fields.type_value = this.params.type_value;
+	        	// this.fields.type_value = this.params.type_value;
+	        	this.fields.load_ref_id = this.load_ref_id;
 	            axios.post(this.url+'/merch/style-costing', this.fields)
 	            .then(response => {
 	            	// console.log(response.data);
 	                $('.app-loader').hide();
 	                $.notify(response.data.message, response.data.type);
 	                if(response.data.type === 'success'){
-	                	location.reload();
+	                	window.location.href = this.url+"/merch/style-costing/"+this.fields.stl_id;
 	                	// if(this.fields.type === 'approval'){
 	                	// 	this.params.style.costing_status = '1';
 	                	// 	location.reload();

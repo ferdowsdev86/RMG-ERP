@@ -4,7 +4,7 @@
         <div class="panel-body">
             <div class="row">
                 <div class="col-sm-3">
-                    <div class="form-group has-required has-float-label">
+                    <div class="form-group has-float-label">
                         <input
                             type="text"
                             v-model="inputField.file"
@@ -15,126 +15,7 @@
 
                         <label for="file"> File </label>
                     </div>
-                    <div class="form-group has-required has-float-label">
-                        <v-select
-                            class="select-data"
-                            v-model="inputField.feeder_vessel"
-                            :options="resultData.vesselList"
-                            label="vessel_name"
-                            :reduce="(vessel_name) => vessel_name.id"
-                            placeholder="Choose Feeder Vessel..."
-                        ></v-select>
-
-                        <label for="vessel_name"> Feeder Vessel </label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <v-select
-                            class="select-data"
-                            v-model="inputField.mother_vessel"
-                            :options="resultData.vesselList"
-                            label="vessel_name"
-                            :reduce="(vessel_name) => vessel_name.id"
-                            placeholder="Choose Mother Vessel..."
-                        ></v-select>
-
-                        <label for="vessel_name"> Mother Vessel </label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <v-select
-                            class="select-data"
-                            v-model="inputField.port_of_loading"
-                            :options="resultData.portList"
-                            label="port_name"
-                            :reduce="(port_name) => port_name.id"
-                            placeholder="Choose Port of Loading..."
-                        ></v-select>
-
-                        <label for="port_name">Port of Loading</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <v-select
-                            class="select-data"
-                            v-model="inputField.orig_s_g"
-                            :options="[]"
-                            placeholder="Choose Orig/S. G...."
-                        ></v-select>
-
-                        <label for="orig_s_g">Orig/S. G.</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <v-select
-                            class="select-data"
-                            v-model="inputField.priority"
-                            :options="[]"
-                            placeholder="Choose Priority..."
-                        ></v-select>
-
-                        <label for="priority">Priority</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <v-select
-                            class="select-data"
-                            v-model="inputField.doc_type"
-                            :options="resultData.document_type"
-                            placeholder="Choose Doc Type..."
-                        ></v-select>
-
-                        <label for="doc_type">Doc Type </label>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.lc"
-                            class="form-control"
-                            autocomplete="off"
-                            readonly="readonly"
-                        />
-                        <label for="lc">LC #</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="date"
-                            v-model="inputField.vsl_of_outer"
-                            class="datepicker form-control"
-                            id="vsl_of_outer"
-                            autocomplete="off"
-                        />
-                        <label for="vsl_of_outer">Vsl of Outer</label>
-                    </div>
-
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="date"
-                            v-model="inputField.s_g_date"
-                            class="datepicker form-control"
-                            id="s_g_date"
-                            autocomplete="off"
-                        />
-                        <label for="s_g_date">S.G. date</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="date"
-                            v-model="inputField.bank_sub_date"
-                            class="datepicker form-control"
-                            id="doc_date"
-                            autocomplete="off"
-                        />
-                        <label for="doc_date">Bank Sub Date</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="date"
-                            v-model="inputField.doc_date"
-                            class="datepicker form-control"
-                            id="doc_date"
-                            autocomplete="off"
-                        />
-                        <label for="doc_date">Doc. Date :</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
+                    <div class="form-group has-float-label">
                         <input
                             type="date"
                             v-model="inputField.shipment_date"
@@ -147,28 +28,6 @@
                     <div class="form-group has-required has-float-label">
                         <input
                             type="text"
-                            v-model="inputField.shipped_by"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter Goods Shipped By"
-                        />
-                        <label for="value">Goods Shipped By</label>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.supplier"
-                            class="form-control"
-                            autocomplete="off"
-                            readonly="readonly"
-                        />
-                        <label for="supplier">Supplier</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
                             v-model="inputField.master_bL"
                             class="form-control"
                             autocomplete="off"
@@ -176,7 +35,7 @@
                         />
                         <label for="value">Master BL#</label>
                     </div>
-                    <div class="form-group has-required has-float-label">
+                    <div class="form-group has-float-label">
                         <input
                             type="text"
                             v-model="inputField.house_bL"
@@ -186,34 +45,29 @@
                         />
                         <label for="value">House BL#</label>
                     </div>
+                    <div class="form-group has-float-label">
+                        <v-select
+                            class="select-data"
+                            v-model="inputField.feeder_vessel"
+                            :options="resultData.vesselList"
+                            label="vessel_name"
+                            :reduce="(vessel_name) => vessel_name.id"
+                            placeholder="Choose Feeder Vessel..."
+                        ></v-select>
 
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="number"
-                            v-model="inputField.eta_ctg"
-                            class="form-control"
-                            autocomplete="off"
-                        />
-                        <label for="eta_ctg">ETA. Ctg</label>
+                        <label for="vessel_name"> Feeder Vessel </label>
                     </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="number"
-                            v-model="inputField.document_dsp"
-                            class="form-control"
-                            autocomplete="off"
-                        />
-                        <label for="document_dsp">Document Dsp</label>
-                    </div>
-                    <div class="form-group has-required has-float-label">
-                        <input
-                            type="text"
-                            v-model="inputField.vsl_berth"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Enter Vsl Berth"
-                        />
-                        <label for="value">Vsl Berth</label>
+                    <div class="form-group has-float-label">
+                        <v-select
+                            class="select-data"
+                            v-model="inputField.mother_vessel"
+                            :options="resultData.vesselList"
+                            label="vessel_name"
+                            :reduce="(vessel_name) => vessel_name.id"
+                            placeholder="Choose Mother Vessel..."
+                        ></v-select>
+
+                        <label for="vessel_name"> Mother Vessel </label>
                     </div>
                     <a
                         type="button"
@@ -223,7 +77,155 @@
                     ></a>
                 </div>
                 <div class="col-sm-3">
-                    <div class="form-group has-required has-float-label">
+                    <div class="form-group has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.lc"
+                            class="form-control"
+                            autocomplete="off"
+                            readonly="readonly"
+                        />
+                        <label for="lc">LC #</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <v-select
+                            class="select-data"
+                            v-model="inputField.port_of_loading"
+                            :options="resultData.portList"
+                            label="port_name"
+                            :reduce="(port_name) => port_name.id"
+                            placeholder="Choose Port of Loading..."
+                        ></v-select>
+
+                        <label for="port_name">Port of Loading</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.shipped_by"
+                            class="form-control"
+                            autocomplete="off"
+                            readonly="readonly"
+                            style="height: 25px"
+                        />
+                        <label for="value">Goods Shipped By</label>
+                    </div>
+                    <hr />
+                    <div class="form-group has-float-label">
+                        <v-select
+                            class="select-data"
+                            v-model="inputField.doc_type"
+                            :options="resultData.document_type"
+                            placeholder="Choose Doc Type..."
+                        ></v-select>
+
+                        <label for="doc_type">Doc Type </label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input
+                            type="date"
+                            v-model="inputField.doc_date"
+                            class="datepicker form-control"
+                            id="doc_date"
+                            autocomplete="off"
+                        />
+                        <label for="doc_date">Doc. Date :</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input
+                            type="date"
+                            v-model="inputField.vsl_of_outer"
+                            class="datepicker form-control"
+                            id="vsl_of_outer"
+                            autocomplete="off"
+                        />
+                        <label for="vsl_of_outer">Vsl of Outer</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input
+                            type="number"
+                            v-model="inputField.document_dsp"
+                            class="form-control"
+                            autocomplete="off"
+                        />
+                        <label for="document_dsp">Document Dsp</label>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.supplier"
+                            class="form-control"
+                            autocomplete="off"
+                            readonly="readonly"
+                        />
+                        <label for="supplier">Supplier</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <v-select
+                            class="select-data"
+                            v-model="inputField.orig_s_g"
+                            :options="['Original', 'S.G.']"
+                            placeholder="Choose Orig/S. G...."
+                        ></v-select>
+
+                        <label for="orig_s_g">Orig/S. G.</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input
+                            type="date"
+                            v-model="inputField.s_g_date"
+                            class="datepicker form-control"
+                            id="s_g_date"
+                            autocomplete="off"
+                        />
+                        <label for="s_g_date">S.G. date</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input
+                            type="date"
+                            v-model="inputField.bank_sub_date"
+                            class="datepicker form-control"
+                            id="doc_date"
+                            autocomplete="off"
+                        />
+                        <label for="doc_date">Bank Sub Date</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <v-select
+                            class="select-data"
+                            v-model="inputField.priority"
+                            :options="[]"
+                            placeholder="Choose Priority..."
+                        ></v-select>
+
+                        <label for="priority">Priority</label>
+                    </div>
+
+                    <div class="form-group has-float-label">
+                        <input
+                            type="number"
+                            v-model="inputField.eta_ctg"
+                            class="form-control"
+                            autocomplete="off"
+                        />
+                        <label for="eta_ctg">ETA. Ctg</label>
+                    </div>
+
+                    <div class="form-group has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.vsl_berth"
+                            class="form-control"
+                            autocomplete="off"
+                            placeholder="Enter Vsl Berth"
+                        />
+                        <label for="value">Vsl Berth</label>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group has-float-label">
                         <input
                             type="text"
                             v-model="inputField.pkg"
@@ -236,9 +238,7 @@
 
                     <div class="row my-0">
                         <div class="col-6 py-0 pr-1">
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.s_g"
@@ -249,9 +249,7 @@
                             </div>
                         </div>
                         <div class="col-6 py-0 pl-1">
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="number"
                                     v-model="inputField.f_unit"
@@ -264,9 +262,7 @@
                     </div>
                     <div class="row my-0">
                         <div class="col-6 py-0 pr-1">
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="number"
                                     v-model="inputField.weight"
@@ -279,9 +275,7 @@
                             </div>
                         </div>
                         <div class="col-6 py-0 pl-1">
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
                                 <input
                                     type="number"
                                     v-model="inputField.cbm"
@@ -364,7 +358,6 @@
                                         v-model="inputField.acc_qty"
                                         class="form-control"
                                         autocomplete="off"
-                                        @input="checkTotalQuantity"
                                     />
                                     <label for="acc_qty">Acc Qty</label>
                                 </div>
@@ -447,9 +440,7 @@
                         <v-container>
                             <div class="row">
                                 <div class="col-6">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
+                                    <div class="form-group has-float-label">
                                         <v-select
                                             class="select-data"
                                             v-model="inputField.fcl_lcl"
@@ -577,7 +568,7 @@ export default {
                 f_uom: "",
                 f_currency: "",
                 acc_uom: "",
-                acc_currency:"",
+                acc_currency: "",
                 container: [],
             },
             Fabric_field: false,
@@ -596,6 +587,11 @@ export default {
         this.inputField.file = this.resultData.btb_list.file_no;
         this.inputField.lc = this.resultData.btb_list.lc_number;
         this.inputField.supplier = this.resultData.btb_list.sup_name;
+        this.inputField.shipped_by = this.resultData.btb_list.sup_name;
+        if (this.resultData.btb_list.sup_code) {
+            this.inputField.shipped_by +=
+                "(" + this.resultData.btb_list.sup_code + ")";
+        }
         this.inputField.pkg = this.resultData.import_master.package;
         this.inputField.feeder_vessel =
             this.resultData.import_master.vessel_id_1;

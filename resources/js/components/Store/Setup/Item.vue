@@ -405,7 +405,7 @@ export default {
 
     },
     created() {
-        // console.log(sub_category);
+        console.log(this.sub_category);
         this.tableData = this.item;
         
     },

@@ -2359,7 +2359,7 @@ class ReportBuilderController extends Controller
             })->values()->all();
 
             if(isset($request->global_search))
-            { 
+            {
                 $report_data = collect($report_data)->filter(function($item) use ($request){
                     return strtolower($item->order_no) == strtolower($request->global_search) ||
                     strtolower($item->buyer) == strtolower($request->global_search) ||
@@ -2368,7 +2368,7 @@ class ReportBuilderController extends Controller
                 });
             }
 
-            
+
 
             $data->report = $report_data;
             $data->total_qty = $total_order_qty;

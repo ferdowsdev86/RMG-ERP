@@ -111,7 +111,10 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function(){
 		Route::resource('/', 'UDController');
 		Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
-
+		Route::get('amendment/{id}','UDController@amendmentForm');
+		Route::post('amendment','UDController@amendmentStore');
+		// Route::post('amendment','UDController@amendmentStore');
+		
 	});
 
 	//----------------------------------UD Routes End---------------------------------------------
@@ -161,12 +164,13 @@ Route::group(['prefix' => 'commercial'], function(){
 	// shipping guarantee date updated end----------------------------------------
 
     // route file
-    Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\Xinnah\Import'], function(){
+    Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\SeasOrPort\Import'], function(){
 
         //pass book and volume number entry section
 
         // import data update section
         Route::group(['prefix' => 'import-data-update'], function(){
+            Route::get('consignment/list', 'ImportDataUpdateController@list');
             Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
             Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
         });

@@ -116,7 +116,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('amendment/{id}','UDController@amendmentForm');
 		Route::post('amendment','UDController@amendmentStore');
 		// Route::post('amendment','UDController@amendmentStore');
-		
+
 	});
 
 	//----------------------------------UD Routes End---------------------------------------------
@@ -175,6 +175,8 @@ Route::group(['prefix' => 'commercial'], function(){
             Route::get('consignment/list', 'ImportDataUpdateController@list');
             Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
             Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
+            Route::get('consignment/port/{id}', 'ImportDataUpdateController@portInfo');
+            Route::post('consignment/port/{id}', 'ImportDataUpdateController@saveData');
         });
 
         //asset/others pi entry section

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Commercial\Xinnah\Import;
+namespace App\Http\Controllers\Commercial\SeasOrPort\Import;
 
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\CmFile;

@@ -24,7 +24,7 @@ class ImportDataUpdateController extends Controller
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
-            ->leftJoin('cm_bank as b','btb.bank_id','=','b.id')
+            ->leftJoin('bank as b','btb.bank_id','=','b.id')
             ->where('btb.id', $data['import_master']->btb_master_id)
             ->orderByDesc('btb.id')
             ->first();
@@ -117,6 +117,7 @@ class ImportDataUpdateController extends Controller
             // 'port' => 'required',
             // 'freight' => 'required',
             'master_bL' => 'required',
+            'vsl_berth' => 'required',
             // 'transport_doc_date' => 'required',
             // 'package' => 'required',
             // 'ship_mode' => 'required',
@@ -130,7 +131,15 @@ class ImportDataUpdateController extends Controller
             $data['type'] = 'error';
             return $data;
         }else{
-            dd(DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->first());
+            $inp_val = ($request->fab_qty??0)+($request->acc_qty??0);
+            $totalValue =  (double)DB::table('mbmcomm.import_master AS a')
+            ->join('mbmcomm.btb_master as b', 'a.btb_master_id', 'b.id')
+            ->where('a.id', $request->import_master_id)->select('b.total_amend_amount')->first()->total_amend_amount ?? 0;
+            if($inp_val > $totalValue){
+                $data['message'] = 'Quantity exced total Quantity!';
+                $data['type'] = 'error';
+                return $data;
+            }
         }
 
         DB::beginTransaction();
@@ -149,8 +158,11 @@ class ImportDataUpdateController extends Controller
                 'transp_doc_no1' => $request->master_bL,
                 'transp_doc_no2' => $request->house_bL,
                 // 'transp_doc_date' => $request->transport_doc_date,
-                'weight' => $request->weight, //loo
-                'cubic_measurement' => $request->cbm, //looo
+                'weight' => $request->weight,
+                'cubic_measurement' => $request->cbm,
+                'vsl_berth' => $request->vsl_berth,
+                'eta_ctg' => $request->eta_ctg,
+                'document_dsp' => $request->document_dsp,
 
                 // 'package' => $request->package,
                 'fab_qty' => $request->fab_qty,
@@ -303,6 +315,50 @@ class ImportDataUpdateController extends Controller
       return view('commercial.xinnah.import.data_update.edit_of_port', compact('consignmentSeaPort', 'data', 'getAgent', 'getDataEntry'));
     }
   }
+    public function portInfo($id)
+    {
+        try {
+            $data=[];
+            $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
+            $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
+            ->select('btb.*', 's.sup_name', 's.sup_code','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
+            ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+            ->join('cm_file as f','btb.file_id','=','f.id')
+            ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+            ->leftJoin('bank as b','btb.bank_id','=','b.id')
+            ->where('btb.id', $data['import_master']->btb_master_id)
+            ->orderByDesc('btb.id')
+            ->first();
+            $item_cat_id = explode(',',$data['btb_list']->mr_cat_id);
+            $data['fab_item'] = false;
+            $data['acc_item'] = false;
+
+            foreach($item_cat_id as $cat_id){
+                if($cat_id=='1'){
+                    $data['fab_item'] =true;
+                }else{
+                    $data['acc_item'] =true;
+                }
+            }
+            $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
+            $data['uomList']= DB::table('uom')->get();
+            $data['currencyList']= DB::table('currencies')->get();
+            $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
+
+
+
+
+
+            // $data['vesselList']= Vessel::select('vessel_name', 'id')->get();
+            $data['portList']= Port::select('port_name', 'id')->get();
+            $data['document_type']=document_type();
+
+            return view('commercial/import/import_data_update/consignment_on_port', compact('data'));
+        } catch (\Exception $e) {
+            $msg= $e->getMessage();
+            return redirect()->back()->with('error', $msg);
+        }
+    }
 
   public function actionWiseDelete(Request $request)
   {

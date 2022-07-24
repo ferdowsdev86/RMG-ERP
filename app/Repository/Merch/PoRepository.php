@@ -69,7 +69,7 @@ class PoRepository implements PoInterface
 
                 $sizeId = $getSize[$key] ?? '';
                 // $value = (float) str_replace(',', '', $value);
-                $value = (float) str_replace( array(',', '.'), '', $value);
+                $value = (float) str_replace( array('-', '_', ',', '.'), '', $value);
                 if ($value > 0) {
                     if ($sizeId == '') {
                         // insert create

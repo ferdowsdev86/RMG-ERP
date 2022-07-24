@@ -143,7 +143,7 @@
                     </div>
                     <div class="form-group has-float-label">
                         <input
-                            type="number"
+                            type="date"
                             v-model="inputField.document_dsp"
                             class="form-control"
                             autocomplete="off"
@@ -205,7 +205,7 @@
 
                     <div class="form-group has-float-label">
                         <input
-                            type="number"
+                            type="date"
                             v-model="inputField.eta_ctg"
                             class="form-control"
                             autocomplete="off"
@@ -213,13 +213,12 @@
                         <label for="eta_ctg">ETA. Ctg</label>
                     </div>
 
-                    <div class="form-group has-float-label">
+                    <div class="form-group has-required has-float-label">
                         <input
-                            type="text"
+                            type="date"
                             v-model="inputField.vsl_berth"
                             class="form-control"
                             autocomplete="off"
-                            placeholder="Enter Vsl Berth"
                         />
                         <label for="value">Vsl Berth</label>
                     </div>
@@ -420,7 +419,7 @@
                             class="btn btn-outline-success"
                             @click="save"
                         >
-                            <i class="fa fa-save"></i> Save
+                            <i class="fa fa-save"></i> Update
                         </button>
                     </div>
                 </div>
@@ -592,6 +591,9 @@ export default {
             this.inputField.shipped_by +=
                 "(" + this.resultData.btb_list.sup_code + ")";
         }
+        this.inputField.vsl_berth = this.resultData.import_master.vsl_berth;
+        this.inputField.eta_ctg = this.resultData.import_master.eta_ctg;
+        this.inputField.document_dsp = this.resultData.import_master.document_dsp;
         this.inputField.pkg = this.resultData.import_master.package;
         this.inputField.feeder_vessel =
             this.resultData.import_master.vessel_id_1;
@@ -617,7 +619,6 @@ export default {
         this.inputField.container = this.resultData.import_child_container;
         this.Fabric_field = this.resultData.fab_item;
         this.Accessories_field = this.resultData.acc_item;
-        //fab_currency_id
     },
     computed: {},
     methods: {
@@ -643,7 +644,7 @@ export default {
                             setTimeout(function () {
                                 window.location.href =
                                     window.location.origin +
-                                    "/commercial/import/local_chalan/list";
+                                    "/comm/import/import-data-update/consignment/list";
                             }, 500);
                         }
 

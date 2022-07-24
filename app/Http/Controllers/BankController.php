@@ -66,6 +66,7 @@ class BankController extends Controller
             return $data;
         }
         try {
+
             $bank = Bank::create(collect($request->all())->except(['branch_informtion'])->all());
             $branch_info = [];
             foreach($request->branch_informtion as $branch) {
@@ -73,6 +74,7 @@ class BankController extends Controller
             }
             if(count($branch_info) > 0)
             {
+
                 Branch::insert($branch_info);
             }
             $data['status'] = true;

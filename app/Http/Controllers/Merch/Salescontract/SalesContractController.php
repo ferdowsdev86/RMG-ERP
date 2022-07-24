@@ -780,10 +780,10 @@ class SalesContractController extends Controller
             $valeus['subject_id'] = $id;
             $valeus['subject_type'] = 'sales_contract';
             $fileName = MrFile::files($valeus);
-        $amendData = collect($amend)->map(function($q, $k)use($sales_order){
-            $q->details = $sales_order[$q->id]??[];
-            return $q;
-        });
+            $amendData = collect($amend)->map(function($q, $k)use($sales_order){
+                $q->details = $sales_order[$q->id]??[];
+                return $q;
+            });
 
         return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value','fileName'));
     }
@@ -791,6 +791,7 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
+         dd($request->all());
         $validator = Validator::make($request->all(), [
             'total_contract_qty' => 'required|max:45',
             'total_contract_value' => 'required|max:45',
@@ -930,7 +931,8 @@ class SalesContractController extends Controller
         $sales->total_value = collect($amend)->sum('contract_value');
 
         $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
-// dd($buyer_address);
+        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+
         $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([
                 "co.*",

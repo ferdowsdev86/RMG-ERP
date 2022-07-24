@@ -752,6 +752,15 @@
                                                                         <label :for="'contact'+i">Contact Person Name</label>
                                                                         <small v-if="errors[`buyer_contact_person.${i}.bcontact_person`]" class="text-danger">{{ errors[`buyer_contact_person.${i}.bcontact_person`][0] }}</small>
                                                                     </div>
+                                                                    <div class="form-group mx-3 has-float-label has-required"
+                                                                        style="margin-bottom: 0px;width: 80%;">
+                                                                        <input type="text" class="form-control"
+                                                                            :id="'contact'+i"
+                                                                            v-model="contact_person.contact_no"
+                                                                            placeholder="name" autocomplete="off" />
+                                                                        <label :for="'contact_no'+i">Contact No.</label>
+                                                                        <small v-if="errors[`buyer_contact_person.${i}.contact_no`]" class="text-danger">{{ errors[`buyer_contact_person.${i}.contact_no`][0] }}</small>
+                                                                    </div>
                                                                     <button v-if="i !== 0"
                                                                         class="btn btn-xs btn-danger text-white"
                                                                         @click="removeContactRow(i)">
@@ -989,8 +998,7 @@
                                                                 </div>
                                                             </div>
 
-                                                                    
-
+                                                                
                                                                 <div class="col-4 p-1">
                                                                 <div class="form-group has-float-label has-required"
                                                                     style="margin-bottom: 0px">
@@ -1352,7 +1360,7 @@ export default {
                     {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',zip:'',country_id:'',address:''}
                 ],
                 buyer_contact_person:[
-                    {bcont_id:'',b_id:'',bcontact_person:''}
+                    {bcont_id:'',b_id:'',bcontact_person:'',contact_no:''}
                 ],
                 buyer_brand:[
                     {br_id:'',b_id:'',br_name:''}
@@ -1563,7 +1571,7 @@ export default {
                     {id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',zip:'',country_id:'',address:''}
                 ],
                 buyer_contact_person:[
-                    {bcont_id:'',b_id:'',bcontact_person:''}
+                    {bcont_id:'',b_id:'',bcontact_person:'',contact_no:''}
                 ],
                 buyer_brand:[
                     {br_id:'',b_id:'',br_name:''}
@@ -1632,7 +1640,7 @@ export default {
 
         addContactRow()
         {
-            this.fields.buyer_contact_person.push({bcont_id:'',b_id:'',bcontact_person:''});
+            this.fields.buyer_contact_person.push({bcont_id:'',b_id:'',bcontact_person:'',contact_no:''});
         },
         removeContactRow(index)
         {
@@ -1753,7 +1761,7 @@ export default {
                                 payment_term: response.data.buyer_payment_term.length > 0 ? response.data.buyer_payment_term : [{id:'',term:'', percentage:'', days:'', type:''}],
                                 buyer_address: response.data.buyer_address.length > 0 ? response.data.buyer_address : [{id:'',mr_supplier_id:'',type:'',road:'',village:'',city:'',zip:'',country_id:'',address:''}],
                                 buyer_brand: response.data.buyer_brand.length > 0 ? response.data.buyer_brand : [{br_id:'',b_id:'',br_name:''}],
-                                buyer_contact_person: response.data.buyer_contact.length > 0 ? response.data.buyer_contact : [{bcont_id:'',b_id:'',bcontact_person:''}],
+                                buyer_contact_person: response.data.buyer_contact.length > 0 ? response.data.buyer_contact : [{bcont_id:'',b_id:'',bcontact_person:'',contact_no:''}],
                                 buyer_sample: response.data.buyer_sample.length > 0 ? response.data.buyer_sample : [{sample_id:'',b_id:'',sample_name:''}],
                                 buyer_season: response.data.buyer_season ? response.data.buyer_season : {se_id:'',se_name:'',b_id:'',se_start:'',se_end:''},
                                 buyer_bank_account: response.data.buyer_bank ? response.data.buyer_bank : {id:'',mr_buyer_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
@@ -1846,15 +1854,15 @@ export default {
                     country:[],
                     b_shortname:[]
                 };
-                if(this.fields.b_name == '')
+                if(!this.fields.b_name)
                 {
                     this.errors.b_name=["The buyer name field is required"];
                 }
-                 if(this.fields.b_shortname == '')
+                 if(!this.fields.b_shortname)
                 {
                     this.errors.b_shortname=["The buyer short name field is required"];
                 }
-                if(this.fields.cnt_id == ''){
+                if(!this.fields.cnt_id){
                     this.errors.cnt_id=["The country type field is required"];
                 }
               
@@ -1872,20 +1880,20 @@ export default {
                     [`buyer_address.0.zip`]:[],
                     [`buyer_address.0.country_id`]:[],
                 };
-                if(this.fields.buyer_address[0].type == '')
+                if(!this.fields.buyer_address[0].type)
                 {
                     this.errors[`buyer_address.0.type`] = ["The address type field is required"];
                 }
-                if(this.fields.buyer_address[0].address == ''){
+                if(!this.fields.buyer_address[0].address){
                     this.errors[`buyer_address.0.address`] = ["The address field is required"];
                 }
-                if(this.fields.buyer_address[0].city == ''){
+                if(!this.fields.buyer_address[0].city){
                     this.errors[`buyer_address.0.city`] = ["The city field is required"];
                 }
-                if(this.fields.buyer_address[0].zip == ''){
+                if(!this.fields.buyer_address[0].zip){
                    this.errors[`buyer_address.0.zip`] = ["The zip field is required"];
                 }
-                if(this.fields.buyer_address[0].country_id == ''){
+                if(!this.fields.buyer_address[0].country_id){
                    this.errors[`buyer_address.0.country_id`] = ["The country field is required"];
                 }
                 if(this.fields.buyer_address[0].type && this.fields.buyer_address[0].address && 
@@ -1899,7 +1907,7 @@ export default {
                 this.errors = {
                     [`buyer_brand.0.br_name`]:[]
                 };
-                if(this.fields.buyer_brand[0].br_name == '')
+                if(!this.fields.buyer_brand[0].br_name)
                 {
                     this.errors[`buyer_brand.0.br_name`] = ["The brand field is required"];
                 }else{
@@ -1910,12 +1918,19 @@ export default {
             if(step === 5)
             {
                 this.errors = {
-                    [`buyer_contact_person.0.bcontact_person`]:[]
+                    [`buyer_contact_person.0.bcontact_person`]:[],
+                    [`buyer_contact_person.0.contact_no`]:[],
                 };
-                if(this.fields.buyer_contact_person[0].bcontact_person == '')
+                if(!this.fields.buyer_contact_person[0].bcontact_person)
                 {
                     this.errors[`buyer_contact_person.0.bcontact_person`] = ["The contact person field is required"];
-                }else{
+                }
+                if(!this.fields.buyer_contact_person[0].contact_no)
+                {
+                    this.errors[`buyer_contact_person.0.contact_no`] = ["The contact no field is required"];
+                }
+                
+                if(this.fields.buyer_contact_person[0].bcontact_person && this.fields.buyer_contact_person[0].contact_no){
                     this.step4=false;
                     this.step5=true;
                 }
@@ -1928,15 +1943,15 @@ export default {
                     terms_conditions_three:[],
                   
                 };
-                if(this.fields.terms_conditions_one == '')
+                if(!this.fields.terms_conditions_one)
                 {
                     this.errors.terms_conditions_one=["The terms conditions one field is required"];
                 }
-                 if(this.fields.terms_conditions_two == '')
+                 if(!this.fields.terms_conditions_two)
                 {
                     this.errors.terms_conditions_two=["The terms conditions two field is required"];
                 }
-                if(this.fields.terms_conditions_three == ''){
+                if(!this.fields.terms_conditions_three){
                     this.errors.terms_conditions_three=["The terms conditions three field is required"];
                 }
                 if(this.fields.terms_conditions_one && this.fields.terms_conditions_two && this.fields.terms_conditions_three){
@@ -1950,7 +1965,7 @@ export default {
                 this.errors = {
                     [`buyer_sample.0.sample_name`]:[]
                 };
-                if(this.fields.buyer_sample[0].sample_name == '')
+                if(!this.fields.buyer_sample[0].sample_name)
                 {
                     this.errors[`buyer_sample.0.sample_name`] = ["The sample name field is required"];
                 }else{
@@ -1967,13 +1982,13 @@ export default {
                       gender:[],
                       size_group:[],
                 };
-                if(this.fields.buyer_size_group.product_type == ''){
+                if(!this.fields.buyer_size_group.product_type){
                     this.errors.product_type=["The product type field is required"];
                 }
-                if(this.fields.buyer_size_group.gender == ''){
+                if(!this.fields.buyer_size_group.gender){
                     this.errors.gender=["The gender field is required"];
                 }
-                if(this.fields.buyer_size_group.size_group == ''){
+                if(!this.fields.buyer_size_group.size_group){
                     this.errors.size_group=["The size group field is required"];
                 }
               
@@ -1991,13 +2006,13 @@ export default {
                       se_start:[],
                       se_end:[],
                 };
-                if(this.fields.buyer_season.se_name == ''){
+                if(!this.fields.buyer_season.se_name){
                     this.errors.se_name=["The season name field is required"];
                 }
-                if(this.fields.buyer_season.se_start == ''){
+                if(!this.fields.buyer_season.se_start){
                     this.errors.se_start=["The start month year field is required"];
                 }
-                if(this.fields.buyer_season.se_end == ''){
+                if(!this.fields.buyer_season.se_end){
                     this.errors.se_end=["The end month year field is required"];
                 }
               

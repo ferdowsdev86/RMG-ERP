@@ -264,7 +264,7 @@
                                                                 <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="number" class="form-control"
+                                                                        <input type="text" class="form-control"
                                                                             id="branch_code" v-model="branch.branch_code"
                                                                             placeholder="Branch Code" autocomplete="off" />
                                                                         <label for="branch_code">Branch Code</label>
@@ -275,7 +275,7 @@
 															  <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="number" class="form-control"
+                                                                        <input type="text" class="form-control"
                                                                             id="routing_no" v-model="branch.routing_no"
                                                                             placeholder="Routing No" autocomplete="off" />
                                                                         <label for="routing_no">Routing No</label>
@@ -556,7 +556,7 @@
                                                                 <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="number" class="form-control"
+                                                                        <input type="text" class="form-control"
                                                                             id="branch_code" v-model="branch.branch_code"
                                                                             placeholder="Branch Code" autocomplete="off" />
                                                                         <label for="branch_code">Branch Code</label>
@@ -567,7 +567,7 @@
 															  <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="number" class="form-control"
+                                                                        <input type="text" class="form-control"
                                                                             id="routing_no" v-model="branch.routing_no"
                                                                             placeholder="Routing No" autocomplete="off" />
                                                                         <label for="routing_no">Routing No</label>
@@ -660,12 +660,12 @@ export default {
                 ]
             },
              fieldsEdit:{
-             bank_name: "",
-             short_code: "",
-             type: "",
-             branch_informtion: [
-                    {id:'',branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''}
-            ]
+                bank_name: "",
+                short_code: "",
+                type: "",
+                branch_informtion: [
+                        {id:'',branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''}
+                ]
             },
             types:[{'key':1,'value':'Local'},{'key':2,'value':'Foreign'}],
             search: "",
@@ -884,15 +884,17 @@ export default {
                     [`branch_informtion.0.address`]:[]
                 };
 
-            if(this.fields.bank_name == '' && this.fields.short_code == '' && this.fields.type == '' && this.fields.branch_informtion[0].branch_name == '' && this.fields.branch_informtion[0].branch_code == '' && this.fields.branch_informtion[0].routing_no == '' && this.fields.branch_informtion[0].swift_code == '' && this.fields.branch_informtion[0].address == ''){
+            if(!this.fields.bank_name && !this.fields.short_code && !this.fields.type && !this.fields.branch_informtion[0].branch_name && 
+            !this.fields.branch_informtion[0].branch_code && !this.fields.branch_informtion[0].routing_no && !this.fields.branch_informtion[0].swift_code && 
+            !this.fields.branch_informtion[0].address){
                    this.errors[`bank_name`] = ["The bank name field is required"];
                    this.errors[`type`] = ["The type field is required"];
                    this.errors[`short_code`] = ["The short  code field is required"];
-                   this.errors[`branch_informtion.0.branch_name`] = ["The branch name type field is required"];
-                   this.errors[`branch_informtion.0.branch_code`] = ["The branch code type field is required"];
-                   this.errors[`branch_informtion.0.routing_no`] = ["The routing no type field is required"];
-                   this.errors[`branch_informtion.0.swift_code`] = ["The swift code type field is required"];
-                   this.errors[`branch_informtion.0.address`] = ["The address type field is required"];
+                   this.errors[`branch_informtion.0.branch_name`] = ["The branch name field is required"];
+                   this.errors[`branch_informtion.0.branch_code`] = ["The branch code field is required"];
+                   this.errors[`branch_informtion.0.routing_no`] = ["The routing no field is required"];
+                   this.errors[`branch_informtion.0.swift_code`] = ["The swift code field is required"];
+                   this.errors[`branch_informtion.0.address`] = ["The address field is required"];
                 }
                 else{
                   axios.post("/bank_account",this.fields)

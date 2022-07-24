@@ -52,16 +52,16 @@ class BTBController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $btb_master = BTBMaster::create(collect($request->validated())
             ->except(['id','bank','item','btb_child'])
             ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')])
             ->all());
             if($btb_master)
             {
-                $file_no = DB::table('cm_file')->where('id',$request->file_id)->value('file_no');
-                $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_id)->value('sup_code');
-                $bank = DB::table('bank')->where('id',$request->bank_id)->value('short_code');
+                // $file_no = DB::table('cm_file')->where('id',$request->file_id)->value('file_no');
+                // $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_id)->value('sup_code');
+                // $bank = DB::table('bank')->where('id',$request->bank_id)->value('short_code');
 
                 // $oracle_btb_master = DB::connection('oracle')->table('btb_master')->insert([
                 //     'bangladesh_bank_reference_no'=> $request->bbk_reference_no,
@@ -84,6 +84,7 @@ class BTBController extends Controller
                 //     'revised_value'=> '',
                 //     'rmks'=> $request->remarks,
                 //     'supplier'=> $supplier,
+                //     "userid"=> auth()->user()->name,
                 // ]);
                 if($request->has('btb_child'))
                 {
@@ -104,34 +105,34 @@ class BTBController extends Controller
                         }
 
                         // DB::connection('oracle')->table('btb_child')->insert([
-                        //     "fno"=> $file_no
-                        //     "bnk"=> $bank
-                        //     "ilc_nbr"=> "066406010049"
-                        //     "ilc_dt"=> "2006-02-09 00:00:00"
-                        //     "amend_no"=> "0"
-                        //     "amnd_dt"=> "2006-02-09 00:00:00"
-                        //     "amount"=> "134000"
-                        //     "lsdt"=> "2006-05-03 00:00:00"
-                        //     "expdt"=> "2006-05-24 00:00:00"
-                        //     "item"=> "MCH"
-                        //     "mcn_no"=> "2144"
-                        //     "mcn_dt"=> "2004-10-20 00:00:00"
-                        //     "lca_no"=> "123090"
-                        //     "userid"=> "JANNAT"
-                        //     "inputdt"=> "2006-04-28 00:00:00"
-                        //     "inc_dec"=> "N"
-                        //     "supplier"=> $supplier
-                        //     "cur_lc_amt"=> "134000"
-                        //     "currency"=> "USD"
-                        //     "lc_open_charge"=> null
-                        //     "stamp_charge"=> null
-                        //     "credit_report_charge"=> null
-                        //     "vat_on_credit_report_charge"=> null
-                        //     "lc_clause_charge"=> null
-                        //     "dc_amendment_charge"=> null
-                        //     "minimum_charge"=> null
-                        //     "exchange_rate"=> "0"
-                        //     "credit_report"=> "NO"
+                        //     "fno"=> $file_no,
+                        //     "bnk"=> $bank,
+                        //     "ilc_nbr"=> $request->lc_number,
+                        //     "ilc_dt"=> $request->lc_date,
+                        //     "amend_no"=> $value->amrnd_no,
+                        //     "amnd_dt"=> $value->amend_date,
+                        //     "amount"=> $value->amend_value,
+                        //     "lsdt"=> $value->last_ship_date,
+                        //     "expdt"=> $value->expiry_date,
+                        //     "item"=> rtrim(implode(',',collect($request->item_id)->all()),','),
+                        //     "mcn_no"=> $value->marine_cover_no,
+                        //     "mcn_dt"=> $value->marine_cover_date,
+                        //     "lca_no"=> $value->lca_no,
+                        //     "userid"=> auth()->user()->name,
+                        //     "inputdt"=> date('Y-m-d H:i:s'),
+                        //     "inc_dec"=> $value->amend_reason,
+                        //     "supplier"=> $supplier,
+                        //     "cur_lc_amt"=> $value->amount,
+                        //     "currency"=> DB::table('currencies')->where('id','$value->currency_id')->value('currency_name'),
+                        //     "lc_open_charge"=> $request->lc_open_charge,
+                        //     "stamp_charge"=>  $request->stamp_charge,
+                        //     "credit_report_charge"=>  $request->credit_report_charge,
+                        //     "vat_on_credit_report_charge"=>  $request->vat_on_credit_report_charge,
+                        //     "lc_clause_charge"=>  $request->lc_clause_charge,
+                        //     "dc_amendment_charge"=>  $request->dc_amendment_charge,
+                        //     "minimum_charge"=>  $request->minimum_charge,
+                        //     "exchange_rate"=> $value->exchange_rate,
+                        //     "credit_report"=> $value->credit_report
                         // ]);
                     }
                     // if(count($btb_child) > 0)
@@ -229,7 +230,7 @@ class BTBController extends Controller
         DB::beginTransaction();
         try {
             // dd($request->all());
-            $collection = collect($request->validated())->only([
+            $collection = collect($request->validated())->only(["lc_number","lc_date",
                 "lc_currency","lc_period","from_date_id","interest_type","lc_type_id" => "1","supplier_period","remarks","bbk_reference_no",
                 "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                 "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge"

@@ -144,7 +144,7 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li>
-                <li><a href="{{ url('comm/import/bill-of-entry') }}"><i class="las la-folder-plus"></i>Bill Of Entry</a></li>
+                <li><a href="{{ url('commercial/import/bill-of-entry') }}"><i class="las la-folder-plus"></i>Bill Of Entry</a></li>
 
                 <li><a href="{{ url('comm/import/pass-book-and-volume-number') }}"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li>
                 <li>

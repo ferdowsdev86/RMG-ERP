@@ -454,7 +454,7 @@ export default {
     this.fields.ud_amend_id = this.data.amend_0_id.id;
     this.files = this.data.file_no;
     this.amendMentData = this.data;
-    console.log(this.data);
+    // console.log(this.data);
   },
   computed: {},
 
@@ -481,26 +481,27 @@ export default {
       }
     },
     save() {
-      try {
-        axios
-          .post("/commercial/import/ud/amendment", this.fields)
+      if(this.fields.items.length > 0){
+          try {
+          axios
+            .post("/commercial/import/ud/amendment", this.fields)
 
-          .then((response) => {
-            console.log(response.data);
-            if (response.data.type === "success") {
-              
-              this.piData = [];
-              this.amendMentData = response.data.updated_data;
-              console.log(this.piData);
-            }
+            .then((response) => {
+              if (response.data.type === "success") {
+                this.fields.items = [];
+                this.amendMentData = response.data.updated_data;
+              }
 
-            window.location.reload;
-            $.notify(response.data.message, response.data.type);
-          });
-      } catch (e) {
-        $.notify(response.data.message, response.data.type);
-        console.log(e);
+              $.notify(response.data.message, response.data.type);
+            });
+        } catch (e) {
+          $.notify(response.data.message, response.data.type);
+          console.log(e);
+        }
+      }else{
+        $.notify('Please Select Items', 'error');
       }
+      
     },
 
     calculateTotalQty: function (values) {

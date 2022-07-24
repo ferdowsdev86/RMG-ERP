@@ -481,26 +481,27 @@ export default {
       }
     },
     save() {
-      try {
-        axios
-          .post("/commercial/import/ud/amendment", this.fields)
+      if(this.fields.items.length > 0){
+          try {
+          axios
+            .post("/commercial/import/ud/amendment", this.fields)
 
-          .then((response) => {
-            // console.log(response.data);
-            if (response.data.type === "success") {
-              
-              
-              setTimeout(this.piData = [], 1000);
-              setTimeout(console.log(this.piData), 3000);
-              this.amendMentData = response.data.updated_data;
-            }
+            .then((response) => {
+              if (response.data.type === "success") {
+                this.fields.items = [];
+                this.amendMentData = response.data.updated_data;
+              }
 
-            $.notify(response.data.message, response.data.type);
-          });
-      } catch (e) {
-        $.notify(response.data.message, response.data.type);
-        console.log(e);
+              $.notify(response.data.message, response.data.type);
+            });
+        } catch (e) {
+          $.notify(response.data.message, response.data.type);
+          console.log(e);
+        }
+      }else{
+        $.notify('Please Select Items', 'error');
       }
+      
     },
 
     calculateTotalQty: function (values) {

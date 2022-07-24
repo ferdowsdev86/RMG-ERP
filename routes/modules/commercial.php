@@ -14,6 +14,12 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::get('data', 'Commercial\Reports\ReportBuilderController@report_data');
 			Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
 		});
+
+		Route::get('/task', function () {
+			return view('report');
+		 });
+
+
 	});
 
 	#--------- Import ------------------ #

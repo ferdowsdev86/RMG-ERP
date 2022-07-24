@@ -264,7 +264,7 @@
                                                                 <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="number" class="form-control"
+                                                                        <input type="text" class="form-control"
                                                                             id="branch_code" v-model="branch.branch_code"
                                                                             placeholder="Branch Code" autocomplete="off" />
                                                                         <label for="branch_code">Branch Code</label>
@@ -275,7 +275,7 @@
 															  <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="number" class="form-control"
+                                                                        <input type="text" class="form-control"
                                                                             id="routing_no" v-model="branch.routing_no"
                                                                             placeholder="Routing No" autocomplete="off" />
                                                                         <label for="routing_no">Routing No</label>
@@ -556,7 +556,7 @@
                                                                 <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="number" class="form-control"
+                                                                        <input type="text" class="form-control"
                                                                             id="branch_code" v-model="branch.branch_code"
                                                                             placeholder="Branch Code" autocomplete="off" />
                                                                         <label for="branch_code">Branch Code</label>
@@ -567,7 +567,7 @@
 															  <div class="col-4 p-1">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="number" class="form-control"
+                                                                        <input type="text" class="form-control"
                                                                             id="routing_no" v-model="branch.routing_no"
                                                                             placeholder="Routing No" autocomplete="off" />
                                                                         <label for="routing_no">Routing No</label>

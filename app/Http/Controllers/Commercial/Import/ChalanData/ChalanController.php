@@ -236,7 +236,7 @@ class ChalanController extends Controller
                 "cmpde.cm_btb_id",
                 "ms.sup_name"
             )
-            ->leftJoin("cm_bank AS cb", "cb.id", "=",  "cmpde.cm_bank_id")
+            ->leftJoin("bank AS cb", "cb.id", "=",  "cmpde.cm_bank_id")
             ->leftJoin("cm_file As cf", "cf.id","=","cmpde.cm_file_id")
             ->leftJoin("hr_unit As hu", "hu.hr_unit_id","=", "cmpde.hr_unit")
             ->leftJoin("mr_supplier As ms","ms.sup_id","=","cmpde.mr_supplier_sup_id")

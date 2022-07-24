@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Commercial\Xinnah\Import;
+namespace App\Http\Controllers\Commercial\SeasOrPort\Import;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessLogFile;
@@ -34,8 +34,8 @@ class PassBookVolumeNumberController extends Controller
   	} catch (\Exception $e) {
     	return 'error';
   	}
-  	
-    
+
+
   }
   public function fileWiseLcNo($fileId)
   {
@@ -58,7 +58,7 @@ class PassBookVolumeNumberController extends Controller
     } catch (\Exception $e) {
       return 'error';
     }
-    
+
   }
   public function saveData(Request $request)
   {
@@ -93,10 +93,10 @@ class PassBookVolumeNumberController extends Controller
     $data = Passbook::getListOfPassbookVolume();
     return DataTables::of($data)->addIndexColumn()
     ->addColumn('action', function($data){
-     $action_buttons= "<div class=\"btn-group\">  
+     $action_buttons= "<div class=\"btn-group\">
             <a onclick=\"editData($data->id, $data->page_no, $data->volume_no)\" class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\" style=\"height:25px; width:26px;\">
                 <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-            </a> 
+            </a>
             <a onclick=\"deleteData($data->id)\" class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"Delete\" style=\"height:25px; width:26px;\">
                 <i class=\"ace-icon fa fa-trash bigger-120\"></i>
             </a> ";
@@ -111,7 +111,7 @@ class PassBookVolumeNumberController extends Controller
   {
     $input = $request->all();
     $getPassbook = Passbook::findOrFail($input['id']);
-    
+
     try {
       if($input['action_type'] == 'edit'){
         Passbook::updatePassbookInfo($getPassbook->id, $input);
@@ -120,7 +120,7 @@ class PassBookVolumeNumberController extends Controller
         $getPassbook->delete();
         $msg = 'Successfull passbook volume deleted data';
       }
-      
+
       $this->logFileWrite($msg, $getPassbook->id);
 
       return redirect()->back()->with('success', $msg);

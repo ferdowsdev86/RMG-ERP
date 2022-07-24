@@ -21,7 +21,7 @@
                     </li>
                     <li class="active">Consignment on High Seas</li>
                     <li class="top-nav-btn">
-                        <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="Consignment Data List" data-original-title="Consignment Data List" href="{{ url('commercial/import/local_chalan/list') }}">
+                        <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="Consignment Data List" data-original-title="High Seas/Port List" href="{{ url('comm/import/import-data-update/consignment/list') }}">
                             <i class="las la-list"></i>
                         </a>
                     </li>

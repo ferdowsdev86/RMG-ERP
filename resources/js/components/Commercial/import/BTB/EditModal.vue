@@ -56,12 +56,12 @@
                                                             <small v-if="errors.mr_supplier_id" class="text-danger">{{ errors.mr_supplier_id[0] }}</small>
                                                         </div>
                                                         <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" readonly />
+                                                            <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" />
                                                             <label for="lc_number" >L/C number</label>
                                                             <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
                                                         </div>
                                                         <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <input type="text" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" readonly />
+                                                            <input type="date" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
                                                             <label for="lc_date" >L/C Date</label>
                                                             <small v-if="errors.lc_date" class="text-danger">{{ errors.lc_date[0] }}</small>
                                                         </div>

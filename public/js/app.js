@@ -20024,12 +20024,15 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "CreateUD",
+  name: "UdAmend",
   data: function data() {
     return {
       fields: {
         file_id: "",
+        file_no: "",
         ud_id: "",
         ud_no: "",
         remarks: "",
@@ -20042,33 +20045,41 @@ __webpack_require__.r(__webpack_exports__);
       },
       checkedItems: [],
       piData: [],
+      amendMentData: [],
       files: [],
       saveButton: false
     };
   },
   props: ["data"],
-  mounted: function mounted() {},
+  mounted: function mounted() {
+    var _this = this;
+
+    this.fields.file_no = this.files.filter(function (file) {
+      return file.id === parseInt(_this.fields.file_id);
+    })[0].file_no;
+  },
   created: function created() {
     this.fields.ud_no = this.data.ud.ud_no;
     this.fields.file_id = this.data.ud.cm_file_id;
     this.fields.remarks = this.data.ud.remarks;
     this.fields.ud_date = this.data.ud.ud_date;
-    this.fields.ud_id = this.data.ud.id; // this.fields.ud_amend_id = this.data.ud.id;
-
+    this.fields.ud_id = this.data.ud.id;
+    this.fields.ud_amend_id = this.data.amend_0_id.id;
     this.files = this.data.file_no;
+    this.amendMentData = this.data;
     console.log(this.data);
   },
   computed: {},
   methods: {
     searchItem: function searchItem() {
-      var _this = this;
+      var _this2 = this;
 
       this.saveButton = false;
       axios.get("/commercial/import/ud/get_pi_info/".concat(this.fields.file_id)).then(function (response) {
-        _this.piData = response.data; // console.log(this.piData);
+        _this2.piData = response.data; // console.log(this.piData);
       })["catch"](function (error) {
         console.log(error);
-        _this.errors = true;
+        _this2.errors = true;
       });
       $("#piItemInfoModal").modal("show");
     },
@@ -20079,22 +20090,19 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     save: function save() {
-      var _this2 = this;
+      var _this3 = this;
 
       try {
         axios.post("/commercial/import/ud/amendment", this.fields).then(function (response) {
           console.log(response.data);
 
           if (response.data.type === "success") {
-            _this2.fields = {
-              file_id: "",
-              ud_no: "",
-              checkedItems: []
-            };
-            _this2.piData = [];
+            _this3.piData = [];
+            _this3.amendMentData = response.data.updated_data;
+            console.log(_this3.piData);
           }
 
-          location.reload;
+          window.location.reload;
           $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
@@ -20103,9 +20111,16 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     calculateTotalQty: function calculateTotalQty(values) {
-      var pi_qty = values.reduce(function (acc, val) {
-        return acc + parseInt(val.total_pi_qty);
-      }, 0);
+      var pi_qty = 0;
+
+      if (typeof values !== "undefined") {
+        pi_qty = values.reduce(function (acc, val) {
+          return acc + parseInt(val.total_pi_qty);
+        }, 0);
+      } else {
+        pi_qty = parseInt(0);
+      }
+
       this.fields.ud_amend_qty = pi_qty;
       return pi_qty;
     },
@@ -20116,12 +20131,12 @@ __webpack_require__.r(__webpack_exports__);
       return amend_qty;
     },
     setAmendId: function setAmendId(item) {
-      var _this3 = this;
+      var _this4 = this;
 
       setInterval(function () {
-        _this3.fields.ud_amend_id = item.id;
-        _this3.fields.ud_amend_no = item.amend_no;
-      }, 500);
+        _this4.fields.ud_amend_id = item.id;
+        _this4.fields.ud_amend_no = item.amend_no;
+      }, 1500);
     }
   }
 });
@@ -164198,27 +164213,39 @@ var render = function () {
               "div",
               { staticClass: "form-group has-required has-float-label" },
               [
-                _c("v-select", {
+                _c("input", {
+                  directives: [
+                    {
+                      name: "model",
+                      rawName: "v-model",
+                      value: _vm.fields.file_no,
+                      expression: "fields.file_no",
+                    },
+                  ],
+                  staticClass: "form-control",
                   attrs: {
-                    options: _vm.files,
-                    label: "file_no",
-                    reduce: function (files) {
-                      return files.file_no
-                    },
-                    placeholder: "Select File",
+                    type: "text",
+                    id: "file_no",
+                    placeholder: "Enter File No",
+                    autocomplete: "off",
+                    required: "",
+                    readonly: "",
                   },
-                  model: {
-                    value: _vm.fields.file_id,
-                    callback: function ($$v) {
-                      _vm.$set(_vm.fields, "file_id", $$v)
+                  domProps: { value: _vm.fields.file_no },
+                  on: {
+                    input: function ($event) {
+                      if ($event.target.composing) {
+                        return
+                      }
+                      _vm.$set(_vm.fields, "file_no", $event.target.value)
                     },
-                    expression: "fields.file_id",
                   },
                 }),
                 _vm._v(" "),
-                _c("label", { attrs: { for: "file" } }, [_vm._v(" File ")]),
-              ],
-              1
+                _c("label", { attrs: { for: "file_no" } }, [
+                  _vm._v(" File NO "),
+                ]),
+              ]
             ),
             _vm._v(" "),
             _c(
@@ -164487,7 +164514,7 @@ var render = function () {
                   staticClass: "nav nav-pills mb-2 mt-2",
                   attrs: { id: "pills-tab", role: "tablist" },
                 },
-                _vm._l(_vm.data.amend, function (item, k) {
+                _vm._l(_vm.amendMentData.amend, function (item, k) {
                   return _c("li", { staticClass: "nav-item" }, [
                     _c(
                       "a",
@@ -164530,7 +164557,7 @@ var render = function () {
                 _c(
                   "div",
                   { staticClass: "tab-content no-border" },
-                  _vm._l(_vm.data.amendData, function (pi, key) {
+                  _vm._l(_vm.amendMentData.amendData, function (pi, key) {
                     return _c(
                       "div",
                       {

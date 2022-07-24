@@ -34,15 +34,17 @@
           </div>
           <div class="col-4">
             <div class="form-group has-required has-float-label">
-              <v-select
-                v-model="fields.file_id"
-                :options="files"
-                label="file_no"
-                :reduce="(files) => files.file_no"
-                placeholder="Select File"
-              >
-              </v-select>
-              <label for="file"> File </label>
+              <input
+                type="text"
+                id="file_no"
+                placeholder="Enter File No"
+                class="form-control"
+                v-model="fields.file_no"
+                autocomplete="off"
+                required
+                readonly
+              />
+              <label for="file_no"> File NO </label>
             </div>
             <div class="form-group has-required has-float-label">
               <input
@@ -184,9 +186,9 @@
           <div class="col form-horizontal">
             <div class="p-3">
               <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
-                <li v-for="(item, k) in data.amend" class="nav-item">
+                <li v-for="(item, k) in amendMentData.amend" class="nav-item">
                   <a
-                    data-toggle="tab"                    
+                    data-toggle="tab"
                     class="amend-active-tav nav-link"
                     role="tab"
                     @click="setAmendId(item)"
@@ -205,7 +207,7 @@
               <div class="tabbable">
                 <div class="tab-content no-border">
                   <div
-                    v-for="(pi, key) in data.amendData"
+                    v-for="(pi, key) in amendMentData.amendData"
                     :id="'tab_' + pi.amend_no"
                     class="tab-pane"
                     :class="[pi.amend_no == 0 ? ' in active' : '']"
@@ -414,11 +416,12 @@
 
 <script>
 export default {
-  name: "CreateUD",
+  name: "UdAmend",
   data() {
     return {
       fields: {
         file_id: "",
+        file_no: "",
         ud_id: "",
         ud_no: "",
         remarks: "",
@@ -431,21 +434,27 @@ export default {
       },
       checkedItems: [],
       piData: [],
+      amendMentData: [],
       files: [],
       saveButton: false,
     };
   },
   props: ["data"],
-  mounted() {},
+  mounted() {
+    this.fields.file_no = this.files.filter((file) => {
+      return file.id === parseInt(this.fields.file_id);
+    })[0].file_no;
+  },
   created() {
     this.fields.ud_no = this.data.ud.ud_no;
     this.fields.file_id = this.data.ud.cm_file_id;
     this.fields.remarks = this.data.ud.remarks;
     this.fields.ud_date = this.data.ud.ud_date;
     this.fields.ud_id = this.data.ud.id;
-    // this.fields.ud_amend_id = this.data.ud.id;
+    this.fields.ud_amend_id = this.data.amend_0_id.id;
     this.files = this.data.file_no;
-    console.log(this.data)
+    this.amendMentData = this.data;
+    console.log(this.data);
   },
   computed: {},
 
@@ -479,15 +488,13 @@ export default {
           .then((response) => {
             console.log(response.data);
             if (response.data.type === "success") {
-              this.fields = {
-                file_id: "",
-                ud_no: "",
-                checkedItems: [],
-              };
+              
               this.piData = [];
+              this.amendMentData = response.data.updated_data;
+              console.log(this.piData);
             }
 
-            location.reload;
+            window.location.reload;
             $.notify(response.data.message, response.data.type);
           });
       } catch (e) {
@@ -495,10 +502,17 @@ export default {
         console.log(e);
       }
     },
+
     calculateTotalQty: function (values) {
-      var pi_qty = values.reduce((acc, val) => {
-        return acc + parseInt(val.total_pi_qty);
-      }, 0);
+      var pi_qty = 0;
+      if (typeof values !== "undefined") {
+        pi_qty = values.reduce((acc, val) => {
+          return acc + parseInt(val.total_pi_qty);
+        }, 0);
+      } else {
+        pi_qty = parseInt(0);
+      }
+
       this.fields.ud_amend_qty = pi_qty;
       return pi_qty;
     },
@@ -510,12 +524,10 @@ export default {
       return amend_qty;
     },
     setAmendId(item) {
-      
-        setInterval(() => {
+      setInterval(() => {
         this.fields.ud_amend_id = item.id;
         this.fields.ud_amend_no = item.amend_no;
-      }, 500)
-
+      }, 1500);
     },
   },
 };

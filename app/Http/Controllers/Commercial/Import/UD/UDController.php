@@ -176,12 +176,16 @@ class UDController extends Controller
         return response()->json($pi_data);
     }
 
-    public function amendmentForm($id)
+    public function amendmentData($id)
     {
         $data['file_no'] = CmFile::get();
         $data['ud'] = UdMaster::where('id', $id)->first();
         $data['amend'] = UdAmend::where('ud_master_id', $id)
             ->get()->keyBy('id');
+        $data['amend_0_id'] = UdAmend::select('id')
+        ->where('ud_master_id', $id)
+        ->where('amend_no',0)
+        ->first();
         $data['total_qty'] = collect($data['amend'])->sum('amend_qty');
 
         $ud_child = DB::table('mbmcomm.ud_child AS uc')
@@ -206,12 +210,19 @@ class UDController extends Controller
             return $q;
         });
 
+        return $data;
+    }
+
+    public function amendmentForm($id)
+    {
+        $data = $this->amendmentData($id);
         return view('commercial.import.ud.amend', compact('data'));
     }
 
+    
+
     public function amendmentStore(Request $request)
     {
-        // dd($request->all());
         $validator = Validator::make($request->all(), [
             'file_id' => 'required',
         ]);
@@ -303,7 +314,7 @@ class UDController extends Controller
                     $data['type'] = 'success';
                     $data['message'] = 'Ud Amendment Updated';
                 }
-
+                $data['updated_data'] = $this->amendmentData($request->ud_id);
                 DB::commit();
                 return response($data);
 

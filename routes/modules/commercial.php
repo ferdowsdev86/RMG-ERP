@@ -34,6 +34,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('edit/{id}', 'BTBController@edit');
 		Route::delete('delete/{id}', 'BTBController@destroy');
 		Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
+		Route::get('update-supplier-code', 'BTBController@update_supplier_code');
 	});
 
 

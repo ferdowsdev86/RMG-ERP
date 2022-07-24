@@ -156,19 +156,8 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li>
-                <li>
-                    <ul>
-                        <li>
-                            <a href="#billOfEntry" class="iq-waves-effect collapsed" data-toggle="collapse"
-                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Bill Of Entry</span><i
-                                    class="las la-angle-right iq-arrow-right"></i></a>
-                            <ul id="billOfEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="{{ url('/commercial/import/billofentry') }}"><i class="las la-folder-plus"></i>Add Bill Of Entry</a></li>
-                                <li><a href="{{ url('commercial/import/billofentry_list') }}"><i class="las la-folder-plus"></i>Bill Of Entry List</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
+                <li><a href="{{ url('comm/import/bill-of-entry') }}"><i class="las la-folder-plus"></i>Bill Of Entry</a></li>
+
                 <li><a href="{{ url('comm/import/pass-book-and-volume-number') }}"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li>
                 <li>
                     <ul>

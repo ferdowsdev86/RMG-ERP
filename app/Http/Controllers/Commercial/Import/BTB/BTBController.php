@@ -15,6 +15,8 @@ class BTBController extends Controller
 {
     public function index()
     {
+
+        // dd(DB::connection('oracle')->table('btb_master')->take(5)->get(),DB::connection('oracle')->table('btb_child')->take(5)->get());
         $data['btb_master'] = collect(DB::table('mbmcomm.btb_master as btb')
         ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
         'l.lc_type_name','fd.name as from_date_name',
@@ -57,6 +59,32 @@ class BTBController extends Controller
             ->all());
             if($btb_master)
             {
+                $file_no = DB::table('cm_file')->where('id',$request->file_id)->value('file_no');
+                $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_id)->value('sup_code');
+                $bank = DB::table('bank')->where('id',$request->bank_id)->value('short_code');
+
+                // $oracle_btb_master = DB::connection('oracle')->table('btb_master')->insert([
+                //     'bangladesh_bank_reference_no'=> $request->bbk_reference_no,
+                //     'bank'=> $bank,
+                //     'closedt'=> $request->close_date,
+                //     'cxlamnt'=> $request->cancel_amount,
+                //     'cxldt'=> $request->cancel_date,
+                //     'fno'=> $file_no,
+                //     'fol'=> $request->lc_status,
+                //     'ilc_dt'=> $request->lc_date,
+                //     'ilc_nbr'=> $request->lc_number,
+                //     'inputdt'=> date('Y-m-d'),
+                //     'interest'=> $request->interest_type == 1 ? 'With Interest' : 'Without Interest',
+                //     'item'=> rtrim(implode(',',collect($request->item_id)->all()),','),
+                //     'lc_type'=> DB::table('mbmcomm.setup_lc_type')->where('id',$request->lc_type_id)->value('lc_type_name'),
+                //     'mixed_period'=> $request->supplier_period,
+                //     'nego_accp'=> DB::table('mbmcomm.setup_btb_from_date')->where('id',$request->from_date_id)->value('name'),
+                //     'pay_trm'=> $request->lc_currency,
+                //     'period'=> $request->lc_period,
+                //     'revised_value'=> '',
+                //     'rmks'=> $request->remarks,
+                //     'supplier'=> $supplier,
+                // ]);
                 if($request->has('btb_child'))
                 {
                     foreach ($request->btb_child as $key => $value) {
@@ -74,6 +102,37 @@ class BTBController extends Controller
                         {
                             BTBChildPI::insert($btb_child_pi);
                         }
+
+                        // DB::connection('oracle')->table('btb_child')->insert([
+                        //     "fno"=> $file_no
+                        //     "bnk"=> $bank
+                        //     "ilc_nbr"=> "066406010049"
+                        //     "ilc_dt"=> "2006-02-09 00:00:00"
+                        //     "amend_no"=> "0"
+                        //     "amnd_dt"=> "2006-02-09 00:00:00"
+                        //     "amount"=> "134000"
+                        //     "lsdt"=> "2006-05-03 00:00:00"
+                        //     "expdt"=> "2006-05-24 00:00:00"
+                        //     "item"=> "MCH"
+                        //     "mcn_no"=> "2144"
+                        //     "mcn_dt"=> "2004-10-20 00:00:00"
+                        //     "lca_no"=> "123090"
+                        //     "userid"=> "JANNAT"
+                        //     "inputdt"=> "2006-04-28 00:00:00"
+                        //     "inc_dec"=> "N"
+                        //     "supplier"=> $supplier
+                        //     "cur_lc_amt"=> "134000"
+                        //     "currency"=> "USD"
+                        //     "lc_open_charge"=> null
+                        //     "stamp_charge"=> null
+                        //     "credit_report_charge"=> null
+                        //     "vat_on_credit_report_charge"=> null
+                        //     "lc_clause_charge"=> null
+                        //     "dc_amendment_charge"=> null
+                        //     "minimum_charge"=> null
+                        //     "exchange_rate"=> "0"
+                        //     "credit_report"=> "NO"
+                        // ]);
                     }
                     // if(count($btb_child) > 0)
                     // {
@@ -407,6 +466,29 @@ class BTBController extends Controller
             $pi->current_date  = date('Y-m-d');
         }
         return response()->json($pi);
+    }
+
+    public function update_supplier_code()
+    {
+        try {
+            $oracle_suppliers = DB::connection('oracle')->table('comp_lb')
+            ->select('cod',DB::raw("LOWER(name) as name"))->get();
+            if(!$oracle_suppliers->isEmpty())
+            {
+                $oracle_suppliers = collect($oracle_suppliers)->pluck('cod','name')->all();
+                foreach($oracle_suppliers as $name => $code)
+                {
+                    $supplier = \App\Models\Merch\Supplier::where(DB::raw("LOWER(sup_name)"),$name)->first();
+                    if($supplier){
+                        $supplier->update(['sup_code'=>$code]);
+                    }
+                }
+            }
+            return true;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+        
     }
     
 }

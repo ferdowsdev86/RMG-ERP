@@ -11214,20 +11214,22 @@ __webpack_require__.r(__webpack_exports__);
     save: function save() {
       var _this3 = this;
 
-      try {
-        axios.post("/commercial/import/ud/amendment", this.fields).then(function (response) {
-          // console.log(response.data);
-          if (response.data.type === "success") {
-            setTimeout(_this3.piData = [], 1000);
-            setTimeout(console.log(_this3.piData), 3000);
-            _this3.amendMentData = response.data.updated_data;
-          }
+      if (this.fields.items.length > 0) {
+        try {
+          axios.post("/commercial/import/ud/amendment", this.fields).then(function (response) {
+            if (response.data.type === "success") {
+              _this3.fields.items = [];
+              _this3.amendMentData = response.data.updated_data;
+            }
 
+            $.notify(response.data.message, response.data.type);
+          });
+        } catch (e) {
           $.notify(response.data.message, response.data.type);
-        });
-      } catch (e) {
-        $.notify(response.data.message, response.data.type);
-        console.log(e);
+          console.log(e);
+        }
+      } else {
+        $.notify('Please Select Items', 'error');
       }
     },
     calculateTotalQty: function calculateTotalQty(values) {

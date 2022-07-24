@@ -1067,16 +1067,16 @@ class StyleController extends Controller
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
                 <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\"><i class=\"las la-cog action-icon-group\"></i></a>";
-                $return .= "<div class=\"dropdown-menu\">";
+                $return .= "<div class=\"dropdown-menu text-center\">";
                 if (isset($styleOrder[$data->stl_id])) {
                     if (auth()->user()->hasRole('Super Admin')) {
-                        $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
+                        $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                     }
-                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
+                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
                     //View
 
                 } else {
-                    $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
+                    $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
                 if (!isset($styleOrder[$data->stl_id])) {
                     // BOM
@@ -1096,16 +1096,16 @@ class StyleController extends Controller
                 }
                 // process to order
                 if ($data->bom_status == 1 && $data->costing_status == 1) {
-                    $return .= '<a href="' . url('merch/orders/create?stl_id=' . $data->stl_id) . '" class="dropdown-item btn btn-sm" data-toggle="tooltip" title="Process To Order"><i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i></a>';
+                    $return .= '<a href="' . url('merch/orders/create?stl_id=' . $data->stl_id) . '" class="dropdown-item btn-dropdown-icon btn btn-sm" data-toggle="tooltip" title="Process To Order"><i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i></a>';
                 }
 
                 
-                $return .= '<a href="' . url('merch/style-costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="Style Details Costing">
+                $return .= '<a href="' . url('merch/style-costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm btn-dropdown-icon text-white " data-toggle="tooltip" title="Style Details Costing">
                     <i class="las la-dollar-sign icon-action"></i>
                 </a>';
                 //Bom
-                $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="BOM Generate"><i class="las la-file-invoice icon-action"></i></a>';
-                $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style"><i class="las la-eye icon-action"></i></a>';
+                $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn-dropdown-icon btn btn-sm text-white" data-toggle="tooltip" title="BOM Generate"><i class="las la-file-invoice icon-action"></i></a>';
+                $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn-dropdown-icon btn btn-sm text-white " data-toggle="tooltip" title="View Style"><i class="las la-eye icon-action"></i></a>';
         
                 $return .= "</div></div></center>";
 

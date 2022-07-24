@@ -100,23 +100,16 @@
                                         ></a>
                                         <a
                                             type="button"
-                                            class="btn btn-xs btn-primary text-white"
+                                            class="btn btn-xs  text-white"
+                                            :class="(item.vsl_berth)?'btn-primary':'btn-secondary'"
                                             data-toggle="tooltip"
                                             data-placement="top"
-                                            title="Consignment on Port"
-                                            :href="`/comm/import/import-data-update/consignment/port/${item.id}`"
+                                            :title="(item.vsl_berth)?'Consignment on Port':'Insert vsl berth first'"
+                                            :href="(item.vsl_berth)?`/comm/import/import-data-update/consignment/port/${item.id}`:'#'"
                                             ><i
                                                 class="ace-icon fa fa-pencil bigger-120"
                                             ></i
                                         ></a>
-                                        <!-- <a
-                                            type="button"
-                                            class="btn btn-xs btn-info text-white"
-                                            :href="`view/${item.id}`"
-                                            ><i
-                                                class="ace-icon fa fa-eye bigger-120"
-                                            ></i
-                                        ></a> -->
                                     </template>
                                 </v-data-table>
                             </div>

@@ -16465,7 +16465,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BankAcceptanceEntry",
   components: {},
@@ -16479,9 +16478,10 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: '',
       viewModal: false,
       editModal: false,
-      fields: {},
+      fields: {
+        id: ''
+      },
       yes_no: ['Yes', 'No'],
-      bankList: [],
       lcList: [],
       billEntryList: [],
       errors: {}
@@ -16620,8 +16620,8 @@ __webpack_require__.r(__webpack_exports__);
 
       if (search.length) {
         loading(true);
-        axios.get("/commercial/import/btb/file_list/".concat(search)).then(function (response) {
-          _this5.files = response.data;
+        axios.get("/commercial/import/search-bank/".concat(search)).then(function (response) {
+          _this5.bankList = response.data;
         })["catch"](function (error) {
           console.log(error);
           _this5.errors = true;
@@ -16635,8 +16635,8 @@ __webpack_require__.r(__webpack_exports__);
 
       if (search.length) {
         loading(true);
-        axios.get("/commercial/import/btb/file_list/".concat(search)).then(function (response) {
-          _this6.files = response.data;
+        axios.get("/commercial/import/search-lc-number?search=".concat(search)).then(function (response) {
+          _this6.lcList = response.data;
         })["catch"](function (error) {
           console.log(error);
           _this6.errors = true;
@@ -16645,24 +16645,7 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    getBillEntryList: function getBillEntryList() {
-      var _this7 = this;
-
-      axios.get("/commercial/import/btb/file_information/".concat(this.fields.file_id)).then(function (response) {
-        if (response.data.bank_id) {
-          _this7.selectdFileData = response.data;
-          _this7.fields.bank_id = response.data.bank_id;
-          _this7.fields.bank = response.data.bank_name;
-          _this7.suppliers = response.data.supplier_list;
-          _this7.supplier_dialog = true;
-        } else {
-          $.notify('No Data Found', 'error');
-        }
-      })["catch"](function (error) {
-        console.log(error);
-        _this7.errors = true;
-      });
-    }
+    getBillEntryList: function getBillEntryList() {}
   }
 });
 
@@ -162700,63 +162683,6 @@ var render = function () {
                                         _c("v-select", {
                                           attrs: {
                                             filterable: false,
-                                            options: _vm.bankList,
-                                            label: "bank_name",
-                                            reduce: function (bank) {
-                                              return bank.id
-                                            },
-                                            id: "bank_id",
-                                            placeholder:
-                                              "type to search bank ...",
-                                          },
-                                          on: {
-                                            input: _vm.resetForm,
-                                            search: _vm.onSearchBank,
-                                          },
-                                          model: {
-                                            value: _vm.fields.bank_id,
-                                            callback: function ($$v) {
-                                              _vm.$set(
-                                                _vm.fields,
-                                                "bank_id",
-                                                $$v
-                                              )
-                                            },
-                                            expression: "fields.bank_id",
-                                          },
-                                        }),
-                                        _vm._v(" "),
-                                        _c(
-                                          "label",
-                                          { attrs: { for: "bank_id" } },
-                                          [_vm._v("Bank")]
-                                        ),
-                                        _vm._v(" "),
-                                        _vm.errors.bank_id
-                                          ? _c(
-                                              "small",
-                                              { staticClass: "text-danger" },
-                                              [
-                                                _vm._v(
-                                                  _vm._s(_vm.errors.bank_id[0])
-                                                ),
-                                              ]
-                                            )
-                                          : _vm._e(),
-                                      ],
-                                      1
-                                    ),
-                                    _vm._v(" "),
-                                    _c(
-                                      "div",
-                                      {
-                                        staticClass:
-                                          "form-group col-md-4 col-sm-4 has-required has-float-label",
-                                      },
-                                      [
-                                        _c("v-select", {
-                                          attrs: {
-                                            filterable: false,
                                             options: _vm.lcList,
                                             label: "lc_number",
                                             reduce: function (lc) {
@@ -162802,6 +162728,46 @@ var render = function () {
                                           : _vm._e(),
                                       ],
                                       1
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "form-group col-md-4 col-sm-4 has-required has-float-label",
+                                      },
+                                      [
+                                        _c("input", {
+                                          directives: [
+                                            {
+                                              name: "model",
+                                              rawName: "v-model",
+                                              value: _vm.fields.bank,
+                                              expression: "fields.bank",
+                                            },
+                                          ],
+                                          attrs: { type: "text", readonly: "" },
+                                          domProps: { value: _vm.fields.bank },
+                                          on: {
+                                            input: function ($event) {
+                                              if ($event.target.composing) {
+                                                return
+                                              }
+                                              _vm.$set(
+                                                _vm.fields,
+                                                "bank",
+                                                $event.target.value
+                                              )
+                                            },
+                                          },
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "label",
+                                          { attrs: { for: "bank_id" } },
+                                          [_vm._v("Bank")]
+                                        ),
+                                      ]
                                     ),
                                   ]),
                                 ]
@@ -162878,7 +162844,9 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          { attrs: { for: "lc_open_charge" } },
+                                          {
+                                            attrs: { for: "bill_ex_rec_date" },
+                                          },
                                           [_vm._v("Bill Ex. Rec. Date")]
                                         ),
                                         _vm._v(" "),
@@ -162887,20 +162855,21 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value: _vm.fields.lc_open_charge,
+                                              value:
+                                                _vm.fields.bill_ex_rec_date,
                                               expression:
-                                                "fields.lc_open_charge",
+                                                "fields.bill_ex_rec_date",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "lc_open_charge",
+                                            id: "bill_ex_rec_date",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value: _vm.fields.lc_open_charge,
+                                            value: _vm.fields.bill_ex_rec_date,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -162909,21 +162878,22 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "lc_open_charge",
+                                                "bill_ex_rec_date",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.lc_open_charge
+                                        _vm.errors.bill_ex_rec_date
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
                                                   _vm._s(
-                                                    _vm.errors.lc_open_charge[0]
+                                                    _vm.errors
+                                                      .bill_ex_rec_date[0]
                                                   )
                                                 ),
                                               ]
@@ -162941,7 +162911,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          { attrs: { for: "stamp_charge" } },
+                                          { attrs: { for: "discre_date" } },
                                           [_vm._v("Discre. Date")]
                                         ),
                                         _vm._v(" "),
@@ -162950,19 +162920,19 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value: _vm.fields.stamp_charge,
-                                              expression: "fields.stamp_charge",
+                                              value: _vm.fields.discre_date,
+                                              expression: "fields.discre_date",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "stamp_charge",
+                                            id: "discre_date",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value: _vm.fields.stamp_charge,
+                                            value: _vm.fields.discre_date,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -162971,21 +162941,21 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "stamp_charge",
+                                                "discre_date",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.stamp_charge
+                                        _vm.errors.discre_date
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
                                                   _vm._s(
-                                                    _vm.errors.stamp_charge[0]
+                                                    _vm.errors.discre_date[0]
                                                   )
                                                 ),
                                               ]
@@ -163003,11 +162973,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          {
-                                            attrs: {
-                                              for: "credit_report_charge",
-                                            },
-                                          },
+                                          { attrs: { for: "discre_acp_date" } },
                                           [_vm._v("Discre. Acpt. Date")]
                                         ),
                                         _vm._v(" "),
@@ -163016,22 +162982,20 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value:
-                                                _vm.fields.credit_report_charge,
+                                              value: _vm.fields.discre_acp_date,
                                               expression:
-                                                "fields.credit_report_charge",
+                                                "fields.discre_acp_date",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "credit_report_charge",
+                                            id: "discre_acp_date",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields.credit_report_charge,
+                                            value: _vm.fields.discre_acp_date,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163040,14 +163004,14 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "credit_report_charge",
+                                                "discre_acp_date",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.credit_report_charge
+                                        _vm.errors.discre_acp_date
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
@@ -163055,7 +163019,7 @@ var render = function () {
                                                 _vm._v(
                                                   _vm._s(
                                                     _vm.errors
-                                                      .credit_report_charge[0]
+                                                      .discre_acp_date[0]
                                                   )
                                                 ),
                                               ]
@@ -163073,11 +163037,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
-                                          },
+                                          { attrs: { for: "acceptance_date" } },
                                           [_vm._v("Acceptance Date")]
                                         ),
                                         _vm._v(" "),
@@ -163086,24 +163046,20 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value:
-                                                _vm.fields
-                                                  .vat_on_credit_report_charge,
+                                              value: _vm.fields.acceptance_date,
                                               expression:
-                                                "fields.vat_on_credit_report_charge",
+                                                "fields.acceptance_date",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "vat_on_credit_report_charge",
+                                            id: "acceptance_date",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields
-                                                .vat_on_credit_report_charge,
+                                            value: _vm.fields.acceptance_date,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163112,14 +163068,14 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "vat_on_credit_report_charge",
+                                                "acceptance_date",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.acceptance_date
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
@@ -163127,7 +163083,7 @@ var render = function () {
                                                 _vm._v(
                                                   _vm._s(
                                                     _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                      .acceptance_date[0]
                                                   )
                                                 ),
                                               ]
@@ -163145,7 +163101,9 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          { attrs: { for: "lc_open_charge" } },
+                                          {
+                                            attrs: { for: "negotiation_date" },
+                                          },
                                           [_vm._v("Negotitation Date")]
                                         ),
                                         _vm._v(" "),
@@ -163154,20 +163112,21 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value: _vm.fields.lc_open_charge,
+                                              value:
+                                                _vm.fields.negotiation_date,
                                               expression:
-                                                "fields.lc_open_charge",
+                                                "fields.negotiation_date",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "lc_open_charge",
+                                            id: "negotiation_date",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value: _vm.fields.lc_open_charge,
+                                            value: _vm.fields.negotiation_date,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163176,21 +163135,22 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "lc_open_charge",
+                                                "negotiation_date",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.lc_open_charge
+                                        _vm.errors.negotiation_date
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
                                                   _vm._s(
-                                                    _vm.errors.lc_open_charge[0]
+                                                    _vm.errors
+                                                      .negotiation_date[0]
                                                   )
                                                 ),
                                               ]
@@ -163208,7 +163168,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          { attrs: { for: "stamp_charge" } },
+                                          { attrs: { for: "days" } },
                                           [_vm._v("Days")]
                                         ),
                                         _vm._v(" "),
@@ -163217,20 +163177,18 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value: _vm.fields.stamp_charge,
-                                              expression: "fields.stamp_charge",
+                                              value: _vm.fields.days,
+                                              expression: "fields.days",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "stamp_charge",
+                                            id: "days",
                                             autocomplete: "off",
                                           },
-                                          domProps: {
-                                            value: _vm.fields.stamp_charge,
-                                          },
+                                          domProps: { value: _vm.fields.days },
                                           on: {
                                             input: function ($event) {
                                               if ($event.target.composing) {
@@ -163238,22 +163196,20 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "stamp_charge",
+                                                "days",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.stamp_charge
+                                        _vm.errors.days
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
-                                                  _vm._s(
-                                                    _vm.errors.stamp_charge[0]
-                                                  )
+                                                  _vm._s(_vm.errors.days[0])
                                                 ),
                                               ]
                                             )
@@ -163270,11 +163226,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          {
-                                            attrs: {
-                                              for: "credit_report_charge",
-                                            },
-                                          },
+                                          { attrs: { for: "due_date" } },
                                           [_vm._v("Due Date")]
                                         ),
                                         _vm._v(" "),
@@ -163283,22 +163235,19 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value:
-                                                _vm.fields.credit_report_charge,
-                                              expression:
-                                                "fields.credit_report_charge",
+                                              value: _vm.fields.due_date,
+                                              expression: "fields.due_date",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "credit_report_charge",
+                                            id: "due_date",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields.credit_report_charge,
+                                            value: _vm.fields.due_date,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163307,23 +163256,20 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "credit_report_charge",
+                                                "due_date",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.credit_report_charge
+                                        _vm.errors.due_date
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
-                                                  _vm._s(
-                                                    _vm.errors
-                                                      .credit_report_charge[0]
-                                                  )
+                                                  _vm._s(_vm.errors.due_date[0])
                                                 ),
                                               ]
                                             )
@@ -163340,11 +163286,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
-                                          },
+                                          { attrs: { for: "exchange_rate" } },
                                           [_vm._v("Exchange Rate")]
                                         ),
                                         _vm._v(" "),
@@ -163353,24 +163295,20 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value:
-                                                _vm.fields
-                                                  .vat_on_credit_report_charge,
+                                              value: _vm.fields.exchange_rate,
                                               expression:
-                                                "fields.vat_on_credit_report_charge",
+                                                "fields.exchange_rate",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "vat_on_credit_report_charge",
+                                            id: "exchange_rate",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields
-                                                .vat_on_credit_report_charge,
+                                            value: _vm.fields.exchange_rate,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163379,22 +163317,21 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "vat_on_credit_report_charge",
+                                                "exchange_rate",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.exchange_rate
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
                                                   _vm._s(
-                                                    _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                    _vm.errors.exchange_rate[0]
                                                   )
                                                 ),
                                               ]
@@ -163412,11 +163349,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
-                                          },
+                                          { attrs: { for: "bank_bill_no" } },
                                           [_vm._v("Bank Bill")]
                                         ),
                                         _vm._v(" "),
@@ -163425,24 +163358,19 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value:
-                                                _vm.fields
-                                                  .vat_on_credit_report_charge,
-                                              expression:
-                                                "fields.vat_on_credit_report_charge",
+                                              value: _vm.fields.bank_bill_no,
+                                              expression: "fields.bank_bill_no",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "vat_on_credit_report_charge",
+                                            id: "bank_bill_no",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields
-                                                .vat_on_credit_report_charge,
+                                            value: _vm.fields.bank_bill_no,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163451,22 +163379,21 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "vat_on_credit_report_charge",
+                                                "bank_bill_no",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.bank_bill_no
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
                                                   _vm._s(
-                                                    _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                    _vm.errors.bank_bill_no[0]
                                                   )
                                                 ),
                                               ]
@@ -163485,9 +163412,7 @@ var render = function () {
                                         _c(
                                           "label",
                                           {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
+                                            attrs: { for: "supplier_due_date" },
                                           },
                                           [_vm._v("Supplier Due Date")]
                                         ),
@@ -163498,23 +163423,20 @@ var render = function () {
                                               name: "model",
                                               rawName: "v-model",
                                               value:
-                                                _vm.fields
-                                                  .vat_on_credit_report_charge,
+                                                _vm.fields.supplier_due_date,
                                               expression:
-                                                "fields.vat_on_credit_report_charge",
+                                                "fields.supplier_due_date",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "vat_on_credit_report_charge",
+                                            id: "supplier_due_date",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields
-                                                .vat_on_credit_report_charge,
+                                            value: _vm.fields.supplier_due_date,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163523,14 +163445,14 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "vat_on_credit_report_charge",
+                                                "supplier_due_date",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.supplier_due_date
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
@@ -163538,7 +163460,7 @@ var render = function () {
                                                 _vm._v(
                                                   _vm._s(
                                                     _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                      .supplier_due_date[0]
                                                   )
                                                 ),
                                               ]
@@ -163556,11 +163478,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
-                                          },
+                                          { attrs: { for: "acceptance_comm" } },
                                           [_vm._v("Acceptance Comm")]
                                         ),
                                         _vm._v(" "),
@@ -163569,24 +163487,20 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value:
-                                                _vm.fields
-                                                  .vat_on_credit_report_charge,
+                                              value: _vm.fields.acceptance_comm,
                                               expression:
-                                                "fields.vat_on_credit_report_charge",
+                                                "fields.acceptance_comm",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "vat_on_credit_report_charge",
+                                            id: "acceptance_comm",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields
-                                                .vat_on_credit_report_charge,
+                                            value: _vm.fields.acceptance_comm,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163595,14 +163509,14 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "vat_on_credit_report_charge",
+                                                "acceptance_comm",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.acceptance_comm
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
@@ -163610,7 +163524,7 @@ var render = function () {
                                                 _vm._v(
                                                   _vm._s(
                                                     _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                      .acceptance_comm[0]
                                                   )
                                                 ),
                                               ]
@@ -163629,29 +163543,28 @@ var render = function () {
                                         _c("v-select", {
                                           attrs: { options: _vm.yes_no },
                                           model: {
-                                            value: _vm.fields.credit_report,
+                                            value: _vm.fields.bank_frd_receive,
                                             callback: function ($$v) {
                                               _vm.$set(
                                                 _vm.fields,
-                                                "credit_report",
+                                                "bank_frd_receive",
                                                 $$v
                                               )
                                             },
-                                            expression: "fields.credit_report",
+                                            expression:
+                                              "fields.bank_frd_receive",
                                           },
                                         }),
                                         _vm._v(" "),
                                         _c(
                                           "label",
                                           {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
+                                            attrs: { for: "bank_frd_receive" },
                                           },
                                           [_vm._v("Bank FRD Receive")]
                                         ),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.bank_frd_receive
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
@@ -163659,7 +163572,7 @@ var render = function () {
                                                 _vm._v(
                                                   _vm._s(
                                                     _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                      .bank_frd_receive[0]
                                                   )
                                                 ),
                                               ]
@@ -163679,15 +163592,17 @@ var render = function () {
                                         _c("v-select", {
                                           attrs: { options: _vm.yes_no },
                                           model: {
-                                            value: _vm.fields.credit_report,
+                                            value:
+                                              _vm.fields.libor_rate_present,
                                             callback: function ($$v) {
                                               _vm.$set(
                                                 _vm.fields,
-                                                "credit_report",
+                                                "libor_rate_present",
                                                 $$v
                                               )
                                             },
-                                            expression: "fields.credit_report",
+                                            expression:
+                                              "fields.libor_rate_present",
                                           },
                                         }),
                                         _vm._v(" "),
@@ -163695,13 +163610,13 @@ var render = function () {
                                           "label",
                                           {
                                             attrs: {
-                                              for: "vat_on_credit_report_charge",
+                                              for: "libor_rate_present",
                                             },
                                           },
                                           [_vm._v("Libor Rate Present")]
                                         ),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.libor_rate_present
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
@@ -163709,7 +163624,7 @@ var render = function () {
                                                 _vm._v(
                                                   _vm._s(
                                                     _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                      .libor_rate_present[0]
                                                   )
                                                 ),
                                               ]
@@ -163728,11 +163643,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
-                                          },
+                                          { attrs: { for: "libor_rate" } },
                                           [_vm._v("Libor Rate")]
                                         ),
                                         _vm._v(" "),
@@ -163741,24 +163652,19 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value:
-                                                _vm.fields
-                                                  .vat_on_credit_report_charge,
-                                              expression:
-                                                "fields.vat_on_credit_report_charge",
+                                              value: _vm.fields.libor_rate,
+                                              expression: "fields.libor_rate",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "vat_on_credit_report_charge",
+                                            id: "libor_rate",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields
-                                                .vat_on_credit_report_charge,
+                                            value: _vm.fields.libor_rate,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163767,22 +163673,21 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "vat_on_credit_report_charge",
+                                                "libor_rate",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.libor_rate
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
                                                   _vm._s(
-                                                    _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                    _vm.errors.libor_rate[0]
                                                   )
                                                 ),
                                               ]
@@ -163799,17 +163704,21 @@ var render = function () {
                                       },
                                       [
                                         _c("v-select", {
-                                          attrs: { options: _vm.yes_no },
+                                          attrs: {
+                                            options: _vm.bank_calculate,
+                                          },
                                           model: {
-                                            value: _vm.fields.credit_report,
+                                            value:
+                                              _vm.fields.due_date_provided_by,
                                             callback: function ($$v) {
                                               _vm.$set(
                                                 _vm.fields,
-                                                "credit_report",
+                                                "due_date_provided_by",
                                                 $$v
                                               )
                                             },
-                                            expression: "fields.credit_report",
+                                            expression:
+                                              "fields.due_date_provided_by",
                                           },
                                         }),
                                         _vm._v(" "),
@@ -163817,7 +163726,7 @@ var render = function () {
                                           "label",
                                           {
                                             attrs: {
-                                              for: "vat_on_credit_report_charge",
+                                              for: "due_date_provided_by",
                                             },
                                           },
                                           [
@@ -163827,7 +163736,7 @@ var render = function () {
                                           ]
                                         ),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.due_date_provided_by
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
@@ -163835,7 +163744,7 @@ var render = function () {
                                                 _vm._v(
                                                   _vm._s(
                                                     _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                      .due_date_provided_by[0]
                                                   )
                                                 ),
                                               ]
@@ -163854,11 +163763,7 @@ var render = function () {
                                       [
                                         _c(
                                           "label",
-                                          {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
-                                          },
+                                          { attrs: { for: "mix_period" } },
                                           [_vm._v("Mix Period")]
                                         ),
                                         _vm._v(" "),
@@ -163867,24 +163772,19 @@ var render = function () {
                                             {
                                               name: "model",
                                               rawName: "v-model",
-                                              value:
-                                                _vm.fields
-                                                  .vat_on_credit_report_charge,
-                                              expression:
-                                                "fields.vat_on_credit_report_charge",
+                                              value: _vm.fields.mix_period,
+                                              expression: "fields.mix_period",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "vat_on_credit_report_charge",
+                                            id: "mix_period",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields
-                                                .vat_on_credit_report_charge,
+                                            value: _vm.fields.mix_period,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163893,22 +163793,21 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "vat_on_credit_report_charge",
+                                                "mix_period",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.mix_period
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
                                               [
                                                 _vm._v(
                                                   _vm._s(
-                                                    _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                    _vm.errors.mix_period[0]
                                                   )
                                                 ),
                                               ]
@@ -163927,9 +163826,7 @@ var render = function () {
                                         _c(
                                           "label",
                                           {
-                                            attrs: {
-                                              for: "vat_on_credit_report_charge",
-                                            },
+                                            attrs: { for: "bill_ex_drawn_by" },
                                           },
                                           [_vm._v("Bill Ex Drawn By")]
                                         ),
@@ -163940,23 +163837,20 @@ var render = function () {
                                               name: "model",
                                               rawName: "v-model",
                                               value:
-                                                _vm.fields
-                                                  .vat_on_credit_report_charge,
+                                                _vm.fields.bill_ex_drawn_by,
                                               expression:
-                                                "fields.vat_on_credit_report_charge",
+                                                "fields.bill_ex_drawn_by",
                                             },
                                           ],
                                           staticClass:
                                             "form-control text-right",
                                           attrs: {
                                             type: "text",
-                                            id: "vat_on_credit_report_charge",
+                                            id: "bill_ex_drawn_by",
                                             autocomplete: "off",
                                           },
                                           domProps: {
-                                            value:
-                                              _vm.fields
-                                                .vat_on_credit_report_charge,
+                                            value: _vm.fields.bill_ex_drawn_by,
                                           },
                                           on: {
                                             input: function ($event) {
@@ -163965,14 +163859,14 @@ var render = function () {
                                               }
                                               _vm.$set(
                                                 _vm.fields,
-                                                "vat_on_credit_report_charge",
+                                                "bill_ex_drawn_by",
                                                 $event.target.value
                                               )
                                             },
                                           },
                                         }),
                                         _vm._v(" "),
-                                        _vm.errors.vat_on_credit_report_charge
+                                        _vm.errors.bill_ex_drawn_by
                                           ? _c(
                                               "small",
                                               { staticClass: "text-danger" },
@@ -163980,7 +163874,7 @@ var render = function () {
                                                 _vm._v(
                                                   _vm._s(
                                                     _vm.errors
-                                                      .vat_on_credit_report_charge[0]
+                                                      .bill_ex_drawn_by[0]
                                                   )
                                                 ),
                                               ]

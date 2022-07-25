@@ -178,7 +178,7 @@ Route::group(['prefix' => 'commercial'], function(){
             Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
             Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
             Route::get('consignment/port/{id}', 'ImportDataUpdateController@portInfo');
-            Route::post('consignment/port/{id}', 'ImportDataUpdateController@saveData');
+            Route::post('consignment/port/{id}', 'ImportDataUpdateController@savePortData');
         });
 
         //asset/others pi entry section

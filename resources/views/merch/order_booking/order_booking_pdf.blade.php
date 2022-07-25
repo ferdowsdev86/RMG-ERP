@@ -8,7 +8,7 @@
     <style type="text/css">
         .w100{width: 100%;}
         body{
-            font-family: Poppins,sans-serif;
+            font-family: Cambria !important;
         }
         .table-heading th,.table-heading td{
             font-size: 12px;
@@ -91,17 +91,21 @@
     <div class="panel w100">
         <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;position: relative;">
             <div style="position: absolute;left:0;top:0;">
-                <img src="{{ asset($bookingDetails[0]->hr_unit_logo) }}" alt="{{ $bookingDetails[0]->hr_unit_name }}" style="max-height:50px;" />
+                
             </div>
             <table class="table table-borderless " style="width:100%;">
                 <tbody>
                     <tr>
-                        <td style="text-align:center;"><p style="margin:0;text-align:center;font-weight:600;color:black;">{{ $bookingDetails[0]->hr_unit_name }}</p></td></tr>
-                    <tr><td style="text-align:center;"><p style="margin:0;text-align:center;font-size:10px;">
-                        {{ $bookingDetails[0]->hr_unit_address??'' }} </p></tr>
-                    <tr><td style="text-align:center;"><p style="margin:0;text-align:center;font-size:10px;"> Email:
-                        support@mbmdhaka.com.com ; Tel : {{ $bookingDetails[0]->hr_unit_telephone??'' }}
-                    </p></td></tr>
+                        <td rowspan="3" width="20%"><img src="{{ asset($bookingDetails[0]->hr_unit_logo) }}" alt="{{ $bookingDetails[0]->hr_unit_name }}" style="max-height:50px;" /></td>
+                        <td  width="60%" style="text-align:center;">
+                            <p style="margin:0;text-align:center;font-weight:600;color:black;"><b>{{ $bookingDetails[0]->hr_unit_name }}</b></p>
+                            <p style="margin:0;text-align:center;font-size:10px;">{{ $bookingDetails[0]->hr_unit_address??'' }} </p>
+                            <p style="margin:0;text-align:center;font-size:10px;"> Email:
+                                support@mbmdhaka.com.com ; Tel : {{ $bookingDetails[0]->hr_unit_telephone??'' }}
+                            </p>
+                        </td>
+                        <td width="20%"></td>
+                    </tr>
                 </tbody>
             </table>
         </div>

@@ -15,4 +15,8 @@ class UdMaster extends Model
         return $this->belongsTo(CmFile::class,'cm_file_id','id');
     }
 
+    // public function lc(){
+    //     return $this->belongsTo(BTBMaster::class,'cm_file_id','id');
+    // }
+
 }

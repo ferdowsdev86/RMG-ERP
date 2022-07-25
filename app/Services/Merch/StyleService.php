@@ -389,7 +389,7 @@ class StyleService
         try {
             $input = $request->all();
             // style costing replace
-            if ($request->stl_id != $request->type_value['stl_id']) {
+            if (isset($request->load_ref_id) && $request->stl_id != $request->load_ref_id) {
                 // style costing remove previous info
                 $this->removeStlCosting($request->stl_id);
             }

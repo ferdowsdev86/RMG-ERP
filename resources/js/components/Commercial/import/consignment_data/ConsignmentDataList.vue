@@ -190,7 +190,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Tr. Doc No.",
+                    text: "Master BL",
                     value: "transp_doc_no1",
                     align: "center",
                     // width: "25%",
@@ -198,7 +198,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Tr. Doc Date",
+                    text: "Doc Date",
                     value: "transp_doc_date",
                     align: "center",
                     width: "105px",
@@ -206,7 +206,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Package",
+                    text: "pkg",
                     value: "package",
                     align: "center",
                     // width: "60px",

@@ -562,7 +562,8 @@ class OrderPoBookingController extends Controller
     public function testPdf()
     {
 
-        $data = $this->bookingReportData('21DBDBN003');
+        $data = $this->bookingReportData('197952');
+        // dd($data);
         // dd($data['bookingDetails'][0]->hr_unit_name);
         return $pdf = PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->download('invoice.pdf');
     }
@@ -2180,7 +2181,7 @@ class OrderPoBookingController extends Controller
             ->where('a.mr_style_stl_id', $styleId)
             ->get()->pluck('wash_name')->toArray();
         $styleWash = implode(',', $styleWash);
-
+       
         $supplier_id = $bookingDetails[0]->sup_id;
         // $bookingTerms = DB::table('mr_booking_terms')
         //     ->select([

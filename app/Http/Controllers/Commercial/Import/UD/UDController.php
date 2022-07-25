@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Commercial\Import\UD;
 
-use App\Http\Controllers\Controller;
+use DB;
+use Validator;
+use Illuminate\Http\Request;
 use App\Models\Commercial\CmFile;
 use App\Models\Commercial\UdAmend;
 use App\Models\Commercial\UdMaster;
-use DB;
-use Illuminate\Http\Request;
-use Validator;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\BTBMaster;
 
 class UDController extends Controller
 {
@@ -32,6 +33,7 @@ class UDController extends Controller
     public function create()
     {
         $data['file_no'] = CmFile::get();
+        $data['btb_master'] = BTBMaster::get();
         return view('commercial.import.ud.create', compact('data'));
     }
 

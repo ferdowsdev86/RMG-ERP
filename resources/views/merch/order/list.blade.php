@@ -165,7 +165,7 @@ $(document).on('click', '.add-new', function() {
     
 });
 
-$(document).on('change','#unit-name', function(){
+$(document).on('change','#unit-name, #year-month', function(){
   let currentUnit = $('#current-unit').val();
   let changedUnit = $('#unit-name').val();
   let buyer = $('#buyer-id').val();
@@ -177,37 +177,37 @@ $(document).on('change','#unit-name', function(){
   let orderMonth = result[1];
   if( currentUnit !== changedUnit){
     $('#unit-change-status').val(1);
-    $.ajax({
-           url: "{{url('merch/check-reservation-for-unit-change')}}",
-            type: "POST",
-            data:{
-              buyer_id:buyer,
-              unit_id:changedUnit,
-              style_id: styleId,
-              year:orderYear,
-              month:orderMonth,
-              
-              _token:"{{ csrf_token() }}"
-              },
-              dataType: 'json',
-            success: function(data){
-              if(data != 0){
-                let changedUnitResQty = parseFloat(data);
-                $("#res-quantity").val(changedUnitResQty);
-              }else{
-                $("#res-quantity").val(0);
-                $.notify("No Reservation. Please Create Reservation first!!", 'error');
-              }
-                
-            },
-            error: function(error)
-            {
-                console.log(error)
-            }
-        });
   }else{
     $('#unit-change-status').val(0);
   }
+  $.ajax({
+     url: "{{url('merch/check-reservation-for-unit-change')}}",
+      type: "POST",
+      data:{
+        buyer_id:buyer,
+        unit_id:changedUnit,
+        style_id: styleId,
+        year:orderYear,
+        month:orderMonth,
+        _token:"{{ csrf_token() }}"
+      },
+      dataType: 'json',
+      success: function(data){
+        // console.log(data)
+        if(data != 0){
+          let changedUnitResQty = parseFloat(data);
+          $("#res-quantity").val(changedUnitResQty);
+        }else{
+          $("#res-quantity").val(0);
+          $.notify("No Reservation. Please Create Reservation first!!", 'error');
+        }
+          
+      },
+      error: function(error)
+      {
+        console.log(error)
+      }
+  });
 });
 
 

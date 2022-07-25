@@ -44,8 +44,12 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	/*----------- Import Data Entry Routes -------------------*/
 
-
-
+	Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\BankAcceptanceEntry'], function(){
+		Route::resource('bank-acceptance-entry','BankAcceptanceEntryController');
+		// Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
+		Route::get('search-lc-number','BankAcceptanceEntryController@lc_number_list');
+	});
+	
 	/*----------- Local Chalan Data Entry Routes -------------------*/
 	Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function(){
 
@@ -158,12 +162,12 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 	/*-------------------------------------------
-	// shipping guarantee date updated
+	// Doc Receive From Bank
 	----------------------------------------------*/
 
+	Route::resource('commercial/import/doc_receive_from_bank', 'Commercial\Import\DocReceiveFromBank\DocRecvFromBankController');
 
-
-	// shipping guarantee date updated end----------------------------------------
+	// Doc Receive From Bank end----------------------------------------
 
     // route file
     Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\SeasOrPort\Import'], function(){

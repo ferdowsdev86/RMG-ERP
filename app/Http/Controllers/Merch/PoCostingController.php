@@ -131,7 +131,7 @@ class PoCostingController extends Controller
                     $q->total_value = number_format((float)$q->total * $q->required_qty, 4, '.', '');
                     if($q->item_name == 'Thread'){
                         $size = $q->size??0;
-                        if($q->unit_of_measurement->measurement_name == 'Cone' && $size > 0){
+                        if(isset($q->unit_of_measurement->measurement_name) && $q->unit_of_measurement->measurement_name == 'Cone' && $size > 0){
                             $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
                         }
                         if($size > 0){

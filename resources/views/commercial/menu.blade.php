@@ -184,7 +184,7 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li>
-                <li><a href="{{ url('comm/import/shipping_guarantee_date_update') }}"><i class="las la-folder-plus"></i>Shipping Guarantee Date Update</a></li>
+                <li><a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="lar la-file-alt"></i>Doc Receive From Bank</a></li>
                 <li>
                     <ul>
                         <li>

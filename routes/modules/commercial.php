@@ -155,12 +155,12 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 	/*-------------------------------------------
-	// shipping guarantee date updated
+	// Doc Receive From Bank
 	----------------------------------------------*/
 
+	Route::resource('commercial/import/doc_receive_from_bank', 'Commercial\Import\DocReceiveFromBank\DocRecvFromBankController');
 
-
-	// shipping guarantee date updated end----------------------------------------
+	// Doc Receive From Bank end----------------------------------------
 
     // route file
     Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\SeasOrPort\Import'], function(){

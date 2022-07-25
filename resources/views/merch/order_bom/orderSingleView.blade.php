@@ -679,7 +679,7 @@
 
                                                                 <tr>
                                                                     
-                                                                    @if ($loop->parent->index == 0)
+                                                                    @if ($loop->parent->index == 0 && $loop->index == 0)
                                                                     <td rowspan="{{$catwise->catRowSpan}}">{{ $itemCategory[$orderBomItem->mcat_id]->mcat_name}}</td>
                                                                     @endif
                                                                     @if ($loop->index == 0)

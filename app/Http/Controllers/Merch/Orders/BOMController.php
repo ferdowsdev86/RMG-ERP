@@ -493,7 +493,7 @@ class BOMController extends Controller
                     });
 
                     
-                dd($data['excelView']);
+                // dd($data['excelView']);
 
                 // dd($data['excelView']);
                 /// For Order download

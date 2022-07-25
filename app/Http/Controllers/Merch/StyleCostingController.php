@@ -103,7 +103,11 @@ class StyleCostingController extends Controller
                 $value['style'] = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'stl_no']);
                 $items = item_by_id();
                 $getStyleBom = BomCosting::getStyleIdWiseStyleBOM($id);
-                $getStyleBom = collect($getStyleBom)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor){
+                $getStyleBom = collect($getStyleBom)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor, $input){
+                    
+                    if(isset($input['stl_status']) && $input['stl_status'] == 'ref'){
+                        $q->id = null;
+                    }
                     $supplier = [];
                     if($q->mr_supplier_sup_id != null){
                         $supplier = (object)[];
@@ -246,6 +250,7 @@ class StyleCostingController extends Controller
                         $color->id = $q->clr_id;
                         $color->text = $getColor[$q->clr_id]->clr_name??'';
                     }
+                    $q->id = null;
                     $q->item_name = $items[$q->mr_cat_item_id]->item_name;
                     $q->supplier = $supplier;
                     $q->article = $article;

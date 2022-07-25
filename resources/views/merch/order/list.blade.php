@@ -447,8 +447,20 @@ $(document).ready(function(){
             // }, 1000);
             });
         }
-   }); 
-
+   });
+  
+  dt.on( 'draw', function () {
+    var totalRaw = dt.rows().count();
+    if(totalRaw < 3){
+      $('tr td:nth-child(14) .dropdown-menu').each(function (){
+        $(this).addClass('dropdown-inline-flex')
+      })
+    }else{
+      $('tr td:nth-child(14) .dropdown-menu').each(function (){
+        $(this).removeClass('dropdown-inline-flex')
+      })
+    }
+  });
 }); 
 function showApprovalHistory(order_id,history_type) //
 {

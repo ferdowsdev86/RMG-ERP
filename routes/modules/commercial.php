@@ -34,9 +34,12 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('edit/{id}', 'BTBController@edit');
 		Route::delete('delete/{id}', 'BTBController@destroy');
 		Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
+		Route::get('update-supplier-code', 'BTBController@update_supplier_code');
 	});
 
-
+	Route::get('import/bill-of-entry', 'Commercial\Import\BillOfEntry\BillOfEntryController@index');
+	Route::post('import/bill-of-entry/store', 'Commercial\Import\BillOfEntry\BillOfEntryController@store');
+	Route::get('import/bill-of-entry/{import_id}/data', 'Commercial\Import\BillOfEntry\BillOfEntryController@import_bill_entry_data');
   });
 
 	/*----------- Import Data Entry Routes -------------------*/
@@ -113,7 +116,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('amendment/{id}','UDController@amendmentForm');
 		Route::post('amendment','UDController@amendmentStore');
 		// Route::post('amendment','UDController@amendmentStore');
-		
+
 	});
 
 	//----------------------------------UD Routes End---------------------------------------------
@@ -172,6 +175,8 @@ Route::group(['prefix' => 'commercial'], function(){
             Route::get('consignment/list', 'ImportDataUpdateController@list');
             Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
             Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
+            Route::get('consignment/port/{id}', 'ImportDataUpdateController@portInfo');
+            Route::post('consignment/port/{id}', 'ImportDataUpdateController@saveData');
         });
 
         //asset/others pi entry section

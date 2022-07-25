@@ -131,27 +131,14 @@ class POController extends Controller
             })
             ->addColumn('po_status', function ($data)use($orderPoQty){
                 $totalPoQty = $orderPoQty[$data->order_id]??0;
-                if($totalPoQty != $data->order_qty){
-                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Incomplete"><i class="lar la-times-circle text-red f-25"></i></a>';
+                if($totalPoQty == 0){
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Entry"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                }else if($totalPoQty != $data->order_qty){
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Order Qty PO Qty Mismatch"><i class="lar la-times-circle text-red f-25"></i></a>';
                 }else{
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
                 }
             })
-        // ->addColumn('action', function ($data) {
-        //     $action_buttons = "<div class=\"btn-group\">
-        //         <a href='".url('merch/po/').'/'.$data->po_id.'/edit'."' class=\"btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
-        //         <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-        //         </a>
-        //         <a href='".url("merch/po-bom/$data->po_id")."' class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"PO BOM\">
-        //         <i class=\"las la-clipboard-list\"></i>
-        //         </a>
-        //         <a href='".url("merch/po-costing/$data->po_id")."' class=\"btn btn-xs btn-primary text-white\" data-toggle=\"tooltip\" title=\"PO Costing\">
-        //         <i class=\"las la-file-invoice-dollar\"></i>
-        //         </a>
-
-        //         </div>";
-        //     return $action_buttons;
-        // })
 
             ->addColumn('action', function ($data) {
 

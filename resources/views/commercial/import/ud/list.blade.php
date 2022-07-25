@@ -23,10 +23,4 @@
 
     </div>
 </div>
-
-@push('js')
-    <script type="text/javascript">
-    
-    </script>
-@endpush
 @endsection

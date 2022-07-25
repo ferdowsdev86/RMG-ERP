@@ -38,9 +38,7 @@
         .terms_conditions h6
         {font-weight: bold !important;}
 
-        .terms_conditions{
-            font-size: 14px;
-        }
+
         .finish-goods th,.finish-goods td{
             font-size: 10px;
             vertical-align: middle;
@@ -185,17 +183,13 @@
                 {!! $bookingTerms !!}
             </div>
         @else
-            <div class="col-sm-12" style="width: 100%;">
-                <table>
-                    <tr>
-                        <td class="font-style-red" style="font-size: 14px !important;">
-                            No boking terms added for supplier
-                            {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse
-                            setup->Booking Terms.
-                        </td>
-                    </tr>
-                </table>
-            </div>
+        <table class="table table-borderless table-heading" style="margin-top:50px;width:100%;">
+            <tr>
+                <td class="" style="font-size: 14px !important;color:red;">
+                    No boking terms added for supplier {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse setup -> Booking Terms.
+                </td>
+            </tr>
+        </table>
         @endif
 
         <br>

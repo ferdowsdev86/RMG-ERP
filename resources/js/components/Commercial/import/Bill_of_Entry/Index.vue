@@ -132,12 +132,12 @@
                                             data-toggle="tooltip"
                                             data-placement="top"
                                             title="Consignment Edit"
-                                            @click="formData(item)"
+                                            @click="formData(item,tableData.indexOf(item))"
                                             ><i
                                                 class="ace-icon fa fa-pencil bigger-120"
                                             ></i
                                         ></button>
-                                        <button
+                                        <button v-if="item.bill_id"
                                             type="button"
                                             class="btn btn-xs btn-warning text-white"
                                             data-toggle="tooltip"
@@ -451,7 +451,8 @@ export default {
             lc_no:'',
             sup_code:'',
             value:'',
-            errors:{}
+            errors:{},
+            editIndex:'',
         };
     },
 
@@ -461,6 +462,7 @@ export default {
     created() {
         this.tableData = this.attributes.bill_entry;
         this.fields.entry_date = this.attributes.entry_date;
+        this.editIndex = '';
     },
     computed: {
         filteredData() {
@@ -503,7 +505,7 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterSupplierCodeInput.toLowerCase());
         },
-        formData(item)
+        formData(item,k)
         {
             this.fields = {
                 id:'',
@@ -519,6 +521,7 @@ export default {
                 hs_code:'', 
                 assesment_value:'',
             },
+            this.editIndex = k;
             this.errors = {};
             this.file_no=item.file_no;
             this.lc_no=item.lc_number;
@@ -606,6 +609,7 @@ export default {
                 axios.post('/commercial/import/bill-of-entry/store', this.fields)
                 .then(response => {
                         if(response.data.status === true){
+                            this.tableData[this.editIndex].bill_id = response.data.value.id;
                             this.billEntryModal = false;
                         }else{
                             console.log(response.data.errors);

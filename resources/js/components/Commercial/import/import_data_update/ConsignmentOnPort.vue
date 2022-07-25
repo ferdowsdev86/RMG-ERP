@@ -197,7 +197,7 @@
                     <div class="form-group has-float-label">
                         <input
                             type="text"
-                            v-model="inputField.s_g"
+                            v-model="inputField.sg_no"
                             class="form-control"
                             autocomplete="off"
                         />
@@ -206,7 +206,7 @@
                     <div class="form-group has-float-label">
                         <input
                             type="date"
-                            v-model="inputField.s_g_date"
+                            v-model="inputField.sg_date"
                             class="datepicker form-control"
                             id="s_g_date"
                             autocomplete="off"
@@ -219,7 +219,12 @@
                         <v-select
                             class="select-data"
                             v-model="inputField.orig_s_g"
-                            :options="['Original', 'S.G.']"
+                            :options="[
+                                { label: 'Original', value: 1 },
+                                { label: 'S.G.', value: 0 },
+                            ]"
+                            label="label"
+                            :reduce="(label) => label.value"
                             placeholder="Choose Orig/S. G...."
                         ></v-select>
 
@@ -240,7 +245,7 @@
                     <div class="form-group has-float-label">
                         <v-select
                             class="select-data"
-                            v-model="inputField.port_of_loading"
+                            v-model="inputField.loading_port"
                             :options="resultData.portList"
                             label="port_name"
                             :reduce="(port_name) => port_name.id"
@@ -283,6 +288,8 @@ export default {
                 feeder_vessel: "",
                 doc_type: "",
                 acc_currency: "",
+                orig_s_g: "",
+                loading_port: "",
             },
             Accessories_field: false,
         };
@@ -311,6 +318,26 @@ export default {
             );
 
         this.inputField.vsl_berth = this.resultData.import_master.vsl_berth;
+        this.inputField.sg_no = this.resultData.import_master.sg_no;
+        this.inputField.orig_s_g = parseInt(
+            this.resultData.import_master.orig_s_g
+        );
+        this.inputField.loading_port = parseInt(
+            this.resultData.import_master.loading_port
+        );
+        this.inputField.sg_date = this.resultData.import_master.sg_date;
+        this.inputField.doc_sub_date =
+            this.resultData.import_master.doc_sub_date;
+        this.inputField.container_unstaff_date =
+            this.resultData.import_master.container_unstaff_date;
+        this.inputField.goods_unstaff_date =
+            this.resultData.import_master.goods_unstaff_date;
+        this.inputField.noting = this.resultData.import_master.noting;
+        this.inputField.assessment = this.resultData.import_master.assessment;
+        this.inputField.examine = this.resultData.import_master.examine;
+        this.inputField.delivery = this.resultData.import_master.delivery;
+        this.inputField.factory_arrival =
+            this.resultData.import_master.factory_arrival;
         this.inputField.eta_ctg = this.resultData.import_master.eta_ctg;
         this.inputField.bank = this.resultData.btb_list.bank_short_name;
         this.inputField.document_dsp =

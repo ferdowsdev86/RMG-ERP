@@ -480,7 +480,7 @@
                                     readonly="readonly"
                                 />
                                 <label for="bbk_reference_no"
-                                    >Bang. Bank Ref.#</label
+                                    >BD Bank Ref.#</label
                                 >
                             </div>
                         </div>
@@ -1131,7 +1131,8 @@ export default {
             this.pi_information = [];
             if (
                 typeof this.inputField.ilc_nbr == "undefined" ||
-                this.inputField.ilc_nbr == null
+                this.inputField.ilc_nbr == null ||
+                this.inputField.ilc_nbr == ""
             ) {
                 $.notify("Please select ILC Nbr. First!", "error");
             } else {
@@ -1329,8 +1330,7 @@ export default {
                         this.inputField.bbk_reference_no = val.bbk_reference_no;
                         this.inputField.insurance_cover_no =
                             val.insurance_cover_no;
-                        this.inputField.total_amend_amount =
-                            val.total_pi_qty;
+                        this.inputField.total_amend_amount = val.total_pi_qty;
                         if (val.item_ids) {
                             val.item_ids.forEach((itemval) => {
                                 if (itemval == "1") {

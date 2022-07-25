@@ -17305,7 +17305,7 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.value = "";
       this.pi_information = [];
 
-      if (typeof this.inputField.ilc_nbr == "undefined" || this.inputField.ilc_nbr == null) {
+      if (typeof this.inputField.ilc_nbr == "undefined" || this.inputField.ilc_nbr == null || this.inputField.ilc_nbr == "") {
         $.notify("Please select ILC Nbr. First!", "error");
       } else {
         this.pi_dialog_header_title = "Add New Item for PI";
@@ -18628,7 +18628,7 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.value = "";
       this.pi_information = [];
 
-      if (typeof this.inputField.ilc_nbr == "undefined" || this.inputField.ilc_nbr == null) {
+      if (typeof this.inputField.ilc_nbr == "undefined" || this.inputField.ilc_nbr == null || this.inputField.ilc_nbr == "") {
         $.notify("Please select ILC Nbr. First!", "error");
       } else {
         this.pi_dialog_header_title = "Add New Item for PI";
@@ -19689,6 +19689,14 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_On_High_Seas",
   data: function data() {
@@ -19705,6 +19713,8 @@ __webpack_require__.r(__webpack_exports__);
         f_currency: "",
         acc_uom: "",
         acc_currency: "",
+        loading_port: "",
+        orig_s_g: "",
         container: []
       },
       Fabric_field: false,
@@ -19733,6 +19743,10 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.shipment_date = this.resultData.import_master.shipment_date;
     this.inputField.outer_vsl = this.resultData.import_master.outer_vsl;
     this.inputField.pkg = this.resultData.import_master["package"];
+    this.inputField.orig_s_g = parseInt(this.resultData.import_master.orig_s_g);
+    this.inputField.sg_date = this.resultData.import_master.sg_date;
+    this.inputField.bank_sub_date = this.resultData.import_master.bank_sub_date;
+    this.inputField.sg_no = this.resultData.import_master.sg_no;
     this.inputField.feeder_vessel = this.resultData.import_master.vessel_id_1;
     this.inputField.mother_vessel = this.resultData.import_master.vessel_id;
     this.inputField.fcl_lcl = parseInt(this.resultData.import_master.fcl);
@@ -20067,6 +20081,11 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_On_Port",
   data: function data() {
@@ -20077,7 +20096,9 @@ __webpack_require__.r(__webpack_exports__);
         import_master_id: "",
         feeder_vessel: "",
         doc_type: "",
-        acc_currency: ""
+        acc_currency: "",
+        orig_s_g: "",
+        loading_port: ""
       },
       Accessories_field: false
     };
@@ -20092,6 +20113,18 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.lc = this.resultData.btb_list.lc_number;
     this.inputField.value = parseFloat(this.resultData.import_master.acc_value ? this.resultData.import_master.acc_value : 0) + parseFloat(this.resultData.import_master.fab_value ? this.resultData.import_master.fab_value : 0);
     this.inputField.vsl_berth = this.resultData.import_master.vsl_berth;
+    this.inputField.sg_no = this.resultData.import_master.sg_no;
+    this.inputField.orig_s_g = parseInt(this.resultData.import_master.orig_s_g);
+    this.inputField.loading_port = parseInt(this.resultData.import_master.loading_port);
+    this.inputField.sg_date = this.resultData.import_master.sg_date;
+    this.inputField.doc_sub_date = this.resultData.import_master.doc_sub_date;
+    this.inputField.container_unstaff_date = this.resultData.import_master.container_unstaff_date;
+    this.inputField.goods_unstaff_date = this.resultData.import_master.goods_unstaff_date;
+    this.inputField.noting = this.resultData.import_master.noting;
+    this.inputField.assessment = this.resultData.import_master.assessment;
+    this.inputField.examine = this.resultData.import_master.examine;
+    this.inputField.delivery = this.resultData.import_master.delivery;
+    this.inputField.factory_arrival = this.resultData.import_master.factory_arrival;
     this.inputField.eta_ctg = this.resultData.import_master.eta_ctg;
     this.inputField.bank = this.resultData.btb_list.bank_short_name;
     this.inputField.document_dsp = this.resultData.import_master.document_dsp;
@@ -162746,7 +162779,7 @@ var render = function () {
                       }),
                       _vm._v(" "),
                       _c("label", { attrs: { for: "bbk_reference_no" } }, [
-                        _vm._v("Bang. Bank Ref.#"),
+                        _vm._v("BD Bank Ref.#"),
                       ]),
                     ]),
                   ]
@@ -165048,7 +165081,7 @@ var render = function () {
                       }),
                       _vm._v(" "),
                       _c("label", { attrs: { for: "bbk_reference_no" } }, [
-                        _vm._v("Bang. Bank Ref.#"),
+                        _vm._v("BD Bank Ref.#"),
                       ]),
                     ]),
                   ]
@@ -166920,19 +166953,19 @@ var render = function () {
                   {
                     name: "model",
                     rawName: "v-model",
-                    value: _vm.inputField.s_g_date,
-                    expression: "inputField.s_g_date",
+                    value: _vm.inputField.sg_date,
+                    expression: "inputField.sg_date",
                   },
                 ],
                 staticClass: "datepicker form-control",
                 attrs: { type: "date", id: "s_g_date", autocomplete: "off" },
-                domProps: { value: _vm.inputField.s_g_date },
+                domProps: { value: _vm.inputField.sg_date },
                 on: {
                   input: function ($event) {
                     if ($event.target.composing) {
                       return
                     }
-                    _vm.$set(_vm.inputField, "s_g_date", $event.target.value)
+                    _vm.$set(_vm.inputField, "sg_date", $event.target.value)
                   },
                 },
               }),
@@ -166970,7 +167003,7 @@ var render = function () {
               }),
               _vm._v(" "),
               _c("label", { attrs: { for: "doc_date" } }, [
-                _vm._v("Bank Sub Date"),
+                _vm._v("Bank Sub. Date"),
               ]),
             ]),
             _vm._v(" "),
@@ -167085,62 +167118,30 @@ var render = function () {
               _c("label", { attrs: { for: "pkg" } }, [_vm._v("PKG")]),
             ]),
             _vm._v(" "),
-            _c("div", { staticClass: "row my-0" }, [
-              _c("div", { staticClass: "col-6 py-0 pr-1" }, [
-                _c("div", { staticClass: "form-group has-float-label" }, [
-                  _c("input", {
-                    directives: [
-                      {
-                        name: "model",
-                        rawName: "v-model",
-                        value: _vm.inputField.s_g,
-                        expression: "inputField.s_g",
-                      },
-                    ],
-                    staticClass: "form-control",
-                    attrs: { type: "text", autocomplete: "off" },
-                    domProps: { value: _vm.inputField.s_g },
-                    on: {
-                      input: function ($event) {
-                        if ($event.target.composing) {
-                          return
-                        }
-                        _vm.$set(_vm.inputField, "s_g", $event.target.value)
-                      },
-                    },
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "s_g" } }, [_vm._v("S.G.#")]),
-                ]),
-              ]),
+            _c("div", { staticClass: "form-group has-float-label" }, [
+              _c("input", {
+                directives: [
+                  {
+                    name: "model",
+                    rawName: "v-model",
+                    value: _vm.inputField.sg_no,
+                    expression: "inputField.sg_no",
+                  },
+                ],
+                staticClass: "form-control",
+                attrs: { type: "text", autocomplete: "off" },
+                domProps: { value: _vm.inputField.sg_no },
+                on: {
+                  input: function ($event) {
+                    if ($event.target.composing) {
+                      return
+                    }
+                    _vm.$set(_vm.inputField, "sg_no", $event.target.value)
+                  },
+                },
+              }),
               _vm._v(" "),
-              _c("div", { staticClass: "col-6 py-0 pl-1" }, [
-                _c("div", { staticClass: "form-group has-float-label" }, [
-                  _c("input", {
-                    directives: [
-                      {
-                        name: "model",
-                        rawName: "v-model",
-                        value: _vm.inputField.f_unit,
-                        expression: "inputField.f_unit",
-                      },
-                    ],
-                    staticClass: "form-control",
-                    attrs: { type: "number", autocomplete: "off" },
-                    domProps: { value: _vm.inputField.f_unit },
-                    on: {
-                      input: function ($event) {
-                        if ($event.target.composing) {
-                          return
-                        }
-                        _vm.$set(_vm.inputField, "f_unit", $event.target.value)
-                      },
-                    },
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "f_unit" } }, [_vm._v("F Unit")]),
-                ]),
-              ]),
+              _c("label", { attrs: { for: "s_g" } }, [_vm._v("S.G.#")]),
             ]),
             _vm._v(" "),
             _c("div", { staticClass: "row my-0" }, [
@@ -168389,19 +168390,19 @@ var render = function () {
                   {
                     name: "model",
                     rawName: "v-model",
-                    value: _vm.inputField.s_g,
-                    expression: "inputField.s_g",
+                    value: _vm.inputField.sg_no,
+                    expression: "inputField.sg_no",
                   },
                 ],
                 staticClass: "form-control",
                 attrs: { type: "text", autocomplete: "off" },
-                domProps: { value: _vm.inputField.s_g },
+                domProps: { value: _vm.inputField.sg_no },
                 on: {
                   input: function ($event) {
                     if ($event.target.composing) {
                       return
                     }
-                    _vm.$set(_vm.inputField, "s_g", $event.target.value)
+                    _vm.$set(_vm.inputField, "sg_no", $event.target.value)
                   },
                 },
               }),
@@ -168415,19 +168416,19 @@ var render = function () {
                   {
                     name: "model",
                     rawName: "v-model",
-                    value: _vm.inputField.s_g_date,
-                    expression: "inputField.s_g_date",
+                    value: _vm.inputField.sg_date,
+                    expression: "inputField.sg_date",
                   },
                 ],
                 staticClass: "datepicker form-control",
                 attrs: { type: "date", id: "s_g_date", autocomplete: "off" },
-                domProps: { value: _vm.inputField.s_g_date },
+                domProps: { value: _vm.inputField.sg_date },
                 on: {
                   input: function ($event) {
                     if ($event.target.composing) {
                       return
                     }
-                    _vm.$set(_vm.inputField, "s_g_date", $event.target.value)
+                    _vm.$set(_vm.inputField, "sg_date", $event.target.value)
                   },
                 },
               }),
@@ -168446,7 +168447,14 @@ var render = function () {
                 _c("v-select", {
                   staticClass: "select-data",
                   attrs: {
-                    options: ["Original", "S.G."],
+                    options: [
+                      { label: "Original", value: 1 },
+                      { label: "S.G.", value: 0 },
+                    ],
+                    label: "label",
+                    reduce: function (label) {
+                      return label.value
+                    },
                     placeholder: "Choose Orig/S. G....",
                   },
                   model: {
@@ -168505,11 +168513,11 @@ var render = function () {
                     placeholder: "Choose Port of Loading...",
                   },
                   model: {
-                    value: _vm.inputField.port_of_loading,
+                    value: _vm.inputField.loading_port,
                     callback: function ($$v) {
-                      _vm.$set(_vm.inputField, "port_of_loading", $$v)
+                      _vm.$set(_vm.inputField, "loading_port", $$v)
                     },
-                    expression: "inputField.port_of_loading",
+                    expression: "inputField.loading_port",
                   },
                 }),
                 _vm._v(" "),

@@ -180,7 +180,7 @@
                     <div class="form-group has-float-label">
                         <input
                             type="date"
-                            v-model="inputField.s_g_date"
+                            v-model="inputField.sg_date"
                             class="datepicker form-control"
                             id="s_g_date"
                             autocomplete="off"
@@ -195,7 +195,7 @@
                             id="doc_date"
                             autocomplete="off"
                         />
-                        <label for="doc_date">Bank Sub Date</label>
+                        <label for="doc_date">Bank Sub. Date</label>
                     </div>
                     <div class="form-group has-float-label">
                         <v-select
@@ -239,8 +239,16 @@
                         />
                         <label for="pkg">PKG</label>
                     </div>
-
-                    <div class="row my-0">
+                    <div class="form-group has-float-label">
+                        <input
+                            type="text"
+                            v-model="inputField.sg_no"
+                            class="form-control"
+                            autocomplete="off"
+                        />
+                        <label for="s_g">S.G.#</label>
+                    </div>
+                    <!-- <div class="row my-0">
                         <div class="col-6 py-0 pr-1">
                             <div class="form-group has-float-label">
                                 <input
@@ -263,7 +271,7 @@
                                 <label for="f_unit">F Unit</label>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <div class="row my-0">
                         <div class="col-6 py-0 pr-1">
                             <div class="form-group has-float-label">
@@ -573,6 +581,8 @@ export default {
                 f_currency: "",
                 acc_uom: "",
                 acc_currency: "",
+                loading_port: "",
+                orig_s_g: "",
                 container: [],
             },
             Fabric_field: false,
@@ -607,6 +617,13 @@ export default {
             this.resultData.import_master.shipment_date;
         this.inputField.outer_vsl = this.resultData.import_master.outer_vsl;
         this.inputField.pkg = this.resultData.import_master.package;
+        this.inputField.orig_s_g = parseInt(
+            this.resultData.import_master.orig_s_g
+        );
+        this.inputField.sg_date = this.resultData.import_master.sg_date;
+        this.inputField.bank_sub_date =
+            this.resultData.import_master.bank_sub_date;
+        this.inputField.sg_no = this.resultData.import_master.sg_no;
         this.inputField.feeder_vessel =
             this.resultData.import_master.vessel_id_1;
         this.inputField.mother_vessel = this.resultData.import_master.vessel_id;

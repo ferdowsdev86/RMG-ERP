@@ -152,6 +152,10 @@ class ImportDataUpdateController extends Controller
                 'shipment_date' => $request->shipment_date,
                 'loading_port' => $request->loading_port,
                 'outer_vsl' => $request->outer_vsl,
+                'orig_s_g' => $request->orig_s_g,
+                'sg_date' => $request->sg_date,
+                'bank_sub_date' => $request->bank_sub_date,
+                'sg_no' => $request->sg_no,
                 'fab_qty' => $request->fab_qty,
                 'fab_uom_id' => $request->f_uom,
                 'fab_value' => $request->fab_value,
@@ -325,14 +329,23 @@ class ImportDataUpdateController extends Controller
             DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
 
                 'doc_type' => $request->doc_type,
-
                 'vsl_berth' => $request->vsl_berth,
                 'eta_ctg' => $request->eta_ctg,
                 'document_dsp' => $request->document_dsp,
                 'transp_doc_date' => $request->doc_date,
-
+                'sg_no' => $request->sg_no,
+                'orig_s_g' => $request->orig_s_g,
+                'sg_date' => $request->sg_date,
+                'doc_sub_date' => $request->doc_sub_date,
+                'container_unstaff_date' => $request->container_unstaff_date,
+                'goods_unstaff_date' => $request->goods_unstaff_date,
+                'noting' => $request->noting,
+                'assessment' => $request->assessment,
+                'examine' => $request->examine,
+                'delivery' => $request->delivery,
+                'factory_arrival' => $request->factory_arrival,
                 'vessel_id_1' => $request->feeder_vessel,
-
+                'loading_port' => $request->loading_port,
             ]);
 
 

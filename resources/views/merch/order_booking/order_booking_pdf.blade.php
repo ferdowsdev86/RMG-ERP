@@ -30,6 +30,15 @@
         .terms_conditions{
             font-size: 12px;
         }
+        .terms_conditions h1,
+        .terms_conditions h2,
+        .terms_conditions h3,
+        .terms_conditions h4,
+        .terms_conditions h5,
+        .terms_conditions h6
+        {font-weight: bold !important;}
+
+
         .finish-goods th,.finish-goods td{
             font-size: 10px;
             vertical-align: middle;
@@ -62,7 +71,7 @@
 
 <body>
     @php
-    
+
         $bookingDetails = $data['bookingDetails'];
         $styleWash = $data['styleWash'];
         $bookingTerms=$data['bookingTerms'];
@@ -169,45 +178,20 @@
 
         </table>
         <br>
-        @if(count($bookingTerms) >0)
-            @php
-            $i=2;
-            @endphp
-            <table class="table table-borderless w100 terms_conditions"  style="width:100%;">
-                <tbody>
-                    <tr>
-                        <td class="font-bold" style="font-weight:bold;" width="5%">1.</td>
-                        <td class="font-bold" style="font-weight:bold;" width="30%">Delivery Date</td>
-                        <td class="font-bold" style="font-weight:bold;">&nbsp;:&nbsp;&nbsp;{{ $bookingDetails[0]->delivery_date }}</td>
-                    </tr>
-                    @foreach ($bookingTerms as $term )
-                    <tr>
-                        <td class="font-bold" style="font-weight:bold;">{{ $i++ }}.</td>
-                        <td class="font-bold print-padding-fix pl-custom1" style="font-weight:bold;">{{ $term->term_title }}</td>
-                        <td @if ($term->status == 2)
-                            class="font-style-red"
-                            @elseif($term->status == 1)
-                            class="font-style-bold"
-                            @else
-                            class="font-style-regular"
-                            @endif style="@if($term->status == 2) {{ 'text-color:red;' }} @elseif($term->status == 1) {{ 'font-weight:bold;' }} @else {{ 'font-weight:normal;' }} @endif text-align:justify;">&nbsp;:&nbsp;&nbsp;{{$term->term_details }}.</td>
-                    </tr>
-
-                    @endforeach
-                </tbody>
-
-            </table>
+        @if (!empty($bookingTerms))
+            <div class="col-sm-12 pl-custom px-3 terms_conditions" style="width: 100%;">
+                {!! $bookingTerms !!}
+            </div>
         @else
-            <table class="table table-borderless table-heading w100"  style="width:100%;">
-                <tr>
-                    <td class="font-style-red" style="font-size: 14px !important;">
-                        No boking terms added for supplier
-                        {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse
-                        setup->Booking Terms.
-                    </td>
-                </tr>
-            </table>
+        <table class="table table-borderless table-heading" style="margin-top:50px;width:100%;">
+            <tr>
+                <td class="" style="font-size: 14px !important;color:red;">
+                    No boking terms added for supplier {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse setup -> Booking Terms.
+                </td>
+            </tr>
+        </table>
         @endif
+
         <br>
         <table class="table table-borderless table-heading" style="margin-top:50px;">
             <tbody>

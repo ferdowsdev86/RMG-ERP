@@ -525,7 +525,9 @@ class OrderPoBookingController extends Controller
             DB::commit();
 
             $data = $this->bookingReportData($randOrder . $request->mr_supplier_sup_id);
+
             $data['filename'] = 'sales-contract-' . $randOrder . $request->mr_supplier_sup_id . '.pdf';
+
             $data['folder_name'] = date('d-m-Y');
             $old_file = public_path('/assets/files/order-booking/' . date("d-m-Y", strtotime(date('Y-m-d') . " -1 day")));
             if (File::exists($old_file)) {
@@ -560,7 +562,8 @@ class OrderPoBookingController extends Controller
     public function testPdf()
     {
 
-        $data = $this->bookingReportData('2997590');
+        $data = $this->bookingReportData('197952');
+        // dd($data);
         // dd($data['bookingDetails'][0]->hr_unit_name);
         return $pdf = PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->download('invoice.pdf');
     }
@@ -2178,7 +2181,7 @@ class OrderPoBookingController extends Controller
             ->where('a.mr_style_stl_id', $styleId)
             ->get()->pluck('wash_name')->toArray();
         $styleWash = implode(',', $styleWash);
-
+       
         $supplier_id = $bookingDetails[0]->sup_id;
         // $bookingTerms = DB::table('mr_booking_terms')
         //     ->select([
@@ -2196,7 +2199,7 @@ class OrderPoBookingController extends Controller
         ->join('bank_branch as br','sb.bank_branch_id','=','br.id')
         ->where('sb.mr_supplier_id',$supplier_id)
         ->first();
-       
+
         $bank_name = $bank_address = $bank_branch = $swift_code = '';
         $bank_name = $supllier_bank ? $supllier_bank->bank_name : '';
         $bank_address = $supllier_bank ? $supllier_bank->address : '';
@@ -2205,7 +2208,7 @@ class OrderPoBookingController extends Controller
         $replace_key_value = [$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
 
         $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
-        
+
 
 
         $findUser = DB::table('users as a')

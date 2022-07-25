@@ -27,7 +27,7 @@ use Validator, DB, ACL, Auth, DataTables;
 
 class ImportDataController extends Controller
 {
-    //Show Entry Form
+    //Show Entry Form data
     public function showForm(){
         $bankList= CommBank::pluck('bank_name', 'id');
         $countryList= Country::pluck('cnt_name', 'cnt_id');

@@ -117,12 +117,12 @@
 								<div class="form-group has-float-label has-required select-search-group">
 									<select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
 									<option selected="" disabled="" value="">Choose...</option>
-									
+
 									</select>
 								<label for="mr_supplier_sup_id">Supplier</label>
 								</div>
 
-								
+
 		                       <!--  <div class="form-group has-float-label has-required select-search-group">
 		                            {{ Form::select("mr_supplier_sup_id", $supplierList, null, ['class'=>'form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier']) }}
 			                        <label for="mr_supplier_sup_id"> Supplier </label>
@@ -208,7 +208,7 @@
 	                    </div>
 						<div class="col-sm-offset-3 col-sm-9" id="submit_btn" style="display: none;">
 	                    <br>
-		                    <button class="btn btn-success" type="submit">Save</button>
+		                    <button class="btn btn-success order_booking_save_btn" type="submit">Save</button>
 
 	                    </div>
 	                </div>
@@ -286,7 +286,7 @@
 			// if(buyerId && unitId && team_id) {
 			// 	flag = 1;
 			// }
-			// @else   
+			// @else
 			// if(buyerId && unitId) {
 			// 	flag=2;
 			// }
@@ -517,6 +517,30 @@
 
             }
          }
+
+        //check booking qty and gmt qty
+        var bookingQtycheck=[];
+        function checkBookQty(booking_qty, gmt_qty, bookqtykey){
+
+            bookingQtycheck[bookqtykey] = false;
+            if(booking_qty.value>gmt_qty){
+                $.notify("Booking Qty Exced Gmt Qty!", "error");
+                bookingQtycheck[bookqtykey] = true;
+            }
+
+            let button_disable = false;
+            bookingQtycheck.forEach((val) => {
+                if(val){
+                    button_disable = true;
+                }
+            });
+
+            if(button_disable){
+                $(".order_booking_save_btn").prop("disabled",true);
+            }else{
+                $(".order_booking_save_btn").prop("disabled",false);
+            }
+        }
 
          // Total price
 

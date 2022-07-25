@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Style Profile')
+@section('title', 'Order Bom')
 @section('main-content')
 @push('css')
 <style type="text/css">

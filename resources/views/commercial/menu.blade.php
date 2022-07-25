@@ -86,9 +86,11 @@ $segment5 = request()->segment(5);
                 <li><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
                 @endif
                 @if($user->hasRole('Super Admin'))
-                <li><a href="{{ url('commercial/import/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry List</a></li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'btb_list') active @endif"><a href="{{ url('commercial/import/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry List</a></li>
                 <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'list') active @endif"><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment List</a></li>
                 <li class="@if($segment1 == 'comm' && $segment2 == 'import' && $segment3 == 'import-data-update' && $segment4 == 'consignment' && $segment5 == 'list') active @endif"><a href="{{ url('comm/import/import-data-update/consignment/list') }}"><i class="las la-folder-plus"></i>High Seas/Port List</a></li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bill-of-entry') active @endif"><a href="{{ url('commercial/import/bill-of-entry') }}"><i class="las la-folder-plus"></i>Bill Of Entry</a></li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bank-acceptance-entry') active @endif"><a href="{{ url('commercial/import/bank-acceptance-entry') }}"><i class="las la-folder-plus"></i>Bank Acceptance Entry</a></li>
                 <li>
                     <ul>
                         <li>
@@ -144,7 +146,7 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li>
-                <li><a href="{{ url('commercial/import/bill-of-entry') }}"><i class="las la-folder-plus"></i>Bill Of Entry</a></li>
+                
 
                 <li><a href="{{ url('comm/import/pass-book-and-volume-number') }}"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li>
                 <li>

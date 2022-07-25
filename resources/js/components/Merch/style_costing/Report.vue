@@ -240,9 +240,9 @@
 	                                    	<td><b>{{ fields.to_summary.agent_fob }}</b></td>
 	                                    </tr>
 	                                    <tr>
-	                                    	<td colspan="4"><h4 class="fwb">Total FOB</h4></td>
+	                                    	<td colspan="4" class="tsticky-bottom"><h4 class="fwb">Total FOB</h4></td>
 	                                    	
-	                                    	<td><h4 class="fwb">{{ fields.to_summary.total_fob }}</h4></td>
+	                                    	<td class="tsticky-bottom"><h4 class="fwb">{{ fields.to_summary.total_fob }}</h4></td>
 	                                    </tr>
 	                                </tbody>
 	                            </table>

@@ -3,7 +3,7 @@
     <div class="panel">
       <div class="panel-body">
         <div class="row">
-          <div class="col-4">
+          <div class="col-3">
             <div class="form-group has-required has-float-label">
               <input
                 type="text"
@@ -30,19 +30,7 @@
               <label for="ud_date"> UD Date </label>
             </div>
           </div>
-          <div class="col-4">
-            <div class="form-group has-required has-float-label">
-              <v-select
-                v-model="fields.file_id"
-                :options="data.file_no"
-                label="file_no"
-                :reduce="(file_no) => file_no.id"
-                placeholder="Select File"
-              >
-                <template slot="option.id" slot-scope="option"> </template>
-              </v-select>
-              <label for="file"> File </label>
-            </div>
+          <div class="col-3">
             <div class="form-group has-required has-float-label">
               <input
                 type="text"
@@ -55,8 +43,46 @@
               />
               <label for="ud_remarks"> Remarks </label>
             </div>
+            <div class="form-group has-required has-float-label">
+              <input
+                type="text"
+                id="ud_gmt_qty"
+                
+                class="form-control"
+                v-model="fields.garment_qty"
+                autocomplete="off"
+                readonly
+              />
+              <label for="ud_gmt_qty"> Garment Qty </label>
+            </div>
           </div>
-          <div class="col-md-4">
+          <div class="col-3">
+            <div class="form-group has-required has-float-label">
+              <v-select
+                v-model="fields.file_id"
+                :options="btbMaster"
+                label="lc_number"
+                :reduce="(lc_number) => lc_number.file_id"
+                placeholder="Select Lc No"
+                @input="slectFileNo"
+              >
+                
+              </v-select>
+              <label for="lc"> Lc No </label>
+            </div>
+            <div class="form-group has-required has-float-label">
+              <input
+                type="text"
+                id="ud_file_no"
+                class="form-control"
+                v-model="fields.file_no"
+                autocomplete="off"
+                readonly
+              />
+              <label for="ud_file_no"> File No </label>
+            </div>
+          </div>
+          <div class="col-md-3">
             <div class="form-group">
               <button
                 type="button"
@@ -293,14 +319,21 @@ export default {
     return {
       fields: {
         file_id: "",
+        file_no: "",
+        lc_no: "",
+        btb_master_id: "",
+        garment_qty: "",
         ud_no: "",
         remarks: "",
         ud_date: "",
         ud_amend_qty: 0,
-        items: [],
+        items: []
+        
       },
       checkedItems: [],
       piData: [],
+      btbMaster: [],
+      files: [],
 
       saveButton: false,
     };
@@ -308,7 +341,9 @@ export default {
   props: ["data"],
   mounted() {},
   created() {
-    // console.log(this.data)
+    console.log(this.data.btb_master)
+    this.btbMaster = this.data.btb_master;
+    this.files = this.data.file_no;
   },
   computed: {},
 
@@ -333,6 +368,11 @@ export default {
         this.fields.items = this.checkedItems;
         $("#piItemInfoModal").modal("hide");
       }
+    },
+    slectFileNo() {
+        this.fields.file_no = this.files.filter((file) => {
+        return file.id === parseInt(this.fields.file_id);
+      })[0].file_no;
     },
     save() {
       try {

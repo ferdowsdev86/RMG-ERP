@@ -44,7 +44,9 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	/*----------- Import Data Entry Routes -------------------*/
 
-
+	Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\BankAcceptanceEntry'], function(){
+		Route::resource('bank-acceptance-entry','BankAcceptanceEntryController');
+	});
 
 	/*----------- Local Chalan Data Entry Routes -------------------*/
 	Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function(){

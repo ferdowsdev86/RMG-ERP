@@ -32,3 +32,4 @@ Vue.component('ud-create', require('./../components/Commercial/import/ud/Create.
 Vue.component('ud-amend', require('./../components/Commercial/import/ud/UdAmend.vue').default);
 Vue.component('ud-list', require('./../components/Commercial/import/ud/UdList.vue').default);
 Vue.component('bill-of-entry-list', require('./../components/Commercial/import/Bill_of_Entry/Index.vue').default);
+Vue.component('bank-acceptance-entry', require('./../components/Commercial/import/bank-acceptance-entry/Index.vue').default);

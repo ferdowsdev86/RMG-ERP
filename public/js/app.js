@@ -47036,6 +47036,7 @@ __webpack_require__.r(__webpack_exports__);
         commission: {},
         remove_bom: []
       },
+      load_ref_id: '',
       bom_title: '',
       emptyItem: {
         id: null,
@@ -47117,6 +47118,7 @@ __webpack_require__.r(__webpack_exports__);
 
       var data = this.params;
       var stlFlag = 0;
+      var stlStatus = 'ref';
 
       if (typeof this.params.type_value.stl_id === 'undefined' || this.params.type_value.stl_id === '') {
         this.params.type_value = {
@@ -47124,6 +47126,7 @@ __webpack_require__.r(__webpack_exports__);
           type: 'style'
         };
         stlFlag = 1;
+        stlStatus = 'owner';
       }
 
       this.fields.stl_id = (_this$params$style$st = this.params.style.stl_id) !== null && _this$params$style$st !== void 0 ? _this$params$style$st : '';
@@ -47134,9 +47137,11 @@ __webpack_require__.r(__webpack_exports__);
         showUrl = this.url + '/merch/style-costing-by-single-quick-costing';
       }
 
+      this.load_ref_id = sId;
       axios.get(showUrl, {
         params: {
-          stl_id: sId
+          stl_id: sId,
+          stl_status: stlStatus
         }
       }).then(function (response) {
         // console.log(response.data);
@@ -47424,15 +47429,18 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     saveCosting: function saveCosting() {
-      $('.app-loader').show();
-      this.fields.type_value = this.params.type_value;
+      var _this3 = this;
+
+      $('.app-loader').show(); // this.fields.type_value = this.params.type_value;
+
+      this.fields.load_ref_id = this.load_ref_id;
       axios.post(this.url + '/merch/style-costing', this.fields).then(function (response) {
         // console.log(response.data);
         $('.app-loader').hide();
         $.notify(response.data.message, response.data.type);
 
         if (response.data.type === 'success') {
-          location.reload(); // if(this.fields.type === 'approval'){
+          window.location.href = _this3.url + "/merch/style-costing/" + _this3.fields.stl_id; // if(this.fields.type === 'approval'){
           // 	this.params.style.costing_status = '1';
           // 	location.reload();
           // }
@@ -47493,7 +47501,7 @@ __webpack_require__.r(__webpack_exports__);
       $("#updateItemModal").modal('show');
     },
     onSupplierChange: function onSupplierChange(type) {
-      var _this3 = this;
+      var _this4 = this;
 
       if (this[type].supplier !== null) {
         axios.get(this.url + '/merch/search/ajax-supplier-article-search', {
@@ -47501,7 +47509,7 @@ __webpack_require__.r(__webpack_exports__);
             mr_supplier_sup_id: this[type].supplier.id
           }
         }).then(function (response) {
-          _this3.getArticle = response.data;
+          _this4.getArticle = response.data;
         });
       } else {
         this.getArticle = [];
@@ -47557,11 +47565,11 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   mounted: function mounted() {
-    var _this4 = this;
+    var _this5 = this;
 
     this.loader = true;
     setTimeout(function () {
-      return _this4.styleCostingPreview();
+      return _this5.styleCostingPreview();
     }, 500);
     $('[data-toggle="tooltip"]').tooltip();
   }

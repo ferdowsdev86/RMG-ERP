@@ -197253,15 +197253,19 @@ var render = function () {
                                     _c("tr", [
                                       _vm._m(19),
                                       _vm._v(" "),
-                                      _c("td", [
-                                        _c("h4", { staticClass: "fwb" }, [
-                                          _vm._v(
-                                            _vm._s(
-                                              _vm.fields.to_summary.total_fob
-                                            )
-                                          ),
-                                        ]),
-                                      ]),
+                                      _c(
+                                        "td",
+                                        { staticClass: "tsticky-bottom" },
+                                        [
+                                          _c("h4", { staticClass: "fwb" }, [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.fields.to_summary.total_fob
+                                              )
+                                            ),
+                                          ]),
+                                        ]
+                                      ),
                                     ]),
                                   ],
                                   2
@@ -200190,9 +200194,11 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { colspan: "4" } }, [
-      _c("h4", { staticClass: "fwb" }, [_vm._v("Total FOB")]),
-    ])
+    return _c(
+      "td",
+      { staticClass: "tsticky-bottom", attrs: { colspan: "4" } },
+      [_c("h4", { staticClass: "fwb" }, [_vm._v("Total FOB")])]
+    )
   },
   function () {
     var _vm = this
@@ -234036,7 +234042,7 @@ var render = function () {
                                 _c("tr", [
                                   _vm._m(19),
                                   _vm._v(" "),
-                                  _c("td", [
+                                  _c("td", { staticClass: "tsticky-bottom" }, [
                                     _c("h4", { staticClass: "fwb" }, [
                                       _vm._v(
                                         _vm._s(_vm.fields.to_summary.total_fob)
@@ -236497,9 +236503,11 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { colspan: "4" } }, [
-      _c("h4", { staticClass: "fwb" }, [_vm._v("Total FOB")]),
-    ])
+    return _c(
+      "td",
+      { staticClass: "tsticky-bottom", attrs: { colspan: "4" } },
+      [_c("h4", { staticClass: "fwb" }, [_vm._v("Total FOB")])]
+    )
   },
   function () {
     var _vm = this

@@ -1330,7 +1330,7 @@ export default {
                         this.inputField.insurance_cover_no =
                             val.insurance_cover_no;
                         this.inputField.total_amend_amount =
-                            val.total_amend_amount;
+                            val.total_pi_qty;
                         if (val.item_ids) {
                             val.item_ids.forEach((itemval) => {
                                 if (itemval == "1") {

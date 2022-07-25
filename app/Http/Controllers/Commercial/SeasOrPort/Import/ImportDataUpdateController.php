@@ -149,7 +149,9 @@ class ImportDataUpdateController extends Controller
                 'vsl_berth' => $request->vsl_berth,
                 'eta_ctg' => $request->eta_ctg,
                 'document_dsp' => $request->document_dsp,
-
+                'shipment_date' => $request->shipment_date,
+                'loading_port' => $request->loading_port,
+                'outer_vsl' => $request->outer_vsl,
                 'fab_qty' => $request->fab_qty,
                 'fab_uom_id' => $request->f_uom,
                 'fab_value' => $request->fab_value,

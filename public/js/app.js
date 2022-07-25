@@ -17479,7 +17479,7 @@ __webpack_require__.r(__webpack_exports__);
             _this5.inputField.bank = val.bank_short_name;
             _this5.inputField.bbk_reference_no = val.bbk_reference_no;
             _this5.inputField.insurance_cover_no = val.insurance_cover_no;
-            _this5.inputField.total_amend_amount = val.total_amend_amount;
+            _this5.inputField.total_amend_amount = val.total_pi_qty;
 
             if (val.item_ids) {
               val.item_ids.forEach(function (itemval) {
@@ -18798,7 +18798,7 @@ __webpack_require__.r(__webpack_exports__);
             _this5.inputField.bank = val.bank_short_name;
             _this5.inputField.bbk_reference_no = val.bbk_reference_no;
             _this5.inputField.insurance_cover_no = val.insurance_cover_no;
-            _this5.inputField.total_amend_amount = val.total_amend_amount;
+            _this5.inputField.total_amend_amount = val.total_pi_qty;
 
             if (val.item_ids) {
               val.item_ids.forEach(function (itemval) {
@@ -19684,6 +19684,11 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_On_High_Seas",
   data: function data() {
@@ -19724,6 +19729,9 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.vsl_berth = this.resultData.import_master.vsl_berth;
     this.inputField.eta_ctg = this.resultData.import_master.eta_ctg;
     this.inputField.document_dsp = this.resultData.import_master.document_dsp;
+    this.inputField.loading_port = parseInt(this.resultData.import_master.loading_port);
+    this.inputField.shipment_date = this.resultData.import_master.shipment_date;
+    this.inputField.outer_vsl = this.resultData.import_master.outer_vsl;
     this.inputField.pkg = this.resultData.import_master["package"];
     this.inputField.feeder_vessel = this.resultData.import_master.vessel_id_1;
     this.inputField.mother_vessel = this.resultData.import_master.vessel_id;
@@ -166673,11 +166681,11 @@ var render = function () {
                     placeholder: "Choose Port of Loading...",
                   },
                   model: {
-                    value: _vm.inputField.port_of_loading,
+                    value: _vm.inputField.loading_port,
                     callback: function ($$v) {
-                      _vm.$set(_vm.inputField, "port_of_loading", $$v)
+                      _vm.$set(_vm.inputField, "loading_port", $$v)
                     },
-                    expression: "inputField.port_of_loading",
+                    expression: "inputField.loading_port",
                   },
                 }),
                 _vm._v(" "),
@@ -166783,8 +166791,8 @@ var render = function () {
                   {
                     name: "model",
                     rawName: "v-model",
-                    value: _vm.inputField.vsl_of_outer,
-                    expression: "inputField.vsl_of_outer",
+                    value: _vm.inputField.outer_vsl,
+                    expression: "inputField.outer_vsl",
                   },
                 ],
                 staticClass: "datepicker form-control",
@@ -166793,17 +166801,13 @@ var render = function () {
                   id: "vsl_of_outer",
                   autocomplete: "off",
                 },
-                domProps: { value: _vm.inputField.vsl_of_outer },
+                domProps: { value: _vm.inputField.outer_vsl },
                 on: {
                   input: function ($event) {
                     if ($event.target.composing) {
                       return
                     }
-                    _vm.$set(
-                      _vm.inputField,
-                      "vsl_of_outer",
-                      $event.target.value
-                    )
+                    _vm.$set(_vm.inputField, "outer_vsl", $event.target.value)
                   },
                 },
               }),
@@ -166884,7 +166888,14 @@ var render = function () {
                 _c("v-select", {
                   staticClass: "select-data",
                   attrs: {
-                    options: ["Original", "S.G."],
+                    options: [
+                      { label: "Original", value: 1 },
+                      { label: "S.G.", value: 0 },
+                    ],
+                    label: "label",
+                    reduce: function (label) {
+                      return label.value
+                    },
                     placeholder: "Choose Orig/S. G....",
                   },
                   model: {

@@ -36,7 +36,8 @@ class OrderCostingController extends Controller
             $orderInfo->unit_name = $unit[$orderInfo->unit_id]['hr_unit_name']??'';
             $orderInfo->buyer_name = $buyer[$orderInfo->mr_buyer_b_id]->b_name??'';
             $orderInfo->season_name = $season[$orderInfo->mr_season_se_id]->se_name??'';
-            $orderInfo->style_info = Style::getStyleIdWiseStyleInfo($orderInfo->mr_style_stl_id, ['stl_no']);
+            
+            $orderInfo->style_info = Style::getStyleIdWiseStyleSelectedInfo($orderInfo->mr_style_stl_id, ['stl_no']);
             $data['order_info'] = $orderInfo;
 
             $data['order'] = (object)[
@@ -125,7 +126,7 @@ class OrderCostingController extends Controller
 
                     if($q->item_name == 'Thread'){
                         $size = $q->size??0;
-                        if($q->unit_of_measurement->measurement_name == 'Cone' && $size > 0){
+                        if(isset($q->unit_of_measurement->measurement_name) && $q->unit_of_measurement->measurement_name == 'Cone' && $size > 0){
                             $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
                         }
                         if($size > 0){

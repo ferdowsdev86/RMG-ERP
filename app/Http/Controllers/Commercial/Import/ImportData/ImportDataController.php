@@ -52,7 +52,7 @@ class ImportDataController extends Controller
         return view('commercial/import/import_data/import_data_entry', compact('bankList', 'countryList', 'portList', 'vesselList', 'fileList', 'importCode'));
     }
 
-    //generate improt data auto code
+    //improt data auto code generate
     public function autoCode(){
         $length=8;
         $randstr = "";

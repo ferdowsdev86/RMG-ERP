@@ -325,7 +325,7 @@ class PoService
                                         $firstExlop = explode(' ', $dataFilter[$i]);
                                         if (count($firstExlop) > 0) {
 
-                                            if (count($firstExlop) > 3 || in_array("-", $firstExlop)) {
+                                            if (count($firstExlop) >= 3 || in_array("-", $firstExlop)) {
                                                 $newArray[] = ($firstExlop[0]);
                                                 array_shift($firstExlop);
                                             }

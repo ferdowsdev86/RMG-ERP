@@ -21,6 +21,7 @@ class TestController extends Controller
             ->where('precost_value', 0)
             ->where('precost_unit_price', '>', 0)
             ->get();
+        
         $ordIds = array_column($d->toArray(), 'order_id');
         $ordIds = array_unique($ordIds);
         $order = DB::table('mr_order_entry')
@@ -32,18 +33,21 @@ class TestController extends Controller
             $orderQty = $order[$q->order_id]??0;
             if($orderQty > 0){
                 $pa = [];
-                $pa['id'] = $q->id;
+                // $pa['id'] = $q->id;
                 
                 $extraQty = ($q->consumption * $q->extra_percent)/100;
                 $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
                 $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
                 
                 $q->garments_qty = ($q->garments_qty == null || $q->garments_qty == 0) ?$orderQty:$q->garments_qty;
-                $pa['required_qty'] = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
+                $pa['precost_req_qty'] = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
                 $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
                 $pa['garments_qty'] = $q->garments_qty;
-                $pa['total_value'] = number_format((float)$q->total * $pa['required_qty'], 4, '.', '');
-                dd($pa);
+                $pa['precost_value'] = number_format((float)$q->total * $pa['precost_req_qty'], 4, '.', '');
+
+                DB::table('mr_order_bom_costing_booking')
+                    ->where('id', $q->id)
+                    ->update($pa);
             }
             
         }

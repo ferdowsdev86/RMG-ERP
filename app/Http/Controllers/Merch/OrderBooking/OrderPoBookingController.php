@@ -351,6 +351,7 @@ class OrderPoBookingController extends Controller
             // dd($unitList);
 
             $buyer_permissions = auth()->user()->buyer_permissions;
+            $suppliers = supplier_by_id();
 
             $buyerOrderList = DB::table('mr_order_entry as a')
                 ->select([
@@ -391,7 +392,7 @@ class OrderPoBookingController extends Controller
 
             $poBookingList = PoBooking::pluck('booking_ref_no', 'id')->toArray();
             $teams = auth()->user()->user_team;
-            return view("merch.order_booking.order_po_booking.order_po_booking_form", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList', 'teams'));
+            return view("merch.order_booking.order_po_booking.order_po_booking_form", compact('supplierList', 'unitList', 'poBookingList', 'buyerOrderList', 'orderList', 'teams', 'suppliers'));
         } catch (\Exception $e) {
             return $e->getMessage();
         }

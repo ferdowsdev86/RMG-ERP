@@ -82,7 +82,7 @@
 
 		                        <div class="form-group has-float-label has-required select-search-group">
 		                        	<select name="mr_buyer_b_id" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="buyer_id" required=""
-		                        	onchange="buyerwisesupplier(this.value)">
+		                        	>
 		                        	<option selected="" disabled="" value="">Choose...
 		                        	</option>
 		                        	@foreach($buyerOrderList as $key =>$buyerList)
@@ -117,16 +117,18 @@
 								<div class="form-group has-float-label has-required select-search-group">
 									<select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
 									<option selected="" disabled="" value="">Choose...</option>
-
+                                    @foreach ($suppliers as $sup)
+                                        <option value="{{ $sup->sup_id }}">{{ $sup->sup_name }}</option>
+                                    @endforeach
 									</select>
 								<label for="mr_supplier_sup_id">Supplier</label>
 								</div>
 
 
-		                       <!--  <div class="form-group has-float-label has-required select-search-group">
-		                            {{ Form::select("mr_supplier_sup_id", $supplierList, null, ['class'=>'form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier']) }}
+		                       {{-- <div class="form-group has-float-label has-required select-search-group">
+		                            {{ Form::select("mr_supplier_sup_id", $suppliers, null, ['class'=>'form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier']) }}
 			                        <label for="mr_supplier_sup_id"> Supplier </label>
-		                        </div> -->
+		                        </div> --}}
 		                        <div class="form-group has-float-label has-required">
 	                                <input type="date" name="delivery_date" id="delivery_date" class="form-control datepicker disabled-input" placeholder="Shipment Date" data-validation='required' required="required"/>
 		                            <label for="delivery_date"> Shipment Date </label>

@@ -11,6 +11,46 @@ class TestController extends Controller
 {
     public function check()
     {
+        return $this->bom_cost();
+    }
+
+    public function bom_cost($value='')
+    {
+        $d = DB::table('mr_order_bom_costing_booking')
+            ->where('precost_req_qty', 0)
+            ->where('precost_value', 0)
+            ->where('precost_unit_price', '>', 0)
+            ->get();
+        $ordIds = array_column($d->toArray(), 'order_id');
+        $ordIds = array_unique($ordIds);
+        $order = DB::table('mr_order_entry')
+                ->whereIn('order_id', $ordIds)
+                ->where('order_qty', '>', 0)
+                ->pluck('order_qty', 'order_id');
+        
+        foreach ($d as $key => $q) {
+            $orderQty = $order[$q->order_id]??0;
+            if($orderQty > 0){
+                $pa = [];
+                $pa['id'] = $q->id;
+                
+                $extraQty = ($q->consumption * $q->extra_percent)/100;
+                $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+                $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
+                
+                $q->garments_qty = ($q->garments_qty == null || $q->garments_qty == 0) ?$orderQty:$q->garments_qty;
+                $pa['required_qty'] = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
+                $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
+                $pa['garments_qty'] = $q->garments_qty;
+                $pa['total_value'] = number_format((float)$q->total * $pa['required_qty'], 4, '.', '');
+                dd($pa);
+            }
+            
+        }
+    }
+
+    public function totalFobCheckWash($value='')
+    {
         $order = DB::table('mr_order_entry')
                 ->where('bom_status', 1)
                 ->get()

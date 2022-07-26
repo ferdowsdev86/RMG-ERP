@@ -2181,7 +2181,7 @@ class OrderPoBookingController extends Controller
             ->where('a.mr_style_stl_id', $styleId)
             ->get()->pluck('wash_name')->toArray();
         $styleWash = implode(',', $styleWash);
-       
+
         $supplier_id = $bookingDetails[0]->sup_id;
         // $bookingTerms = DB::table('mr_booking_terms')
         //     ->select([
@@ -2238,7 +2238,7 @@ class OrderPoBookingController extends Controller
             case "GBP":
                 $currency_1 = ' pound';
                 $cuSymbol = '£';
-                break;
+                       break;
             case "EUR":
                 $currency_1 = ' euro';
                 $cuSymbol = '€';

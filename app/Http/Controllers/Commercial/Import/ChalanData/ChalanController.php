@@ -49,6 +49,7 @@ class ChalanController extends Controller
         ->whereNull('btb.close_date')
         ->orderByDesc('btb.id')
         ->get();
+        //Comment
         $master_ids=$data['btb_list']->pluck('id') ?? [];
         $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')
         ->whereIn('btb_pi.btb_master_id',$master_ids)

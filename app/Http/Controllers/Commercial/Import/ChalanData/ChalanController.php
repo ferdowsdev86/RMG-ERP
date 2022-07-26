@@ -29,7 +29,7 @@ use Validator, DB, ACL, Auth, DataTables;
 class ChalanController extends Controller
 {
 
-    //Show Entry Form
+    //Show Entry Form data
     public function showForm(){
         $data=[];
         $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();

@@ -8,7 +8,7 @@
    
     <style>
         body{
-            font-family: Poppins,sans-serif !important;
+            font-family: Cambria !important;
         }
         .table-heading th,.table-heading td{
             font-size: 12px;
@@ -69,6 +69,7 @@
                 <tr><td class="text-center"><h4 class="font-weight-bolder">SALES CONTRACT</h4></td></tr>
             </tbody>
         </table>
+        <br>
         <table class="table table-borderless table-heading" style="width:100%;">
             <tbody>
                 
@@ -104,19 +105,33 @@
                 <tr>
                     <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
                         <p><b>{{ $sales->mr_buyer->b_name }}</b></p>
-                        <p>{{ $sales->mr_buyer->b_address }}<br>
-                            {{ $sales->mr_buyer->b_country }}.</p>
+                        <p>
+                            @if ($sales->buyer_address)
+                            <p>{{ $sales->buyer_address->address.', '.$sales->buyer_address->city.' - '.$sales->buyer_address->zip }}<br>
+                                {{ $sales->buyer_address->country_name }}.</p>
+                            @else
+                            <p>{{ $sales->mr_buyer->b_address }}<br>
+                                {{ $sales->mr_buyer->b_country }}.</p>
+                            @endif
+                        </p>
                     </td>
                     <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
-                        <p></p>
+                        <p>
+                            @if ($sales->buyer_address)
+                                                {{ $sales->buyer_bank->bank_name }}<br>
+                                                {{ $sales->buyer_bank->address }}<br>
+                                                {{ $sales->buyer_bank->branch_name }}
+                                            @endif
+                        </p>
                     </td>
                 </tr>
                 <tr>
-                    <td width="50%" style="border-bottom:0 !important;padding-top:20px !important;padding-bottom:0 !important;">
-                        <p><b>SELLER</b></p>
+                    <td width="50%" style="border-bottom:0 !important;padding-top:30px !important;padding-bottom:0 !important;">
+                        <br>
+                        <p style="margin-top:10px;"><b>SELLER</b></p>
                     </td>
-                    <td width="50%" style="border-bottom:0 !important;text-align:right;padding-top:20px !important;padding-bottom:0 !important;">
-                        <p><b>SELLER'S BANK</b></p>
+                    <td width="50%" style="border-bottom:0 !important;text-align:right;padding-top:30px !important;padding-bottom:0 !important;">
+                        <br><p style="margin-top:10px;"><b>SELLER'S BANK</b></p>
                     </td>
                 </tr>
                 <tr>
@@ -140,7 +155,7 @@
             <tbody>
                 <tr>
                     <td class="text-center">
-                        <h5 style="font-weight:bolder;">DETAILS OF FINISHED GOODS</h5>
+                        <h5 style="font-weight:bold;">DETAILS OF FINISHED GOODS</h5>
                     </td>
                 </tr>
             </tbody>

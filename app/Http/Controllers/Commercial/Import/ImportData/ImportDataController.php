@@ -27,7 +27,7 @@ use Validator, DB, ACL, Auth, DataTables;
 
 class ImportDataController extends Controller
 {
-    //Show Entry Form
+    //Show Entry Form data
     public function showForm(){
         $bankList= CommBank::pluck('bank_name', 'id');
         $countryList= Country::pluck('cnt_name', 'cnt_id');
@@ -52,7 +52,7 @@ class ImportDataController extends Controller
         return view('commercial/import/import_data/import_data_entry', compact('bankList', 'countryList', 'portList', 'vesselList', 'fileList', 'importCode'));
     }
 
-    //generate improt data auto code
+    //improt data auto code generate
     public function autoCode(){
         $length=8;
         $randstr = "";

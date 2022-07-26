@@ -31,7 +31,7 @@
                                 <div class="col-md-12 report-header">
                                     <div style="text-align:center;width:100%;"><h5 style="margin:0;font-size:16px;"><b>Bank Acceptance Entry List</b></h5></div>
                                 </div>
-                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" :class="tableClass ? 'v-data-table' : ''" class="elevation-2 table table-bordered masterTable">
+                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2 table table-bordered">
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
@@ -85,13 +85,13 @@
                                     <div class="row">
                                         
                                         <div class="form-group col-md-4 col-sm-4 has-required has-float-label">
-                                            <v-select v-model="fields.lc_number" :filterable="false" @input="getBillEntryList" :options="lcList" label="lc_number" :reduce="lc=>lc.lc_number" @search="onSearchLC" id="lc_number" placeholder="type to search lc number ...">
+                                            <v-select v-model="fields.btb_id" :filterable="false" @input="getBillEntryList" :options="lcList" label="lc_number" :reduce="lc=>lc.id" @search="onSearchLC" id="lc_number" placeholder="type to search lc number ...">
                                             </v-select>
                                             <label for="bank_id" >ILC Number</label>
                                             <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
                                         </div>
                                         <div class="form-group col-md-4 col-sm-4 has-required has-float-label">
-                                            <input type="text" v-model="fields.bank" readonly>
+                                            <input type="text" id="bank_id" class="form-control" v-model="fields.bank" readonly autocomplete="off" />
                                             <label for="bank_id" >Bank</label>
                                         </div>
                                     </div>
@@ -112,13 +112,13 @@
                                             <tbody>
                                                 <template v-if="billEntryList.length > 0">
                                                     <tr v-for="(bill,i) in billEntryList" :key="i">
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td>
-                                                            <input type="checkbox" name="" id="">
+                                                        <td class="text-center">{{ bill.file_no }}</td>
+                                                        <td class="text-center">{{ bill.sup_name }}</td>
+                                                        <td class="text-center">{{ bill.entry_no }}</td>
+                                                        <td class="text-center">{{ bill.entry_date }}</td>
+                                                        <td class="text-right">{{ bill.assesment_value }}</td>
+                                                        <td class="text-center">
+                                                            <input type="checkbox" v-model="fields.cm_imp_data_entry_id" :value="bill.id">
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -131,76 +131,76 @@
                                 </div>
                                 <div class="container-fluid mt-3">
                                     <div class="row py-3">
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="bill_ex_rec_date" >Bill Ex. Rec. Date</label>
-                                            <input type="text" id="bill_ex_rec_date" class="form-control text-right" v-model="fields.bill_ex_rec_date" autocomplete="off" />
+                                            <input type="date" id="bill_ex_rec_date" class="form-control" v-model="fields.bill_ex_rec_date" autocomplete="off" />
                                             <small v-if="errors.bill_ex_rec_date" class="text-danger">{{ errors.bill_ex_rec_date[0] }}</small>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="discre_date" >Discre. Date</label>
-                                            <input type="text" id="discre_date" class="form-control text-right" v-model="fields.discre_date" autocomplete="off" />
+                                            <input type="date" id="discre_date" class="form-control" v-model="fields.discre_date" autocomplete="off" />
                                             <small v-if="errors.discre_date" class="text-danger">{{ errors.discre_date[0] }}</small>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="discre_acp_date" >Discre. Acpt. Date</label>
-                                            <input type="text" id="discre_acp_date" class="form-control text-right" v-model="fields.discre_acp_date" autocomplete="off" />
+                                            <input type="date" id="discre_acp_date" class="form-control" v-model="fields.discre_acp_date" autocomplete="off" />
                                             <small v-if="errors.discre_acp_date" class="text-danger">{{ errors.discre_acp_date[0] }}</small>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="acceptance_date" >Acceptance Date</label>
-                                            <input type="text" id="acceptance_date" class="form-control text-right" v-model="fields.acceptance_date" autocomplete="off" />
+                                            <input type="date" id="acceptance_date" class="form-control" v-model="fields.acceptance_date" autocomplete="off" />
                                             <small v-if="errors.acceptance_date" class="text-danger">{{ errors.acceptance_date[0] }}</small>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="negotiation_date" >Negotitation Date</label>
-                                            <input type="text" id="negotiation_date" class="form-control text-right" v-model="fields.negotiation_date" autocomplete="off" />
+                                            <input type="date" id="negotiation_date" class="form-control" v-model="fields.negotiation_date" autocomplete="off" />
                                             <small v-if="errors.negotiation_date" class="text-danger">{{ errors.negotiation_date[0] }}</small>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="days" >Days</label>
-                                            <input type="text" id="days" class="form-control text-right" v-model="fields.days" autocomplete="off" />
+                                            <input type="text" id="days" class="form-control  text-right" v-model="fields.days" autocomplete="off" />
                                             <small v-if="errors.days" class="text-danger">{{ errors.days[0] }}</small>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="due_date" >Due Date</label>
-                                            <input type="text" id="due_date" class="form-control text-right" v-model="fields.due_date" autocomplete="off" />
+                                            <input type="date" id="due_date" class="form-control" v-model="fields.due_date" autocomplete="off" />
                                             <small v-if="errors.due_date" class="text-danger">{{ errors.due_date[0] }}</small>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="exchange_rate" >Exchange Rate</label>
                                             <input type="text" id="exchange_rate" class="form-control text-right" v-model="fields.exchange_rate" autocomplete="off" />
                                             <small v-if="errors.exchange_rate" class="text-danger">{{ errors.exchange_rate[0] }}</small>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="bank_bill_no" >Bank Bill</label>
                                             <input type="text" id="bank_bill_no" class="form-control text-right" v-model="fields.bank_bill_no" autocomplete="off" />
                                             <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="supplier_due_date" >Supplier Due Date</label>
-                                            <input type="text" id="supplier_due_date" class="form-control text-right" v-model="fields.supplier_due_date" autocomplete="off" />
+                                            <input type="date" id="supplier_due_date" class="form-control" v-model="fields.supplier_due_date" autocomplete="off" />
                                             <small v-if="errors.supplier_due_date" class="text-danger">{{ errors.supplier_due_date[0] }}</small>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="acceptance_comm" >Acceptance Comm</label>
-                                            <input type="text" id="acceptance_comm" class="form-control text-right" v-model="fields.acceptance_comm" autocomplete="off" />
+                                            <input type="text" id="acceptance_comm" class="form-control" v-model="fields.acceptance_comm" autocomplete="off" />
                                             <small v-if="errors.acceptance_comm" class="text-danger">{{ errors.acceptance_comm[0] }}</small>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <v-select v-model="fields.bank_frd_receive" :options="yes_no">
 
                                             </v-select>
                                             <label for="bank_frd_receive" >Bank FRD Receive</label>
                                             <small v-if="errors.bank_frd_receive" class="text-danger">{{ errors.bank_frd_receive[0] }}</small>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <v-select v-model="fields.libor_rate_present" :options="yes_no">
 
                                             </v-select>
@@ -208,26 +208,26 @@
                                             <small v-if="errors.libor_rate_present" class="text-danger">{{ errors.libor_rate_present[0] }}</small>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="libor_rate" >Libor Rate</label>
                                             <input type="text" id="libor_rate" class="form-control text-right" v-model="fields.libor_rate" autocomplete="off" />
                                             <small v-if="errors.libor_rate" class="text-danger">{{ errors.libor_rate[0] }}</small>
                                         </div>
-                                        <div class="form-group col-md-4 col-sm-3 has-float-label">
-                                            <v-select v-model="fields.due_date_provided_by" :options="bank_calculate">
+                                        <div class="form-group col-md-4 col-sm-3 has-float-label  has-required">
+                                            <v-select v-model="fields.due_provided_by" :options="bank_calculate">
 
                                             </v-select>
-                                            <label for="due_date_provided_by" >Due Date Provided By Bank/Calculate</label>
-                                            <small v-if="errors.due_date_provided_by" class="text-danger">{{ errors.due_date_provided_by[0] }}</small>
+                                            <label for="due_provided_by" >Due Date Provided By Bank/Calculate</label>
+                                            <small v-if="errors.due_provided_by" class="text-danger">{{ errors.due_provided_by[0] }}</small>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="mix_period" >Mix Period</label>
                                             <input type="text" id="mix_period" class="form-control text-right" v-model="fields.mix_period" autocomplete="off" />
                                             <small v-if="errors.mix_period" class="text-danger">{{ errors.mix_period[0] }}</small>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label">
+                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
                                             <label for="bill_ex_drawn_by" >Bill Ex Drawn By</label>
-                                            <input type="text" id="bill_ex_drawn_by" class="form-control text-right" v-model="fields.bill_ex_drawn_by" autocomplete="off" />
+                                            <input type="text" id="bill_ex_drawn_by" class="form-control" v-model="fields.bill_ex_drawn_by" autocomplete="off" />
                                             <small v-if="errors.bill_ex_drawn_by" class="text-danger">{{ errors.bill_ex_drawn_by[0] }}</small>
                                         </div>
                                     </div>
@@ -257,15 +257,16 @@
             </v-card>
         </v-dialog>
         <!-- delete modal -->
-       
+       <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
     </div><!-- /.page-content -->
 </template>
 
 <script>
+import ViewModal from './ViewModal';
 export default {
     name: "BankAcceptanceEntry",
     components: {
-        
+        ViewModal
     },
     data() {
         return {
@@ -277,20 +278,193 @@ export default {
             modalTitle:'',
             viewModal:false,
             editModal:false,
+            disabled:true,
             fields:{
-                id:'',
+                btb_id:'',
+                cm_imp_data_entry_id:[],
+                bill_ex_rec_date:"", 
+                acceptance_date:"", 
+                negotiation_date:"", 
+                bank_bill_no:"", 
+                discre_date:"", 
+                discre_acp_date:"", 
+                days:"", 
+                due_date:"", 
+                exchange_rate:"", 
+                acceptance_comm:"", 
+                due_provided_by:"",
+                supplier_due_date:"",
+                bank_frd_receive:"",
+                libor_rate_present:"",
+                libor_rate:"",
+                mix_period:"",
+                bill_ex_drawn_by:""
             },
             yes_no:['Yes','No'],
+            bank_calculate:['Bank','Calculate'],
             lcList:[],
             billEntryList:[],
-            errors:{}
+            errors:{},
+            search: "",
+            headers: [
+                {
+                    text: "SL",
+                    align: "center",
+                    sortable: false,
+                    value: "index",
+                    // width: "7px",
+                    divider: true,
+                    class: "custom-header",
+                },
+                {
+                    text: "Bank",
+                    value: "bank_name",
+                    align: "left",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "File No.",
+                    value: "file_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "L/C Number",
+                    value: "lc_number",
+                    align: "left",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Supplier",
+                    value: "sup_name",
+                    align: "left",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "B/L No.",
+                    value: "entry_no",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "B/L Date",
+                    value: "entry_date",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "B/L Value",
+                    value: "assesment_value",
+                    align: "right",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "B/L Ex Rec Date",
+                    value: "bill_ex_rec_date",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Acceptance Date",
+                    value: "acceptance_date",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Negotitation Date",
+                    value: "negotiation_date",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Bank Bill No.",
+                    value: "bank_bill_no",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Discre Date",
+                    value: "discre_date",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Discre Acp. Date",
+                    value: "discre_acp_date",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Days",
+                    value: "days",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Due Date",
+                    value: "due_date",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Supplier Due Date",
+                    value: "supplier_due_date",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                
+                {
+                    text: "Actions",
+                    value: "actions",
+                    // width: "100px",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                },
+            ],
+            tableData: [],
+            viewData:[],
+            editData:[],
+            editIndex:'',
         };
     },
     props: ['attributes'],
 
     created() {
-
-        
+        this.tableData = this.attributes.bank_acceptance;
+        this.editIndex = '';
     },
     computed: {
         filteredData() {
@@ -310,6 +484,7 @@ export default {
 
             return this.tableData;
         },
+
     },
 
     methods: {
@@ -323,26 +498,35 @@ export default {
         addItem(){
             this.modalType='Add',
             this.modalTitle='Bank Acceptance Entry Form',
+            this.disabled = true;
+            this.lcList = [];
             this.bankAcceptanceModal = true;
         },
 
-        
-
         save(){
-            axios.post('btb/store',this.fields)
-            .then(res => {
-                if(res.data.status === true)
-                {
-                    this.filteredData.unshift(res.data.value);
-                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
-                    this.dialog=false;
-                }else{
-                    this.errors = res.data.errors;
-                }
-            })
-            .catch(err=>{
-                console.log(err);
-            });
+            if(this.fields.cm_imp_data_entry_id.length > 0)
+            {
+                axios.post('/commercial/import/bank-acceptance-entry',this.fields)
+                .then(res => {
+                    if(res.data.status === true)
+                    {
+                        Object.values(res.data.value).forEach((item) => {
+                            this.filteredData.unshift(item);
+                        });
+                        
+                        $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
+                        this.bankAcceptanceModal=false;
+                    }else{
+                        this.errors = res.data.errors;
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }else{
+                $.notify('Please checked at least one B/L No.','error');
+            }
+            
         },
         editItem(data, k)
         {
@@ -390,17 +574,20 @@ export default {
         viewItem(data)
         {
             this.viewData = [];
-            try{
-                axios.get('btb/show/'+data.id)
-                .then(response => {
-                        if(response.data.status === true){
-                            this.viewData = response.data.data;
-                            this.viewModal = true;
-                        }
-                    })
-            } catch (e){
-                console.log(e)
-            }
+            this.viewData = data;
+            this.viewModal = true;
+            console.log(data);
+            // try{
+            //     axios.get('btb/show/'+data.id)
+            //     .then(response => {
+            //             if(response.data.status === true){
+            //                 this.viewData = response.data.data;
+            //                 this.viewModal = true;
+            //             }
+            //         })
+            // } catch (e){
+            //     console.log(e)
+            // }
         },
 
         deleteItem(data, k){
@@ -424,26 +611,7 @@ export default {
                 console.log(e)
             }
         },
-        resetForm()
-        {
 
-        },
-        onSearchBank(search, loading){
-            if(search.length) {
-                loading(true);
-                axios.get(`/commercial/import/search-bank/${search}`)
-                .then(response => {
-                    this.bankList = response.data;
-                })
-                .catch(error => {
-                    console.log(error)
-                    this.errors = true
-                })
-                .finally(() => {
-                    loading(false);
-                })
-            }
-        },
         onSearchLC(search, loading){
             if(search.length) {
                 loading(true);
@@ -462,8 +630,10 @@ export default {
         },
         getBillEntryList()
         {
-     
-
+            this.fields.cm_imp_data_entry_id = [];
+            this.fields.bank = "";
+            this.billEntryList = this.lcList.length > 0 ? this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].bill_entries : [];
+            this.fields.bank = this.lcList.length > 0 ? this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].bank_name : "";
         },
     }
 };

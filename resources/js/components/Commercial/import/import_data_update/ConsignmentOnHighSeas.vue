@@ -610,16 +610,17 @@ export default {
         this.inputField.eta_ctg = this.resultData.import_master.eta_ctg;
         this.inputField.document_dsp =
             this.resultData.import_master.document_dsp;
-        this.inputField.loading_port = parseInt(
-            this.resultData.import_master.loading_port
-        );
+        this.inputField.loading_port = this.resultData.import_master
+            .loading_port
+            ? parseInt(this.resultData.import_master.loading_port)
+            : "";
         this.inputField.shipment_date =
             this.resultData.import_master.shipment_date;
         this.inputField.outer_vsl = this.resultData.import_master.outer_vsl;
         this.inputField.pkg = this.resultData.import_master.package;
-        this.inputField.orig_s_g = parseInt(
-            this.resultData.import_master.orig_s_g
-        );
+        this.inputField.orig_s_g = this.resultData.import_master.orig_s_g
+            ? parseInt(this.resultData.import_master.orig_s_g)
+            : "";
         this.inputField.sg_date = this.resultData.import_master.sg_date;
         this.inputField.bank_sub_date =
             this.resultData.import_master.bank_sub_date;
@@ -627,7 +628,9 @@ export default {
         this.inputField.feeder_vessel =
             this.resultData.import_master.vessel_id_1;
         this.inputField.mother_vessel = this.resultData.import_master.vessel_id;
-        this.inputField.fcl_lcl = parseInt(this.resultData.import_master.fcl);
+        this.inputField.fcl_lcl = this.resultData.import_master.fcl
+            ? parseInt(this.resultData.import_master.fcl)
+            : "";
         this.inputField.doc_type = this.resultData.import_master.doc_type;
         this.inputField.weight = this.resultData.import_master.weight;
         this.inputField.cbm = this.resultData.import_master.cubic_measurement;

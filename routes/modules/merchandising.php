@@ -22,7 +22,6 @@ Route::get('verify-tna-email-url','Merch\TimeAction\TnaReportController@verify_a
 */
 Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	Route::get('/bi-dashboard', 'BI\DashboardController@index')->middleware(['permission:Manage Dashboard']);
-	// Route::get('/', 'DashboardController@barChart');
 });
 
 /*

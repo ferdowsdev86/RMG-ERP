@@ -49,7 +49,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		// Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
 		Route::get('search-lc-number','BankAcceptanceEntryController@lc_number_list');
 	});
-	
+
 	/*----------- Local Chalan Data Entry Routes -------------------*/
 	Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function(){
 
@@ -184,6 +184,14 @@ Route::group(['prefix' => 'commercial'], function(){
         });
 
         //asset/others pi entry section
+    });
+
+    Route::group(['prefix' => 'commercial/import','namespace' => 'Commercial\Import'], function(){
+        //pass book and volume number entry section
+        Route::group(['namespace' => 'PassbookAndVolume'], function(){
+            Route::resource('passbook_and_volume', PassbookAndVolumeController::class);
+        });
+
     });
 
 	//-------------SETUP--------------------------//

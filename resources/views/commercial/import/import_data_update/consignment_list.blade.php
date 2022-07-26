@@ -1,9 +1,5 @@
 @extends('commercial.layout')
 @section('title', 'High Seas/Port List')
-@push('css')
-    <style type="text/css">
-    </style>
-@endpush
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">
@@ -26,8 +22,4 @@
             <high-seas-port-list :data="{{ json_encode($data) }}"/>
         </div>
     </div><!--main-content-->
-@push('js')
-    <script type="text/javascript">
-    </script>
-@endpush
 @endsection

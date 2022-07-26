@@ -524,7 +524,7 @@
 
             bookingQtycheck[bookqtykey] = false;
             if(booking_qty.value>gmt_qty){
-                $.notify("Booking Qty Exced Gmt Qty!", "error");
+                $.notify("Booking Qty Exced Req. Qty!", "error");
                 bookingQtycheck[bookqtykey] = true;
             }
 

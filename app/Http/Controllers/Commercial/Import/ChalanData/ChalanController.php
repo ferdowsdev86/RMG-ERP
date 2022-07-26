@@ -29,7 +29,7 @@ use Validator, DB, ACL, Auth, DataTables;
 class ChalanController extends Controller
 {
 
-    //Show Entry Form
+    //Show Entry Form data
     public function showForm(){
         $data=[];
         $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
@@ -49,6 +49,7 @@ class ChalanController extends Controller
         ->whereNull('btb.close_date')
         ->orderByDesc('btb.id')
         ->get();
+        //Comment
         $master_ids=$data['btb_list']->pluck('id') ?? [];
         $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')
         ->whereIn('btb_pi.btb_master_id',$master_ids)

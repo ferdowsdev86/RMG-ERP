@@ -60,7 +60,7 @@ class UDController extends Controller
             return response($data);
         }
         $data['type'] = 'error';
-
+        DB::beginTransaction();
         try {
             $ud = new UdMaster();
             $ud->ud_no = $request->ud_no;
@@ -105,10 +105,13 @@ class UDController extends Controller
             }
             $this->logFileWrite("Ud Saved", $last_id);
             $data['id'] = $last_id;
+            $data['ud_master'] = UdMaster::with(['file'])->orderBy('id', 'desc')->get();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Created';
+            DB::commit();
             return response($data);
         } catch (\Exception $e) {
+            DB::rollback();
             $data['message'] = $e->getMessage();
             return response($data);
         }
@@ -258,27 +261,21 @@ class UDController extends Controller
 
     public function amendmentStore(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'file_id' => 'required',
-        ]);
-
-        if ($validator->fails()) {
-            return back()
-                ->withInput()
-                ->with('error', "Incorrect Input!");
-        } else {
-            $data['type'] = 'error';
+        // dd($request->all());
+        
+        $data['type'] = 'error';
             DB::beginTransaction();
             try {
-
+                
                 if (isset($request->isAmend) && $request->isAmend == true) {
-                    $previous_amend_no = UdAmend::where('ud_master_id', $request->ud_id)
+                    
+                    $previous_amend_no = UdAmend::where('ud_master_id', $request->ud['id'])
                         ->value(DB::raw('max(amend_no)'));
                     $amend = new UdAmend();
                     $amend->amend_no = $previous_amend_no + 1;
                     $amend->amend_date = date('Y-m-d');
                     $amend->amend_qty = $request->ud_amend_qty;
-                    $amend->ud_master_id = $request->ud_id;
+                    $amend->ud_master_id = $request->ud['id'];
                     $amend->created_by = auth()->user()->id;
 
                     $amend->save();
@@ -288,7 +285,7 @@ class UDController extends Controller
                         if (isset($request->items)) {
                             for ($i = 0; $i < sizeof($request->items); $i++) {
                                 DB::table('mbmcomm.ud_child')->insert([
-                                    'ud_id' => $request->ud_id,
+                                    'ud_id' => $request->ud['id'],
                                     'pi_id' => $request->items[$i]['pi_id'],
                                     'pi_details_id' => $request->items[$i]['pi_details_id'],
                                     'item_id' => $request->items[$i]['item_id'],
@@ -323,7 +320,7 @@ class UDController extends Controller
                             
                             for ($i = 0; $i < sizeof($request->items); $i++) {
                                 DB::table('mbmcomm.ud_child')->insert([
-                                    'ud_id' => $request->ud_id,
+                                    'ud_id' => $request->ud['id'],
                                     'pi_id' => $request->items[$i]['pi_id'],
                                     'pi_details_id' => $request->items[$i]['pi_details_id'],
                                     'item_id' => $request->items[$i]['item_id'],
@@ -349,7 +346,7 @@ class UDController extends Controller
                     $data['type'] = 'success';
                     $data['message'] = 'Ud Amendment Updated';
                 }
-                $data['updated_data'] = $this->amendmentData($request->ud_id);
+                $data['updated_data'] = $this->amendmentData($request->ud['id']);
                 DB::commit();
                 return response($data);
 
@@ -360,6 +357,6 @@ class UDController extends Controller
                     ->with('error', $msg);
             }
 
-        }
+        
     }
 }

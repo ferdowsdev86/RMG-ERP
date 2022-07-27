@@ -28,9 +28,11 @@ Vue.component('commercial-import-btb', require('./../components/Commercial/impor
 Vue.component('consignment-on-high-seas', require('./../components/Commercial/import/import_data_update/ConsignmentOnHighSeas.vue').default);
 Vue.component('consignment-on-port', require('./../components/Commercial/import/import_data_update/ConsignmentOnPort.vue').default);
 Vue.component('high-seas-port-list', require('./../components/Commercial/import/import_data_update/HighSeasPortList.vue').default);
+Vue.component('passbook-and-volume-list', require('./../components/Commercial/import/passbook_and_volume/List.vue').default);
 Vue.component('ud-create', require('./../components/Commercial/import/ud/Create.vue').default);
 Vue.component('ud-amend', require('./../components/Commercial/import/ud/UdAmend.vue').default);
 Vue.component('ud-list', require('./../components/Commercial/import/ud/UdList.vue').default);
 Vue.component('document-receive-from-bank-list', require('./../components/Commercial/import/doc_receive_from_bank/List.vue').default);
 Vue.component('bill-of-entry-list', require('./../components/Commercial/import/Bill_of_Entry/Index.vue').default);
 Vue.component('bank-acceptance-entry', require('./../components/Commercial/import/bank-acceptance-entry/Index.vue').default);
+Vue.component('import-bill-entry', require('./../components/Commercial/import/import-bill-entry/Index.vue').default);

@@ -341,13 +341,7 @@
           </div>
           <div class="modal-footer">
             <div class="inner_buttons">
-              <button
-                class="btn btn-sm btn-outline-success confirm-disbursed"
-                @click="selectItem()"
-                tabindex="0"
-              >
-                <i class="las la-check"></i> Done
-              </button>
+              
               <a
                 class="prev_btn btn btn-outline-danger btn-sm"
                 data-toggle="tooltip"
@@ -519,7 +513,7 @@
                                 type="checkbox"
                                 class="custom-control-input"
                                 :id="'amend_checkBox'"
-                                v-model="fields.isAmend"
+                                v-model="fieldsAmend.isAmend"
                             />
                             <label
                                 class="custom-control-label"
@@ -699,13 +693,7 @@
           </div>
           <div class="modal-footer">
             <div class="inner_buttons">
-              <button
-                class="btn btn-sm btn-outline-success confirm-disbursed"
-                @click="selectItem()"
-                tabindex="0"
-              >
-                <i class="las la-check"></i> Done
-              </button>
+              
               <a
                 class="prev_btn btn btn-outline-danger btn-sm"
                 data-toggle="tooltip"
@@ -877,7 +865,7 @@ export default {
 
 
         fieldsAmend: {
-            file_id: "",
+            
             btb_master_id: "",
             file_no: "",
             lc_no: "",
@@ -891,6 +879,7 @@ export default {
             ud_amend_qty: 0,
             ud:{},
             isAmend: "",
+            items: []
         },
         amendMentData: {},
 
@@ -991,6 +980,7 @@ export default {
     selectItem() {
       if (this.checkedItems.length > 0) {
         this.fields.items = this.checkedItems;
+        this.fieldsAmend.items = this.checkedItems;
         $("#piItemInfoModal").modal("hide");
       }
     },
@@ -1012,13 +1002,16 @@ export default {
                 file_id: "",
                 ud_no: "",
                 ud_amend_no: "",
-                checkedItems: [],
+                
               };
+              this.fields.items = [];
+              this.fieldsAmend.items = [];
+              this.checkedItems = [];
               this.piData = [];
             }
             $("#addUdInfoModal").modal("hide");
-            this.amendUd(response.data.id);
-            // window.location.href = "/commercial/import/ud/amendment/"+response.data.id;
+            
+            window.location.href = "/commercial/import/ud";
             $.notify(response.data.message, response.data.type);
           });
       } catch (e) {
@@ -1034,10 +1027,10 @@ export default {
         .then((response) => {
             
                 this.amendMentData = response.data;
-               console.log(this.amendMentData);
+               
                 this.fieldsAmend.ud = this.amendMentData.ud;
                 this.fieldsAmend.ud_amend_id =this.amendMentData.amend_0_id.id;
-                console.log(this.fieldsAmend.ud);
+                
 
                 this.fieldsAmend.file_no = this.files.filter((file) => {
                   return file.id === parseInt(this.fieldsAmend.ud.cm_file_id);
@@ -1046,7 +1039,7 @@ export default {
                   return btb.id === parseInt(this.fieldsAmend.ud.btb_master_id);
                 })[0].lc_number;
 
-                this.fields.file_id = this.fieldsAmend.ud.cm_file_id;
+                this.file_id = this.fieldsAmend.ud.cm_file_id;
                 // this.fieldsAmend.file_id = this.response.data.ud.cm_file_id;
                 // this.fieldsAmend.btb_master_id = this.response.data.ud.btb_master_id;
                 // this.fieldsAmend.remarks = this.response.data.ud.remarks;
@@ -1055,22 +1048,7 @@ export default {
                 // this.fieldsAmend.ud_id = this.response.data.ud.id;
                 // this.fieldsAmend.ud_amend_id = this.response.data.amend_0_id.id;                                
                 
-                    setTimeout(function () {
-
-                      
-                         
-                    // this.fieldsAmend.garment_qty = response.data.order_qty;
                     
-                    // this.fieldsAmend.file_id = this.response.data.ud.cm_file_id;
-                    // this.fieldsAmend.btb_master_id = this.response.data.ud.btb_master_id;
-                    // this.fieldsAmend.remarks = this.response.data.ud.remarks;
-                    // this.fieldsAmend.ud_date = this.response.data.ud.ud_date;
-                    // this.fieldsAmend.garment_qty = this.response.data.ud.garment_qty;
-                    // this.fieldsAmend.ud_id = this.response.data.ud.id;
-                    // this.fieldsAmend.ud_amend_id = this.response.data.amend_0_id.id;
-                    
-                    
-                }, 500);
             
         
         })
@@ -1088,13 +1066,15 @@ export default {
       if(this.fields.items.length > 0){
           try {
           axios
-            .post("/commercial/import/ud/amendment", this.fields)
+            .post("/commercial/import/ud/amendment", this.fieldsAmend)
 
             .then((response) => {
               if (response.data.type === "success") {
                 this.fields.items = [];
-                this.fields.checkedItems = [];
+                this.fieldsAmend.items = [];
+                this.checkedItems = [];
                 this.amendMentData = response.data.updated_data;
+                
               }
 
               $.notify(response.data.message, response.data.type);
@@ -1120,6 +1100,7 @@ export default {
       }
 
       this.fields.ud_amend_qty = pi_qty;
+      this.fieldsAmend.ud_amend_qty = pi_qty;
       return pi_qty;
     },
     calculateAmendQty: function (values) {
@@ -1130,11 +1111,11 @@ export default {
       return amend_qty;
     },
     setAmendId(item) {
-      setInterval(() => {
-        this.fields.ud_amend_id = item.id;
-        this.fields.ud_amend_no = item.amend_no;
-      }, 1500);
-    },
+        this.fieldsAmend.ud_amend_id = item.id;
+        this.fieldsAmend.ud_amend_no = item.amend_no;
+      
+      
+      },
     },
     
 };

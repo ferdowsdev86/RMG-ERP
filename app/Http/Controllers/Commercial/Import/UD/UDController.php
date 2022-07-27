@@ -21,7 +21,9 @@ class UDController extends Controller
     public function index()
     {
         // $cashIncentiveCountry = UdMaster::with(['country'])->orderBy('id', 'desc')->get();
-        $data = UdMaster::with(['file'])->orderBy('id', 'desc')->get();
+        $data['ud_master'] = UdMaster::with(['file'])->orderBy('id', 'desc')->get();
+        $data['file_no'] = CmFile::get();
+        $data['btb_master'] = BTBMaster::get();
         return view('commercial.import.ud.list', compact('data'));
     }
 
@@ -159,7 +161,9 @@ class UDController extends Controller
 
     public function piInfo($file_id)
     {
-        $data['pi_data'] = DB::table('cm_sales_contract_order as o')
+        $data['type'] = 'error';
+        try {
+            $data['pi_data'] = DB::table('cm_sales_contract_order as o')
             ->join('cm_pi_details as pid', 'o.mr_order_entry_order_id', '=', 'pid.order_id')
             ->join('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
             ->join('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
@@ -180,18 +184,27 @@ class UDController extends Controller
             ->get();
         
         // dd($data['pi_data']);
-        $data['order_qty'] = collect($data['pi_data'])->groupBy('order_id')->map(function($q){
-            $p = collect($q)->first();
-            return $p->order_qty;
-        });
+            $data['order_qty'] = collect($data['pi_data'])->groupBy('order_id')->map(function($q){
+                $p = collect($q)->first();
+                return $p->order_qty;
+            });
 
-        $data['order_qty'] = array_sum($data['order_qty']->toArray());
-        return response()->json($data);
+            $data['order_qty'] = array_sum($data['order_qty']->toArray());
+            $data['type'] = 'success';
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+        
     }
 
     public function amendmentData($id)
     {
-        $data['file_no'] = CmFile::get();
+
+        $data['type'] = 'error';
+        try {
+            $data['file_no'] = CmFile::get();
         $data['btb_master'] = BTBMaster::get();
         $data['ud'] = UdMaster::where('id', $id)->first();
         $data['amend'] = UdAmend::where('ud_master_id', $id)
@@ -225,14 +238,20 @@ class UDController extends Controller
             $q->details = $ud_child[$q->id] ?? [];
             return $q;
         });
-
-        return $data;
+        $data['type'] = 'success';
+        return $data;    
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+        
     }
 
     public function amendmentForm($id)
     {
         $data = $this->amendmentData($id);
-        return view('commercial.import.ud.amend', compact('data'));
+        return response($data);
+        // return view('commercial.import.ud.amend', compact('data'));
     }
 
     

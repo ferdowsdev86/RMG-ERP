@@ -1,0 +1,215 @@
+<template>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-info">                
+                <v-app>
+                    <v-main>
+                        <v-row>
+                            <v-col>
+                                <div class="panel-heading">
+                                    <v-card-title class="custom-header">
+                                        Ud List
+                                        <v-spacer></v-spacer>
+                                        <v-text-field
+                                            class="search-modify"
+                                            v-model="search"
+                                            append-icon="mdi-magnify"
+                                            label="Search"
+                                            single-line
+                                            hide-details
+                                        ></v-text-field>
+                                    </v-card-title>
+                                </div>
+
+                                <div class="panel-body">
+                                    <v-data-table
+                                        :headers="headers"
+                                        :items="filteredData"
+                                        :items-per-page="5"
+                                        :search="search"
+                                        class="elevation-2"
+                                    >
+                                        <template
+                                            v-slot:header.file.file_no="{
+                                                header,
+                                            }"
+                                        >
+                                            {{ header.text }}
+                                            <v-menu
+                                                offset-y
+                                                :close-on-content-click="false"
+                                            >
+                                                <template
+                                                    v-slot:activator="{
+                                                        on,
+                                                        attrs,
+                                                    }"
+                                                >
+                                                    <v-btn
+                                                        icon
+                                                        v-bind="attrs"
+                                                        v-on="on"
+                                                    >
+                                                        <v-icon
+                                                            small
+                                                            :color="
+                                                                filterFileNo
+                                                                    ? '#089bab'
+                                                                    : ''
+                                                            "
+                                                        >
+                                                            mdi-filter
+                                                        </v-icon>
+                                                    </v-btn>
+                                                </template>
+                                                <div
+                                                    style="
+                                                        background-color: white;
+                                                        width: 280px;
+                                                    "
+                                                >
+                                                    <v-text-field
+                                                        v-model="
+                                                            filterFileNo
+                                                        "
+                                                        autofocus
+                                                        class="pa-4"
+                                                        type="text"
+                                                        label="Enter the search term"
+                                                    ></v-text-field>
+                                                    <v-btn
+                                                        @click="
+                                                            filterFileNo =
+                                                                ''
+                                                        "
+                                                        small
+                                                        text
+                                                        color="primary"
+                                                        class="ml-2 mb-2"
+                                                        >Clean</v-btn
+                                                    >
+                                                </div>
+                                            </v-menu>
+                                        </template>
+
+
+
+                                        <template #item.index="{ item }">
+                                            {{ tableData.indexOf(item) + 1 }}
+                                        </template>
+
+                                        <template
+                                            v-slot:item.actions="{ item }"
+                                        >
+                                        
+                                            <a
+                                                :href="
+                                                    '/commercial/import/ud/amendment/' +
+                                                    item.id
+                                                "
+                                                type="button"
+                                                class="btn btn-xs btn-primary text-white article-update"
+                                                data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Amend"
+                                                ><i
+                                                    class="ace-icon fa fa-pencil bigger-120"
+                                                ></i
+                                            ></a>
+                                            
+                                        </template>
+                                        
+                                    </v-data-table>
+                                </div>
+                            </v-col>
+                        </v-row>
+                    </v-main>
+                </v-app>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "SalesContract",
+    data() {
+        return {
+            filterFileNo: "",
+            search: "",
+            headers: [
+                {
+                    text: "SL",
+                    align: "center",
+                    sortable: false,
+                    value: "index",
+
+                    divider: true,
+                    class: "custom-header",
+                },
+                {
+                    text: "File No",
+                    value: "file.file_no",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Ud No",
+                    value: "ud_no",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    align: "center",
+                    width: "130px",
+                    sortable: false,
+                    divider: true,
+                },
+            ],
+            tableData: [],
+        };
+    },
+
+    props: ["data"],
+
+    mounted() {
+        // console.log('hi');
+    },
+    created() {
+        this.tableData = this.data;
+        console.log(this.tableData);
+    },
+    computed: {
+        filteredData() {
+            let conditions = [];
+
+            if (this.filterFileNo) {
+                conditions.push(this.filterFileNoData);
+            }
+            
+
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    });
+                });
+            }
+
+            return this.tableData;
+        },
+    },
+    methods: {
+        filterFileNoData(item) {
+            return item.file.file_no
+                .toLowerCase()
+                .includes(this.filterFileNo.toLowerCase());
+        }
+    },
+    
+};
+</script>

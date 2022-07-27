@@ -1020,8 +1020,11 @@ class PoService
                     }
                     if ($headFlag == 0) {
                         // Material wise group by
-                        $sheetGroupData = collect($sheetData)->groupBy($materialKey, true);
-                        // dd($sheetGroupData);
+                        // $sheetGroupData = collect($sheetData)->groupBy($materialKey, true);
+                        $sheetGroupData = collect($sheetData)->groupBy(function($item, $key)use($materialKey, $poKey){
+                            return $item[$materialKey]."-".$item[$poKey];
+                        });
+                        
                         $summeryValue = [];
                         foreach ($sheetGroupData as $mkey => $materialData) {
 
@@ -1093,7 +1096,7 @@ class PoService
             return $resultData;
         }
         // check size qty
-
+        
         if (count($summeryValue) == 0) {
             $resultData['type'] = 'error';
             $resultData['message'] = 'Size not found!';

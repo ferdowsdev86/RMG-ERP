@@ -140,6 +140,9 @@
                                             class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror"
                                             id="mr_supplier_sup_id" required="" onchange="bookingOrders()">
                                             <option selected="" disabled="" value="">Choose...</option>
+                                            @foreach ($suppliers as $sup)
+                                                <option value="{{ $sup->sup_id }}">{{ $sup->sup_name }}</option>
+                                            @endforeach
 
                                         </select>
                                         <label for="mr_supplier_sup_id">Supplier</label>
@@ -717,44 +720,44 @@
     // get supplier
     function buyerwisesupplier(buyerid,supplier_id=null) {
         // console.log(id);
-        if(flag == true){
-            if (buyerid !== null || buyerid !== '') {
-            $('#mr_supplier_sup_id').attr('disabled', 'true');
-            $('#mr_supplier_sup_id').after(
-                '<div class="loading-select left"><img src="{{ asset('images/loader.gif') }}" /></div>');
-            $.ajax({
-                    url: '{{ url('merch/buyer-supplier') }}' + '/' + buyerid,
-                    type: 'GET',
-                })
-                .done(function(response) {
-                    $('#mr_supplier_sup_id').empty();
-                    $('#mr_supplier_sup_id').append('<option value="">Choose...</option>');
-                    $('.loading-select').remove();
-                    $('#mr_supplier_sup_id').removeAttr('disabled');
-                    if (response.status === 'success') {
-                        if (response.value.length > 0) {
-                            $.each(response.value, function(index, supplier) {
-                                $('#mr_supplier_sup_id').append('<option value="' + supplier
-                                    .mr_supplier_sup_id + '">' + supplier.sup_name + '</option>');
-                            })
-                        } else {
-                            $('#mr_supplier_sup_id').append('<option disabled>No Supplier Found!</option>');
-                        }
-                        if(supplier_id)
-                        {
-                            flag  = false;
-                            $('#mr_supplier_sup_id').val(supplier_id).trigger('change');
+        // if(flag == true){
+        //     if (buyerid !== null || buyerid !== '') {
+        //     $('#mr_supplier_sup_id').attr('disabled', 'true');
+        //     $('#mr_supplier_sup_id').after(
+        //         '<div class="loading-select left"><img src="{{ asset('images/loader.gif') }}" /></div>');
+        //     $.ajax({
+        //             url: '{{ url('merch/buyer-supplier') }}' + '/' + buyerid,
+        //             type: 'GET',
+        //         })
+        //         .done(function(response) {
+        //             $('#mr_supplier_sup_id').empty();
+        //             $('#mr_supplier_sup_id').append('<option value="">Choose...</option>');
+        //             $('.loading-select').remove();
+        //             $('#mr_supplier_sup_id').removeAttr('disabled');
+        //             if (response.status === 'success') {
+        //                 if (response.value.length > 0) {
+        //                     $.each(response.value, function(index, supplier) {
+        //                         $('#mr_supplier_sup_id').append('<option value="' + supplier
+        //                             .mr_supplier_sup_id + '">' + supplier.sup_name + '</option>');
+        //                     })
+        //                 } else {
+        //                     $('#mr_supplier_sup_id').append('<option disabled>No Supplier Found!</option>');
+        //                 }
+        //                 if(supplier_id)
+        //                 {
+        //                     flag  = false;
+        //                     $('#mr_supplier_sup_id').val(supplier_id).trigger('change');
                             
-                        }
-                    }
+        //                 }
+        //             }
 
-                })
-                .fail(function(response) {
-                    console.log(response);
-                });
+        //         })
+        //         .fail(function(response) {
+        //             console.log(response);
+        //         });
 
-            }
-        }
+        //     }
+        // }
         
     }
 

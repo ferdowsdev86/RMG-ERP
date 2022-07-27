@@ -225,13 +225,14 @@ class ProformaInvoiceController extends Controller
 			//dd($orderBomCostingBookingList);
 
 			$supplierList = [];
-			foreach($orderBomCostingBookingList as $single) {
-				if($single->supplier != null) {
-					$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
-				}
-			}
+			// foreach($orderBomCostingBookingList as $single) {
+			// 	if($single->supplier != null) {
+			// 		$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
+			// 	}
+			// }
 			$unitList= Unit::whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
-			return view("merch.proforma_invoice.pi_booking", compact('supplierList','unitList','buyerOrderList'));
+			$suppliers = supplier_by_id();
+			return view("merch.proforma_invoice.pi_booking", compact('supplierList','unitList','buyerOrderList', 'suppliers'));
 		} catch(\Exception $e) {
 			return $e->getMessage();
 		}

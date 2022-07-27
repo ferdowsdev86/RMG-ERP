@@ -25,7 +25,7 @@
       </td>
       <td>
         <input type="text" name="bookqty[]"   style="background:#FFFFFF;"
-        class="form-control changesNoBook bookqty bookqtynotify_{{$bookingdetais->order_id}}"  onkeyup="checkBookQty(this, {{$bookingdetais->req_qty}}, {{$bookingdetais->order_id}})" id='bookqty'>
+        class="form-control changesNoBook bookqty bookqtynotify_{{$bookingdetais->order_id}}"  onkeyup="checkBookQty(this, {{$bookingdetais->precost_req_qty}}, {{$bookingdetais->order_id}})" id='bookqty'>
       </td>
 
       {{-- <td>

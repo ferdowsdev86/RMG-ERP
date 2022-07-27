@@ -342,7 +342,7 @@
                                             <th align="center" class="no-padding" style="border: 0; font-size:12px;">
                                             Status:
                                             @if($order->order_qty != $totalPoQty)
-                                                <span style="color: #f64111; font-size:12px;" id="po_qty_total"> PO Incomplete</span>
+                                                <span style="color: #f64111; font-size:12px;" id="po_qty_total"> Order & PO Qty Mismatched, PO won't be transferred to planning!</span>
                                             @else
                                                 <span style="color: #36c271; font-size:12px;" id="po_qty_total"> PO Completed</span>
                                             @endif

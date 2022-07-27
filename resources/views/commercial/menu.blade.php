@@ -33,7 +33,7 @@ $segment5 = request()->segment(5);
                             class="las la-folder-plus"></i>Sales Contract List</a></li>
                 @endif
                 @if($user->hasRole('Super Admin'))
-                <li>
+                {{-- <li>
                     <ul>
                         <li>
                             <a href="#exportLc" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -46,8 +46,8 @@ $segment5 = request()->segment(5);
                             </ul>
                         </li>
                     </ul>
-                </li>
-                <li>
+                </li> --}}
+                {{-- <li>
                     <ul>
                         <li>
                             <a href="#exportDataEntryA" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -59,8 +59,8 @@ $segment5 = request()->segment(5);
                             </ul>
                         </li>
                     </ul>
-                </li>
-                <li><a href="{{ url('commercial/export/export-lc-update-screen') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 2</a></li>
+                </li> --}}
+                {{-- <li><a href="{{ url('commercial/export/export-lc-update-screen') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 2</a></li>
                 <li><a href="{{ url('commercial/export/export-lc-update-screen3') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 3</a></li>
                 <li><a href="{{ url('commercial/export/exportLcEntry') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 5</a></li>
                 <li><a href="{{ url('commercial/export/expFabricConsEntry') }}"><i class="las la-folder-plus"></i>Export Fabric Consumption</a></li>
@@ -69,7 +69,7 @@ $segment5 = request()->segment(5);
                 <li><a href="{{ url('commercial/export/export_bill_sea') }}"><i class="las la-folder-plus"></i>Export Bill (Sea)</a></li>
                 <li><a href="{{ url('commercial/export/cash_incentive') }}"><i class="las la-folder-plus"></i>Cash Incentive</a></li>
                 <li><a href="{{ url('commercial/export/export_prc_correction') }}"><i class="las la-folder-plus"></i>Export PRC Correction</a></li>
-                <li><a href="{{ url('commercial/export') }}"><i class="las la-folder-plus"></i>Export Progress</a></li>
+                <li><a href="{{ url('commercial/export') }}"><i class="las la-folder-plus"></i>Export Progress</a></li> --}}
                 @endif
             </ul>
         </li>
@@ -91,7 +91,10 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment1 == 'comm' && $segment2 == 'import' && $segment3 == 'import-data-update' && $segment4 == 'consignment' && $segment5 == 'list') active @endif"><a href="{{ url('comm/import/import-data-update/consignment/list') }}"><i class="las la-folder-plus"></i>High Seas/Port List</a></li>
                 <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bill-of-entry') active @endif"><a href="{{ url('commercial/import/bill-of-entry') }}"><i class="las la-folder-plus"></i>Bill Of Entry</a></li>
                 <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bank-acceptance-entry') active @endif"><a href="{{ url('commercial/import/bank-acceptance-entry') }}"><i class="las la-folder-plus"></i>Bank Acceptance Entry</a></li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'import-bill-entry') active @endif"><a href="{{ url('commercial/import/import-bill-entry') }}"><i class="las la-folder-plus"></i>Import Bill Entry</a></li>
                 <li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'passbook_and_volume' ) active @endif"><a href="{{ url('commercial/import/passbook_and_volume') }}"><i class="las la-folder-plus"></i>Passbook & Volume</a></li>
+                {{-- <li>
                     <ul>
                         <li>
                             <a href="#btbEntry" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -105,8 +108,8 @@ $segment5 = request()->segment(5);
                             </ul>
                         </li>
                     </ul>
-                </li>
-                <li>
+                </li> --}}
+                {{-- <li>
                     <ul>
                         <li>
                             <a href="#focEntry" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -132,7 +135,7 @@ $segment5 = request()->segment(5);
                             </ul>
                         </li>
                     </ul>
-                </li>
+                </li> --}}
                 <li>
                     <ul>
                         <li>
@@ -146,10 +149,10 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li>
-                
 
-                <li><a href="{{ url('comm/import/pass-book-and-volume-number') }}"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li>
-                <li>
+
+                {{-- <li><a href="{{ url('comm/import/pass-book-and-volume-number') }}"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li> --}}
+                {{-- <li>
                     <ul>
                         <li>
                             <a href="#importDataUpdate" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -161,8 +164,8 @@ $segment5 = request()->segment(5);
                             </ul>
                         </li>
                     </ul>
-                </li>
-                <li>
+                </li> --}}
+                {{-- <li>
                     <ul>
                         <li>
                             <a href="#cnfBillMonitoring" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -174,9 +177,9 @@ $segment5 = request()->segment(5);
                             </ul>
                         </li>
                     </ul>
-                </li>
+                </li> --}}
                 <li><a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="lar la-file-alt"></i>Doc Receive From Bank</a></li>
-                <li>
+                {{-- <li>
                     <ul>
                         <li>
                             <a href="#clearingExpensesImportAir" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -227,13 +230,13 @@ $segment5 = request()->segment(5);
                             </ul>
                         </li>
                     </ul>
-                </li>
+                </li> --}}
                 @endif
             </ul>
         </li>
         @endif
         @if($user->hasRole('Super Admin'))
-        <li class="menu-level @if($segment2 == 'bank') active @endif">
+        {{-- <li class="menu-level @if($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Bank</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="bank" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -305,8 +308,8 @@ $segment5 = request()->segment(5);
                     </ul>
                 </li>
             </ul>
-        </li>
-        <li class="menu-level @if($segment2 == 'report') active @endif">
+        </li> --}}
+        {{-- <li class="menu-level @if($segment2 == 'report') active @endif">
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Report</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -315,7 +318,7 @@ $segment5 = request()->segment(5);
         </li>
 
         <li class="@if($segment2 == 'query') active @endif"><a href="{{ url('commercial/query') }}"><i class="las la-folder-plus"></i>Query</a></li>
-        <li class="@if($segment2 == 'shipment') active @endif"><a href="{{ url('commercial/shipment') }}"><i class="las la-folder-plus"></i>Shipment Tracking</a></li>
+        <li class="@if($segment2 == 'shipment') active @endif"><a href="{{ url('commercial/shipment') }}"><i class="las la-folder-plus"></i>Shipment Tracking</a></li> --}}
         <li class="menu-level @if($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>

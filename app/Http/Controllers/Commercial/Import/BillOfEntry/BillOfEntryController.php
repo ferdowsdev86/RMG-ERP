@@ -59,20 +59,26 @@ class BillOfEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
+            $import_data = DB::table('mbmcomm.import_master AS a')
+            ->select(DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ))
+            ->where('id',$request->import_master_id)
+            ->first();
             if($request->id)
             {
                 $bill_entry = BillOfEntry::findOrFail($request->id);
                 $bill_entry->update(
                     collect($request->all())->except(['id'])->merge([
                         'updated_by' => auth()->user()->id,
-                        'updated_at' => date('Y-m-d H:i:s')
+                        'updated_at' => date('Y-m-d H:i:s'),
+                        'due_amount' => (($import_data->value ?? 0) - ($bill_entry->paid_amount ?? 0))
                     ])->all()
                 );
                 
             }else{
                 $bill_entry = BillOfEntry::create(collect($request->all())->except(['id'])->merge([
                     'created_by' => auth()->user()->id,
-                    'created_at' => date('Y-m-d H:i:s')
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'due_amount' => $import_data->value ?? 0
                 ])->all());
             }
             if($bill_entry)

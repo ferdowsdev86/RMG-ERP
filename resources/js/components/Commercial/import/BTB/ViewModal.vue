@@ -169,7 +169,7 @@ export default {
     name:"ViewModal",
     props:['item'],
     created(){
-        console.log(this.item);    
+        // console.log(this.item);    
     },
     
 }

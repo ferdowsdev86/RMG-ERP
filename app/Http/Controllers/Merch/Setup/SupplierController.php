@@ -722,6 +722,7 @@ class SupplierController extends Controller
             $q->branches = collect(DB::table('bank_branch')->select('id','bank_id','branch_name')->where('bank_id',$q->id)->get())->all();
             return $q;
         });
+        $data['is_super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
         return view('merch.setup.supplier', compact('data'));
     }
 

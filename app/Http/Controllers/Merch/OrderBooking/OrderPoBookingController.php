@@ -525,29 +525,29 @@ class OrderPoBookingController extends Controller
 
             DB::commit();
 
-            $data = $this->bookingReportData($randOrder . $request->mr_supplier_sup_id);
+            // $data = $this->bookingReportData($randOrder . $request->mr_supplier_sup_id);
 
-            $data['filename'] = 'sales-contract-' . $randOrder . $request->mr_supplier_sup_id . '.pdf';
+            // $data['filename'] = 'sales-contract-' . $randOrder . $request->mr_supplier_sup_id . '.pdf';
 
-            $data['folder_name'] = date('d-m-Y');
-            $old_file = public_path('/assets/files/order-booking/' . date("d-m-Y", strtotime(date('Y-m-d') . " -1 day")));
-            if (File::exists($old_file)) {
-                File::deleteDirectory($old_file);
-            }
-            // dd($data);
-            $data['path'] = public_path('/assets/files/order-booking/' . $data['folder_name']);
-            if (!File::exists($data['path'])) {
+            // $data['folder_name'] = date('d-m-Y');
+            // $old_file = public_path('/assets/files/order-booking/' . date("d-m-Y", strtotime(date('Y-m-d') . " -1 day")));
+            // if (File::exists($old_file)) {
+            //     File::deleteDirectory($old_file);
+            // }
+            // // dd($data);
+            // $data['path'] = public_path('/assets/files/order-booking/' . $data['folder_name']);
+            // if (!File::exists($data['path'])) {
 
-                File::makeDirectory($data['path'], 0777, true);
-            }
-            PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->save($data['path'] . '/' . $data['filename']);
-            $data['email'] = DB::table('mr_supplier')->where('sup_id', $request->mr_supplier_sup_id)->pluck('sup_email')->first();
-            $data['subject'] = 'Order Booking - ' . $randOrder . $request->mr_supplier_sup_id;
-            $data['body'] = 'This is to inform you that a new Order Booking No. <b>"' . $randOrder . $request->mr_supplier_sup_id . '"</b> file is attached.';
+            //     File::makeDirectory($data['path'], 0777, true);
+            // }
+            // PDF::loadView('merch.order_booking.order_booking_pdf', compact('data'))->save($data['path'] . '/' . $data['filename']);
+            // $data['email'] = DB::table('mr_supplier')->where('sup_id', $request->mr_supplier_sup_id)->pluck('sup_email')->first();
+            // $data['subject'] = 'Order Booking - ' . $randOrder . $request->mr_supplier_sup_id;
+            // $data['body'] = 'This is to inform you that a new Order Booking No. <b>"' . $randOrder . $request->mr_supplier_sup_id . '"</b> file is attached.';
 
-            if ($data['email']) {
-                EmailBookingReport::dispatch($data);
-            }
+            // if ($data['email']) {
+            //     EmailBookingReport::dispatch($data);
+            // }
 
             toastr()->success('Successfully Saved');
             return redirect('merch/order_po_booking/');

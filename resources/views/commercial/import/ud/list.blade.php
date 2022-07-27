@@ -13,9 +13,7 @@
                     <a href="#"> UD </a>
                 </li>
                 <li class="active"> List </li>
-                <li class="top-nav-btn">
-                    <a href="{{ url('commercial/import/ud/create')}}" type="button" class='btn btn-xs btn-primary text-white article-update' data-toggle="tooltip" data-placement="top" title="" data-original-title="Create Ud"><i class="ace-icon fa fa-plus bigger-120"></i></a>
-                </li>
+                
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')

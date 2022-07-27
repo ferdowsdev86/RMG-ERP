@@ -44,10 +44,14 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	/*----------- Import Data Entry Routes -------------------*/
 
-	Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\BankAcceptanceEntry'], function(){
-		Route::resource('bank-acceptance-entry','BankAcceptanceEntryController');
+
+	Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function(){
+		Route::resource('bank-acceptance-entry','BankAcceptanceEntry\BankAcceptanceEntryController');
 		// Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
-		Route::get('search-lc-number','BankAcceptanceEntryController@lc_number_list');
+		Route::get('search-lc-number','BankAcceptanceEntry\BankAcceptanceEntryController@lc_number_list');
+
+		Route::resource('import-bill-entry', 'ImportBillEntry\ImportBillEntryController');
+		Route::get('import-bill-entry-file','ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
 	});
 
 	/*----------- Local Chalan Data Entry Routes -------------------*/

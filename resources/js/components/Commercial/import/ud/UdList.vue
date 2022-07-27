@@ -101,6 +101,18 @@
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
+
+                                            <a
+                                                :href="
+                                                    '/commercial/import/ud/amendment/amendment_view/' +
+                                                    item.id
+                                                "
+                                                type="button"
+                                                class="btn btn-xs btn-warning text-white article-update"
+                                                ><i
+                                                    class="ace-icon fa fa-eye bigger-120"
+                                                ></i
+                                            ></a>
                                         
                                             <a
                                                 :href="

@@ -1,7 +1,5 @@
 @extends('merch.layout')
 @section('title', 'PI List')
-
-
 @section('main-content')
 @push('css')
 <style type="text/css">

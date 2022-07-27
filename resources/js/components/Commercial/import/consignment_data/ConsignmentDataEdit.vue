@@ -1046,7 +1046,7 @@ export default {
         this.inputField.acc_currency =
             this.resultData.import_master.acc_currency_id;
         this.checkTotalQuantity();
-        this.inputField.fcl = parseInt(this.resultData.import_master.fcl);
+        this.inputField.fcl = this.resultData.import_master.fcl?parseInt(this.resultData.import_master.fcl):"";
         this.inputField.container = this.resultData.import_child_container;
 
         this.inputField.pi = this.resultData.import_child;

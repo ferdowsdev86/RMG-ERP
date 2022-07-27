@@ -53,7 +53,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::resource('import-bill-entry', 'ImportBillEntry\ImportBillEntryController');
 		Route::get('import-bill-entry-file','ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
 	});
-	
+
 	/*----------- Local Chalan Data Entry Routes -------------------*/
 	Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function(){
 
@@ -188,6 +188,14 @@ Route::group(['prefix' => 'commercial'], function(){
         });
 
         //asset/others pi entry section
+    });
+
+    Route::group(['prefix' => 'commercial/import','namespace' => 'Commercial\Import'], function(){
+        //pass book and volume number entry section
+        Route::group(['namespace' => 'PassbookAndVolume'], function(){
+            Route::resource('passbook_and_volume', PassbookAndVolumeController::class);
+        });
+
     });
 
 	//-------------SETUP--------------------------//

@@ -319,12 +319,13 @@ export default {
 
         this.inputField.vsl_berth = this.resultData.import_master.vsl_berth;
         this.inputField.sg_no = this.resultData.import_master.sg_no;
-        this.inputField.orig_s_g = parseInt(
-            this.resultData.import_master.orig_s_g
-        );
-        this.inputField.loading_port = parseInt(
-            this.resultData.import_master.loading_port
-        );
+        this.inputField.orig_s_g = this.resultData.import_master.orig_s_g
+            ? parseInt(this.resultData.import_master.orig_s_g)
+            : "";
+        this.inputField.loading_port = this.resultData.import_master
+            .loading_port
+            ? parseInt(this.resultData.import_master.loading_port)
+            : "";
         this.inputField.sg_date = this.resultData.import_master.sg_date;
         this.inputField.doc_sub_date =
             this.resultData.import_master.doc_sub_date;

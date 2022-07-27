@@ -185,7 +185,8 @@
 		                                    	<td colspan="4"><b>CM Cost</b></td>
 		                                    	
 		                                    	<td>
-		                                    		{{ fields.summary.cm }}
+		                                    		<!-- {{ fields.summary.cm }} -->
+		                                    		<input type="text" class="form-control" v-model="fields.summary.cm" @input="summaryChange">
 		                                    	</td>
 		                                    	<td></td>
 		                                    </tr>

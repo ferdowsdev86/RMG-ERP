@@ -31,7 +31,7 @@
             </div>
           </div>
           <div class="col-3">
-            <div class="form-group has-required has-float-label">
+            <div class="form-group has-float-label">
               <input
                 type="text"
                 id="ud_remarks"
@@ -43,7 +43,7 @@
               />
               <label for="ud_remarks"> Remarks </label>
             </div>
-            <div class="form-group has-required has-float-label">
+            <div class="form-group has-float-label">
               <input
                 type="text"
                 id="ud_gmt_qty"
@@ -57,12 +57,12 @@
             </div>
           </div>
           <div class="col-3">
-            <div class="form-group has-required has-float-label">
+            <div class="form-group has-float-label">
               <v-select
-                v-model="fields.file_id"
+                v-model="fields.file"
                 :options="btbMaster"
                 label="lc_number"
-                :reduce="(lc_number) => lc_number.file_id"
+                :reduce="(lc_number) => lc_number"
                 placeholder="Select Lc No"
                 @input="slectFileNo"
               >
@@ -70,7 +70,7 @@
               </v-select>
               <label for="lc"> Lc No </label>
             </div>
-            <div class="form-group has-required has-float-label">
+            <div class="form-group has-float-label">
               <input
                 type="text"
                 id="ud_file_no"
@@ -131,15 +131,12 @@
                     <th style="vertical-align: middle" width="10%">Category</th>
                     <th style="vertical-align: middle" width="10%">Item</th>
                     <th style="vertical-align: middle" width="10%">Supplier</th>
-                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                    <th style="vertical-align: middle" width="10%">
-                      Unit Price
-                    </th>
-                    <th style="vertical-align: middle" width="10%">UOM</th>
-                    <th style="vertical-align: middle" width="10%">Value</th>
-                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
                     <th style="vertical-align: middle" width="10%">Delivery Date</th>
-                    
+                    <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                    <th style="vertical-align: middle" width="10%">Consumption</th>
+                    <th style="vertical-align: middle" width="10%">Unit Price</th>
+                    <th style="vertical-align: middle" width="10%">Value</th>
                 </tr>
               </thead>
               <tbody>
@@ -150,12 +147,12 @@
                   </td>
                   <td>{{ item.item_name }}</td>
                   <td>{{ item.sup_name }}</td>
-                  <td>{{ item.total_pi_qty }}</td>
-                  <td>{{ item.pi_unit_price }}</td>
+                  <td>{{item.order_delivery_date}}</td>
                   <td>{{item.measurement_name}}</td>
+                  <td>{{ item.total_pi_qty }}</td>
+                  <td>{{item.consumption}}</td>                  
+                  <td>{{ item.pi_unit_price }}</td>
                   <td>{{ item.total_pi_value }}</td>
-                  <td>{{item.booking_qty}}</td>
-                  <td>{{item.delivery_date}}</td>
                 </tr>
               </tbody>
               <tfoot>
@@ -197,13 +194,7 @@
               id="modal-title-right-group"
             ></h5>
             <div class="form-group has-float-label select-search-group">
-              <input
-                id="orderSearch"
-                type="text"
-                class="text form-control"
-                placeholder="Search Order"
-              />
-              <label for="orderSearch">Search: </label>
+              <!-- search code will be added here-->
             </div>
 
             <button
@@ -233,14 +224,12 @@
                     <th style="vertical-align: middle" width="10%">Category</th>
                     <th style="vertical-align: middle" width="10%">Item</th>
                     <th style="vertical-align: middle" width="10%">Supplier</th>
-                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                    <th style="vertical-align: middle" width="10%">
-                      Unit Price
-                    </th>
-                    <th style="vertical-align: middle" width="10%">UOM</th>
-                    <th style="vertical-align: middle" width="10%">Value</th>
-                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
                     <th style="vertical-align: middle" width="10%">Delivery Date</th>
+                    <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                    <th style="vertical-align: middle" width="10%">Consumption</th>
+                    <th style="vertical-align: middle" width="10%">Unit Price</th>
+                    <th style="vertical-align: middle" width="10%">Value</th>
                     <th style="vertical-align: middle" width="2%">
                       &nbsp; &nbsp;
                     </th>
@@ -254,12 +243,12 @@
                   </td>
                   <td>{{ item.item_name }}</td>
                   <td>{{ item.sup_name }}</td>
-                  <td>{{ item.total_pi_qty }}</td>
-                  <td>{{ item.pi_unit_price }}</td>
+                  <td>{{item.order_delivery_date}}</td>
                   <td>{{item.measurement_name}}</td>
+                  <td>{{ item.total_pi_qty }}</td>
+                  <td>{{item.consumption }}</td>
+                  <td>{{ item.pi_unit_price }}</td>
                   <td>{{ item.total_pi_value }}</td>
-                  <td>{{item.booking_qty}}</td>
-                  <td>{{item.delivery_date}}</td>
                     <td class="">
                       <div
                         class="
@@ -318,10 +307,8 @@ export default {
   data() {
     return {
       fields: {
-        file_id: "",
+        file: {},
         file_no: "",
-        lc_no: "",
-        btb_master_id: "",
         garment_qty: "",
         ud_no: "",
         remarks: "",
@@ -351,9 +338,10 @@ export default {
     searchItem() {
       this.saveButton = false;
       axios
-        .get(`/commercial/import/ud/get_pi_info/${this.fields.file_id}`)
+        .get(`/commercial/import/ud/get_pi_info/${this.fields.file.file_id}`)
         .then((response) => {
-          this.piData = response.data;
+          this.piData = response.data.pi_data;
+          this.fields.garment_qty = response.data.order_qty;
           console.log(this.piData);
         })
         .catch((error) => {
@@ -371,7 +359,7 @@ export default {
     },
     slectFileNo() {
         this.fields.file_no = this.files.filter((file) => {
-        return file.id === parseInt(this.fields.file_id);
+        return file.id === parseInt(this.fields.file.file_id);
       })[0].file_no;
     },
     save() {

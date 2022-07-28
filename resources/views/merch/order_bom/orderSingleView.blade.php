@@ -638,7 +638,7 @@
                                         <br>
 
                                         <div class="widget-body" id="" style="border-radius:0; width: 100%;">
-                                            <table class="custom-font-table table table-bordered table-responsive">
+                                            <table class="custom-font-table table table-bordered">
                                                 <thead>
                                                     <tr>
                                                         <th>Main Category</th>

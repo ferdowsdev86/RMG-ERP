@@ -142,7 +142,7 @@ class ChalanController extends Controller
             'transport_doc_no' => 'required',
             'transport_doc_date' => 'required',
             'package' => 'required',
-            'ilc_nbr' => 'required|unique:mysql_commercial.mbmcomm.import_master,btb_master_id',
+            'ilc_nbr' => 'required',//unique:mysql_commercial.mbmcomm.import_master,btb_master_id
             'ship_mode' => 'required',
             'ship_co' => 'required'
         ]);
@@ -153,10 +153,18 @@ class ChalanController extends Controller
             }
             $data['type'] = 'error';
             return $data;
+        }else {
+            if(DB::table('mbmcomm.import_master')->where('btb_master_id',$request->ilc_nbr)->exist())
+            {
+                $data['message'] = "The ILC Number is already used!";
+                $data['type'] = 'error';
+                return $data;
+            }
         }
 
         DB::beginTransaction();
         try{
+            
             $import_master_id = DB::table('mbmcomm.import_master')->insertGetId([
                 'imp_code' => $request->import_code,
                 'btb_master_id' => $request->ilc_nbr,

@@ -1,13 +1,20 @@
 <template>
     <div class="panel panel-info">
         <div class="panel-body">
+            <div class="col-md-12 text-right">
+                <a class="btn btn-primary btn-sm"
+                :href="`entry`"
+                >
+                    <i class="las la-plus-circle"></i> Add New
+                </a>
+            </div>
             <v-app>
                 <v-main>
                     <v-row>
                         <v-col>
                             <div class="panel-heading">
                                 <v-card-title class="custom-header">
-                                    Item List
+                                    Consignment List
                                     <v-spacer></v-spacer>
                                     <v-text-field
                                         class="search-modify"
@@ -90,17 +97,10 @@
                                         <a
                                             type="button"
                                             class="btn btn-xs btn-primary text-white"
-                                            data-toggle="tooltip" data-placement="top" title="Consignment Edit"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title="Consignment Edit"
                                             :href="`edit/${item.id}`"
-                                            ><i
-                                                class="ace-icon fa fa-pencil bigger-120"
-                                            ></i
-                                        ></a>
-                                        <a
-                                            type="button"
-                                            class="btn btn-xs btn-success text-white"
-                                            data-toggle="tooltip" data-placement="top" title="Consignment on High Seas"
-                                            :href="`/comm/import/import-data-update/consignment/seas/${item.id}`"
                                             ><i
                                                 class="ace-icon fa fa-pencil bigger-120"
                                             ></i
@@ -190,7 +190,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Tr. Doc No.",
+                    text: "Master BL",
                     value: "transp_doc_no1",
                     align: "center",
                     // width: "25%",
@@ -198,7 +198,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Tr. Doc Date",
+                    text: "Doc Date",
                     value: "transp_doc_date",
                     align: "center",
                     width: "105px",
@@ -206,17 +206,17 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Package",
+                    text: "pkg",
                     value: "package",
                     align: "center",
-                    width: "105px",
+                    // width: "60px",
                     filterable: true,
                     divider: true,
                 },
                 {
                     text: "Actions",
                     value: "actions",
-                    width: "100px",
+                    // width: "100px",
                     align: "center",
                     sortable: false,
                     divider: true,

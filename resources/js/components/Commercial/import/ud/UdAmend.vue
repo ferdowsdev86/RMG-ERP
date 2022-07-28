@@ -3,7 +3,7 @@
     <div class="panel">
       <div class="panel-body">
         <div class="row">
-          <div class="col-4">
+          <div class="col-3">
             <div class="form-group has-required has-float-label">
               <input
                 type="text"
@@ -32,21 +32,8 @@
               <label for="ud_date"> UD Date </label>
             </div>
           </div>
-          <div class="col-4">
-            <div class="form-group has-required has-float-label">
-              <input
-                type="text"
-                id="file_no"
-                placeholder="Enter File No"
-                class="form-control"
-                v-model="fields.file_no"
-                autocomplete="off"
-                required
-                readonly
-              />
-              <label for="file_no"> File NO </label>
-            </div>
-            <div class="form-group has-required has-float-label">
+          <div class="col-3">
+            <div class="form-group has-float-label">
               <input
                 type="text"
                 id="ud_remarks"
@@ -54,13 +41,50 @@
                 class="form-control"
                 v-model="fields.remarks"
                 autocomplete="off"
-                required
                 readonly
               />
               <label for="ud_remarks"> Remarks </label>
             </div>
+            <div class="form-group has-float-label">
+              <input
+                type="text"
+                id="ud_gmt_qty"
+                
+                class="form-control"
+                v-model="fields.garment_qty"
+                autocomplete="off"
+                readonly
+              />
+              <label for="ud_gmt_qty"> Garment Qty </label>
+            </div>
           </div>
-          <div class="col-md-4">
+          <div class="col-3">
+            <div class="form-group has-float-label">
+              <input
+                type="text"
+                id="lc_no"
+                placeholder="Enter Lc No"
+                class="form-control"
+                v-model="fields.lc_no"
+                autocomplete="off"
+                required
+                readonly
+              />
+              <label for="lc_no"> Lc NO </label>
+            </div>
+            <div class="form-group has-float-label">
+              <input
+                type="text"
+                id="ud_file_no"
+                class="form-control"
+                v-model="fields.file_no"
+                autocomplete="off"
+                readonly
+              />
+              <label for="ud_file_no"> File No </label>
+            </div>
+          </div>
+          <div class="col-md-3">
             <div class="row">
               <div class="col-8" style="padding-bottom: 0px !important">
                 <div class="form-group" style="margin-bottom: 0px !important">
@@ -140,35 +164,31 @@
               <thead>
                 <tr>
                   <th style="vertical-align: middle" width="10%">PI No</th>
-                  <th style="vertical-align: middle" width="10%">Category</th>
-                  <th style="vertical-align: middle" width="10%">Item</th>
-                  <th style="vertical-align: middle" width="10%">Supplier</th>
-                  <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                  <th style="vertical-align: middle" width="10%">Unit Price</th>
-                  <th style="vertical-align: middle" width="10%">UOM</th>
-                  <th style="vertical-align: middle" width="10%">Value</th>
-                  <th style="vertical-align: middle" width="10%">
-                    Garment Qty
-                  </th>
-                  <th style="vertical-align: middle" width="10%">
-                    Delivery Date
-                  </th>
+                    <th style="vertical-align: middle" width="10%">Category</th>
+                    <th style="vertical-align: middle" width="10%">Item</th>
+                    <th style="vertical-align: middle" width="10%">Supplier</th>
+                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
+                    <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                    <th style="vertical-align: middle" width="10%">Consumption</th>
+                    <th style="vertical-align: middle" width="10%">Unit Price</th>
+                    <th style="vertical-align: middle" width="10%">Value</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="(item, k) in fields.items" v-bind:key="k">
-                  <td>{{ item.pi_no }}</td>
+                  <td>{{item.pi_no}}</td>
                   <td>
                     {{ item.mcat_name }}
                   </td>
                   <td>{{ item.item_name }}</td>
                   <td>{{ item.sup_name }}</td>
+                  <td>{{item.order_delivery_date}}</td>
+                  <td>{{item.measurement_name}}</td>
                   <td>{{ item.total_pi_qty }}</td>
+                  <td>{{item.consumption}}</td>                  
                   <td>{{ item.pi_unit_price }}</td>
-                  <td>{{ item.measurement_name }}</td>
                   <td>{{ item.total_pi_value }}</td>
-                  <td>{{ item.booking_qty }}</td>
-                  <td>{{ item.delivery_date }}</td>
                 </tr>
               </tbody>
               <tfoot>
@@ -220,12 +240,14 @@
                             <th width="10%">Category</th>
                             <th width="10%">Item</th>
                             <th width="10%">Supplier</th>
-                            <th width="10%">PI Qty</th>
-                            <th width="10%">Unit Price</th>
-                            <th width="10%">UOM</th>
-                            <th width="10%">Value</th>
-                            <th width="10%">Garment Qty</th>
                             <th width="10%">Delivery Date</th>
+                            <th width="10%">UOM</th>
+                            <th width="10%">PI Qty</th>
+                            <th width="10%">Consumption</th>
+                            <th width="10%">Unit Price</th>
+                            <th width="10%">Value</th>
+                            
+                            
                           </tr>
                         </thead>
                         <tbody>
@@ -237,16 +259,14 @@
                             <td width="10%">{{ detailsData.mcat_name }}</td>
                             <td width="10%">{{ detailsData.item_name }}</td>
                             <td width="10%">{{ detailsData.sup_name }}</td>
+                            <td width="10%">{{ detailsData.order_delivery_date }}</td>
+                            <td width="10%">{{ detailsData.measurement_name }}</td>
                             <td width="10%">{{ detailsData.total_pi_qty }}</td>
+                            <td width="10%">{{ detailsData.consumption }}</td>
                             <td width="10%">{{ detailsData.pi_unit_price }}</td>
-                            <td width="10%">
-                              {{ detailsData.measurement_name }}
-                            </td>
                             <td width="10%">
                               {{ detailsData.total_pi_value }}
                             </td>
-                            <td width="10%">{{ detailsData.booking_qty }}</td>
-                            <td width="10%">{{ detailsData.delivery_date }}</td>
                           </tr>
                         </tbody>
 
@@ -333,18 +353,12 @@
                     <th style="vertical-align: middle" width="10%">Category</th>
                     <th style="vertical-align: middle" width="10%">Item</th>
                     <th style="vertical-align: middle" width="10%">Supplier</th>
-                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                    <th style="vertical-align: middle" width="10%">
-                      Unit Price
-                    </th>
+                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
                     <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                    <th style="vertical-align: middle" width="10%">Consumption</th>
+                    <th style="vertical-align: middle" width="10%">Unit Price</th>
                     <th style="vertical-align: middle" width="10%">Value</th>
-                    <th style="vertical-align: middle" width="10%">
-                      Garment Qty
-                    </th>
-                    <th style="vertical-align: middle" width="10%">
-                      Delivery Date
-                    </th>
                     <th style="vertical-align: middle" width="2%">
                       &nbsp; &nbsp;
                     </th>
@@ -352,18 +366,18 @@
                 </thead>
                 <tbody>
                   <tr v-for="(item, k) in piData" v-bind:key="k">
-                    <td>{{ item.pi_no }}</td>
-                    <td>
-                      {{ item.mcat_name }}
-                    </td>
-                    <td>{{ item.item_name }}</td>
-                    <td>{{ item.sup_name }}</td>
-                    <td>{{ item.total_pi_qty }}</td>
-                    <td>{{ item.pi_unit_price }}</td>
-                    <td>{{ item.measurement_name }}</td>
-                    <td>{{ item.total_pi_value }}</td>
-                    <td>{{ item.booking_qty }}</td>
-                    <td>{{ item.delivery_date }}</td>
+                    <td>{{item.pi_no}}</td>
+                  <td>
+                    {{ item.mcat_name }}
+                  </td>
+                  <td>{{ item.item_name }}</td>
+                  <td>{{ item.sup_name }}</td>
+                  <td>{{item.order_delivery_date}}</td>
+                  <td>{{item.measurement_name}}</td>
+                  <td>{{ item.total_pi_qty }}</td>
+                  <td>{{item.consumption}}</td>                  
+                  <td>{{ item.pi_unit_price }}</td>
+                  <td>{{ item.total_pi_value }}</td>
                     <td class="">
                       <div
                         class="
@@ -421,9 +435,12 @@ export default {
     return {
       fields: {
         file_id: "",
+        btb_master_id: "",
         file_no: "",
+        lc_no: "",
         ud_id: "",
         ud_no: "",
+        garment_qty: "",
         remarks: "",
         ud_date: "",
         ud_amend_id: "",
@@ -436,6 +453,7 @@ export default {
       piData: [],
       amendMentData: [],
       files: [],
+      btbMaster: [],
       saveButton: false,
     };
   },
@@ -444,17 +462,23 @@ export default {
     this.fields.file_no = this.files.filter((file) => {
       return file.id === parseInt(this.fields.file_id);
     })[0].file_no;
+    this.fields.lc_no = this.btbMaster.filter((btb) => {
+      return btb.id === parseInt(this.fields.btb_master_id);
+    })[0].lc_number;
   },
   created() {
     this.fields.ud_no = this.data.ud.ud_no;
     this.fields.file_id = this.data.ud.cm_file_id;
+    this.fields.btb_master_id = this.data.ud.btb_master_id;
     this.fields.remarks = this.data.ud.remarks;
     this.fields.ud_date = this.data.ud.ud_date;
+    this.fields.garment_qty = this.data.ud.garment_qty;
     this.fields.ud_id = this.data.ud.id;
     this.fields.ud_amend_id = this.data.amend_0_id.id;
     this.files = this.data.file_no;
+    this.btbMaster = this.data.btb_master;
     this.amendMentData = this.data;
-    // console.log(this.data);
+    console.log(this.data);
   },
   computed: {},
 
@@ -464,7 +488,7 @@ export default {
       axios
         .get(`/commercial/import/ud/get_pi_info/${this.fields.file_id}`)
         .then((response) => {
-          this.piData = response.data;
+          this.piData = response.data.pi_data;
           // console.log(this.piData);
         })
         .catch((error) => {
@@ -489,6 +513,7 @@ export default {
             .then((response) => {
               if (response.data.type === "success") {
                 this.fields.items = [];
+                this.fields.checkedItems = [];
                 this.amendMentData = response.data.updated_data;
               }
 

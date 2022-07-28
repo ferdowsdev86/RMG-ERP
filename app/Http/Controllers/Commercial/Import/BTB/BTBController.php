@@ -15,6 +15,8 @@ class BTBController extends Controller
 {
     public function index()
     {
+
+        // dd(DB::connection('oracle')->table('btb_master')->take(5)->get(),DB::connection('oracle')->table('btb_child')->take(5)->get());
         $data['btb_master'] = collect(DB::table('mbmcomm.btb_master as btb')
         ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
         'l.lc_type_name','fd.name as from_date_name',
@@ -50,13 +52,40 @@ class BTBController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $btb_master = BTBMaster::create(collect($request->validated())
             ->except(['id','bank','item','btb_child'])
             ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')])
             ->all());
             if($btb_master)
             {
+                // $file_no = DB::table('cm_file')->where('id',$request->file_id)->value('file_no');
+                // $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_id)->value('sup_code');
+                // $bank = DB::table('bank')->where('id',$request->bank_id)->value('short_code');
+
+                // $oracle_btb_master = DB::connection('oracle')->table('btb_master')->insert([
+                //     'bangladesh_bank_reference_no'=> $request->bbk_reference_no,
+                //     'bank'=> $bank,
+                //     'closedt'=> $request->close_date,
+                //     'cxlamnt'=> $request->cancel_amount,
+                //     'cxldt'=> $request->cancel_date,
+                //     'fno'=> $file_no,
+                //     'fol'=> $request->lc_status,
+                //     'ilc_dt'=> $request->lc_date,
+                //     'ilc_nbr'=> $request->lc_number,
+                //     'inputdt'=> date('Y-m-d'),
+                //     'interest'=> $request->interest_type == 1 ? 'With Interest' : 'Without Interest',
+                //     'item'=> rtrim(implode(',',collect($request->item_id)->all()),','),
+                //     'lc_type'=> DB::table('mbmcomm.setup_lc_type')->where('id',$request->lc_type_id)->value('lc_type_name'),
+                //     'mixed_period'=> $request->supplier_period,
+                //     'nego_accp'=> DB::table('mbmcomm.setup_btb_from_date')->where('id',$request->from_date_id)->value('name'),
+                //     'pay_trm'=> $request->lc_currency,
+                //     'period'=> $request->lc_period,
+                //     'revised_value'=> '',
+                //     'rmks'=> $request->remarks,
+                //     'supplier'=> $supplier,
+                //     "userid"=> auth()->user()->name,
+                // ]);
                 if($request->has('btb_child'))
                 {
                     foreach ($request->btb_child as $key => $value) {
@@ -74,6 +103,37 @@ class BTBController extends Controller
                         {
                             BTBChildPI::insert($btb_child_pi);
                         }
+
+                        // DB::connection('oracle')->table('btb_child')->insert([
+                        //     "fno"=> $file_no,
+                        //     "bnk"=> $bank,
+                        //     "ilc_nbr"=> $request->lc_number,
+                        //     "ilc_dt"=> $request->lc_date,
+                        //     "amend_no"=> $value->amrnd_no,
+                        //     "amnd_dt"=> $value->amend_date,
+                        //     "amount"=> $value->amend_value,
+                        //     "lsdt"=> $value->last_ship_date,
+                        //     "expdt"=> $value->expiry_date,
+                        //     "item"=> rtrim(implode(',',collect($request->item_id)->all()),','),
+                        //     "mcn_no"=> $value->marine_cover_no,
+                        //     "mcn_dt"=> $value->marine_cover_date,
+                        //     "lca_no"=> $value->lca_no,
+                        //     "userid"=> auth()->user()->name,
+                        //     "inputdt"=> date('Y-m-d H:i:s'),
+                        //     "inc_dec"=> $value->amend_reason,
+                        //     "supplier"=> $supplier,
+                        //     "cur_lc_amt"=> $value->amount,
+                        //     "currency"=> DB::table('currencies')->where('id','$value->currency_id')->value('currency_name'),
+                        //     "lc_open_charge"=> $request->lc_open_charge,
+                        //     "stamp_charge"=>  $request->stamp_charge,
+                        //     "credit_report_charge"=>  $request->credit_report_charge,
+                        //     "vat_on_credit_report_charge"=>  $request->vat_on_credit_report_charge,
+                        //     "lc_clause_charge"=>  $request->lc_clause_charge,
+                        //     "dc_amendment_charge"=>  $request->dc_amendment_charge,
+                        //     "minimum_charge"=>  $request->minimum_charge,
+                        //     "exchange_rate"=> $value->exchange_rate,
+                        //     "credit_report"=> $value->credit_report
+                        // ]);
                     }
                     // if(count($btb_child) > 0)
                     // {
@@ -170,7 +230,7 @@ class BTBController extends Controller
         DB::beginTransaction();
         try {
             // dd($request->all());
-            $collection = collect($request->validated())->only([
+            $collection = collect($request->validated())->only(["lc_number","lc_date",
                 "lc_currency","lc_period","from_date_id","interest_type","lc_type_id" => "1","supplier_period","remarks","bbk_reference_no",
                 "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                 "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge"
@@ -407,6 +467,29 @@ class BTBController extends Controller
             $pi->current_date  = date('Y-m-d');
         }
         return response()->json($pi);
+    }
+
+    public function update_supplier_code()
+    {
+        try {
+            $oracle_suppliers = DB::connection('oracle')->table('comp_lb')
+            ->select('cod',DB::raw("LOWER(name) as name"))->get();
+            if(!$oracle_suppliers->isEmpty())
+            {
+                $oracle_suppliers = collect($oracle_suppliers)->pluck('cod','name')->all();
+                foreach($oracle_suppliers as $name => $code)
+                {
+                    $supplier = \App\Models\Merch\Supplier::where(DB::raw("LOWER(sup_name)"),$name)->first();
+                    if($supplier){
+                        $supplier->update(['sup_code'=>$code]);
+                    }
+                }
+            }
+            return true;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+        
     }
     
 }

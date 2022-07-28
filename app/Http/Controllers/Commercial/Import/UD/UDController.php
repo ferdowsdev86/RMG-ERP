@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Commercial\Import\UD;
 
-use App\Http\Controllers\Controller;
+use DB;
+use Validator;
+use Illuminate\Http\Request;
 use App\Models\Commercial\CmFile;
 use App\Models\Commercial\UdAmend;
 use App\Models\Commercial\UdMaster;
-use DB;
-use Illuminate\Http\Request;
-use Validator;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\BTBMaster;
 
 class UDController extends Controller
 {
@@ -32,6 +33,7 @@ class UDController extends Controller
     public function create()
     {
         $data['file_no'] = CmFile::get();
+        $data['btb_master'] = BTBMaster::get();
         return view('commercial.import.ud.create', compact('data'));
     }
 
@@ -43,7 +45,6 @@ class UDController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request->all());
         $validator = Validator::make($request->all(), [
             'ud_no' => 'required',
             'ud_date' => 'required',
@@ -63,7 +64,9 @@ class UDController extends Controller
             $ud->ud_no = $request->ud_no;
             $ud->ud_date = $request->ud_date;
             $ud->remarks = $request->remarks;
-            $ud->cm_file_id = $request->file_id;
+            $ud->cm_file_id = $request->file['file_id'];
+            $ud->btb_master_id = $request->file['id'];
+            $ud->garment_qty = $request->garment_qty;
             $ud->created_by = auth()->user()->id;
             $ud->save();
             $last_id = $ud->id;
@@ -173,29 +176,40 @@ class UDController extends Controller
 
     public function piInfo($file_id)
     {
-        $pi_data = DB::table('cm_sales_contract_order as o')
+        $data['pi_data'] = DB::table('cm_sales_contract_order as o')
             ->join('cm_pi_details as pid', 'o.mr_order_entry_order_id', '=', 'pid.order_id')
             ->join('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
             ->join('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
             ->join('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
             ->join('uom as m', 'pid.uom', '=', 'm.id')
-            ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
-            ->join('cm_bank as b', 'sc.lc_open_bank_id', '=', 'b.id')
+            ->join('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
+            ->join('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
+            ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')            
             ->join('mr_supplier as s', 'pim.mr_supplier_sup_id', '=', 's.sup_id')
             ->where('sc.file_no_id', $file_id)
             ->where('pid.cm_ud_status', '!=', 1)
             ->orderBy('mc.mcat_id')
             ->select(
                 'pim.id as pi_id', 'pid.id as pi_details_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pim.total_pi_value', 'pim.total_pi_qty',
-                'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price', 'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id')
+                'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty','mobcb.extra_percent','mobcb.garments_qty',
+                'moe.order_delivery_date','moe.order_qty', 'pid.pi_unit_price','pid.consumption', 'pid.uom', 'm.measurement_name',
+                 'mc.mcat_name', 'mc.mcat_id','mobcb.precost_req_qty',DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'))
             ->get();
+        
+        // dd($data['pi_data']);
+        $data['order_qty'] = collect($data['pi_data'])->groupBy('order_id')->map(function($q){
+            $p = collect($q)->first();
+            return $p->order_qty;
+        });
 
-        return response()->json($pi_data);
+        $data['order_qty'] = array_sum($data['order_qty']->toArray());
+        return response()->json($data);
     }
 
     public function amendmentData($id)
     {
         $data['file_no'] = CmFile::get();
+        $data['btb_master'] = BTBMaster::get();
         $data['ud'] = UdMaster::where('id', $id)->first();
         $data['amend'] = UdAmend::where('ud_master_id', $id)
             ->get()->keyBy('id');
@@ -208,10 +222,12 @@ class UDController extends Controller
         $ud_child = DB::table('mbmcomm.ud_child AS uc')
             ->select([
                 'uc.*', 'pim.id as pi_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pim.total_pi_value', 'pim.total_pi_qty',
-                'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price', 'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id',
+                'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price',
+                 'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id','moe.order_delivery_date','pid.consumption'
             ])
             ->join('cm_pi_details as pid', 'uc.pi_details_id', '=', 'pid.id')
             ->join('cm_pi_master as pim', 'uc.pi_id', '=', 'pim.id')
+            ->join('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
             ->join('uom as m', 'pid.uom', '=', 'm.id')
             ->join('mr_material_category as mc', 'uc.mcat_id', 'mc.mcat_id')
             ->join('mr_cat_item as i', 'uc.item_id', '=', 'i.id')

@@ -52,7 +52,7 @@ class StyleCostingController extends Controller
 
             if(isset($input['type_id']) && isset($input['type'])){
                 if($input['type'] == 'style'){
-                    $input['type_value'] = Style::getStyleIdWiseStyleInfo($input['type_id'], ['stl_id', 'stl_no']);
+                    $input['type_value'] = Style::getStyleIdWiseStyleSelectedInfo($input['type_id'], ['stl_id', 'stl_no']);
                 }else{
                     $input['type_value'] = CostTemplate::getTemplateIdWiseTemplateInfo($input['type_id']);
                     $input['type_value']->type = 'quick';
@@ -100,10 +100,14 @@ class StyleCostingController extends Controller
             $getUom = uom_by_id();
             $getColor = material_color_by_id();
             if($id != null){
-                $value['style'] = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'stl_no']);
+                $value['style'] = Style::getStyleIdWiseStyleSelectedInfo($id, ['stl_id', 'stl_no']);
                 $items = item_by_id();
                 $getStyleBom = BomCosting::getStyleIdWiseStyleBOM($id);
-                $getStyleBom = collect($getStyleBom)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor){
+                $getStyleBom = collect($getStyleBom)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor, $input){
+                    
+                    if(isset($input['stl_status']) && $input['stl_status'] == 'ref'){
+                        $q->id = null;
+                    }
                     $supplier = [];
                     if($q->mr_supplier_sup_id != null){
                         $supplier = (object)[];
@@ -246,6 +250,7 @@ class StyleCostingController extends Controller
                         $color->id = $q->clr_id;
                         $color->text = $getColor[$q->clr_id]->clr_name??'';
                     }
+                    $q->id = null;
                     $q->item_name = $items[$q->mr_cat_item_id]->item_name;
                     $q->supplier = $supplier;
                     $q->article = $article;

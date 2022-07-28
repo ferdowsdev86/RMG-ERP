@@ -540,7 +540,7 @@ class OrderController extends Controller
 
         $data = OrderEntry::getOrderListWithStyleResIdWise();
         $orderPoQty = PurchaseOrder::orderWisePoQty();
-        
+
         $orderIds = collect($data)->pluck('order_id');
         $orderFOB = DB::table('mr_order_bom_other_costing')
             //->whereIn('mr_order_entry_order_id', $orderIds)
@@ -571,8 +571,11 @@ class OrderController extends Controller
             })
             ->addColumn('po_status', function ($data)use($orderPoQty){
                 $totalPoQty = $orderPoQty[$data->order_id]??0;
-                if($totalPoQty != $data->order_qty){
-                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Incomplete"><i class="lar la-times-circle text-red f-25"></i></a>';
+                
+                if($totalPoQty == 0){
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Entry"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                }else if($totalPoQty != $data->order_qty){
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Order Qty PO Qty Mismatch"><i class="lar la-times-circle text-red f-25"></i></a>';
                 }else{
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
                 }
@@ -647,6 +650,7 @@ class OrderController extends Controller
                 return $html = '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="'.$msg.'" href="javascript::void(0);" style="color:white !important" onClick="showApprovalHistory(' . $data->order_id . ',2)">' . $changeStatus . '</a>';
 
             })
+
             ->addColumn('action', function ($data) {
 
                 $return = "<center>
@@ -654,9 +658,10 @@ class OrderController extends Controller
                             <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
                             <i class=\"las la-cog icon-action action-icon-group\"></i>
                             </a>";
-                $return .= "<div class=\"dropdown-menu\">";
+                
+                $return .= "<div class=\"dropdown-menu text-center\">";
                 if ($data->unit_change_status != 1) {
-                    $return .= "<a href='#' class=\"dropdown-item btn btn-xs btn-secondary add-new\"
+                    $return .= "<a href='#' class=\"dropdown-item btn-dropdown-icon btn btn-sm btn-secondary add-new\"
                         data-type=\"Order Edit\"
                         data-toggle=\"tooltip\"
                         title=\"Order Edit\"
@@ -689,7 +694,7 @@ class OrderController extends Controller
 
                 //                 </a>';
                 $return .= '<a href="' . url('merch/order-costing/' . $data->order_id) . '"
-                class="dropdown-item btn  " data-toggle="tooltip"
+                class="dropdown-item btn btn-sm btn-dropdown-icon" data-toggle="tooltip"
                 title="Order Details Costing">
                 <i style="' . $costingStyle . '"  class="las la-dollar-sign icon-action"></i>
 
@@ -697,7 +702,7 @@ class OrderController extends Controller
 
                 if ($data->bom_status == 1 && $data->costing_status == 1) {
                     $return .= "<a href='" . url("merch/po-order?order_id=$data->order_id") . "'
-                               class=\"dropdown-item btn btn-xs btn-secondary '.$bomClass.'\"
+                               class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary '.$bomClass.'\"
                                data-toggle=\"tooltip\"
                                title=\"Order to PO\">
                               <center>
@@ -708,19 +713,19 @@ class OrderController extends Controller
 
                 
                     $return .= '<a href="' . url('merch/order/orderSingleview/' . $data->order_id) . '"
-                    class="dropdown-item btn  " data-toggle="tooltip"
+                    class="dropdown-item btn btn-sm btn-dropdown-icon" data-toggle="tooltip"
                     title="BOM Generate">
                     <i class="las la-file-invoice icon-action"></i>
     
                     </a>';
                 
                 
-                $return .= '<a href="' . url('merch/orders/' . $data->order_id.'?view_type=view') . '"class="dropdown-item btn  " data-toggle="tooltip"
+                $return .= '<a href="' . url('merch/orders/' . $data->order_id.'?view_type=view') . '"class="dropdown-item btn btn-sm btn-dropdown-icon" data-toggle="tooltip"
                     title="View Order">
                     <i class="las la-eye icon-action"></i></a>';
                 
                 if (auth()->user()->hasRole('Super Admin')) {
-                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
+                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
                     <center>
                     <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
                     </center>

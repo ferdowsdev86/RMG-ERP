@@ -118,16 +118,6 @@
 
                                 <label for="mother_vessel">Mother Vessel</label>
                             </div>
-
-                            <a
-                                type="button"
-                                class="btn btn-sm btn-primary text-white col-12"
-                                @click="dialog = true"
-                                >Container
-                                <i class="ace-icon fa fa-plus bigger-120"></i
-                            ></a>
-                        </div>
-                        <div class="col-6 pl-1">
                             <div class="form-group has-float-label">
                                 <input
                                     type="date"
@@ -138,6 +128,15 @@
                                 />
                                 <label for="rcv_date">Doc Rcv. Date :</label>
                             </div>
+                            <a
+                                type="button"
+                                class="btn btn-sm btn-primary text-white col-12"
+                                @click="dialog = true"
+                                >Container
+                                <i class="ace-icon fa fa-plus bigger-120"></i
+                            ></a>
+                        </div>
+                        <div class="col-6 pl-1">
                             <div
                                 class="form-group has-required has-float-label"
                             >
@@ -172,7 +171,7 @@
                                     id="doc_date"
                                     autocomplete="off"
                                 />
-                                <label for="doc_date">Tr. Doc Date</label>
+                                <label for="doc_date">Doc Date</label>
                             </div>
 
                             <div class="row my-0">
@@ -467,6 +466,36 @@
                                         <label for="bank">Bank</label>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top: 0px">
+                        <div class="col-sm-4" style="padding-top: 0px">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.bbk_reference_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                />
+                                <label for="bbk_reference_no"
+                                    >BD Bank Ref.#</label
+                                >
+                            </div>
+                        </div>
+                        <div class="col-sm-4" style="padding-top: 0px">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.insurance_cover_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                />
+                                <label for="insurance_cover_no"
+                                    >Insurance Cover #</label
+                                >
                             </div>
                         </div>
                     </div>
@@ -1017,7 +1046,7 @@ export default {
         this.inputField.acc_currency =
             this.resultData.import_master.acc_currency_id;
         this.checkTotalQuantity();
-        this.inputField.fcl = parseInt(this.resultData.import_master.fcl);
+        this.inputField.fcl = this.resultData.import_master.fcl?parseInt(this.resultData.import_master.fcl):"";
         this.inputField.container = this.resultData.import_child_container;
 
         this.inputField.pi = this.resultData.import_child;
@@ -1102,7 +1131,8 @@ export default {
             this.pi_information = [];
             if (
                 typeof this.inputField.ilc_nbr == "undefined" ||
-                this.inputField.ilc_nbr == null
+                this.inputField.ilc_nbr == null ||
+                this.inputField.ilc_nbr == ""
             ) {
                 $.notify("Please select ILC Nbr. First!", "error");
             } else {
@@ -1133,16 +1163,29 @@ export default {
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
             ) {
-                this.inputField.pi.push({
-                    inv_no: this.pi_input.inv_no.trim(),
-                    inv_date: this.pi_input.inv_date,
-                    pi_no: this.pi_input.pi_no,
-                    f_qty: this.pi_input.f_qty,
-                    value: this.pi_input.value,
-                    u_price: this.pi_input.u_price,
+                var totalQty = 0;
+                this.inputField.pi.forEach((val) => {
+                    totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
                 });
-                this.totalPiQty();
-                this.pi_dialog = false;
+                totalQty += parseFloat(this.pi_input.f_qty);
+                if (totalQty > this.total_inputed_qty) {
+                    $.notify(
+                        "Quantity must be less than or equal total Quantity!total Qty=" +
+                            this.total_inputed_qty,
+                        "error"
+                    );
+                } else {
+                    this.inputField.pi.push({
+                        inv_no: this.pi_input.inv_no.trim(),
+                        inv_date: this.pi_input.inv_date,
+                        pi_no: this.pi_input.pi_no,
+                        f_qty: this.pi_input.f_qty,
+                        value: this.pi_input.value,
+                        u_price: this.pi_input.u_price,
+                    });
+                    this.totalPiQty();
+                    this.pi_dialog = false;
+                }
             } else {
                 $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
             }
@@ -1153,20 +1196,36 @@ export default {
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
             ) {
-                this.inputField.pi[this.pi_field_edit_index].inv_no =
-                    this.pi_input.inv_no.trim();
-                this.inputField.pi[this.pi_field_edit_index].inv_date =
-                    this.pi_input.inv_date;
-                this.inputField.pi[this.pi_field_edit_index].pi_no =
-                    this.pi_input.pi_no;
-                this.inputField.pi[this.pi_field_edit_index].f_qty =
-                    this.pi_input.f_qty;
-                this.inputField.pi[this.pi_field_edit_index].value =
-                    this.pi_input.value;
-                this.inputField.pi[this.pi_field_edit_index].u_price =
-                    this.pi_input.u_price;
-                this.totalPiQty();
-                this.pi_dialog = false;
+                var totalQty = 0;
+                var piFieldIndex = this.pi_field_edit_index;
+                this.inputField.pi.forEach(function callback(val, index) {
+                    if (index != piFieldIndex) {
+                        totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                    }
+                });
+                totalQty += parseFloat(this.pi_input.f_qty);
+                if (totalQty > this.total_inputed_qty) {
+                    $.notify(
+                        "Quantity must be less than or equal total Quantity!total Qty=" +
+                            this.total_inputed_qty,
+                        "error"
+                    );
+                } else {
+                    this.inputField.pi[this.pi_field_edit_index].inv_no =
+                        this.pi_input.inv_no.trim();
+                    this.inputField.pi[this.pi_field_edit_index].inv_date =
+                        this.pi_input.inv_date;
+                    this.inputField.pi[this.pi_field_edit_index].pi_no =
+                        this.pi_input.pi_no;
+                    this.inputField.pi[this.pi_field_edit_index].f_qty =
+                        this.pi_input.f_qty;
+                    this.inputField.pi[this.pi_field_edit_index].value =
+                        this.pi_input.value;
+                    this.inputField.pi[this.pi_field_edit_index].u_price =
+                        this.pi_input.u_price;
+                    this.totalPiQty();
+                    this.pi_dialog = false;
+                }
             } else {
                 $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
             }
@@ -1240,6 +1299,8 @@ export default {
         setIlcWiseBtbInfo() {
             this.Accessories_field = false;
             this.Fabric_field = false;
+            this.inputField.bbk_reference_no = "";
+            this.inputField.insurance_cover_no = "";
             this.inputField.supplier = "";
             this.inputField.unit = "";
             this.inputField.file = "";
@@ -1266,8 +1327,10 @@ export default {
                         this.inputField.file = val.file_no;
                         this.inputField.item = val.item_name;
                         this.inputField.bank = val.bank_short_name;
-                        this.inputField.total_amend_amount =
-                            val.total_amend_amount;
+                        this.inputField.bbk_reference_no = val.bbk_reference_no;
+                        this.inputField.insurance_cover_no =
+                            val.insurance_cover_no;
+                        this.inputField.total_amend_amount = val.total_pi_qty;
                         if (val.item_ids) {
                             val.item_ids.forEach((itemval) => {
                                 if (itemval == "1") {

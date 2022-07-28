@@ -29,7 +29,7 @@ use Validator, DB, ACL, Auth, DataTables;
 class ChalanController extends Controller
 {
 
-    //Show Entry Form
+    //Show Entry Form data
     public function showForm(){
         $data=[];
         $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
@@ -49,7 +49,32 @@ class ChalanController extends Controller
         ->whereNull('btb.close_date')
         ->orderByDesc('btb.id')
         ->get();
-        collect($data['btb_list'])->map(function ($q,$k)  {
+        //get master ids
+        $master_ids=$data['btb_list']->pluck('id') ?? [];
+        $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')
+        ->whereIn('btb_pi.btb_master_id',$master_ids)
+        ->join('cm_pi_master as pi','btb_pi.cm_pi_master_id','pi.id')
+        ->select('btb_pi.btb_master_id',
+        DB::raw('SUM(pi.total_pi_qty) as pi_qty')
+        )
+        ->groupBy('btb_pi.btb_master_id')
+        ->get();
+        $btb_child=collect(DB::table('mbmcomm.btb_child')->whereIn('btb_master_id',$master_ids)->get());
+        collect($data['btb_list'])->map(function ($q,$k) use($btb_child,$pi_quantities)  {
+            $q->total_pi_qty = $pi_quantities->where('btb_master_id',$q->id)->first()->pi_qty ?? 0;
+            $q->insurance_cover_no="";
+            $numItems = count($btb_child->where('btb_master_id',$q->id));
+
+            $i = 0;
+            foreach($btb_child->where('btb_master_id',$q->id) as $btb_child_item){
+                $q->insurance_cover_no .=$btb_child_item->marine_cover_no;
+
+                if(++$i != $numItems) {
+                    $q->insurance_cover_no .=', ';
+                }
+
+            }
+
             $q->item_name="";
             $mr_cat_ids=explode(',',$q->mr_cat_id);
             $q->item_ids=$mr_cat_ids;
@@ -69,7 +94,6 @@ class ChalanController extends Controller
             }
             return $q;
         });
-
 
         return view('commercial/import/consignment_data/consignment_data_entry', compact('data'));
 
@@ -236,7 +260,7 @@ class ChalanController extends Controller
                 "cmpde.cm_btb_id",
                 "ms.sup_name"
             )
-            ->leftJoin("cm_bank AS cb", "cb.id", "=",  "cmpde.cm_bank_id")
+            ->leftJoin("bank AS cb", "cb.id", "=",  "cmpde.cm_bank_id")
             ->leftJoin("cm_file As cf", "cf.id","=","cmpde.cm_file_id")
             ->leftJoin("hr_unit As hu", "hu.hr_unit_id","=", "cmpde.hr_unit")
             ->leftJoin("mr_supplier As ms","ms.sup_id","=","cmpde.mr_supplier_sup_id")
@@ -318,7 +342,29 @@ class ChalanController extends Controller
             ->where('btb.id', $data['import_master']->btb_master_id)
             ->orderByDesc('btb.id')
             ->get();
-            collect($data['btb_list'])->map(function ($q,$k)  {
+            // master ids
+            $master_ids=$data['btb_list']->pluck('id') ?? [];
+            $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')
+            ->whereIn('btb_pi.btb_master_id',$master_ids)
+            ->join('cm_pi_master as pi','btb_pi.cm_pi_master_id','pi.id')
+            ->select('btb_pi.btb_master_id',
+            DB::raw('SUM(pi.total_pi_qty) as pi_qty')
+            )
+            ->groupBy('btb_pi.btb_master_id')
+            ->get();
+            $btb_child=collect(DB::table('mbmcomm.btb_child')->whereIn('btb_master_id',$master_ids)->get());
+            collect($data['btb_list'])->map(function ($q,$k)  use($btb_child, $pi_quantities) {
+                $q->total_pi_qty = $pi_quantities->where('btb_master_id',$q->id)->first()->pi_qty ?? 0;
+                $q->insurance_cover_no="";
+                $numItems = count($btb_child->where('btb_master_id',$q->id));
+                $i = 0;
+                foreach($btb_child->where('btb_master_id',$q->id) as $btb_child_item){
+                    $q->insurance_cover_no .=$btb_child_item->marine_cover_no;
+                    if(++$i != $numItems) {
+                        $q->insurance_cover_no .=', ';
+                    }
+
+                }
                 $q->item_name="";
                 $mr_cat_ids=explode(',',$q->mr_cat_id);
                 $q->item_ids=$mr_cat_ids;

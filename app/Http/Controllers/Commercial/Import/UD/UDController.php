@@ -21,7 +21,7 @@ class UDController extends Controller
     public function index()
     {
         // $cashIncentiveCountry = UdMaster::with(['country'])->orderBy('id', 'desc')->get();
-        $data['ud_master'] = UdMaster::with(['file'])->orderBy('id', 'desc')->get();
+        $data['ud_master'] = UdMaster::with(['file','btb'])->orderBy('id', 'desc')->get();
         $data['file_no'] = CmFile::get();
         $data['btb_master'] = BTBMaster::get();
         return view('commercial.import.ud.list', compact('data'));

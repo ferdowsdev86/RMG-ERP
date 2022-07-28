@@ -23,57 +23,6 @@ $segment5 = request()->segment(5);
             <a href="{{ url('commercial/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
-        @if(auth()->user()->canany(['Commercial Export']) || $user->hasRole('Super Admin'))
-        <li class="menu-level @if($segment2 == 'export') active @endif">
-            <a href="#export" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-tshirt"></i><span>Export</span><i class="las la-angle-right iq-arrow-right"></i></a>
-            <ul id="export" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if(auth()->user()->canany(['Commercial Sales Contract List']) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'export' && $segment3 == 'sales_contract' && $segment4 == 'sales_contract_list' ) active @endif"><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i
-                            class="las la-folder-plus"></i>Sales Contract List</a></li>
-                @endif
-                @if($user->hasRole('Super Admin'))
-                {{-- <li>
-                    <ul>
-                        <li>
-                            <a href="#exportLc" class="iq-waves-effect collapsed" data-toggle="collapse"
-                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Export L/C</span><i
-                                    class="las la-angle-right iq-arrow-right"></i></a>
-                            <ul id="exportLc" class="iq-submenu iq-submenu-data collapse">
-                                <li class="@if($segment2 == 'export' && $segment3 == 'exportlc') active @endif"><a href="{{ url('commercial/export/exportlc') }}"><i class="las la-folder-plus"></i>Export L/C Entry</a></li>
-                                <li><a href="{{ url('commercial/export/exportlclist') }}"><i class="las la-folder-plus"></i>Export L/C List</a></li>
-                                <li><a href="{{ url('commercial/export/elcFileClose') }}"><i class="las la-folder-plus"></i>Elc File</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </li> --}}
-                {{-- <li>
-                    <ul>
-                        <li>
-                            <a href="#exportDataEntryA" class="iq-waves-effect collapsed" data-toggle="collapse"
-                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Export Data Entry - 1A</span><i
-                                    class="las la-angle-right iq-arrow-right"></i></a>
-                            <ul id="exportDataEntryA" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="{{ url('commercial/export/expordataentry') }}"><i class="las la-folder-plus"></i>Export Data 1A Entry</a></li>
-                                <li><a href="{{ url('commercial/export/view_exportdata') }}"><i class="las la-folder-plus"></i>Export Data 1A List</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </li> --}}
-                {{-- <li><a href="{{ url('commercial/export/export-lc-update-screen') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 2</a></li>
-                <li><a href="{{ url('commercial/export/export-lc-update-screen3') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 3</a></li>
-                <li><a href="{{ url('commercial/export/exportLcEntry') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 5</a></li>
-                <li><a href="{{ url('commercial/export/expFabricConsEntry') }}"><i class="las la-folder-plus"></i>Export Fabric Consumption</a></li>
-                <li><a href="{{ url('commercial/export/freight_charge') }}"><i class="las la-folder-plus"></i>Freight Charge</a></li>
-                <li><a href="{{ url('commercial/export/export_bill_air') }}"><i class="las la-folder-plus"></i>Export Bill (Air)</a></li>
-                <li><a href="{{ url('commercial/export/export_bill_sea') }}"><i class="las la-folder-plus"></i>Export Bill (Sea)</a></li>
-                <li><a href="{{ url('commercial/export/cash_incentive') }}"><i class="las la-folder-plus"></i>Cash Incentive</a></li>
-                <li><a href="{{ url('commercial/export/export_prc_correction') }}"><i class="las la-folder-plus"></i>Export PRC Correction</a></li>
-                <li><a href="{{ url('commercial/export') }}"><i class="las la-folder-plus"></i>Export Progress</a></li> --}}
-                @endif
-            </ul>
-        </li>
-        @endif
         @if(auth()->user()->canany(['Commercial Import']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if($segment2 == 'import') active @endif">
             <a href="#import" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -136,19 +85,20 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li> --}}
-                <li>
+                {{-- <li>
                     <ul>
-                        <li>
+                        <li class="@if($segment3 == 'ud' ) active @endif">
                             <a href="#ud" class="iq-waves-effect collapsed" data-toggle="collapse"
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>UD</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="ud" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="{{ url('commercial/import/ud/create') }}"><i class="las la-folder-plus"></i>Add New</a></li>
-                                <li><a href="{{ url('commercial/import/ud') }}"><i class="las la-folder-plus"></i>UD List</a></li>
+                                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'ud' && $segment3='create') active @endif"><a href="{{ url('commercial/import/ud/create') }}"><i class="las la-folder-plus"></i>Add New</a></li>
+                                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'ud') active @endif"><a href="{{ url('commercial/import/ud') }}"><i class="las la-folder-plus"></i>UD List</a></li>
                             </ul>
                         </li>
                     </ul>
-                </li>
+                </li> --}}
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'ud') active @endif"><a href="{{ url('commercial/import/ud') }}"><i class="las la-folder-plus"></i>UD List</a></li>
 
 
                 {{-- <li><a href="{{ url('comm/import/pass-book-and-volume-number') }}"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li> --}}
@@ -178,7 +128,7 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li> --}}
-                <li><a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="lar la-file-alt"></i>Doc Receive From Bank</a></li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'doc_receive_from_bank') active @endif"><a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="las la-industry"></i>Doc Receive From Bank</a></li>
                 {{-- <li>
                     <ul>
                         <li>
@@ -231,6 +181,61 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li> --}}
+                @endif
+            </ul>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Commercial Export']) || $user->hasRole('Super Admin'))
+        <li class="menu-level @if($segment2 == 'export') active @endif">
+            <a href="#export" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                    class="las la-tshirt"></i><span>Export</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="export" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if(auth()->user()->canany(['Commercial Sales Contract List']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'export' && $segment3 == 'sales_contract' && $segment4 == 'sales_contract_list' ) active @endif"><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i
+                            class="las la-folder-plus"></i>Sales Contract List</a></li>
+                @endif
+                {{-- @if(auth()->user()->canany(['Shipment Schedule List']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'export' && $segment3 == 'shipment_schedule' ) active @endif"><a href="{{ url('commercial/export/shipment_schedule') }}"><i
+                            class="las la-folder-plus"></i>Shipment Schedule List</a></li>
+                @endif --}}
+                @if($user->hasRole('Super Admin'))
+                {{-- <li>
+                    <ul>
+                        <li>
+                            <a href="#exportLc" class="iq-waves-effect collapsed" data-toggle="collapse"
+                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Export L/C</span><i
+                                    class="las la-angle-right iq-arrow-right"></i></a>
+                            <ul id="exportLc" class="iq-submenu iq-submenu-data collapse">
+                                <li class="@if($segment2 == 'export' && $segment3 == 'exportlc') active @endif"><a href="{{ url('commercial/export/exportlc') }}"><i class="las la-folder-plus"></i>Export L/C Entry</a></li>
+                                <li><a href="{{ url('commercial/export/exportlclist') }}"><i class="las la-folder-plus"></i>Export L/C List</a></li>
+                                <li><a href="{{ url('commercial/export/elcFileClose') }}"><i class="las la-folder-plus"></i>Elc File</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li> --}}
+                {{-- <li>
+                    <ul>
+                        <li>
+                            <a href="#exportDataEntryA" class="iq-waves-effect collapsed" data-toggle="collapse"
+                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Export Data Entry - 1A</span><i
+                                    class="las la-angle-right iq-arrow-right"></i></a>
+                            <ul id="exportDataEntryA" class="iq-submenu iq-submenu-data collapse">
+                                <li><a href="{{ url('commercial/export/expordataentry') }}"><i class="las la-folder-plus"></i>Export Data 1A Entry</a></li>
+                                <li><a href="{{ url('commercial/export/view_exportdata') }}"><i class="las la-folder-plus"></i>Export Data 1A List</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li> --}}
+                {{-- <li><a href="{{ url('commercial/export/export-lc-update-screen') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 2</a></li>
+                <li><a href="{{ url('commercial/export/export-lc-update-screen3') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 3</a></li>
+                <li><a href="{{ url('commercial/export/exportLcEntry') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 5</a></li>
+                <li><a href="{{ url('commercial/export/expFabricConsEntry') }}"><i class="las la-folder-plus"></i>Export Fabric Consumption</a></li>
+                <li><a href="{{ url('commercial/export/freight_charge') }}"><i class="las la-folder-plus"></i>Freight Charge</a></li>
+                <li><a href="{{ url('commercial/export/export_bill_air') }}"><i class="las la-folder-plus"></i>Export Bill (Air)</a></li>
+                <li><a href="{{ url('commercial/export/export_bill_sea') }}"><i class="las la-folder-plus"></i>Export Bill (Sea)</a></li>
+                <li><a href="{{ url('commercial/export/cash_incentive') }}"><i class="las la-folder-plus"></i>Cash Incentive</a></li>
+                <li><a href="{{ url('commercial/export/export_prc_correction') }}"><i class="las la-folder-plus"></i>Export PRC Correction</a></li>
+                <li><a href="{{ url('commercial/export') }}"><i class="las la-folder-plus"></i>Export Progress</a></li> --}}
                 @endif
             </ul>
         </li>

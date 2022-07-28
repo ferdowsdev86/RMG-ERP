@@ -87,13 +87,13 @@ $segment5 = request()->segment(5);
                 </li> --}}
                 <li>
                     <ul>
-                        <li>
+                        <li class="@if($segment3 == 'ud' ) active @endif">
                             <a href="#ud" class="iq-waves-effect collapsed" data-toggle="collapse"
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>UD</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="ud" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="{{ url('commercial/import/ud/create') }}"><i class="las la-folder-plus"></i>Add New</a></li>
-                                <li><a href="{{ url('commercial/import/ud') }}"><i class="las la-folder-plus"></i>UD List</a></li>
+                                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'ud' && $segment3='create') active @endif"><a href="{{ url('commercial/import/ud/create') }}"><i class="las la-folder-plus"></i>Add New</a></li>
+                                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'ud') active @endif"><a href="{{ url('commercial/import/ud') }}"><i class="las la-folder-plus"></i>UD List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -127,7 +127,7 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li> --}}
-                <li><a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="lar la-file-alt"></i>Doc Receive From Bank</a></li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'doc_receive_from_bank' ) active @endif"><a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="lar la-file-alt"></i>Doc Receive From Bank</a></li>
                 {{-- <li>
                     <ul>
                         <li>
@@ -193,6 +193,10 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'export' && $segment3 == 'sales_contract' && $segment4 == 'sales_contract_list' ) active @endif"><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i
                             class="las la-folder-plus"></i>Sales Contract List</a></li>
                 @endif
+                {{-- @if(auth()->user()->canany(['Shipment Schedule List']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'export' && $segment3 == 'shipment_schedule' ) active @endif"><a href="{{ url('commercial/export/shipment_schedule') }}"><i
+                            class="las la-folder-plus"></i>Shipment Schedule List</a></li>
+                @endif --}}
                 @if($user->hasRole('Super Admin'))
                 {{-- <li>
                     <ul>

@@ -85,7 +85,7 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li> --}}
-                <li>
+                {{-- <li>
                     <ul>
                         <li class="@if($segment3 == 'ud' ) active @endif">
                             <a href="#ud" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -97,7 +97,8 @@ $segment5 = request()->segment(5);
                             </ul>
                         </li>
                     </ul>
-                </li>
+                </li> --}}
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'ud') active @endif"><a href="{{ url('commercial/import/ud') }}"><i class="las la-folder-plus"></i>UD List</a></li>
 
 
                 {{-- <li><a href="{{ url('comm/import/pass-book-and-volume-number') }}"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li> --}}
@@ -127,7 +128,7 @@ $segment5 = request()->segment(5);
                         </li>
                     </ul>
                 </li> --}}
-                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'doc_receive_from_bank' ) active @endif"><a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="lar la-file-alt"></i>Doc Receive From Bank</a></li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'doc_receive_from_bank') active @endif"><a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="las la-industry"></i>Doc Receive From Bank</a></li>
                 {{-- <li>
                     <ul>
                         <li>

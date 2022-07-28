@@ -6964,9 +6964,9 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     filterName: function filterName(item) {
-      var _item$bank_name;
+      var _item$File_name;
 
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+      return (_item$File_name = item.File_name) === null || _item$File_name === void 0 ? void 0 : _item$File_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
     },
     filterShortCode: function filterShortCode(item) {
       var _item$short_code;
@@ -6987,7 +6987,7 @@ __webpack_require__.r(__webpack_exports__);
       };
       this.dialog = true;
     },
-    deleteBank: function deleteBank(data, k) {
+    deleteFile: function deleteFile(data, k) {
       this.dialogDelete = true;
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.file_no = data.file_no;
@@ -7078,7 +7078,7 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    editBank: function editBank(data, k) {
+    editFile: function editFile(data, k) {
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.file_no = data.file_no;
       this.fieldsEdit.hr_unit = data.hr_unit;
@@ -31171,7 +31171,7 @@ var render = function render() {
       search: _vm.search
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
+      key: "header.File_name",
       fn: function fn(_ref) {
         var header = _ref.header;
         return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
@@ -31206,7 +31206,7 @@ var render = function render() {
           attrs: {
             autofocus: "",
             type: "text",
-            label: "Enter the bank name"
+            label: "Enter the File name"
           },
           model: {
             value: _vm.filterNameInput,
@@ -31289,7 +31289,7 @@ var render = function render() {
         }, [_vm._v("Clean")])], 1)])];
       }
     }, {
-      key: "header.bank_email",
+      key: "header.File_email",
       fn: function fn(_ref5) {
         var header = _ref5.header;
         return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
@@ -31348,7 +31348,7 @@ var render = function render() {
         }, [_vm._v("Clean")])], 1)])];
       }
     }, {
-      key: "header.bank_type",
+      key: "header.File_type",
       fn: function fn(_ref7) {
         var header = _ref7.header;
         return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
@@ -31416,20 +31416,20 @@ var render = function render() {
       key: "item.actions",
       fn: function fn(_ref10) {
         var item = _ref10.item;
-        return [_c("a", {
+        return [item.status == 1 ? _c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
             click: function click($event) {
-              _vm.editBank(item, _vm.tableData.indexOf(item));
+              _vm.editFile(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
-        })]), _vm._v(" "), _c("a", {
+        })]) : _vm._e(), _vm._v(" "), _c("a", {
           staticClass: "btn btn-xs btn-danger text-white",
           on: {
             click: function click($event) {
-              _vm.deleteBank(item, _vm.tableData.indexOf(item));
+              _vm.deleteFile(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -31437,16 +31437,14 @@ var render = function render() {
         })])];
       }
     }, {
-      key: "item.file_type",
+      key: "item.status",
       fn: function fn(_ref11) {
         var item = _ref11.item;
-        return [item.file_type == 1 ? _c("p", [_vm._v("Master For Fabric")]) : _vm._e(), _vm._v(" "), item.file_type == 2 ? _c("p", [_vm._v("Machinery, AssET")]) : _vm._e()];
-      }
-    }, {
-      key: "item.status",
-      fn: function fn(_ref12) {
-        var item = _ref12.item;
-        return [item.status == 1 ? _c("p", [_vm._v("created")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("p", [_vm._v("close")]) : _vm._e()];
+        return [item.status == 1 ? _c("div", {
+          staticClass: "bg-success"
+        }, [_vm._v("\n                                 Active\n                                 ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
+          staticClass: "bg-danger text-white"
+        }, [_vm._v("\n                                  Close\n                                 ")]) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {

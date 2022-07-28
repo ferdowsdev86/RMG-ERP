@@ -31441,9 +31441,17 @@ var render = function render() {
       fn: function fn(_ref11) {
         var item = _ref11.item;
         return [item.status == 1 ? _c("div", {
-          staticClass: "bg-success"
-        }, [_vm._v("\n                                 Active\n                                 ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
-          staticClass: "bg-danger text-white"
+          staticClass: "bg-success",
+          staticStyle: {
+            "font-size": "0.875rem",
+            margin: "0px !important"
+          }
+        }, [_vm._v("\n                                 Created\n                                 ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
+          staticClass: "bg-danger text-white",
+          staticStyle: {
+            "font-size": "0.875rem",
+            margin: "0px !important"
+          }
         }, [_vm._v("\n                                  Close\n                                 ")]) : _vm._e()];
       }
     }])

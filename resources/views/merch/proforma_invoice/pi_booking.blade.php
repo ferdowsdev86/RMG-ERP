@@ -719,6 +719,12 @@
 
     // get supplier
     function buyerwisesupplier(buyerid,supplier_id=null) {
+        if(supplier_id)
+        {
+            flag  = false;
+            $('#mr_supplier_sup_id').val(supplier_id).trigger('change');
+            
+        }
         // console.log(id);
         // if(flag == true){
         //     if (buyerid !== null || buyerid !== '') {

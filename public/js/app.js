@@ -25562,8 +25562,26 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "LC No",
+        value: "btb.lc_number",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
         text: "Ud No",
         value: "ud_no",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Ud Date",
+        value: "ud_date",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Garment",
+        value: "garment_qty",
         align: "center",
         filterable: true,
         divider: true
@@ -25584,7 +25602,8 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.data.ud_master;
     this.btbMaster = this.data.btb_master;
-    this.files = this.data.file_no; // console.log(this.tableData);
+    this.files = this.data.file_no;
+    console.log(this.tableData);
   },
   computed: {
     filteredData: function filteredData() {

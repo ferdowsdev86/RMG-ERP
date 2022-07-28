@@ -4,6 +4,7 @@ namespace App\Models\Commercial;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\CmFile;
+use App\Models\Commercial\BTBMaster;
 
 class UdMaster extends Model
 {
@@ -15,8 +16,8 @@ class UdMaster extends Model
         return $this->belongsTo(CmFile::class,'cm_file_id','id');
     }
 
-    // public function lc(){
-    //     return $this->belongsTo(BTBMaster::class,'cm_file_id','id');
-    // }
+    public function btb(){
+        return $this->belongsTo(BTBMaster::class,'btb_master_id','id');
+    }
 
 }

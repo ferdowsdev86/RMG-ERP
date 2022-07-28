@@ -218,6 +218,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
+	Route::get('po/transfer_to_commercial/{id}', 'POController@transfer_to_commercial');
 	Route::get('po-list', 'POController@list');
 	// Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');

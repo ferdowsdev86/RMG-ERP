@@ -40,7 +40,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('import/bill-of-entry', 'Commercial\Import\BillOfEntry\BillOfEntryController@index');
 	Route::post('import/bill-of-entry/store', 'Commercial\Import\BillOfEntry\BillOfEntryController@store');
 	Route::get('import/bill-of-entry/{import_id}/data', 'Commercial\Import\BillOfEntry\BillOfEntryController@import_bill_entry_data');
-  });
+});
 
 	/*----------- Import Data Entry Routes -------------------*/
 
@@ -83,7 +83,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 
 	//--EXPORT-Sales Contract
-
+	Route::get('commercial/export/shipment_schedule', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@index');
 
 	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 

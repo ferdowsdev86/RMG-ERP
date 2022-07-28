@@ -1148,7 +1148,7 @@ class SalesContractController extends Controller
                     'approved_by' => auth()->user()->id,
                     'mr_buyer_contact_id' => $buyer_contact ? $buyer_contact->bcont_id : null
                 ]);
-
+                DB::commit();
                 if($sales->buyer_status == 1)
                 {
                     $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->find($id);
@@ -1219,7 +1219,7 @@ class SalesContractController extends Controller
                 $data['message'] = 'Buyer has no contact person. Please create contact person first!';
             }
 
-            DB::commit();
+            
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();

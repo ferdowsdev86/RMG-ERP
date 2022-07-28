@@ -52,122 +52,127 @@ class BTBController extends Controller
 
         DB::beginTransaction();
         try {
-
-            $btb_master = BTBMaster::create(collect($request->validated())
-            ->except(['id','bank','item','btb_child'])
-            ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')])
-            ->all());
-            if($btb_master)
+            $check_lc_number_exist = BTBMaster::where('lc_number',$request->lc_number)->count();
+            if($check_lc_number_exist > 0)
             {
-                // $file_no = DB::table('cm_file')->where('id',$request->file_id)->value('file_no');
-                // $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_id)->value('sup_code');
-                // $bank = DB::table('bank')->where('id',$request->bank_id)->value('short_code');
-
-                // $oracle_btb_master = DB::connection('oracle')->table('btb_master')->insert([
-                //     'bangladesh_bank_reference_no'=> $request->bbk_reference_no,
-                //     'bank'=> $bank,
-                //     'closedt'=> $request->close_date,
-                //     'cxlamnt'=> $request->cancel_amount,
-                //     'cxldt'=> $request->cancel_date,
-                //     'fno'=> $file_no,
-                //     'fol'=> $request->lc_status,
-                //     'ilc_dt'=> $request->lc_date,
-                //     'ilc_nbr'=> $request->lc_number,
-                //     'inputdt'=> date('Y-m-d'),
-                //     'interest'=> $request->interest_type == 1 ? 'With Interest' : 'Without Interest',
-                //     'item'=> rtrim(implode(',',collect($request->item_id)->all()),','),
-                //     'lc_type'=> DB::table('mbmcomm.setup_lc_type')->where('id',$request->lc_type_id)->value('lc_type_name'),
-                //     'mixed_period'=> $request->supplier_period,
-                //     'nego_accp'=> DB::table('mbmcomm.setup_btb_from_date')->where('id',$request->from_date_id)->value('name'),
-                //     'pay_trm'=> $request->lc_currency,
-                //     'period'=> $request->lc_period,
-                //     'revised_value'=> '',
-                //     'rmks'=> $request->remarks,
-                //     'supplier'=> $supplier,
-                //     "userid"=> auth()->user()->name,
-                // ]);
-                if($request->has('btb_child'))
-                {
-                    foreach ($request->btb_child as $key => $value) {
-                        $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
-                        $btb_child_pi = [];
-                        foreach ($value['pi_id'] as $pi_id) {
-                            $btb_child_pi[] = [
-                                'btb_master_id' => $btb_master->id,
-                                'btb_child_id' => $btb_child->id,
-                                'cm_pi_master_id' =>$pi_id,
-                                'created_at' => date('Y-m-d H:i:s')
-                            ];
-                        }
-                        if(count($btb_child_pi) > 0)
-                        {
-                            BTBChildPI::insert($btb_child_pi);
-                        }
-
-                        // DB::connection('oracle')->table('btb_child')->insert([
-                        //     "fno"=> $file_no,
-                        //     "bnk"=> $bank,
-                        //     "ilc_nbr"=> $request->lc_number,
-                        //     "ilc_dt"=> $request->lc_date,
-                        //     "amend_no"=> $value->amrnd_no,
-                        //     "amnd_dt"=> $value->amend_date,
-                        //     "amount"=> $value->amend_value,
-                        //     "lsdt"=> $value->last_ship_date,
-                        //     "expdt"=> $value->expiry_date,
-                        //     "item"=> rtrim(implode(',',collect($request->item_id)->all()),','),
-                        //     "mcn_no"=> $value->marine_cover_no,
-                        //     "mcn_dt"=> $value->marine_cover_date,
-                        //     "lca_no"=> $value->lca_no,
-                        //     "userid"=> auth()->user()->name,
-                        //     "inputdt"=> date('Y-m-d H:i:s'),
-                        //     "inc_dec"=> $value->amend_reason,
-                        //     "supplier"=> $supplier,
-                        //     "cur_lc_amt"=> $value->amount,
-                        //     "currency"=> DB::table('currencies')->where('id','$value->currency_id')->value('currency_name'),
-                        //     "lc_open_charge"=> $request->lc_open_charge,
-                        //     "stamp_charge"=>  $request->stamp_charge,
-                        //     "credit_report_charge"=>  $request->credit_report_charge,
-                        //     "vat_on_credit_report_charge"=>  $request->vat_on_credit_report_charge,
-                        //     "lc_clause_charge"=>  $request->lc_clause_charge,
-                        //     "dc_amendment_charge"=>  $request->dc_amendment_charge,
-                        //     "minimum_charge"=>  $request->minimum_charge,
-                        //     "exchange_rate"=> $value->exchange_rate,
-                        //     "credit_report"=> $value->credit_report
-                        // ]);
-                    }
-                    // if(count($btb_child) > 0)
-                    // {
-                    //     $btb_master->btb_child()->sync($btb_child);
-                    // }
-                }
-                
-                $btb_master_value = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
-                'l.lc_type_name','fd.name as from_date_name',
-                DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-                 ELSE 'Without Interest' END AS interest"))
-                ->join('cm_file as f','btb.file_id','=','f.id')
-                ->join('bank as b','btb.bank_id','=','b.id')
-                ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-                ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
-                ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
-                ->where('btb.id',$btb_master->id)
-                ->first();
-
-                $item_name = "";
-                $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master_value->mr_cat_id))->pluck('mcat_name');
-                if(count($items) > 0)
-                {
-                    $item_name = rtrim(implode(',',collect($items)->all()),',');
-                }
-                $data['value'] = collect($btb_master_value)->merge(['item_name'=>$item_name]);
-                $data['status']=true;
-                $data['message'] = 'BTB Entry Data Has Been Saved Successfully';
-                $this->logFileWrite("BTB Entry Data Saved", $btb_master->id);
-                DB::commit();
+                $data['message'] = 'This LC Number is already exist!';
             }else{
-                DB::rollback();
-                $data['message'] = 'Failed To Save BTB Entry Data!';
+                $btb_master = BTBMaster::create(collect($request->validated())
+                ->except(['id','bank','item','btb_child'])
+                ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')])
+                ->all());
+                if($btb_master)
+                {
+                    // $file_no = DB::table('cm_file')->where('id',$request->file_id)->value('file_no');
+                    // $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_id)->value('sup_code');
+                    // $bank = DB::table('bank')->where('id',$request->bank_id)->value('short_code');
+
+                    // $oracle_btb_master = DB::connection('oracle')->table('btb_master')->insert([
+                    //     'bangladesh_bank_reference_no'=> $request->bbk_reference_no,
+                    //     'bank'=> $bank,
+                    //     'closedt'=> $request->close_date,
+                    //     'cxlamnt'=> $request->cancel_amount,
+                    //     'cxldt'=> $request->cancel_date,
+                    //     'fno'=> $file_no,
+                    //     'fol'=> $request->lc_status,
+                    //     'ilc_dt'=> $request->lc_date,
+                    //     'ilc_nbr'=> $request->lc_number,
+                    //     'inputdt'=> date('Y-m-d'),
+                    //     'interest'=> $request->interest_type == 1 ? 'With Interest' : 'Without Interest',
+                    //     'item'=> rtrim(implode(',',collect($request->item_id)->all()),','),
+                    //     'lc_type'=> DB::table('mbmcomm.setup_lc_type')->where('id',$request->lc_type_id)->value('lc_type_name'),
+                    //     'mixed_period'=> $request->supplier_period,
+                    //     'nego_accp'=> DB::table('mbmcomm.setup_btb_from_date')->where('id',$request->from_date_id)->value('name'),
+                    //     'pay_trm'=> $request->lc_currency,
+                    //     'period'=> $request->lc_period,
+                    //     'revised_value'=> '',
+                    //     'rmks'=> $request->remarks,
+                    //     'supplier'=> $supplier,
+                    //     "userid"=> auth()->user()->name,
+                    // ]);
+                    if($request->has('btb_child'))
+                    {
+                        foreach ($request->btb_child as $key => $value) {
+                            $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
+                            $btb_child_pi = [];
+                            foreach ($value['pi_id'] as $pi_id) {
+                                $btb_child_pi[] = [
+                                    'btb_master_id' => $btb_master->id,
+                                    'btb_child_id' => $btb_child->id,
+                                    'cm_pi_master_id' =>$pi_id,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ];
+                            }
+                            if(count($btb_child_pi) > 0)
+                            {
+                                BTBChildPI::insert($btb_child_pi);
+                            }
+
+                            // DB::connection('oracle')->table('btb_child')->insert([
+                            //     "fno"=> $file_no,
+                            //     "bnk"=> $bank,
+                            //     "ilc_nbr"=> $request->lc_number,
+                            //     "ilc_dt"=> $request->lc_date,
+                            //     "amend_no"=> $value->amrnd_no,
+                            //     "amnd_dt"=> $value->amend_date,
+                            //     "amount"=> $value->amend_value,
+                            //     "lsdt"=> $value->last_ship_date,
+                            //     "expdt"=> $value->expiry_date,
+                            //     "item"=> rtrim(implode(',',collect($request->item_id)->all()),','),
+                            //     "mcn_no"=> $value->marine_cover_no,
+                            //     "mcn_dt"=> $value->marine_cover_date,
+                            //     "lca_no"=> $value->lca_no,
+                            //     "userid"=> auth()->user()->name,
+                            //     "inputdt"=> date('Y-m-d H:i:s'),
+                            //     "inc_dec"=> $value->amend_reason,
+                            //     "supplier"=> $supplier,
+                            //     "cur_lc_amt"=> $value->amount,
+                            //     "currency"=> DB::table('currencies')->where('id','$value->currency_id')->value('currency_name'),
+                            //     "lc_open_charge"=> $request->lc_open_charge,
+                            //     "stamp_charge"=>  $request->stamp_charge,
+                            //     "credit_report_charge"=>  $request->credit_report_charge,
+                            //     "vat_on_credit_report_charge"=>  $request->vat_on_credit_report_charge,
+                            //     "lc_clause_charge"=>  $request->lc_clause_charge,
+                            //     "dc_amendment_charge"=>  $request->dc_amendment_charge,
+                            //     "minimum_charge"=>  $request->minimum_charge,
+                            //     "exchange_rate"=> $value->exchange_rate,
+                            //     "credit_report"=> $value->credit_report
+                            // ]);
+                        }
+                        // if(count($btb_child) > 0)
+                        // {
+                        //     $btb_master->btb_child()->sync($btb_child);
+                        // }
+                    }
+                    
+                    $btb_master_value = DB::table('mbmcomm.btb_master as btb')
+                    ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
+                    'l.lc_type_name','fd.name as from_date_name',
+                    DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
+                    ELSE 'Without Interest' END AS interest"))
+                    ->join('cm_file as f','btb.file_id','=','f.id')
+                    ->join('bank as b','btb.bank_id','=','b.id')
+                    ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+                    ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
+                    ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
+                    ->where('btb.id',$btb_master->id)
+                    ->first();
+
+                    $item_name = "";
+                    $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master_value->mr_cat_id))->pluck('mcat_name');
+                    if(count($items) > 0)
+                    {
+                        $item_name = rtrim(implode(',',collect($items)->all()),',');
+                    }
+                    $data['value'] = collect($btb_master_value)->merge(['item_name'=>$item_name]);
+                    $data['status']=true;
+                    $data['message'] = 'BTB Entry Data Has Been Saved Successfully';
+                    $this->logFileWrite("BTB Entry Data Saved", $btb_master->id);
+                    DB::commit();
+                }else{
+                    DB::rollback();
+                    $data['message'] = 'Failed To Save BTB Entry Data!';
+                }
             }
         } catch (\Throwable $th) {
             DB::rollback();
@@ -229,94 +234,100 @@ class BTBController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
-            $collection = collect($request->validated())->only(["lc_number","lc_date",
-                "lc_currency","lc_period","from_date_id","interest_type","lc_type_id" => "1","supplier_period","remarks","bbk_reference_no",
-                "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
-                "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge"
-            ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
-            $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
-            
-            if($btb_master->update($collection))
+            $check_lc_number_exist = BTBMaster::where('lc_number',$request->lc_number)->where('id','<>',$request->id)->count();
+            if($check_lc_number_exist > 0)
             {
-                if($request->has('btb_child'))
+                $data['message'] = 'This LC Number is already used!';
+            }else{
+                // dd($request->all());
+                $collection = collect($request->validated())->only(["lc_number","lc_date",
+                    "lc_currency","lc_period","from_date_id","interest_type","lc_type_id" => "1","supplier_period","remarks","bbk_reference_no",
+                    "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
+                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge"
+                ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
+                $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
+                
+                if($btb_master->update($collection))
                 {
-                    $btb_old_child    = collect($btb_master->has_btb_child)->pluck('id')->all();
-                    $btb_new_child    = collect($request->btb_child)->pluck('id')->all();
-                    $btb_remove_child = array_diff($btb_old_child,$btb_new_child);
+                    if($request->has('btb_child'))
+                    {
+                        $btb_old_child    = collect($btb_master->has_btb_child)->pluck('id')->all();
+                        $btb_new_child    = collect($request->btb_child)->pluck('id')->all();
+                        $btb_remove_child = array_diff($btb_old_child,$btb_new_child);
 
-                    foreach ($request->btb_child as $key => $value) {
-                        if(!empty($value['id']))
-                        {
-           
-                            BTBChild::find($value['id'])->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());
-                            if(count($value['pi_id']) > 0){
-                                foreach ($value['pi_id'] as $pi_id) {
-                                    BTBChildPI::updateOrCreate([
-                                        'btb_master_id' => $request->id,
-                                        'btb_child_id' => $value['id'],
-                                        'cm_pi_master_id' =>$pi_id
-                                    ],[
-                                        'btb_master_id' => $request->id,
-                                        'btb_child_id' => $value['id'],
-                                        'cm_pi_master_id' =>$pi_id
-                                    ]);
-                                }
-                            }
-                            
-                        }else{
-                            $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'created_by'=>auth()->user()->id])->all());
-                            $btb_child_pi = [];
-                            if(count($value['pi_id']) > 0){
-                                foreach ($value['pi_id'] as $pi_id) {
-                                    $btb_child_pi[] = [
-                                        'btb_master_id' => $request->id,
-                                        'btb_child_id' => $btb_child->id,
-                                        'cm_pi_master_id' =>$pi_id,
-                                        'created_at' => date('Y-m-d H:i:s')
-                                    ];
-                                }
-                            }
-                            if(count($btb_child_pi) > 0)
+                        foreach ($request->btb_child as $key => $value) {
+                            if(!empty($value['id']))
                             {
-                                BTBChildPI::insert($btb_child_pi);
+            
+                                BTBChild::find($value['id'])->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());
+                                if(count($value['pi_id']) > 0){
+                                    foreach ($value['pi_id'] as $pi_id) {
+                                        BTBChildPI::updateOrCreate([
+                                            'btb_master_id' => $request->id,
+                                            'btb_child_id' => $value['id'],
+                                            'cm_pi_master_id' =>$pi_id
+                                        ],[
+                                            'btb_master_id' => $request->id,
+                                            'btb_child_id' => $value['id'],
+                                            'cm_pi_master_id' =>$pi_id
+                                        ]);
+                                    }
+                                }
+                                
+                            }else{
+                                $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'created_by'=>auth()->user()->id])->all());
+                                $btb_child_pi = [];
+                                if(count($value['pi_id']) > 0){
+                                    foreach ($value['pi_id'] as $pi_id) {
+                                        $btb_child_pi[] = [
+                                            'btb_master_id' => $request->id,
+                                            'btb_child_id' => $btb_child->id,
+                                            'cm_pi_master_id' =>$pi_id,
+                                            'created_at' => date('Y-m-d H:i:s')
+                                        ];
+                                    }
+                                }
+                                if(count($btb_child_pi) > 0)
+                                {
+                                    BTBChildPI::insert($btb_child_pi);
+                                }
                             }
                         }
-                    }
 
-                    if(!empty($btb_remove_child) && count($btb_remove_child) > 0)
-                    {
-                        BTBChildPI::where('btb_master_id',$request->id)->whereIn('btb_child_id',$btb_remove_child)->delete();
-                        BTBChild::whereIn('id',$btb_remove_child)->delete();
+                        if(!empty($btb_remove_child) && count($btb_remove_child) > 0)
+                        {
+                            BTBChildPI::where('btb_master_id',$request->id)->whereIn('btb_child_id',$btb_remove_child)->delete();
+                            BTBChild::whereIn('id',$btb_remove_child)->delete();
+                        }
                     }
+                    $data['value'] = DB::table('mbmcomm.btb_master as btb')
+                    ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
+                    'l.lc_type_name','fd.name as from_date_name',
+                    DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
+                    ELSE 'Without Interest' END AS interest"))
+                    ->join('cm_file as f','btb.file_id','=','f.id')
+                    ->join('bank as b','btb.bank_id','=','b.id')
+                    ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+                    ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
+                    ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
+                    ->where('btb.id',$request->id)
+                    ->first();
+
+                    // $item_name = "";
+                    // $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master_value->mr_cat_id))->pluck('mcat_name');
+                    // if(count($items) > 0)
+                    // {
+                    //     $item_name = rtrim(implode(',',collect($items)->all()),',');
+                    // }
+                    // $data['value'] = collect($btb_master_value)->merge(['item_name'=>$item_name]);
+                    $data['status']=true;
+                    $data['message'] = 'BTB Entry Data Has Been Updated Successfully';
+                    $this->logFileWrite("BTB Entry Data Updated", $request->id);
+                    DB::commit();
+                }else{
+                    DB::rollback();
+                    $data['message'] = 'Failed To Update BTB Entry Data!';
                 }
-                $data['value'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
-                'l.lc_type_name','fd.name as from_date_name',
-                DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-                 ELSE 'Without Interest' END AS interest"))
-                ->join('cm_file as f','btb.file_id','=','f.id')
-                ->join('bank as b','btb.bank_id','=','b.id')
-                ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-                ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
-                ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
-                ->where('btb.id',$request->id)
-                ->first();
-
-                // $item_name = "";
-                // $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master_value->mr_cat_id))->pluck('mcat_name');
-                // if(count($items) > 0)
-                // {
-                //     $item_name = rtrim(implode(',',collect($items)->all()),',');
-                // }
-                // $data['value'] = collect($btb_master_value)->merge(['item_name'=>$item_name]);
-                $data['status']=true;
-                $data['message'] = 'BTB Entry Data Has Been Updated Successfully';
-                $this->logFileWrite("BTB Entry Data Updated", $request->id);
-                DB::commit();
-            }else{
-                DB::rollback();
-                $data['message'] = 'Failed To Update BTB Entry Data!';
             }
         } catch (\Throwable $th) {
             DB::rollback();

@@ -286,7 +286,7 @@ class UDController extends Controller
             ->join('cm_pi_details as pid', 'uc.pi_details_id', '=', 'pid.id')
             ->join('cm_pi_master as pim', 'uc.pi_id', '=', 'pim.id')
             ->join('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
-            ->join('uom as m', 'pid.uom', '=', 'm.id')
+            ->leftjoin('uom as m', 'pid.uom', '=', 'm.id')
             ->join('mr_material_category as mc', 'uc.mcat_id', 'mc.mcat_id')
             ->join('mr_cat_item as i', 'uc.item_id', '=', 'i.id')
             ->join('mr_supplier as s', 'uc.sup_id', '=', 's.sup_id')
@@ -300,6 +300,7 @@ class UDController extends Controller
             $q->details = $ud_child[$q->id] ?? [];
             return $q;
         });
+        // dd($ud_child);
         $data['type'] = 'success';
         return $data;    
         } catch (\Exception $e) {

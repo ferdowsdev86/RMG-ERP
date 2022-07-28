@@ -155,6 +155,7 @@ $(document).on('click', '.add-new', function() {
     });
 
 });
+var dt;
 $(document).ready(function(){
 
     var searchable = [1,3,4,5, 6, 7,10];
@@ -164,7 +165,7 @@ $(document).ready(function(){
         '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
     };
     var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
-    var dt = $('#example').DataTable({
+    dt = $('#example').DataTable({
         order: [], //reset auto order
         processing: true,
         language: {
@@ -308,7 +309,24 @@ $(document).ready(function(){
             });
         }
    });
+
 });
+
+function sendToCommercial(id)
+    {
+        $.ajax({
+            url : "{{ url('merch/po/transfer_to_commercial') }}/"+id,
+            type: 'get',
+            success: function(data)
+            {   
+                $.notify(data.message,data.type);
+                if(data.type == 'success')
+                {
+                    dt.ajax.reload(null, false);
+                }
+            }
+        });
+    }
 </script>
 @endpush
 @endsection

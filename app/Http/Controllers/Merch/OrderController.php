@@ -575,7 +575,7 @@ class OrderController extends Controller
                 if($totalPoQty == 0){
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Entry"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
                 }else if($totalPoQty != $data->order_qty){
-                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Order Qty PO Qty Mismatch"><i class="lar la-times-circle text-red f-25"></i></a>';
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Order & PO Qty Mismatched, PO won\'t be transferred to planning!"><i class="lar la-times-circle text-red f-25"></i></a>';
                 }else{
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
                 }

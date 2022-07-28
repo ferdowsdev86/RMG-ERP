@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addBuyer"><i class="las la-plus-circle"></i> Add New</button>
+                    <button v-if="attributes.is_super_admin" class="btn btn-primary btn-sm" @click="addBuyer"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -146,7 +146,7 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
-                                    <template v-slot:item.actions="{ item }">
+                                    <template v-if="attributes.is_super_admin" v-slot:item.actions="{ item }">
                                          <div class="btn-group">
                                             <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
                                                 <i class="las la-cog action-icon-group"></i>
@@ -1496,6 +1496,7 @@ export default {
         this.bankList = this.attributes.banks;    
         this.paymentTermList = this.attributes.payment_terms;  
         this.sizeGroup = this.attributes.size_group;  
+        console.log(this.attributes);
     },
     computed: {
         filteredData() {

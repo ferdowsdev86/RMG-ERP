@@ -245,6 +245,7 @@
 
         function sendToCommercial(id)
         {
+
             $.ajax({
                 url : "{{ url('merch/sales_contract/transfer_to_commercial') }}/"+id,
                 type: 'get',
@@ -257,6 +258,8 @@
                     }
                 }
             });
+            
+            
         }
     </script>
     @endpush

@@ -14493,17 +14493,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ShipmentScheduleList",
   data: function data() {
@@ -14623,7 +14612,6 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ["attributes"],
-  mounted: function mounted() {},
   created: function created() {
     this.tableData = this.attributes.shipping_schedule;
   },
@@ -14669,7 +14657,8 @@ __webpack_require__.r(__webpack_exports__);
       var _item$sup_code;
 
       return (_item$sup_code = item.sup_code) === null || _item$sup_code === void 0 ? void 0 : _item$sup_code.toLowerCase().includes(this.filterSupplierCodeInput.toLowerCase());
-    }
+    },
+    viewData: function viewData(item) {}
   }
 });
 
@@ -159057,7 +159046,7 @@ var render = function () {
                             { staticClass: "custom-header" },
                             [
                               _vm._v(
-                                "\n                                Bill Of Entry List\n                                "
+                                "\n                                Shipment Schedule List\n                                "
                               ),
                               _c("v-spacer"),
                               _vm._v(" "),
@@ -159477,7 +159466,7 @@ var render = function () {
                                       "button",
                                       {
                                         staticClass:
-                                          "btn btn-xs btn-primary text-white",
+                                          "btn btn-xs btn-warning text-white",
                                         attrs: {
                                           type: "button",
                                           "data-toggle": "tooltip",
@@ -159486,47 +159475,17 @@ var render = function () {
                                         },
                                         on: {
                                           click: function ($event) {
-                                            _vm.formData(
-                                              item,
-                                              _vm.tableData.indexOf(item)
-                                            )
+                                            return _vm.viewData(item)
                                           },
                                         },
                                       },
                                       [
                                         _c("i", {
                                           staticClass:
-                                            "ace-icon fa fa-pencil bigger-120",
+                                            "ace-icon fa fa-eye bigger-120",
                                         }),
                                       ]
                                     ),
-                                    _vm._v(" "),
-                                    item.bill_id
-                                      ? _c(
-                                          "button",
-                                          {
-                                            staticClass:
-                                              "btn btn-xs btn-warning text-white",
-                                            attrs: {
-                                              type: "button",
-                                              "data-toggle": "tooltip",
-                                              "data-placement": "top",
-                                              title: "Consignment Edit",
-                                            },
-                                            on: {
-                                              click: function ($event) {
-                                                return _vm.viewData(item)
-                                              },
-                                            },
-                                          },
-                                          [
-                                            _c("i", {
-                                              staticClass:
-                                                "ace-icon fa fa-eye bigger-120",
-                                            }),
-                                          ]
-                                        )
-                                      : _vm._e(),
                                   ]
                                 },
                               },
@@ -160337,7 +160296,7 @@ var render = function () {
                                           _c(
                                             "label",
                                             { attrs: { for: "from_date_id" } },
-                                            [_vm._v("From th date of")]
+                                            [_vm._v("From the date of")]
                                           ),
                                           _vm._v(" "),
                                           _vm.errors.from_date_id
@@ -163527,7 +163486,7 @@ var render = function () {
                                                         },
                                                         [
                                                           _vm._v(
-                                                            "From th date of"
+                                                            "From the date of"
                                                           ),
                                                         ]
                                                       ),
@@ -166840,7 +166799,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", [_c("b", [_vm._v("From th Date of")])])
+    return _c("td", [_c("b", [_vm._v("From the Date of")])])
   },
   function () {
     var _vm = this

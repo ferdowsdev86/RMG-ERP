@@ -20,7 +20,7 @@ class BTBFormRequest extends CustomFormRequest
             "file_id" => 'required',
             "lc_status" => 'required',
             "bank_id" => 'required',
-            "lc_number" => 'required|unique:mysql_commercial.mbmcomm.btb_master,lc_number',
+            "lc_number" => 'required', //|unique:mysql_commercial.mbmcomm.btb_master,lc_number
             "lc_date" => 'required',
             "item" => 'required',
             "mr_supplier" => 'required',
@@ -46,7 +46,7 @@ class BTBFormRequest extends CustomFormRequest
         ];
         if(request()->id)
         {
-            $this->rules['lc_number'] = "required|unique:mysql_commercial.mbmcomm.btb_master,lc_number,".request()->id;
+            $this->rules['lc_number'] = "required";//|unique:mysql_commercial.mbmcomm.btb_master,lc_number,".request()->id
         }
         $this->messages = [
             "file_id.required" => "The file no. is required",

@@ -198,6 +198,47 @@ class UDController extends Controller
             ->where('pid.cm_ud_status', '!=', 1)
             ->orderBy('mc.mcat_id')
             ->select(
+                'pim.id as pi_id', 'pid.id as pi_details_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
+                'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty','mobcb.extra_percent','mobcb.garments_qty',
+                'moe.order_delivery_date','moe.order_qty', 'pid.pi_unit_price','pid.consumption', 'pid.uom', 'm.measurement_name',
+                 'mc.mcat_name', 'mc.mcat_id','mobcb.precost_req_qty',DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'))
+            ->get();
+        
+        // dd($data['pi_data']);
+            $data['order_qty'] = collect($data['pi_data'])->groupBy('order_id')->map(function($q){
+                $p = collect($q)->first();
+                return $p->order_qty;
+            });
+
+            $data['order_qty'] = array_sum($data['order_qty']->toArray());
+            $data['type'] = 'success';
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+        
+    }
+
+    public function piInfoCopy($file_id)
+    {
+        // dd($file_id);
+        $data['type'] = 'error';
+        try {
+            $data['pi_data'] = DB::table('cm_sales_contract_order as o')
+            ->join('cm_pi_details as pid', 'o.mr_order_entry_order_id', '=', 'pid.order_id')
+            ->join('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
+            ->join('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
+            ->join('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
+            ->leftJoin('uom as m', 'pid.uom', '=', 'm.id')
+            ->join('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
+            ->join('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
+            ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')            
+            ->join('mr_supplier as s', 'pim.mr_supplier_sup_id', '=', 's.sup_id')
+            ->where('sc.file_no_id', $file_id)
+            ->where('pid.cm_ud_status', '!=', 1)
+            ->orderBy('mc.mcat_id')
+            ->select(
                 'pim.id as pi_id', 'pid.id as pi_details_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pim.total_pi_value', 'pim.total_pi_qty',
                 'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty','mobcb.extra_percent','mobcb.garments_qty',
                 'moe.order_delivery_date','moe.order_qty', 'pid.pi_unit_price','pid.consumption', 'pid.uom', 'm.measurement_name',

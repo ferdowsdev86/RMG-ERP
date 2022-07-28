@@ -13247,6 +13247,12 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "LC No",
+        value: "btb.lc_number",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
         text: "Ud No",
         value: "ud_no",
         align: "center",

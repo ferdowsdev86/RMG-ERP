@@ -172,9 +172,9 @@ class UDController extends Controller
             ) 
             ->where('ud.id', $id)
             ->get();
-          dd($users);
+        //   dd($users);
 
-            return $users;
+            // return $users;
         $data = $this->amendmentData($id);
         return view('commercial.import.ud.amendView', compact('data'));
     }

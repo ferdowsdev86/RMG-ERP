@@ -15,9 +15,9 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
 		});
 
-		Route::get('/task', function () {
-			return view('report');
-		 });
+		// Route::get('/task', function () {
+		// 	return view('report');
+		//  });
 
 
 	});

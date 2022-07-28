@@ -300,7 +300,7 @@ class UDController extends Controller
             $q->details = $ud_child[$q->id] ?? [];
             return $q;
         });
-        dd($ud_child);
+        // dd($ud_child);
         $data['type'] = 'success';
         return $data;    
         } catch (\Exception $e) {

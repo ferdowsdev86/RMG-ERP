@@ -279,7 +279,7 @@ class UDController extends Controller
 
         $ud_child = DB::table('mbmcomm.ud_child AS uc')
             ->select([
-                'uc.*', 'pim.id as pi_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pim.total_pi_value', 'pim.total_pi_qty',
+                'uc.*', 'pim.id as pi_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
                 'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price',
                  'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id','moe.order_delivery_date','pid.consumption'
             ])

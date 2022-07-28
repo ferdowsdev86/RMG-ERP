@@ -902,6 +902,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "LC No",
+                    value: "btb.lc_number",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Ud No",
                     value: "ud_no",
                     align: "center",

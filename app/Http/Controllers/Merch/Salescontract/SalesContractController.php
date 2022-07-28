@@ -66,10 +66,15 @@ class SalesContractController extends Controller
                     "m.mr_style_stl_id",
                     "m.order_delivery_date",
                     "st.stl_no as style_no",
+                    "ms.se_name",
+                    "st.stl_year",
+                    "mb.br_name",
                     "b.agent_fob"
                 )
                 ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
                 ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+                ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
+                ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->where('m.unit_id', $request->unit_id)
                 ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->pluck('mr_order_entry_order_id'))
@@ -77,7 +82,7 @@ class SalesContractController extends Controller
                 ->get();
 
 
-
+                    
         $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         return $list;
     }

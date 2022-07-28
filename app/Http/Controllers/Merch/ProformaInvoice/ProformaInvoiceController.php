@@ -225,13 +225,14 @@ class ProformaInvoiceController extends Controller
 			//dd($orderBomCostingBookingList);
 
 			$supplierList = [];
-			foreach($orderBomCostingBookingList as $single) {
-				if($single->supplier != null) {
-					$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
-				}
-			}
+			// foreach($orderBomCostingBookingList as $single) {
+			// 	if($single->supplier != null) {
+			// 		$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
+			// 	}
+			// }
 			$unitList= Unit::whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
-			return view("merch.proforma_invoice.pi_booking", compact('supplierList','unitList','buyerOrderList'));
+			$suppliers = supplier_by_id();
+			return view("merch.proforma_invoice.pi_booking", compact('supplierList','unitList','buyerOrderList', 'suppliers'));
 		} catch(\Exception $e) {
 			return $e->getMessage();
 		}
@@ -490,7 +491,7 @@ class ProformaInvoiceController extends Controller
 							// foreach ($input['data'] as  $value) {
 								$pidata=json_decode($request->data[$i]);
 
-
+								
 								//  dd($pidata);
 								DB::table('cm_pi_details')->insert([
 								'pi_id'=>$piMaster->id,
@@ -658,15 +659,19 @@ class ProformaInvoiceController extends Controller
 					'a.*',
 					'b.mcat_name',
 					'c.item_name',
-					'd.art_name',
+					'd.art_name','d.construction',
 					'e.sup_name',
-					'f.clr_name'
+					'f.clr_name',
+          			'h.stl_no','bcb.item_description'
 				])
 				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
 				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
 				->leftJoin('mr_article as d', 'a.art_id','d.id')
 				->leftJoin('mr_supplier as e', 'a.mr_supplier_sup_id','e.sup_id')
 				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
+				->leftJoin('mr_order_entry as g', 'a.order_id','g.order_id')
+				->leftJoin('mr_style as h', 'g.mr_style_stl_id','h.stl_id')
+				->leftJoin('mr_order_bom_costing_booking as bcb', 'a.mr_order_bom_costing_booking_id','bcb.id')
 				->where('pi_id',$pi_id)
 				->get();
 

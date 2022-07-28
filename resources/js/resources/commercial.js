@@ -37,3 +37,5 @@ Vue.component('ud-list', require('./../components/Commercial/import/ud/UdList.vu
 Vue.component('document-receive-from-bank-list', require('./../components/Commercial/import/doc_receive_from_bank/List.vue').default);
 Vue.component('bill-of-entry-list', require('./../components/Commercial/import/Bill_of_Entry/Index.vue').default);
 Vue.component('bank-acceptance-entry', require('./../components/Commercial/import/bank-acceptance-entry/Index.vue').default);
+Vue.component('import-bill-entry', require('./../components/Commercial/import/import-bill-entry/Index.vue').default);
+Vue.component('shipment-schedule-list', require('./../components/Commercial/export/shipment-schedule/Index.vue').default);

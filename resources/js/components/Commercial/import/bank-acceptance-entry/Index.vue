@@ -88,7 +88,7 @@
                                             <v-select v-model="fields.btb_id" :filterable="false" @input="getBillEntryList" :options="lcList" label="lc_number" :reduce="lc=>lc.id" @search="onSearchLC" id="lc_number" placeholder="type to search lc number ...">
                                             </v-select>
                                             <label for="bank_id" >ILC Number</label>
-                                            <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
+                                            <small v-if="errors.btb_id" class="text-danger">{{ errors.btb_id[0] }}</small>
                                         </div>
                                         <div class="form-group col-md-4 col-sm-4 has-required has-float-label">
                                             <input type="text" id="bank_id" class="form-control" v-model="fields.bank" readonly autocomplete="off" />
@@ -258,15 +258,17 @@
         </v-dialog>
         <!-- delete modal -->
        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
+       <EditModal v-if="editModal" :item="editData" :errors="errors" @update="update" @hideModal="editModal = false"  />
     </div><!-- /.page-content -->
 </template>
 
 <script>
 import ViewModal from './ViewModal';
+import EditModal from './EditModal';
 export default {
     name: "BankAcceptanceEntry",
     components: {
-        ViewModal
+        ViewModal,EditModal
     },
     data() {
         return {
@@ -279,27 +281,7 @@ export default {
             viewModal:false,
             editModal:false,
             disabled:true,
-            fields:{
-                btb_id:'',
-                cm_imp_data_entry_id:[],
-                bill_ex_rec_date:"", 
-                acceptance_date:"", 
-                negotiation_date:"", 
-                bank_bill_no:"", 
-                discre_date:"", 
-                discre_acp_date:"", 
-                days:"", 
-                due_date:"", 
-                exchange_rate:"", 
-                acceptance_comm:"", 
-                due_provided_by:"",
-                supplier_due_date:"",
-                bank_frd_receive:"",
-                libor_rate_present:"",
-                libor_rate:"",
-                mix_period:"",
-                bill_ex_drawn_by:""
-            },
+            fields:{},
             yes_no:['Yes','No'],
             bank_calculate:['Bank','Calculate'],
             lcList:[],
@@ -455,8 +437,8 @@ export default {
                 },
             ],
             tableData: [],
-            viewData:[],
-            editData:[],
+            viewData:{},
+            editData:{},
             editIndex:'',
         };
     },
@@ -500,6 +482,32 @@ export default {
             this.modalTitle='Bank Acceptance Entry Form',
             this.disabled = true;
             this.lcList = [];
+            this.billEntryList=[];
+            this.errors={};
+            this.viewData=[];
+            this.editData=[];
+            this.editIndex='';
+            this.fields={
+                btb_id:'',
+                cm_imp_data_entry_id:[],
+                bill_ex_rec_date:"", 
+                acceptance_date:"", 
+                negotiation_date:"", 
+                bank_bill_no:"", 
+                discre_date:"", 
+                discre_acp_date:"", 
+                days:"", 
+                due_date:"", 
+                exchange_rate:"", 
+                acceptance_comm:"", 
+                due_provided_by:"",
+                supplier_due_date:"",
+                bank_frd_receive:"",
+                libor_rate_present:"",
+                libor_rate:"",
+                mix_period:"",
+                bill_ex_drawn_by:""
+            };
             this.bankAcceptanceModal = true;
         },
 
@@ -530,64 +538,30 @@ export default {
         },
         editItem(data, k)
         {
-            try{
-                axios.get('btb/edit/'+data.id)
-                .then(response => {
-                        if(response.data.status === true){
-                            this.editData = response.data.data;
-                            this.editIndex = k;
-                            this.editModal = true;
-                        }
-                    })
-            } catch (e){
-                console.log(e)
-            }
+            this.editData = data;
+            this.editIndex = k;
+            this.editModal = true;
+            this.errors = {};
         },
         update(data)
         {   
-            // axios.post('btb/update',data)
-            // .then(res => {
-            //     if(res.data.status === true)
-            //     {
-                    var k = this.editIndex;
-                    this.filteredData[k].lc_date = data.value.lc_date;
-                    this.filteredData[k].lc_status = data.value.lc_status;
-                    this.filteredData[k].lc_currency = data.value.lc_currency;
-                    this.filteredData[k].lc_period = data.value.lc_period;
-                    this.filteredData[k].from_date_name = data.value.from_date_name;
-                    this.filteredData[k].interest = data.value.interest;
-                    this.filteredData[k].lc_type_name = data.value.lc_type_name;
-                    this.filteredData[k].supplier_period = data.value.supplier_period;
-                    this.filteredData[k].bbk_reference_no = data.value.bbk_reference_no;
-                    this.filteredData[k].close_date = data.value.close_date;
-                    this.editModal=false;
-                    // $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
-                    
-                // }else{
-                //     this.errors = res.data.errors;
-                // }
-            // })
-            // .catch(err=>{
-            //     console.log(err);
-            // });
+            var k = this.editIndex;
+            this.filteredData[k].bill_ex_rec_date = data.value.bill_ex_rec_date;
+            this.filteredData[k].acceptance_date = data.value.acceptance_date;
+            this.filteredData[k].negotiation_date = data.value.negotiation_date;
+            this.filteredData[k].bank_bill_no = data.value.bank_bill_no;
+            this.filteredData[k].discre_date = data.value.discre_date;
+            this.filteredData[k].discre_acp_date = data.value.discre_acp_date;
+            this.filteredData[k].days = data.value.days;
+            this.filteredData[k].due_date = data.value.due_date;
+            this.filteredData[k].supplier_due_date = data.value.supplier_due_date;
+            this.editModal=false;
         },
         viewItem(data)
         {
             this.viewData = [];
             this.viewData = data;
             this.viewModal = true;
-            console.log(data);
-            // try{
-            //     axios.get('btb/show/'+data.id)
-            //     .then(response => {
-            //             if(response.data.status === true){
-            //                 this.viewData = response.data.data;
-            //                 this.viewModal = true;
-            //             }
-            //         })
-            // } catch (e){
-            //     console.log(e)
-            // }
         },
 
         deleteItem(data, k){
@@ -598,7 +572,7 @@ export default {
         },
         deleteConfirm(){
             try{
-                axios.delete('btb/delete/'+this.fields.id)
+                axios.delete('/commercial/import/bank-acceptance-entry/'+this.fields.id)
                 .then(response => {
                         if(response.data.status === true){
                             var k = this.fields.index;

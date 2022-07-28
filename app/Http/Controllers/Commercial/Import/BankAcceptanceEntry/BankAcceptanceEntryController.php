@@ -8,14 +8,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Commercial\ImportMaster;
 use App\Models\Commercial\CmBankAcceptanceImp;
 use App\Http\Requests\Commercial\BankAcceptanceEntryRequest;
+use App\Http\Requests\Commercial\BankAcceptanceUpdateRequest;
 
 class BankAcceptanceEntryController extends Controller
 {
     public function index(){
         try {
             $data['bank_acceptance'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->selectRaw('acc.*,bill.entry_no,bill.entry_date,bill.assesment_value,f.file_no,b.bank_name,
-            s.sup_name,btb.lc_number')
+            ->select('acc.*','bill.entry_no','bill.entry_date','bill.assesment_value','f.file_no','b.bank_name',
+            's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
             ->join('mbmcomm.bill_of_entries as bill','acc.cm_imp_data_entry_id','=','bill.id')
             ->join('mbmcomm.import_master as im','bill.import_master_id','=','im.id')
             ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
@@ -42,6 +43,7 @@ class BankAcceptanceEntryController extends Controller
             if(!empty($request->cm_imp_data_entry_id) && count($request->cm_imp_data_entry_id) > 0)
             {
                 foreach ($request->cm_imp_data_entry_id as $bill_id) {
+
                     $bank_acceptance_entry[] = CmBankAcceptanceImp::create(collect($request->all())->except(['btb_id','bank'])->merge([
                         'cm_imp_data_entry_id'=>$bill_id,
                         'created_by' => auth()->user()->id,
@@ -54,8 +56,8 @@ class BankAcceptanceEntryController extends Controller
             {
 
                 $data['value'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->selectRaw('acc.*,bill.entry_no,bill.entry_date,bill.assesment_value,f.file_no,b.bank_name,
-            s.sup_name,btb.lc_number')
+            ->select('acc.*','bill.entry_no','bill.entry_date','bill.assesment_value','f.file_no','b.bank_name',
+            's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
             ->join('mbmcomm.bill_of_entries as bill','acc.cm_imp_data_entry_id','=','bill.id')
             ->join('mbmcomm.import_master as im','bill.import_master_id','=','im.id')
             ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
@@ -79,6 +81,48 @@ class BankAcceptanceEntryController extends Controller
         return response()->json($data);
     }
 
+    public function update(BankAcceptanceUpdateRequest $request,$id)
+    {
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            // dd($request->all());
+            $bank_acceptance = CmBankAcceptanceImp::findOrFail($request->id);
+            if($bank_acceptance){
+                $bank_acceptance->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());
+                $data['value'] = $bank_acceptance;
+                $data['status'] = true;
+                $data['message'] = 'Data Has Been Updated';
+            }else{
+                $data['message'] = 'Failed To Update Data';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function destroy($id)
+    {
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            $deleted = CmBankAcceptanceImp::find($id)->delete();
+            if($deleted){
+                $data['status'] = true;
+                $data['message'] = 'Data Has Been Deleted';
+            }else{
+                $data['message'] = 'Failed To Delete Data';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 
     public function lc_number_list(Request $request)
     {

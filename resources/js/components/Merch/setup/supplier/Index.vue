@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addSupplier"><i class="las la-plus-circle"></i> Add New</button>
+                    <button v-if="attributes.is_super_admin" class="btn btn-primary btn-sm" @click="addSupplier"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -175,9 +175,9 @@
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">
-                                        <a  class='btn btn-xs btn-primary text-white'  @click="editItem(item, tableData.indexOf(item))" ><i class="fa fa-edit"></i></a>
-                                        <a  class='btn btn-xs btn-warning text-white'  @click="viewItem(item)" ><i class="fa fa-eye"></i></a>
-                                        <a  class='btn btn-xs btn-danger text-white'  @click="deleteItem(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                        <a v-if="attributes.is_super_admin" class='btn btn-xs btn-primary text-white'  @click="editItem(item, tableData.indexOf(item))" ><i class="fa fa-edit"></i></a>
+                                        <!-- <a  class='btn btn-xs btn-warning text-white'  @click="viewItem(item)" ><i class="fa fa-eye"></i></a>
+                                        <a  class='btn btn-xs btn-danger text-white'  @click="deleteItem(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a> -->
                                     </template>
                                     </v-data-table>
                                 </div>

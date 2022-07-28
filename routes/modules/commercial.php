@@ -46,14 +46,18 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('import/bill-of-entry', 'Commercial\Import\BillOfEntry\BillOfEntryController@index');
 	Route::post('import/bill-of-entry/store', 'Commercial\Import\BillOfEntry\BillOfEntryController@store');
 	Route::get('import/bill-of-entry/{import_id}/data', 'Commercial\Import\BillOfEntry\BillOfEntryController@import_bill_entry_data');
-  });
+});
 
 	/*----------- Import Data Entry Routes -------------------*/
 
-	Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\BankAcceptanceEntry'], function(){
-		Route::resource('bank-acceptance-entry','BankAcceptanceEntryController');
+
+	Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function(){
+		Route::resource('bank-acceptance-entry','BankAcceptanceEntry\BankAcceptanceEntryController');
 		// Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
-		Route::get('search-lc-number','BankAcceptanceEntryController@lc_number_list');
+		Route::get('search-lc-number','BankAcceptanceEntry\BankAcceptanceEntryController@lc_number_list');
+
+		Route::resource('import-bill-entry', 'ImportBillEntry\ImportBillEntryController');
+		Route::get('import-bill-entry-file','ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
 	});
 
 	/*----------- Local Chalan Data Entry Routes -------------------*/
@@ -85,7 +89,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 
 	//--EXPORT-Sales Contract
-
+	Route::get('commercial/export/shipment_schedule', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@index');
 
 	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 

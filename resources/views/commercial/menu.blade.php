@@ -342,6 +342,7 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'setup' && $segment3 == 'lc_payment_type') active @endif"><a href="{{ url('commercial/setup/lc_payment_type') }}"><i class="las la-folder-plus"></i>LC Payment Type</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'lc_type') active @endif"><a href="{{ url('commercial/setup/lc_type') }}"><i class="las la-folder-plus"></i>LC Type</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'passbook_volume') active @endif"><a href="{{ url('commercial/setup/passbook_volume') }}"><i class="las la-folder-plus"></i>Passbook Volume</a></li>
+                <li class="@if($segment2 == 'setup' && $segment3 == 'file') active @endif"><a href="{{ url('commercial/setup/file') }}"><i class="las la-folder-plus"></i>File</a></li>
                 <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a></li>
             </ul>
         </li>

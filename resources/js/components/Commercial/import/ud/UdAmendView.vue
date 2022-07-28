@@ -1,0 +1,678 @@
+<template>
+  <div>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="row">
+        <div class="col-sm-12 ">
+            <div class="panel panel-info">
+                <div class="panel-heading page-headline-bar">
+                  <div class="row">
+                <div class="col-6"><h4> Amend Information</h4> </div>
+                <div class="col-6 text-right">
+                   <a  @click="printFunctionUd()"
+                      type="button" class="btn btn-xs btn-warning text-white article-update" data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Report" ><i class="fa fa-print" aria-hidden="true"></i> UD</a>
+               
+                </div>
+                  </div>
+                
+                </div>
+
+
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="panel-body">
+                            <table class="table table-bordered">
+                                <tr class="border">
+                                    <th class="border-right-none">UD NO</th>
+                                    <td class="border-left-none">: {{fields.ud_no}} </td>
+                                    <th class="border-right-none margin-right">UD Date</th>
+                                    <td class="border-right-none">: {{fields.ud_date}} </td>
+                                    <th class="border-right-none">File NO</th>
+                                    <td class="border-left-none">: {{fields.file_no}}</td>
+                                    <th class="border-right-none">Remarks</th>
+                                    <td>: {{fields.remarks}} </td>
+                                </tr>
+                      
+
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+      </div>
+      <!-- /.end panel body -->
+    </div>
+
+    <div class="panel" v-for="(pi, key) in amendMentData.amendData">
+   
+      <div class="panel-body">
+
+        <div class="row">
+          <div class="col form-horizontal">
+            <div class="p-3">
+            
+              <div class="tabbable">
+                <div class="tab-content no-border">
+                  <div >
+
+                    <div class="row">
+                    <div class="col-6">
+                      <p><b>Amend NO:</b> {{pi.amend_no}}</p>
+                      <p><b>Amend Date:</b> {{pi.amend_date}}</p>      
+                    </div>
+                  <div class="col-6 text-right">
+                     
+                     <!-- <a 
+                      :href="'/commercial/import/ud/amendment/ud_amend_report/'+pi.id" 
+                      type="button" class="btn btn-xs btn-primary text-white article-update" data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Amend" >UD Amend</a> -->
+
+                       <a 
+                      @click="printFunction()"
+                      type="button" class="btn btn-xs btn-primary text-white article-update" data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Amend" ><i class="fa fa-print" aria-hidden="true"></i>UD Amend</a>
+                  </div>
+
+                    </div>
+                    <hr class="text-info"/>
+                    <div class="col-sm-12 table-responsive p-0">
+
+                      <table class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th width="10%">PI</th>
+                            <th width="10%">Category</th>
+                            <th width="10%">Item</th>
+                            <th width="10%">Supplier</th>
+                            <th width="10%">PI Qty</th>
+                            <th width="10%">Unit Price</th>
+                            <th width="10%">UOM</th>
+                            <th width="10%">Value</th>
+                            <th width="10%">Garment Qty</th>
+                            <th width="10%">Delivery Date</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            v-for="(detailsData, detailsKey) in pi.details"
+                            class="edit_rows"
+                          >
+                            <td width="10%">{{ detailsData.pi_no }}</td>
+                            <td width="10%">{{ detailsData.mcat_name }}</td>
+                            <td width="10%">{{ detailsData.item_name }}</td>
+                            <td width="10%">{{ detailsData.sup_name }}</td>
+                            <td width="10%">{{ detailsData.total_pi_qty }}</td>
+                            <td width="10%">{{ detailsData.pi_unit_price }}</td>
+                            <td width="10%">
+                              {{ detailsData.measurement_name }}
+                            </td>
+                            <td width="10%">
+                              {{ detailsData.total_pi_value }}
+                            </td>
+                            <td width="10%">{{ detailsData.booking_qty }}</td>
+                            <td width="10%">{{ detailsData.delivery_date }}</td>
+                          </tr>
+                        </tbody>
+
+                        <tfoot>
+                          <th width="20%" align="right" colspan="9">
+                            <b>Total :</b>
+                          </th>
+                          <th>
+                            {{ calculateAmendQty(pi.details) }}
+                          </th>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- /#home -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /.end panel body -->
+    </div>
+
+
+
+<!-- ud_amend -->
+<div class="row" id="printArea" style="display:none">
+ <br>
+ <br>
+ <br>
+ <br>
+ <br>
+ <br>
+
+    <div class="container-fluid px-4">
+         <div class="row">
+              <div class="col-12 mt-4">
+                  <p style="font-size: 14px;line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif;">CB-462/LVI/HBC/22<br>
+                  <br>March 6, 2022</p>
+                </div>
+
+    <div class="col-12 mt-5">
+       <p style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">To
+          <br>
+             The Chairman
+          <br>
+              Utilization Declartion Committee
+          <br>
+              BGMEA Complex,
+          <br>
+              House#7/7A
+          <br>
+             Sector #17,Block #H-1,
+          <br>
+             Dhaka
+        </p>
+     </div>
+
+    <div class="col-12 mt-5">
+       <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Dear Sir</p>
+    </div>
+
+   <div class="col-12 mt-5">
+       <p  style="font-size: 14px"><b style="font-size: 14px">Subject:</b><span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Amendent of UD NO. BGMEA/DHK/AM/2022/4477/011-003 dated 02-07-2022 against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.</span> </p>
+   </div>
+
+  <div class="col-12 mt-5">
+    <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; "> Back to back L/C#BBCDAK238954 Dt.25-05-2022 value US$557,456.75 has been increase making total credit value US$890227.57 covering Fabric favoring DIAMOND FABRICS LIMITED (DENIM), L/C#BBCDAK239650 Dt.02-06-2022 value US$118,800.00 covering Fabric Favoring COPEN UNITED LTD.
+    </p>
+  </div>
+
+
+  <div class="col-12 mt-5">
+    <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; "> These L/C are against form Contract No. LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States. We request you incorporate the aforesaid change in the subject UD.
+    </p>
+  </div>
+
+
+ <div class="col-12 mt-5">
+    <p style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Thanking You </p>
+    <br>
+    <p style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Truly Yours</p> 
+</div>
+    </div>
+      <div class="row">
+                    <div class="col">
+                          <div class="print-bottom-part">
+                            <div class="row mt-5 d-flex justify-content-between" >
+                                        
+                                        </div>
+                                        <div
+                                            style="border-top: 3px solid black"
+                                            class="mt-5 print_footer_address"
+                                        >
+                                            <div class="row mt-1">
+                                                <div
+                                                    class="col-6"
+                                                    style="
+                                                        border-right: 3px solid
+                                                            black;
+                                                    "
+                                                >
+                                                    <br/>
+                                                    Phone:
+                                                  
+                                                </div>
+                                                <div class="col-6" style="font-size: 12px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">
+                                                    Corporate Office: Plot:
+                                                    1358, Road: 50 (Old), 9
+                                                    (New)
+                                                    <br />
+                                                    Avenue: 11, DOHS, Mirpur-12,
+                                                    Dhaka-1216
+                                                    <br />
+                                                    Website: www.mbm.group
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+<!-- ud_amend -->
+
+<!-- ud -->
+  <div class="row mb-5" id="printAreaud" style="display:none">
+ <br><br><br><br><br><br>
+ 
+        <div class="container-fluid px-4 mt-4">
+            <div class="row mt-4">
+              
+               <div class="col-12 mt-3">
+                  <span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; " ><b style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">CB-462/01/GST</b><br><br>March 6, 2022</span>
+                </div>
+
+    <div class="col-12 mt-4">
+       <span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">To
+          <br>
+             The Chairman
+          <br>
+              Utilization Declartion Committee
+          <br>
+              BGMEA Complex,7/7A,Sector-17
+          <br>
+              Block-H-1, Uttara
+          <br>
+             Dhaka
+        </span>
+    </div>
+
+    <div class="col-12 mt-4">
+       <p style="font-size: 14px">Dear Sir</p>
+   </div>
+   <div class="col-12 mt-4">
+       <p><b style="font-size: 14px">Subject:</b> <span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Issuance of Utilization Declartion against Special Bonded Warehouse Licence No.806/CUS-SBW/2007 dated 14-11-2007</span></p>
+   </div>
+
+  <div class="col-12 mt-4 ">
+    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif;"> We would like to inform you that, we have got an Export Order of 1,200,800.00 Pcs Men's & woven pant for export to USA against
+      Contract No. WSCE2358WSCE2358A/CUTTING EDGE DT: 29-05-2022 Value US$672,747.00 Utliizing Amount US$672,747.00 We have opened the following Back to Back L/C for procurement the Raw Materials:
+    </p>
+  </div>
+
+ <div class="col-12 text-center mt-5">
+    <table class="table table-bordered table-sm text-center">
+        <thead>
+          <tr>
+            <th scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif; ">Sl No.</th>
+            <th scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">BB L/C No.</th>
+            <th scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">Date</th>
+            <th scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">Value</th>
+            <th scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;" >Supplier</th>
+          </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">1.</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">BBCDAK239774</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">03/03/2022</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">US$160,424.90</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">AGAMI WASHING LIMITED</td>
+              </tr>
+               <tr>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">2.</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">BBCDAK239774</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">03/03/2022</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">US$160,424.90</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">AGAMI WASHING LIMITED</td>
+              </tr>
+               <tr>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">3.</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">BBCDAK239774</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">03/03/2022</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">US$160,424.90</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">AGAMI WASHING LIMITED</td>
+              </tr>
+        </tbody>
+      </table>
+ </div>
+
+  <div class="col-12 mt-4">
+    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; "> We request you issue Utilization Declartion against subject Special Bonded Warehouse License.
+    </p>
+</div>
+
+ <div class="col-12 mt-4">
+    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Thanking You 
+        <br>
+        <br>
+        Truly Yours
+    </p>
+</div>
+    </div>
+     
+      
+      <div class="row">
+                    <div class="col">
+                          <div class="print-bottom-part">
+                            <div class="row mt-5 d-flex justify-content-between" >
+                                        
+                                        </div>
+                                        <div
+                                            style="border-top: 3px solid black"
+                                            class="mt-5 print_footer_address"
+                                        >
+                                            <div class="row mt-1">
+                                                <div
+                                                    class="col-6"
+                                                    style="
+                                                        border-right: 3px solid
+                                                            black;
+                                                    "
+                                                >
+                                                   
+                                                    <br />
+                                                    Phone:
+                                                  
+                                                </div>
+                                                <div class="col-6" style="font-size: 12px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">
+                                                    Corporate Office: Plot:
+                                                    1358, Road: 50 (Old), 9
+                                                    (New)
+                                                    <br />
+                                                    Avenue: 11, DOHS, Mirpur-12,
+                                                    Dhaka-1216
+                                                    <br />
+                                                    Website: www.mbm.group
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+<!-- end ud -->
+
+
+
+
+
+
+
+
+
+
+    <!--New Modal End -->
+    <div
+      class="modal"
+      id="piItemInfoModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby=""
+    >
+      <div class="modal-dialog modal-lg " role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <a
+              class="view prev_btn"
+              data-toggle="tooltip"
+              data-dismiss="modal"
+              data-placement="top"
+              title=""
+              data-original-title="Back to Report"
+            >
+              <i class="las la-chevron-left"></i>
+            </a>
+            <h5
+              class="modal-title right-modal-title text-center"
+              id="modal-title-right-group"
+            ></h5>
+     
+
+         
+          </div>
+          <div class="modal-body">
+            <div
+              class="modal-content-result content-result"
+              id="body_result_section"
+            >
+              <table
+                class="table table-responsive table-bordered table-striped"
+                width="50%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+              >
+                <thead>
+                  <tr>
+                    <th style="vertical-align: middle" width="10%">PI No</th>
+                    <th style="vertical-align: middle" width="10%">Category</th>
+                    <th style="vertical-align: middle" width="10%">Item</th>
+                    <th style="vertical-align: middle" width="10%">Supplier</th>
+                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                    <th style="vertical-align: middle" width="10%">
+                      Unit Price
+                    </th>
+                    <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Value</th>
+                    <th style="vertical-align: middle" width="10%">
+                      Garment Qty
+                    </th>
+                    <th style="vertical-align: middle" width="10%">
+                      Delivery Date
+                    </th>
+                    <th style="vertical-align: middle" width="2%">
+                      &nbsp; &nbsp;
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, k) in piData" v-bind:key="k">
+                    <td>{{ item.pi_no }}</td>
+                    <td>
+                      {{ item.mcat_name }}
+                    </td>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.sup_name }}</td>
+                    <td>{{ item.total_pi_qty }}</td>
+                    <td>{{ item.pi_unit_price }}</td>
+                    <td>{{ item.measurement_name }}</td>
+                    <td>{{ item.total_pi_value }}</td>
+                    <td>{{ item.booking_qty }}</td>
+                    <td>{{ item.delivery_date }}</td>
+                    <td class="">
+                      <div
+                        class="
+                          custom-control custom-checkbox custom-control-inline
+                          move-checkbox
+                        "
+                      >
+                        <input
+                          type="checkbox"
+                          class="custom-control-input"
+                          :id="'item-check-' + item.item_id + item.pi_id + k"
+                          v-model="checkedItems"
+                          :value="item"
+                        />
+                        <label
+                          class="custom-control-label"
+                          :for="'item-check-' + item.item_id + item.pi_id + k"
+                        ></label>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <div class="inner_buttons">
+              <button
+                class="btn btn-sm btn-outline-success confirm-disbursed"
+                @click="selectItem()"
+                tabindex="0"
+              >
+                <i class="las la-check"></i> Done
+              </button>
+              <a
+                class="prev_btn btn btn-outline-danger btn-sm"
+                data-toggle="tooltip"
+                data-dismiss="modal"
+                ><i class="las la-times"></i> Cancel
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--New Modal End -->
+  
+  </div>
+  <!-- /.page-content -->
+</template>
+
+<script>
+import SimplePrint from "simple-print";
+export default {
+  name: "UdAmend",
+  data() {
+    return {
+      fields: {
+        file_id: "",
+        file_no: "",
+        ud_id: "",
+        ud_no: "",
+        remarks: "",
+        ud_date: "",
+        ud_amend_id: "",
+        ud_amend_no: "",
+        ud_amend_qty: 0,
+        items: [],
+        isAmend: "",
+      },
+      amend_no:"",
+      checkedItems: [],
+      piData: [],
+      amendMentData: [],
+      files: [],
+      saveButton: false,
+    };
+  },
+  props: ["data"],
+  mounted() {
+    this.fields.file_no = this.files.filter((file) => {
+      return file.id === parseInt(this.fields.file_id);
+    })[0].file_no;
+  },
+  created() {
+    this.fields.ud_no = this.data.ud.ud_no;
+    this.fields.file_id = this.data.ud.cm_file_id;
+    this.fields.remarks = this.data.ud.remarks;
+    this.fields.ud_date = this.data.ud.ud_date;
+    this.fields.ud_id = this.data.ud.id;
+    this.fields.ud_amend_id = this.data.amend_0_id.id;
+    this.files = this.data.file_no;
+    this.amendMentData = this.data;
+    // console.log(this.data);
+  },
+  computed: {},
+
+  methods: {
+
+     printFunction() {
+            var base_url = window.location.origin;
+            console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/requisitionview.css",
+                ],
+            });
+
+            print.render(document.getElementById("printArea"));
+        },
+        printFunctionUd() {
+            var base_url = window.location.origin;
+            console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/requisitionview.css",
+                ],
+            });
+
+            print.render(document.getElementById("printAreaud"));
+        },
+   
+    searchItem() {
+      this.saveButton = false;
+      axios
+        .get(`/commercial/import/ud/get_pi_info/${this.fields.file_id}`)
+        .then((response) => {
+          this.piData = response.data;
+          // console.log(this.piData);
+        })
+        .catch((error) => {
+          console.log(error);
+          this.errors = true;
+        });
+
+      $("#piItemInfoModal").modal("show");
+    },
+    selectItem() {
+      if (this.checkedItems.length > 0) {
+        this.fields.items = this.checkedItems;
+        $("#piItemInfoModal").modal("hide");
+      }
+    },
+    save() {
+      if(this.fields.items.length > 0){
+          try {
+          axios
+            .post("/commercial/import/ud/amendment", this.fields)
+
+            .then((response) => {
+              if (response.data.type === "success") {
+                this.fields.items = [];
+                this.amendMentData = response.data.updated_data;
+              }
+
+              $.notify(response.data.message, response.data.type);
+            });
+        } catch (e) {
+          $.notify(response.data.message, response.data.type);
+          console.log(e);
+        }
+      }else{
+        $.notify('Please Select Items', 'error');
+      }
+      
+    },
+
+    calculateTotalQty: function (values) {
+      var pi_qty = 0;
+      if (typeof values !== "undefined") {
+        pi_qty = values.reduce((acc, val) => {
+          return acc + parseInt(val.total_pi_qty);
+        }, 0);
+      } else {
+        pi_qty = parseInt(0);
+      }
+
+      this.fields.ud_amend_qty = pi_qty;
+      return pi_qty;
+    },
+    calculateAmendQty: function (values) {
+      var amend_qty = values.reduce((acc, val) => {
+        return acc + parseInt(val.total_pi_qty);
+      }, 0);
+
+      return amend_qty;
+    },
+    setAmendId(item) {
+      setInterval(() => {
+        this.fields.ud_amend_id = item.id;
+        this.fields.ud_amend_no = item.amend_no;
+      }, 1500);
+    },
+  },
+};
+</script>
+
+<style>
+.modal_custom_size{
+  width:750px !important;
+}
+@media (min-width: 576px)
+{
+  .modal_custom_size{
+    max-width: 800px;
+    margin: 1.75rem auto;
+  }
+ 
+}
+
+</style>

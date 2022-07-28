@@ -9459,7 +9459,6 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ["attributes"],
-  mounted: function mounted() {},
   created: function created() {
     this.tableData = this.attributes.shipping_schedule;
   },
@@ -9505,7 +9504,8 @@ __webpack_require__.r(__webpack_exports__);
       var _item$sup_code;
 
       return (_item$sup_code = item.sup_code) === null || _item$sup_code === void 0 ? void 0 : _item$sup_code.toLowerCase().includes(this.filterSupplierCodeInput.toLowerCase());
-    }
+    },
+    viewData: function viewData(item) {}
   }
 });
 
@@ -36935,7 +36935,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                Bill Of Entry List\n                                "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                Shipment Schedule List\n                                "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -37148,21 +37148,6 @@ var render = function render() {
       fn: function fn(_ref8) {
         var item = _ref8.item;
         return [_c("button", {
-          staticClass: "btn btn-xs btn-primary text-white",
-          attrs: {
-            type: "button",
-            "data-toggle": "tooltip",
-            "data-placement": "top",
-            title: "Consignment Edit"
-          },
-          on: {
-            click: function click($event) {
-              _vm.formData(item, _vm.tableData.indexOf(item));
-            }
-          }
-        }, [_c("i", {
-          staticClass: "ace-icon fa fa-pencil bigger-120"
-        })]), _vm._v(" "), item.bill_id ? _c("button", {
           staticClass: "btn btn-xs btn-warning text-white",
           attrs: {
             type: "button",
@@ -37177,7 +37162,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
-        })]) : _vm._e()];
+        })])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]);
@@ -37638,7 +37623,7 @@ var render = function render() {
     attrs: {
       "for": "from_date_id"
     }
-  }, [_vm._v("From th date of")]), _vm._v(" "), _vm.errors.from_date_id ? _c("small", {
+  }, [_vm._v("From the date of")]), _vm._v(" "), _vm.errors.from_date_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.from_date_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group col-md-3 col-sm-4 has-required has-float-label"
@@ -39172,7 +39157,7 @@ var render = function render() {
     attrs: {
       "for": "from_date_id"
     }
-  }, [_vm._v("From th date of")]), _vm._v(" "), _vm.errors.from_date_id ? _c("small", {
+  }, [_vm._v("From the date of")]), _vm._v(" "), _vm.errors.from_date_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.from_date_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group col-md-3 col-sm-4 has-required has-float-label"
@@ -40558,7 +40543,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", [_c("b", [_vm._v("From th Date of")])]);
+  return _c("td", [_c("b", [_vm._v("From the Date of")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

@@ -162,6 +162,23 @@ class UDController extends Controller
         //
     }
 
+    public function amendmentView($id)
+    {
+        $users = DB::table('mbmcomm.btb_master')
+            ->join('mbmcomm.ud_master AS ud', 'mbmcomm.btb_master.id', 'ud.btb_master_id')
+            ->join('mr_supplier', 'mbmcomm.btb_master.mr_supplier_id',  'mr_supplier.sup_id')
+            ->select(
+                'mr_supplier.sup_name','mbmcomm.btb_master.id','mbmcomm.btb_master.lc_date','mbmcomm.btb_master.lc_number',
+            ) 
+            ->where('ud.id', $id)
+            ->get();
+        //   dd($users);
+
+            // return $users;
+        $data = $this->amendmentData($id);
+        return view('commercial.import.ud.amendView', compact('data'));
+    }
+
     public function piInfo($file_id)
     {
         $data['type'] = 'error';
@@ -277,7 +294,6 @@ class UDController extends Controller
                     $amend->amend_qty = $request->ud_amend_qty;
                     $amend->ud_master_id = $request->ud['id'];
                     $amend->created_by = auth()->user()->id;
-
                     $amend->save();
                     // dd($amend->save());
                     $last_id = $amend->id;
@@ -328,10 +344,7 @@ class UDController extends Controller
                                     'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
                                     'ud_amend_id' => $request->ud_amend_id,
                                     'created_by' => auth()->user()->id,
-
                                 ]);
-                                 
-                                
                                 DB::table('cm_pi_details')
                                     ->where('id', $request->items[$i]['pi_details_id'])
                                     ->update(['cm_ud_status' => 1]);

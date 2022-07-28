@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Barryvdh\DomPDF\Facade\Pdf;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -65,6 +66,8 @@ Route::group(['middleware' => 'auth'], function(){
 
 });
 
+
+
 Route::group(['middleware' => 'auth'], function(){
 	Route::get('/', 'HomeController@index');
 
@@ -77,6 +80,38 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/store.php');
 	include('modules/compliance.php');
 	include('modules/production.php');
+
+
+// Administrator
+Route::group(['prefix' => 'adminstrator','namespace' => 'Adminstrator'], function(){
+	Route::get('users', 'UserController@index');
+	Route::post('user/list', 'UserController@getUserList');
+	Route::get('user/create', 'UserController@create');
+
+	Route::get('get_emp_as_pic', 'UserController@getEmpAsPic');
+	Route::post('user/store', 'UserController@store');
+	Route::get('user/edit/{id}', 'UserController@edit');
+	Route::post('user/update/{id}', 'UserController@update');
+	Route::get('user/delete/{id}', 'UserController@destroy');
+	Route::get('user/permission-assign', 'UserController@permissionAssign');
+	Route::get('user/get-permission', 'UserController@getPermission');
+	Route::get('user/sync-permission', 'UserController@syncPermission');
+
+	Route::get('employee/search', 'UserController@employeeSearch');
+	Route::get('all-employee/search', 'UserController@allEmployeeSearch');
+	Route::get('employee/female-associates', 'UserController@femaleSearch');
+	Route::get('user/search', 'UserController@userSearch');
+
+	Route::get('roles', 'RolesController@index');
+	Route::get('role/create', 'RolesController@create');
+	Route::post('role/store', 'RolesController@store');
+	Route::get('role/edit/{id}', 'RolesController@edit');
+	Route::post('role/edit/{id}', 'RolesController@update');
+	Route::get('role/delete/{id}', 'RolesController@destroy');
+	Route::get('role/sync-permission', 'RolesController@syncPermission');
+});
+
+
 
 });
 

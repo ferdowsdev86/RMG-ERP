@@ -7,7 +7,7 @@
                         <v-col>
                             <div class="panel-heading">
                                 <v-card-title class="custom-header">
-                                    Bill Of Entry List
+                                    Shipment Schedule List
                                     <v-spacer></v-spacer>
                                     <v-text-field
                                         class="search-modify"
@@ -126,18 +126,7 @@
                                     </template>
 
                                     <template v-slot:item.actions="{ item }">
-                                        <button
-                                            type="button"
-                                            class="btn btn-xs btn-primary text-white"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title="Consignment Edit"
-                                            @click="formData(item,tableData.indexOf(item))"
-                                            ><i
-                                                class="ace-icon fa fa-pencil bigger-120"
-                                            ></i
-                                        ></button>
-                                        <button v-if="item.bill_id"
+                                        <button 
                                             type="button"
                                             class="btn btn-xs btn-warning text-white"
                                             data-toggle="tooltip"
@@ -306,8 +295,6 @@ export default {
     },
 
     props: ["attributes"],
-
-    mounted() {},
     created() {
         this.tableData = this.attributes.shipping_schedule;
     },
@@ -352,6 +339,10 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterSupplierCodeInput.toLowerCase());
         },
+        viewData(item)
+        {
+
+        }
 
     },
 };

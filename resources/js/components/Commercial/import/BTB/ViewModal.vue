@@ -46,7 +46,7 @@
                                             <tr>
                                                 <td><b>Period</b></td>
                                                 <td>{{ item.lc_period  }} </td>
-                                                <td><b>From th Date of</b></td>
+                                                <td><b>From the Date of</b></td>
                                                 <td>{{ item.from_date.name }}</td>
                                             </tr>
                                             <tr>

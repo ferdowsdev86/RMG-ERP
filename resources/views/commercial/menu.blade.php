@@ -194,10 +194,10 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'export' && $segment3 == 'sales_contract' && $segment4 == 'sales_contract_list' ) active @endif"><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i
                             class="las la-folder-plus"></i>Sales Contract List</a></li>
                 @endif
-                {{-- @if(auth()->user()->canany(['Shipment Schedule List']) || $user->hasRole('Super Admin'))
+                @if(auth()->user()->canany(['Shipment Schedule List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'export' && $segment3 == 'shipment_schedule' ) active @endif"><a href="{{ url('commercial/export/shipment_schedule') }}"><i
                             class="las la-folder-plus"></i>Shipment Schedule List</a></li>
-                @endif --}}
+                @endif
                 @if($user->hasRole('Super Admin'))
                 {{-- <li>
                     <ul>

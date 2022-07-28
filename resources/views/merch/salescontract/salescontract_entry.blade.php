@@ -156,88 +156,7 @@
                             </div>
                         </div>
 
-                        {{-- <div class="row">
-                            <div class="col-md-12 form-horizontal">
-                                <div class="tabbable">
-                                    <ul class="nav nav-tabs">
-                                        <li class="active">
-                                            <a data-toggle="tab" href="#merch" aria-expanded="true">Optional</a>
-                                        </li>
-                                    </ul>
-
-                                    <div class="tab-content">
-                                        <!-- merch -->
-                                        <div id="merch" class="tab-pane in active">
-
-                                            <div class="row form-group">
-
-                                                <div class="col-xs-6 col-sm-4">
-
-                                                    <div class="form-group has-float-label">
-
-                                                        <input type="date" name="exp_date"  value="" placeholder="yyyy-mm-dd" id="exp_date" class=" form-control datepicker"/>
-                                                        <label for="exp_date" > Expire Date: </label>
-                                                    </div>
-
-                                                    <div class="form-group has-float-label">
-
-                                                        <input type="text" name="remark"  value="" placeholder="Enter" id="remark" class="form-control"/>
-                                                        <label for="remark" > Remarks: </label>
-                                                    </div>
-
-                                                </div>
-                                                <div class="col-xs-6 col-sm-4">
-                                                    <div class="row">
-                                                        <div class="col-sm-9 ">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" class="form-control" id="initial_value" name="initial_value" placeholder="Enter"   autocomplete="off">
-                                                                <label for="initial_value"> Initial Value:  </label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-3">
-                                                            <div class="form-group has-float-label select-search-group">
-                                                                {{ Form::select('currency', array('USD'=>'$ USD', 'EUR'=>'€ EUR','GBP'=>'£ GBP','Tk'=>'৳ Tk'), 'USD', ['placeholder'=>'Select','class'=> '', 'data-validation' => 'required']) }}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-
-                                                    <div class="form-group has-float-label select-search-group">
-                                                        {{ Form::select('lc_bank', $bank, null, ['placeholder'=>'Select','class'=> 'form-control']) }}
-                                                        <label for="lc_bank" >Buyer Bank: </label>
-
-                                                    </div>
-
-                                                </div>
-                                                <div class="col-xs-6 col-sm-4 col-sm-offset-1">
-
-                                                    <div class="form-group has-float-label select-search-group">
-                                                        {{ Form::select('btb_bank', $bank, null, ['placeholder'=>'Select','class'=> 'form-control col-xs-10']) }}
-                                                        <label for="btb_bank" >BTB Bank: </label>
-
-                                                    </div>
-
-
-
-
-                                                </div>
-                                                 <div class="col-xs-4 col-sm-4">
-                                                      <div class="form-group">
-                                                          <label class="col-sm-4 control-label no-padding-right" for="initial value" >
-
-                                                          </label>
-                                                          <div class="col-sm-8">
-                                                              <button type="button" class="btn btn-primary btn-xs" data-toggle="modal" data-target="#select_item">Add Order</button>
-                                                          </div>
-                                                      </div>
-                                                  </div>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> --}}
+                        
 
                          <div class="row">
                           <div class="col-md-12" style="margin-top: 20px;">
@@ -277,60 +196,7 @@
         </div><!-- /.main-content inner -->
     </div> <!-- /.main-content -->
 
-
-    <!--Old Modal Select Order -->
-    {{-- <div class="modal fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-      <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h4 class="modal-title">Order List</h4>
-          </div>
-          <div class="modal-body" style="padding:0 15px">
-            <div class="row" style="padding: 20px;" id="addListToModal">
-                <span>No Order, Please select Buyer and Unit</span>
-            </div>
-
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-            <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
-          </div>
-        </div>
-      </div>
-    </div> --}}
-    <!-- Modal End -->
     <!--New Modal Start -->
-
-    {{-- <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
-        <div class="modal-dialog modal-lg right-modal-width" role="document" >
-            <div class="modal-content">
-                <div class="modal-header">
-                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
-                        <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="modal-content-result" id="content-result"></div>
-
-                    <div>
-                        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                        <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
-                    </div>
-
-                </div>
-
-                      <div class="modal-footer">
-                       <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                       <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
-                     </div>
-
-            </div>
-        </div>
-    </div> --}}
 
     <div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
         <div class="modal-dialog modal-lg right-modal-width" role="document" > 
@@ -399,6 +265,7 @@
         $("body").on("keyup", "#orderSearch", function(e) {
         if(e.keyCode == 13){
             var value = $(this).val().toLowerCase();
+            var value = $.trim(value);
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
                 $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
@@ -571,7 +438,9 @@
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
 
-                    var cvalue=(qty*fob).toFixed(2);
+                    // var cvalue=(qty*fob).toFixed(4);
+                    var cvalue=parseFloat(qty*fob).toFixed(4);
+                    // var cvalue=qty*fob;
 
                     data+='<tr>\
                    <td width="20%"><input type="hidden" name="order_id[]" class="text-center" value="'+id+'" readonly/>\
@@ -596,6 +465,9 @@
             // Set Values
             $("#order_list_des").html(data);
             $("#total_qty").val(sum_qty);
+            
+            sum_value = parseFloat(sum_value).toFixed(4);
+            
             $("#total_value").val(sum_value);
 
             if(contractText == "In House"){
@@ -663,7 +535,7 @@
         });
         $("#contract_value").on("change", function() {
             var contract_value= $("#contract_value").val();
-            var sumValue= $("#total_value").val();
+            var sumValue= parseFloat($("#total_value").val()).toFixed(4);
             var contractText   = $("#c_number_by option:selected").html();
             //alert(contract_qty);
             if(contractText == "Buyer"){
@@ -679,21 +551,21 @@
 
         //calculate new FOB
         function calculateNewFOB(contract_value, contractText){
-            var old_total_value= parseFloat($("#total_value").val()).toFixed(2);
+            var old_total_value= parseFloat($("#total_value").val()).toFixed(4);
             var new_total_value= contract_value;
 
             var value_difference= (new_total_value - old_total_value);
-            var extra_value=  parseFloat(value_difference / order_num).toFixed(2);
+            var extra_value=  parseFloat(value_difference / order_num).toFixed(4);
 
             $("#order_list_des").find(".qty").each(function(){
-                var qty= parseFloat($(this).val()).toFixed(2);
-                var old_fob= parseFloat($(this).parent().next().find('.fob').val()).toFixed(2);
+                var qty= parseFloat($(this).val()).toFixed(4);
+                var old_fob= parseFloat($(this).parent().next().find('.fob').val()).toFixed(4);
 
-                var old_value= parseFloat($(this).parent().next().next().next().find('.order_value').val()).toFixed(2);
+                var old_value= parseFloat($(this).parent().next().next().next().find('.order_value').val()).toFixed(4);
                 var test= old_value+extra_value;
-                var new_value= parseFloat(parseFloat(old_value)+parseFloat(extra_value)).toFixed(2);
+                var new_value= parseFloat(parseFloat(old_value)+parseFloat(extra_value)).toFixed(4);
 
-                var new_fob= parseFloat(new_value / qty).toFixed(2);
+                var new_fob= parseFloat(new_value / qty).toFixed(4);
 
 
                 $(this).parent().next().next().find('.new_fob').val(new_fob);
@@ -702,9 +574,9 @@
             });
 
             if(contractText == "Buyer"){
-                var increased_value= parseFloat(parseFloat(old_total_value) + parseFloat(getPercentage(old_total_value, 5))).toFixed(2);
+                var increased_value= parseFloat(parseFloat(old_total_value) + parseFloat(getPercentage(old_total_value, 5))).toFixed(4);
 
-                var decreased_value= parseFloat(parseFloat(old_total_value) - parseFloat(getPercentage(old_total_value, 5))).toFixed(2);
+                var decreased_value= parseFloat(parseFloat(old_total_value) - parseFloat(getPercentage(old_total_value, 5))).toFixed(4);
 
                 checkValueWhenBuyer(contract_value, increased_value, decreased_value, old_total_value);
             }
@@ -727,13 +599,12 @@
             if(date_array.length==0){
                 date_array= [];
                 $("#order_list_des").find('.order_delivery_date').each(function(){
-                    console.log($(this).val());
                     if($(this).val() != null){
                         date_array.push($(this).val());
                     }
                 });
             }
-            console.log(date_array);
+            
             if(date_array.length>0){
                 date_array.sort();
                 date_array.reverse();

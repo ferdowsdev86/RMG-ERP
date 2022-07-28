@@ -57,8 +57,8 @@
 				    </div>
 		    	</div>
                 <div class="col-sm-4">
-		    		<div class="form-group has-required has-float-label">
-				        <input type="text" class="form-control" id="reference-no" name="order_ref_no" placeholder="Style No"required="required" value="{!! $order->order_ref_no !!}"autocomplete="off" />
+		    		<div class="form-group  has-float-label">
+				        <input type="text" class="form-control" id="reference-no" name="order_ref_no" placeholder="Style No" value="{!! $order->order_ref_no !!}"autocomplete="off" />
 				        <label for="reference-no" > Reference No </label>
 				    </div>
 		    	</div>

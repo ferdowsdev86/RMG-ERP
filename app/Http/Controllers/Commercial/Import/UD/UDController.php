@@ -181,6 +181,7 @@ class UDController extends Controller
 
     public function piInfo($file_id)
     {
+        // dd($file_id);
         $data['type'] = 'error';
         try {
             $data['pi_data'] = DB::table('cm_sales_contract_order as o')
@@ -188,7 +189,7 @@ class UDController extends Controller
             ->join('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
             ->join('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
             ->join('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
-            ->join('uom as m', 'pid.uom', '=', 'm.id')
+            ->leftJoin('uom as m', 'pid.uom', '=', 'm.id')
             ->join('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
             ->join('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
             ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')            

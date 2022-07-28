@@ -154,7 +154,7 @@ class ChalanController extends Controller
             $data['type'] = 'error';
             return $data;
         }else {
-            if(DB::table('mbmcomm.import_master')->where('btb_master_id',$request->ilc_nbr)->exist())
+            if(DB::table('mbmcomm.import_master')->where('btb_master_id',$request->ilc_nbr)->exists())
             {
                 $data['message'] = "The ILC Number is already used!";
                 $data['type'] = 'error';

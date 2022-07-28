@@ -378,6 +378,8 @@ class BTBController extends Controller
         ->orderBy('f.file_no')
         ->distinct()
         ->get();
+
+      
         return response()->json($files);
     }
 
@@ -396,12 +398,14 @@ class BTBController extends Controller
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id','i.mcat_name as item_name','pid.order_id')
         ->get();
-
+        // dd($pi_data);
         $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
         ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
         ->where('m.file_id',$file_id)->whereNull('m.deleted_at')
         ->pluck('pi.cm_pi_master_id'))->all();
         $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
+
+       
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())
         {

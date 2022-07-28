@@ -910,6 +910,22 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Ud Date",
+                    value: "ud_date",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Garment",
+                    value: "garment_qty",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     align: "center",
@@ -931,7 +947,7 @@ export default {
         this.tableData = this.data.ud_master;
         this.btbMaster = this.data.btb_master;
         this.files = this.data.file_no;
-        // console.log(this.tableData);
+        console.log(this.tableData);
     },
     computed: {
         filteredData() {

@@ -318,14 +318,13 @@ class PoService
                                 $newArray = [];
                                 $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
                                 $dataChunk = array_chunk($dataFilter, $firstReInd);
-                                // dd($dataFilter);
+                                // dd($firstReInd);
                                 $otherReInd = $firstReInd * 2;
                                 for ($i = 0; $i < count($dataFilter); $i++) {
                                     if ($i == $firstReInd) {
                                         $firstExlop = explode(' ', $dataFilter[$i]);
                                         if (count($firstExlop) > 0) {
-
-                                            if (count($firstExlop) >= 3 || in_array("-", $firstExlop)) {
+                                            if (count($firstExlop) > 3 || in_array("-", $firstExlop) || strlen($firstExlop[0]) > 3) {
                                                 $newArray[] = ($firstExlop[0]);
                                                 array_shift($firstExlop);
                                             }
@@ -360,10 +359,11 @@ class PoService
                             $fidata = $dataFilter;
                         }
                         $datasi = preg_replace('/-+/', '', $fidata);
-                        $datarspace = array_map('rtrim', $datasi);
+                        // $datarspace = array_map('rtrim', $datasi);
+                        $datarspace = array_map('trim', $datasi);
                         $datarspace = array_filter($datarspace);
-
-                        $data[] = preg_replace('/\s\s+/', 'x', $datarspace);
+                        $datarspace = preg_replace('/\s\s+/', ' ', $datarspace);
+                        $data[] = str_replace(' ', 'x', $datarspace);
 
                     }
                 }

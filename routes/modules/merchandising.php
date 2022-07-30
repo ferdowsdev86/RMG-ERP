@@ -376,7 +376,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
 	// Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
 	// Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
-	
+
 	Route::resource('supplier', 'SupplierController');
 	Route::post('supplier-update', 'SupplierController@update');
 
@@ -691,6 +691,7 @@ Route::get("merch/order_po_booking/showForm", "Merch\OrderBooking\OrderPoBooking
 Route::get('merch/buyer-supplier/{id}', "Merch\OrderBooking\OrderPoBookingController@getSupplier");
 
 Route::get("merch/order_po_booking/getPoOrderItem2", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem2");
+Route::get("merch/order_po_booking/getPoOrderItem3", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem3");
 
 #---------------------------#
 

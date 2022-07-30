@@ -62,10 +62,10 @@ class GarmentHSCodeController extends Controller
         }
 
         DB::beginTransaction();
-        try {
-            // dd($request->all());
+        try {  
             $garmentHSCode = GarmentHSCode::create(collect($request->all())->merge([
-                'created_at' => auth()->user()->id
+                'created_at' => date('Y-m-d H:i:s'),
+                'created_by'=>auth()->user()->id
             ])->all());
            
             $data['status'] = true;
@@ -81,7 +81,6 @@ class GarmentHSCodeController extends Controller
 
     public function update(Request $request, $id)
     {
-       
         $input = $request->all();
         $data['status'] = false;
 

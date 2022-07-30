@@ -82,7 +82,7 @@
                                                             <v-select v-model="fields.from_date_id" :options="btb_from_dates" label="name" :reduce="from_date=>from_date.id">
 
                                                             </v-select>
-                                                            <label for="from_date_id" >From th date of</label>
+                                                            <label for="from_date_id" >From the date of</label>
                                                             <small v-if="errors.from_date_id" class="text-danger">{{ errors.from_date_id[0] }}</small>
                                                         </div>
                                                         <div class="form-group col-md-3 col-sm-4 has-required has-float-label">

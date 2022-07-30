@@ -14,6 +14,12 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::get('data', 'Commercial\Reports\ReportBuilderController@report_data');
 			Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
 		});
+
+		// Route::get('/task', function () {
+		// 	return view('report');
+		//  });
+
+
 	});
 
 	#--------- Import ------------------ #
@@ -122,6 +128,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::resource('/', 'UDController');
 		Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
 		Route::get('amendment/{id}','UDController@amendmentForm');
+		Route::get('amendment/amendment_view/{id}','UDController@amendmentView');
 		Route::post('amendment','UDController@amendmentStore');
 		// Route::post('amendment','UDController@amendmentStore');
 
@@ -214,5 +221,10 @@ Route::group(['prefix' => 'commercial'], function(){
     Route::resource('commercial/setup/lc_payment_type', 'Commercial\Setup\LcPaymentTypeController');
     Route::resource('commercial/setup/lc_type', 'Commercial\Setup\LcTypeController');
     Route::resource('commercial/setup/passbook_volume', 'Commercial\Setup\PassbookVolumeController');
+	Route::resource('commercial/setup/file', 'Commercial\Setup\CMFileController');
+	
+
+	Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
+	
 
 // });

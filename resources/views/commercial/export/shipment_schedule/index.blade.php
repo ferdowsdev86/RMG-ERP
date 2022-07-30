@@ -17,7 +17,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <shipment-schedule-list :dbdata="{{ json_encode($data) }}"/>
+        <shipment-schedule-list :attributes="{{ json_encode($data) }}"/>
     </div>
 </div>
 @endsection

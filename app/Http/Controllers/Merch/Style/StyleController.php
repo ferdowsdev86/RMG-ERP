@@ -1523,8 +1523,7 @@ class StyleController extends Controller
             "se_id" => "required|max:11",
             //"wash"             => "required|max:20",
             "opr_id.*" => "max:11",
-            "sp_machine_id.*" => "max:11",
-            'mr_team_id' => 'required',
+            "sp_machine_id.*" => "max:11"
             // "mr_sample_style.*" => "max:11"
         ]);
 

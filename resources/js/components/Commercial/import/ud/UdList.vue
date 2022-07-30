@@ -104,6 +104,18 @@
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
+
+                                            <a
+                                                :href="
+                                                    '/commercial/import/ud/amendment/amendment_view/' +
+                                                    item.id
+                                                "
+                                                type="button"
+                                                class="btn btn-xs btn-warning text-white article-update"
+                                                ><i
+                                                    class="ace-icon fa fa-eye bigger-120"
+                                                ></i
+                                            ></a>
                                         
                                             <a
                                                 
@@ -325,11 +337,13 @@
                 </tr>
               </tbody>
               <tfoot>
-                    <th colspan="9"><b>Total :</b></th>
+                    <th colspan="6"><b>Total :</b></th>
                     <th>
                         {{ calculateTotalQty(fields.items) }}
                     </th>
-                    
+                    <th colspan="3">
+                                        
+                                    </th>
                 </tfoot>
             </table>
           </div>
@@ -590,9 +604,12 @@
                             </tr>
                         </tbody>
                         <tfoot>
-                            <th colspan="9"><b>Total :</b></th>
+                            <th colspan="6"><b>Total :</b></th>
                             <th>
                             {{ calculateTotalQty(fields.items) }}
+                            </th>
+                            <th colspan="3">
+                                        
                             </th>
                         </tfoot>
                         </table>
@@ -669,11 +686,14 @@
                                     </tbody>
 
                                     <tfoot>
-                                    <th width="20%" align="right" colspan="9">
+                                    <th width="20%" align="right" colspan="6">
                                         <b>Total :</b>
                                     </th>
                                     <th>
                                         {{ calculateAmendQty(pi.details) }}
+                                    </th>
+                                    <th colspan="3">
+                                        
                                     </th>
                                     </tfoot>
                                 </table>
@@ -902,8 +922,32 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "LC No",
+                    value: "btb.lc_number",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Ud No",
                     value: "ud_no",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Ud Date",
+                    value: "ud_date",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Garment",
+                    value: "garment_qty",
                     align: "center",
 
                     filterable: true,
@@ -931,7 +975,7 @@ export default {
         this.tableData = this.data.ud_master;
         this.btbMaster = this.data.btb_master;
         this.files = this.data.file_no;
-        // console.log(this.tableData);
+        console.log(this.tableData);
     },
     computed: {
         filteredData() {

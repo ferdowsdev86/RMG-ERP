@@ -89,7 +89,7 @@
                                     <div class="icon-input">
                                         <input type="text" class="form-control" onkeyup="getBookingList(this.value)"
                                             style="width:170px;" name="booking_no" id="booking_no"
-                                            placeholder="Search booking no...">
+                                            placeholder="Search booking no..." autocomplete="off">
                                             <i class="fa fa-search"></i>
                                         <ul id="booking_search_input" class="d-none"></ul>
                                     </div>
@@ -361,6 +361,7 @@
     });
     let flag = true;
     function getBookingList(booking_no) {
+        booking_no = booking_no.trim();
         if (booking_no.length > 0) {
             $.ajax({
                 url: "{{ url('merch/proforma_invoice/get-booking-list') }}/" + booking_no,

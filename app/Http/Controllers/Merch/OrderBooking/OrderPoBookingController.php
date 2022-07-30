@@ -266,6 +266,7 @@ class OrderPoBookingController extends Controller
                 'e.mcat_name',
                 'c.sup_name',
                 'd.item_name',
+                'd.id as item_id',
                 'b.size',
                 'g.clr_name',
                 'f.art_name',
@@ -469,9 +470,9 @@ class OrderPoBookingController extends Controller
     public function store(Request $request)
     {
 
-        //  dd($request->all());
         DB::beginTransaction();
         try {
+            $bookingdetails = $this->getPoOrderItemData($request->unit_id,$request->bom_cost_id,$request->mr_buyer_b_id,$request->mr_supplier_sup_id);
             $randOrder = rand(0, 10000);
 
             $total_booking_qty = 0.00;
@@ -489,57 +490,55 @@ class OrderPoBookingController extends Controller
                     'created_by' => auth()->user()->id,
                 ]);
 
-            for ($i = 0; $i < count($request->itemid); $i++) {
-                $bomId = $request->bomid[$i];
-                $itemid = $request->itemid[$i];
-
-                if (isset($bomId)) {
+            foreach($bookingdetails as $bookingdetail){
+                if(isset($request->bookqty[$bookingdetail->mr_order_bom_costing_booking_id]) && $request->bookqty[$bookingdetail->mr_order_bom_costing_booking_id]!='0'){
                     $bookingID = $randOrder . $request->mr_supplier_sup_id;
-                }
 
-                $insert = DB::table('mr_booking')
-                    ->insert([
-                        'mr_booking_id' => $bookingID,
-                        'mr_order_bom_costing_booking_id' => $bomId,
-                        'mr_cat_item_id' => $itemid,
-                        'mr_cat_item_mcat_id' => $request->maincatid[$i],
-                        'mr_material_color_id' => $request->color[$i],
-                        'size' => $request->size[$i],
-                        'qty' => $request->gmtqty[$i],
-                        'req_qty' => $request->req_qty[$i],
-                        'booking_qty' => $request->bookqty[$i],
-                        // 'booking_value' => $request->booking_total_Price[$i],
-                        'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
-                        'delivery_date' => $request->delivery_date,
-                        'order_id' => $request->orderid[$i],
-                        // 'booking_unit_price'=>$request->bookunitprice[$i],
-                        'currency' => $request->currency[$i],
-                        'art_id' => $request->aritcal_id[$i],
-                        'created_by' => auth()->user()->id,
-                    ]);
-
-                $order_booking = DB::table('mr_booking')->where('order_id', $request->orderid[$i])->get();
-
-                if (!$order_booking->isEmpty()) {
-                    $booking_qty = collect($order_booking)->sum('booking_qty');
-                    $data = [
-                        ['action_key' => 'Order Quantity', 'action_value' => (float) $order_booking[0]->qty],
-                        ['action_key' => 'Booking Quantity', 'action_value' => (float) $booking_qty],
-                    ];
-
-                    $tna_action = MrTnaAction::where([
-                        'tna_action_id' => $request->orderid[$i], 'tna_action_type' => 2, 'mr_tna_library_id' => 4,
-                    ])->first();
-
-                    if ($tna_action) {
-                        $tna_action->update([
-                            'tna_action_date' => date('Y-m-d'),
-                            'data' => json_encode($data),
-                            'status' => 1,
-                            'updated_by' => auth()->user()->id,
-                            'updated_at' => date('Y-m-d H:i:s'),
+                    $insert = DB::table('mr_booking')
+                        ->insert([
+                            'mr_booking_id' => $bookingID,
+                            'mr_order_bom_costing_booking_id' => $bookingdetail->mr_order_bom_costing_booking_id,
+                            'mr_cat_item_id' => $bookingdetail->item_id,
+                            'mr_cat_item_mcat_id' => $bookingdetail->mr_material_category_mcat_id,
+                            'mr_material_color_id' => $bookingdetail->clr_id,
+                            'size' => $bookingdetail->size,
+                            'qty' => $bookingdetail->req_qty,
+                            'req_qty' => $bookingdetail->precost_req_qty,
+                            'booking_qty' => $request->bookqty[$bookingdetail->mr_order_bom_costing_booking_id],
+                            // 'booking_value' => $request->booking_total_Price[$i],
+                            'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
+                            'delivery_date' => $request->delivery_date,
+                            'order_id' => $bookingdetail->order_id,
+                            // 'booking_unit_price'=>$request->bookunitprice[$i],
+                            'currency' => 'USD',
+                            'art_id' => $bookingdetail->art_id,
+                            'created_by' => auth()->user()->id,
                         ]);
+
+                    $order_booking = DB::table('mr_booking')->where('order_id', $bookingdetail->order_id)->get();
+
+                    if (!$order_booking->isEmpty()) {
+                        $booking_qty = collect($order_booking)->sum('booking_qty');
+                        $data = [
+                            ['action_key' => 'Order Quantity', 'action_value' => (float) $order_booking[0]->qty],
+                            ['action_key' => 'Booking Quantity', 'action_value' => (float) $booking_qty],
+                        ];
+
+                        $tna_action = MrTnaAction::where([
+                            'tna_action_id' => $bookingdetail->order_id, 'tna_action_type' => 2, 'mr_tna_library_id' => 4,
+                        ])->first();
+
+                        if ($tna_action) {
+                            $tna_action->update([
+                                'tna_action_date' => date('Y-m-d'),
+                                'data' => json_encode($data),
+                                'status' => 1,
+                                'updated_by' => auth()->user()->id,
+                                'updated_at' => date('Y-m-d H:i:s'),
+                            ]);
+                        }
                     }
+
                 }
             }
 
@@ -568,15 +567,17 @@ class OrderPoBookingController extends Controller
             if ($data['email']) {
                 EmailBookingReport::dispatch($data);
             }
+            $response['status']='success';
+            $response['message']='Successfully Saved';
 
-            toastr()->success('Successfully Saved');
-            return redirect('merch/order_po_booking/');
-            // return redirect('merch/order_po_booking/booking_report/' . $bookingID);
+            return $response;
         } catch (\Exception $e) {
             DB::rollBack();
             $bug = $e->getMessage();
-            return $bug;
-            return redirect()->back()->with('error', $e->getMessage());
+            $response['status']='error';
+            $response['message']=$bug;
+
+            return $response;
         }
     }
 

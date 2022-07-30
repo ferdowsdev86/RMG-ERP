@@ -68,7 +68,7 @@
 		                        <label for="editOrderModeBtn"> Order Mode </label>
 		                    </div>
 			        	</div> -->
-			            <div class="panel-body" style="height: 270px;">
+			            <div class="panel-body" style="height: 345px;">
 
 		                	<!-- <div class="form-group has-float-label select-search-group has-required" id="bookingList" style="display: none;">
 	                            {{ Form::select("booking_id", $poBookingList, null, ['class'=>'form-control', 'id'=>'booking_id', 'placeholder'=>'Select Booking']) }}
@@ -79,18 +79,34 @@
 		                            {{ Form::select("unit_id", $unitList, null, ['class'=>'form-control disabled-input', 'id'=>'unit_id', 'placeholder'=>'Select Unit']) }}
 		                            <label for="unit_id"> Unit </label>
 		                        </div>
+                                <div class="buyer_with_option">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="mr_buyer_b_id" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="buyer_id" required=""
+                                        >
+                                        <option selected="" disabled="" value="">Choose...
+                                        </option>
+                                        @foreach($buyerOrderList as $key =>$buyerList)
+                                        <option value="{{ $key}}">{{ $buyerList}}</option>
+                                        @endforeach
+                                        </select>
+                                        <label for="buyer_id">Buyer</label>
+                                    </div>
+                                </div>
+                                <div class="buyer_without_option">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="" required=""
+                                        >
+                                        <option selected="" disabled="" value="">Choose...
+                                        </option>
 
-		                        <div class="form-group has-float-label has-required select-search-group">
-		                        	<select name="mr_buyer_b_id" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="buyer_id" required=""
-		                        	>
-		                        	<option selected="" disabled="" value="">Choose...
-		                        	</option>
-		                        	@foreach($buyerOrderList as $key =>$buyerList)
-		                        	<option value="{{ $key}}">{{ $buyerList}}</option>
-			                        @endforeach
-			                        </select>
-			                        <label for="buyer_id">Buyer</label>
-			                    </div>
+                                        </select>
+                                        <label for="buyer_id">Buyer</label>
+                                    </div>
+
+                                </div>
+
+
+
 
 
 			                    <!-- <div class="form-group has-float-label has-required select-search-group">
@@ -113,16 +129,27 @@
 								<label for="mr_team_id">Team</label>
 								</div>
 								@endif --}}
+                                <div class="supplier_with_option">
 
-								<div class="form-group has-float-label has-required select-search-group">
-									<select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
-									<option selected="" disabled="" value="">Choose...</option>
-                                    @foreach ($suppliers as $sup)
-                                        <option value="{{ $sup->sup_id }}">{{ $sup->sup_name }}</option>
-                                    @endforeach
-									</select>
-								<label for="mr_supplier_sup_id">Supplier</label>
-								</div>
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
+                                        <option selected="" disabled="" value="">Choose...</option>
+                                            @foreach ($suppliers as $sup)
+                                                <option value="{{ $sup->sup_id }}">{{ $sup->sup_name }}</option>
+                                            @endforeach
+                                        </select>
+                                    <label for="mr_supplier_sup_id">Supplier</label>
+                                    </div>
+                                </div>
+                                <div class="supplier_without_option">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="" required=""  >
+                                        <option selected="" disabled="" value="">Choose...</option>
+                                        </select>
+                                    <label for="mr_supplier_sup_id">Supplier</label>
+                                    </div>
+                                </div>
+
 
 
 		                       {{-- <div class="form-group has-float-label has-required select-search-group">
@@ -147,25 +174,33 @@
         		<div class="col-sm-9">
         			<div class="panel" id="orderSection">
 			        	<div class="panel-heading">
-			        		<h6 >Supplier Wise Qty</h6>
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 >Supplier Wise Qty</h6>
+                                </div>
+                                <div >
+                                    <input type="text" name="filter" id="filter_order_no"  style="background:#FFFFFF;"
+                                    class="form-control"   autocomplete="off" placeholder="Filter Order No">
+                                </div>
+                            </div>
 			        	</div>
-			            <div class="panel-body pl-2 pr-0" style="height: 270px;overflow-y: scroll;">
-	                        <table class="table table-bordered" id="">
-	                            <thead>
-	                                <tr>
-	                                    <th class="sticky-th">Order No</th>
-	                                    <th class="sticky-th">Supplier/Item</th>
-	                                    <th class="sticky-th">Required Quantity</th>
-	                                    <th class="sticky-th">Booking Quantity</th>
-	                                    <th class="sticky-th">Percentage %</th>
-	                                    <th class="sticky-th">Delivery Date</th>
-	                                    <th class="sticky-th"></th>
-	                                </tr>
-	                            </thead>
-	                            <tbody id="order_list2"></tbody>
-	                        </table>
-
-
+			            <div class="panel-body pl-2 pr-0" >
+                            <div class="table-responsive" style="height: 270px;overflow-y: scroll;">
+                                <table class="table table-bordered" id="order_table">
+                                    <thead>
+                                        <tr class="sticky-th">
+                                            <th >Order No</th>
+                                            <th >Supplier/Item</th>
+                                            <th >Required Quantity</th>
+                                            <th >Booking Quantity</th>
+                                            <th >Percentage %</th>
+                                            <th >Delivery Date</th>
+                                            <th ></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="order_list2"></tbody>
+                                </table>
+                            </div>
 			            </div>
 			        </div>
 
@@ -208,16 +243,47 @@
 	                            <tbody id="supplier_order_item_list"></tbody>
 	                        </table>
 	                    </div>
-						<div class="col-sm-offset-3 col-sm-9" id="submit_btn" style="display: none;">
-	                    <br>
-		                    <button class="btn btn-success order_booking_save_btn" type="submit">Save</button>
-
+                        {{-- <div class="row my-0">
+                            <div class="col-sm-12 py-0">
+                                <div
+                                    class="submit-invoice invoice-save-btn pull-right"
+                                >
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-success"
+                                        @click="save"
+                                    >
+                                        <i class="fa fa-save"></i> Save
+                                    </button>
+                                </div>
+                            </div>
+                        </div> --}}
+						<div class="col-sm-offset-3 col-12" id="submit_btn" style="display: none;">
+	                        <br>
+                            <div class="submit-invoice invoice-save-btn pull-right">
+		                    <button class="btn btn-success order_booking_save_btn" type="button" onclick="save_order_booking_qty()">Save</button>
+                        </div>
 	                    </div>
 	                </div>
 	            </div>
 	        </div>
-
         </form>
+        <!-- Modal -->
+        <div class="modal fade" id="multipleBookingModal" tabindex="-1" role="dialog" aria-labelledby="multipleBookingModal" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Bom</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                </div>
+                <div class="multiple_booking_content_result">
+                </div>
+            </div>
+            </div>
+        </div>
+        <!-- Modal -->
      </div>
     </div>
 </div>
@@ -229,7 +295,16 @@
     <script src="{{ asset('assets/js/costing.js')}}"></script>
 
 	<script type="text/javascript">
-
+        $(document).ready(function(){
+            $(".supplier_with_option").hide();
+            $(".buyer_with_option").hide();
+        });
+        $("#filter_order_no").on("keyup", function () {
+            var value = $(this).val().toLowerCase();
+            $("#order_table tbody tr").filter(function () {
+                $(this).toggle($(this.children[0]).text().toLowerCase().indexOf(value) > -1)
+            });
+        });
 	// $(document).ready(function(){
 	//   var order = "@isset($_GET['order']){{$_GET['order']}}@endisset";
 	//   var unit = "@isset($_GET['unit']){{$_GET['unit']}}@endisset";
@@ -321,19 +396,58 @@
 						// $('#order_list2').hide().fadeIn('slow').html(res.result);
 						// // $('#order_id').hide().fadeIn('slow').html(res.orderList);
 						// $('#orderSection').removeClass('addBackground');
+                        // $(".supplier_option").remove();
+                        if(unitId){
+                            $(".buyer_without_option").hide();
+                            $(".buyer_with_option").show();
+                        }else{
+                            $(".buyer_without_option").show();
+                            $(".buyer_with_option").hide();
+                        }
+
+                        if(buyerId){
+                            $(".supplier_without_option").hide();
+                            $(".supplier_with_option").show();
+                        }else{
+                            $(".supplier_without_option").show();
+                            $(".supplier_with_option").hide();
+                        }
+
+                        $(".supplier_order_checkbox").prop("disabled", true);
+                        if(supId){
+                            $(".supplier_order_checkbox").prop("disabled", false);
+                        }
 					},
 					error: function() {
 						console.log('error occured.');
 						$('#orderSection').removeClass('addBackground');
 					}
 				});
+
 			// }
 		});
 
 
 
+        var mr_order_bom_costing_booking_ids = [];
 
 		$(document).on('click','.supplier_order_checkbox',function() {
+            mr_order_bom_costing_booking_ids = [];
+            var maincategoryIds = [];
+			var itemIds = [];
+            var requiredqtyIds = [];
+            var articalIds = [];
+            var colorIds = [];
+            var SizeIds = [];
+            $(':checkbox:checked').each(function(i){
+                mr_order_bom_costing_booking_ids[i] = $(this).val();
+                maincategoryIds[i] = $(this).data('maincat');
+                itemIds[i] = $(this).data('item');
+			    requiredqtyIds[i] = $(this).data('requiredqtyid');
+                articalIds[i] = $(this).data('articalid');
+                colorIds[i] = $(this).data('colorid');
+                SizeIds[i] = $(this).data('size');
+            });
 			var orderId = $(this).data('order');
 			var supId = $(this).data('supid');
 			var buyerId = $(this).data('buyer');
@@ -344,20 +458,6 @@
 			var colorId = $(this).data('colorid');
 			var SizeId = $(this).data('size');
 			var requiredqtyId = $(this).data('requiredqtyid');
-
-             // console.log(itemId);
-             // console.log(requiredqtyId);
-
-
-			if($(this).is(":checked")) {
-				// if(data_order) {
-				// 	supplier_id = null;
-				// }
-				// $('#orderSection').addClass('addBackground');
-				// order_list.push(order_id+'_'+supplier_id);
-				// if(order_list.length == 1) {
-				// 	$('#submit_btn').show();
-				// }
 				$.ajax({
 					url: '<?= url('merch/order_po_booking/getPoOrderItem2'); ?>',
 					type: 'get',
@@ -365,28 +465,37 @@
 						buyer_id: buyerId,
 						unit_id: unitId,
 						sup_id: supId,
-						orderId: orderId,
-						maincategory_id: maincategoryId,
-						item_id: itemId,
-						articalId: articalId,
-						colorId: colorId,
-						SizeId: SizeId,
-						requiredqtyId: requiredqtyId
+						mr_order_bom_costing_booking_ids: mr_order_bom_costing_booking_ids,
+						maincategory_ids: maincategoryIds,
+						item_ids: itemIds,
+						articalIds: articalIds,
+						colorIds: colorIds,
+						SizeIds: SizeIds,
+						requiredqtyIds: requiredqtyIds
 					},
 					success: function(res){
-						// console.log(res);
-						$('#supplier_order_item_list').append(res);
-						// $('#supplier_order_item_list').html(res);
-						// $('.qty_rm_class').each(function(i,v){
-						// 	var qtyValue = $(this).val();
-						// 	if(qtyValue == 0) {
-						// 		var classN = $(this).data('rm');
-						// 		// $('.'+classN).siblings('span').remove();
-						// 		// $('.'+classN).siblings('hr').remove();
-						// 		// $('.'+classN).remove();
-						// 	}
-						// });
-						// $('#orderSection').removeClass('addBackground');
+						$('#supplier_order_item_list').html(res);
+                        mr_order_bom_costing_booking_ids.forEach((val) => {
+                            if(insertedBookingQtyValue[val]){
+			                    $(".bookqty_"+val).val(insertedBookingQtyValue[val]);
+                            }
+                        });
+
+
+                        let button_disable = false;
+
+                        $('input[name="mulbookingVal[]"]').map(function () {
+                            if(this.value==''){
+                                button_disable = true;
+                            }
+                        }).get();
+
+                        if(button_disable){
+                            $(".order_booking_save_btn").prop("disabled",true);
+                        }else{
+                            $(".order_booking_save_btn").prop("disabled",false);
+                        }
+
 						$('#submit_btn').show();
 					},
 					error: function() {
@@ -394,20 +503,6 @@
 						$('#orderSection').removeClass('addBackground');
 					}
 				});
-			} else {
-				$("#tr_order_id_"+unitId+'_'+buyerId+'_'+orderId+'_'+maincategoryId+'_'+itemId).remove();
-				// $('.tr_order_id_'+orderId).remove();
-				// order_list = jQuery.grep(order_list, function(value) {
-				// 	  return value != orderId+'_'+supId;
-				// 	});
-				// if(order_list.length < 1) {
-				// 	$('#submit_btn').hide();
-				// }
-				var trLength = $('#supplier_order_item_list tr').length;
-				if(trLength < 1){
-					$('#submit_btn').hide();
-				}
-			}
 		});
 
 
@@ -522,8 +617,9 @@
 
         //check booking qty and gmt qty
         var bookingQtycheck=[];
+        var insertedBookingQtyValue=[];
         function checkBookQty(booking_qty, gmt_qty, bookqtykey){
-
+            insertedBookingQtyValue[bookqtykey]=booking_qty.value;
             bookingQtycheck[bookqtykey] = false;
             if(booking_qty.value>gmt_qty){
                 $.notify("Booking Qty Exced Req. Qty!", "error");
@@ -537,6 +633,12 @@
                 }
             });
 
+            $('input[name="mulbookingVal[]"]').map(function () {
+                if(this.value==''){
+                    button_disable = true;
+                }
+            }).get();
+
             if(button_disable){
                 $(".order_booking_save_btn").prop("disabled",true);
             }else{
@@ -544,7 +646,142 @@
             }
         }
 
-         // Total price
+        var MulBookingQtycheck=[];
+
+        function checkMulBookQty(booking_qty, gmt_qty, bookqtykey){
+            insertedBookingQtyValue[bookqtykey]=booking_qty.value;
+            MulBookingQtycheck[bookqtykey] = false;
+            if(booking_qty.value>gmt_qty){
+                $.notify("Booking Qty Exced Req. Qty!", "error");
+                MulBookingQtycheck[bookqtykey] = true;
+            }
+
+            let button_disable = false;
+            MulBookingQtycheck.forEach((val) => {
+                if(val){
+                    button_disable = true;
+                }
+            });
+
+            if(button_disable){
+                $(".mul_order_booking_save_btn").prop("disabled",true);
+                $(".order_booking_save_btn").prop("disabled",true);
+            }else{
+                $(".mul_order_booking_save_btn").prop("disabled",false);
+                $(".order_booking_save_btn").prop("disabled",false);
+            }
+        }
+
+        function multipleBookingModal(orderBomCostingIds,unit_id,mr_buyer_b_id,mr_supplier_sup_id){
+
+            $.ajax({
+					url: '<?= url('merch/order_po_booking/getPoOrderItem3'); ?>',
+					type: 'get',
+					data: {
+						orderBomCostingIds: orderBomCostingIds,
+						unit_id: unit_id,
+						buyer_id: mr_buyer_b_id,
+						sup_id: mr_supplier_sup_id,
+
+
+					},
+					success: function(res){
+						$('.multiple_booking_content_result').html(res.html);
+						$('#exampleModalLongTitle').text(res.title);
+
+
+                        mr_order_bom_costing_booking_ids.forEach((val) => {
+                            if(insertedBookingQtyValue[val]){
+			                    $(".bookqty_"+val).val(insertedBookingQtyValue[val]);
+                            }
+                        });
+
+					},
+					error: function() {
+						console.log('error occured.');
+					}
+				});
+
+            $("#multipleBookingModal").modal('show');
+        }
+
+        function multipleItemadd(first_mr_order_bom_costing_booking_id){
+
+            let mulbookqty =0;
+            $('input[name="mulbookqty[]"]').map(function () {
+                mulbookqty +=this.value?parseFloat(this.value):0;
+            }).get();
+            $(".mulBookVal_"+first_mr_order_bom_costing_booking_id).val(mulbookqty);
+
+
+
+            let button_disable = false;
+            bookingQtycheck.forEach((val) => {
+                if(val){
+                    button_disable = true;
+                }
+            });
+
+            $('input[name="mulbookingVal[]"]').map(function () {
+                if(this.value==''){
+                    button_disable = true;
+                }
+            }).get();
+
+            if(button_disable){
+                $(".order_booking_save_btn").prop("disabled",true);
+            }else{
+                $(".order_booking_save_btn").prop("disabled",false);
+            }
+            $("#multipleBookingModal").modal('hide');
+        }
+
+        function save_order_booking_qty(){
+			var delivery_date = $("#delivery_date").val();
+            if(delivery_date==''){
+                $("#delivery_date").notify("provide delevery date!", "error");
+            }else{
+                var mr_supplier_sup_id=$("#mr_supplier_sup_id").val();
+                var mr_buyer_b_id=$("#buyer_id").val();
+                var bom_cost_id = mr_order_bom_costing_booking_ids;
+                var unit_id=$("#unit_id").val();
+                var booking_qty = {};
+                mr_order_bom_costing_booking_ids.forEach((val) => {
+                    if(insertedBookingQtyValue[val]){
+                        booking_qty[val]=insertedBookingQtyValue[val];
+                    }
+                });
+
+                $.ajax({
+                    url: '{{ url('merch/order_po_booking/store') }}',
+                    type: 'POST',
+                    datatype: 'json',
+                    data: {
+                        'mr_supplier_sup_id': mr_supplier_sup_id,
+                        'mr_buyer_b_id': mr_buyer_b_id,
+                        'delivery_date': delivery_date,
+                        'bom_cost_id': bom_cost_id,
+                        'bookqty': booking_qty,
+                        'unit_id': unit_id,
+                    },
+                    headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+                    success: function (res) {
+                        console.log('hotash');
+                        $.notify(res.message, res.status);
+
+                        if(res.status=='success') {
+                            window.location.url='/merch/order_po_booking/';
+                        } else {
+                            console.log('error occured');
+                        }
+                    }
+                });
+
+            }
+
+
+
+        }
 
 	</script>
 @endpush

@@ -1,22 +1,28 @@
 
 
-<table class="table table-responsive table-bordered table-striped" id="orderListTable" style= "width:100%;">
+<table class="table table-bordered table-striped" id="orderListTable" style= "width:100%;">
     <thead>
         
-      <th width="30%" class="">
+      <th width="10%" class="">
         <div class="custom-control custom-checkbox custom-checkbox-color-check">
             <input type="checkbox" class="custom-control-input bg-success" id="select_all" onchange="check_all()">
             <label class="custom-control-label" for="select_all">Check All</label>
         </div>
          Order No 
       </th>
-      <th width="30%" class="">
+      <th width=10%" class="">
         Style
       </th>
-      <th width="30%" class="">
+      <th width=10%" class="">
+        Brand
+      </th>
+      <th width=10%" class="">
+        Season
+      </th>
+      <th width=10%" class="">
         Order Qty
       </th>
-      <th width="30%" class="">
+      <th width=10%" class="">
       Order Delivary Date
       </th>
     </thead>
@@ -35,6 +41,12 @@
         </td>
         <td>
           <span class="lbl"> {{$value->style_no}} </span>
+        </td>
+        <td>
+          <span class="lbl"> {{$value->br_name}} </span>
+        </td>
+        <td>
+          <span class="lbl"> {{$value->se_name.' '.$value->stl_year}} </span>
         </td>
         <td>
           <span class="lbl">{{$value->order_qty}}  </span>

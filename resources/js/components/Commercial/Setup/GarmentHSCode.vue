@@ -228,7 +228,7 @@
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title text-primary">Edit File</h4>
+                    <h4 class="modal-title text-primary">Edit H.S Code</h4>
                     <a
                     data-toggle="tooltip"
                     data-dismiss="modal"

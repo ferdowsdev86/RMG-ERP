@@ -377,7 +377,7 @@
                                                 @endforeach
                                             @endif
                                             </select>
-                                            <label for="mr_team_id">Team<span class="text-danger">*</span></label>
+                                            <label for="mr_team_id">Team</label>
                                         </div>
 
                                         {{-- <div class="col-sm-8"> --}}

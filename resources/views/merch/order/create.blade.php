@@ -196,7 +196,7 @@
 						    <div class="row">
 						    	<div class="col-sm-4">
 						    		<div class="form-group  has-float-label select-search-group">
-								      <input type="text" name="order_ref_no" class="form-control" id="reference-no" placeholder="Order Reference No" value="" required autocomplete="off" />
+								      <input type="text" name="order_ref_no" class="form-control" id="reference-no" placeholder="Order Reference No" value="" autocomplete="off" />
 								      <label for="reference-no" > Order Reference No </label>
 								    </div>
 						    	</div>

@@ -337,11 +337,13 @@
                 </tr>
               </tbody>
               <tfoot>
-                    <th colspan="9"><b>Total :</b></th>
+                    <th colspan="6"><b>Total :</b></th>
                     <th>
                         {{ calculateTotalQty(fields.items) }}
                     </th>
-                    
+                    <th colspan="3">
+                                        
+                                    </th>
                 </tfoot>
             </table>
           </div>
@@ -602,9 +604,12 @@
                             </tr>
                         </tbody>
                         <tfoot>
-                            <th colspan="9"><b>Total :</b></th>
+                            <th colspan="6"><b>Total :</b></th>
                             <th>
                             {{ calculateTotalQty(fields.items) }}
+                            </th>
+                            <th colspan="3">
+                                        
                             </th>
                         </tfoot>
                         </table>
@@ -681,11 +686,14 @@
                                     </tbody>
 
                                     <tfoot>
-                                    <th width="20%" align="right" colspan="9">
+                                    <th width="20%" align="right" colspan="6">
                                         <b>Total :</b>
                                     </th>
                                     <th>
                                         {{ calculateAmendQty(pi.details) }}
+                                    </th>
+                                    <th colspan="3">
+                                        
                                     </th>
                                     </tfoot>
                                 </table>

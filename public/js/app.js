@@ -26787,6 +26787,14 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SalesContract",
   data: function data() {
@@ -187345,6 +187353,8 @@ var render = function () {
                                         "\n                "
                                     ),
                                   ]),
+                                  _vm._v(" "),
+                                  _c("th", { attrs: { colspan: "3" } }),
                                 ]),
                               ]
                             ),
@@ -187930,6 +187940,8 @@ var render = function () {
                                         "\n                        "
                                     ),
                                   ]),
+                                  _vm._v(" "),
+                                  _c("th", { attrs: { colspan: "3" } }),
                                 ]),
                               ]
                             ),
@@ -188237,6 +188249,10 @@ var render = function () {
                                                           "\n                                "
                                                       ),
                                                     ]),
+                                                    _vm._v(" "),
+                                                    _c("th", {
+                                                      attrs: { colspan: "3" },
+                                                    }),
                                                   ]),
                                                 ]
                                               ),
@@ -188611,7 +188627,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("th", { attrs: { colspan: "9" } }, [_c("b", [_vm._v("Total :")])])
+    return _c("th", { attrs: { colspan: "6" } }, [_c("b", [_vm._v("Total :")])])
   },
   function () {
     var _vm = this
@@ -188790,7 +188806,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("th", { attrs: { colspan: "9" } }, [_c("b", [_vm._v("Total :")])])
+    return _c("th", { attrs: { colspan: "6" } }, [_c("b", [_vm._v("Total :")])])
   },
   function () {
     var _vm = this
@@ -188824,7 +188840,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("th", { attrs: { width: "20%", align: "right", colspan: "9" } }, [
+    return _c("th", { attrs: { width: "20%", align: "right", colspan: "6" } }, [
       _c("b", [_vm._v("Total :")]),
     ])
   },

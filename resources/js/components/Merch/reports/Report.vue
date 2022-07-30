@@ -1941,7 +1941,37 @@
                                     <div
                                         class="col-sm-3"
                                         style="width: 25%; float: left"
-                                    ></div>
+                                    >
+                                    
+                                    <div
+                                        class="col-sm-12 mb-3  hidden-print"
+                                        v-if="
+                                            fields.report_type ===
+                                                'style_details' ||
+                                            fields.report_type ===
+                                                'production_status' ||
+                                            fields.report_type ===
+                                                'order_details' ||
+                                            fields.report_type ===
+                                                'shipment_schedule'
+                                        "
+                                    >
+                                        <div class="icon-input hidden-print">
+                                            <input
+                                                class="form-control float-right hidden-print"
+                                                style="width: 250px"
+                                                type="text"
+                                                v-model="searchValue"
+                                                @input="
+                                                    setSearchBoxTextToUrlParam
+                                                "
+                                            />
+                                            <i class="fa fa-search hidden-print"></i>
+                                        </div>
+
+                                        <!-- <input type="text" v-model="searchValue" @input="setSearchBoxTextToUrlParam" class="form-control float-right" style="width:250px;" /> -->
+                                    </div>
+                                    </div>
                                     <div class="col-md-12" v-if="fields.report_type === 'shipment_schedule'">
                                         <div class="row">
                                             <div class="col-md-4 text-left">
@@ -2027,7 +2057,7 @@
                                                 <b>Total Order Qty:</b>{{ getData.total_order }}
                                                 </td>
                                                 <td style="text-align: left;" v-if="fields.report_type ==='shipment_schedule'">
-                                                <b>Total Order Qty:</b>{{ getData.total_po_qty }}
+                                                <b>Total PO Qty:</b>{{ getData.total_po_qty }}
                                                 </td>
                                                 <td :style="fields.report_type === 'style_details' ? 'text-align: left;' : 'text-align: center;'">
                                                 <b>Total CM:</b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(4) :'0' }}
@@ -2043,34 +2073,7 @@
                                         </table>
                                     </div>
                                     
-                                    <div
-                                        class="col-sm-12 mb-3  hidden-print"
-                                        v-if="
-                                            fields.report_type ===
-                                                'style_details' ||
-                                            fields.report_type ===
-                                                'production_status' ||
-                                            fields.report_type ===
-                                                'order_details' ||
-                                            fields.report_type ===
-                                                'shipment_schedule'
-                                        "
-                                    >
-                                        <div class="icon-input hidden-print">
-                                            <input
-                                                class="form-control float-right hidden-print"
-                                                style="width: 250px"
-                                                type="text"
-                                                v-model="searchValue"
-                                                @input="
-                                                    setSearchBoxTextToUrlParam
-                                                "
-                                            />
-                                            <i class="fa fa-search hidden-print"></i>
-                                        </div>
-
-                                        <!-- <input type="text" v-model="searchValue" @input="setSearchBoxTextToUrlParam" class="form-control float-right" style="width:250px;" /> -->
-                                    </div>
+                                    
                                 </div>
                             </div>
 

@@ -39,3 +39,4 @@ Vue.component('bill-of-entry-list', require('./../components/Commercial/import/B
 Vue.component('bank-acceptance-entry', require('./../components/Commercial/import/bank-acceptance-entry/Index.vue').default);
 Vue.component('import-bill-entry', require('./../components/Commercial/import/import-bill-entry/Index.vue').default);
 Vue.component('shipment-schedule-list', require('./../components/Commercial/export/shipment-schedule/Index.vue').default);
+Vue.component('po-list', require('./../components/Commercial/import/po/Index.vue').default);

@@ -34,10 +34,7 @@ $segment5 = request()->segment(5);
                 @if(auth()->user()->canany(['PI Forwarding List']) || $user->hasRole('Super Admin'))
                 <li><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
                 @endif
-                @if(auth()->user()->canany(['PO List']) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'import' && $segment3 == 'po-list' ) active @endif"><a href="{{ url('commercial/import/po-list') }}"><i
-                            class="las la-folder-plus"></i>PO List</a></li>
-                @endif
+                
                 @if($user->hasRole('Super Admin'))
                 <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'btb_list') active @endif"><a href="{{ url('commercial/import/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry List</a></li>
                 <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'list') active @endif"><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment List</a></li>
@@ -208,6 +205,14 @@ $segment5 = request()->segment(5);
                             class="las la-folder-plus"></i>Bank Submission</a></li>
                 @endif
 
+                @if(auth()->user()->canany(['PO List']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'export' && $segment3 == 'po-list' ) active @endif"><a href="{{ url('commercial/export/po-list') }}"><i
+                            class="las la-folder-plus"></i>PO List</a></li>
+                @endif
+                @if(auth()->user()->canany(['Export Entry List']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'export' && $segment3 == 'export-entry' ) active @endif"><a href="{{ url('commercial/export/export-entry') }}"><i
+                            class="las la-folder-plus"></i>Export Entry List</a></li>
+                @endif
                 @if($user->hasRole('Super Admin'))
                 {{-- <li>
                     <ul>

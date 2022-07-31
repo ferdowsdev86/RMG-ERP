@@ -25,16 +25,7 @@ class CMFileController extends Controller
         return view('commercial.setup.cm_file',compact('data'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
+  
     /**
      * Store a newly created resource in storage.
      *
@@ -73,28 +64,8 @@ class CMFileController extends Controller
         return response()->json($data);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
+ 
     /**
      * Update the specified resource in storage.
      *
@@ -128,7 +99,9 @@ class CMFileController extends Controller
         $bank = CMFile::find($id);
         $bank->update(collect($request->all())->except(['id','file_no','hr_unit','index'])->merge([
             'updated_by'=>auth()->user()->id,
-            'updated_at'=> date('Y-m-d H:i:s')
+            'updated_at'=> date('Y-m-d H:i:s'),
+            'close_date'=>date('Y-m-d H:i:s'),
+            'closed_by'=>auth()->user()->id, 
         ])->all());
 
 

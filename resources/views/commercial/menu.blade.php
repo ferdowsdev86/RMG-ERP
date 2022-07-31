@@ -202,6 +202,12 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'export' && $segment3 == 'shipment_schedule' ) active @endif"><a href="{{ url('commercial/export/shipment_schedule') }}"><i
                             class="las la-folder-plus"></i>Shipment Schedule List</a></li>
                 @endif
+
+                @if(auth()->user()->canany(['Commercial Bank Submission']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'export' && $segment3 == 'bank_submission' && $segment4 == 'sales_bank_submission' ) active @endif"><a href="{{ url('commercial/export/bank_submission') }}"><i
+                            class="las la-folder-plus"></i>Bank Submission</a></li>
+                @endif
+
                 @if($user->hasRole('Super Admin'))
                 {{-- <li>
                     <ul>

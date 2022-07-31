@@ -420,7 +420,7 @@
               <div class="panel">
                 <div class="panel-body">
                     <div class="row">
-                    <div class="col-4">
+                    <div class="col-3">
                         <div class="form-group has-required has-float-label">
                         <input
                             type="text"
@@ -449,7 +449,7 @@
                         <label for="ud_date"> UD Date </label>
                         </div>
                     </div>
-                    <div class="col-4">
+                    <div class="col-3">
                         <div class="form-group has-float-label">
                         <input
                             type="text"
@@ -475,8 +475,35 @@
                         <label for="ud_gmt_qty"> Garment Qty </label>
                         </div>
                     </div>
-                    
-                    <div class="col-md-4">
+                    <div class="col-3">
+                      <div class="form-group has-float-label">
+                        <input
+                          type="text"
+                          id="ud_file_no"
+                          class="form-control"
+                          v-model="fieldsAmend.file_no"
+                          autocomplete="off"
+                          readonly
+                        />
+                        <label for="ud_file_no"> File No </label>
+                      </div>
+                        <div class="form-group has-float-label">
+                          <v-select
+                            v-model="fields.lc"
+                            :options="btbMaster"
+                            label="lc_number"
+                            :reduce="(lc_number) => lc_number.id"
+                            placeholder="Select Lc No"
+                            @input="slectLcNo"
+                            multiple
+                          >
+                            
+                          </v-select>
+                          <label for="lc"> Lc No </label>
+                        </div>
+            
+                    </div>
+                    <div class="col-md-3">
                         <div class="row">
                         <div class="col-8" style="padding-bottom: 0px !important">
                             <div class="form-group" style="margin-bottom: 0px !important">
@@ -846,7 +873,8 @@ export default {
         return {
             filterFileNo: "",
             search: "",
-            file_id: [],
+            btb_master_id: [],
+            file_id: "",
             prev_order_info: [],
             fields: {
                 file: {},
@@ -979,7 +1007,7 @@ export default {
         axios({
               url: '/commercial/import/ud/get_pi_info',
               method: 'post',
-              data: this.file_id
+              data: this.btb_master_id
             })
           .then((response) => {
             this.piData = response.data.pi_data;
@@ -1022,7 +1050,7 @@ export default {
       //   this.fields.file_no = this.files.filter((file) => {
       //   return file.id === parseInt(this.fields.file.file_id);
       // })[0].file_no;
-      this.file_id = this.fields.lc;
+      this.btb_master_id = this.fields.lc;
       // console.log(this.file_id);
     },
     uniqueItems () {
@@ -1084,7 +1112,6 @@ export default {
             //    console.log(response.data);
             if (response.data.type === "success") {
               this.fields = {
-                file_id: "",
                 ud_no: "",
                 ud_amend_no: "",
               };
@@ -1092,10 +1119,12 @@ export default {
               this.fieldsAmend.items = [];
               this.checkedItems = [];
               this.piData = [];
-            }
-            $("#addUdInfoModal").modal("hide");
+
+              $("#addUdInfoModal").modal("hide");
             
-            window.location.href = "/commercial/import/ud";
+            // window.location.href = "/commercial/import/ud";
+            }
+            
             $.notify(response.data.message, response.data.type);
           });
       } catch (e) {
@@ -1114,7 +1143,7 @@ export default {
                 
                 this.fieldsAmend.ud = this.amendMentData.ud;
                 this.fieldsAmend.ud_amend_id =this.amendMentData.amend_0_id.id;
-                this.file_id = response.data.btb_master_id;                                                                                  
+                this.btb_master_id = response.data.btb_master_id;                                                                                  
                 this.fields.lc = response.data.btb_master_id;                                                                                  
                 this.prev_order_info = response.data.prev_order_info;                                                                                  
                     

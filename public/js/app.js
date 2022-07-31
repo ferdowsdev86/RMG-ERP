@@ -13688,7 +13688,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     return {
       filterFileNo: "",
       search: "",
-      file_id: [],
+      btb_master_id: [],
+      file_id: "",
       prev_order_info: [],
       fields: {
         file: {},
@@ -13799,7 +13800,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       axios({
         url: '/commercial/import/ud/get_pi_info',
         method: 'post',
-        data: this.file_id
+        data: this.btb_master_id
       }).then(function (response) {
         _this.piData = response.data.pi_data;
         _this.fields.garment_qty = response.data.order_qty; // console.log(this.piData);
@@ -13832,7 +13833,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       //   this.fields.file_no = this.files.filter((file) => {
       //   return file.id === parseInt(this.fields.file.file_id);
       // })[0].file_no;
-      this.file_id = this.fields.lc; // console.log(this.file_id);
+      this.btb_master_id = this.fields.lc; // console.log(this.file_id);
     },
     uniqueItems: function uniqueItems() {
       var _this3 = this;
@@ -13895,7 +13896,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           //    console.log(response.data);
           if (response.data.type === "success") {
             _this4.fields = {
-              file_id: "",
               ud_no: "",
               ud_amend_no: ""
             };
@@ -13903,10 +13903,9 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
             _this4.fieldsAmend.items = [];
             _this4.checkedItems = [];
             _this4.piData = [];
+            $("#addUdInfoModal").modal("hide"); // window.location.href = "/commercial/import/ud";
           }
 
-          $("#addUdInfoModal").modal("hide");
-          window.location.href = "/commercial/import/ud";
           $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
@@ -13923,7 +13922,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         _this5.amendMentData = response.data;
         _this5.fieldsAmend.ud = _this5.amendMentData.ud;
         _this5.fieldsAmend.ud_amend_id = _this5.amendMentData.amend_0_id.id;
-        _this5.file_id = response.data.btb_master_id;
+        _this5.btb_master_id = response.data.btb_master_id;
         _this5.fields.lc = response.data.btb_master_id;
         _this5.prev_order_info = response.data.prev_order_info;
       })["catch"](function (error) {
@@ -53416,7 +53415,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-4"
+    staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -53482,7 +53481,7 @@ var render = function render() {
       "for": "ud_date"
     }
   }, [_vm._v(" UD Date ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-4"
+    staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -53545,7 +53544,65 @@ var render = function render() {
       "for": "ud_gmt_qty"
     }
   }, [_vm._v(" Garment Qty ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4"
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsAmend.file_no,
+      expression: "fieldsAmend.file_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "ud_file_no",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fieldsAmend.file_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fieldsAmend, "file_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ud_file_no"
+    }
+  }, [_vm._v(" File No ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.btbMaster,
+      label: "lc_number",
+      reduce: function reduce(lc_number) {
+        return lc_number.id;
+      },
+      placeholder: "Select Lc No",
+      multiple: ""
+    },
+    on: {
+      input: _vm.slectLcNo
+    },
+    model: {
+      value: _vm.fields.lc,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "lc", $$v);
+      },
+      expression: "fields.lc"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc"
+    }
+  }, [_vm._v(" Lc No ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {

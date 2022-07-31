@@ -6907,7 +6907,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "Status",
         value: "status",
         align: "center",
-        //   width: "25%",
+        width: "2%",
         filterable: true,
         divider: true
       }, {
@@ -32729,19 +32729,23 @@ var render = function render() {
       key: "item.status",
       fn: function fn(_ref11) {
         var item = _ref11.item;
-        return [item.status == 1 ? _c("div", {
-          staticClass: "bg-success",
+        return [item.status == 1 ? _c("i", {
+          staticClass: "fa fa-check-circle-o text-success",
           staticStyle: {
-            "font-size": "0.875rem",
-            margin: "0px !important"
+            "font-size": "25px"
+          },
+          attrs: {
+            "aria-hidden": "true"
           }
-        }, [_vm._v("\n                                 Created\n                                 ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
-          staticClass: "bg-danger text-white",
+        }) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("i", {
+          staticClass: "fa fa-times-circle text-danger",
           staticStyle: {
-            "font-size": "0.875rem",
-            margin: "0px !important"
+            "font-size": "25px"
+          },
+          attrs: {
+            "aria-hidden": "true"
           }
-        }, [_vm._v("\n                                  Close\n                                 ")]) : _vm._e()];
+        }) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {

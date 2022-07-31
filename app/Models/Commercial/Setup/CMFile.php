@@ -16,16 +16,6 @@ class CMFile extends Model
         'created_at', 'updated_at'
     ];
 
-    public static function checkUniqueFile($value)
-    {
-    	return DB::table('cm_file')
-        ->where('file_no',$value['file_no'])
-        ->where('hr_unit',$value['hr_unit'])
-    	->exists();  
-    }
-
- 
-
     public function unit()
     {
         return $this->belongsTo(Unit::class,'hr_unit','hr_unit_id');

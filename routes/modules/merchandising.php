@@ -482,6 +482,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
 
 	Route::resource('factory-capacity', 'FactoryCapacityController');
+	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
 });
 
 

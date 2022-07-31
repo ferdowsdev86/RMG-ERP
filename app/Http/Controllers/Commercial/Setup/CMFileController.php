@@ -19,14 +19,6 @@ class CMFileController extends Controller
     {
 
         $unit = DB::table("hr_unit")->get();
-
-        // $users = DB::table('users')
-        // ->join('contacts', 'users.id', '=', 'contacts.user_id')
-        // ->join('orders', 'users.id', '=', 'orders.user_id')
-        // ->select('users.*', 'contacts.phone', 'orders.price')
-        // ->get();
-
-
         unset($unit[3],$unit[4],$unit[5]);
         $data['unit'] = $unit;
         $data['cmFile']  = CMFile::with('unit')->orderBy('id', 'desc')->get();
@@ -55,9 +47,8 @@ class CMFileController extends Controller
         $data['status'] = false;
 
         $validator = Validator::make($request->all(), [
-            "file_no" => "required",
+            "file_no" => "required|unique:cm_file,file_no",
             "hr_unit" => "required",
-           
         ]);
 
         if ($validator->fails()) {
@@ -66,14 +57,7 @@ class CMFileController extends Controller
             }
             return $data;
         }
-
         DB::beginTransaction();
-
-        $check = CMFile::checkUniqueFile($input);
-        if ($check == true) {
-            $data["message"] = "File Already Exists";
-            return $data;
-        }
         try {
 
             $file = CMFile::create(collect($request->all())->except([])->all());
@@ -122,6 +106,23 @@ class CMFileController extends Controller
     {
        
         $data['status'] = false;
+        $validator = Validator::make($request->all(), [
+            "hr_unit" => "required",
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
+        else{
+            if(DB::table('cm_file')->where([['file_no',$request->file_no],['id','<>',$request->id]])->exists())
+            {
+                $data["message"] = "The file is already used!";
+                return $data;
+            }
+        }
         DB::beginTransaction();
         try {
         $bank = CMFile::find($id);

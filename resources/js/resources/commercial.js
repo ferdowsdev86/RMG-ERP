@@ -11,6 +11,7 @@ Vue.component('courier-service-name', require('./../components/Commercial/Setup/
 Vue.component('currency', require('./../components/Commercial/Setup/Currency.vue').default);
 Vue.component('export-hub-name', require('./../components/Commercial/Setup/ExportHubName.vue').default);
 Vue.component('cm-file', require('./../components/Commercial/Setup/CMFile.vue').default);
+Vue.component('garment-hs-code', require('./../components/Commercial/Setup/GarmentHSCode.vue').default);
 Vue.component('inco-term', require('./../components/Commercial/Setup/IncoTerm.vue').default);
 Vue.component('insurance-company-name', require('./../components/Commercial/Setup/InsuranceCompanyName.vue').default);
 Vue.component('lc_payment_type', require('./../components/Commercial/Setup/LcPaymentType.vue').default);
@@ -39,4 +40,5 @@ Vue.component('bill-of-entry-list', require('./../components/Commercial/import/B
 Vue.component('bank-acceptance-entry', require('./../components/Commercial/import/bank-acceptance-entry/Index.vue').default);
 Vue.component('import-bill-entry', require('./../components/Commercial/import/import-bill-entry/Index.vue').default);
 Vue.component('shipment-schedule-list', require('./../components/Commercial/export/shipment-schedule/Index.vue').default);
-Vue.component('po-list', require('./../components/Commercial/import/po/Index.vue').default);
+Vue.component('po-list', require('./../components/Commercial/export/po/Index.vue').default);
+Vue.component('export-entry', require('./../components/Commercial/export/export-entry/Index.vue').default);

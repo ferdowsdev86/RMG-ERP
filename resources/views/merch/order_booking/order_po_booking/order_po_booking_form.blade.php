@@ -221,7 +221,7 @@
 	                            <thead>
 	                                <tr>
 										<th>Order No</th>
-										<th>PO No</th>
+										{{-- <th>PO No</th> --}}
 										<th>Main Category</th>
 										<th>Item</th>
 										<th>Description</th>
@@ -579,7 +579,7 @@
 			}
 		});
 
-//get supplier
+        //get supplier
 
 		function buyerwisesupplier(id) {
 			// console.log(id);

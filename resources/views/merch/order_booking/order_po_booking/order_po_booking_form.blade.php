@@ -260,39 +260,30 @@
                         </div> --}}
 						<div class="col-sm-offset-3 col-12" id="submit_btn" style="display: none;">
 	                        <br>
-                            <div
-                                    class="submit-invoice invoice-save-btn pull-right"
-                                >
-		                    <button class="btn btn-success order_booking_save_btn" type="submit">Save</button>
+                            <div class="submit-invoice invoice-save-btn pull-right">
+		                    <button class="btn btn-success order_booking_save_btn" type="button" onclick="save_order_booking_qty()">Save</button>
                         </div>
 	                    </div>
 	                </div>
 	            </div>
 	        </div>
-            <!-- Modal -->
-            <div class="modal fade" id="multipleBookingModal" tabindex="-1" role="dialog" aria-labelledby="multipleBookingModal" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLongTitle">Bom</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="multiple_booking_content_result">
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary mul_order_booking_save_btn">Save</button>
-                    </div>
+        </form>
+        <!-- Modal -->
+        <div class="modal fade" id="multipleBookingModal" tabindex="-1" role="dialog" aria-labelledby="multipleBookingModal" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Bom</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
                 </div>
+                <div class="multiple_booking_content_result">
                 </div>
             </div>
-            <!-- Modal -->
-
-        </form>
+            </div>
+        </div>
+        <!-- Modal -->
      </div>
     </div>
 </div>
@@ -438,9 +429,10 @@
 
 
 
+        var mr_order_bom_costing_booking_ids = [];
 
 		$(document).on('click','.supplier_order_checkbox',function() {
-            var mr_order_bom_costing_booking_ids = [];
+            mr_order_bom_costing_booking_ids = [];
             var maincategoryIds = [];
 			var itemIds = [];
             var requiredqtyIds = [];
@@ -483,7 +475,27 @@
 					},
 					success: function(res){
 						$('#supplier_order_item_list').html(res);
-                        console.log(mr_order_bom_costing_booking_ids);
+                        mr_order_bom_costing_booking_ids.forEach((val) => {
+                            if(insertedBookingQtyValue[val]){
+			                    $(".bookqty_"+val).val(insertedBookingQtyValue[val]);
+                            }
+                        });
+
+
+                        let button_disable = false;
+
+                        $('input[name="mulbookingVal[]"]').map(function () {
+                            if(this.value==''){
+                                button_disable = true;
+                            }
+                        }).get();
+
+                        if(button_disable){
+                            $(".order_booking_save_btn").prop("disabled",true);
+                        }else{
+                            $(".order_booking_save_btn").prop("disabled",false);
+                        }
+
 						$('#submit_btn').show();
 					},
 					error: function() {
@@ -621,6 +633,12 @@
                 }
             });
 
+            $('input[name="mulbookingVal[]"]').map(function () {
+                if(this.value==''){
+                    button_disable = true;
+                }
+            }).get();
+
             if(button_disable){
                 $(".order_booking_save_btn").prop("disabled",true);
             }else{
@@ -647,8 +665,10 @@
 
             if(button_disable){
                 $(".mul_order_booking_save_btn").prop("disabled",true);
+                $(".order_booking_save_btn").prop("disabled",true);
             }else{
                 $(".mul_order_booking_save_btn").prop("disabled",false);
+                $(".order_booking_save_btn").prop("disabled",false);
             }
         }
 
@@ -666,7 +686,15 @@
 
 					},
 					success: function(res){
-						$('.multiple_booking_content_result').html(res);
+						$('.multiple_booking_content_result').html(res.html);
+						$('#exampleModalLongTitle').text(res.title);
+
+
+                        mr_order_bom_costing_booking_ids.forEach((val) => {
+                            if(insertedBookingQtyValue[val]){
+			                    $(".bookqty_"+val).val(insertedBookingQtyValue[val]);
+                            }
+                        });
 
 					},
 					error: function() {
@@ -674,13 +702,86 @@
 					}
 				});
 
-
-
-
-            console.log(orderBomCostingIds);
             $("#multipleBookingModal").modal('show');
         }
-         // Total price
+
+        function multipleItemadd(first_mr_order_bom_costing_booking_id){
+
+            let mulbookqty =0;
+            $('input[name="mulbookqty[]"]').map(function () {
+                mulbookqty +=this.value?parseFloat(this.value):0;
+            }).get();
+            $(".mulBookVal_"+first_mr_order_bom_costing_booking_id).val(mulbookqty);
+
+
+
+            let button_disable = false;
+            bookingQtycheck.forEach((val) => {
+                if(val){
+                    button_disable = true;
+                }
+            });
+
+            $('input[name="mulbookingVal[]"]').map(function () {
+                if(this.value==''){
+                    button_disable = true;
+                }
+            }).get();
+
+            if(button_disable){
+                $(".order_booking_save_btn").prop("disabled",true);
+            }else{
+                $(".order_booking_save_btn").prop("disabled",false);
+            }
+            $("#multipleBookingModal").modal('hide');
+        }
+
+        function save_order_booking_qty(){
+			var delivery_date = $("#delivery_date").val();
+            if(delivery_date==''){
+                $("#delivery_date").notify("provide delevery date!", "error");
+            }else{
+                var mr_supplier_sup_id=$("#mr_supplier_sup_id").val();
+                var mr_buyer_b_id=$("#buyer_id").val();
+                var bom_cost_id = mr_order_bom_costing_booking_ids;
+                var unit_id=$("#unit_id").val();
+                var booking_qty = {};
+                mr_order_bom_costing_booking_ids.forEach((val) => {
+                    if(insertedBookingQtyValue[val]){
+                        booking_qty[val]=insertedBookingQtyValue[val];
+                    }
+                });
+
+                $.ajax({
+                    url: '{{ url('merch/order_po_booking/store') }}',
+                    type: 'POST',
+                    datatype: 'json',
+                    data: {
+                        'mr_supplier_sup_id': mr_supplier_sup_id,
+                        'mr_buyer_b_id': mr_buyer_b_id,
+                        'delivery_date': delivery_date,
+                        'bom_cost_id': bom_cost_id,
+                        'bookqty': booking_qty,
+                        'unit_id': unit_id,
+                    },
+                    headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+                    success: function (res) {
+                        console.log('hotash');
+                        $.notify(res.message, res.status);
+
+                        if(res.status=='success') {
+                            window.location.url='/merch/order_po_booking/';
+                        } else {
+                            console.log('error occured');
+                        }
+                    }
+                });
+
+            }
+
+
+
+        }
 
 	</script>
 @endpush

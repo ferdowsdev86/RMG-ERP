@@ -41,4 +41,4 @@ Vue.component('bank-acceptance-entry', require('./../components/Commercial/impor
 Vue.component('import-bill-entry', require('./../components/Commercial/import/import-bill-entry/Index.vue').default);
 Vue.component('shipment-schedule-list', require('./../components/Commercial/export/shipment-schedule/Index.vue').default);
 Vue.component('po-list', require('./../components/Commercial/export/po/Index.vue').default);
-Vue.component('commercial-export-entry', require('./../components/Commercial/export/export-entry/Index.vue').default);
+Vue.component('export-entry', require('./../components/Commercial/export/export-entry/Index.vue').default);

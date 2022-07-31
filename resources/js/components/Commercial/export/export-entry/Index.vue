@@ -498,7 +498,7 @@
             </v-card>
         </v-dialog>
         <!-- delete modal -->
-    </div><!-- /.page-content -->
+     </div><!-- /.page-content -->
 </template>
 
 <script>

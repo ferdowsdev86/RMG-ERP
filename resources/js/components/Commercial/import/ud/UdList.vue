@@ -833,6 +833,7 @@ export default {
             filterFileNo: "",
             search: "",
             file_id: [],
+            prev_order_info: [],
             fields: {
                 file: {},
                 file_no: "",
@@ -982,7 +983,7 @@ export default {
       if (this.checkedItems.length > 0) {
         this.fields.items = this.checkedItems;
         this.fieldsAmend.items = this.checkedItems;
-        this.calculateGarmentQty();
+        this.uniqueItems();
         $("#piItemInfoModal").modal("hide");
       }
     },
@@ -993,29 +994,56 @@ export default {
       this.file_id = this.fields.lc;
       // console.log(this.file_id);
     },
-    calculateGarmentQty () {
-      
-      var unique_items = [...new Set(this.checkedItems.map(x => x.order_id))];
-      var unique_items = unique_items.map(order_id => this.checkedItems.find(x => x.order_id === order_id));
+    uniqueItems () {
 
       
+      
+      var checkque_items = [...new Set(this.checkedItems.map(x => x.order_id))];
+      var checkque_items = checkque_items.map(order_id => this.checkedItems.find(x => x.order_id === order_id));
 
-      var unique_items = unique_items.map(function (item) {
+
+      if(this.prev_order_info.length > 0){
+        
+          var unique_items_checked = checkque_items.map(function (item) {
               return {
                 order_id: item.order_id,
                 order_qty: item.order_qty
               }; 
           })
 
-      var totalGermentQty = unique_items.reduce((acc, ele) => {
+          var merged_items = unique_items_checked.concat(this.prev_order_info);
+
+          console.log(merged_items);
+          var checkque_items = [...new Set(merged_items.map(x => x.order_id))];
+          var unique_items = checkque_items.map(order_id => merged_items.find(x => x.order_id === order_id));
+          console.log(unique_items);
+          
+      }else{
+        var unique_items = checkque_items.map(function (item) {
+              return {
+                order_id: item.order_id,
+                order_qty: item.order_qty
+              }; 
+          })
+      }
+      this.calculateGarmentQty(unique_items );
+      
+      
+    },
+    calculateGarmentQty(unique_items){
+
+        var totalGermentQty = unique_items.reduce((acc, ele) => {
           return acc + parseInt(ele.order_qty);
         }, 0);
 
         this.fields.garment_qty = totalGermentQty;
         this.fieldsAmend.garment_qty = totalGermentQty;
+        this.fieldsAmend.ud.garment_qty = totalGermentQty;
+
+        console.log(totalGermentQty);
         
-      
     },
+
     saveUd() {
       try {
         axios
@@ -1050,12 +1078,14 @@ export default {
         $("#amendUdInfoModal").modal("show");
         axios.get(`/commercial/import/ud/amendment/${id}`)
         .then((response) => {
-            console.log(response.data.btb_master_id);
+            // console.log(response.data);
                 this.amendMentData = response.data;
                 
                 this.fieldsAmend.ud = this.amendMentData.ud;
                 this.fieldsAmend.ud_amend_id =this.amendMentData.amend_0_id.id;
                 this.file_id = response.data.btb_master_id;                                                                                  
+                this.fields.lc = response.data.btb_master_id;                                                                                  
+                this.prev_order_info = response.data.prev_order_info;                                                                                  
                     
         })
         .catch((error) => {

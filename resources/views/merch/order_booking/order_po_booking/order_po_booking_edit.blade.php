@@ -70,16 +70,16 @@
 			        	</div> -->
 			            <div class="panel-body" style="height: 270px;">
 
-		    
+
 		                    <div class="disabled-input-section">
 		                        <div class="form-group has-float-label has-required select-search-group">
                                     <input type="text" name="unit_id" id="unit_id" class="form-control disabled-input" value="{{ reset($bookingIdWise)->hr_unit_name }}" readonly/>
 		                            {{-- {{ Form::select("unit_id", $unitList, null, ['class'=>'form-control disabled-input', 'id'=>'unit_id', 'placeholder'=>'Select Unit']) }} --}}
 		                            <label for="unit_id"> Unit </label>
 		                        </div>
-		                        
+
 		                        <div class="form-group has-float-label has-required select-search-group">
-		                        	{{-- <select name="mr_buyer_b_id" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="buyer_id" required="" 
+		                        	{{-- <select name="mr_buyer_b_id" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="buyer_id" required=""
 		                        	onchange="buyerwisesupplier(this.value)">
 		                        	<option selected="" disabled="" value="">Choose...
 		                        	</option>
@@ -89,17 +89,17 @@
 			                        </select> --}}
 									<input type="text" name="mr_buyer_b_id" id="buyer_id" class="form-control disabled-input" value="{{ reset($bookingIdWise)->b_name }}" readonly/>
 			                        <label for="buyer_id">Buyer</label>
-                                    
-			                    </div>    
+
+			                    </div>
 								@if($booking_master->team_id)
 		                        <div class="form-group has-float-label has-required select-search-group">
                                     <input type="text" name="mr_team_id" id="mr_team_id" class="form-control disabled-input" value="{{ $booking_master->team_name }}" readonly/>
 			                        <label for="buyer_id">Team</label>
-			                    </div>    
+			                    </div>
 								@endif
 
 
-			                               
+
 
 								<div class="form-group has-float-label has-required select-search-group">
 									{{-- <select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
@@ -143,7 +143,7 @@
 	                                    <th class="sticky-th">Booking Quantity</th>
 	                                    <th class="sticky-th">Percentage %</th>
 	                                    <th class="sticky-th">Delivery Date</th>
-	                                    
+
 	                                </tr>
 	                            </thead>
 	                            <tbody id="order_list2">
@@ -151,9 +151,9 @@
 										<tr>
 										<td>{{ $booking->order_code }}</td>
 										<td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
-										<td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->qty }}</b></td>
+										<td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->precost_req_qty }}</b></td>
 										<td class="bg-success" style="text-align: center; color: black;"><b>{{ $totalBookingQty[$booking->order_id.'-'.$booking->sup_id]??0 }}</b></td>
-										<td class="bg-info" style="text-align: center; color: red;"><b> {{ round(($totalBookingQty[$booking->order_id.'-'.$booking->sup_id]*100)/$booking->qty,2)??0 }}</b></td>
+										<td class="bg-info" style="text-align: center; color: red;"><b> {{ round(($totalBookingQty[$booking->order_id.'-'.$booking->sup_id]*100)/$booking->precost_req_qty,2)??0 }}</b></td>
 										<td>{{ $booking->order_delivery_date }}</td>
 										</tr>
 									@endforeach
@@ -197,7 +197,7 @@
 										<th>Booking <br>Qty</th>
 										{{-- <th>Booking <br>Unit Price</th>
 										<th>Total Value</th> --}}
-										 
+
 									</tr>
 	                            </thead>
 	                            <tbody id="supplier_order_item_list">
@@ -216,28 +216,28 @@
 										<td>{{ $bookingdetais->size}}</td>
 										<td>{{ $bookingdetais->req_qty}}</td>
 										<td>{{ $bookingdetais->precost_req_qty }}</td>
-										
+
 										<td>
 											<div class="form-group has-float-label select-search-group  has-required">
 																		{{ Form::select("currency[]",['USD'=>'USD','EUR'=>'EUR','GBP'=>'GBP','TK'=>'TK'], $bookingdetais->currency, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'currency']) }}
-																			
+
 											</div>
 										</td>
 										<td>
-											<input type="text" name="bookqty[]"   style="background:#FFFFFF;" 
+											<input type="text" name="bookqty[]"   style="background:#FFFFFF;"
 											class="form-control changesNoBook bookqty" id='bookqty' value="{{ $bookingdetais->booking_qty }}">
 										</td>
-										
+
 										{{-- <td>
 											<input type="text" name="bookunitprice[]" class="form-control changesNoBook bookunitprice"  style="background:#FFFFFF;" class="form-control" id='bookunitprice' value="{{ $bookingdetais->booking_unit_price }}">
 										</td>
-										
+
 										<td>
-											<input type="text" name="booking_total_Price[]" style="background:#FFFFFF;" 
+											<input type="text" name="booking_total_Price[]" style="background:#FFFFFF;"
 											class="form-control booking_total_Price" redonly id='booking_total_Price' value="{{ $bookingdetais->booking_value }}">
 										</td> --}}
 
-										
+
 										<input type="hidden" name="id[]" id='req_qty' value="{{ $bookingdetais->id }}">
 
 										</tr>
@@ -248,7 +248,7 @@
 						<div class="col-sm-offset-3 col-sm-9" id="submit_btn">
 	                    <br>
 		                    <button class="btn btn-success" type="submit">Update</button>
-		                    
+
 	                    </div>
 	                </div>
 	            </div>
@@ -264,7 +264,7 @@
     <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 
     <script src="{{ asset('assets/js/costing.js')}}"></script>
-    
+
 	<script type="text/javascript">
 
 		var order_list = [];
@@ -493,18 +493,18 @@
                      }else{
                         $('#mr_supplier_sup_id').append('<option disabled>No Supplier Found!</option>');
                      }
-                     
+
                   }
 
                })
                .fail(function(response) {
                   console.log(response);
                });
-               
+
             }
          }
 
-         // Total price 
+         // Total price
 
 	</script>
 @endpush

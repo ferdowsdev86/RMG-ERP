@@ -218,6 +218,14 @@ $segment5 = request()->segment(5);
                         </a>
                     </li>
                 @endif
+                @if(auth()->user()->canany(['Mother Vessel List']) || $user->hasRole('Super Admin'))
+                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'custom-info' ) active @endif">
+                        <a href="{{ url('commercial/export/custom-info') }}">
+                            <i class="las la-info"></i>
+                            Custom Info
+                        </a>
+                    </li>
+                @endif
                 @if(auth()->user()->canany(['Commercial Bank Submission']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'export' && $segment3 == 'bank_submission' && $segment4 == 'sales_bank_submission' ) active @endif"><a href="{{ url('commercial/export/bank_submission') }}"><i
                             class="las la-folder-plus"></i>Bank Submission</a></li>

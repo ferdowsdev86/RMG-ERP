@@ -289,7 +289,12 @@ class UDController extends Controller
                 ->distinct()
                 ->where('ud_id', $id)
                 ->pluck('btb_master_id');
-            // dd($data['btb_master_id']);
+
+                // dd($data['btb_master_id']);
+            $data['btb_lc_no'] = BTBMaster::select('lc_number')
+            ->whereIn('id', $data['btb_master_id'])
+            ->get();
+            // dd($data['btb_lc_no']);
             $data['ud'] = UdMaster::where('id', $id)->first();
             $data['amend'] = UdAmend::where('ud_master_id', $id)
                 ->get()->keyBy('id');

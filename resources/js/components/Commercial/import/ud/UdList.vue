@@ -240,7 +240,7 @@
           <div class="col-3">
             <div class="form-group has-float-label">
               <v-select
-                v-model="fields.file_no"
+                v-model="file_id"
                 :options="files"
                 label="file_no"
                 :reduce="(file_no) => file_no.id"
@@ -489,12 +489,12 @@
                       </div>
                         <div class="form-group has-float-label">
                           <v-select
-                            v-model="fields.lc"
+                            v-model="fieldsAmend.lc"
                             :options="btbMaster"
                             label="lc_number"
                             :reduce="(lc_number) => lc_number.id"
                             placeholder="Select Lc No"
-                            @input="slectLcNo"
+                            @input="slectLcNoAmend"
                             multiple
                           >
                             
@@ -874,6 +874,7 @@ export default {
             filterFileNo: "",
             search: "",
             btb_master_id: [],
+            lc_id: [],
             file_id: "",
             prev_order_info: [],
             fields: {
@@ -909,7 +910,8 @@ export default {
             ud_amend_qty: 0,
             ud:{},
             isAmend: "",
-            items: []
+            items: [],
+            lc:''
         },
         amendMentData: {},
 
@@ -1031,10 +1033,11 @@ export default {
     },
     slectFileNo() {
 
-        axios.get(`/commercial/import/ud/filter/${this.fields.file_no}`)
+        axios.get(`/commercial/import/ud/filter/${this.file_id}`)
         .then((response) => {
             
-            this.btbMaster = response.data;    
+            this.btbMaster = response.data;
+            this.fields.file_no = this.file_id;    
             console.log(this.btbMaster);                                                                             
                     
         })
@@ -1047,11 +1050,10 @@ export default {
         
     },
     slectLcNo() {
-      //   this.fields.file_no = this.files.filter((file) => {
-      //   return file.id === parseInt(this.fields.file.file_id);
-      // })[0].file_no;
-      this.btb_master_id = this.fields.lc;
-      // console.log(this.file_id);
+      this.btb_master_id = this.fields.lc; 
+    },
+    slectLcNoAmend() {
+      this.btb_master_id = this.fieldsAmend.lc; 
     },
     uniqueItems () {
 
@@ -1122,7 +1124,7 @@ export default {
 
               $("#addUdInfoModal").modal("hide");
             
-            // window.location.href = "/commercial/import/ud";
+            window.location.href = "/commercial/import/ud";
             }
             
             $.notify(response.data.message, response.data.type);
@@ -1144,8 +1146,14 @@ export default {
                 this.fieldsAmend.ud = this.amendMentData.ud;
                 this.fieldsAmend.ud_amend_id =this.amendMentData.amend_0_id.id;
                 this.btb_master_id = response.data.btb_master_id;                                                                                  
-                this.fields.lc = response.data.btb_master_id;                                                                                  
-                this.prev_order_info = response.data.prev_order_info;                                                                                  
+                this.fieldsAmend.lc = response.data.btb_lc_no;                                                                                  
+                this.prev_order_info = response.data.prev_order_info;
+                this.file_id = this.fieldsAmend.ud.cm_file_id;
+                this.fieldsAmend.file_no = this.files.filter((file) => {
+                  return file.id === parseInt(this.fieldsAmend.ud.cm_file_id);
+                })[0].file_no;
+
+                this.slectFileNo();
                     
         })
         .catch((error) => {

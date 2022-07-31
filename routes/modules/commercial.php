@@ -122,6 +122,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	//--EXPORT-Data Entry
 	Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function(){
 		Route::get('export-entry','ExportEntry\ExportEntryController@index');
+		Route::get('custom-info','CustomInfo\CustomInfoController@index');
 
 	});
 

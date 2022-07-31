@@ -14555,6 +14555,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       filterFileNo: "",
       search: "",
       btb_master_id: [],
+      lc_id: [],
       file_id: "",
       prev_order_info: [],
       fields: {
@@ -14586,7 +14587,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         ud_amend_qty: 0,
         ud: {},
         isAmend: "",
-        items: []
+        items: [],
+        lc: ''
       },
       amendMentData: {},
       headers: [{
@@ -14687,8 +14689,9 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     slectFileNo: function slectFileNo() {
       var _this2 = this;
 
-      axios.get("/commercial/import/ud/filter/".concat(this.fields.file_no)).then(function (response) {
+      axios.get("/commercial/import/ud/filter/".concat(this.file_id)).then(function (response) {
         _this2.btbMaster = response.data;
+        _this2.fields.file_no = _this2.file_id;
         console.log(_this2.btbMaster);
       })["catch"](function (error) {
         console.log(error);
@@ -14696,10 +14699,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       });
     },
     slectLcNo: function slectLcNo() {
-      //   this.fields.file_no = this.files.filter((file) => {
-      //   return file.id === parseInt(this.fields.file.file_id);
-      // })[0].file_no;
-      this.btb_master_id = this.fields.lc; // console.log(this.file_id);
+      this.btb_master_id = this.fields.lc;
+    },
+    slectLcNoAmend: function slectLcNoAmend() {
+      this.btb_master_id = this.fieldsAmend.lc;
     },
     uniqueItems: function uniqueItems() {
       var _this3 = this;
@@ -14769,7 +14772,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
             _this4.fieldsAmend.items = [];
             _this4.checkedItems = [];
             _this4.piData = [];
-            $("#addUdInfoModal").modal("hide"); // window.location.href = "/commercial/import/ud";
+            $("#addUdInfoModal").modal("hide");
+            window.location.href = "/commercial/import/ud";
           }
 
           $.notify(response.data.message, response.data.type);
@@ -14789,8 +14793,14 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         _this5.fieldsAmend.ud = _this5.amendMentData.ud;
         _this5.fieldsAmend.ud_amend_id = _this5.amendMentData.amend_0_id.id;
         _this5.btb_master_id = response.data.btb_master_id;
-        _this5.fields.lc = response.data.btb_master_id;
+        _this5.fieldsAmend.lc = response.data.btb_lc_no;
         _this5.prev_order_info = response.data.prev_order_info;
+        _this5.file_id = _this5.fieldsAmend.ud.cm_file_id;
+        _this5.fieldsAmend.file_no = _this5.files.filter(function (file) {
+          return file.id === parseInt(_this5.fieldsAmend.ud.cm_file_id);
+        })[0].file_no;
+
+        _this5.slectFileNo();
       })["catch"](function (error) {
         console.log(error);
         _this5.errors = true;
@@ -57527,11 +57537,11 @@ var render = function render() {
       input: _vm.slectFileNo
     },
     model: {
-      value: _vm.fields.file_no,
+      value: _vm.file_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "file_no", $$v);
+        _vm.file_id = $$v;
       },
-      expression: "fields.file_no"
+      expression: "file_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -57825,14 +57835,14 @@ var render = function render() {
       multiple: ""
     },
     on: {
-      input: _vm.slectLcNo
+      input: _vm.slectLcNoAmend
     },
     model: {
-      value: _vm.fields.lc,
+      value: _vm.fieldsAmend.lc,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "lc", $$v);
+        _vm.$set(_vm.fieldsAmend, "lc", $$v);
       },
-      expression: "fields.lc"
+      expression: "fieldsAmend.lc"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {

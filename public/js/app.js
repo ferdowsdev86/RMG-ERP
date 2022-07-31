@@ -14717,110 +14717,12 @@ __webpack_require__.r(__webpack_exports__);
     },
     addItem: function addItem() {
       this.files = [];
-      this.fields = {
-        id: "",
-        file_id: "",
-        lc_status: "Foreign",
-        bank: "",
-        bank_id: "",
-        lc_number: "",
-        lc_date: "",
-        item_id: [],
-        item: "",
-        mr_supplier_id: "",
-        mr_supplier: "",
-        lc_currency: 'USD',
-        lc_period: "",
-        from_date_id: "",
-        interest_type: 2,
-        lc_type_id: "",
-        supplier_period: "",
-        remarks: "",
-        bbk_reference_no: "",
-        cancel_amount: "",
-        cancel_date: "",
-        close_date: "",
-        btb_child: [{
-          id: '',
-          btb_master_id: '',
-          pi_id: [],
-          amend_no: '',
-          amend_date: '',
-          amend_value: '',
-          amend_reason: '',
-          amount: "",
-          exchange_rate: "",
-          credit_report: "",
-          currency_id: "",
-          marine_cover_no: "",
-          marine_cover_date: "",
-          lca_no: "",
-          last_ship_date: "",
-          expiry_date: ""
-        }],
-        total_amend_amount: "",
-        lc_open_charge: "",
-        stamp_charge: "",
-        credit_report_charge: "",
-        vat_on_credit_report_charge: "",
-        lc_clause_charge: "",
-        dc_amendment_charge: "",
-        minimum_charge: ""
-      };
+      this.fields = {};
       this.dialog = true;
       this.modalType = 'Add';
-      this.modalTitle = "BTB ENTRY";
-
-      if (this.attributes.btb_from_dates.length > 0) {
-        this.fields.from_date_id = this.attributes.btb_from_dates[0].id;
-      }
-
-      if (this.attributes.lc_types.length > 0) {
-        this.fields.lc_type_id = this.attributes.lc_types[0].id;
-      }
-
-      this.amend_index = 0;
+      this.modalTitle = "Export Entry Form";
       this.errors = {};
       this.editIndex = '';
-      this.fields.lc_open_charge = this.attributes.lc_charge.lc_open_charge;
-      this.fields.stamp_charge = this.attributes.lc_charge.stamp_charge;
-      this.fields.credit_report_charge = this.attributes.lc_charge.credit_report_charge;
-      this.fields.vat_on_credit_report_charge = this.attributes.lc_charge.vat_on_credit_report_charge;
-      this.fields.lc_clause_charge = this.attributes.lc_charge.lc_clause_charge;
-      this.fields.dc_amendment_charge = this.attributes.lc_charge.dc_amendment_charge;
-      this.fields.minimum_charge = this.attributes.lc_charge.minimum_charge;
-    },
-    addMoreChild: function addMoreChild() {
-      this.fields.btb_child.push({
-        id: '',
-        btb_master_id: '',
-        pi_id: [],
-        amend_no: '',
-        amend_date: '',
-        amend_value: '',
-        amend_reason: '',
-        amount: "",
-        exchange_rate: "",
-        credit_report: "",
-        currency_id: "",
-        marine_cover_no: "",
-        marine_cover_date: "",
-        lca_no: "",
-        last_ship_date: "",
-        expiry_date: ""
-      });
-    },
-    removeChild: function removeChild(index) {
-      if (this.fields.btb_child.length !== 1) {
-        this.fields.btb_child.splice(index, 1);
-        this.calculateTotalValue();
-      }
-    },
-    setAmendAmount: function setAmendAmount(i) {
-      if (this.fields.btb_child[i].amend_reason) {
-        this.fields.btb_child[i].amount = this.fields.btb_child[i].amend_value;
-        thid.calculateTotalValue();
-      }
     },
     calculateTotalValue: function calculateTotalValue() {
       var sum_value = 0;
@@ -14834,7 +14736,7 @@ __webpack_require__.r(__webpack_exports__);
 
       if (search.length) {
         loading(true);
-        axios.get("/commercial/import/btb/file_list/".concat(search)).then(function (response) {
+        axios.get("/commercial/export/export-entry/file_list/".concat(search)).then(function (response) {
           _this.files = response.data;
         })["catch"](function (error) {
           console.log(error);
@@ -14847,70 +14749,8 @@ __webpack_require__.r(__webpack_exports__);
     getFileData: function getFileData() {
       var _this2 = this;
 
-      this.fields.lc_status = "Foreign";
-      this.fields.bank = "";
-      this.fields.bank_id = "";
-      this.fields.lc_number = "";
-      this.fields.lc_date = "";
-      this.fields.item_id = [];
-      this.fields.item = "";
-      this.fields.mr_supplier_id = "";
-      this.fields.mr_supplier = "";
-      this.fields.lc_currency = 'USD', this.fields.lc_period = "";
-      this.fields.from_date_id = "";
-      this.fields.interest_type = 2, this.fields.lc_type_id = "";
-      this.fields.supplier_period = "";
-      this.fields.remarks = "";
-      this.fields.bbk_reference_no = "";
-      this.fields.cancel_amount = "";
-      this.fields.cancel_date = "";
-      this.fields.close_date = "";
-      this.fields.btb_child = [{
-        id: '',
-        btb_master_id: '',
-        pi_id: [],
-        amend_no: '',
-        amend_date: '',
-        amend_value: '',
-        amend_reason: '',
-        amount: "",
-        exchange_rate: "",
-        credit_report: "",
-        currency_id: "",
-        marine_cover_no: "",
-        marine_cover_date: "",
-        lca_no: "",
-        last_ship_date: "",
-        expiry_date: ""
-      }];
-      this.fields.total_amend_amount = ""; // this.fields.lc_open_charge="";
-      // this.fields.stamp_charge="";
-      // this.fields.credit_report_charge="";
-      // this.fields.vat_on_credit_report_charge="";
-      // this.fields.lc_clause_charge="";
-      // this.fields.dc_amendment_charge="";
-      // this.fields.minimum_charge="";
-
-      if (this.attributes.btb_from_dates.length > 0) {
-        this.fields.from_date_id = this.attributes.btb_from_dates[0].id;
-      }
-
-      if (this.attributes.lc_types.length > 0) {
-        this.fields.lc_type_id = this.attributes.lc_types[0].id;
-      }
-
-      this.items = [];
-      this.suppliers = [];
-      this.pi_list = [];
-      this.amend_index = 0;
-      axios.get("/commercial/import/btb/file_information/".concat(this.fields.file_id)).then(function (response) {
-        if (response.data.bank_id) {
-          _this2.selectdFileData = response.data;
-          _this2.fields.bank_id = response.data.bank_id;
-          _this2.fields.bank = response.data.bank_name;
-          _this2.suppliers = response.data.supplier_list;
-          _this2.supplier_dialog = true;
-        } else {
+      axios.get("/commercial/export/export-entry/file_information/".concat(this.fields.file_id)).then(function (response) {
+        if (response.data.bank_id) {} else {
           $.notify('No Data Found', 'error');
         }
       })["catch"](function (error) {
@@ -14918,42 +14758,6 @@ __webpack_require__.r(__webpack_exports__);
         _this2.errors = true;
       });
     },
-    // getItemData(){
-    //     this.suppliers = this.items.filter((item) => {
-    //         return parseInt(item.item_id) == parseInt(this.fields.item)
-    //     })[0].supplier_list;
-    // },
-    // setSupllierData()
-    // {
-    //     let supplier = this.suppliers.filter((supplier) => {
-    //         return parseInt(supplier.supplier_id) == parseInt(this.fields.mr_supplier_id)
-    //     })[0];
-    //     this.fields.lc_number = supplier.lc_no;
-    //     this.fields.lc_date = supplier.lc_date;
-    //     this.fields.lc_period  = supplier.tenor_day;
-    //     this.pi_list = supplier.pi_list;
-    // },
-    // showPIList(index)
-    // {
-    //     if(this.fields.mr_supplier_id)
-    //     {
-    //         if(this.fields.btb_child[index].amend_value == '')
-    //         {
-    //             this.pi_dialog = true;
-    //             this.amend_index = index;
-    //         }
-    //     }else{
-    //         $.notify('Please select supplier','error');
-    //     }
-    // },
-    // selectPI(pi,index)
-    // {
-    //     this.fields.btb_child[this.amend_index].pi_id = pi.pi_id;
-    //     this.fields.btb_child[this.amend_index].amend_value = pi.pi_value;
-    //     this.fields.btb_child[this.amend_index].last_ship_date = pi.pi_date;
-    //     this.fields.btb_child[this.amend_index].expiry_date = pi.pi_expiry_date;
-    //     this.pi_dialog = false;
-    // },
     selectSupplier: function selectSupplier(supplier) {
       this.fields.mr_supplier_id = supplier.supplier_id;
       this.fields.mr_supplier = supplier.supplier_name;

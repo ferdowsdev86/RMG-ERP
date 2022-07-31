@@ -20,4 +20,24 @@ class ExportEntryController extends Controller
         ->get();
         return view('commercial.export.export_data.index', compact('data'));
     }
+
+    public function file_list(string $search_text)
+    {
+        $files = DB::table('cm_sales_contract as sc')
+        ->join('cm_file as f','sc.file_no_id','=','f.id')
+        ->where('f.file_no',"LIKE","%{$search_text}%")
+        ->where('f.status',1)
+        ->select('f.id','f.file_no')
+        ->orderBy('f.file_no')
+        ->distinct()
+        ->get();
+
+      
+        return response()->json($files);
+    }
+
+    public function file_information(int $file_id)
+    {
+
+    }
 }

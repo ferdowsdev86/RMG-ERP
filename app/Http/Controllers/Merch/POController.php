@@ -174,12 +174,12 @@ class POController extends Controller
                     </center>
                     </a>";
                 }
-                if($totalPoQty == $data->order_qty && $data->sent_commercial == 2)
-                {
-                    $action_buttons .= "<a onClick='sendToCommercial($data->po_id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
-											<center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
-											</a>";
-                }
+                // if($totalPoQty == $data->order_qty && $data->sent_commercial == 2)
+                // {
+                //     $action_buttons .= "<a onClick='sendToCommercial($data->po_id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
+				// 							<center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
+				// 							</a>";
+                // }
                 $action_buttons .= "</div>
                 </div>
                 </center>";
@@ -697,45 +697,45 @@ class POController extends Controller
         }
     }
 
-    public function transfer_to_commercial($id)
-    {
-        $data['type']= 'error';
-        DB::beginTransaction();
-        try {
-            $purchase_order = PurchaseOrder::with('order')->findOrFail($id);
-            if($purchase_order)
-            {
+    // public function transfer_to_commercial($id)
+    // {
+    //     $data['type']= 'error';
+    //     DB::beginTransaction();
+    //     try {
+    //         $purchase_order = PurchaseOrder::with('order')->findOrFail($id);
+    //         if($purchase_order)
+    //         {
                 
-                $purchase_order->update([
-                    'sent_commercial' => 1,
-                    'sent_date'       => date('Y-m-d'),
-                    'sent_by'         => auth()->user()->id
-                ]);
-                if($purchase_order->sent_commercial == 1)
-                {
-                    $data['btn_link'] = url('commercial/export/shipment_schedule');
-                    $data['subject'] = "PO No. $purchase_order->po_no Added In Shipment Schedule List";
-                    $data['body'] = 'This is to inform you that a new PO No. <b>'.$purchase_order->po_no.'</b> of Order No. <b>'.$purchase_order->order->order_code.'</b> added in shipment schedule list.';
-                    $users = User::permission('PO Shipment Notification')->get();
-                    if(!$users->isEmpty())
-                    {
-                        foreach ($users as $user) {
-                            $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
-                        }
-                    }
-                    $data['type']= 'success';
-                    $data['message'] = 'Sent Commercial Successfully';
-                }else{
-                    $data['message'] = 'Failed To Sent';
-                }
-            }else{
-                $data['message'] = 'No Data Found';
-            }
-            DB::commit();
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            $data['message'] = $th->getMessage();
-        }
-        return response()->json($data);
-    }
+    //             $purchase_order->update([
+    //                 'sent_commercial' => 1,
+    //                 'sent_date'       => date('Y-m-d'),
+    //                 'sent_by'         => auth()->user()->id
+    //             ]);
+    //             if($purchase_order->sent_commercial == 1)
+    //             {
+    //                 $data['btn_link'] = url('commercial/export/shipment_schedule');
+    //                 $data['subject'] = "PO No. $purchase_order->po_no Added In Shipment Schedule List";
+    //                 $data['body'] = 'This is to inform you that a new PO No. <b>'.$purchase_order->po_no.'</b> of Order No. <b>'.$purchase_order->order->order_code.'</b> added in shipment schedule list.';
+    //                 $users = User::permission('PO Shipment Notification')->get();
+    //                 if(!$users->isEmpty())
+    //                 {
+    //                     foreach ($users as $user) {
+    //                         $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+    //                     }
+    //                 }
+    //                 $data['type']= 'success';
+    //                 $data['message'] = 'Sent Commercial Successfully';
+    //             }else{
+    //                 $data['message'] = 'Failed To Sent';
+    //             }
+    //         }else{
+    //             $data['message'] = 'No Data Found';
+    //         }
+    //         DB::commit();
+    //     } catch (\Throwable $th) {
+    //         DB::rollBack();
+    //         $data['message'] = $th->getMessage();
+    //     }
+    //     return response()->json($data);
+    // }
 }

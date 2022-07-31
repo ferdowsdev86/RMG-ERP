@@ -1927,7 +1927,7 @@
                                         >
                                             {{ reportName }} Report
                                         </h4>
-                                        <h5
+                                        <!-- <h5
                                             v-if="
                                                 fields.report_type ===
                                                 'order_details'
@@ -1936,19 +1936,43 @@
                                         >
                                             Total Order
                                             <b>: {{ getData.total_order }}</b>
-                                        </h5>
+                                        </h5> -->
                                     </div>
                                     <div
                                         class="col-sm-3"
                                         style="width: 25%; float: left"
-                                    ></div>
+                                    >
+                                    
                                     <div
-                                        class="col-md-12"
+                                        class="col-sm-12 mb-3  hidden-print"
                                         v-if="
                                             fields.report_type ===
-                                            'shipment_schedule'
+                                                'style_details' ||
+                                            fields.report_type ===
+                                                'production_status' ||
+                                            fields.report_type ===
+                                                'order_details' ||
+                                            fields.report_type ===
+                                                'shipment_schedule'
                                         "
                                     >
+                                        <div class="icon-input hidden-print">
+                                            <input
+                                                class="form-control float-right hidden-print"
+                                                style="width: 250px"
+                                                type="text"
+                                                v-model="searchValue"
+                                                @input="
+                                                    setSearchBoxTextToUrlParam
+                                                "
+                                            />
+                                            <i class="fa fa-search hidden-print"></i>
+                                        </div>
+
+                                        <!-- <input type="text" v-model="searchValue" @input="setSearchBoxTextToUrlParam" class="form-control float-right" style="width:250px;" /> -->
+                                    </div>
+                                    </div>
+                                    <div class="col-md-12" v-if="fields.report_type === 'shipment_schedule'">
                                         <div class="row">
                                             <div class="col-md-4 text-left">
                                                 <b>Unit: </b>
@@ -2025,34 +2049,31 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div
-                                        class="col-sm-12 mb-3"
-                                        v-if="
-                                            fields.report_type ===
-                                                'style_details' ||
-                                            fields.report_type ===
-                                                'production_status' ||
-                                            fields.report_type ===
-                                                'order_details' ||
-                                            fields.report_type ===
-                                                'shipment_schedule'
-                                        "
-                                    >
-                                        <div class="icon-input">
-                                            <input
-                                                class="form-control float-right"
-                                                style="width: 250px"
-                                                type="text"
-                                                v-model="searchValue"
-                                                @input="
-                                                    setSearchBoxTextToUrlParam
-                                                "
-                                            />
-                                            <i class="fa fa-search"></i>
-                                        </div>
+                                    <div class="col-md-12" v-if="fields.report_type === 'order_details' || fields.report_type === 'shipment_schedule' || fields.report_type === 'style_details'">
 
-                                        <!-- <input type="text" v-model="searchValue" @input="setSearchBoxTextToUrlParam" class="form-control float-right" style="width:250px;" /> -->
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td style="text-align: left;" v-if="fields.report_type ==='order_details'">
+                                                <b>Total Order Qty:</b>{{ getData.total_order }}
+                                                </td>
+                                                <td style="text-align: left;" v-if="fields.report_type ==='shipment_schedule'">
+                                                <b>Total PO Qty:</b>{{ getData.total_po_qty }}
+                                                </td>
+                                                <td :style="fields.report_type === 'style_details' ? 'text-align: left;' : 'text-align: center;'">
+                                                <b>Total CM:</b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(4) :'0' }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                <b>Total Wash:</b>{{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(4) : '0' }}
+                                                </td>
+                                                <td style="text-align: right;">
+                                                <b>Total Fob:</b>{{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(4) : '0' }}
+                                                </td>
+
+                                            </tr>
+                                        </table>
                                     </div>
+                                    
+                                    
                                 </div>
                             </div>
 
@@ -3135,6 +3156,7 @@ export default {
     .empty-cell {
         border: none;
     }
+    .hidden-print{display: none !important;}
 }
 .text-block {
     white-space: nowrap;

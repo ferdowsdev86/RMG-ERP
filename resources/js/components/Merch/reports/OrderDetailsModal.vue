@@ -113,18 +113,28 @@
                       <div class="col-md-12">
                         <table class="table table-borderless">
                           <tr>
-                            <td style="text-align: left">
+                            <td style="text-align: left;">
                               <b>Unit:</b>{{ getData.unit }}
                             </td>
-                            <td style="text-align: center">
+                            <td style="text-align: center;">
+                              <b>Total CM:</b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(4) :'0' }}
+                            </td>
+                            <td style="text-align: center;">
+                              <b>Total Wash:</b>{{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(4) : '0' }}
+                            </td>
+                            <td style="text-align: center;">
+                              <b>Total Fob:</b>{{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(4) : '0' }}
+                            </td>
+                            <td style="text-align: center;">
                               <b>Month:</b>{{ getData.month }}
                             </td>
-                            <td style="text-align: right">
+                            <td style="text-align: right;">
                               <b>Year:</b>{{ getData.year }}
                             </td>
                           </tr>
                         </table>
                       </div>
+
 
                       <div class="col-md-12">
                         <table class="table table-bordered">

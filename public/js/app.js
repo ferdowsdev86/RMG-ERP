@@ -31940,7 +31940,7 @@ var render = function render() {
   }, [_c("h4", {
     staticClass: "modal-title text-white"
   }, [_vm._v("File Generate")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-danger btn-sm",
+    staticClass: "btn btn-danger btn-sm text-white",
     attrs: {
       "data-toggle": "tooltip",
       "data-dismiss": "modal",
@@ -32079,7 +32079,7 @@ var render = function render() {
   }, [_c("h4", {
     staticClass: "modal-title text-white"
   }, [_vm._v("Edit File")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-danger btn-sm",
+    staticClass: "btn btn-danger btn-sm text-white",
     attrs: {
       "data-toggle": "tooltip",
       "data-dismiss": "modal",
@@ -61184,9 +61184,7 @@ var render = function render() {
     attrs: {
       "for": "bank_name"
     }
-  }, [_vm._v("Bank Name")]), _vm._v(" "), _vm.errors.bank_name ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bank_name[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Bank Name")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-4 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -61221,9 +61219,7 @@ var render = function render() {
     attrs: {
       "for": "short_code"
     }
-  }, [_vm._v("Short Code")]), _vm._v(" "), _vm.errors.short_code ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.short_code[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Short Code")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -61261,9 +61257,7 @@ var render = function render() {
     attrs: {
       "for": "type"
     }
-  }, [_vm._v("Type")]), _vm._v(" "), _vm.errors.type ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.type[0]))]) : _vm._e()], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-12"
@@ -61308,9 +61302,7 @@ var render = function render() {
       attrs: {
         "for": "branch_name"
       }
-    }, [_vm._v("Branch Name")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".branch_name")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["branch_informtion.".concat(i, ".branch_name")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    }, [_vm._v("Branch Name")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-4 p-1"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
@@ -61345,9 +61337,7 @@ var render = function render() {
       attrs: {
         "for": "branch_code"
       }
-    }, [_vm._v("Branch Code")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".branch_code")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["branch_informtion.".concat(i, ".branch_code")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    }, [_vm._v("Branch Code")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-4 p-1"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
@@ -61382,9 +61372,7 @@ var render = function render() {
       attrs: {
         "for": "routing_no"
       }
-    }, [_vm._v("Routing No")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".routing_no")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["branch_informtion.".concat(i, ".routing_no")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    }, [_vm._v("Routing No")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-4 p-1"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
@@ -61419,9 +61407,7 @@ var render = function render() {
       attrs: {
         "for": "swift_code"
       }
-    }, [_vm._v("Swift Code")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".swift_code")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["branch_informtion.".concat(i, ".swift_code")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    }, [_vm._v("Swift Code")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-3 p-1"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
@@ -61456,9 +61442,7 @@ var render = function render() {
       attrs: {
         "for": "address"
       }
-    }, [_vm._v("Address")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".address")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["branch_informtion.".concat(i, ".address")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    }, [_vm._v("Address")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-md-1"
     }, [i !== 0 && _vm.permission ? _c("button", {
       staticClass: "btn btn-xs btn-danger text-white",

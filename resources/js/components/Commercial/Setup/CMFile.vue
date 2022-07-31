@@ -182,7 +182,7 @@
                     data-placement="top"
                     title=""
                     data-original-title="Back"
-                    class="btn btn-danger btn-sm"
+                    class="btn btn-danger btn-sm text-white"
                     @click="dialog = false"
                     ><i class="fa fa-window-close"></i
                     ></a>
@@ -233,7 +233,7 @@
                     data-placement="top"
                     title=""
                     data-original-title="Back"
-                    class="btn btn-danger btn-sm"
+                    class="btn btn-danger btn-sm text-white"
                     @click="dialogEdit = false"
                     ><i class="fa fa-window-close"></i
                     ></a>
@@ -449,8 +449,7 @@ export default {
                console.log(response.data);
 
                if(response.data.file_no==null){
-              
-
+                
                 if(data==1){
         this.fields.file_no="GB000";
        }

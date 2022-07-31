@@ -57,7 +57,6 @@ class BuyerNotifyPartyController extends Controller
 
         DB::beginTransaction();
         try {
-
             $mrBuyerNotifyParty = MrBuyerNotifyParty::create(collect($request->all())->merge([
                 'created_at' => date('Y-m-d H:i:s'),
                 'created_by'=>auth()->user()->id

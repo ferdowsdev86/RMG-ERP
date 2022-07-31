@@ -47,9 +47,8 @@ class CMFileController extends Controller
         $data['status'] = false;
 
         $validator = Validator::make($request->all(), [
-            "file_no" => "required",
+            "file_no" => "required|unique:cm_file,file_no",
             "hr_unit" => "required",
-           
         ]);
 
         if ($validator->fails()) {
@@ -58,14 +57,7 @@ class CMFileController extends Controller
             }
             return $data;
         }
-
         DB::beginTransaction();
-
-        $check = CMFile::checkUniqueFile($input);
-        if ($check == true) {
-            $data["message"] = "File Already Exists";
-            return $data;
-        }
         try {
 
             $file = CMFile::create(collect($request->all())->except([])->all());
@@ -114,6 +106,23 @@ class CMFileController extends Controller
     {
        
         $data['status'] = false;
+        $validator = Validator::make($request->all(), [
+            "hr_unit" => "required",
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
+        else{
+            if(DB::table('cm_file')->where([['file_no',$request->file_no],['id','<>',$request->id]])->exists())
+            {
+                $data["message"] = "The file is already used!";
+                return $data;
+            }
+        }
         DB::beginTransaction();
         try {
         $bank = CMFile::find($id);

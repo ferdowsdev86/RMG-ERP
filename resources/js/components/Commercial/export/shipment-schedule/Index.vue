@@ -31,99 +31,6 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
-                                    <template v-slot:header.file_no="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                            <template v-slot:activator="{ on, attrs }">
-                                                <v-btn icon v-bind="attrs" v-on="on">
-                                                    <v-icon small :color=" filteFileNoInput ? '#089bab' : ''">
-                                                        mdi-filter
-                                                    </v-icon>
-                                                </v-btn>
-                                            </template>
-                                            <div style=" background-color: white;width: 280px;">
-                                                <v-text-field
-                                                    v-model="filteFileNoInput"
-                                                    autofocus
-                                                    class="pa-4"
-                                                    type="text"
-                                                    label="Enter the search term"
-                                                ></v-text-field>
-                                                <v-btn
-                                                    @click="
-                                                        filteFileNoInput = ''
-                                                    "
-                                                    small
-                                                    text
-                                                    color="primary"
-                                                    class="ml-2 mb-2"
-                                                    >Clean</v-btn
-                                                >
-                                            </div>
-                                        </v-menu>
-                                    </template>
-                                    <template v-slot:header.lc_number="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                            <template v-slot:activator="{ on, attrs }">
-                                                <v-btn icon v-bind="attrs" v-on="on">
-                                                    <v-icon small :color=" filterLCNumberInput ? '#089bab' : ''">
-                                                        mdi-filter
-                                                    </v-icon>
-                                                </v-btn>
-                                            </template>
-                                            <div style=" background-color: white;width: 280px;">
-                                                <v-text-field
-                                                    v-model="filterLCNumberInput"
-                                                    autofocus
-                                                    class="pa-4"
-                                                    type="text"
-                                                    label="Enter the search term"
-                                                ></v-text-field>
-                                                <v-btn
-                                                    @click="
-                                                        filterLCNumberInput = ''
-                                                    "
-                                                    small
-                                                    text
-                                                    color="primary"
-                                                    class="ml-2 mb-2"
-                                                    >Clean</v-btn
-                                                >
-                                            </div>
-                                        </v-menu>
-                                    </template>
-                                    <template v-slot:header.sup_code="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                            <template v-slot:activator="{ on, attrs }">
-                                                <v-btn icon v-bind="attrs" v-on="on">
-                                                    <v-icon small :color=" filterSupplierCodeInput ? '#089bab' : ''">
-                                                        mdi-filter
-                                                    </v-icon>
-                                                </v-btn>
-                                            </template>
-                                            <div style=" background-color: white;width: 280px;">
-                                                <v-text-field
-                                                    v-model="filterSupplierCodeInput"
-                                                    autofocus
-                                                    class="pa-4"
-                                                    type="text"
-                                                    label="Enter the search term"
-                                                ></v-text-field>
-                                                <v-btn
-                                                    @click="
-                                                        filterSupplierCodeInput = ''
-                                                    "
-                                                    small
-                                                    text
-                                                    color="primary"
-                                                    class="ml-2 mb-2"
-                                                    >Clean</v-btn
-                                                >
-                                            </div>
-                                        </v-menu>
-                                    </template>
 
                                     <template v-slot:item.actions="{ item }">
                                         <button 
@@ -131,7 +38,7 @@
                                             class="btn btn-xs btn-warning text-white"
                                             data-toggle="tooltip"
                                             data-placement="top"
-                                            title="Consignment Edit"
+                                            title="View Shipment Schedule Report"
                                             @click="viewData(item)"
                                             ><i
                                                 class="ace-icon fa fa-eye bigger-120"
@@ -153,18 +60,24 @@
                 </v-main>
             </v-app>
         </div>
+
+        <ViewModal v-if="viewModal" :sent_date="sentDate" :sent_by="sentBy" @hideModal="viewModal = false"  />
     </div>
 </template>
 
 <script>
+import ViewModal from './ViewModal';
 export default {
     name: "ShipmentScheduleList",
+    components: {
+        ViewModal
+    },
     data() {
         return {
             filterUnitInput: "",
             filtNoInput: "",
             filterSupplierCodeInput: "",
-
+            viewModal:false,
             search: "",
             headers: [
                 {
@@ -177,106 +90,26 @@ export default {
                     class: "custom-header",
                 },
                 {
-                    text: "Unit",
-                    value: "unit",
+                    text: "Date",
+                    value: "sent_date",
                     align: "center",
                     // width: "20%",
                     filterable: true,
                     divider: true,
                 },
                 {
-                    text: "Order No.",
-                    value: "order_no",
+                    text: "Send By",
+                    value: "name",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Sender Email",
+                    value: "email",
                     align: "left",
                     // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Buyer",
-                    value: "buyer",
-                    align: "right",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Buyer Style",
-                    value: "buyer_style",
-                    align: "center",
-                    // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Brand",
-                    value: "brand",
-                    align: "center",
-                    // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "PO No.",
-                    value: "po_no",
-                    align: "center",
-                    // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Country",
-                    value: "country",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "PO Qty",
-                    value: "po_qty",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Color",
-                    value: "color_name",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Color Qty",
-                    value: "color_qty",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Final Inspection Date",
-                    value: "final_inspection_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "TOD",
-                    value: "tod",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "PO Ex. Fty",
-                    value: "po_ex_fty",
-                    align: "center",
-                    // width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -291,6 +124,8 @@ export default {
                 },
             ],
             tableData: [],
+            sentDate:"",
+            sentBy:""
         };
     },
 
@@ -341,7 +176,9 @@ export default {
         },
         viewData(item)
         {
-
+            this.sentDate = item.sent_date;
+            this.sentBy = item.sent_by;
+            this.viewModal = true;
         }
 
     },

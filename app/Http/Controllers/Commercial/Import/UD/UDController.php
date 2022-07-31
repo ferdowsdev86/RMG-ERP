@@ -25,7 +25,7 @@ class UDController extends Controller
         // $cashIncentiveCountry = UdMaster::with(['country'])->orderBy('id', 'desc')->get();
         $data['ud_master'] = UdMaster::with(['file', 'btb'])->orderBy('id', 'desc')->get();
         $data['file_no'] = CmFile::get();
-        $data['btb_master'] = BTBMaster::get();
+        // $data['btb_master'] = BTBMaster::get();
         return view('commercial.import.ud.list', compact('data'));
     }
 
@@ -69,7 +69,7 @@ class UDController extends Controller
             $ud->ud_no = $request->ud_no;
             $ud->ud_date = $request->ud_date;
             $ud->remarks = $request->remarks;
-            // $ud->cm_file_id = $request->file['file_id'];
+            $ud->cm_file_id = $request->file_no;
             // $ud->btb_master_id = $request->file['id'];
             $ud->garment_qty = $request->garment_qty;
             $ud->created_by = auth()->user()->id;
@@ -165,6 +165,20 @@ class UDController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function filterLc($file_id)
+    {
+        
+        $data['type'] = 'error';
+        try {
+            $data = BTBMaster::where('file_id',$file_id)
+                ->get();
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     public function amendmentView($id)

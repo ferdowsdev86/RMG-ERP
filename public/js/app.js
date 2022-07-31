@@ -13762,8 +13762,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
   mounted: function mounted() {// console.log('hi');
   },
   created: function created() {
-    this.tableData = this.data.ud_master;
-    this.btbMaster = this.data.btb_master;
+    this.tableData = this.data.ud_master; // this.btbMaster = this.data.btb_master;
+
     this.files = this.data.file_no; // console.log(this.tableData);
   },
   computed: {
@@ -13818,20 +13818,31 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     slectFileNo: function slectFileNo() {
+      var _this2 = this;
+
+      axios.get("/commercial/import/ud/filter/".concat(this.fields.file_no)).then(function (response) {
+        _this2.btbMaster = response.data;
+        console.log(_this2.btbMaster);
+      })["catch"](function (error) {
+        console.log(error);
+        _this2.errors = true;
+      });
+    },
+    slectLcNo: function slectLcNo() {
       //   this.fields.file_no = this.files.filter((file) => {
       //   return file.id === parseInt(this.fields.file.file_id);
       // })[0].file_no;
       this.file_id = this.fields.lc; // console.log(this.file_id);
     },
     uniqueItems: function uniqueItems() {
-      var _this2 = this;
+      var _this3 = this;
 
       var checkque_items = _toConsumableArray(new Set(this.checkedItems.map(function (x) {
         return x.order_id;
       })));
 
       var checkque_items = checkque_items.map(function (order_id) {
-        return _this2.checkedItems.find(function (x) {
+        return _this3.checkedItems.find(function (x) {
           return x.order_id === order_id;
         });
       });
@@ -13877,21 +13888,21 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       console.log(totalGermentQty);
     },
     saveUd: function saveUd() {
-      var _this3 = this;
+      var _this4 = this;
 
       try {
         axios.post("/commercial/import/ud", this.fields).then(function (response) {
           //    console.log(response.data);
           if (response.data.type === "success") {
-            _this3.fields = {
+            _this4.fields = {
               file_id: "",
               ud_no: "",
               ud_amend_no: ""
             };
-            _this3.fields.items = [];
-            _this3.fieldsAmend.items = [];
-            _this3.checkedItems = [];
-            _this3.piData = [];
+            _this4.fields.items = [];
+            _this4.fieldsAmend.items = [];
+            _this4.checkedItems = [];
+            _this4.piData = [];
           }
 
           $("#addUdInfoModal").modal("hide");
@@ -13904,33 +13915,33 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     amendUd: function amendUd(id) {
-      var _this4 = this;
+      var _this5 = this;
 
       $("#amendUdInfoModal").modal("show");
       axios.get("/commercial/import/ud/amendment/".concat(id)).then(function (response) {
         // console.log(response.data);
-        _this4.amendMentData = response.data;
-        _this4.fieldsAmend.ud = _this4.amendMentData.ud;
-        _this4.fieldsAmend.ud_amend_id = _this4.amendMentData.amend_0_id.id;
-        _this4.file_id = response.data.btb_master_id;
-        _this4.fields.lc = response.data.btb_master_id;
-        _this4.prev_order_info = response.data.prev_order_info;
+        _this5.amendMentData = response.data;
+        _this5.fieldsAmend.ud = _this5.amendMentData.ud;
+        _this5.fieldsAmend.ud_amend_id = _this5.amendMentData.amend_0_id.id;
+        _this5.file_id = response.data.btb_master_id;
+        _this5.fields.lc = response.data.btb_master_id;
+        _this5.prev_order_info = response.data.prev_order_info;
       })["catch"](function (error) {
         console.log(error);
-        _this4.errors = true;
+        _this5.errors = true;
       });
     },
     saveAmend: function saveAmend() {
-      var _this5 = this;
+      var _this6 = this;
 
       if (this.fields.items.length > 0) {
         try {
           axios.post("/commercial/import/ud/amendment", this.fieldsAmend).then(function (response) {
             if (response.data.type === "success") {
-              _this5.fields.items = [];
-              _this5.fieldsAmend.items = [];
-              _this5.checkedItems = [];
-              _this5.amendMentData = response.data.updated_data;
+              _this6.fields.items = [];
+              _this6.fieldsAmend.items = [];
+              _this6.checkedItems = [];
+              _this6.amendMentData = response.data.updated_data;
             }
 
             $.notify(response.data.message, response.data.type);
@@ -53269,6 +53280,31 @@ var render = function render() {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
+      options: _vm.files,
+      label: "file_no",
+      reduce: function reduce(file_no) {
+        return file_no.id;
+      },
+      placeholder: "Select File No"
+    },
+    on: {
+      input: _vm.slectFileNo
+    },
+    model: {
+      value: _vm.fields.file_no,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "file_no", $$v);
+      },
+      expression: "fields.file_no"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "file_no"
+    }
+  }, [_vm._v(" File")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
       options: _vm.btbMaster,
       label: "lc_number",
       reduce: function reduce(lc_number) {
@@ -53278,7 +53314,7 @@ var render = function render() {
       multiple: ""
     },
     on: {
-      input: _vm.slectFileNo
+      input: _vm.slectLcNo
     },
     model: {
       value: _vm.fields.lc,

@@ -240,12 +240,26 @@
           <div class="col-3">
             <div class="form-group has-float-label">
               <v-select
+                v-model="fields.file_no"
+                :options="files"
+                label="file_no"
+                :reduce="(file_no) => file_no.id"
+                placeholder="Select File No"
+                @input="slectFileNo"
+               
+              >
+                
+              </v-select>
+              <label for="file_no"> File</label>
+            </div>
+            <div class="form-group has-float-label">
+              <v-select
                 v-model="fields.lc"
                 :options="btbMaster"
                 label="lc_number"
                 :reduce="(lc_number) => lc_number.id"
                 placeholder="Select Lc No"
-                @input="slectFileNo"
+                @input="slectLcNo"
                 multiple
               >
                 
@@ -582,7 +596,7 @@
                     </div>
                     </div>
 
-                    <br />
+                    <br/>
                     <div class="row">
                     <div class="col form-horizontal">
                         <div class="p-3">
@@ -926,7 +940,7 @@ export default {
     },
     created() {
         this.tableData = this.data.ud_master;
-        this.btbMaster = this.data.btb_master;
+        // this.btbMaster = this.data.btb_master;
         this.files = this.data.file_no;
         // console.log(this.tableData);
     },
@@ -988,6 +1002,23 @@ export default {
       }
     },
     slectFileNo() {
+
+        axios.get(`/commercial/import/ud/filter/${this.fields.file_no}`)
+        .then((response) => {
+            
+            this.btbMaster = response.data;    
+            console.log(this.btbMaster);                                                                             
+                    
+        })
+        .catch((error) => {
+          console.log(error);
+          this.errors = true;
+        });
+            
+            
+        
+    },
+    slectLcNo() {
       //   this.fields.file_no = this.files.filter((file) => {
       //   return file.id === parseInt(this.fields.file.file_id);
       // })[0].file_no;

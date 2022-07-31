@@ -128,6 +128,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::resource('/', 'UDController');
 		// Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
 		Route::post('get_pi_info', 'UDController@piInfo');
+		Route::get('filter/{id}','UDController@filterLc');
 		Route::get('amendment/{id}','UDController@amendmentForm');
 		Route::get('amendment/amendment_view/{id}','UDController@amendmentView');
 		Route::post('amendment','UDController@amendmentStore');

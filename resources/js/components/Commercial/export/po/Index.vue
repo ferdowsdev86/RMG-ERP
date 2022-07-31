@@ -257,7 +257,7 @@
                                     <template v-if="tableData.length">
                                         <tr v-for="(item,i) in tableData" :key="i">
                                             <td>
-                                                <a :href="item.file_exists ? '/commercial/import/po-download/' + item.po_id : '#'"
+                                                <a :href="item.file_exists ? '/commercial/export/po-download/' + item.po_id : '#'"
                                                 type="button" target="_blank" class="btn btn-xs text-white article-update"
                                                 :class=" item.file_exists ? 'btn-success' : 'btn-secondary'"><i
                                                     class="ace-icon fa fa-download bigger-120" title="Download File"></i></a>
@@ -377,7 +377,7 @@ export default {
         filter() {
             this.loader = true;
             this.tableData = [];
-            axios.post('/commercial/import/po-list/data',this.search_params)
+            axios.post('/commercial/export/po-list/data',this.search_params)
             .then(response => { 
                 if(response.data.type === 'success')
                 {

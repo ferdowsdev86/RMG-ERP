@@ -1,5 +1,5 @@
 <?php
-namespace App\Http\Controllers\Commercial\Import\PO;
+namespace App\Http\Controllers\Commercial\Export\PO;
 
 use DB;
 use ZipArchive;
@@ -22,7 +22,7 @@ class POController extends Controller
                                     ->select('order_id','order_code')
                                     ->get();
         $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
-        return view('commercial.import.po.index', compact('data'));
+        return view('commercial.export.po.index', compact('data'));
     }
 
     public function report_data(Request $request)

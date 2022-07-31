@@ -3,7 +3,7 @@
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addBTB"><i class="las la-plus-circle"></i> Add New</button>
+                    <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -14,7 +14,7 @@
 
                             <div class="panel-heading">
                             <v-card-title class="custom-header">
-                                BTB Entry List
+                                Export Entry List
                                 <v-spacer></v-spacer>
                                 <v-text-field
                                 class="search-modify"
@@ -42,13 +42,10 @@
                                             </a>
                                             <div class="dropdown-menu">
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="editBTB(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
+                                                    @click="editItem(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                 </a>
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="viewBTB(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
-                                                </a>
-                                                <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="deleteBTB(item, tableData.indexOf(item))"><i class="fa fa-trash text-danger"></i> <span class="text-black">Delete</span>
+                                                    @click="viewItem(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -435,70 +432,8 @@
             </div>
         </div>
 
-        <!-- <div id="splTrack-modal" v-if="pi_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header bg-primary">
-                        <h4 class="modal-title text-white">PI List</h4>
-                        <a data-toggle="tooltip"
-                            data-dismiss="modal"
-                            data-placement="top"
-                            title=""
-                            data-original-title="Back"
-                            class="btn btn-danger btn-sm"
-                            @click="pi_dialog = false"><i class="fa fa-window-close"></i></a>
-                    </div>
-                    <div class="modal-body" style="padding: 0px 15px;">
-                        <div class="container">
-                            <template  v-if="fields.mr_supplier_id">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center">SL</th>
-                                            <th class="text-center">PI No.</th>
-                                            <th class="text-center">PI Value</th>
-                                            <th class="text-center">PI Qty</th>
-                                            <th class="text-center">PI Date</th>
-                                            <th class="text-center">PI Expiry Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-if="pi_list.length === 0">
-                                            <tr colspan="6" class="text-center text-danger">No PI Data Found</tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr v-for="(pi,index) in pi_list" :key="index">
-                                                <td class="text-center cursor-pointer" @click="selectPI(pi,index)">{{ index+1 }}</td>
-                                                <td class="text-center cursor-pointer" @click="selectPI(pi,index)">{{ pi.pi_no }}</td>
-                                                <td class="text-center cursor-pointer" @click="selectPI(pi,index)">{{ pi.pi_value }}</td>
-                                                <td class="text-center cursor-pointer" @click="selectPI(pi,index)">{{ pi.pi_qty }}</td>
-                                                <td class="text-center cursor-pointer" @click="selectPI(pi,index)">{{ pi.pi_date }}</td>
-                                                <td class="text-center cursor-pointer" @click="selectPI(pi,index)">{{ pi.pi_expiry_date }}</td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div> -->
 
-        <!-- delete modal -->
-        <v-dialog v-model="dialogDelete" max-width="500px">
-            <v-card>
-                <v-card-title class="font-weight-bold text-center"><h6 class="delete_title">Are you sure you want to delete <br> {{ fields.lc_number }}?</h6></v-card-title>
-                <v-card-actions>
-                <v-spacer></v-spacer>
-                <button text @click="dialogDelete = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
-                <button text @click="deleteConfirm" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
-                <v-spacer></v-spacer>
-                </v-card-actions>
-            </v-card>
-        </v-dialog>
-        <!-- delete modal -->
-     </div><!-- /.page-content -->
+    </div><!-- /.page-content -->
 </template>
 
 <script>
@@ -507,10 +442,6 @@ export default {
     data() {
         return {
             filterLCNumberInput: "",
-            dialogDelete: false,
-            dialog: false,
-            pi_dialog: false,
-            supplier_dialog: false,
             modalType:'Add',
             modalTitle:'',
             tableClass:false,
@@ -519,53 +450,9 @@ export default {
             fields:{
                 id:"",
                 file_id:"",
-                lc_status:"Foreign",
-                bank:"",
-                bank_id:"",
-                lc_number:"",
-                lc_date:"",
-                item_id:[],
-                item:"",
-                mr_supplier_id:"",
-                mr_supplier:"",
-                lc_currency:'USD',
-                lc_period:"",
-                from_date_id:"",
-                interest_type:2,
-                lc_type_id:"",
-                supplier_period:"",
-                remarks:"",
-                bbk_reference_no:"",
-                cancel_amount:"",
-                cancel_date:"",
-                close_date:"",
-                btb_child:[{
-                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
-                    marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
-                    }],
-                total_amend_amount:"",
-                lc_open_charge:"",
-                stamp_charge:"",
-                credit_report_charge:"",
-                vat_on_credit_report_charge:"",
-                lc_clause_charge:"",
-                dc_amendment_charge:"",
-                minimum_charge:""
+                invoice_no:"",
             },
             files:[],
-            lc_currencies:['USD','BDT'],
-            lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
-            lcStatus:[{'key':'Local','value':'Local L/C'},{'key':'Foreign','value':'Foreign L/C'}],
-            selectdFileData:[],
-            amend_reason:['New','Increase','Decrease','Others'],
-            credit_report:['Yes','No'],
-            periods:['30','90','120','180','360'],
-            items:[],
-            suppliers:[],
-            pi_list:[],
-            amend_currencies:[],
-            amend_index:0,
             errors:{},
             tableData:[],
             search: "",
@@ -580,33 +467,6 @@ export default {
                     class: "custom-header font12",
                 },
                 {
-                    text: "L/C Number",
-                    value: "lc_number",
-                    align: "left",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12"
-                },
-                {
-                    text: "L/C Date",
-                    value: "lc_date",
-                    align: "center",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12"
-                },
-                {
-                    text: "L/C Status",
-                    value: "lc_status",
-                    align: "center",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12"
-                },
-                {
                     text: "File No.",
                     value: "file_no",
                     align: "center",
@@ -616,7 +476,61 @@ export default {
                     class:"font12"
                 },
                 {
-                    text: "Bank",
+                    text: "Invoice No.",
+                    value: "invoice_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "Invoice Date",
+                    value: "invoice_date",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "Exp. No.",
+                    value: "exp_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "Exp. Date",
+                    value: "exp_date",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "ELC No.",
+                    value: "elc_no",
+                    align: "left",
+                    // width: "15%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "ELC Date",
+                    value: "elc_date",
+                    align: "center",
+                    // width: "15%",
+                    filterable: true,
+                    divider: true,
+                    class:"font12"
+                },
+                {
+                    text: "ELC Bank",
                     value: "bank_name",
                     align: "center",
                     // width: "10%",
@@ -625,103 +539,14 @@ export default {
                     class:"font12"
                 },
                 {
-                    text: "Item",
-                    value: "item_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12"
-                },
-                {
-                    text: "Supplier",
-                    value: "sup_name",
+                    text: "Buyer",
+                    value: "b_name",
                     align: "center",
                     // width: "10%",
                     filterable: true,
                     divider: true,
                     // class:"hidden-print"
                     class:"font12"
-                },
-                {
-                    text: "Currency",
-                    value: "lc_currency",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "Period",
-                    value: "lc_period",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "From TH Date",
-                    value: "from_date_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "Interest Type",
-                    value: "interest",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "L/C Type",
-                    value: "lc_type_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "Supplier Period",
-                    value: "supplier_period",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "BBK Ref. No.",
-                    value: "bbk_reference_no",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "Close Date",
-                    value: "close_date",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
                 },
                 {
                     text: "Actions",
@@ -739,15 +564,10 @@ export default {
         };
     },
     props: ['attributes'],
-    mounted() {
-        // console.log(this.bank);
-        // this.$refs.searchbar.$v-text-field.focus();
-        // this.fields.lc_currency = "USD";
 
-    },
     created() {
         this.tableData = this.attributes.btb_master;
-        this.amend_currencies = this.attributes.currencies;
+        // this.amend_currencies = this.attributes.currencies;
         
     },
     computed: {
@@ -778,7 +598,7 @@ export default {
                 .includes(this.filterLCNumberInput.toLowerCase());
         },
 
-        addBTB(){
+        addItem(){
             this.files = [];
             this.fields = {
                 id:"",
@@ -1029,7 +849,7 @@ export default {
                 console.log(err);
             });
         },
-        editBTB(data, k)
+        editItem(data, k)
         {
             try{
                 axios.get('btb/edit/'+data.id)
@@ -1072,7 +892,7 @@ export default {
             //     console.log(err);
             // });
         },
-        viewBTB(data)
+        viewItem(data)
         {
             this.viewData = [];
             try{
@@ -1088,27 +908,7 @@ export default {
             }
         },
 
-        deleteBTB(data, k){
-            this.dialogDelete = true
-            this.fields.id = data.id;
-            this.fields.lc_number = data.lc_number;
-            this.fields.index = k;
-        },
-        deleteConfirm(){
-            try{
-                axios.delete('btb/delete/'+this.fields.id)
-                .then(response => {
-                        if(response.data.status === true){
-                            var k = this.fields.index;
-                            this.filteredData.splice(k, 1);
-                            this.dialogDelete = false;
-                        }
-                        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-                    })
-            } catch (e){
-                console.log(e)
-            }
-        },
+
     }
 };
 </script>

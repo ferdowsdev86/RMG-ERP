@@ -510,11 +510,10 @@ class OrderPoBookingController extends Controller
                             'delivery_date' => $request->delivery_date,
                             'order_id' => $bookingdetail->order_id,
                             // 'booking_unit_price'=>$request->bookunitprice[$i],
-                            'currency' => 'USD',
+                            'currency' => $request->currencies[$bookingdetail->mr_order_bom_costing_booking_id],
                             'art_id' => $bookingdetail->art_id,
                             'created_by' => auth()->user()->id,
                         ]);
-
                     $order_booking = DB::table('mr_booking')->where('order_id', $bookingdetail->order_id)->get();
 
                     if (!$order_booking->isEmpty()) {

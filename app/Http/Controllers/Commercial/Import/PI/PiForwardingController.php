@@ -722,7 +722,7 @@ public function view($pi_id)
 					'd.art_name','d.construction',
 					'e.sup_name',
 					'f.clr_name',
-          'h.stl_no','bcb.item_description'
+          'h.stl_no','bcb.item_description','uom.measurement_short_name'
 				])
 				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
 				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
@@ -732,6 +732,7 @@ public function view($pi_id)
 				->leftJoin('mr_order_entry as g', 'a.order_id','g.order_id')
 				->leftJoin('mr_style as h', 'g.mr_style_stl_id','h.stl_id')
         ->leftJoin('mr_order_bom_costing_booking as bcb', 'a.mr_order_bom_costing_booking_id','bcb.id')
+        ->leftJoin('uom', 'a.uom','uom.id')
 				->where('pi_id',$pi_id)
 				->get();
 

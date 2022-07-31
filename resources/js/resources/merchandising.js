@@ -11,3 +11,4 @@ Vue.component('buyer-notify-party', require('./../components/Merch/setup/BuyerNo
 Vue.component('proforma-invoice', require('./../components/Merch/proforma_invoice/Index.vue').default);
 Vue.component('merch-buyer', require('./../components/Merch/setup/Buyer/Index.vue').default);
 Vue.component('merch-supplier', require('./../components/Merch/setup/supplier/Index.vue').default);
+Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);

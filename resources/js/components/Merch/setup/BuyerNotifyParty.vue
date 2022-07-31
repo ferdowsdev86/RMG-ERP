@@ -417,10 +417,8 @@ export default {
                 name: "",
                 address: "",
                 contact_no:"",
-                
             };
             this.dialog = true;
-            
         },
          deleteBuyerNotifyParty(data, k){
             this.dialogDelete = true

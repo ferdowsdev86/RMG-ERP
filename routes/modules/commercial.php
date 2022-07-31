@@ -88,8 +88,14 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 	Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 
-	//--EXPORT-Sales Contract
+	Route::get('commercial/import/po-list', 'Commercial\Import\PO\POController@index');
+	Route::post('commercial/import/po-list/data', 'Commercial\Import\PO\POController@report_data');
+	Route::get('commercial/import/po-download/{id}', 'Commercial\Import\PO\POController@download_po');
+	
 	Route::get('commercial/export/shipment_schedule', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@index');
+	Route::get('commercial/export/shipment_schedule_data', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@report_data');
+
+	
 
 	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 

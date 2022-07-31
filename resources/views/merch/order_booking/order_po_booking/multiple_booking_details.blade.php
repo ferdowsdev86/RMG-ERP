@@ -1,8 +1,14 @@
 <div class="modal-body">
-    <table class="table table-striped" style="display: table;">
+    <div class="row">
+        <div class="col-4">Article: {{$bookingdetails->first()->art_name}}</div>
+        <div class="col-4">Color:{{$bookingdetails->first()->clr_name}}</div>
+        <div class="col-4">Size:{{$bookingdetails->first()->size}}</div>
+    </div>
+    <table class="table table-striped table-bordered" style="display: table; background: aliceblue;">
         <thead>
             <tr>
-                <th scope="col">#</th>
+                <th scope="col">SL.</th>
+                <th scope="col">Order No.</th>
                 <th scope="col">Gmt Qty</th>
                 <th scope="col">Req Qty</th>
                 <th scope="col">Booking Qty</th>
@@ -15,6 +21,7 @@
             @foreach ($bookingdetails as $bookingdetail)
                 <tr>
                     <th scope="row">{{$i++}}</th>
+                    <td>{{ $bookingdetail->order_code}}</td>
                     <td>{{ $bookingdetail->req_qty}}</td>
                     <td>{{ $bookingdetail->precost_req_qty }}</td>
                     <td>

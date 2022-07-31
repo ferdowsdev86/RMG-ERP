@@ -11,6 +11,7 @@ Vue.component('courier-service-name', require('./../components/Commercial/Setup/
 Vue.component('currency', require('./../components/Commercial/Setup/Currency.vue').default);
 Vue.component('export-hub-name', require('./../components/Commercial/Setup/ExportHubName.vue').default);
 Vue.component('cm-file', require('./../components/Commercial/Setup/CMFile.vue').default);
+Vue.component('garment-hs-code', require('./../components/Commercial/Setup/GarmentHSCode.vue').default);
 Vue.component('inco-term', require('./../components/Commercial/Setup/IncoTerm.vue').default);
 Vue.component('insurance-company-name', require('./../components/Commercial/Setup/InsuranceCompanyName.vue').default);
 Vue.component('lc_payment_type', require('./../components/Commercial/Setup/LcPaymentType.vue').default);

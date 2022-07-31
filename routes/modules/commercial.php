@@ -114,6 +114,9 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
 	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
+	
+	Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
+	
 	//--EXPORT-LC Entry
 
 
@@ -231,9 +234,8 @@ Route::group(['prefix' => 'commercial'], function(){
     Route::resource('commercial/setup/lc_type', 'Commercial\Setup\LcTypeController');
     Route::resource('commercial/setup/passbook_volume', 'Commercial\Setup\PassbookVolumeController');
 	Route::resource('commercial/setup/file', 'Commercial\Setup\CMFileController');
-	
-
 	Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
-	
+	Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
+
 
 // });

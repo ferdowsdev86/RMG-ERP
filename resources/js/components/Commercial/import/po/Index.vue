@@ -237,7 +237,7 @@
                                         <th class="capitalize cursor-pointer text-center">style</th>
                                         <th class="capitalize cursor-pointer text-center">po no</th>
                                         <th class="capitalize cursor-pointer text-center">country</th>
-                                        <th class="capitalize cursor-pointer text-center">po qty></th>
+                                        <th class="capitalize cursor-pointer text-center">po qty</th>
                                         <th class="capitalize cursor-pointer text-center">color name</th>
                                         <th class="capitalize cursor-pointer text-center">color qty</th>
                                         <th class="capitalize cursor-pointer text-center">final inspection date</th>

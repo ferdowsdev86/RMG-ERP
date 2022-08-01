@@ -153,15 +153,11 @@
                                     <a v-if="item.status==1" class='btn btn-xs btn-info text-white' @click="editFile(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                     <a class='btn btn-xs btn-danger text-white' @click="deleteFile(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     </template>
-                                     <template v-slot:item.status="{ item }">
-                                     <div v-if="item.status==1" style="font-size: 0.875rem; margin: 0px !important;" class="bg-success ">
-                                     Created
-                                     </div>
-                                    <div v-if="item.status==2" style="font-size: 0.875rem; margin: 0px !important;" class="bg-danger text-white">
-                                      Close
-                                     </div>
-                                    </template>
 
+                                     <template v-slot:item.status="{ item }">
+                                           <i v-if="item.status==1" class="fa fa-check-circle-o  text-success" style="font-size: 25px;"  aria-hidden="true"></i>
+                                           <i v-if="item.status==2" class="fa fa-times-circle text-danger" style="font-size: 25px;" aria-hidden="true"></i>
+                                    </template>
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -344,7 +340,7 @@ export default {
                     text: "Status",
                     value: "status",
                     align: "center",
-                //   width: "25%",
+                    width: "2%",
                     filterable: true,
                     divider: true,
                 },

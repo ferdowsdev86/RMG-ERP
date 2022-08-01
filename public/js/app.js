@@ -8005,10 +8005,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "cmFile",
   data: function data() {
@@ -8078,7 +8074,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "Status",
         value: "status",
         align: "center",
-        //   width: "25%",
+        width: "2%",
         filterable: true,
         divider: true
       }, {
@@ -27642,6 +27638,25 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
+
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+
+function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter); }
+
+function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
+
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -28509,7 +28524,10 @@ __webpack_require__.r(__webpack_exports__);
     return {
       filterFileNo: "",
       search: "",
+      btb_master_id: [],
+      lc_id: [],
       file_id: "",
+      prev_order_info: [],
       fields: {
         file: {},
         file_no: "",
@@ -28518,7 +28536,8 @@ __webpack_require__.r(__webpack_exports__);
         remarks: "",
         ud_date: "",
         ud_amend_qty: 0,
-        items: []
+        items: [],
+        lc: ''
       },
       checkedItems: [],
       piData: [],
@@ -28538,7 +28557,8 @@ __webpack_require__.r(__webpack_exports__);
         ud_amend_qty: 0,
         ud: {},
         isAmend: "",
-        items: []
+        items: [],
+        lc: ''
       },
       amendMentData: {},
       headers: [{
@@ -28548,18 +28568,6 @@ __webpack_require__.r(__webpack_exports__);
         value: "index",
         divider: true,
         "class": "custom-header"
-      }, {
-        text: "File No",
-        value: "file.file_no",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "LC No",
-        value: "btb.lc_number",
-        align: "center",
-        filterable: true,
-        divider: true
       }, {
         text: "Ud No",
         value: "ud_no",
@@ -28593,10 +28601,9 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {// console.log('hi');
   },
   created: function created() {
-    this.tableData = this.data.ud_master;
-    this.btbMaster = this.data.btb_master;
-    this.files = this.data.file_no;
-    console.log(this.tableData);
+    this.tableData = this.data.ud_master; // this.btbMaster = this.data.btb_master;
+
+    this.files = this.data.file_no; // console.log(this.tableData);
   },
   computed: {
     filteredData: function filteredData() {
@@ -28627,10 +28634,14 @@ __webpack_require__.r(__webpack_exports__);
     searchItem: function searchItem() {
       var _this = this;
 
-      axios.get("/commercial/import/ud/get_pi_info/".concat(this.file_id)).then(function (response) {
+      // axios.get(`/commercial/import/ud/get_pi_info/${this.file_id}`)
+      axios({
+        url: '/commercial/import/ud/get_pi_info',
+        method: 'post',
+        data: this.btb_master_id
+      }).then(function (response) {
         _this.piData = response.data.pi_data;
-        _this.fields.garment_qty = response.data.order_qty;
-        console.log(_this.piData);
+        _this.fields.garment_qty = response.data.order_qty; // console.log(this.piData);
       })["catch"](function (error) {
         console.log(error);
         _this.errors = true;
@@ -28641,37 +28652,100 @@ __webpack_require__.r(__webpack_exports__);
       if (this.checkedItems.length > 0) {
         this.fields.items = this.checkedItems;
         this.fieldsAmend.items = this.checkedItems;
+        this.uniqueItems();
         $("#piItemInfoModal").modal("hide");
       }
     },
     slectFileNo: function slectFileNo() {
       var _this2 = this;
 
-      this.fields.file_no = this.files.filter(function (file) {
-        return file.id === parseInt(_this2.fields.file.file_id);
-      })[0].file_no;
-      this.file_id = this.fields.file.file_id;
+      axios.get("/commercial/import/ud/filter/".concat(this.file_id)).then(function (response) {
+        _this2.btbMaster = response.data;
+        _this2.fields.file_no = _this2.file_id;
+        console.log(_this2.btbMaster);
+      })["catch"](function (error) {
+        console.log(error);
+        _this2.errors = true;
+      });
+    },
+    slectLcNo: function slectLcNo() {
+      this.btb_master_id = this.fields.lc;
+    },
+    slectLcNoAmend: function slectLcNoAmend() {
+      this.btb_master_id = this.fieldsAmend.lc;
+    },
+    uniqueItems: function uniqueItems() {
+      var _this3 = this;
+
+      var checkque_items = _toConsumableArray(new Set(this.checkedItems.map(function (x) {
+        return x.order_id;
+      })));
+
+      var checkque_items = checkque_items.map(function (order_id) {
+        return _this3.checkedItems.find(function (x) {
+          return x.order_id === order_id;
+        });
+      });
+
+      if (this.prev_order_info.length > 0) {
+        var unique_items_checked = checkque_items.map(function (item) {
+          return {
+            order_id: item.order_id,
+            order_qty: item.order_qty
+          };
+        });
+        var merged_items = unique_items_checked.concat(this.prev_order_info);
+        console.log(merged_items);
+
+        var checkque_items = _toConsumableArray(new Set(merged_items.map(function (x) {
+          return x.order_id;
+        })));
+
+        var unique_items = checkque_items.map(function (order_id) {
+          return merged_items.find(function (x) {
+            return x.order_id === order_id;
+          });
+        });
+        console.log(unique_items);
+      } else {
+        var unique_items = checkque_items.map(function (item) {
+          return {
+            order_id: item.order_id,
+            order_qty: item.order_qty
+          };
+        });
+      }
+
+      this.calculateGarmentQty(unique_items);
+    },
+    calculateGarmentQty: function calculateGarmentQty(unique_items) {
+      var totalGermentQty = unique_items.reduce(function (acc, ele) {
+        return acc + parseInt(ele.order_qty);
+      }, 0);
+      this.fields.garment_qty = totalGermentQty;
+      this.fieldsAmend.garment_qty = totalGermentQty;
+      this.fieldsAmend.ud.garment_qty = totalGermentQty;
+      console.log(totalGermentQty);
     },
     saveUd: function saveUd() {
-      var _this3 = this;
+      var _this4 = this;
 
       try {
         axios.post("/commercial/import/ud", this.fields).then(function (response) {
           //    console.log(response.data);
           if (response.data.type === "success") {
-            _this3.fields = {
-              file_id: "",
+            _this4.fields = {
               ud_no: "",
               ud_amend_no: ""
             };
-            _this3.fields.items = [];
-            _this3.fieldsAmend.items = [];
-            _this3.checkedItems = [];
-            _this3.piData = [];
+            _this4.fields.items = [];
+            _this4.fieldsAmend.items = [];
+            _this4.checkedItems = [];
+            _this4.piData = [];
+            $("#addUdInfoModal").modal("hide");
+            window.location.href = "/commercial/import/ud";
           }
 
-          $("#addUdInfoModal").modal("hide");
-          window.location.href = "/commercial/import/ud";
           $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
@@ -28680,42 +28754,39 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     amendUd: function amendUd(id) {
-      var _this4 = this;
+      var _this5 = this;
 
       $("#amendUdInfoModal").modal("show");
       axios.get("/commercial/import/ud/amendment/".concat(id)).then(function (response) {
-        _this4.amendMentData = response.data;
-        _this4.fieldsAmend.ud = _this4.amendMentData.ud;
-        _this4.fieldsAmend.ud_amend_id = _this4.amendMentData.amend_0_id.id;
-        _this4.fieldsAmend.file_no = _this4.files.filter(function (file) {
-          return file.id === parseInt(_this4.fieldsAmend.ud.cm_file_id);
+        // console.log(response.data);
+        _this5.amendMentData = response.data;
+        _this5.fieldsAmend.ud = _this5.amendMentData.ud;
+        _this5.fieldsAmend.ud_amend_id = _this5.amendMentData.amend_0_id.id;
+        _this5.btb_master_id = response.data.btb_master_id;
+        _this5.fieldsAmend.lc = response.data.btb_lc_no;
+        _this5.prev_order_info = response.data.prev_order_info;
+        _this5.file_id = _this5.fieldsAmend.ud.cm_file_id;
+        _this5.fieldsAmend.file_no = _this5.files.filter(function (file) {
+          return file.id === parseInt(_this5.fieldsAmend.ud.cm_file_id);
         })[0].file_no;
-        _this4.fieldsAmend.lc_no = _this4.btbMaster.filter(function (btb) {
-          return btb.id === parseInt(_this4.fieldsAmend.ud.btb_master_id);
-        })[0].lc_number;
-        _this4.file_id = _this4.fieldsAmend.ud.cm_file_id; // this.fieldsAmend.file_id = this.response.data.ud.cm_file_id;
-        // this.fieldsAmend.btb_master_id = this.response.data.ud.btb_master_id;
-        // this.fieldsAmend.remarks = this.response.data.ud.remarks;
-        // this.fieldsAmend.ud_date = this.response.data.ud.ud_date;
-        // this.fieldsAmend.garment_qty = this.response.data.ud.garment_qty;
-        // this.fieldsAmend.ud_id = this.response.data.ud.id;
-        // this.fieldsAmend.ud_amend_id = this.response.data.amend_0_id.id;                                
+
+        _this5.slectFileNo();
       })["catch"](function (error) {
         console.log(error);
-        _this4.errors = true;
+        _this5.errors = true;
       });
     },
     saveAmend: function saveAmend() {
-      var _this5 = this;
+      var _this6 = this;
 
       if (this.fields.items.length > 0) {
         try {
           axios.post("/commercial/import/ud/amendment", this.fieldsAmend).then(function (response) {
             if (response.data.type === "success") {
-              _this5.fields.items = [];
-              _this5.fieldsAmend.items = [];
-              _this5.checkedItems = [];
-              _this5.amendMentData = response.data.updated_data;
+              _this6.fields.items = [];
+              _this6.fieldsAmend.items = [];
+              _this6.checkedItems = [];
+              _this6.amendMentData = response.data.updated_data;
             }
 
             $.notify(response.data.message, response.data.type);
@@ -151671,40 +151742,25 @@ var render = function () {
                                     var item = ref.item
                                     return [
                                       item.status == 1
-                                        ? _c(
-                                            "div",
-                                            {
-                                              staticClass: "bg-success ",
-                                              staticStyle: {
-                                                "font-size": "0.875rem",
-                                                margin: "0px !important",
-                                              },
+                                        ? _c("i", {
+                                            staticClass:
+                                              "fa fa-check-circle-o  text-success",
+                                            staticStyle: {
+                                              "font-size": "25px",
                                             },
-                                            [
-                                              _vm._v(
-                                                "\n                                 Created\n                                 "
-                                              ),
-                                            ]
-                                          )
+                                            attrs: { "aria-hidden": "true" },
+                                          })
                                         : _vm._e(),
                                       _vm._v(" "),
                                       item.status == 2
-                                        ? _c(
-                                            "div",
-                                            {
-                                              staticClass:
-                                                "bg-danger text-white",
-                                              staticStyle: {
-                                                "font-size": "0.875rem",
-                                                margin: "0px !important",
-                                              },
+                                        ? _c("i", {
+                                            staticClass:
+                                              "fa fa-times-circle text-danger",
+                                            staticStyle: {
+                                              "font-size": "25px",
                                             },
-                                            [
-                                              _vm._v(
-                                                "\n                                  Close\n                                 "
-                                              ),
-                                            ]
-                                          )
+                                            attrs: { "aria-hidden": "true" },
+                                          })
                                         : _vm._e(),
                                     ]
                                   },
@@ -194766,25 +194822,25 @@ var render = function () {
                               [
                                 _c("v-select", {
                                   attrs: {
-                                    options: _vm.btbMaster,
-                                    label: "lc_number",
-                                    reduce: function (lc_number) {
-                                      return lc_number
+                                    options: _vm.files,
+                                    label: "file_no",
+                                    reduce: function (file_no) {
+                                      return file_no.id
                                     },
-                                    placeholder: "Select Lc No",
+                                    placeholder: "Select File No",
                                   },
                                   on: { input: _vm.slectFileNo },
                                   model: {
-                                    value: _vm.fields.file,
+                                    value: _vm.file_id,
                                     callback: function ($$v) {
-                                      _vm.$set(_vm.fields, "file", $$v)
+                                      _vm.file_id = $$v
                                     },
-                                    expression: "fields.file",
+                                    expression: "file_id",
                                   },
                                 }),
                                 _vm._v(" "),
-                                _c("label", { attrs: { for: "lc" } }, [
-                                  _vm._v(" Lc No "),
+                                _c("label", { attrs: { for: "file_no" } }, [
+                                  _vm._v(" File"),
                                 ]),
                               ],
                               1
@@ -194794,41 +194850,31 @@ var render = function () {
                               "div",
                               { staticClass: "form-group has-float-label" },
                               [
-                                _c("input", {
-                                  directives: [
-                                    {
-                                      name: "model",
-                                      rawName: "v-model",
-                                      value: _vm.fields.file_no,
-                                      expression: "fields.file_no",
-                                    },
-                                  ],
-                                  staticClass: "form-control",
+                                _c("v-select", {
                                   attrs: {
-                                    type: "text",
-                                    id: "ud_file_no",
-                                    autocomplete: "off",
-                                    readonly: "",
-                                  },
-                                  domProps: { value: _vm.fields.file_no },
-                                  on: {
-                                    input: function ($event) {
-                                      if ($event.target.composing) {
-                                        return
-                                      }
-                                      _vm.$set(
-                                        _vm.fields,
-                                        "file_no",
-                                        $event.target.value
-                                      )
+                                    options: _vm.btbMaster,
+                                    label: "lc_number",
+                                    reduce: function (lc_number) {
+                                      return lc_number.id
                                     },
+                                    placeholder: "Select Lc No",
+                                    multiple: "",
+                                  },
+                                  on: { input: _vm.slectLcNo },
+                                  model: {
+                                    value: _vm.fields.lc,
+                                    callback: function ($$v) {
+                                      _vm.$set(_vm.fields, "lc", $$v)
+                                    },
+                                    expression: "fields.lc",
                                   },
                                 }),
                                 _vm._v(" "),
-                                _c("label", { attrs: { for: "ud_file_no" } }, [
-                                  _vm._v(" File No "),
+                                _c("label", { attrs: { for: "lc" } }, [
+                                  _vm._v(" Lc No "),
                                 ]),
-                              ]
+                              ],
+                              1
                             ),
                           ]),
                           _vm._v(" "),
@@ -195213,49 +195259,6 @@ var render = function () {
                                     {
                                       name: "model",
                                       rawName: "v-model",
-                                      value: _vm.fieldsAmend.lc_no,
-                                      expression: "fieldsAmend.lc_no",
-                                    },
-                                  ],
-                                  staticClass: "form-control",
-                                  attrs: {
-                                    type: "text",
-                                    id: "lc_no",
-                                    placeholder: "Enter Lc No",
-                                    autocomplete: "off",
-                                    required: "",
-                                    readonly: "",
-                                  },
-                                  domProps: { value: _vm.fieldsAmend.lc_no },
-                                  on: {
-                                    input: function ($event) {
-                                      if ($event.target.composing) {
-                                        return
-                                      }
-                                      _vm.$set(
-                                        _vm.fieldsAmend,
-                                        "lc_no",
-                                        $event.target.value
-                                      )
-                                    },
-                                  },
-                                }),
-                                _vm._v(" "),
-                                _c("label", { attrs: { for: "lc_no" } }, [
-                                  _vm._v(" Lc NO "),
-                                ]),
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c(
-                              "div",
-                              { staticClass: "form-group has-float-label" },
-                              [
-                                _c("input", {
-                                  directives: [
-                                    {
-                                      name: "model",
-                                      rawName: "v-model",
                                       value: _vm.fieldsAmend.file_no,
                                       expression: "fieldsAmend.file_no",
                                     },
@@ -195286,6 +195289,37 @@ var render = function () {
                                   _vm._v(" File No "),
                                 ]),
                               ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("v-select", {
+                                  attrs: {
+                                    options: _vm.btbMaster,
+                                    label: "lc_number",
+                                    reduce: function (lc_number) {
+                                      return lc_number.id
+                                    },
+                                    placeholder: "Select Lc No",
+                                    multiple: "",
+                                  },
+                                  on: { input: _vm.slectLcNoAmend },
+                                  model: {
+                                    value: _vm.fieldsAmend.lc,
+                                    callback: function ($$v) {
+                                      _vm.$set(_vm.fieldsAmend, "lc", $$v)
+                                    },
+                                    expression: "fieldsAmend.lc",
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "lc" } }, [
+                                  _vm._v(" Lc No "),
+                                ]),
+                              ],
+                              1
                             ),
                           ]),
                           _vm._v(" "),

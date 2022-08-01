@@ -115,7 +115,6 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
 	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
 	
-	Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
 	
 	//--EXPORT-LC Entry
 
@@ -129,6 +128,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 			
 		});
+		Route::get('custom-info','CustomInfo\CustomInfoController@index');
 
 	});
 
@@ -144,7 +144,9 @@ Route::group(['prefix' => 'commercial'], function(){
 	------------------------------------------------------------------------------------------*/
 	Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function(){
 		Route::resource('/', 'UDController');
-		Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
+		// Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
+		Route::post('get_pi_info', 'UDController@piInfo');
+		Route::get('filter/{id}','UDController@filterLc');
 		Route::get('amendment/{id}','UDController@amendmentForm');
 		Route::get('amendment/amendment_view/{id}','UDController@amendmentView');
 		Route::post('amendment','UDController@amendmentStore');

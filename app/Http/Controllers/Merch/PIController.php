@@ -3,10 +3,16 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
+use App\Services\Merch\BookingService;
 use Illuminate\Http\Request;
 
 class PIController extends Controller
 {
+    protected $bookingService;
+    public function __construct(BookingService $bookingService)
+    {
+        $this->bookingService = $bookingService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -89,10 +95,6 @@ class PIController extends Controller
 
     public function bookingInfo(Request $request)
     {
-        if($request->type == 'no'){
-            $id = $request->booking_no;
-            return $id;
-        }
-        
+        return $this->bookingService->bookingInfo($request);
     }
 }

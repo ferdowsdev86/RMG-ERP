@@ -204,7 +204,7 @@ class OrderPoBookingController extends Controller
                 ) {
 
                     $b->totalBook = $bs->total_booked;
-                    $b->percentage = round(($bs->total_booked * 100) / $b->precost_req_qty, 2);
+                    $b->percentage = round(($bs->total_booked * 100) / (($b->precost_req_qty!=0 &&$b->precost_req_qty!=null)?$b->precost_req_qty:1), 2);
                     break;
                 } else {
                     $b->totalBook = 0;

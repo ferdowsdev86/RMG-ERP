@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Http\Controllers\Merch\TransferShipmentSchedule;
+
+use App\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\Merch\PurchaseOrder;
+use App\Http\Controllers\Controller;
+use App\Notifications\Merch\NotifyWithEmail;
+
+class TransferShipmentScheduleController extends Controller
+{
+    public function index()
+    {
+        $data['unitList']       = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
+                                    return collect($buyer)->only(['b_id', 'b_name']);
+                                })->values();
+        $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
+        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        $data['orders']         = DB::table('mr_order_entry')
+                                    ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+                                    ->select('order_id','order_code')
+                                    ->get();
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->where('sent_commercial',2)->get();
+        return view('merch.transfer-shipment-schedule.index', compact('data'));
+    }
+
+    public function report_data(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $unit =  $request->unit;
+            $buyer = $request->buyer;
+            $brand = $request->brand;
+            $style = $request->style;
+            $order = $request->order;
+            $po_id = $request->po_no;
+            $from_date = $request->from_date;
+            $to_date = $request->to_date;
+            $po_data = DB::table('mr_purchase_order as a')
+            ->select('a.po_id',
+                'e.hr_unit_short_name as unit',
+                'b.order_code as order_no',
+                'd.b_name as buyer','b.mr_buyer_b_id as b_id',
+                'c.stl_no as style',
+                'a.po_no',
+                'cnt.cnt_name as country',
+                'a.po_qty',
+                'mc.clr_name as color_name',
+                'f.br_name as brand',
+                'a.po_qty as color_qty',
+                'a.po_ex_fty as final_inspection_date',
+                DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
+                // 'b.order_delivery_date as final_inspection_date',
+                // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
+                'a.po_ex_fty',
+                'g.cm',
+                'g.buyer_fob as fob',
+                'c.stl_smv as smv',
+                'wsh.unit_price as wash')
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
+            ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
+            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+            ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
+            ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
+            ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
+            ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+            ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
+                $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
+                    ->where('wsh.mr_operation_opr_id', 9)
+                    ->where('wsh.opr_type', 2);
+            })
+            // ->whereNotIn('b.order_code',$oracleOrders)
+            ->whereNotNull('a.po_no')
+            ->whereNotNull('a.po_qty')
+            ->where('a.sent_commercial',2)
+            ->when(count($unit) > 0, function($q) use ($unit){
+                $q->whereIn('b.unit_id',$unit);
+            })
+            ->when(count($buyer) > 0, function($q) use ($buyer){
+                $q->whereIn('b.mr_buyer_b_id',$buyer);
+            })
+            ->when(count($brand) > 0, function($q) use ($brand){
+                $q->whereIn('b.mr_brand_br_id',$brand);
+            })
+            ->when(count($style) > 0, function($q) use ($style){
+                $q->whereIn('b.mr_style_stl_id',$style);
+            })
+            ->when(count($order) > 0, function($q) use ($order){
+                $q->whereIn('a.mr_order_entry_order_id',$order);
+            })
+            ->when(count($po_id) > 0, function($q) use ($po_id){
+                $q->whereIn('a.po_id',$po_id);
+            })
+            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
+            })
+            ->orderByDesc('a.po_ex_fty')
+            ->get();
+            $data['value'] = $po_data;
+            $data['type'] = 'success';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function update_status(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            if(count($request->po_ids) > 0)
+            {
+                
+                $purchase_order = PurchaseOrder::whereIn('po_id',$request->po_ids)->update([
+                    'sent_commercial' => 1,
+                    'sent_date'       => date('Y-m-d'),
+                    'sent_by'         => auth()->user()->id
+                ]);
+
+                $data['btn_link'] = url('commercial/export/shipment_schedule');
+                $data['subject'] = 'New '.date('Y-m-d').' Shipment Schedule Sent By '.auth()->user()->name;
+                $data['body'] = 'This is to inform you that a new <b>'.date('Y-m-d').'</b> shipment schedule sent by '.auth()->user()->name.'.';
+                $users = User::permission('PO Shipment Notification')->get();
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+                    }
+                }
+                $data['type']= 'success';
+                $data['message'] = 'Selected Data Has Been Sent To Commercial Successfully';
+                DB::commit();
+            }
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+}

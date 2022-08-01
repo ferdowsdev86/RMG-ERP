@@ -88,8 +88,14 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 	Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 
-	//--EXPORT-Sales Contract
+	Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');
+	Route::post('commercial/export/po-list/data', 'Commercial\Export\PO\POController@report_data');
+	Route::get('commercial/export/po-download/{id}', 'Commercial\Export\PO\POController@download_po');
+	
 	Route::get('commercial/export/shipment_schedule', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@index');
+	Route::get('commercial/export/shipment_schedule_data', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@report_data');
+
+	
 
 	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 
@@ -108,11 +114,23 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
 	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
+	
+	
 	//--EXPORT-LC Entry
 
 
 	//--EXPORT-Data Entry
+	Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function(){
+		Route::get('export-entry','ExportEntry\ExportEntryController@index');
+		Route::group(['prefix' => 'export-entry'], function(){
+			Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
+			Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
 
+			
+		});
+		Route::get('custom-info','CustomInfo\CustomInfoController@index');
+
+	});
 
 
 
@@ -126,7 +144,9 @@ Route::group(['prefix' => 'commercial'], function(){
 	------------------------------------------------------------------------------------------*/
 	Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function(){
 		Route::resource('/', 'UDController');
-		Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
+		// Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
+		Route::post('get_pi_info', 'UDController@piInfo');
+		Route::get('filter/{id}','UDController@filterLc');
 		Route::get('amendment/{id}','UDController@amendmentForm');
 		Route::get('amendment/amendment_view/{id}','UDController@amendmentView');
 		Route::post('amendment','UDController@amendmentStore');
@@ -222,9 +242,8 @@ Route::group(['prefix' => 'commercial'], function(){
     Route::resource('commercial/setup/lc_type', 'Commercial\Setup\LcTypeController');
     Route::resource('commercial/setup/passbook_volume', 'Commercial\Setup\PassbookVolumeController');
 	Route::resource('commercial/setup/file', 'Commercial\Setup\CMFileController');
-	
-
 	Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
-	
+	Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
+
 
 // });

@@ -218,7 +218,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
-	Route::get('po/transfer_to_commercial/{id}', 'POController@transfer_to_commercial');
+	// Route::get('po/transfer_to_commercial/{id}', 'POController@transfer_to_commercial');
 	Route::get('po-list', 'POController@list');
 	// Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
@@ -482,6 +482,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
 
 	Route::resource('factory-capacity', 'FactoryCapacityController');
+	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
 });
 
 
@@ -887,7 +888,11 @@ Route::get('/getSplReqHistory', 'sampleRequisitionController@getSplReqHistory');
 
 });
 
-
+Route::group(['prefix' => 'merch','namespace' => 'Merch\TransferShipmentSchedule'], function(){
+	Route::get('/transfer-shipment-schedule', 'TransferShipmentScheduleController@index');
+	Route::post('/transfer-shipment-schedule/report-data', 'TransferShipmentScheduleController@report_data');
+	Route::post('/transfer-shipment-schedule/update-status', 'TransferShipmentScheduleController@update_status');
+});
 /// Route get data from API
 
 Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');

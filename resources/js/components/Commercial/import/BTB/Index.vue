@@ -1166,6 +1166,7 @@ export default {
   border-top: 1px solid #dee2e6;
   border-bottom-right-radius: calc(0.3rem - 1px);
   border-bottom-left-radius: calc(0.3rem - 1px);
+  z-index: 99999;
 }
 #amendment_section td{
     vertical-align: middle !important;

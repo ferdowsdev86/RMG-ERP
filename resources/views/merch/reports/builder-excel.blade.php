@@ -11,24 +11,36 @@
                         <tr>
                             <td colspan="{{ $totalCol }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ ucwords(str_replace('_',' ',$input['report_type'])).' Report' }} </h4> </td>
                         </tr>
-                        @if($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details')
+                        @if($input['report_type'] == 'order_po_details')
                         <tr>
                             <td colspan="{{ $totalCol }}" style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize"><h4>Total Order : {{ $total_order }}</h4> </td>
                         </tr>
                         @endif
                         @if($input['report_type'] == 'shipment_schedule')
-                        @if($from_date && $to_date)
-                        <tr>
-                            <td colspan="2"  style="text-align:left;"><b>Unit: </b>{{$unit}}</td>
-                            <td colspan="{{ $totalCol > 4 ? ($totalCol - 4) : 1 }}" style="text-align: center;"><b>Date: </b>{{$from_date.' - '.$to_date}}</td>
-                            <td colspan="2" style="text-align:right;"></td>
-                        </tr>
-                        @else
-                        <tr>
-                            <td colspan="{{ $totalCol }}"  style="text-align:center;"><b>Unit: </b>{{$unit}}</td>
-                        </tr>
+                            @if($from_date && $to_date)
+                            <tr>
+                                <td colspan="2"  style="text-align:left;"><b>Unit: </b>{{$unit}}</td>
+                                <td colspan="{{ $totalCol > 4 ? ($totalCol - 4) : 1 }}" style="text-align: center;"><b>Date: </b>{{$from_date.' - '.$to_date}}</td>
+                                <td colspan="2" style="text-align:right;"></td>
+                            </tr>
+                            @else
+                            <tr>
+                                <td colspan="{{ $totalCol }}"  style="text-align:center;"><b>Unit: </b>{{$unit}}</td>
+                            </tr>
+                            @endif
                         @endif
-                        
+                        @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                            <tr>
+                                @if($input['report_type'] == 'order_details')
+                                <td class="text-left" colspan="2"><b>Total Order: {{ $total_order }}</b></td>
+                                @endif
+                                @if($input['report_type'] == 'shipment_schedule')
+                                <td class="text-left" colspan="2"><b>Total PO Qty: {{ $total_po_qty }}</b></td>
+                                @endif
+                                <td class="text-left" colspan="2"><b>Total CM: {{ $total_cm > 0 ? number_format($total_cm,4,'.','') : '0' }}</b></td>
+                                <td class="text-left" colspan="2"><b>Total Wash: {{ $total_wash > 0 ? number_format($total_wash,4,'.','') : '0' }}</b></td>
+                                <td class="text-left" colspan="2"><b>Total Fob: {{ $total_fob > 0 ? number_format($total_fob,4,'.','') : '0' }}</b></td>
+                            </tr>
                         @endif
                     </table>
                 </div>

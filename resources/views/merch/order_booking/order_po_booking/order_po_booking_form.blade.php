@@ -221,7 +221,7 @@
 	                            <thead>
 	                                <tr>
 										<th>Order No</th>
-										<th>PO No</th>
+										{{-- <th>PO No</th> --}}
 										<th>Main Category</th>
 										<th>Item</th>
 										<th>Description</th>
@@ -579,7 +579,7 @@
 			}
 		});
 
-//get supplier
+        //get supplier
 
 		function buyerwisesupplier(id) {
 			// console.log(id);
@@ -741,27 +741,50 @@
             if(delivery_date==''){
                 $("#delivery_date").notify("provide delevery date!", "error");
             }else{
+                let currencies={};
+                $('select[name^="currency"]').each(function(index,element){
+                    let bom_cost_id=element.name.slice(9,-1);
+                    bom_cost_id.split("-").forEach((val) => {
+                        currencies[val]=element.value;
+                    });
+
+                });
                 var mr_supplier_sup_id=$("#mr_supplier_sup_id").val();
                 var mr_buyer_b_id=$("#buyer_id").val();
-                console.log(mr_supplier_sup_id,mr_buyer_b_id);
-                // $.ajax({
-                //     url: '{{ url('merch/order_po_booking/store') }}',
-                //     type: 'POST',
-                //     datatype: 'json',
-                //     data: {
-                //         'mr_supplier_sup_id': mr_supplier_sup_id,
-                //         'mr_buyer_b_id': mr_buyer_b_id,
-                //         'delivery_date': delivery_date
+                var bom_cost_id = mr_order_bom_costing_booking_ids;
+                var unit_id=$("#unit_id").val();
+                var booking_qty = {};
+                mr_order_bom_costing_booking_ids.forEach((val) => {
+                    if(insertedBookingQtyValue[val]){
+                        booking_qty[val]=insertedBookingQtyValue[val];
+                    }
+                });
 
-                //     },
-                //     headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-                //     success: function (res) {
-                //         if(res.status) {
-                //         } else {
-                //             console.log('error occured');
-                //         }
-                //     }
-                // });
+                $.ajax({
+                    url: '{{ url('merch/order_po_booking/store') }}',
+                    type: 'POST',
+                    datatype: 'json',
+                    data: {
+                        'mr_supplier_sup_id': mr_supplier_sup_id,
+                        'mr_buyer_b_id': mr_buyer_b_id,
+                        'delivery_date': delivery_date,
+                        'bom_cost_id': bom_cost_id,
+                        'bookqty': booking_qty,
+                        'unit_id': unit_id,
+                        'currencies':currencies,
+                    },
+                    headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+                    success: function (res) {
+                        console.log('hotash');
+                        $.notify(res.message, res.status);
+
+                        if(res.status=='success') {
+                            window.location.url='/merch/order_po_booking/';
+                        } else {
+                            console.log('error occured');
+                        }
+                    }
+                });
 
             }
 

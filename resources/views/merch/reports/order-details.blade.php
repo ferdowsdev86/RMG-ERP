@@ -14,8 +14,11 @@
                         </tr>
                         <tr>
                             <td colspan="5"  style="text-align:left;"><b>Unit: </b>{{$data->unit}}</td>
-                            <td colspan="7" style="text-align: center;"><b>Month: </b>{{$data->month}}</td>
-                            <td colspan="5" style="text-align:right;"><b>Year: </b>{{$data->year}}</td>
+                            <td colspan="2" style="text-align: center;"><b>Total CM: </b>{{ $data->total_cm > 0 ? number_format($data->total_cm,4,'.','') : '0' }}</td>
+                            <td colspan="2" style="text-align: center;"><b>Total Wash: </b>{{ $data->total_wash > 0 ? number_format($data->total_wash,4,'.','') : '0' }}</td>
+                            <td colspan="2" style="text-align: center;"><b>Total Fob: </b>{{ $data->total_fob > 0 ? number_format($data->total_fob,4,'.','') : '0'}}</td>
+                            <td colspan="2" style="text-align: center;"><b>Month: </b>{{$data->month}}</td>
+                            <td colspan="4" style="text-align:right;"><b>Year: </b>{{$data->year}}</td>
                         </tr>
                     </table>
                 </div>

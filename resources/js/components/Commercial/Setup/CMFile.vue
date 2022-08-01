@@ -30,7 +30,7 @@
                                     class="elevation-2"
                                     >
 
-                                    <template v-slot:header.bank_name="{ header }">
+                                    <template v-slot:header.File_name="{ header }">
                                         {{ header.text }}
                                         <v-menu offset-y :close-on-content-click="false">
                                         <template v-slot:activator="{ on, attrs }">
@@ -46,7 +46,7 @@
                                             autofocus
                                             class="pa-4"
                                             type="text"
-                                            label="Enter the bank name"
+                                            label="Enter the File name"
                                             ></v-text-field>
                                             <v-btn
                                             @click="filterNameInput = ''"
@@ -88,7 +88,7 @@
                                         </div>
                                         </v-menu>
                                     </template>
-                                    <template v-slot:header.bank_email="{ header }">
+                                    <template v-slot:header.File_email="{ header }">
                                         {{ header.text }}
                                         <v-menu offset-y :close-on-content-click="false">
                                         <template v-slot:activator="{ on, attrs }">
@@ -117,7 +117,7 @@
                                         </v-menu>
                                     </template>
 
-                                    <template v-slot:header.bank_type="{ header }">
+                                    <template v-slot:header.File_type="{ header }">
                                         {{ header.text }}
                                         <v-menu offset-y :close-on-content-click="false">
                                         <template v-slot:activator="{ on, attrs }">
@@ -150,20 +150,14 @@
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editBank(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a class='btn btn-xs btn-danger text-white' @click="deleteBank(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
-                                    </template>
-
-                                    <template v-slot:item.file_type="{ item }">
-                                     <p v-if="item.file_type==1">Master For Fabric</p>
-                                     <p v-if="item.file_type==2">Machinery, AssET</p>
+                                    <a v-if="item.status==1" class='btn btn-xs btn-info text-white' @click="editFile(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                    <a class='btn btn-xs btn-danger text-white' @click="deleteFile(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     </template>
 
                                      <template v-slot:item.status="{ item }">
-                                     <p v-if="item.status==1">created</p>
-                                     <p v-if="item.status==2">close</p>
+                                           <i v-if="item.status==1" class="fa fa-check-circle-o  text-success" style="font-size: 25px;"  aria-hidden="true"></i>
+                                           <i v-if="item.status==2" class="fa fa-times-circle text-danger" style="font-size: 25px;" aria-hidden="true"></i>
                                     </template>
-
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -184,7 +178,7 @@
                     data-placement="top"
                     title=""
                     data-original-title="Back"
-                    class="btn btn-danger btn-sm"
+                    class="btn btn-danger btn-sm text-white"
                     @click="dialog = false"
                     ><i class="fa fa-window-close"></i
                     ></a>
@@ -235,7 +229,7 @@
                     data-placement="top"
                     title=""
                     data-original-title="Back"
-                    class="btn btn-danger btn-sm"
+                    class="btn btn-danger btn-sm text-white"
                     @click="dialogEdit = false"
                     ><i class="fa fa-window-close"></i
                     ></a>
@@ -346,7 +340,7 @@ export default {
                     text: "Status",
                     value: "status",
                     align: "center",
-                //   width: "25%",
+                    width: "2%",
                     filterable: true,
                     divider: true,
                 },
@@ -400,7 +394,7 @@ export default {
     },
     methods: {
         filterName(item) {
-            return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
+            return item.File_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },
         filterShortCode(item) {
             return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
@@ -420,7 +414,7 @@ export default {
             this.dialog = true;
             
         },
-        deleteBank(data, k){
+        deleteFile(data, k){
             this.dialogDelete = true
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.file_no = data.file_no;
@@ -451,8 +445,7 @@ export default {
                console.log(response.data);
 
                if(response.data.file_no==null){
-              
-
+                
                 if(data==1){
         this.fields.file_no="GB000";
        }
@@ -539,7 +532,7 @@ export default {
       
   
          },
-          editBank(data, k){
+          editFile(data, k){
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.file_no = data.file_no;
             this.fieldsEdit.hr_unit = data.hr_unit;

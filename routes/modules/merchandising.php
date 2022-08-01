@@ -218,7 +218,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
-	Route::get('po/transfer_to_commercial/{id}', 'POController@transfer_to_commercial');
+	// Route::get('po/transfer_to_commercial/{id}', 'POController@transfer_to_commercial');
 	Route::get('po-list', 'POController@list');
 	// Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
@@ -376,7 +376,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
 	// Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
 	// Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
-	
+
 	Route::resource('supplier', 'SupplierController');
 	Route::post('supplier-update', 'SupplierController@update');
 
@@ -482,6 +482,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
 
 	Route::resource('factory-capacity', 'FactoryCapacityController');
+	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
 });
 
 
@@ -661,6 +662,15 @@ Route::get('merch/proforma_invoice/deleteFile/{id}', 'Merch\ProformaInvoice\Prof
 Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoiceController@store');
 Route::get('merch/proforma_invoice/getPIListData', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListData');
 Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\ProformaInvoiceController@checkPi');
+/*
+*--------------------------------------------------------------
+* PI
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::resource('pi', 'PIController');
+	Route::get('booking-place-info', 'PIController@bookingInfo');
+});
 
 //Costing History
 Route::get('merch/costing-compare/', 'Merch\Costing\CostingController@showList');
@@ -672,7 +682,7 @@ Route::post('merch/costing/list-data', 'Merch\Costing\CostingController@listData
 
 
 
-// booking - 22/03/21
+// booking 
 #-------------------------------------------------------------#
 Route::get("merch/order_booking", "Merch\OrderBooking\OrderBookingController@showList");
 Route::post("merch/order_booking_data", "Merch\OrderBooking\OrderBookingController@getListData");
@@ -690,6 +700,7 @@ Route::get("merch/order_po_booking/showForm", "Merch\OrderBooking\OrderPoBooking
 Route::get('merch/buyer-supplier/{id}', "Merch\OrderBooking\OrderPoBookingController@getSupplier");
 
 Route::get("merch/order_po_booking/getPoOrderItem2", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem2");
+Route::get("merch/order_po_booking/getPoOrderItem3", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem3");
 
 #---------------------------#
 
@@ -877,7 +888,11 @@ Route::get('/getSplReqHistory', 'sampleRequisitionController@getSplReqHistory');
 
 });
 
-
+Route::group(['prefix' => 'merch','namespace' => 'Merch\TransferShipmentSchedule'], function(){
+	Route::get('/transfer-shipment-schedule', 'TransferShipmentScheduleController@index');
+	Route::post('/transfer-shipment-schedule/report-data', 'TransferShipmentScheduleController@report_data');
+	Route::post('/transfer-shipment-schedule/update-status', 'TransferShipmentScheduleController@update_status');
+});
 /// Route get data from API
 
 Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');

@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button v-if="attributes.is_super_admin" class="btn btn-primary btn-sm" @click="addBuyer"><i class="las la-plus-circle"></i> Add New</button>
+                    <button v-if="attributes.add" class="btn btn-primary btn-sm" @click="addBuyer"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -146,13 +146,13 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
-                                    <template v-if="attributes.is_super_admin" v-slot:item.actions="{ item }">
+                                    <template v-if="attributes.edit || attributes.view" v-slot:item.actions="{ item }">
                                          <div class="btn-group">
                                             <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
                                                 <i class="las la-cog action-icon-group"></i>
                                             </a>
                                             <div class="dropdown-menu">
-                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                <a type="button" v-if="attributes.edit" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="editItem(item, tableData.indexOf(item))"><i class="ace-icon fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
                                                 </a>
                                                 <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"

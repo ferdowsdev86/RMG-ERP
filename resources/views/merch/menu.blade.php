@@ -229,6 +229,11 @@
             <a href="{{url('merch/costing-compare')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Costing Compare</span></a>
         </li>
         @endif --}}
+        @if(auth()->user()->canany(['Manage Transfer Shipment Schedule']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'transfer-shipment-schedule'?'active':'' }}">
+            <a href="{{url('merch/transfer-shipment-schedule')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Transfer Shipment Schedule</span></a>
+        </li>
+        @endif
         @if(auth()->user()->canany(['Manage Sales Contract', 'Create Sales Contract', 'Edit Sales Contract', 'View Sales Contract', 'Sales Contract List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'sales_contract') active @endif">
@@ -320,6 +325,12 @@
                     @if(auth()->user()->canany(['Buyer Manage', 'Buyer List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='buyer') active @endif">
                             <a href="{{ url('merch/setup/buyer') }}"><i class="las la-folder-plus"></i> Buyer </a>
+                        </li>
+                    @endif
+
+                    @if(auth()->user()->canany(['Buyer Notify Party', 'Buyer Notify Party List']) || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='buyer_notify_party') active @endif">
+                            <a href="{{ url('merch/setup/buyer_notify_party') }}"><i class="las la-folder-plus"></i>Buyer Notify Party</a>
                         </li>
                     @endif
 

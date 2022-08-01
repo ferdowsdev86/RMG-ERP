@@ -8,6 +8,4 @@ class UdAmend extends Model
 {
     protected $table="mbmcomm.ud_amend";
     public $timestamps= true;
-
-
 }

@@ -7,6 +7,12 @@ Vue.component('order-costing', require('./../components/Merch/order_costing/Repo
 Vue.component('po-costing', require('./../components/Merch/po_costing/Report.vue').default);
 Vue.component('merch-team', require('./../components/Merch/setup/Team.vue').default);
 Vue.component('merch-factory-capacity', require('./../components/Merch/setup/FactoryCapacity.vue').default);
+Vue.component('buyer-notify-party', require('./../components/Merch/setup/BuyerNotifyParty.vue').default);
 Vue.component('proforma-invoice', require('./../components/Merch/proforma_invoice/Index.vue').default);
 Vue.component('merch-buyer', require('./../components/Merch/setup/Buyer/Index.vue').default);
 Vue.component('merch-supplier', require('./../components/Merch/setup/supplier/Index.vue').default);
+
+Vue.component('pi-create', require('./../components/Merch/pi/Create.vue').default);
+
+Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);
+

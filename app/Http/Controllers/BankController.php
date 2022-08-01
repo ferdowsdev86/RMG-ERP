@@ -159,11 +159,9 @@ foreach($request->branch_informtion as $val){
     }
 
     }
-            
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
             $data["value"] = Bank::with("branch")->findOrFail($id);
-           
             
             DB::commit();
         } catch (\Throwable $th) {

@@ -128,6 +128,9 @@ class ReportBuilderController extends Controller
     {
         $result['type'] = 'success';
         $result['total_order'] = 0;
+        $result['total_cm'] = 0;
+        $result['total_wash'] = 0;
+        $result['total_fob'] = 0;
         $result['year'] = '';
         $result['month'] = '';
         $input = $request->all();
@@ -221,6 +224,9 @@ class ReportBuilderController extends Controller
             // Filter Report Data According To Search Parameters
             if ($input['report_type'] == 'order_details') {
                 $result['total_order'] = collect($getData)->sum('order_qty');
+                $result['total_cm'] = collect($getData)->sum('cm');
+                $result['total_wash'] = collect($getData)->sum('wash_cm');
+                $result['total_fob'] = collect($getData)->sum('total_fob');
             }
         
             if ($input['report_type'] == 'order_po_details') {
@@ -252,8 +258,20 @@ class ReportBuilderController extends Controller
                         $result['to_date']   = date('Y-m-d', strtotime($input['to_date']));
                     }
                 }
+                $result['total_po_qty'] = collect($getData)->sum('po_qty');
+                $result['total_cm'] = collect($getData)->sum('cm');
+                $result['total_wash'] = collect($getData)->sum('wsh');
+                $result['total_fob'] = collect($getData)->sum('fob');
 
             }
+
+
+            if ($input['report_type'] == 'style_details') {
+                $result['total_cm'] = collect($getData)->sum('cm');
+                $result['total_wash'] = collect($getData)->sum('wsh');
+                $result['total_fob'] = collect($getData)->sum('fob');
+            }
+
 
             // dd(count($result['total_order']));
 
@@ -2332,7 +2350,7 @@ class ReportBuilderController extends Controller
             // dd($monthlyOrder->groupBy('buyer')->map(function($q){
             //     return ['total'=>collect($q)->sum('order_qty')];
             // }));
-            $total_order_qty = $monthlyOrder->sum('order_qty');
+            
             // dd($unit,$buyer_id,$months,$year,$total_order_qty);
 
 
@@ -2356,7 +2374,7 @@ class ReportBuilderController extends Controller
                 $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
                 $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
                 return $q;
-            })->values()->all();
+            })->values();
 
             if(isset($request->global_search))
             {
@@ -2368,11 +2386,15 @@ class ReportBuilderController extends Controller
                 });
             }
 
+            // $total_order_qty = $report_data->sum('order_qty');
+           
 
-
-            $data->report = $report_data;
-            $data->total_qty = $total_order_qty;
+            $data->report = $report_data->all();
+            $data->total_qty = $report_data->sum('order_qty');
             $data->unit = $unit;
+            $data->total_cm = $report_data->sum('cm');
+            $data->total_wash = $report_data->sum('wash_cm');
+            $data->total_fob = $report_data->sum('total_fob');
 
             if(count($months) > 1)
             {

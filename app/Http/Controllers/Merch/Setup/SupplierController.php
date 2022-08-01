@@ -722,7 +722,27 @@ class SupplierController extends Controller
             $q->branches = collect(DB::table('bank_branch')->select('id','bank_id','branch_name')->where('bank_id',$q->id)->get())->all();
             return $q;
         });
-        $data['is_super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['add'] = false;
+        $data['edit'] = false;
+        $data['view'] = false;
+        if(auth()->user()->hasRole('Super Admin'))
+        {
+            $data['add'] = true;
+            $data['edit'] = true;
+            $data['view'] = true;
+        }
+        if(auth()->user()->canany(['Supplier Add']))
+        {
+            $data['add'] = true;
+        }
+        if(auth()->user()->canany(['Supplier Edit']))
+        {
+            $data['edit'] = true;
+        }
+        if(auth()->user()->canany(['Supplier View']))
+        {
+            $data['view'] = true;
+        }
         return view('merch.setup.supplier', compact('data'));
     }
 
@@ -895,6 +915,48 @@ class SupplierController extends Controller
                 $q->type = (int) $q->type;
                 return $q;
             });
+            $data['status'] = true;
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        
+        return response()->json($data);
+        
+    }
+    public function show($supplier)
+    {
+        $data['status'] = false;
+        try {
+
+            $data['supplier'] = DB::table('mr_supplier as s')
+            ->join('mr_country as c','s.cnt_id','=','c.cnt_id')
+            ->selectRaw('s.*,c.cnt_name')->where('s.sup_id',$supplier)->first();
+            
+
+            $data['supplier_address'] = DB::table('mr_supplier_address as a')
+            ->join('mr_country as c','a.country_id','=','c.cnt_id')
+            ->selectRaw('a.*,c.cnt_name')
+            ->where('a.mr_supplier_id',$supplier)->get();
+
+            $data['supplier_contact'] = SupplierContact::select('scp_details','contact_no')->where('sup_id',$supplier)->get();
+
+            $data['supplier_bank'] = DB::table('supplier_bank_accounts as a')
+            ->select('a.*','b.bank_name','bb.branch_code','bb.branch_name','bb.routing_no','bb.swift_code','bb.address','c.currency_name')
+            ->join('bank as b','a.bank_id','=','b.id')
+            ->leftJoin('bank_branch as bb','a.bank_branch_id','=','bb.id')
+            ->leftJoin('currencies as c','a.currency_id','=','c.id')
+            ->where('a.mr_supplier_id',$supplier)->first();
+
+            $data['supplier_item'] = DB::table('mr_supplier_item_type as i')
+            ->join('mr_material_category as c','i.mcat_id','=','c.mcat_id')
+            ->select('mcat_name')
+            ->where('i.mr_supplier_sup_id',$supplier)
+            ->get();
+
+            $data['supplier_payment_term'] = DB::table('mr_supplier_payments as s')
+            ->join('payment_terms as p','s.payment_term_id','=','p.id')
+            ->select('s.*','p.term')->where('s.mr_supplier_id',$supplier)->get();
+            dd($data);
             $data['status'] = true;
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

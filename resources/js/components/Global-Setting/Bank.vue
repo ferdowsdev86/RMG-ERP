@@ -204,7 +204,6 @@
                                                                             id="name" v-model="fieldsEdit.bank_name"
                                                                             placeholder="Bank Name" autocomplete="off" />
                                                                         <label for="bank_name">Bank Name</label>
-                                                                        <small v-if="errors.bank_name" class="text-danger">{{ errors.bank_name[0] }}</small>
                                                                     </div>
                                                                 </div>
 
@@ -215,7 +214,6 @@
                                                                             id="short_code" v-model="fieldsEdit.short_code"
                                                                             placeholder="Short Code" autocomplete="off" />
                                                                         <label for="short_code">Short Code</label>
-                                                                         <small v-if="errors.short_code" class="text-danger">{{ errors.short_code[0] }}</small>
                                                                     </div>
                                                              </div>
 
@@ -235,7 +233,6 @@
                                                                              </div>
                                                                            </template>
                                                                         <label for="type">Type</label>
-                                                                        <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -257,7 +254,6 @@
                                                                             placeholder="Branch Name" autocomplete="off" />
                                                                         <label for="branch_name">Branch Name</label>
                                                                     
-                                                                        <small v-if="errors[`branch_informtion.${i}.branch_name`]" class="text-danger">{{ errors[`branch_informtion.${i}.branch_name`][0] }}</small>
                                                                     </div>
                                                                 </div>
 
@@ -268,7 +264,7 @@
                                                                             id="branch_code" v-model="branch.branch_code"
                                                                             placeholder="Branch Code" autocomplete="off" />
                                                                         <label for="branch_code">Branch Code</label>
-                                                                         <small v-if="errors[`branch_informtion.${i}.branch_code`]" class="text-danger">{{ errors[`branch_informtion.${i}.branch_code`][0] }}</small>
+                                                                        
                                                                     </div>
                                                              </div>
 															 
@@ -279,7 +275,7 @@
                                                                             id="routing_no" v-model="branch.routing_no"
                                                                             placeholder="Routing No" autocomplete="off" />
                                                                         <label for="routing_no">Routing No</label>
-                                                                         <small v-if="errors[`branch_informtion.${i}.routing_no`]" class="text-danger">{{ errors[`branch_informtion.${i}.routing_no`][0] }}</small>
+                                                                        
                                                                     </div>
                                                              </div>
 															 
@@ -290,7 +286,7 @@
                                                                             id="swift_code" v-model="branch.swift_code"
                                                                             placeholder="Swift Code" autocomplete="off" />
                                                                         <label for="swift_code">Swift Code</label>
-                                                                         <small v-if="errors[`branch_informtion.${i}.swift_code`]" class="text-danger">{{ errors[`branch_informtion.${i}.swift_code`][0] }}</small>
+                                                                         
                                                                     </div>
                                                              </div>
                                                              
@@ -301,7 +297,7 @@
                                                                             id="address" v-model="branch.address"
                                                                             placeholder="Address" autocomplete="off" />
                                                                         <label for="address">Address</label>
-                                                                          <small v-if="errors[`branch_informtion.${i}.address`]" class="text-danger">{{ errors[`branch_informtion.${i}.address`][0] }}</small>
+                                                                         
                                                                     </div>
                                                              </div>
 

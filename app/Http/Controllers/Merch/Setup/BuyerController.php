@@ -1138,9 +1138,27 @@ class BuyerController extends BaseController
             return $q;
         });
 
-        $data['is_super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
-        
-         
+        $data['add'] = false;
+        $data['edit'] = false;
+        $data['view'] = false;
+        if(auth()->user()->hasRole('Super Admin'))
+        {
+            $data['add'] = true;
+            $data['edit'] = true;
+            $data['view'] = true;
+        }
+        if(auth()->user()->canany(['Buyer Add']))
+        {
+            $data['add'] = true;
+        }
+        if(auth()->user()->canany(['Buyer Edit']))
+        {
+            $data['edit'] = true;
+        }
+        if(auth()->user()->canany(['Buyer View']))
+        {
+            $data['view'] = true;
+        }
         return view('merch.setup.buyer', compact('data'));
     }
 
@@ -1345,6 +1363,59 @@ class BuyerController extends BaseController
     }
 
     public function edit($buyer)
+    {
+        $data['status'] = false;
+        try {
+
+            $data['buyer'] = DB::table('mr_buyer')->selectRaw('b_id,
+            b_name,b_shortname,buyer_email,b_address,phone,mobile,cnt_id,tin,trade,bin,vat,website,
+            owner_name,owner_nid,owner_contact,terms_conditions_one,terms_conditions_two,terms_conditions_three,
+            local_agent')->where('b_id',$buyer)->first();
+
+            $buyer_payment_term = BuyerPaymentTerm::select('mr_buyer_id', 'payment_term_id as term', 
+            'payment_percent as percentage', 'day_duration as days', 'type')->where('mr_buyer_id',$buyer)->get();
+            $data['buyer_payment_term'] = !$buyer_payment_term->isEmpty() ? collect($buyer_payment_term)->map(function($q){
+                $q->type = (int) $q->type;
+                return $q;
+            }) : [];
+            $buyer_address = BuyerAddress::selectRaw('id, mr_buyer_id,  type, road, village,
+            city, zip, country_id,address')->where('mr_buyer_id',$buyer)->get();
+
+            $data['buyer_address'] = !$buyer_address->isEmpty() ? collect($buyer_address)->map(function($q){
+                $q->country_id = (int) $q->country_id;
+                return $q;
+            }) : [];
+            $data['buyer_brand'] = Brand::where('b_id',$buyer)->get();
+            $data['buyer_contact'] = BuyerContact::where('b_id',$buyer)->get();
+            $data['buyer_sample'] = DB::table("mr_sample_type")->where('b_id',$buyer)->get();
+            $data['buyer_bank'] = BuyerBankAccount::where('mr_buyer_id',$buyer)->first();
+            $data['buyer_season'] = DB::table("mr_season")->where('b_id',$buyer)->first();
+            $buyer_size_group = DB::table("mr_product_size_group")->select(
+                'id','size_grp_product_type as product_type','size_grp_gender as gender','size_grp_name as size_group','b_id'
+            )->where('b_id',$buyer)->first();
+            if($buyer_size_group)
+            {$buyer_size_group->size_list = collect(DB::table("mr_product_size")->where("mr_product_size_group_id",$buyer_size_group->id)
+                ->pluck('mr_product_pallete_name'))->all();
+                $data['buyer_size_group'] = $buyer_size_group;
+
+            }else{
+                $data['buyer_size_group'] = "";
+            }
+            
+            // dd($data['buyer_size_group']);
+            $data['status'] = true;
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        
+        // dd($data
+        // //,$supplierData,$supplier_payment_term,$supplier_address,$supplier_contact,$supplier_bank,$supplier_item
+        // );
+        return response()->json($data);
+        
+    }
+
+    public function show($buyer)
     {
         $data['status'] = false;
         try {

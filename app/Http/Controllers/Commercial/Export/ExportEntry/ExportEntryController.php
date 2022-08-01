@@ -18,6 +18,8 @@ class ExportEntryController extends Controller
         ->select('e.*','s.lc_contract_no as elc_no','s.contract_issue_date as elc_date','f.file_no','b.id as bank_id','b.bank_name'
         ,'byr.b_id','byr.b_name')
         ->get();
+
+        $data['banks'] = DB::table('bank')->select('id','bank_name')->get();
         return view('commercial.export.export_data.index', compact('data'));
     }
 
@@ -31,13 +33,11 @@ class ExportEntryController extends Controller
         ->orderBy('f.file_no')
         ->distinct()
         ->get();
-
-      
         return response()->json($files);
     }
 
     public function file_information(int $file_id)
     {
-
+        dd($file_id);
     }
 }

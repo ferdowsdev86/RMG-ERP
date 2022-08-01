@@ -85,173 +85,222 @@
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">Basic Information</h5>
                                                     <div class="row py-3">
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="type to search file ...">
-                                                            </v-select>
-                                                            <label for="file_no" >File No.</label>
-                                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <v-select v-model="fields.lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="type to search file ...">
+                                                                </v-select>
+                                                                <label for="file_no" >File No.</label>
+                                                                <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="text" id="invoice_no" class="form-control" v-model="fields.invoice_no" autocomplete="off" readonly />
+                                                                <label for="invoice_no">Invoice No.</label>
+                                                                <small v-if="errors.invoice_no" class="text-danger">{{ errors.invoice_no[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="date" id="invoice_date" class="form-control" v-model="fields.invoice_date" autocomplete="off" />
+                                                                <label for="invoice_date">Invoice Date</label>
+                                                                <small v-if="errors.invoice_date" class="text-danger">{{ errors.invoice_date[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                             <div class="form-group has-float-label">
+                                                                <input type="text" id="exp_no" class="form-control" v-model="fields.exp_no" autocomplete="off" />
+                                                                <label for="exp_no">Exp. No.</label>
+                                                                <small v-if="errors.exp_no" class="text-danger">{{ errors.exp_no[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="date" id="exp_date" class="form-control" v-model="fields.exp_date" autocomplete="off" />
+                                                                <label for="exp_date">Exp. Date</label>
+                                                                <small v-if="errors.exp_date" class="text-danger">{{ errors.exp_date[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                             <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="fields.mode" :options="mode" id="mode" label="value" :reduce="mode=>mode.key" placeholder="Select Mode">
 
-                                                            </v-select>
-                                                            <label for="file_no" >L/C Status</label>
-                                                            <small v-if="errors.lc_status" class="text-danger">{{ errors.lc_status[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <input type="text" id="bank" class="form-control" v-model="fields.bank" autocomplete="off" readonly />
-                                                            <label for="bank">Bank</label>
-                                                            <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <!-- <v-select v-model="fields.item" :options="items" label="item_name" :reduce="item=>item.item_id" @input="getItemData()" placeholder="Select Item">
+                                                                </v-select>
+                                                                <label for="mode" >Mode</label>
+                                                                <small v-if="errors.mode" class="text-danger">{{ errors.mode[0] }}</small>
+                                                            </div>
+                                                        </div> 
 
-                                                            </v-select> -->
-                                                            <input type="hidden" id="item_id" class="form-control" v-model="fields.item_id" autocomplete="off" />
-                                                            <input type="text" id="item" class="form-control" v-model="fields.item" autocomplete="off" readonly />
-                                                            <label for="file_no" >Item</label>
-                                                            <small v-if="errors.item" class="text-danger">{{ errors.item[0] }}</small>
-                                                        </div>
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="elc_no" class="form-control" v-model="fields.elc_no" autocomplete="off" />
+                                                                <label for="elc_no">ELC No.</label>
+                                                                <small v-if="errors.elc_no" class="text-danger">{{ errors.elc_no[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="elc_date" class="form-control" v-model="fields.elc_date" autocomplete="off" />
+                                                                <label for="elc_date">ELC Date</label>
+                                                                <small v-if="errors.elc_date" class="text-danger">{{ errors.elc_date[0] }}</small>
+                                                            </div>
+                                                        </div> 
                                                         
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <!-- <v-select v-model="fields.mr_supplier_id" @input="setSupllierData()" :options="suppliers" label="supplier_name" :reduce="supplier=>supplier.supplier_id" placeholder="Select Item">
+                                                       <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                             <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="fields.lc_open_bank_id" id="lc_open_bank_id" :options="banks" label="bank_name" :reduce="bank=>bank.id" placeholder="Select Bank">
 
-                                                            </v-select> -->
-                                                            <input type="hidden" id="supplier_id" class="form-control" v-model="fields.mr_supplier_id" autocomplete="off" />
-                                                            <input type="text" id="mr_supplier_id" class="form-control" v-model="fields.mr_supplier" autocomplete="off" readonly />
-                                                            <label for="mr_supplier_id" >Supplier</label>
-                                                            <small v-if="errors.mr_supplier_id" class="text-danger">{{ errors.mr_supplier_id[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" readonly />
-                                                            <label for="lc_number" >L/C number</label>
-                                                            <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <input type="date" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
-                                                            <label for="lc_date" >L/C Date</label>
-                                                            <small v-if="errors.lc_date" class="text-danger">{{ errors.lc_date[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <v-select v-model="fields.lc_currency" :options="lc_currencies" id="lc_currency">
-                                                            </v-select>
-                                                            <label for="file_no" >Payment By</label>
-                                                            <small v-if="errors.lc_currency" class="text-danger">{{ errors.lc_currency[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <v-select v-model="fields.lc_period" :options="periods" id="lc_period">
-                                                            </v-select>
-                                                            <!-- <input type="text" id="lc_period" class="form-control" v-model="fields.lc_period" autocomplete="off" /> -->
-                                                            <label for="lc_period" >Period</label>
-                                                            <small v-if="errors.lc_period" class="text-danger">{{ errors.lc_period[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <v-select v-model="fields.from_date_id" :options="attributes.btb_from_dates" label="name" :reduce="from_date=>from_date.id">
-
-                                                            </v-select>
-                                                            <label for="from_date_id" >From the date of</label>
-                                                            <small v-if="errors.from_date_id" class="text-danger">{{ errors.from_date_id[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <v-select v-model="fields.interest_type" :options="lc_interest" label="value" :reduce="interest=>interest.key" id="interest_type">
-                                                            </v-select>
-                                                            <label for="interest_type" >Interest</label>
-                                                            <small v-if="errors.interest_type" class="text-danger">{{ errors.interest_type[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <v-select v-model="fields.lc_type_id" :options="attributes.lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
-
-                                                            </v-select>
-                                                            <label for="lc_type_id" >L/C Type</label>
-                                                            <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
-                                                        </div>
-                                                        <div class="form-group col-md-3 col-sm-4 has-required has-float-label">
-                                                            <input type="text" id="supplier_period" class="form-control" v-model="fields.supplier_period" autocomplete="off" />
-                                                            <label for="supplier_period" >Supplier Period</label>
-                                                            <small v-if="errors.supplier_period" class="text-danger">{{ errors.supplier_period[0] }}</small>
-                                                        </div>
-                                                        
-                                                        <div class="form-group col-md-3 col-sm-4 has-float-label">
-                                                            <input type="text" id="bbk_reference_no" class="form-control" v-model="fields.bbk_reference_no" autocomplete="off" />
-                                                            <label for="bbk_reference_no" >BBK Ref. No.</label>
-                                                        </div>
-                                                        <div class="form-group col-md-6 col-sm-12 has-float-label pr-3">
-                                                            <input type="text" id="remarks" class="form-control" v-model="fields.remarks" autocomplete="off" />
-                                                            <label for="remarks" >Remarks</label>
-                                                        </div>
+                                                                </v-select>
+                                                                <label for="lc_open_bank_id" >ELC Open Bank</label>
+                                                                <small v-if="errors.lc_open_bank_id" class="text-danger">{{ errors.lc_open_bank_id[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="item" class="form-control" v-model="fields.item" autocomplete="off" readonly />
+                                                                <label for="item">Item</label>
+                                                                <small v-if="errors.item" class="text-danger">{{ errors.item[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="q_cat" class="form-control" v-model="fields.q_cat" autocomplete="off" readonly />
+                                                                <label for="q_cat">Q. Cat.</label>
+                                                                <small v-if="errors.q_cat" class="text-danger">{{ errors.q_cat[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="q_year" class="form-control" v-model="fields.q_year" autocomplete="off" readonly />
+                                                                <label for="q_year">Q. Year</label>
+                                                                <small v-if="errors.q_year" class="text-danger">{{ errors.q_year[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-3 col-sm-6 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="fabric_description" class="form-control" v-model="fields.fabric_description" autocomplete="off" />
+                                                                <label for="fabric_description">Fabric Description</label>
+                                                                <small v-if="errors.fabric_description" class="text-danger">{{ errors.fabric_description[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-3 col-sm-6 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="garment_description" class="form-control" v-model="fields.garment_description" autocomplete="off" />
+                                                                <label for="garment_description">Garment Description</label>
+                                                                <small v-if="errors.garment_description" class="text-danger">{{ errors.garment_description[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="buyer" class="form-control" v-model="fields.buyer" autocomplete="off" readonly />
+                                                                <label for="buyer">Buyer</label>
+                                                                <small v-if="errors.buyer" class="text-danger">{{ errors.buyer[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="bank" class="form-control" v-model="fields.bank" autocomplete="off" readonly />
+                                                                <label for="bank">Bank</label>
+                                                                <small v-if="errors.bank" class="text-danger">{{ errors.bank[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="country_id" class="form-control" v-model="fields.country_id" autocomplete="off" />
+                                                                <label for="country_id">Destination</label>
+                                                                <small v-if="errors.country_id" class="text-danger">{{ errors.country_id[0] }}</small>
+                                                            </div>
+                                                        </div> 
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
-                                            <div class="card">
-                                                <div class="card-body bordered" style="min-height: 270px;">
-                                                    <h5 class="floating-title">Closing Information</h5>
-                                                    <div class="row pt-3">
-                                                        <div class="form-group col-md-12 has-float-label">
-                                                            <input type="text" id="cancel_amount"  class="form-control text-right" v-model="fields.cancel_amount" autocomplete="off" />
-                                                            <label for="cancel_amount" >Cancel Amount</label>
-                                                        </div>
-                                                        <div class="form-group col-md-12 has-float-label">
-                                                            <input type="date" id="cancel_date"  class="form-control" v-model="fields.cancel_date" autocomplete="off" />
-                                                            <label for="cancel_date" >Cancel Date</label>
-                                                        </div>
-                                                        <div class="form-group col-md-12 has-float-label">
-                                                            <input type="date" id="close_date"  class="form-control" v-model="fields.close_date" autocomplete="off" />
-                                                            <label for="close_date" >File Close Date</label>
-                                                        </div>
+                                            <div class="card" style="z-index: 9 !important;">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">Notify Party & Port Information</h5>
+                                                    <div class="row py-3">
+                                                        
+                                                        <div class="col-md-12 col-sm-12 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="notify_party_id" class="form-control" v-model="fields.notify_party_id" autocomplete="off" />
+                                                                <label for="notify_party_id">Notify Party</label>
+                                                                <small v-if="errors.notify_party_id" class="text-danger">{{ errors.notify_party_id[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-12 col-sm-12 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="notify_party_address" class="form-control" v-model="fields.notify_party_address" autocomplete="off" />
+                                                                <label for="notify_party_address">Notify Party Address</label>
+                                                                <small v-if="errors.notify_party_address" class="text-danger">{{ errors.notify_party_address[0] }}</small>
+                                                            </div>
+                                                        </div> 
+
+
+                                                        <div class="col-md-12 col-sm-12 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="port_of_discharge" class="form-control" v-model="fields.port_of_discharge" autocomplete="off" />
+                                                                <label for="port_of_discharge">Port Of Discharge</label>
+                                                                <small v-if="errors.port_of_discharge" class="text-danger">{{ errors.port_of_discharge[0] }}</small>
+                                                            </div>
+                                                        </div> 
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
+                                        <!-- ===== -->
                                         <div class="col-md-12">
                                             <div class="card" style="z-index:9999;">
                                                 <div class="card-body bordered">
-                                                    <h5 class="floating-title">Amendmend Information</h5>
+                                                    <h5 class="floating-title">PO Information</h5>
                                                     <div class="row py-3 px-2" style="overflow-x:scroll;">
                                                         <table class="table table-sm table-bordered" id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
+                                                                    <th class="text-center">PC</th>
+                                                                    <th class="text-center">N. Order</th>
+                                                                    <!-- <th class="text-center">ISD</th>
+                                                                    <th class="text-center">CBM</th>
+                                                                    <th class="text-center">Gross WT</th>
+                                                                    <th class="text-center">Gross WT</th>
+                                                                    <th class="text-center">Net WT</th>
+                                                                    <th class="text-center">N. N. WT</th>
+                                                                    <th class="text-center">FFC Code</th> -->
+                                                                    <th class="text-center">Fob Date</th>
+                                                                    <th class="text-center">UPX</th>
                                                                     <th class="text-center"></th>
-                                                                    <th class="text-center">Amendment No<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Amendment Date<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">TOT L/C Amount<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Amount<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Exchange Rate<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Credit Report<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Currency<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Marine Cover No.<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Marine Cover Date<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">LCA No.<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Last Ship. Date<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Expiry Date<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center">Order Qty</th>
+                                                                    <th class="text-center"></th>
+                                                                    <th class="text-center">Total Export Qty</th>
+                                                                    <!-- <th class="text-center">Invoice Qty</th>
+                                                                    <th class="text-center">Cartons</th>
+                                                                    <th class="text-center">Value $</th> -->
+                                                                    <th class="text-center">LVI Cont.</th>
+                                                                    <!-- <th class="text-center">Type</th> -->
+                                                                    <th class="text-center"></th>
+                                                                    <!-- <th class="text-center"></th>
+                                                                    <th class="text-center">Invoice Date</th>
+                                                                    <th class="text-center">Clrcd</th>
+                                                                    <th class="text-center">Fabric Code</th>
+                                                                    <th class="text-center">Production Unit</th> -->
+                                                                    <th class="text-center">Action</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr  v-for="(btb_child,i) in fields.btb_child" :key="i">
-                                                                    <td>
-                                                                        <button type="button" v-if="i !== 0"  data-toggle="tooltip"
-                                                                        data-placement="top"
-                                                                        title="Remove"
-                                                                        data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeChild(i)">
-                                                                        <i class="ace-icon fa fa-trash"> </i>
-                                                                        </button>
-
-                                                                    </td>
+                                                                <!-- <tr  v-for="(btb_child,i) in fields.btb_child" :key="i">
                                                                     <td>
                                                                         <input type="hidden" v-model="btb_child.id" class="form-control" />
                                                                         <input type="hidden" v-model="btb_child.btb_master_id" class="form-control" />
                                                                         <input type="text" v-model="btb_child.amend_no" class="form-control wd100 text-center" :class="errors[`btb_child.${i}.amend_no`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.amend_no`]" class="text-danger">{{ errors[`btb_child.${i}.amend_no`][0] }}</small> -->
+                                                                        
                                                                     </td>
                                                                     <td>
                                                                         <input type="date" v-model="btb_child.amend_date" class="form-control"  :class="errors[`btb_child.${i}.amend_date`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.amend_date`]" class="text-danger">{{ errors[`btb_child.${i}.amend_date`][0] }}</small> -->
+                                                                        
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" v-model="btb_child.amend_value" @input="setAmendAmount(i)"  class="form-control wd100 text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small> -->
+                                                                        
                                                                     </td>
                                                                     <td>
                                                                         <v-select v-model="btb_child.amend_reason" @input="setAmendAmount(i)" :options="amend_reason" class="is-invalid" style="width:130px;">
@@ -261,7 +310,7 @@
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" v-model="btb_child.amount" @keyup="calculateTotalValue()" class="form-control wd100 text-right"  :class="errors[`btb_child.${i}.amount`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.amount`]" class="text-danger">{{ errors[`btb_child.${i}.amount`][0] }}</small> -->
+                                                                        
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" v-model="btb_child.exchange_rate" class="form-control wd100 text-right"  :class="errors[`btb_child.${i}.exchange_rate`] ? 'is-invalid' : ''" />
@@ -280,94 +329,26 @@
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" v-model="btb_child.marine_cover_no" class="form-control wd100"  :class="errors[`btb_child.${i}.marine_cover_no`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.marine_cover_no`]" class="text-danger">{{ errors[`btb_child.${i}.marine_cover_no`][0] }}</small> -->
                                                                     </td>
                                                                     <td>
                                                                         <input type="date" v-model="btb_child.marine_cover_date" class="form-control"  style="width: 115px;"  :class="errors[`btb_child.${i}.marine_cover_date`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.marine_cover_date`]" class="text-danger">{{ errors[`btb_child.${i}.marine_cover_date`][0] }}</small> -->
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" v-model="btb_child.lca_no" class="form-control wd100"  :class="errors[`btb_child.${i}.lca_no`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.lca_no`]" class="text-danger">{{ errors[`btb_child.${i}.lca_no`][0] }}</small> -->
                                                                     </td>
                                                                     <td>
                                                                         <input type="date" v-model="btb_child.last_ship_date" class="form-control" style="width:110px"  :class="errors[`btb_child.${i}.last_ship_date`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.last_ship_date`]" class="text-danger">{{ errors[`btb_child.${i}.last_ship_date`][0] }}</small> -->
                                                                     </td>
                                                                     <td>
                                                                         <input type="date" v-model="btb_child.expiry_date" class="form-control"  :class="errors[`btb_child.${i}.expiry_date`] ? 'is-invalid' : ''" />
-                                                                        <!-- <small v-if="errors[`btb_child.${i}.expiry_date`]" class="text-danger">{{ errors[`btb_child.${i}.expiry_date`][0] }}</small> -->
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td>
-                                                                        <button type="button"
-                                                                        class="btn btn-xs btn-success"
-                                                                        @click="addMoreChild"
-                                                                        data-toggle="tooltip"
-                                                                        data-placement="top"
-                                                                        title="Add More"
-                                                                        data-original-title="Add More"
-                                                                        >
-                                                                        <i class="ace-icon fa fa-plus"></i>
-                                                                        </button>
-                                                                    </td>
-                                                                    <td colspan="4"></td>
                                                                     <td><input type="text" v-model="fields.total_amend_amount" class="form-control wd100 text-right" readonly /></td>
                                                                     <td colspan="8"></td>
-                                                                </tr>
+                                                                </tr> -->
                                                             </tbody>
                                                         </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-12">
-                                            <div class="card">
-                                                <div class="card-body bordered">
-                                                    <h5 class="floating-title">Charge Information</h5>
-                                                    <div class="col-md-12 py-3" style="display: flex;justify-content: space-between;flex-wrap: wrap;">
-                                                        <div class="form-group has-float-label pb-3">
-                                                            <label for="lc_open_charge" >LC Open USD</label>
-                                                            <input type="text" id="lc_open_charge" class="form-control text-right" style="width: 110px;" v-model="fields.lc_open_charge" autocomplete="off" />
-                                                            <small v-if="errors.lc_open_charge" class="text-danger">{{ errors.lc_open_charge[0] }}</small>
-                                                        </div>
-                                                    
-                                                        <div class="form-group has-float-label pb-3">
-                                                            <label for="stamp_charge" >Stamp BDT</label>
-                                                            <input type="text" id="stamp_charge" class="form-control text-right" style="width: 110px;" v-model="fields.stamp_charge" autocomplete="off" />
-                                                            <small v-if="errors.stamp_charge" class="text-danger">{{ errors.stamp_charge[0] }}</small>
-                                                        </div>
-                                                    
-                                                        <div class="form-group has-float-label pb-3">
-                                                            <label for="credit_report_charge" >Credit Report USD</label>
-                                                            <input type="text" id="credit_report_charge" class="form-control text-right" style="width: 140px;" v-model="fields.credit_report_charge" autocomplete="off" />
-                                                            <small v-if="errors.credit_report_charge" class="text-danger">{{ errors.credit_report_charge[0] }}</small>
-                                                        </div>
-                                                    
-                                                        <div class="form-group has-float-label pb-3">
-                                                            <label for="vat_on_credit_report_charge" >Vat on Credit BDT</label>
-                                                            <input type="text" id="vat_on_credit_report_charge" class="form-control text-right" style="width: 135px;" v-model="fields.vat_on_credit_report_charge" autocomplete="off" />
-                                                            <small v-if="errors.vat_on_credit_report_charge" class="text-danger">{{ errors.vat_on_credit_report_charge[0] }}</small>
-                                                        </div>
-                                                    
-                                                        <div class="form-group has-float-label pb-3">
-                                                            <label for="lc_clause_charge" >LC Clause BDT</label>
-                                                            <input type="text" id="lc_clause_charge" class="form-control text-right" style="width: 120px;" v-model="fields.lc_clause_charge" autocomplete="off" />
-                                                            <small v-if="errors.lc_clause_charge" class="text-danger">{{ errors.lc_clause_charge[0] }}</small>
-                                                        </div>
-                                                    
-                                                        <div class="form-group has-float-label pb-3">
-                                                            <label for="dc_amendment_charge" >DC Amendment</label>
-                                                            <input type="text" id="dc_amendment_charge" class="form-control text-right" style="width: 130px;" v-model="fields.dc_amendment_charge" autocomplete="off" />
-                                                            <small v-if="errors.dc_amendment_charge" class="text-danger">{{ errors.dc_amendment_charge[0] }}</small>
-                                                        </div>
-                                                
-                                                        <div class="form-group has-float-label pb-3">
-                                                            <label for="minimum_charge" >Minimum</label>
-                                                            <input type="text" id="minimum_charge" class="form-control text-right" style="width: 100px;" v-model="fields.minimum_charge" autocomplete="off" />
-                                                            <small v-if="errors.minimum_charge" class="text-danger">{{ errors.minimum_charge[0] }}</small>
-                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -386,51 +367,6 @@
         </div>
         <!-- edit-modal -->
 
-        <div id="splTrack-modal" v-if="supplier_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header bg-primary">
-                        <h4 class="modal-title text-white">Supplier</h4>
-                        <a data-toggle="tooltip"
-                            data-dismiss="modal"
-                            data-placement="top"
-                            title=""
-                            data-original-title="Back"
-                            class="btn btn-danger btn-sm"
-                            @click="supplier_dialog = false"><i class="fa fa-window-close"></i></a>
-                    </div>
-                    <div class="modal-body" style="padding: 0px 15px;">
-                        <div class="container">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center">SL</th>
-                                            <th class="text-center">Supplier</th>
-                                            <th class="text-center">Item</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-if="suppliers.length === 0">
-                                            <tr colspan="6" class="text-center text-danger">No PI Data Found</tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr v-for="(supplier,index) in suppliers" :key="index">
-                                                <td class="text-center cursor-pointer">{{ index+1 }}</td>
-                                                <td class="text-center cursor-pointer">{{ supplier.supplier_name }}</td>
-                                                <td class="text-center cursor-pointer">{{ supplier.item_name }}</td>
-                                                <td class="text-center cursor-pointer" >
-                                                    <input type="checkbox" name="supplier" @click="selectSupplier(supplier)">
-                                                </td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
 
     </div><!-- /.page-content -->
@@ -444,6 +380,7 @@ export default {
             filterLCNumberInput: "",
             modalType:'Add',
             modalTitle:'',
+            dialog:false,
             tableClass:false,
             viewModal:false,
             editModal:false,
@@ -453,6 +390,8 @@ export default {
                 invoice_no:"",
             },
             files:[],
+            banks:[],
+            mode:['SEA','AIR'],
             errors:{},
             tableData:[],
             search: "",
@@ -566,8 +505,8 @@ export default {
     props: ['attributes'],
 
     created() {
-        this.tableData = this.attributes.btb_master;
-        // this.amend_currencies = this.attributes.currencies;
+        this.tableData = this.attributes.export;
+        this.banks = this.attributes.banks;
         
     },
     computed: {
@@ -765,7 +704,7 @@ export default {
 }
 
 .vs__search{
-    height: 20px !important;
+    height: 16px !important;
 }
 .modal-header {
   position: sticky;

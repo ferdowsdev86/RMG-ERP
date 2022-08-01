@@ -19,6 +19,7 @@
 
 
         @include('inc/message')
+
         <export-entry  :attributes="{{ json_encode($data) }}" />
     </div>
 </div>

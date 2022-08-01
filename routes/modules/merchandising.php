@@ -661,6 +661,15 @@ Route::get('merch/proforma_invoice/deleteFile/{id}', 'Merch\ProformaInvoice\Prof
 Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoiceController@store');
 Route::get('merch/proforma_invoice/getPIListData', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListData');
 Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\ProformaInvoiceController@checkPi');
+/*
+*--------------------------------------------------------------
+* PI
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::resource('pi', 'PIController');
+	Route::get('booking-place-info', 'PIController@bookingInfo');
+});
 
 //Costing History
 Route::get('merch/costing-compare/', 'Merch\Costing\CostingController@showList');
@@ -672,7 +681,7 @@ Route::post('merch/costing/list-data', 'Merch\Costing\CostingController@listData
 
 
 
-// booking - 22/03/21
+// booking 
 #-------------------------------------------------------------#
 Route::get("merch/order_booking", "Merch\OrderBooking\OrderBookingController@showList");
 Route::post("merch/order_booking_data", "Merch\OrderBooking\OrderBookingController@getListData");

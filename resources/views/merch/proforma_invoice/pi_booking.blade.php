@@ -9,22 +9,22 @@
             text-align: center;
         }
         .icon-input {
-    position: relative;
-    float: right;
-}
-.icon-input i {
-    position: absolute;
-    top: 0;
-    right: 0px;
-    width: 30px;
-    height: 35px;
-    background: #0796a5;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 0 6px 6px 0;
-    color: white;
-}
+            position: relative;
+            float: right;
+        }
+        .icon-input i {
+            position: absolute;
+            top: 0;
+            right: 0px;
+            width: 30px;
+            height: 35px;
+            background: #0796a5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 0 6px 6px 0;
+            color: white;
+        }
         #booking_search_input {
             position: absolute;
             top: 35px;

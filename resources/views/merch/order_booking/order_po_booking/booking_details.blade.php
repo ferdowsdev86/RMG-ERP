@@ -23,8 +23,8 @@
                     </div>
                 </td>
                 <td>
-                <input type="number" name="bookqty[]"   style="background:#FFFFFF;"
-                class="form-control changesNoBook bookqty bookqtynotify_{{$bookingdetail->first()->order_id}}"  onkeyup="checkBookQty(this, {{$bookingdetail->first()->precost_req_qty}}, {{$bookingdetail->first()->mr_order_bom_costing_booking_id}})" id='bookqty' autocomplete="off">
+                    <input type="number" name="bookqty[]"   style="background:#FFFFFF;"
+                class="form-control changesNoBook bookqty bookqtynotify_{{$bookingdetail->first()->order_id}} bookqty_{{$bookingdetail->first()->mr_order_bom_costing_booking_id}}"  onkeyup="checkBookQty(this, {{$bookingdetail->first()->precost_req_qty}}, {{$bookingdetail->first()->mr_order_bom_costing_booking_id}})" id='bookqty' autocomplete="off">
                 </td>
 
 
@@ -90,7 +90,7 @@
                 </td>
                 <td onclick="multipleBookingModal('{{$bom_cost_id}}',{{$bookingdetail->first()->unit_id}},{{$bookingdetail->first()->mr_buyer_b_id}},{{$bookingdetail->first()->mr_supplier_sup_id}})">
                     <input type="number"
-                    class="form-control"  disabled>
+                    class="form-control mulBookVal_{{$bookingdetail->first()->mr_order_bom_costing_booking_id}}" name="mulbookingVal[]" disabled>
                 </td>
                 {{-- <input type="number" name="bookqty[]"   style="background:#FFFFFF;"
                 class="form-control changesNoBook bookqty bookqtynotify_{{$bookingdetail->first()->order_id}}"  onkeyup="checkBookQty(this, {{$bookingdetail->first()->precost_req_qty}}, {{$bookingdetail->first()->order_id}})" id='bookqty' autocomplete="off">

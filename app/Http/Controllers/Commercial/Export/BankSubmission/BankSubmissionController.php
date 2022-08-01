@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Commercial\Export\BankSubmission;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use DB;
 
 class BankSubmissionController extends Controller
 {
@@ -14,7 +15,8 @@ class BankSubmissionController extends Controller
      */
     public function index()
     {
-       return "hi";
+      $data['exportMaster'] = DB::table('mbmcomm.export_master')->get();
+       return view('commercial.export.export_bank_submission.export_bank_submission', compact('data'));
     }
 
     /**

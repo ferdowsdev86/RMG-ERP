@@ -219,7 +219,7 @@ $segment5 = request()->segment(5);
                     </li>
                 @endif
                 @if(auth()->user()->canany(['Commercial Bank Submission']) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'export' && $segment3 == 'bank_submission' && $segment4 == 'sales_bank_submission' ) active @endif"><a href="{{ url('commercial/export/bank_submission') }}"><i
+                <li class="@if($segment2 == 'export' && $segment3 == 'bank_submission') active @endif"><a href="{{ url('commercial/export/bank_submission') }}"><i
                             class="las la-folder-plus"></i>Bank Submission</a></li>
                 @endif
                 @if($user->hasRole('Super Admin'))

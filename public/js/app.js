@@ -10315,7 +10315,7 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
 
-      return this.tableData;
+      return this.tableData; //
     }
   },
   methods: {

@@ -1,15 +1,9 @@
 <template>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="panel panel-info">
+    <div class="panel panel-info">
+        <div class="row">
+            <div class="col-md-12">
+                <!-- <div class="panel panel-info"> -->
                 <v-app>
-                    <a
-                        type="button"
-                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                        @click="viewModal=true"
-                        ><i class="ace-icon fa fa-pencil bigger-120"></i>
-                        <span class="text-black">Edit</span>
-                    </a>
                     <v-main>
                         <!-- <v-container> -->
                         <v-row>
@@ -18,7 +12,7 @@
 
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                        Export Entry List
+                                        Shipping Info List
                                         <v-spacer></v-spacer>
                                         <v-text-field
                                             class="search-modify"
@@ -31,24 +25,7 @@
                                     </v-card-title>
                                 </div>
 
-                                <div class="panel-body" id="printArea">
-                                    <div class="col-md-12 report-header">
-                                        <div
-                                            style="
-                                                text-align: center;
-                                                width: 100%;
-                                            "
-                                        >
-                                            <h5
-                                                style="
-                                                    margin: 0;
-                                                    font-size: 16px;
-                                                "
-                                            >
-                                                <b>BTB Entry List</b>
-                                            </h5>
-                                        </div>
-                                    </div>
+                                <div class="panel-body">
                                     <v-data-table
                                         :headers="headers"
                                         :items="filteredData"
@@ -61,53 +38,20 @@
                                         </template>
                                         <template
                                             v-slot:item.actions="{ item }"
-                                            class="hidden-print"
                                         >
-                                            <div class="btn-group">
-                                                <a
-                                                    type="button"
-                                                    class="action-btn dropdown-toggle"
-                                                    data-toggle="dropdown"
-                                                    aria-haspopup="true"
-                                                    aria-expanded="false"
-                                                    title="Action"
-                                                >
-                                                    <i
-                                                        class="las la-cog action-icon-group"
-                                                    ></i>
-                                                </a>
-                                                <div class="dropdown-menu">
-                                                    <a
-                                                        type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            editItem(
-                                                                item,
-                                                                tableData.indexOf(
-                                                                    item
-                                                                )
-                                                            )
-                                                        "
-                                                        ><i
-                                                            class="ace-icon fa fa-pencil bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Edit</span
-                                                        >
-                                                    </a>
-                                                    <a
-                                                        type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewItem(item)"
-                                                        ><i
-                                                            class="text-warning fa fa-eye bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >View</span
-                                                        >
-                                                    </a>
-                                                </div>
-                                            </div>
+                                            <a
+                                                type="button"
+                                                class="btn btn-sm btn-success"
+                                                style="color: white"
+                                                @click="edit(item.id)"
+                                                ><i
+                                                    class="ace-icon fa fa-pencil bigger-120"
+                                                ></i>
+                                                <!--
+                                                @click="viewModal = true"
+
+                                                -->
+                                            </a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -123,10 +67,11 @@
                         @hideModal="viewModal = false"
                     />
                 </v-app>
+                <!-- </div> -->
             </div>
         </div>
+        <!-- /.page-content -->
     </div>
-    <!-- /.page-content -->
 </template>
 
 <script>
@@ -249,15 +194,11 @@ export default {
     props: ["attributes"],
 
     created() {
-        this.tableData = this.attributes.btb_master;
+        this.tableData = this.attributes.export;
     },
     computed: {
         filteredData() {
             let conditions = [];
-
-            // if (this.filterLCNumberInput) {
-            //     conditions.push(this.filterLCNumber);
-            // }
 
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
@@ -272,11 +213,21 @@ export default {
     },
 
     methods: {
-        // filterLCNumber(item) {
-        //     return item.lc_number
-        //         ?.toLowerCase()
-        //         .includes(this.filterLCNumberInput.toLowerCase());
-        // },
+        edit(id) {
+            let self = this;
+            try {
+                axios
+                    .get("/commercial/export/shipping_info/" + id + "/edit")
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.shippingInfoData = response.data;
+                            self.viewModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
     },
 };
 </script>

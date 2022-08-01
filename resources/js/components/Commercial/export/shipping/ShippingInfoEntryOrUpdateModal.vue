@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="Back to List"
                     >
-                        <i class="las la-chevron-left"></i>
+                        <i class="las la-chevron-right"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -246,7 +246,7 @@
                                         <div
                                             class="row table-responsive mt-1"
                                             style="
-                                                height: 250px;
+                                                max-height: 250px;
                                                 width: auto;
                                                 padding: 0px 15px;
                                             "
@@ -555,7 +555,11 @@
                             </div>
                             <div
                                 class="row my-0"
-                                style="margin-top: 35px !important"
+                                style="
+                                    bottom: 15px;
+                                    position: fixed;
+                                    right: 30px;
+                                "
                             >
                                 <div class="col-sm-12 py-0">
                                     <div
@@ -597,6 +601,20 @@ export default {
     },
     created() {
         this.resultData = this.data;
+        console.log(this.resultData.value);
+        this.inputField.shipping_co = this.resultData.value.shipping_company_id
+            ? this.resultData.value.shipping_company_id
+            : "";
+        this.inputField.voyage = this.resultData.value.voyage;
+        this.inputField.staffing_dt = this.resultData.value.staffing_date;
+        this.inputField.vsl_berth = this.resultData.value.vessel_berth;
+        this.inputField.ship_co_bl_no = this.resultData.value.shipping_bill_no;
+        this.inputField.ship_co_bl_dt =
+            this.resultData.value.shipping_bill_date;
+        this.inputField.mother_vessel = this.resultData.value.mother_vessel_id
+            ? this.resultData.value.mother_vessel_id
+            : "";
+
         this.loader = false;
     },
     computed: {},
@@ -611,6 +629,25 @@ export default {
         },
         removeContainerRow(index) {
             this.inputField.container.splice(index, 1);
+        },
+        update() {
+            // let self = this;
+            // try {
+            //     axios
+            //         .put(
+            //             "/commercial/import/passbook_and_volume/" +
+            //                 this.inputField.import_master_id,
+            //             this.inputField
+            //         )
+            //         .then(function (response) {
+            //             if (response.data.type === "success") {
+            //                 self.dialog = false;
+            //                 $.notify(response.data.message, response.data.type);
+            //             }
+            //         });
+            // } catch (e) {
+            //     console.log(e);
+            // }
         },
     },
 };

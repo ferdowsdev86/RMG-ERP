@@ -65,7 +65,21 @@ class ShippingController extends Controller
      */
     public function edit($id)
     {
-        //
+        try {
+            $data=[];
+            $data['value'] = DB::table('mbmcomm.export_master')
+            ->where('id', $id)
+            ->first();
+            $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
+            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+            $data['type'] = 'success';
+
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'][]= $e->getMessage();
+            $data['type'] = 'error';
+            return $data;
+        }
     }
 
     /**

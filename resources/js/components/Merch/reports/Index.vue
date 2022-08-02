@@ -9,7 +9,6 @@
                         <div
                             class="row"
                             v-if="
-                                fields.report_type == 'po_cutting_sheet' &&
                                 fields.report_type !== 'capacity_utilization' &&
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
@@ -1084,7 +1083,7 @@ export default {
                     { sl: 5, name: "garment_type" },
                     { sl: 6, name: "season" },
                     { sl: 7, name: "cm" },
-                    { sl: 8, name: "wsh" },
+                    { sl: 8, name: "wash" },
                     { sl: 9, name: "fob" },
                     { sl: 10, name: "smv" },
                     { sl: 11, name: "year" },
@@ -1198,7 +1197,7 @@ export default {
                     { sl: 12, name: "po_ex_fty" },
                     { sl: 13, name: "tod" },
                     { sl: 14, name: "cm" },
-                    { sl: 15, name: "wsh" },
+                    { sl: 15, name: "wash" },
                     { sl: 16, name: "fob" },
                     { sl: 17, name: "smv" },
                 ];

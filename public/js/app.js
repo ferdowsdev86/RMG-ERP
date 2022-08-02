@@ -47267,7 +47267,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -47748,7 +47747,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "cm"
         }, {
           sl: 8,
-          name: "wsh"
+          name: "wash"
         }, {
           sl: 9,
           name: "fob"
@@ -48006,7 +48005,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "cm"
         }, {
           sl: 15,
-          name: "wsh"
+          name: "wash"
         }, {
           sl: 16,
           name: "fob"
@@ -242263,7 +242262,6 @@ var render = function () {
       _c("div", { staticClass: "panel-body pb-0" }, [
         _c("div", { staticClass: "row" }, [
           _c("div", { staticClass: "col-sm-8 report-top-section" }, [
-            _vm.fields.report_type == "po_cutting_sheet" &&
             _vm.fields.report_type !== "capacity_utilization" &&
             _vm.fields.report_type !== "load_vs_capacity" &&
             _vm.fields.report_type !== "tna" &&

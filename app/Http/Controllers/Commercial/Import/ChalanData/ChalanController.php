@@ -245,10 +245,10 @@ class ChalanController extends Controller
 
         ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name')
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
-        ->join('mr_country AS c','a.country_id','c.cnt_id')
-        ->join('mr_port AS d','a.port_id','d.id')
+        ->leftJoin('mr_country AS c','a.country_id','c.cnt_id')
+        ->leftJoin('mr_port AS d','a.port_id','d.id')
         ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
-        ->join('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
+        ->leftjoin('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
         ->orderByDesc('a.id')
         ->get();
 
@@ -523,14 +523,14 @@ class ChalanController extends Controller
     //Import Data Update
     public function updateData(Request $request){
         $validator= Validator::make($request->all(), [
-            'country' => 'required',
-            'port' => 'required',
+            // 'country' => 'required',
+            // 'port' => 'required',
             'freight' => 'required',
             'transport_doc_no' => 'required',
             'transport_doc_date' => 'required',
             'package' => 'required',
             'ship_mode' => 'required',
-            'ship_co' => 'required'
+            // 'ship_co' => 'required'
         ]);
 
         if($validator->fails()){
@@ -567,7 +567,8 @@ class ChalanController extends Controller
                 'acc_uom_id' => $request->acc_uom,
                 'acc_value' => $request->acc_value,
                 'acc_currency_id' => $request->acc_currency,
-                'voyage_vessel_no' => $request->voyage_no,
+                'mother_voyage_vessel_no' => $request->mother_voyage_no,
+                'feeder_voyage_vessel_no' => $request->feeder_voyage_no,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->mother_vessel1,
 

@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Transfer Shipment Schedule')
+@section('title', 'Export Shipment Schedule')
 
 @section('main-content')
 <div class="main-content">
@@ -10,7 +10,7 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Merchandising </a>
                 </li> 
-                <li class="active"> Transfer Shipment Schedule </li>
+                <li class="active"> Export Shipment Schedule </li>
             </ul>
         </div>
         <transfer-shipment-schedule :attributes="{{ json_encode($data) }}" />

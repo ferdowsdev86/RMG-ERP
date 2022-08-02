@@ -229,9 +229,9 @@
             <a href="{{url('merch/costing-compare')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Costing Compare</span></a>
         </li>
         @endif --}}
-        @if(auth()->user()->canany(['Manage Transfer Shipment Schedule']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Export Shipment Schedule']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'transfer-shipment-schedule'?'active':'' }}">
-            <a href="{{url('merch/transfer-shipment-schedule')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Transfer Shipment Schedule</span></a>
+            <a href="{{url('merch/transfer-shipment-schedule')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Export Shipment Schedule</span></a>
         </li>
         @endif
         @if(auth()->user()->canany(['Manage Sales Contract', 'Create Sales Contract', 'Edit Sales Contract', 'View Sales Contract', 'Sales Contract List']) || $user->hasRole('Super Admin'))

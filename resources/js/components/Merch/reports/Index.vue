@@ -9,7 +9,7 @@
                         <div
                             class="row"
                             v-if="
-                                fields.report_type !== 'po_cutting_sheet' &&
+                                fields.report_type == 'po_cutting_sheet' &&
                                 fields.report_type !== 'capacity_utilization' &&
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&

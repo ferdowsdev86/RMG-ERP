@@ -13039,18 +13039,6 @@ __webpack_require__.r(__webpack_exports__);
         conditions.push(this.filterIlcNbr);
       }
 
-      if (this.filterItemNameInput) {
-        conditions.push(this.filterItemName);
-      }
-
-      if (this.filterItemCodeInput) {
-        conditions.push(this.filterItemCode);
-      }
-
-      if (this.filterDescriptionInput) {
-        conditions.push(this.filterDescription);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -51458,7 +51446,7 @@ var render = function render() {
       md: "6"
     }
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51470,8 +51458,7 @@ var render = function render() {
     attrs: {
       type: "date",
       id: "sg_rcv_date",
-      autocomplete: "off",
-      required: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.sg_rcv_date
@@ -51494,7 +51481,7 @@ var render = function render() {
       md: "6"
     }
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51506,8 +51493,7 @@ var render = function render() {
     attrs: {
       type: "date",
       id: "original_doc_rcv_date",
-      autocomplete: "off",
-      required: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.original_doc_rcv_date
@@ -51530,7 +51516,7 @@ var render = function render() {
       md: "4"
     }
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51543,8 +51529,7 @@ var render = function render() {
       type: "date",
       id: "bl_sent_to_cnf_date",
       placeholder: "Enter UD Date",
-      autocomplete: "off",
-      required: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.bl_sent_to_cnf_date
@@ -51567,7 +51552,7 @@ var render = function render() {
       md: "4"
     }
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51579,8 +51564,7 @@ var render = function render() {
     attrs: {
       type: "date",
       id: "sg_rcv_date_from_cnf",
-      autocomplete: "off",
-      required: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.sg_rcv_date_from_cnf
@@ -51603,7 +51587,7 @@ var render = function render() {
       md: "4"
     }
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51615,8 +51599,7 @@ var render = function render() {
     attrs: {
       type: "date",
       id: "sg_submit_to_bank_date",
-      autocomplete: "off",
-      required: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.sg_submit_to_bank_date
@@ -51632,9 +51615,7 @@ var render = function render() {
     attrs: {
       "for": "sg_submit_to_bank_date"
     }
-  }, [_vm._v(" SG Submit To Bank Date ")])])])], 1)], 1), _vm._v(" "), _c("small", {
-    staticClass: "required-indicator-color"
-  }, [_vm._v("*indicates required field")])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v(" SG Submit To Bank Date ")])])])], 1)], 1)], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""

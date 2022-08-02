@@ -112,8 +112,8 @@ class ImportDataUpdateController extends Controller
 
 
         $validator= Validator::make($request->all(), [
-            'master_bL' => 'required',
-            'vsl_berth' => 'required',
+            // 'master_bL' => 'required',
+            // 'vsl_berth' => 'required',
         ]);
 
         if($validator->fails()){
@@ -149,8 +149,9 @@ class ImportDataUpdateController extends Controller
                 'vsl_berth' => $request->vsl_berth,
                 'eta_ctg' => $request->eta_ctg,
                 'document_dsp' => $request->document_dsp,
-                'shipment_date' => $request->shipment_date,
-                'loading_port' => $request->loading_port,
+                // 'shipment_date' => $request->shipment_date,
+                'priority' => $request->priority,
+                'port_id' => $request->loading_port,
                 'outer_vsl' => $request->outer_vsl,
                 'orig_s_g' => $request->orig_s_g,
                 'sg_date' => $request->sg_date,
@@ -200,10 +201,10 @@ class ImportDataUpdateController extends Controller
             ->select('a.*', DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ), 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name','g.file_no AS file', 's.sup_name')
             ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
             ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
-            ->join('mr_country AS c','a.country_id','c.cnt_id')
-            ->join('cm_port AS d','a.port_id','d.id')
+            ->leftJoin('mr_country AS c','a.country_id','c.cnt_id')
+            ->leftJoin('mr_port AS d','a.port_id','d.id')
             ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
-            ->join('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
             ->join('cm_file as g', 'b.file_id', 'g.id')
             ->orderByDesc('a.id')
             ->get();
@@ -312,7 +313,7 @@ class ImportDataUpdateController extends Controller
 
         $validator= Validator::make($request->all(), [
             // 'master_bL' => 'required',
-            'vsl_berth' => 'required',
+            // 'vsl_berth' => 'required',
         ]);
 
         if($validator->fails()){
@@ -345,7 +346,9 @@ class ImportDataUpdateController extends Controller
                 'delivery' => $request->delivery,
                 'factory_arrival' => $request->factory_arrival,
                 'vessel_id_1' => $request->feeder_vessel,
-                'loading_port' => $request->loading_port,
+                'port_id' => $request->loading_port,
+                'priority' => $request->priority,
+
             ]);
 
 

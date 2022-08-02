@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Account Type')
+@section('title', 'HS Code')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">

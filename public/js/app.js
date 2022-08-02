@@ -194287,10 +194287,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c(
                               "label",
@@ -194342,10 +194339,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "discre_date" } }, [
                               _vm._v("Discre. Date"),
@@ -194393,10 +194387,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "discre_acp_date" } }, [
                               _vm._v("Discre. Acpt. Date"),
@@ -194444,10 +194435,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "acceptance_date" } }, [
                               _vm._v("Acceptance Date"),
@@ -194495,10 +194483,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c(
                               "label",
@@ -194550,10 +194535,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "days" } }, [
                               _vm._v("Days"),
@@ -194602,10 +194584,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "due_date" } }, [
                               _vm._v("Due Date"),
@@ -194653,10 +194632,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "exchange_rate" } }, [
                               _vm._v("Exchange Rate"),
@@ -194704,10 +194680,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "bank_bill_no" } }, [
                               _vm._v("Bank Bill"),
@@ -194755,10 +194728,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c(
                               "label",
@@ -194810,10 +194780,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "acceptance_comm" } }, [
                               _vm._v("Acceptance Comm"),
@@ -194861,10 +194828,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("v-select", {
                               attrs: { options: _vm.yes_no },
@@ -194898,10 +194862,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("v-select", {
                               attrs: { options: _vm.yes_no },
@@ -194939,10 +194900,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "libor_rate" } }, [
                               _vm._v("Libor Rate"),
@@ -194990,10 +194948,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-4 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("v-select", {
                               attrs: { options: _vm.bank_calculate },
@@ -195023,10 +194978,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c("label", { attrs: { for: "mix_period" } }, [
                               _vm._v("Mix Period"),
@@ -195075,10 +195027,7 @@ var render = function () {
                       _c("div", { staticClass: "col-md-2 col-sm-3" }, [
                         _c(
                           "div",
-                          {
-                            staticClass:
-                              "form-group has-float-label  has-required",
-                          },
+                          { staticClass: "form-group has-float-label " },
                           [
                             _c(
                               "label",

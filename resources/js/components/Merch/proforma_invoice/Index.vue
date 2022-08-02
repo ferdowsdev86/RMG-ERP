@@ -72,7 +72,7 @@
                                     <!-- <th class="vertical-align-center">Supplier</th> -->
                                     <th class="vertical-align-center">Consumption <br>& Extra (%)</th>
                                     <th class="vertical-align-center">Construction</th>
-                                    <th class="vertical-align-center">Uom</th>
+                                    <th class="vertical-align-center">UOM</th>
                                     <th class="vertical-align-center">Unit Price</th>
                                     <th class="vertical-align-center">Color</th>
                                     <th class="vertical-align-center">Size</th>
@@ -90,14 +90,14 @@
                                     <td class="vertical-align-center">{{ pi.mcat_name }}</td>
                                     <td class="vertical-align-center">{{ pi.item_name }}<br> {{ pi.item_description }}</td>
                                     <td class="vertical-align-center">{{ pi.stl_no }}</td>
-                                    <td class="vertical-align-center">{{ pi.art_name }}</td>
+                                    <td class="vertical-align-center">{{ pi_data.get_article[pi.mr_article_id] != null?pi_data.get_article[pi.mr_article_id].art_name:N/A }}</td>
                                     <!-- <td class="vertical-align-center">{{ pi.sup_name }}</td> -->
                                     <td class="vertical-align-center">{{ pi.consumption }}</td>
                                     <td class="vertical-align-center">{{ pi.construction }}</td>
-                                    <td class="vertical-align-center">{{ pi.measurement_short_name }}</td>
-                                    <td class="vertical-align-center">{{ pi.booking_unit_price }}</td>
+                                    <td class="vertical-align-center">{{ pi.uom }}</td>
+                                    <td class="vertical-align-center">{{ pi.pi_unit_price }}</td>
                                     <td class="vertical-align-center">{{ pi.clr_name }}</td>
-                                    <td class="vertical-align-center">{{ pi.size }}</td>
+                                    <td class="vertical-align-center">{{ pi.tex_count }} - <br>{{ pi.size }}</td>
                                     <td class="vertical-align-center">{{ pi.currency }}</td>
                                     <td class="vertical-align-center">{{ pi.delivery_date }}</td>
                                     <td class="vertical-align-center">{{ pi.booking_qty }}</td>

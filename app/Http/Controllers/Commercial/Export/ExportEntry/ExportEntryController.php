@@ -20,6 +20,7 @@ class ExportEntryController extends Controller
         ->get();
 
         $data['banks'] = DB::table('bank')->select('id','bank_name')->get();
+        $data['units'] = DB::table("hr_unit")->get();
         return view('commercial.export.export_data.index', compact('data'));
     }
 
@@ -38,6 +39,9 @@ class ExportEntryController extends Controller
 
     public function file_information(int $file_id)
     {
-        dd($file_id);
+        // $file_data = DB::table('cm_sales_contract as sc')
+        // ->selectRaw('sc.id,sc.')
+        // ->join('mr_buyer','sc.mr_buyer_b_id','=','b.b_id')
+        // ->join()
     }
 }

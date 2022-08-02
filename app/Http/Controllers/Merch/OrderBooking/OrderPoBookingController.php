@@ -278,6 +278,7 @@ class OrderPoBookingController extends Controller
                 'b.garments_qty as req_qty',
                 'b.precost_req_qty',
                 'b.pertotal as unit_price',
+                'b.tex_count',
                 DB::raw('round(b.pertotal*b.precost_req_qty,4) as Total_Price'),
                 'a.order_delivery_date'
 
@@ -341,8 +342,7 @@ class OrderPoBookingController extends Controller
 
 
         $bookingdetails = $this->getPoOrderItemData($unitId,$mr_order_bom_costing_booking_ids,$buyerId,$supId);
-
-        $bookingdetails = $bookingdetails->groupBy('item_name','art_id','clr_id','size');
+        $bookingdetails = $bookingdetails->groupBy('item_name','art_id','clr_id','size','tex_count');
         return view('merch.order_booking.order_po_booking.booking_details',
             compact('bookingdetails'))->render();
 

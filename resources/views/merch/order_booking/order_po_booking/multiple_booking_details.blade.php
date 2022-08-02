@@ -1,8 +1,13 @@
 <div class="modal-body">
     <div class="row">
-        <div class="col-4">Article: {{$bookingdetails->first()->art_name}}</div>
-        <div class="col-4">Color:{{$bookingdetails->first()->clr_name}}</div>
-        <div class="col-4">Size:{{$bookingdetails->first()->size}}</div>
+        <div class="col-6">Article: {{$bookingdetails->first()->art_name}}</div>
+        <div class="col-6">Size:{{$bookingdetails->first()->size}}</div>
+    </div>
+    <div class="row">
+        <div class="col-6">Color:{{$bookingdetails->first()->clr_name}}</div>
+        @if (isset($bookingdetails->first()->tex_count)&&$bookingdetails->first()->tex_count!="")
+            <div class="col-6">Tax Count:{{$bookingdetails->first()->tex_count}}</div>
+        @endif
     </div>
     <table class="table table-striped table-bordered" style="display: table; background: aliceblue;">
         <thead>
@@ -22,8 +27,8 @@
                 <tr>
                     <th scope="row">{{$i++}}</th>
                     <td>{{ $bookingdetail->order_code}}</td>
-                    <td>{{ $bookingdetail->req_qty}}</td>
-                    <td>{{ $bookingdetail->precost_req_qty }}</td>
+                    <td>{{ round($bookingdetail->req_qty,4)}}</td>
+                    <td>{{ round($bookingdetail->precost_req_qty,4) }}</td>
                     <td>
                         <input type="number" name="mulbookqty[]"   style="background:#FFFFFF;"
                         class="form-control changesNoBook bookqty bookqtynotify_{{$bookingdetail->order_id}} bookqty_{{$bookingdetail->mr_order_bom_costing_booking_id}}"  onkeyup="checkMulBookQty(this, {{$bookingdetail->precost_req_qty}}, {{$bookingdetail->mr_order_bom_costing_booking_id}})" id='bookqty' autocomplete="off">

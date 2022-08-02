@@ -102,7 +102,7 @@
                                             <th width="15%">Unit</th>
                                             <th width="15%">Contract Number By</th>
                                             <th width="15%">Contract Qty</th>
-                                            <th width="15%">ELC Date</th>
+                                            <th width="15%">Issue Date</th>
                                             <th width="15%">LC Type</th>
                                             <th width="15%">Status</th>
                                             <th width="10%">Action</th>
@@ -150,7 +150,7 @@
                     {data: 'hr_unit_name', name: 'hr_unit_name'},
                     {data: 'contract_no_by', name: 'contract_no_by'},
                     {data: 'contract_qty', name: 'contract_qty'},
-                    {data: 'elc_date', name: 'elc_date'},
+                    {data: 'contract_issue_date', name: 'contract_issue_date'},
                     {data: 'lc_contract_type', name: 'lc_contract_type'},
                     {data: 'buyer_status', name: 'buyer_status'},
                     {data: 'action', name: 'action', orderable: false, searchable: false},

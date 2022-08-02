@@ -82,7 +82,7 @@ class SalesContractController extends Controller
                 ->get();
 
 
-                    
+
         $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         return $list;
     }
@@ -311,7 +311,7 @@ class SalesContractController extends Controller
 
                     if($newsales->save()){
                         if(isset($request->upload_sales_contract)){
-        
+
                             if ($request->hasfile('upload_sales_contract')) {
                                 foreach ($request->file('upload_sales_contract') as $file) {
                                     $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
@@ -324,7 +324,7 @@ class SalesContractController extends Controller
                                     $dataName[] = $directory.$fileFullName;
                                 }
                             }
-                            
+
                             for($i=0; $i < count($dataName); $i++){
                                 DB::table('mr_file')->insert([
                                     'subject_id'=>$newsales->id,
@@ -332,7 +332,7 @@ class SalesContractController extends Controller
                                     'file'=>$dataName[$i],
                                     ]);
                             }
-        
+
                         }
                     }
 					// dd(sizeof($request->order_id));
@@ -498,10 +498,6 @@ class SalesContractController extends Controller
                 return SalesContractAmend::where('cm_sales_contract_id', $data->id)
                     ->value(DB::raw("SUM(contract_qty)"));
 
-            })
-            ->addColumn('elc_date', function ($data) {
-                return SalesContractAmend::where('cm_sales_contract_id', $data->id)
-                    ->value(DB::raw("max(elc_amend_date)"));
             })
             ->addColumn('buyer_status', function ($data) {
                 return $data->buyer_status == 1 ? '<span class="label custom-label-success">Approved</span>' : '<span class="label custom-label-warning">Pending</span>';
@@ -866,7 +862,7 @@ class SalesContractController extends Controller
 
                     if($amend->save()){
                         if(isset($request->upload_sales_contract)){
-        
+
                             if ($request->hasfile('upload_sales_contract')) {
                                 foreach ($request->file('upload_sales_contract') as $file) {
                                     $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
@@ -879,7 +875,7 @@ class SalesContractController extends Controller
                                     $dataName[] = $directory.$fileFullName;
                                 }
                             }
-                            
+
                             for($i=0; $i < count($dataName); $i++){
                                 DB::table('mr_file')->insert([
                                     'subject_id'=>$request->con_id,
@@ -887,7 +883,7 @@ class SalesContractController extends Controller
                                     'file'=>$dataName[$i],
                                     ]);
                             }
-        
+
                         }
                     }
 
@@ -1224,7 +1220,7 @@ class SalesContractController extends Controller
                 $data['message'] = 'Buyer has no contact person. Please create contact person first!';
             }
 
-            
+
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();

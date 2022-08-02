@@ -210,25 +210,25 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'export' && $segment3 == 'export-entry' ) active @endif"><a href="{{ url('commercial/export/export-entry') }}"><i
                             class="las la-folder-plus"></i>Export Entry List</a></li>
                 @endif
-                @if(auth()->user()->canany(['Mother Vessel List']) || $user->hasRole('Super Admin'))
-                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'shipment_schedule' ) active @endif">
-                        <a href="{{ url('commercial/export/shipment_schedule') }}">
+                @if(auth()->user()->canany(['Shipping Info List']) || $user->hasRole('Super Admin'))
+                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'shipping_info' ) active @endif">
+                        <a href="{{ url('commercial/export/shipping_info') }}">
                             <i class="las la-folder-plus"></i>
-                            Mother Vessel
+                            Shipping Info
                         </a>
                     </li>
                 @endif
                 @if(auth()->user()->canany(['Mother Vessel List']) || $user->hasRole('Super Admin'))
-                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'custom-info' ) active @endif">
-                        <a href="{{ url('commercial/export/custom-info') }}">
-                            <i class="las la-info"></i>
-                            Custom Info
+                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export-document' ) active @endif">
+                        <a href="{{ url('commercial/export/export-document') }}">
+                            <i class="las la-ship"></i>
+                            Export Document
                         </a>
                     </li>
                 @endif
                 @if(auth()->user()->canany(['Commercial Bank Submission']) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'export' && $segment3 == 'bank_submission' && $segment4 == 'sales_bank_submission' ) active @endif"><a href="{{ url('commercial/export/bank_submission') }}"><i
-                            class="las la-folder-plus"></i>Bank Submission</a></li>
+                <li class="@if($segment2 == 'export' && $segment3 == 'bank_submission') active @endif"><a href="{{ url('commercial/export/bank_submission') }}"><i
+                            class="fa fa-university"></i>Bank Submission</a></li>
                 @endif
                 @if($user->hasRole('Super Admin'))
                 {{-- <li>
@@ -376,6 +376,7 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'setup' && $segment3 == 'passbook_volume') active @endif"><a href="{{ url('commercial/setup/passbook_volume') }}"><i class="las la-folder-plus"></i>Passbook Volume</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'file') active @endif"><a href="{{ url('commercial/setup/file') }}"><i class="las la-folder-plus"></i>File</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'garment_hs_code') active @endif"><a href="{{ url('commercial/setup/garment_hs_code') }}"><i class="las la-folder-plus"></i>Garment H.S. Code</a></li>
+                <li class="@if($segment2 == 'setup' && $segment3 == 'vessel') active @endif"><a href="{{ url('commercial/setup/vessel') }}"><i class="las la-folder-plus"></i>Vessel</a></li>
                 <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a></li>
             </ul>
         </li>

@@ -98,27 +98,25 @@
             <v-container>
               <v-row>
                 <v-col cols="6" sm="6" md="6">
-                  <div class="form-group has-required has-float-label">
+                  <div class="form-group has-float-label">
                     <input
                       type="date"
                       id="sg_rcv_date"
                       class="form-control"
                       v-model="fields.sg_rcv_date"
                       autocomplete="off"
-                      required
                     />
                     <label for="sg_rcv_date"> SG Receive Date </label>
                   </div>
                 </v-col>
                 <v-col cols="6" sm="6" md="6">
-                  <div class="form-group has-required has-float-label">
+                  <div class="form-group has-float-label">
                     <input
                       type="date"
                       id="original_doc_rcv_date"
                       class="form-control"
                       v-model="fields.original_doc_rcv_date"
                       autocomplete="off"
-                      required
                     />
                     <label for="original_doc_rcv_date"> Original Doc Receive Date </label>
                   </div>
@@ -126,7 +124,7 @@
               </v-row>
               <v-row>
                 <v-col cols="4" sm="4" md="4">
-                  <div class="form-group has-required has-float-label">
+                  <div class="form-group has-float-label">
                     <input
                       type="date"
                       id="bl_sent_to_cnf_date"
@@ -134,42 +132,37 @@
                       class="form-control"
                       v-model="fields.bl_sent_to_cnf_date"
                       autocomplete="off"
-                      required
                     />
                     <label for="bl_sent_to_cnf_date"> Original BL Sent to CNF Date </label>
                   </div>
                 </v-col>
                 <v-col cols="4" sm="4" md="4">
-                  <div class="form-group has-required has-float-label">
+                  <div class="form-group has-float-label">
                     <input
                       type="date"
                       id="sg_rcv_date_from_cnf"
                       class="form-control"
                       v-model="fields.sg_rcv_date_from_cnf"
                       autocomplete="off"
-                      required
                     />
                     <label for="sg_rcv_date_from_cnf"> SG Receive Date From C&F</label>
                   </div>
                 </v-col>
                 <v-col cols="4" sm="4" md="4">
-                  <div class="form-group has-required has-float-label">
+                  <div class="form-group has-float-label">
                     <input
                       type="date"
                       id="sg_submit_to_bank_date"
                       class="form-control"
                       v-model="fields.sg_submit_to_bank_date"
                       autocomplete="off"
-                      required
                     />
                     <label for="sg_submit_to_bank_date"> SG Submit To Bank Date </label>
                   </div>
                 </v-col>
               </v-row>
             </v-container>
-            <small class="required-indicator-color"
-              >*indicates required field</small
-            >
+            
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
@@ -347,16 +340,7 @@ export default {
       if (this.filterIlcNbrInput) {
         conditions.push(this.filterIlcNbr);
       }
-      if (this.filterItemNameInput) {
-        conditions.push(this.filterItemName);
-      }
-      if (this.filterItemCodeInput) {
-        conditions.push(this.filterItemCode);
-      }
-      if (this.filterDescriptionInput) {
-        conditions.push(this.filterDescription);
-      }
-
+      
       if (conditions.length > 0) {
         return this.tableData.filter((data) => {
           return conditions.every((condition) => {

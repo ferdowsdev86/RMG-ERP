@@ -262,7 +262,7 @@
                             $('#benefit-voucher').html(data.attendance.job_card);
                             $('#status_date').val(data.attendance.effective_date);
                             $('#salary_date').val(data.attendance.last_date);
-                            $('#salary_date').attr('max', data.attendance.effective_date);
+                            // $('#salary_date').attr('max', data.attendance.effective_date);
                             $('#salary-voucher').html('');
                             $('.operation').show();
                         }
@@ -386,7 +386,7 @@
             date = year+'-'+month+'-'+day;
         }
         $('#salary_date').val(date);
-        $('#salary_date').attr('max', $(this).val());
+        // $('#salary_date').attr('max', $(this).val());
     });
 
     // $(document).on('click','#pay_button', function()

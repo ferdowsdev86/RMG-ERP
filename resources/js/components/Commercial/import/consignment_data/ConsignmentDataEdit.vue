@@ -1013,7 +1013,7 @@ export default {
             this.resultData.import_master.country_id
         );
         this.getCountryWisePortData();
-        this.inputField.port = parseInt(this.resultData.import_master.port_id);
+        this.inputField.port = this.resultData.import_master.port_id;
         this.inputField.ship_mode = this.resultData.import_master.ship_mode_id;
         this.inputField.ship_co = this.resultData.import_master.ship_company_id;
         this.inputField.freight = this.resultData.import_master.freight;
@@ -1036,17 +1036,23 @@ export default {
         this.inputField.fab_qty = this.resultData.import_master.fab_qty;
         this.inputField.f_uom = this.resultData.import_master.fab_uom_id;
         this.inputField.f_value = this.resultData.import_master.fab_value;
-        this.inputField.f_currency =
-            this.resultData.import_master.fab_currency_id;
+        this.inputField.f_currency = this.resultData.import_master
+            .fab_currency_id
+            ? parseInt(this.resultData.import_master.fab_currency_id)
+            : "";
 
         this.inputField.acc_qty = this.resultData.import_master.acc_qty;
         this.inputField.acc_uom = this.resultData.import_master.acc_uom_id;
 
         this.inputField.acc_value = this.resultData.import_master.acc_value;
-        this.inputField.acc_currency =
-            this.resultData.import_master.acc_currency_id;
+        this.inputField.acc_currency = this.resultData.import_master
+            .acc_currency_id
+            ? parseInt(this.resultData.import_master.acc_currency_id)
+            : "";
         this.checkTotalQuantity();
-        this.inputField.fcl = this.resultData.import_master.fcl?parseInt(this.resultData.import_master.fcl):"";
+        this.inputField.fcl = this.resultData.import_master.fcl
+            ? parseInt(this.resultData.import_master.fcl)
+            : "";
         this.inputField.container = this.resultData.import_child_container;
 
         this.inputField.pi = this.resultData.import_child;

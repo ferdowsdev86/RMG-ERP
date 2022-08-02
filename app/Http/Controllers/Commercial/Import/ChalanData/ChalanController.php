@@ -23,6 +23,7 @@ use App\Models\Commercial\ImportDataHistory;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Country;
 use App\Http\Controllers\Commercial\Import\ImportData\ImportDataController as ImportController;
+use App\Models\Currency;
 
 use Validator, DB, ACL, Auth, DataTables;
 
@@ -38,7 +39,7 @@ class ChalanController extends Controller
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
         $data['importCode']= $this->autoCode();
         $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
-        $data['currencyList']= DB::table('currencies')->get();
+        $data['currencyList']= Currency::get();
         $data['uomList']= DB::table('uom')->get();
         $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
         ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
@@ -136,15 +137,15 @@ class ChalanController extends Controller
 
     public function storeForm(Request $request){
         $validator= Validator::make($request->all(), [
-            'country' => 'required',
-            'port' => 'required',
+            // 'country' => 'required',
+            // 'port' => 'required',
             'freight' => 'required',
             'transport_doc_no' => 'required',
             'transport_doc_date' => 'required',
             'package' => 'required',
             'ilc_nbr' => 'required',//unique:mysql_commercial.mbmcomm.import_master,btb_master_id
             'ship_mode' => 'required',
-            'ship_co' => 'required'
+            // 'ship_co' => 'required'
         ]);
 
         if($validator->fails()){
@@ -164,7 +165,7 @@ class ChalanController extends Controller
 
         DB::beginTransaction();
         try{
-            
+
             $import_master_id = DB::table('mbmcomm.import_master')->insertGetId([
                 'imp_code' => $request->import_code,
                 'btb_master_id' => $request->ilc_nbr,
@@ -190,7 +191,9 @@ class ChalanController extends Controller
                 'acc_uom_id' => $request->acc_uom,
                 'acc_value' => $request->acc_value,
                 'acc_currency_id' => $request->acc_currency,
-                'voyage_vessel_no' => $request->voyage_no,
+                'mother_voyage_vessel_no' => $request->mother_voyage_no,
+                'feeder_voyage_vessel_no' => $request->feeder_voyage_no,
+
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->mother_vessel1,
                 'created_by' => auth()->user()->id,
@@ -243,7 +246,7 @@ class ChalanController extends Controller
         ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name')
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
         ->join('mr_country AS c','a.country_id','c.cnt_id')
-        ->join('cm_port AS d','a.port_id','d.id')
+        ->join('mr_port AS d','a.port_id','d.id')
         ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
         ->join('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
         ->orderByDesc('a.id')
@@ -339,7 +342,7 @@ class ChalanController extends Controller
             $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
             $data['importCode']= $data['import_master']->imp_code;
             $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
-            $data['currencyList']= DB::table('currencies')->get();
+            $data['currencyList']= Currency::get();
             $data['uomList']= DB::table('uom')->get();
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
             ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
@@ -715,7 +718,7 @@ class ChalanController extends Controller
     }
     public function getCountryWisePortData(Request $request){
         try {
-            $portList= Port::where('cnt_id',$request->cnt_id)->select('port_name', 'id')->get();
+            $portList = DB::table('mr_port')->where('cnt_id',$request->cnt_id)->select('port_name', 'id')->get();
             $data['value'] = $portList;
             $data['type'] = 'success';
             return $data;

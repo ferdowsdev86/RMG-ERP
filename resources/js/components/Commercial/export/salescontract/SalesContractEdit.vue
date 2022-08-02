@@ -97,7 +97,7 @@
                         <div class="row">
                             <div class="col-6">
                                 <div
-                                    class="form-group has-required has-float-label"
+                                    class="form-group  has-float-label"
                                 >
                                     <input
                                         type="number"
@@ -112,7 +112,7 @@
                             </div>
                             <div class="col-6">
                                 <div
-                                    class="form-group has-required has-float-label"
+                                    class="form-group  has-float-label"
                                 >
                                     <v-select
                                         class="select-data"
@@ -122,9 +122,9 @@
                                                 resultData.currency_mode
                                             )
                                         "
-                                        label="label"
+                                        label="currency_name"
                                         placeholder="Choose Currency..."
-                                        :reduce="(label) => label.key"
+                                        :reduce="(currency_name) => currency_name.id"
                                     ></v-select>
 
                                     <label for="country">Currency</label>
@@ -179,7 +179,7 @@ export default {
             ? this.resultData.sales.lc_open_bank_id
             : null;
         this.inputField.value = this.resultData.sales.initial_value;
-        this.inputField.currency = this.resultData.sales.currency_type;
+        this.inputField.currency = this.resultData.sales.currency_id? parseInt(this.resultData.sales.currency_id):'';
     },
     created() {
         this.resultData = this.data;

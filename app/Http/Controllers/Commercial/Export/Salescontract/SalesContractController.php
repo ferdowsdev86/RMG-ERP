@@ -14,6 +14,7 @@ use App\Models\Hr\Unit;
 use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\File;
 use ZipArchive;
+use App\Models\Currency;
 
 use Validator, DB, ACL, Auth, DataTables;
 class SalesContractController extends Controller
@@ -606,12 +607,13 @@ class SalesContractController extends Controller
 
 		$data['bank']=DB::table('bank')->whereNull('deleted_at')->select('bank_name','id')->get();
         $data['file']=DB::table('cm_file')->select('id','file_no')->get();
-        $data['currency_mode']=collect(currency_mode())->map(function ($value,$key) {
-            $q=[];
-            $q['label']=$value;
-            $q['key']=$key;
-            return $q;
-        });
+        // $data['currency_mode']=collect(currency_mode())->map(function ($value,$key) {
+        //     $q=[];
+        //     $q['label']=$value;
+        //     $q['key']=$key;
+        //     return $q;
+        // });
+        $data['currency_mode']= Currency::get();
 
 		return view('commercial.export.salescontract.salescontract_edit', compact('data'));
 
@@ -959,8 +961,8 @@ class SalesContractController extends Controller
             'file' => "required",
             'supplier_bank' => "required",
             'buyer_bank' => "required",
-            'value' => "required",
-            'currency' => "required",
+            // 'value' => "required",
+            // 'currency' => "required",
         ]);
 
         if($validator->fails()){
@@ -972,7 +974,7 @@ class SalesContractController extends Controller
         DB::beginTransaction();
         try {
             DB::table('cm_sales_contract')->where('id',$request->id)
-            ->update(['file_no_id' => $request->file,'btb_bank_id' => $request->supplier_bank,'lc_open_bank_id' => $request->buyer_bank,'initial_value' => $request->value,'currency_type' => $request->currency]);
+            ->update(['file_no_id' => $request->file,'btb_bank_id' => $request->supplier_bank,'lc_open_bank_id' => $request->buyer_bank,'initial_value' => $request->value,'currency_id' => $request->currency]);
 
             $this->logFileWrite("Sales Contract bank info Save", $request->id);
 

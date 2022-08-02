@@ -153,7 +153,7 @@
 										<td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
 										<td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->precost_req_qty }}</b></td>
 										<td class="bg-success" style="text-align: center; color: black;"><b>{{ $totalBookingQty[$booking->order_id.'-'.$booking->sup_id]??0 }}</b></td>
-										<td class="bg-info" style="text-align: center; color: red;"><b> {{ round(($totalBookingQty[$booking->order_id.'-'.$booking->sup_id]*100)/$booking->precost_req_qty,2)??0 }}</b></td>
+										<td class="bg-info" style="text-align: center; color: red;"><b> {{ round(($totalBookingQty[$booking->order_id.'-'.$booking->sup_id]*100)/(($booking->precost_req_qty!=0 && $booking->precost_req_qty!=null)?$booking->precost_req_qty:1),2)??0 }}</b></td>
 										<td>{{ $booking->order_delivery_date }}</td>
 										</tr>
 									@endforeach

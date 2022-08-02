@@ -43,3 +43,4 @@ Vue.component('shipment-schedule-list', require('./../components/Commercial/expo
 Vue.component('po-list', require('./../components/Commercial/export/po/Index.vue').default);
 Vue.component('export-entry', require('./../components/Commercial/export/export-entry/Index.vue').default);
 Vue.component('export-document-info', require('./../components/Commercial/export/export-document/Index.vue').default);
+// Vue.component('shipping-list', require('./../components/Commercial/export/shipping/Index.vue').default);

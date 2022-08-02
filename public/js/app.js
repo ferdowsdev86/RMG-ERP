@@ -272897,7 +272897,7 @@ var render = function () {
               : _c(
                   "div",
                   {
-                    staticClass: "row mx-2",
+                    staticClass: "row mx-1",
                     staticStyle: { "overflow-x": "scroll" },
                   },
                   [
@@ -272924,7 +272924,7 @@ var render = function () {
                         : _vm._e(),
                     ]),
                     _vm._v(" "),
-                    _c("div", { staticClass: "col-md-12" }, [
+                    _c("div", { staticClass: "col-md-12 px-0" }, [
                       _c(
                         "table",
                         { staticClass: "table table-bordered table-sm" },

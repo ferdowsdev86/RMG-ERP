@@ -120,7 +120,7 @@
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">  
-                                    <a class='btn btn-xs btn-info text-white' @click="update(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                    <a class='btn btn-xs btn-info text-white' @click="editBankSubmission(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                    
                                     </template>
                                   
@@ -170,7 +170,7 @@
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
                                                     id="bank_bill_no" v-model="fields.bank_bill_no"
-                                                    placeholder="Bill" autocomplete="off" />
+                                                    placeholder="Bank Bill No" autocomplete="off" />
                                                     <label for="bank_bill_no">Bank Bill No</label>
                                                   <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>                  
                                                                     </div> 
@@ -187,52 +187,42 @@
                                                                     </div> 
                                                   </div>
 
-                                                         <div class="col-6"> 
-                                                              <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="DHL" v-model="fields.dHL"
-                                                    placeholder="DHL" autocomplete="off" />
-                                                    <label for="dHL">DHL</label>
-                                                  <small v-if="errors.dHL" class="text-danger">{{ errors.dHL[0] }}</small>                  
-                                                                    </div> 
-                                                  </div>
-
-                                                         <div class="col-6"> 
-                                                              <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="swift_code" v-model="fields.product_code"
-                                                    placeholder="" autocomplete="off" />
-                                                    <label for="product_code"></label>
-                                                  <small v-if="errors.product_code" class="text-danger">{{ errors.product_code[0] }}</small>                  
-                                                                    </div> 
-                                                  </div>
-                                                         <div class="col-6"> 
-                                                              <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="statement_dt" v-model="fields.statement"
-                                                    placeholder="Statement. Dt." autocomplete="off" />
-                                                    <label for="statement_dt">Statement. Dt.</label>
-                                                  <small v-if="errors.statement_dt" class="text-danger">{{ errors.statement_dt[0] }}</small>                  
-                                                                    </div> 
-                                                  </div>
-                                                     <div class="col-6"> 
-                                                              <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="discrption_dt" v-model="fields.discrption_dt"
-                                                    placeholder="Discrption. Dt." autocomplete="off" />
-                                                    <label for="discrption_dt">Discrption. Dt.</label>
-                                                  <small v-if="errors.discrption_dt" class="text-danger">{{ errors.discrption_dt[0] }}</small>                  
-                                                                    </div> 
-                                                  </div>
+                                                                <div class="col-6"> 
+                                                                    <div class="form-group has-float-label has-required"
+                                                        style="margin-bottom: 0px">
+                                                        <input type="text" class="form-control"
+                                                            id="courier_no" v-model="fields.courier_no"
+                                                            placeholder="Courier No" autocomplete="off" />
+                                                            <label for="courier_no">Courier No</label>
+                                                        <small v-if="errors.courier_no" class="text-danger">{{ errors.courier_no[0] }}</small>                  
+                                                                            </div> 
+                                                        </div>
+                                                                <div class="col-6"> 
+                                                                    <div class="form-group has-float-label has-required"
+                                                        style="margin-bottom: 0px">
+                                                        <input type="date" class="form-control"
+                                                            id="statement_date" v-model="fields.statement_date"
+                                                            placeholder="Statement Date" autocomplete="off" />
+                                                            <label for="statement_date">Statement Date</label>
+                                                        <small v-if="errors.statement_date" class="text-danger">{{ errors.statement_date[0] }}</small>                  
+                                                                            </div> 
+                                                        </div>
+                                                        
+                                                            <div class="col-6"> 
+                                                                    <div class="form-group has-float-label has-required"
+                                                        style="margin-bottom: 0px">
+                                                        <input type="date" class="form-control"
+                                                            id="description_date" v-model="fields.description_date"
+                                                            placeholder="Discrption Date" autocomplete="off" />
+                                                            <label for="description_date">Discrption Date</label>
+                                                        <small v-if="errors.description_date" class="text-danger">{{ errors.description_date[0] }}</small>                  
+                                                                            </div> 
+                                                        </div>
                                                </div>
                                            </div>
                                       </div>
                                       <div class="modal-footer">
-                                      <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="save()">Update</button>
+                                      <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="update()">Update</button>
                                       </div>
                 </form>
                                    </div>
@@ -263,103 +253,114 @@ export default {
             message:'',
             units:'',
             fields: {
-               bs_code:"",
-               bill:"",
-               nego_dt:"",
-               dHL:"",
-               statement_dt:"",
-               discrption_dt:""
+             bank_sub_date:"",
+             bank_bill_no:"",
+             negotiation_date:"",
+             courier_no:"",
+             statement_date:"",
+             description_date:"",
             },
             search: "",
-            headers: [
+             headers: [
                 {
                     text: "SL",
                     align: "center",
                     sortable: false,
                     value: "index",
-                //   width: "7%",
+                    // width: "7%",
                     divider: true,
-                    class: "custom-header",
+                    class: "custom-header font12",
                 },
                 {
                     text: "File No.",
                     value: "file_no",
                     align: "center",
-                //   width: "20%",
+                    // width: "20%",
                     filterable: true,
                     divider: true,
+                    class:"font12"
                 },
-                 {
+                {
                     text: "Invoice No.",
                     value: "invoice_no",
                     align: "center",
-                //   width: "20%",
+                    // width: "20%",
                     filterable: true,
                     divider: true,
+                    class:"font12"
                 },
-                 {
+                {
                     text: "Invoice Date",
                     value: "invoice_date",
                     align: "center",
-                //   width: "20%",
+                    // width: "20%",
                     filterable: true,
                     divider: true,
+                    class:"font12"
                 },
-                 {
+                {
                     text: "Exp. No.",
                     value: "exp_no",
                     align: "center",
-                //   width: "20%",
+                    // width: "20%",
                     filterable: true,
                     divider: true,
+                    class:"font12"
                 },
-                 {
+                {
                     text: "Exp. Date",
                     value: "exp_date",
                     align: "center",
-                //   width: "20%",
+                    // width: "20%",
                     filterable: true,
                     divider: true,
+                    class:"font12"
                 },
-                 {
+                {
                     text: "ELC No.",
                     value: "elc_no",
-                    align: "center",
-                //   width: "20%",
+                    align: "left",
+                    // width: "15%",
                     filterable: true,
                     divider: true,
+                    class:"font12"
                 },
                 {
                     text: "ELC Date",
                     value: "elc_date",
                     align: "center",
-                //   width: "25%",
+                    // width: "15%",
                     filterable: true,
                     divider: true,
+                    class:"font12"
                 },
-                 {
+                {
                     text: "ELC Bank",
-                    value: "elc_bank",
+                    value: "bank_name",
                     align: "center",
-                //   width: "25%",
+                    // width: "10%",
                     filterable: true,
                     divider: true,
+                    class:"font12"
                 },
-                   {
+                {
                     text: "Buyer",
-                    value: "buyer",
+                    value: "b_name",
                     align: "center",
-                //   width: "25%",
+                    // width: "10%",
                     filterable: true,
                     divider: true,
+                    // class:"hidden-print"
+                    class:"font12"
                 },
                 {
                     text: "Actions",
                     value: "actions",
-                //   width: "25%",
+                    // width: "20%",
                     align: "center",
                     sortable: false,
                     divider: true,
+                    class:"hidden-print font12"
                 },
             ],
             tableData: [],
@@ -368,7 +369,7 @@ export default {
     },
     props: ["attributes"],
     created() {
-         this.tableData = this.attributes.exportMaster;
+         this.tableData = this.attributes.export;
     },
     computed: {
         filteredData() {
@@ -409,68 +410,52 @@ export default {
         filterType(item) {
             return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
         },
-      
-        addFile()
-        {
-            this.fields= {
-               fields: {
-               bs_code:"",
-               bill:"",
-               nego_dt:"",
-               dHL:"",
-               statement_dt:"",
-               discrption_dt:""
-            },
-                
-            };
+          editBankSubmission(data, k){
+            this.fields.id = data.id;
+            this.fields.bank_sub_date = data.bank_sub_date;
+            this.fields.bank_bill_no = data.bank_bill_no;
+            this.fields.negotiation_date = data.negotiation_date;
+            this.fields.courier_no = data.courier_no;
+            this.fields.statement_date = data.statement_date;
+            this.fields.description_date = data.description_date;
+            this.fields.index = k;
             this.dialog = true;
-            
-        },
-          editFile(data, k){
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.hs_code = data.hs_code;
-            this.fieldsEdit.product_code = data.product_code;
-            this.fieldsEdit.index = k;
-            this.dialogEdit = true;
         },
         update(){
-             this.fields= {
-               fields: {
-               bs_code:"",
-               bill:"",
-               nego_dt:"",
-               dHL:"",
-               statement_dt:"",
-               discrption_dt:""
-            },
-                
-            };
-        this.dialog = true;
+               try{
+                axios.put('/commercial/export/bank_submission/'+this.fields.id, this.fields)
+                     .then(response => {
+
+                        var k = this.fields.index;
+                        if(response.data.status === true){
+                            console.log(response.data);
+                            this.filteredData[k].bank_sub_date = response.data.value.bank_sub_date;
+                            this.filteredData[k].bank_bill_no = response.data.value.bank_bill_no;
+                            this.filteredData[k].negotiation_date = response.data.value.negotiation_date;
+                            this.filteredData[k].courier_no  = response.data.value.courier_no;
+                            this.filteredData[k].statement_date = response.data.value.statement_date;
+                            this.filteredData[k].description_date = response.data.value.description_date;
+                           
+                            
+                            this.fields={
+                              bank_sub_date:"",
+                              bank_bill_no:"",
+                              negotiation_date:"",
+                              courier_no:"",
+                              statement_date:"",
+                              description_date:"",
+                                        };
+                            this.dialog = false;
+                        }
+                       $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                    })
+           } catch (e){
+             console.log(e)
+           }
+       
         },
         save()
         {
-            this.errors = {
-                    hs_code:[],
-                    product_code:[],
-                };
-
-            if(!this.fields.hs_code && !this.fields.short_code ){
-                   this.errors[`hs_code`] = ["The hs code field is required"];
-                   this.errors[`product_code`] = ["The product code field is required"];
-                }
-            else{
-                  axios.post("/commercial/setup/garment_hs_code",this.fields)
-                   .then((response) => {
-                    console.log(this.filteredData);
-                        if(response.data.status === true)
-                        {
-                            console.log(response.data.value);
-                            this.filteredData.unshift(response.data.value);
-                            this.dialog = false;
-                        }
-                        $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
-                   })
-                }
                   
         },
        

@@ -353,8 +353,6 @@ export default {
         return {
             filterFileNo: "",
             search: "",
-
-
             fields: {
                 cus_noting: "",
                 assessment_date: "",

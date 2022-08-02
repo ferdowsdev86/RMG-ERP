@@ -22,12 +22,11 @@ class BTBController extends Controller
         'l.lc_type_name','fd.name as from_date_name',
         DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
          ELSE 'Without Interest' END AS interest"))
-        ->join('cm_file as f','btb.file_id','=','f.id')
-        ->join('bank as b','btb.bank_id','=','b.id')
-        // ->join('mr_cat_item as i','btb.mr_cat_item_id','=','i.id')
-        ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-        ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
-        ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
+        ->leftJoin('cm_file as f','btb.file_id','=','f.id')
+        ->leftJoin('bank as b','btb.bank_id','=','b.id')
+        ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+        ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
+        ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
         ->whereNull('btb.deleted_at')
         ->orderByDesc('btb.id')
         ->get())->map(function($q){
@@ -59,7 +58,10 @@ class BTBController extends Controller
             }else{
                 $btb_master = BTBMaster::create(collect($request->validated())
                 ->except(['id','bank','item','btb_child'])
-                ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')])
+                ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,
+                'lc_opening_amount' => $request->total_amend_amount,
+                'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')
+                ])
                 ->all());
                 if($btb_master)
                 {
@@ -192,7 +194,7 @@ class BTBController extends Controller
             $item_name = rtrim(implode(',',collect($items)->all()),',');
         }
         $btb_master->item = $item_name;
- 
+
         if($btb_master)
         {
             $data['status'] = true;
@@ -241,7 +243,7 @@ class BTBController extends Controller
             }else{
                 // dd($request->all());
                 $collection = collect($request->validated())->only(["lc_number","lc_date",
-                    "lc_currency","lc_period","from_date_id","interest_type","lc_type_id" => "1","supplier_period","remarks","bbk_reference_no",
+                    "lc_currency","lc_period","from_date_id","bl_date","airway_bl_date","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
@@ -258,7 +260,6 @@ class BTBController extends Controller
                         foreach ($request->btb_child as $key => $value) {
                             if(!empty($value['id']))
                             {
-            
                                 BTBChild::find($value['id'])->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());
                                 if(count($value['pi_id']) > 0){
                                     foreach ($value['pi_id'] as $pi_id) {

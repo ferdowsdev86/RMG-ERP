@@ -24,23 +24,23 @@ class BankAcceptanceUpdateRequest extends CustomFormRequest
     public function rules()
     {
         return [
-            'bill_ex_rec_date' => 'required', 
-            'acceptance_date' => 'required', 
-            'negotiation_date' => 'required', 
-            'bank_bill_no' => 'required', 
-            'discre_date' => 'required', 
-            'discre_acp_date' => 'required', 
-            'days' => 'required', 
-            'due_date' => 'required', 
-            'exchange_rate' => 'required', 
-            'acceptance_comm' => 'required', 
-            'due_provided_by' => 'required',
-            'supplier_due_date' => 'required',
-            'bank_frd_receive' => 'required',
-            'libor_rate_present' => 'required',
-            'libor_rate' => 'required',
-            'mix_period' => 'required',
-            'bill_ex_drawn_by' => 'required'
+            'bill_ex_rec_date' => 'nullable', 
+            'acceptance_date' => 'nullable', 
+            'negotiation_date' => 'nullable', 
+            'bank_bill_no' => 'nullable', 
+            'discre_date' => 'nullable', 
+            'discre_acp_date' => 'nullable', 
+            'days' => 'nullable', 
+            'due_date' => 'nullable', 
+            'exchange_rate' => 'nullable', 
+            'acceptance_comm' => 'nullable', 
+            'due_provided_by' => 'nullable',
+            'supplier_due_date' => 'nullable',
+            'bank_frd_receive' => 'nullable',
+            'libor_rate_present' => 'nullable',
+            'libor_rate' => 'nullable',
+            'mix_period' => 'nullable',
+            'bill_ex_drawn_by' => 'nullable'
         ];
     }
 }

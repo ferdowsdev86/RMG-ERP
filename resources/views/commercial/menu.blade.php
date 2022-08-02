@@ -219,10 +219,10 @@ $segment5 = request()->segment(5);
                     </li>
                 @endif
                 @if(auth()->user()->canany(['Mother Vessel List']) || $user->hasRole('Super Admin'))
-                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'custom-info' ) active @endif">
-                        <a href="{{ url('commercial/export/custom-info') }}">
-                            <i class="las la-info"></i>
-                            Custom Info
+                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export-document' ) active @endif">
+                        <a href="{{ url('commercial/export/export-document') }}">
+                            <i class="las la-ship"></i>
+                            Export Document
                         </a>
                     </li>
                 @endif

@@ -9801,7 +9801,31 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.import_from_epz = this.item.import_from_epz;
   },
   computed: {},
-  methods: {}
+  methods: {
+    update: function update() {
+      var _this = this;
+
+      try {
+        axios.patch('/commercial/export/export-document/' + this.fields.import_master_id, this.fields).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this.fields.index;
+            _this.tableData[k].sg_rcv_date = response.data.value.sg_rcv_date;
+            _this.tableData[k].original_doc_rcv_date = response.data.value.original_doc_rcv_date;
+            _this.tableData[k].bl_sent_to_cnf_date = response.data.value.bl_sent_to_cnf_date;
+            _this.tableData[k].sg_rcv_date_from_cnf = response.data.value.sg_rcv_date_from_cnf;
+            _this.tableData[k].sg_submit_to_bank_date = response.data.value.sg_submit_to_bank_date;
+            _this.dialog = false;
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+        $.notify(response.data.message, response.data.type);
+      }
+    }
+  }
 });
 
 /***/ }),

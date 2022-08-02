@@ -132,7 +132,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 		});
-		Route::get('export-document','ExportDocument\ExportDocumentController@index');
+		Route::resource('export-document', 'ExportDocument\ExportDocumentController');
 
 	});
 

@@ -410,6 +410,30 @@ export default {
         
     },
     methods: {
+      update(){
+            
+            try{
+                axios.patch('/commercial/export/export-document/'+this.fields.import_master_id, this.fields)
+
+                .then(response => {
+                        // console.log(response.data);
+                        if(response.data.type === 'success'){
+                            var k = this.fields.index;
+                            this.tableData[k].sg_rcv_date = response.data.value.sg_rcv_date;
+                            this.tableData[k].original_doc_rcv_date = response.data.value.original_doc_rcv_date;
+                            this.tableData[k].bl_sent_to_cnf_date = response.data.value.bl_sent_to_cnf_date;
+                            this.tableData[k].sg_rcv_date_from_cnf = response.data.value.sg_rcv_date_from_cnf;
+                            this.tableData[k].sg_submit_to_bank_date = response.data.value.sg_submit_to_bank_date;
+                            this.dialog = false;
+                        }
+                        
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+                $.notify(response.data.message, response.data.type);
+            }
+        },
         
     },
     

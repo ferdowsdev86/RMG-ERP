@@ -520,6 +520,17 @@
                                 >
                             </div>
                         </div>
+                        <div class="form-group has-float-label">
+                            <input
+                                type="text"
+                                v-model="inputField.total_amend_value"
+                                class="form-control"
+                                autocomplete="off"
+                                readonly="readonly"
+                                :style="totalQtyCheck ? 'background: red;' : ''"
+                            />
+                            <label for="total_amend_value">Total value</label>
+                        </div>
                     </div>
                     <hr />
                     <a
@@ -1280,6 +1291,7 @@ export default {
             this.inputField.item = "";
             this.inputField.bank = "";
             this.inputField.total_amend_amount = "";
+            this.inputField.total_amend_value= "";
             this.inputField.fab_qty = "";
             this.inputField.f_uom = "";
             this.inputField.f_value = "";
@@ -1304,6 +1316,7 @@ export default {
                         this.inputField.insurance_cover_no =
                             val.insurance_cover_no;
                         this.inputField.total_amend_amount = val.total_pi_qty;
+                        this.inputField.total_amend_value = val.total_amend_amount;
                         if (val.item_ids) {
                             val.item_ids.forEach((itemval) => {
                                 if (itemval == "1") {

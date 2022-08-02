@@ -14,9 +14,11 @@
             <td>{{ $bookingdetail->first()->uom }}</td>
             <td>{{ $bookingdetail->first()->unit_price }}</td>
             <td>{{ $bookingdetail->first()->clr_name }}</td>
-            <td>{{ $bookingdetail->first()->size}}</td>
-            <td>{{ $bookingdetail->first()->req_qty}}</td>
-            <td>{{ $bookingdetail->first()->precost_req_qty }}</td>
+            <td>{{ $bookingdetail->first()->size}}
+            {{ (isset($bookingdetail->first()->tex_count) && $bookingdetail->first()->tex_count!="")? '/'.$bookingdetail->first()->tex_count:''}}
+            </td>
+            <td>{{ round($bookingdetail->first()->req_qty,4)}}</td>
+            <td>{{ round($bookingdetail->first()->precost_req_qty,4) }}</td>
             <td>
 
                 <div class="form-group has-float-label select-search-group  has-required">
@@ -70,7 +72,7 @@
             <td>{{ $bookingdetail->first()->uom }}</td>
             <td>{{ $bookingdetail->first()->unit_price }}</td>
             <td>{{ $bookingdetail->first()->clr_name }}</td>
-            <td>{{ $bookingdetail->first()->size}}</td>
+            <td>{{ $bookingdetail->first()->size}}  {{(isset($bookingdetail->first()->tex_count)&&$bookingdetail->first()->tex_count!="")? '/'.$bookingdetail->first()->tex_count:''}}</td>
 
             @php
                 $req_qty = 0;
@@ -92,8 +94,8 @@
                     }
                 @endphp
             @endforeach
-            <td>{{ $req_qty }}</td>
-            <td>{{ $precost_req_qty }}</td>
+            <td>{{ round($req_qty,4) }}</td>
+            <td>{{ round($precost_req_qty,4) }}</td>
             <td>
                 <div class="form-group has-float-label select-search-group  has-required">
                     <select name="currency[{{$bom_cost_id}}]" class="form-control capitalize select-search " id="currency" required=""  >

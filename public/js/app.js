@@ -25264,6 +25264,17 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_Data_Entry",
   data: function data() {
@@ -25554,6 +25565,7 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.item = "";
       this.inputField.bank = "";
       this.inputField.total_amend_amount = "";
+      this.inputField.total_amend_value = "";
       this.inputField.fab_qty = "";
       this.inputField.f_uom = "";
       this.inputField.f_value = "";
@@ -25578,6 +25590,7 @@ __webpack_require__.r(__webpack_exports__);
             _this5.inputField.bbk_reference_no = val.bbk_reference_no;
             _this5.inputField.insurance_cover_no = val.insurance_cover_no;
             _this5.inputField.total_amend_amount = val.total_pi_qty;
+            _this5.inputField.total_amend_value = val.total_amend_amount;
 
             if (val.item_ids) {
               val.item_ids.forEach(function (itemval) {
@@ -194465,6 +194478,43 @@ var render = function () {
                     ]),
                   ]
                 ),
+                _vm._v(" "),
+                _c("div", { staticClass: "form-group has-float-label" }, [
+                  _c("input", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.inputField.total_amend_value,
+                        expression: "inputField.total_amend_value",
+                      },
+                    ],
+                    staticClass: "form-control",
+                    style: _vm.totalQtyCheck ? "background: red;" : "",
+                    attrs: {
+                      type: "text",
+                      autocomplete: "off",
+                      readonly: "readonly",
+                    },
+                    domProps: { value: _vm.inputField.total_amend_value },
+                    on: {
+                      input: function ($event) {
+                        if ($event.target.composing) {
+                          return
+                        }
+                        _vm.$set(
+                          _vm.inputField,
+                          "total_amend_value",
+                          $event.target.value
+                        )
+                      },
+                    },
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "total_amend_value" } }, [
+                    _vm._v("Total value"),
+                  ]),
+                ]),
               ]
             ),
             _vm._v(" "),

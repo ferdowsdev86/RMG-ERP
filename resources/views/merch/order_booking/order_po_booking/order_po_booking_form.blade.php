@@ -741,6 +741,7 @@
             if(delivery_date==''){
                 $("#delivery_date").notify("provide delevery date!", "error");
             }else{
+                $(".order_booking_save_btn").prop("disabled",true);
                 let currencies={};
                 $('select[name^="currency"]').each(function(index,element){
                     let bom_cost_id=element.name.slice(9,-1);

@@ -228,7 +228,7 @@ class ReportBuilderController extends Controller
                 $result['total_wash'] = collect($getData)->sum('wash_cm');
                 $result['total_fob'] = collect($getData)->sum('total_fob');
             }
-        
+
             if ($input['report_type'] == 'order_po_details') {
                 $Ordermap = collect($getData)->groupBy('year', true)
                             ->map(function ($q) {
@@ -1071,20 +1071,26 @@ class ReportBuilderController extends Controller
             ->join('mr_order_entry As oe', 'po.mr_order_entry_order_id', '=', 'oe.order_id')
             ->join('mr_po_size_qty As psq', 'po.po_id', '=', 'psq.po_id')
             ->join('mr_product_size As ps', 'psq.mr_product_size_id', '=', 'ps.id')
+            ->leftJoin('mr_style As sty', 'oe.mr_style_stl_id', '=', 'sty.stl_id')
             ->when(!empty($input['buyer']), function ($query) use ($input) {
                 return $query->whereIn('oe.mr_buyer_b_id', $input['buyer']);
+            })
+            ->when(!empty($input['unit']), function ($query) use ($input) {
+                return $query->whereIn('oe.unit_id', $input['unit']);
             })
             ->when(isset($input['style']), function ($query) use ($input) {
                 return $query->where('oe.mr_style_stl_id', $input['style']);
             })
             ->when(isset($input['from_date']), function ($query) use ($input) {
-                return $query->whereBetween('oe.order_delivery_date', [$input['from_date'],$input['to_date']]);
+                return $query->whereBetween('po.po_ex_fty', [$input['from_date'],$input['to_date']]);
             })
             ->when(isset($input['po_no']), function ($query) use ($input) {
                 return $query->where('po.po_no', $input['po_no']);
             })
-            ->select('po.po_id as po_id', 'po.po_no as po_no', 'po.clr_id as clr_id', 'po.po_qty as po_qty', 'oe.order_delivery_date as order_delivery_date', 'psq.qty as qty', 'ps.mr_product_pallete_name as mr_product_pallete_name')
-            ->orderBy('oe.order_delivery_date', 'DESC')
+            ->select('po.po_id as po_id', 'po.po_no as po_no', 'po.clr_id as clr_id', 'po.po_qty as po_qty', 'po.po_ex_fty as order_delivery_date', 'psq.qty as qty', 'ps.mr_product_pallete_name as mr_product_pallete_name', 'oe.order_code'
+            ,'sty.stl_no'
+            )
+            ->orderBy('po.po_ex_fty', 'DESC')
             // ->where('oe.order_delivery_date','>=',date("Y-m-d"))
             ->get());
 
@@ -2350,7 +2356,7 @@ class ReportBuilderController extends Controller
             // dd($monthlyOrder->groupBy('buyer')->map(function($q){
             //     return ['total'=>collect($q)->sum('order_qty')];
             // }));
-            
+
             // dd($unit,$buyer_id,$months,$year,$total_order_qty);
 
 
@@ -2387,7 +2393,7 @@ class ReportBuilderController extends Controller
             }
 
             // $total_order_qty = $report_data->sum('order_qty');
-           
+
 
             $data->report = $report_data->all();
             $data->total_qty = $report_data->sum('order_qty');

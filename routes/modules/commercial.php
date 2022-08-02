@@ -132,7 +132,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 		});
-		Route::get('custom-info','CustomInfo\CustomInfoController@index');
+		Route::resource('export-document', 'ExportDocument\ExportDocumentController');
 
 	});
 

@@ -499,10 +499,6 @@ class SalesContractController extends Controller
                     ->value(DB::raw("SUM(contract_qty)"));
 
             })
-            ->addColumn('elc_date', function ($data) {
-                return SalesContractAmend::where('cm_sales_contract_id', $data->id)
-                    ->value(DB::raw("max(elc_amend_date)"));
-            })
             ->addColumn('buyer_status', function ($data) {
                 return $data->buyer_status == 1 ? '<span class="label custom-label-success">Approved</span>' : '<span class="label custom-label-warning">Pending</span>';
             })

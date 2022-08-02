@@ -312,7 +312,7 @@
                                         <th
                                             class="table-success text-left"
                                             width="15%"
-                                            
+
                                         >
                                             {{ u }}
                                         </th>
@@ -1264,7 +1264,7 @@
                                 <td>
                                   {{ item.orderFob }}
                                 </td>
-                                
+
                                 <td>{{'-'}}</td>
                                 <td>{{'-'}}</td>
                                 <td>{{'-'}}</td>
@@ -1942,7 +1942,7 @@
                                         class="col-sm-3"
                                         style="width: 25%; float: left"
                                     >
-                                    
+
                                     <div
                                         class="col-sm-12 mb-3  hidden-print"
                                         v-if="
@@ -2072,8 +2072,8 @@
                                             </tr>
                                         </table>
                                     </div>
-                                    
-                                    
+
+
                                 </div>
                             </div>
 
@@ -2641,12 +2641,12 @@ export default {
                                 //Check report name exist
                                 $(".app-loader").hide();
                             }
-                        }, 1000); 
+                        }, 1000);
                          setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 1500);
                     } else {
                         $.notify(response.data.message, response.data.type);
                     }
-                   
+
                 })
                 .catch((error) => {
                     console.log(error);

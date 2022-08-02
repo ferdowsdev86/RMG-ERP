@@ -248,6 +248,6 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::resource('commercial/setup/file', 'Commercial\Setup\CMFileController');
 	Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
 	Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
-
+	Route::resource('commercial/setup/vessel', 'Commercial\Setup\VesselController');
 
 // });

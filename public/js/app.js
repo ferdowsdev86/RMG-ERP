@@ -262880,7 +262880,7 @@ Vue.component('shipment-schedule-list', __webpack_require__(/*! ./../components/
 Vue.component('po-list', __webpack_require__(/*! ./../components/Commercial/export/po/Index.vue */ "./resources/js/components/Commercial/export/po/Index.vue")["default"]);
 Vue.component('export-entry', __webpack_require__(/*! ./../components/Commercial/export/export-entry/Index.vue */ "./resources/js/components/Commercial/export/export-entry/Index.vue")["default"]);
 Vue.component('export-bank-submission', __webpack_require__(/*! ./../components/Commercial/export/export-bank-submission/bank-submission.vue */ "./resources/js/components/Commercial/export/export-bank-submission/bank-submission.vue")["default"]);
-Vue.component('vessel-setup', __webpack_require__(/*! ./../components/Commercial/Setup/Vessel.vue */ "./resources/js/components/Commercial/Setup/Vessel.vue")["default"]);
+Vue.component('vessel-setup', __webpack_require__(/*! ./../components/Commercial/Setup/Vessel.vue */ "./resources/js/components/Commercial/Setup/Vessel.vue")["default"]); // Vue.component('shipping-list', require('./../components/Commercial/export/shipping/Index.vue').default);
 
 /***/ }),
 

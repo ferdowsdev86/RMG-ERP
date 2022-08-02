@@ -210,11 +210,11 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'export' && $segment3 == 'export-entry' ) active @endif"><a href="{{ url('commercial/export/export-entry') }}"><i
                             class="las la-folder-plus"></i>Export Entry List</a></li>
                 @endif
-                @if(auth()->user()->canany(['Mother Vessel List']) || $user->hasRole('Super Admin'))
-                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'shipment_schedule' ) active @endif">
-                        <a href="{{ url('commercial/export/shipment_schedule') }}">
+                @if(auth()->user()->canany(['Shipping Info List']) || $user->hasRole('Super Admin'))
+                    <li class="@if($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'shipping_info' ) active @endif">
+                        <a href="{{ url('commercial/export/shipping_info') }}">
                             <i class="las la-folder-plus"></i>
-                            Mother Vessel
+                            Shipping Info
                         </a>
                     </li>
                 @endif

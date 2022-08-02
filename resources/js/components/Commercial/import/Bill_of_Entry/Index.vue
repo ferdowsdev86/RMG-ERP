@@ -93,19 +93,19 @@
                                             </div>
                                         </v-menu>
                                     </template>
-                                    <template v-slot:header.sup_code="{ header }">
+                                    <template v-slot:header.sup_name="{ header }">
                                         {{ header.text }}
                                         <v-menu offset-y :close-on-content-click="false">
                                             <template v-slot:activator="{ on, attrs }">
                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                    <v-icon small :color=" filterSupplierCodeInput ? '#089bab' : ''">
+                                                    <v-icon small :color=" filterSupplierNameInput ? '#089bab' : ''">
                                                         mdi-filter
                                                     </v-icon>
                                                 </v-btn>
                                             </template>
                                             <div style=" background-color: white;width: 280px;">
                                                 <v-text-field
-                                                    v-model="filterSupplierCodeInput"
+                                                    v-model="filterSupplierNameInput"
                                                     autofocus
                                                     class="pa-4"
                                                     type="text"
@@ -113,7 +113,7 @@
                                                 ></v-text-field>
                                                 <v-btn
                                                     @click="
-                                                        filterSupplierCodeInput = ''
+                                                        filterSupplierNameInput = ''
                                                     "
                                                     small
                                                     text
@@ -239,8 +239,8 @@
                                         <label for="lc_no" >L/C No.</label>
                                     </div>
                                     <div class="form-group col-md-3 has-required has-float-label">
-                                        <input type="text" id="sup_code" class="form-control" v-model="sup_code" autocomplete="off" readonly />
-                                        <label for="sup_code" >Supplier</label>
+                                        <input type="text" id="sup_name" class="form-control" v-model="sup_name" autocomplete="off" readonly />
+                                        <label for="sup_name" >Supplier</label>
                                     </div>
                                     <div class="form-group col-md-3 has-required has-float-label">
                                         <input type="text" id="value" class="form-control text-right" v-model="value" autocomplete="off" readonly />
@@ -331,7 +331,7 @@
                                             </tr>
                                             <tr>
                                                 <td><b>Supplier</b></td>
-                                                <td>{{ sup_code }}</td>
+                                                <td>{{ sup_name }}</td>
                                             </tr>
                                             <tr>
                                                 <td><b>Value</b></td>
@@ -360,7 +360,7 @@ export default {
         return {
             filterLCNumberInput: "",
             filteFileNoInput: "",
-            filterSupplierCodeInput: "",
+            filterSupplierNameInput: "",
             billEntryModal:false,
             billEntryModalView:false,
             search: "",
@@ -408,7 +408,7 @@ export default {
                 },
                 {
                     text: "Supplier",
-                    value: "sup_code",
+                    value: "sup_name",
                     align: "center",
                     // width: "60px",
                     filterable: true,
@@ -449,7 +449,7 @@ export default {
             },
             file_no:'',
             lc_no:'',
-            sup_code:'',
+            sup_name:'',
             value:'',
             errors:{},
             editIndex:'',
@@ -474,8 +474,8 @@ export default {
             if (this.filteFileNoInput) {
                 conditions.push(this.filterFileNo);
             }
-            if (this.filterSupplierCodeInput) {
-                conditions.push(this.filterSupplierCode);
+            if (this.filterSupplierNameInput) {
+                conditions.push(this.filterSupplierName);
             }
 
             if (conditions.length > 0) {
@@ -500,10 +500,10 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filteFileNoInput.toLowerCase());
         },
-        filterSupplierCode(item) {
-            return item.sup_code
+        filterSupplierName(item) {
+            return item.sup_name
                 ?.toLowerCase()
-                .includes(this.filterSupplierCodeInput.toLowerCase());
+                .includes(this.filterSupplierNameInput.toLowerCase());
         },
         formData(item,k)
         {
@@ -525,7 +525,7 @@ export default {
             this.errors = {};
             this.file_no=item.file_no;
             this.lc_no=item.lc_number;
-            this.sup_code = item.sup_code;
+            this.sup_name = item.sup_name;
             this.value=item.value;
             this.fields.import_master_id = item.id;
             axios.get(`/commercial/import/bill-of-entry/${item.id}/data`)
@@ -576,7 +576,7 @@ export default {
                     {
                         this.file_no=item.file_no;
                         this.lc_no=item.lc_number;
-                        this.sup_code = item.sup_code;
+                        this.sup_name = item.sup_name;
                         this.value=item.value;
                         this.fields.import_master_id = item.id;
                         const data = response.data.value;

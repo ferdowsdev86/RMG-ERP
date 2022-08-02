@@ -2101,7 +2101,7 @@ class OrderPoBookingController extends Controller
         $cuSymbol = $data['cuSymbol'];
         $uniqueBooking = $data['uniqueBooking'];
         $orderQty = $data['orderQty'];
-
+        // dd($bookingDetails);
         return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingDetails', 'styleWash', 'bookingTerms', 'userName', 'amountInWords', 'totalBooking', 'totalPrice', 'currency', 'cuSymbol', 'uniqueBooking', 'orderQty'));
     }
 
@@ -2289,6 +2289,7 @@ class OrderPoBookingController extends Controller
                 'h.bom_term',
                 'h.uom',
                 'b.order_qty',
+                'h.tex_count',
 
             ])
             ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')

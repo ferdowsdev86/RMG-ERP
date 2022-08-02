@@ -9801,7 +9801,31 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.import_from_epz = this.item.import_from_epz;
   },
   computed: {},
-  methods: {}
+  methods: {
+    update: function update() {
+      var _this = this;
+
+      try {
+        axios.patch('/commercial/export/export-document/' + this.fields.import_master_id, this.fields).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this.fields.index;
+            _this.tableData[k].sg_rcv_date = response.data.value.sg_rcv_date;
+            _this.tableData[k].original_doc_rcv_date = response.data.value.original_doc_rcv_date;
+            _this.tableData[k].bl_sent_to_cnf_date = response.data.value.bl_sent_to_cnf_date;
+            _this.tableData[k].sg_rcv_date_from_cnf = response.data.value.sg_rcv_date_from_cnf;
+            _this.tableData[k].sg_submit_to_bank_date = response.data.value.sg_submit_to_bank_date;
+            _this.dialog = false;
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+        $.notify(response.data.message, response.data.type);
+      }
+    }
+  }
 });
 
 /***/ }),
@@ -22639,8 +22663,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "Style Details",
         value: "style_details"
       }, {
-        key: "Production Status",
-        value: "production_status"
+        key: "Capacity Utilization",
+        value: "capacity_utilization"
       }, {
         key: "Order Details",
         value: "order_details"
@@ -22651,20 +22675,18 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "Shipment Schedule",
         value: "shipment_schedule"
       }, {
+        key: "Production Status",
+        value: "production_status"
+      }, {
         key: "PO Cutting Sheet",
         value: "po_cutting_sheet"
-      }, {
-        key: "Capacity Utilization",
-        value: "capacity_utilization"
-      }, {
-        key: "Load Vs Capacity",
-        value: "load_vs_capacity"
+      }, // { key: "Load Vs Capacity", value: "load_vs_capacity" },
+      {
+        key: "Sample Status",
+        value: "sample"
       }, {
         key: "TNA",
         value: "tna"
-      }, {
-        key: "Sample",
-        value: "sample"
       }]
     };
   },
@@ -79037,19 +79059,19 @@ var render = function render() {
       staticClass: "vertical-align-center"
     }, [_vm._v(_vm._s(pi.stl_no))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
-    }, [_vm._v(_vm._s(pi.art_name))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(_vm.pi_data.get_article[pi.mr_article_id] != null ? _vm.pi_data.get_article[pi.mr_article_id].art_name : _vm.N / _vm.A))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
     }, [_vm._v(_vm._s(pi.consumption))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
     }, [_vm._v(_vm._s(pi.construction))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
-    }, [_vm._v(_vm._s(pi.measurement_short_name))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(pi.uom))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
-    }, [_vm._v(_vm._s(pi.booking_unit_price))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(pi.pi_unit_price))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
     }, [_vm._v(_vm._s(pi.clr_name))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
-    }, [_vm._v(_vm._s(pi.size))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(pi.tex_count) + " - "), _c("br"), _vm._v(_vm._s(pi.size))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
     }, [_vm._v(_vm._s(pi.currency))]), _vm._v(" "), _c("td", {
       staticClass: "vertical-align-center"
@@ -79218,7 +79240,7 @@ var staticRenderFns = [function () {
     staticClass: "vertical-align-center"
   }, [_vm._v("Construction")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align-center"
-  }, [_vm._v("Uom")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align-center"
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align-center"
@@ -125882,7 +125904,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\r\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-98911212] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-98911212] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-98911212] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-98911212] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-98911212] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-98911212] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\r\n    margin-bottom: 20px;\n}\n.form-group.required label[data-v-98911212]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
 
 // exports
 

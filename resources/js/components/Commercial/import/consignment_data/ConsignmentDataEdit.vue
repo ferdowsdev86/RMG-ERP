@@ -15,6 +15,25 @@
                             >
                                 <v-select
                                     class="select-data"
+                                    v-model="inputField.ship_mode"
+                                    :options="resultData.ship_mode"
+                                    label="shipping_mode_name"
+                                    :reduce="
+                                        (shipping_mode_name) =>
+                                            shipping_mode_name.id
+                                    "
+                                    @input="shipModeWiseBlDateNameAndField"
+                                    placeholder="Choose Ship Mode..."
+                                ></v-select>
+
+                                <label for="ship_mode"> Ship Mode </label>
+                            </div>
+                            <div
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
                                     v-model="inputField.country"
                                     :options="resultData.countryList"
                                     label="cnt_name"
@@ -26,7 +45,8 @@
                                 <label for="country"> Country </label>
                             </div>
                             <div
-                                class="form-group has-required has-float-label"
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
                             >
                                 <v-select
                                     class="select-data"
@@ -39,26 +59,9 @@
 
                                 <label for="port"> Port </label>
                             </div>
-
                             <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <v-select
-                                    class="select-data"
-                                    v-model="inputField.ship_mode"
-                                    :options="resultData.ship_mode"
-                                    label="shipping_mode_name"
-                                    :reduce="
-                                        (shipping_mode_name) =>
-                                            shipping_mode_name.id
-                                    "
-                                    placeholder="Choose Ship Mode..."
-                                ></v-select>
-
-                                <label for="ship_mode"> Ship Mode </label>
-                            </div>
-                            <div
-                                class="form-group has-required has-float-label"
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
                             >
                                 <v-select
                                     class="select-data"
@@ -95,6 +98,27 @@
                             <div class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
+                                    v-model="inputField.mother_vessel"
+                                    :options="resultData.vesselList"
+                                    label="vessel_name"
+                                    :reduce="(vessel_name) => vessel_name.id"
+                                    placeholder="Choose Mother Vessel..."
+                                ></v-select>
+
+                                <label for="mother_vessel">Mother Vessel</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.mother_voyage_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="res_no">Mother voyage No.</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select
+                                    class="select-data"
                                     v-model="inputField.mother_vessel1"
                                     :options="resultData.vesselList"
                                     label="vessel_name"
@@ -107,17 +131,24 @@
                                 >
                             </div>
                             <div class="form-group has-float-label">
-                                <v-select
-                                    class="select-data"
-                                    v-model="inputField.mother_vessel"
-                                    :options="resultData.vesselList"
-                                    label="vessel_name"
-                                    :reduce="(vessel_name) => vessel_name.id"
-                                    placeholder="Choose Mother Vessel..."
-                                ></v-select>
-
-                                <label for="mother_vessel">Mother Vessel</label>
+                                <input
+                                    type="text"
+                                    v-model="inputField.feeder_voyage_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="res_no">Feeder voyage No.</label>
                             </div>
+
+                            <a
+                                type="button"
+                                class="btn btn-sm btn-primary text-white col-12"
+                                @click="dialog = true"
+                                >Container
+                                <i class="ace-icon fa fa-plus bigger-120"></i
+                            ></a>
+                        </div>
+                        <div class="col-6 pl-1">
                             <div class="form-group has-float-label">
                                 <input
                                     type="date"
@@ -128,15 +159,6 @@
                                 />
                                 <label for="rcv_date">Doc Rcv. Date :</label>
                             </div>
-                            <a
-                                type="button"
-                                class="btn btn-sm btn-primary text-white col-12"
-                                @click="dialog = true"
-                                >Container
-                                <i class="ace-icon fa fa-plus bigger-120"></i
-                            ></a>
-                        </div>
-                        <div class="col-6 pl-1">
                             <div
                                 class="form-group has-required has-float-label"
                             >
@@ -171,7 +193,7 @@
                                     id="doc_date"
                                     autocomplete="off"
                                 />
-                                <label for="doc_date">Doc Date</label>
+                                <label for="doc_date">{{ doc_date }}</label>
                             </div>
 
                             <div class="row my-0">
@@ -200,32 +222,18 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row my-0">
-                                <div class="col py-0 pr-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <input
-                                            type="number"
-                                            v-model="inputField.package"
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="package">Package</label>
-                                    </div>
-                                </div>
-                                <div class="col py-0 pl-1">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="text"
-                                            v-model="inputField.voyage_no"
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="res_no">voyage No.</label>
-                                    </div>
-                                </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="number"
+                                    v-model="inputField.package"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="package">Package</label>
                             </div>
+
                             <div v-if="Fabric_field">
                                 <div class="row my-0">
                                     <div class="col-6 py-0 pr-1">
@@ -495,6 +503,20 @@
                                 />
                                 <label for="insurance_cover_no"
                                     >Insurance Cover #</label
+                                >
+                            </div>
+                        </div>
+                        <div class="col-sm-4" style="padding-top: 0px">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.total_amend_value"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                />
+                                <label for="total_amend_value"
+                                    >Total value</label
                                 >
                             </div>
                         </div>
@@ -933,6 +955,8 @@ export default {
     name: "Consignment_Data_Entry",
     data() {
         return {
+            epz_ship_mode: true,
+            doc_date: "B.L. Date",
             dialog: false,
             pi_dialog: false,
             pi_dialog_header_title: "",
@@ -971,7 +995,8 @@ export default {
                 weight: "",
                 cbm: "",
                 package: "",
-                voyage_no: "",
+                mother_voyage_no: "",
+                feeder_voyage_no: "",
                 fab_qty: "",
                 f_value: "",
                 acc_qty: "",
@@ -1009,13 +1034,20 @@ export default {
 
         this.inputField.ilc_nbr = this.resultData.import_master.btb_master_id;
         this.setIlcWiseBtbInfo();
-        this.inputField.country = parseInt(
-            this.resultData.import_master.country_id
-        );
+        this.inputField.country =
+            this.resultData.import_master.country_id != 0
+                ? parseInt(this.resultData.import_master.country_id)
+                : "";
         this.getCountryWisePortData();
-        this.inputField.port = this.resultData.import_master.port_id;
+        this.inputField.port =
+            this.resultData.import_master.port_id != 0
+                ? this.resultData.import_master.port_id
+                : "";
         this.inputField.ship_mode = this.resultData.import_master.ship_mode_id;
-        this.inputField.ship_co = this.resultData.import_master.ship_company_id;
+        this.inputField.ship_co =
+            this.resultData.import_master.ship_company_id != 0
+                ? this.resultData.import_master.ship_company_id
+                : null;
         this.inputField.freight = this.resultData.import_master.freight;
         this.inputField.doc_type = this.resultData.import_master.doc_type;
         this.inputField.mother_vessel1 =
@@ -1031,8 +1063,11 @@ export default {
         this.inputField.weight = this.resultData.import_master.weight;
         this.inputField.cbm = this.resultData.import_master.cubic_measurement;
         this.inputField.package = this.resultData.import_master.package;
-        this.inputField.voyage_no =
-            this.resultData.import_master.voyage_vessel_no;
+        this.inputField.mother_voyage_no =
+            this.resultData.import_master.mother_voyage_vessel_no;
+        this.inputField.feeder_voyage_no =
+            this.resultData.import_master.feeder_voyage_vessel_no;
+
         this.inputField.fab_qty = this.resultData.import_master.fab_qty;
         this.inputField.f_uom = this.resultData.import_master.fab_uom_id;
         this.inputField.f_value = this.resultData.import_master.fab_value;
@@ -1057,6 +1092,7 @@ export default {
 
         this.inputField.pi = this.resultData.import_child;
         this.totalPiQty();
+        this.shipModeWiseBlDateNameAndField();
     },
     computed: {
         filteredOptions() {
@@ -1313,6 +1349,7 @@ export default {
             this.inputField.item = "";
             this.inputField.bank = "";
             this.inputField.total_amend_amount = "";
+            this.inputField.total_amend_value = "";
             this.inputField.fab_qty = "";
             this.inputField.f_uom = "";
             this.inputField.f_value = "";
@@ -1337,6 +1374,8 @@ export default {
                         this.inputField.insurance_cover_no =
                             val.insurance_cover_no;
                         this.inputField.total_amend_amount = val.total_pi_qty;
+                        this.inputField.total_amend_value =
+                            val.total_amend_amount;
                         if (val.item_ids) {
                             val.item_ids.forEach((itemval) => {
                                 if (itemval == "1") {
@@ -1368,14 +1407,34 @@ export default {
             }
             this.checkPiQtyAndInputedQty();
         },
+        shipModeWiseBlDateNameAndField() {
+            var shipping_mode_name = "";
+            this.resultData.ship_mode.forEach((val) => {
+                if (val.id == this.inputField.ship_mode) {
+                    shipping_mode_name = val.shipping_mode_name
+                        .toLowerCase()
+                        .trim();
+                }
+            });
+            this.doc_date = "B.L. Dt";
+            this.epz_ship_mode = false;
 
+            if (shipping_mode_name == "air") {
+                this.doc_date = "Air Way B.L. Dt";
+            } else if (shipping_mode_name == "truck") {
+                this.doc_date = "Tr. Dt";
+            } else if (shipping_mode_name == "road") {
+                this.doc_date = "Road Dt";
+            } else if (shipping_mode_name == "epz") {
+                this.epz_ship_mode = true;
+                this.inputField.country = "";
+                this.inputField.port = "";
+                this.inputField.ship_co = "";
+            }
+        },
         update() {
             try {
                 if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
-                    console.log(
-                        this.totalQtyCheck,
-                        this.totalPiInputedQtyCheck
-                    );
                     $.notify(
                         "Quantity must be less than or equal total Quantity!",
                         "error"

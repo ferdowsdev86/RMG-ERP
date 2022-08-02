@@ -44130,8 +44130,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "Style Details",
         value: "style_details"
       }, {
-        key: "Production Status",
-        value: "production_status"
+        key: "Capacity Utilization",
+        value: "capacity_utilization"
       }, {
         key: "Order Details",
         value: "order_details"
@@ -44142,20 +44142,18 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "Shipment Schedule",
         value: "shipment_schedule"
       }, {
+        key: "Production Status",
+        value: "production_status"
+      }, {
         key: "PO Cutting Sheet",
         value: "po_cutting_sheet"
-      }, {
-        key: "Capacity Utilization",
-        value: "capacity_utilization"
-      }, {
-        key: "Load Vs Capacity",
-        value: "load_vs_capacity"
+      }, // { key: "Load Vs Capacity", value: "load_vs_capacity" },
+      {
+        key: "Sample Status",
+        value: "sample"
       }, {
         key: "TNA",
         value: "tna"
-      }, {
-        key: "Sample",
-        value: "sample"
       }]
     };
   },
@@ -227608,7 +227606,14 @@ var render = function () {
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.art_name)),
+                          _vm._v(
+                            _vm._s(
+                              _vm.pi_data.get_article[pi.mr_article_id] != null
+                                ? _vm.pi_data.get_article[pi.mr_article_id]
+                                    .art_name
+                                : _vm.N / _vm.A
+                            )
+                          ),
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "vertical-align-center" }, [
@@ -227620,11 +227625,11 @@ var render = function () {
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.measurement_short_name)),
+                          _vm._v(_vm._s(pi.uom)),
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.booking_unit_price)),
+                          _vm._v(_vm._s(pi.pi_unit_price)),
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "vertical-align-center" }, [
@@ -227632,6 +227637,8 @@ var render = function () {
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "vertical-align-center" }, [
+                          _vm._v(_vm._s(pi.tex_count) + " - "),
+                          _c("br"),
                           _vm._v(_vm._s(pi.size)),
                         ]),
                         _vm._v(" "),
@@ -227961,7 +227968,7 @@ var staticRenderFns = [
           _vm._v("Construction"),
         ]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("Uom")]),
+        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("UOM")]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align-center" }, [
           _vm._v("Unit Price"),

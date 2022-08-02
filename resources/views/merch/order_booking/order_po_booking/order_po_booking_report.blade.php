@@ -239,7 +239,8 @@
                                         <th width="150" style="font-weight: bold; ">Style Ref</th>
                                         <th width="100" style=" font-weight: bold;">Description</th>
                                         <th>Construction</th>
-                                        <th>Cuttable Width<br> (Inch)</th>
+                                        <th>UOM</th>
+                                        <th>Cuttable Width</th>
                                         <th style="text-align: center;">GMT Color Code</th>
                                         <th style=" text-align: center;">Booking qty<br> (in
                                             {{ $bookingDetails[0]->uom??'' }})</th>
@@ -268,7 +269,8 @@
                                         <td>{{ $booking->stl_no??'' }}</td>
                                         <td>{{ $booking->stl_description??'' }}</td>
                                         <td>{{ $booking->construction??'' }}</td>
-                                        <td>{{ $booking->size??'' }}</td>
+                                        <td>{{ $booking->uom??'' }}</td>
+                                        <td>{{ $booking->tex_count??'' }}-<br>{{ $booking->size??'' }}</td>
                                         <td>{{ $booking->clr_name??'' }}</td>
                                         <td>{{ $booking->booking_qty??'' }}</td>
                                         {{-- <td>{{ $booking->order_qty??'' }}</td> --}}
@@ -303,7 +305,7 @@
                                 <table>
                                     <tr>
                                         <td class="font-style-red" style="font-size: 14px !important;">
-                                            No boking terms added for supplier
+                                            No booking terms added for supplier
                                             {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse
                                             setup->Booking Terms.
                                         </td>

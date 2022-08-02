@@ -9741,7 +9741,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.supplier_bank = this.resultData.sales.btb_bank_id ? this.resultData.sales.btb_bank_id : null;
     this.inputField.buyer_bank = this.resultData.sales.lc_open_bank_id ? this.resultData.sales.lc_open_bank_id : null;
     this.inputField.value = this.resultData.sales.initial_value;
-    this.inputField.currency = this.resultData.sales.currency_type;
+    this.inputField.currency = this.resultData.sales.currency_id ? parseInt(this.resultData.sales.currency_id) : '';
   },
   created: function created() {
     this.resultData = this.data;
@@ -12062,7 +12062,7 @@ __webpack_require__.r(__webpack_exports__);
     this.setIlcWiseBtbInfo();
     this.inputField.country = parseInt(this.resultData.import_master.country_id);
     this.getCountryWisePortData();
-    this.inputField.port = parseInt(this.resultData.import_master.port_id);
+    this.inputField.port = this.resultData.import_master.port_id;
     this.inputField.ship_mode = this.resultData.import_master.ship_mode_id;
     this.inputField.ship_co = this.resultData.import_master.ship_company_id;
     this.inputField.freight = this.resultData.import_master.freight;
@@ -12080,11 +12080,11 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.fab_qty = this.resultData.import_master.fab_qty;
     this.inputField.f_uom = this.resultData.import_master.fab_uom_id;
     this.inputField.f_value = this.resultData.import_master.fab_value;
-    this.inputField.f_currency = this.resultData.import_master.fab_currency_id;
+    this.inputField.f_currency = this.resultData.import_master.fab_currency_id ? parseInt(this.resultData.import_master.fab_currency_id) : "";
     this.inputField.acc_qty = this.resultData.import_master.acc_qty;
     this.inputField.acc_uom = this.resultData.import_master.acc_uom_id;
     this.inputField.acc_value = this.resultData.import_master.acc_value;
-    this.inputField.acc_currency = this.resultData.import_master.acc_currency_id;
+    this.inputField.acc_currency = this.resultData.import_master.acc_currency_id ? parseInt(this.resultData.import_master.acc_currency_id) : "";
     this.checkTotalQuantity();
     this.inputField.fcl = this.resultData.import_master.fcl ? parseInt(this.resultData.import_master.fcl) : "";
     this.inputField.container = this.resultData.import_child_container;
@@ -12402,6 +12402,8 @@ __webpack_require__.r(__webpack_exports__);
   name: "Consignment_Data_Entry",
   data: function data() {
     return {
+      epz_ship_mode: true,
+      doc_date: "B.L. Date",
       dialog: false,
       pi_dialog: false,
       pi_dialog_header_title: "",
@@ -12438,7 +12440,8 @@ __webpack_require__.r(__webpack_exports__);
         weight: "",
         cbm: "",
         "package": "",
-        voyage_no: "",
+        mother_voyage_no: "",
+        feeder_voyage_no: "",
         fab_qty: "",
         f_value: "",
         acc_qty: "",
@@ -12736,6 +12739,28 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       this.checkPiQtyAndInputedQty();
+    },
+    shipModeWiseBlDateNameAndField: function shipModeWiseBlDateNameAndField() {
+      var _this6 = this;
+
+      var shipping_mode_name = "";
+      this.resultData.ship_mode.forEach(function (val) {
+        if (val.id == _this6.inputField.ship_mode) {
+          shipping_mode_name = val.shipping_mode_name.toLowerCase().trim();
+        }
+      });
+      this.doc_date = "B.L. Dt";
+      this.epz_ship_mode = false;
+
+      if (shipping_mode_name == "air") {
+        this.doc_date = "Air Way B.L. Dt";
+      } else if (shipping_mode_name == "truck") {
+        this.doc_date = "Tr. Dt";
+      } else if (shipping_mode_name == "road") {
+        this.doc_date = "Road Dt";
+      } else if (shipping_mode_name == "epz") {
+        this.epz_ship_mode = true;
+      }
     },
     save: function save() {
       try {
@@ -39992,7 +40017,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -40023,15 +40048,15 @@ var render = function render() {
   }, [_vm._v("Value")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
       options: Object.values(_vm.resultData.currency_mode),
-      label: "label",
+      label: "currency_name",
       placeholder: "Choose Currency...",
-      reduce: function reduce(label) {
-        return label.key;
+      reduce: function reduce(currency_name) {
+        return currency_name.id;
       }
     },
     model: {
@@ -49755,6 +49780,32 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
+      options: _vm.resultData.ship_mode,
+      label: "shipping_mode_name",
+      reduce: function reduce(shipping_mode_name) {
+        return shipping_mode_name.id;
+      },
+      placeholder: "Choose Ship Mode..."
+    },
+    on: {
+      input: _vm.shipModeWiseBlDateNameAndField
+    },
+    model: {
+      value: _vm.inputField.ship_mode,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "ship_mode", $$v);
+      },
+      expression: "inputField.ship_mode"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ship_mode"
+    }
+  }, [_vm._v(" Ship Mode ")])], 1), _vm._v(" "), !_vm.epz_ship_mode ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
       options: _vm.resultData.countryList,
       label: "cnt_name",
       reduce: function reduce(cnt_name) {
@@ -49776,8 +49827,8 @@ var render = function render() {
     attrs: {
       "for": "country"
     }
-  }, [_vm._v(" Country ")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
+  }, [_vm._v(" Country ")])], 1) : _vm._e(), _vm._v(" "), !_vm.epz_ship_mode ? _c("div", {
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -49799,31 +49850,8 @@ var render = function render() {
     attrs: {
       "for": "port"
     }
-  }, [_vm._v(" Port ")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.ship_mode,
-      label: "shipping_mode_name",
-      reduce: function reduce(shipping_mode_name) {
-        return shipping_mode_name.id;
-      },
-      placeholder: "Choose Ship Mode..."
-    },
-    model: {
-      value: _vm.inputField.ship_mode,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "ship_mode", $$v);
-      },
-      expression: "inputField.ship_mode"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ship_mode"
-    }
-  }, [_vm._v(" Ship Mode ")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
+  }, [_vm._v(" Port ")])], 1) : _vm._e(), _vm._v(" "), !_vm.epz_ship_mode ? _c("div", {
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -49845,7 +49873,7 @@ var render = function render() {
     attrs: {
       "for": "ship_co"
     }
-  }, [_vm._v("Ship. Co.")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("Ship. Co.")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -49893,6 +49921,57 @@ var render = function render() {
       reduce: function reduce(vessel_name) {
         return vessel_name.id;
       },
+      placeholder: "Choose Mother Vessel..."
+    },
+    model: {
+      value: _vm.inputField.mother_vessel,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "mother_vessel", $$v);
+      },
+      expression: "inputField.mother_vessel"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mother_vessel"
+    }
+  }, [_vm._v("Mother Vessel")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.mother_voyage_no,
+      expression: "inputField.mother_voyage_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.mother_voyage_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "mother_voyage_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "res_no"
+    }
+  }, [_vm._v("Mother voyage No.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.resultData.vesselList,
+      label: "vessel_name",
+      reduce: function reduce(vessel_name) {
+        return vessel_name.id;
+      },
       placeholder: "Choose Feeder Vessel..."
     },
     model: {
@@ -49908,28 +49987,33 @@ var render = function render() {
     }
   }, [_vm._v("Feeder Vessel")])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.feeder_voyage_no,
+      expression: "inputField.feeder_voyage_no"
+    }],
+    staticClass: "form-control",
     attrs: {
-      options: _vm.resultData.vesselList,
-      label: "vessel_name",
-      reduce: function reduce(vessel_name) {
-        return vessel_name.id;
-      },
-      placeholder: "Choose Mother Vessel..."
+      type: "text",
+      autocomplete: "off"
     },
-    model: {
-      value: _vm.inputField.mother_vessel,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "mother_vessel", $$v);
-      },
-      expression: "inputField.mother_vessel"
+    domProps: {
+      value: _vm.inputField.feeder_voyage_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "feeder_voyage_no", $event.target.value);
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "mother_vessel"
+      "for": "res_no"
     }
-  }, [_vm._v("Mother Vessel")])], 1), _vm._v(" "), _c("a", {
+  }, [_vm._v("Feeder voyage No.")])]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-primary text-white col-12",
     attrs: {
       type: "button"
@@ -50061,7 +50145,7 @@ var render = function render() {
     attrs: {
       "for": "doc_date"
     }
-  }, [_vm._v("Doc Date")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.doc_date))])]), _vm._v(" "), _c("div", {
     staticClass: "row my-0"
   }, [_c("div", {
     staticClass: "col py-0 pr-1"
@@ -50126,10 +50210,6 @@ var render = function render() {
       "for": "cbm"
     }
   }, [_vm._v("CBM")])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row my-0"
-  }, [_c("div", {
-    staticClass: "col py-0 pr-1"
-  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -50157,37 +50237,7 @@ var render = function render() {
     attrs: {
       "for": "package"
     }
-  }, [_vm._v("Package")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col py-0 pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.voyage_no,
-      expression: "inputField.voyage_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.voyage_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "voyage_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "res_no"
-    }
-  }, [_vm._v("voyage No.")])])])]), _vm._v(" "), _vm.Fabric_field ? _c("div", [_c("div", {
+  }, [_vm._v("Package")])]), _vm._v(" "), _vm.Fabric_field ? _c("div", [_c("div", {
     staticClass: "row my-0"
   }, [_c("div", {
     staticClass: "col-6 py-0 pr-1"
@@ -122680,7 +122730,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\n}\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\n.consignment-pi-table {\r\n    padding-top: 15px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\r\n    outline: none;\r\n    position: relative;\r\n    display: block;\r\n    border: 1px solid #616161;\r\n    padding: 10px;\r\n    width: 100%;\r\n    box-sizing: border-box;\r\n    -webkit-box-sizing: border-box;\r\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\r\n    border-bottom-left-radius: 0;\r\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\r\n    position: relative;\r\n    width: 100%;\n}\n.autosuggest__results {\r\n    font-weight: 300;\r\n    margin: 0;\r\n    position: absolute;\r\n    z-index: 10000001;\r\n    width: 100%;\r\n    border: 1px solid #e0e0e0;\r\n    border-bottom-left-radius: 4px;\r\n    border-bottom-right-radius: 4px;\r\n    background: white;\r\n    padding: 0px;\n}\n.autosuggest__results ul {\r\n    list-style: none;\r\n    padding-left: 0;\r\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\r\n    cursor: pointer;\r\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\r\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\r\n    color: gray;\r\n    font-size: 11px;\r\n    margin-left: 0;\r\n    padding: 15px 13px 5px;\r\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\r\n.autosuggest__results .autosuggest__results-item:hover,\r\n.autosuggest__results .autosuggest__results-item:focus,\r\n.autosuggest__results\r\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\r\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\r\n    height: 200px;\r\n    overflow: auto;\n}\r\n", ""]);
+exports.push([module.i, "\n.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {\n    width: 95px;\n}\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\n    outline: none;\n    position: relative;\n    display: block;\n    border: 1px solid #616161;\n    padding: 10px;\n    width: 100%;\n    box-sizing: border-box;\n    -webkit-box-sizing: border-box;\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n    border-bottom-left-radius: 0;\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n    position: relative;\n    width: 100%;\n}\n.autosuggest__results {\n    font-weight: 300;\n    margin: 0;\n    position: absolute;\n    z-index: 10000001;\n    width: 100%;\n    border: 1px solid #e0e0e0;\n    border-bottom-left-radius: 4px;\n    border-bottom-right-radius: 4px;\n    background: white;\n    padding: 0px;\n}\n.autosuggest__results ul {\n    list-style: none;\n    padding-left: 0;\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n    cursor: pointer;\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n    color: gray;\n    font-size: 11px;\n    margin-left: 0;\n    padding: 15px 13px 5px;\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 
@@ -122699,7 +122749,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\n}\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\n.consignment-pi-table {\r\n    padding-top: 15px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\r\n    outline: none;\r\n    position: relative;\r\n    display: block;\r\n    border: 1px solid #616161;\r\n    padding: 10px;\r\n    width: 100%;\r\n    box-sizing: border-box;\r\n    -webkit-box-sizing: border-box;\r\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\r\n    border-bottom-left-radius: 0;\r\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\r\n    position: relative;\r\n    width: 100%;\n}\n.autosuggest__results {\r\n    font-weight: 300;\r\n    margin: 0;\r\n    position: absolute;\r\n    z-index: 10000001;\r\n    width: 100%;\r\n    border: 1px solid #e0e0e0;\r\n    border-bottom-left-radius: 4px;\r\n    border-bottom-right-radius: 4px;\r\n    background: white;\r\n    padding: 0px;\n}\n.autosuggest__results ul {\r\n    list-style: none;\r\n    padding-left: 0;\r\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\r\n    cursor: pointer;\r\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\r\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\r\n    color: gray;\r\n    font-size: 11px;\r\n    margin-left: 0;\r\n    padding: 15px 13px 5px;\r\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\r\n.autosuggest__results .autosuggest__results-item:hover,\r\n.autosuggest__results .autosuggest__results-item:focus,\r\n.autosuggest__results\r\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\r\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\r\n    height: 200px;\r\n    overflow: auto;\n}\r\n", ""]);
+exports.push([module.i, "\n.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {\n    width: 95px;\n}\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\n    outline: none;\n    position: relative;\n    display: block;\n    border: 1px solid #616161;\n    padding: 10px;\n    width: 100%;\n    box-sizing: border-box;\n    -webkit-box-sizing: border-box;\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n    border-bottom-left-radius: 0;\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n    position: relative;\n    width: 100%;\n}\n.autosuggest__results {\n    font-weight: 300;\n    margin: 0;\n    position: absolute;\n    z-index: 10000001;\n    width: 100%;\n    border: 1px solid #e0e0e0;\n    border-bottom-left-radius: 4px;\n    border-bottom-right-radius: 4px;\n    background: white;\n    padding: 0px;\n}\n.autosuggest__results ul {\n    list-style: none;\n    padding-left: 0;\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n    cursor: pointer;\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n    color: gray;\n    font-size: 11px;\n    margin-left: 0;\n    padding: 15px 13px 5px;\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 

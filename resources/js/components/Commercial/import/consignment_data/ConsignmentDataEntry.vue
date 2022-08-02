@@ -30,6 +30,25 @@
                             >
                                 <v-select
                                     class="select-data"
+                                    v-model="inputField.ship_mode"
+                                    :options="resultData.ship_mode"
+                                    label="shipping_mode_name"
+                                    :reduce="
+                                        (shipping_mode_name) =>
+                                            shipping_mode_name.id
+                                    "
+                                    @input="shipModeWiseBlDateNameAndField"
+                                    placeholder="Choose Ship Mode..."
+                                ></v-select>
+
+                                <label for="ship_mode"> Ship Mode </label>
+                            </div>
+                            <div
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
                                     v-model="inputField.country"
                                     :options="resultData.countryList"
                                     label="cnt_name"
@@ -41,7 +60,8 @@
                                 <label for="country"> Country </label>
                             </div>
                             <div
-                                class="form-group has-required has-float-label"
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
                             >
                                 <v-select
                                     class="select-data"
@@ -54,26 +74,9 @@
 
                                 <label for="port"> Port </label>
                             </div>
-
                             <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <v-select
-                                    class="select-data"
-                                    v-model="inputField.ship_mode"
-                                    :options="resultData.ship_mode"
-                                    label="shipping_mode_name"
-                                    :reduce="
-                                        (shipping_mode_name) =>
-                                            shipping_mode_name.id
-                                    "
-                                    placeholder="Choose Ship Mode..."
-                                ></v-select>
-
-                                <label for="ship_mode"> Ship Mode </label>
-                            </div>
-                            <div
-                                class="form-group has-required has-float-label"
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
                             >
                                 <v-select
                                     class="select-data"
@@ -110,6 +113,27 @@
                             <div class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
+                                    v-model="inputField.mother_vessel"
+                                    :options="resultData.vesselList"
+                                    label="vessel_name"
+                                    :reduce="(vessel_name) => vessel_name.id"
+                                    placeholder="Choose Mother Vessel..."
+                                ></v-select>
+
+                                <label for="mother_vessel">Mother Vessel</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.mother_voyage_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="res_no">Mother voyage No.</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select
+                                    class="select-data"
                                     v-model="inputField.mother_vessel1"
                                     :options="resultData.vesselList"
                                     label="vessel_name"
@@ -122,18 +146,14 @@
                                 >
                             </div>
                             <div class="form-group has-float-label">
-                                <v-select
-                                    class="select-data"
-                                    v-model="inputField.mother_vessel"
-                                    :options="resultData.vesselList"
-                                    label="vessel_name"
-                                    :reduce="(vessel_name) => vessel_name.id"
-                                    placeholder="Choose Mother Vessel..."
-                                ></v-select>
-
-                                <label for="mother_vessel">Mother Vessel</label>
+                                <input
+                                    type="text"
+                                    v-model="inputField.feeder_voyage_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="res_no">Feeder voyage No.</label>
                             </div>
-
                             <a
                                 type="button"
                                 class="btn btn-sm btn-primary text-white col-12"
@@ -187,7 +207,7 @@
                                     id="doc_date"
                                     autocomplete="off"
                                 />
-                                <label for="doc_date">Doc Date</label>
+                                <label for="doc_date">{{ doc_date }}</label>
                             </div>
 
                             <div class="row my-0">
@@ -216,32 +236,18 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row my-0">
-                                <div class="col py-0 pr-1">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <input
-                                            type="number"
-                                            v-model="inputField.package"
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="package">Package</label>
-                                    </div>
-                                </div>
-                                <div class="col py-0 pl-1">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="text"
-                                            v-model="inputField.voyage_no"
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="res_no">voyage No.</label>
-                                    </div>
-                                </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="number"
+                                    v-model="inputField.package"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="package">Package</label>
                             </div>
+
                             <div v-if="Fabric_field">
                                 <div class="row my-0">
                                     <div class="col-6 py-0 pr-1">
@@ -949,6 +955,8 @@ export default {
     name: "Consignment_Data_Entry",
     data() {
         return {
+            epz_ship_mode: true,
+            doc_date: "B.L. Date",
             dialog: false,
             pi_dialog: false,
             pi_dialog_header_title: "",
@@ -986,7 +994,8 @@ export default {
                 weight: "",
                 cbm: "",
                 package: "",
-                voyage_no: "",
+                mother_voyage_no: "",
+                feeder_voyage_no: "",
                 fab_qty: "",
                 f_value: "",
                 acc_qty: "",
@@ -1325,6 +1334,29 @@ export default {
                 this.totalQtyCheck = false;
             }
             this.checkPiQtyAndInputedQty();
+        },
+
+        shipModeWiseBlDateNameAndField() {
+            var shipping_mode_name = "";
+            this.resultData.ship_mode.forEach((val) => {
+                if (val.id == this.inputField.ship_mode) {
+                    shipping_mode_name = val.shipping_mode_name
+                        .toLowerCase()
+                        .trim();
+                }
+            });
+            this.doc_date = "B.L. Dt";
+            this.epz_ship_mode = false;
+
+            if (shipping_mode_name == "air") {
+                this.doc_date = "Air Way B.L. Dt";
+            } else if (shipping_mode_name == "truck") {
+                this.doc_date = "Tr. Dt";
+            } else if (shipping_mode_name == "road") {
+                this.doc_date = "Road Dt";
+            } else if (shipping_mode_name == "epz") {
+                this.epz_ship_mode = true;
+            }
         },
 
         save() {

@@ -73,7 +73,8 @@ class ShippingController extends Controller
             $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
             $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
             $data['type'] = 'success';
-
+            $data['hub']= DB::table('mbmcomm.setup_export_hub_name')->get();
+            $data['container'] = DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->select('container_no as container_number', 'size as container_size', 'container_sl', 'qty as container_qty')->get();
             return $data;
         } catch (\Exception $e) {
             $data['message'][]= $e->getMessage();
@@ -91,7 +92,50 @@ class ShippingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+
+        DB::beginTransaction();
+        try{
+            DB::table('mbmcomm.export_master')->where('id', $id)->update([
+
+                'shipping_company_id' => $request->shipping_co,
+                'voyage' => $request->voyage,
+                'staffing_date' => $request->staffing_dt,
+                'vessel_berth' => $request->vsl_berth,
+                'mother_vessel_id' => $request->mother_vessel,
+                'feeder_vessel_id' => $request->feeder_vessel,
+                'vessel_sail' => $request->vessel_sail,
+                'forwarder_name' => $request->forwarder_name,
+                'hub_id' => $request->hub,
+                'etd_hub_date' => $request->etd_hub,
+                'eta_destination_date' => $request->eta_dest,
+                'fcr_no' => $request->fcr_no,
+                'fcr_date' => $request->fcr_date,
+            ]);
+
+            DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->delete();
+            $export_child_container=[];
+            foreach($request->container as $container){
+                $export_child_container[]=[
+                    'export_master_id' => $id,
+                    'container_no' => $container['container_number']??null,
+                    'size' => $container['container_size']??null,
+                    'container_sl' => $container['container_sl']??null,
+                    'qty' => $container['container_qty']??null,
+
+                ];
+            }
+            DB::table('mbmcomm.export_child_container')->insert($export_child_container);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully Shipping info Saved';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 
     /**

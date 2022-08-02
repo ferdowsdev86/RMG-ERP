@@ -161,7 +161,7 @@
                                                         >Voyage</label
                                                     >
                                                 </div>
-                                                <div
+                                                <!-- <div
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
@@ -179,7 +179,7 @@
                                                         >B.L. No. of Ship.
                                                         co.</label
                                                     >
-                                                </div>
+                                                </div> -->
                                             </div>
                                             <div class="col-3">
                                                 <div
@@ -198,7 +198,7 @@
                                                         >Staffing Dt.</label
                                                     >
                                                 </div>
-                                                <div
+                                                <!-- <div
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
@@ -214,7 +214,7 @@
                                                         >B.L. date of Ship.
                                                         co.</label
                                                     >
-                                                </div>
+                                                </div> -->
                                             </div>
                                             <div class="col-3">
                                                 <div
@@ -346,7 +346,7 @@
                                                         </td>
                                                         <td>
                                                             <input
-                                                                type="text"
+                                                                type="number"
                                                                 v-model="
                                                                     container_data.container_qty
                                                                 "
@@ -373,14 +373,13 @@
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
-                                                        type="text"
+                                                        type="date"
                                                         id="vessel_sail"
                                                         v-model="
                                                             inputField.vessel_sail
                                                         "
                                                         class="form-control"
                                                         autocomplete="off"
-                                                        placeholder="Enter Vessel Sail"
                                                     />
                                                     <label for="vessel_sail"
                                                         >Vessel Sail</label
@@ -392,7 +391,14 @@
                                                     <v-select
                                                         class="select-data"
                                                         v-model="inputField.hub"
-                                                        :options="[]"
+                                                        :options="
+                                                            resultData.hub
+                                                        "
+                                                        label="hub_name"
+                                                        :reduce="
+                                                            (hub_name) =>
+                                                                hub_name.id
+                                                        "
                                                         placeholder="Choose Hub..."
                                                     ></v-select>
 
@@ -497,14 +503,13 @@
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
-                                                        type="text"
+                                                        type="date"
                                                         id="etd_hub"
                                                         v-model="
                                                             inputField.etd_hub
                                                         "
                                                         class="form-control"
                                                         autocomplete="off"
-                                                        placeholder="Enter Etd. Hub"
                                                     />
                                                     <label for="etd_hub"
                                                         >Etd. Hub</label
@@ -533,14 +538,13 @@
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
-                                                        type="text"
+                                                        type="date"
                                                         id="eta_dest"
                                                         v-model="
                                                             inputField.eta_dest
                                                         "
                                                         class="form-control"
                                                         autocomplete="off"
-                                                        placeholder="Enter Eta. Dest."
                                                     />
                                                     <label for="eta_dest"
                                                         >Eta. Dest.</label
@@ -568,6 +572,7 @@
                                         <button
                                             type="button"
                                             class="btn btn-outline-success"
+                                            @click="update"
                                         >
                                             <i class="fa fa-save"></i> Update
                                         </button>
@@ -592,8 +597,10 @@ export default {
             loader: true,
             resultData: [],
             inputField: {
+                export_master_id: "",
                 hub: null,
                 mother_vessel: null,
+                feeder_vessel: null,
                 shipping_co: null,
                 container: [],
             },
@@ -601,19 +608,32 @@ export default {
     },
     created() {
         this.resultData = this.data;
-        console.log(this.resultData.value);
+        this.inputField.export_master_id = this.resultData.value.id;
         this.inputField.shipping_co = this.resultData.value.shipping_company_id
             ? this.resultData.value.shipping_company_id
             : "";
         this.inputField.voyage = this.resultData.value.voyage;
         this.inputField.staffing_dt = this.resultData.value.staffing_date;
         this.inputField.vsl_berth = this.resultData.value.vessel_berth;
-        this.inputField.ship_co_bl_no = this.resultData.value.shipping_bill_no;
-        this.inputField.ship_co_bl_dt =
-            this.resultData.value.shipping_bill_date;
+        // this.inputField.ship_co_bl_no = this.resultData.value.shipping_bill_no;
+        // this.inputField.ship_co_bl_dt =
+        //     this.resultData.value.shipping_bill_date;
         this.inputField.mother_vessel = this.resultData.value.mother_vessel_id
             ? this.resultData.value.mother_vessel_id
             : "";
+        this.inputField.feeder_vessel = this.resultData.value.feeder_vessel_id
+            ? this.resultData.value.feeder_vessel_id
+            : "";
+        this.inputField.vessel_sail = this.resultData.value.vessel_sail;
+        this.inputField.forwarder_name = this.resultData.value.forwarder_name;
+        this.inputField.hub = this.resultData.value.hub_id
+            ? this.resultData.value.hub_id
+            : "";
+        this.inputField.etd_hub = this.resultData.value.etd_hub_date;
+        this.inputField.eta_dest = this.resultData.value.eta_destination_date;
+        this.inputField.fcr_no = this.resultData.value.fcr_no;
+        this.inputField.fcr_date = this.resultData.value.fcr_date;
+        this.inputField.container = this.resultData.container;
 
         this.loader = false;
     },
@@ -631,23 +651,23 @@ export default {
             this.inputField.container.splice(index, 1);
         },
         update() {
-            // let self = this;
-            // try {
-            //     axios
-            //         .put(
-            //             "/commercial/import/passbook_and_volume/" +
-            //                 this.inputField.import_master_id,
-            //             this.inputField
-            //         )
-            //         .then(function (response) {
-            //             if (response.data.type === "success") {
-            //                 self.dialog = false;
-            //                 $.notify(response.data.message, response.data.type);
-            //             }
-            //         });
-            // } catch (e) {
-            //     console.log(e);
-            // }
+            let self = this;
+            try {
+                axios
+                    .put(
+                        "/commercial/export/shipping_info/" +
+                            this.inputField.export_master_id,
+                        this.inputField
+                    )
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.$emit('hideModal');
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
         },
     },
 };

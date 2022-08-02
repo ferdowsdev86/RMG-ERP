@@ -88,7 +88,28 @@ class ExportDocumentController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $data['type'] = 'error';
+        try {
+
+
+            DB::table('mbmcomm.import_master')
+              ->where('id', $id)
+              ->update([
+                'sg_rcv_date' => $request->sg_rcv_date,
+                'original_doc_rcv_date' => $request->original_doc_rcv_date,
+                'bl_sent_to_cnf_date' => $request->bl_sent_to_cnf_date,
+                'sg_submit_to_bank_date' => $request->sg_submit_to_bank_date,
+                'sg_rcv_date_from_cnf' => $request->sg_rcv_date_from_cnf
+            ]);
+            $data['value'] = DB::table('mbmcomm.import_master')->where('id',$id)->first();
+            $this->logFileWrite("Doc Rcv Date Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**

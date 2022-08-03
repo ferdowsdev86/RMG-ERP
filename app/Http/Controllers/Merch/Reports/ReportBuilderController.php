@@ -225,7 +225,7 @@ class ReportBuilderController extends Controller
             if ($input['report_type'] == 'order_details') {
                 $result['total_order'] = collect($getData)->sum('order_qty');
                 $result['total_cm'] = collect($getData)->sum('cm');
-                $result['total_wash'] = collect($getData)->sum('wash_cm');
+                $result['total_wash'] = collect($getData)->sum('wash');
                 $result['total_fob'] = collect($getData)->sum('total_fob');
             }
 
@@ -475,7 +475,7 @@ class ReportBuilderController extends Controller
                         strtolower($item->garment_type) == strtolower($input['global_search']) ||
                         strtolower($item->season) == strtolower($input['global_search']) ||
                         $item->cm == $input['global_search'] ||
-                        $item->wsh == $input['global_search'] ||
+                        $item->wash == $input['global_search'] ||
                         $item->fob == $input['global_search'] ||
                         $item->smv == $input['global_search'] ||
                         $item->year == $input['global_search'] ||
@@ -573,6 +573,7 @@ class ReportBuilderController extends Controller
                 'oc.cm as cm',
                 'oc.agent_fob as fob',
                 'wsh.unit_price as wsh',
+                DB::raw("IFNULL(wsh.unit_price,'N/A') as wash"),
             )
             ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
             ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
@@ -777,7 +778,8 @@ class ReportBuilderController extends Controller
             $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
             $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
-            $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
+            $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 'N/A';
+            $q->wash = $washCost[$q->stl_id]->unit_price ?? 0;
             return $q;
         });
         // dd(collect($report_data));
@@ -983,6 +985,7 @@ class ReportBuilderController extends Controller
         'po.po_fob as fob',
         's.smv',
         's.wsh',
+        's.wsh as wash',
         'o.yr as year',
         'o.mon as month')
         ->whereNotNull('po.po_nbr')
@@ -1012,6 +1015,7 @@ class ReportBuilderController extends Controller
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
                 'wsh.unit_price as wsh',
+                DB::raw("IFNULL(wsh.unit_price,'N/A') as wash"),
                 // DB::raw('null as wsh'),
                 \DB::raw('(CASE
             WHEN b.order_month = "1" THEN "Jan"
@@ -2378,7 +2382,8 @@ class ReportBuilderController extends Controller
                 $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
                 $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
                 $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
-                $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
+                $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 'N/A';
+                $q->wash = $washCost[$q->stl_id]->unit_price ?? 0;
                 return $q;
             })->values();
 
@@ -2399,7 +2404,7 @@ class ReportBuilderController extends Controller
             $data->total_qty = $report_data->sum('order_qty');
             $data->unit = $unit;
             $data->total_cm = $report_data->sum('cm');
-            $data->total_wash = $report_data->sum('wash_cm');
+            $data->total_wash = $report_data->sum('wash');
             $data->total_fob = $report_data->sum('total_fob');
 
             if(count($months) > 1)

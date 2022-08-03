@@ -47,7 +47,13 @@
                                                 <td><b>Period</b></td>
                                                 <td>{{ item.lc_period  }} </td>
                                                 <td><b>From the Date of</b></td>
-                                                <td>{{ item.from_date.name }}</td>
+                                                <td>{{ item.from_date.from_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><b>B/L Date</b></td>
+                                                <td>{{ item.bl_date  }} </td>
+                                                <td><b>Airway B/L Date</b></td>
+                                                <td>{{ item.airway_bl_date }}</td>
                                             </tr>
                                             <tr>
                                                 <td><b>Interest</b></td>

@@ -1177,8 +1177,8 @@ class SalesContractController extends Controller
                         ->where('cm_sales_contract_id',$id)
                         ->get();
 
-                    $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
-                    $sales->last_amend_no = collect($amend)->last()->amend_no;
+                    $sales->last_order_delivery_date = count($sales_order) > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date))) : '';
+                    $sales->last_amend_no = count($amend) > 0 ? collect($amend)->last()->amend_no : '';
 
                     $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}'];
                     $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date];

@@ -33,23 +33,31 @@
                                                 <td style="border-left:0px !important;"><b>:</b> {{ item.bank_name }}</td>
                                                 <td style="border-right:0px !important;"><b>ILC No.</b></td>
                                                 <td style="border-left:0px !important;"><b>:</b> {{ item.lc_number }}</td>
-                                                <td style="border-right:0px !important;"><b>Bank</b></td>
-                                                <td style="border-left:0px !important;"><b>:</b> {{ item.bank_name }}</td>
+                                                 <td style="border-right:0px !important;"><b>BBK Reference No.</b></td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.bbk_reference_no }}</td>
                                             </tr>
                                             <tr>
                                                 <td style="border-right:0px !important;"><b>Bill No.</b></td>
                                                 <td style="border-left:0px !important;"><b>:</b> {{ item.entry_no }}</td>
-                                                <td style="border-right:0px !important;"><b>Acceptance Date</b></td>
-                                                <td style="border-left:0px !important;"><b>:</b> {{ item.acceptance_date }}</td>
-                                                <td style="border-right:0px !important;"><b>Due Date</b></td>
-                                                <td style="border-left:0px !important;"><b>:</b> {{ item.due_date }}</td>
+                                                <td style="border-right:0px !important;"><b>Bill Value</b></td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.payable_amount }}</td>
+                                                <td style="border-right:0px !important;"><b>Exchange Rate</b></td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.ex_rate }}</td>
                                             </tr>
                                             <tr>
-                                                <td style="border-right:0px !important;"><b>Diff</b></td>
-                                                <td style="border-left:0px !important;"><b>:</b> {{ item.diff }}</td>
-                                                <td style="border-right:0px !important;"><b>Bill Value</b></td>
-                                                <td style="border-left:0px !important;"><b>:</b> {{ item.due_amount }}</td>
-                                                <td style="border-right:0px !important;"><b>Paid Amount</b></td>
+                                                <td style="border-right:0px !important;"><b>Assesment Value</b></td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.assesment_value }}</td>
+                                                <td style="border-right:0px !important;"><b>Miscellaneous Cost</b></td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.miscellaneous_cost }}</td>
+                                                <td style="border-right:0px !important;"><b>C&F Commission</b></td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.cnf_commission }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="border-right:0px !important;"><b>Vat</b></td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.vat }}</td>
+                                                <td style="border-right:0px !important;"><b>Part Delivery Charge</b></td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.part_delivery_charge }}</td>
+                                                <td style="border-right:0px !important;"><b>Total Paid Amount</b></td>
                                                 <td style="border-left:0px !important;"><b>:</b> {{ item.amount }}</td>
                                             </tr>
                                         </tbody>

@@ -83,11 +83,14 @@
                                         <div class="col-md-9">
                                             <div class="card" style="z-index: 9 !important;">
                                                 <div class="card-body bordered">
-                                                    <h5 class="floating-title">Basic Information</h5>
+                                                    <h5 class="floating-title">ELC Information</h5>
                                                     <div class="row py-3">
                                                         <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="type to search file ...">
+                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ... ...">
+                                                                <template slot="no-options">
+                                                                Type to search File No. ...
+                                                                </template>
                                                                 </v-select>
                                                                 <label for="file_no" >File No.</label>
                                                                 <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
@@ -250,7 +253,7 @@
                                         </div>
                                         <!-- ===== -->
                                         <div class="col-md-12">
-                                            <div class="card" style="z-index:9999;">
+                                            <div class="card">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">PO Information</h5>
                                                     <div class="row py-3 px-2" style="overflow-x:scroll;">
@@ -267,15 +270,13 @@
                                                                     <th class="text-center">N. N. WT</th>
                                                                     <th class="text-center">FFC Code</th> -->
                                                                     <th class="text-center">Fob Date</th>
-                                                                    <th class="text-center">UPX</th>
-                                                                    <th class="text-center"></th>
+                                                                    <th class="text-center">UPX $</th>
                                                                     <th class="text-center">Order Qty</th>
-                                                                    <th class="text-center"></th>
                                                                     <th class="text-center">Total Export Qty</th>
-                                                                    <!-- <th class="text-center">Invoice Qty</th>
+                                                                    <th class="text-center">Invoice Qty</th>
                                                                     <th class="text-center">Cartons</th>
-                                                                    <th class="text-center">Value $</th> -->
-                                                                    <th class="text-center">LVI Cont.</th>
+                                                                    <th class="text-center">Value $</th>
+                                                                    <!-- <th class="text-center">LVI Cont.</th> -->
                                                                     <!-- <th class="text-center">Type</th> -->
                                                                     <th class="text-center"></th>
                                                                     <!-- <th class="text-center"></th>
@@ -287,66 +288,43 @@
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <!-- <tr  v-for="(btb_child,i) in fields.btb_child" :key="i">
-                                                                    <td>
-                                                                        <input type="hidden" v-model="btb_child.id" class="form-control" />
-                                                                        <input type="hidden" v-model="btb_child.btb_master_id" class="form-control" />
-                                                                        <input type="text" v-model="btb_child.amend_no" class="form-control wd100 text-center" :class="errors[`btb_child.${i}.amend_no`] ? 'is-invalid' : ''" />
-                                                                        
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="date" v-model="btb_child.amend_date" class="form-control"  :class="errors[`btb_child.${i}.amend_date`] ? 'is-invalid' : ''" />
-                                                                        
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" v-model="btb_child.amend_value" @input="setAmendAmount(i)"  class="form-control wd100 text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
-                                                                        
-                                                                    </td>
-                                                                    <td>
-                                                                        <v-select v-model="btb_child.amend_reason" @input="setAmendAmount(i)" :options="amend_reason" class="is-invalid" style="width:130px;">
-                                                                            <small v-if="errors[`btb_child.${i}.amend_reason`]" class="text-danger">{{ errors[`btb_child.${i}.amend_reason`][0] }}</small>
-
-                                                                        </v-select>
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" v-model="btb_child.amount" @keyup="calculateTotalValue()" class="form-control wd100 text-right"  :class="errors[`btb_child.${i}.amount`] ? 'is-invalid' : ''" />
-                                                                        
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" v-model="btb_child.exchange_rate" class="form-control wd100 text-right"  :class="errors[`btb_child.${i}.exchange_rate`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <v-select v-model="btb_child.credit_report" :options="credit_report" class="wd100">
-
-                                                                        </v-select>
-                                                                        <small v-if="errors[`btb_child.${i}.credit_report`]" class="text-danger">{{ errors[`btb_child.${i}.credit_report`][0] }}</small>
-                                                                    </td>
-                                                                    <td>
-                                                                        <v-select v-model="btb_child.currency_id" :options="amend_currencies"  label="currency_name" :reduce="currency=>currency.id" placeholder="Select Currency" class="wd100">
-
-                                                                        </v-select>
-                                                                        <small v-if="errors[`btb_child.${i}.currency_id`]" class="text-danger">{{ errors[`btb_child.${i}.currency_id`][0] }}</small>
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" v-model="btb_child.marine_cover_no" class="form-control wd100"  :class="errors[`btb_child.${i}.marine_cover_no`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="date" v-model="btb_child.marine_cover_date" class="form-control"  style="width: 115px;"  :class="errors[`btb_child.${i}.marine_cover_date`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" v-model="btb_child.lca_no" class="form-control wd100"  :class="errors[`btb_child.${i}.lca_no`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="date" v-model="btb_child.last_ship_date" class="form-control" style="width:110px"  :class="errors[`btb_child.${i}.last_ship_date`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="date" v-model="btb_child.expiry_date" class="form-control"  :class="errors[`btb_child.${i}.expiry_date`] ? 'is-invalid' : ''" />
+                                                                <tr  v-for="(po_list,i) in fields.po_list" :key="i">
+                                                                    <td class="text-center">{{ po_list.po_no }}</td>
+                                                                    <td class="text-center">{{ po_list.order_no }}</td>
+                                                                    <td class="text-center">{{ po_list.fob_date }}</td>
+                                                                    <td class="text-right">{{ po_list.upx }}</td>
+                                                                    <td class="text-center">{{ po_list.upx_uom }}</td>
+                                                                    <td class="text-right">{{ po_list.order_qty }}</td>
+                                                                    <td class="text-center">{{ po_list.order_uom }}</td>
+                                                                    <td class="text-right">{{ po_list.total_export_qty }}</td>
+                                                                    <td class="text-right">{{ po_list.invoice_qty }}</td>
+                                                                    <td class="text-right">{{ po_list.cartons }}</td>
+                                                                    <td class="text-right">{{ po_list.value }}</td>
+                                                                    <!-- <td>{{ po_list.lvi_cont }}</td> -->
+                                                                    <td class="text-center"></td>
+                                                                    <td class="text-center">
+                                                                        <button type="button" class="btn btn-xs btn-primary text-white mr-2"
+                                                                            data-toggle="tooltip" data-placement="top" title="Edit"
+                                                                            @click="editRow(po_list,i)"
+                                                                            ><i
+                                                                                class="ace-icon fa fa-pencil bigger-120"
+                                                                            ></i
+                                                                        ></button>
+                                                                        <button type="button"  data-toggle="tooltip"
+                                                                        data-placement="top"
+                                                                        title="Remove"
+                                                                        data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeRow(i)">
+                                                                        <i class="ace-icon fa fa-trash"> </i>
+                                                                        </button>
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td><input type="text" v-model="fields.total_amend_amount" class="form-control wd100 text-right" readonly /></td>
-                                                                    <td colspan="8"></td>
-                                                                </tr> -->
+                                                                    <td colspan="5"></td>
+                                                                    <td colspan="2"></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td colspan="5"></td>
+                                                                </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
@@ -367,7 +345,154 @@
         </div>
         <!-- edit-modal -->
 
+        <div id="splTrack-modal" v-if="editRowDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Add PO Information</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row pt-3">
+                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="po_no" class="form-control" v-model="editRowData.po_no" autocomplete="off" readonly />
+                                            <label for="po_no">PO No.</label>
+                                        </div>
+                                    </div> 
+                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="order_no" class="form-control" v-model="editRowData.order_no" autocomplete="off" readonly />
+                                            <label for="order_no">Order No.</label>
+                                        </div>
+                                    </div> 
+                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="isd" class="form-control" v-model="editRowData.isd" autocomplete="off" />
+                                            <label for="isd">ISD</label>
+                                        </div>
+                                    </div> 
+                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="cbm" class="form-control" v-model="editRowData.cbm" autocomplete="off" />
+                                            <label for="cbm">CBM</label>
+                                        </div>
+                                    </div> 
+                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="gross_weight" class="form-control" v-model="editRowData.gross_weight" autocomplete="off" />
+                                            <label for="gross_weight">Gross Weight</label>
+                                        </div>
+                                    </div> 
+                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="net_weight" class="form-control" v-model="editRowData.net_weight" autocomplete="off" />
+                                            <label for="net_weight">Net Weight</label>
+                                        </div>
+                                    </div> 
+                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="n_n_weight" class="form-control" v-model="editRowData.n_n_weight" autocomplete="off" />
+                                            <label for="n_n_weight">N N Weight</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="ffc_code" class="form-control" v-model="editRowData.ffc_code" autocomplete="off" />
+                                            <label for="ffc_code">FFC Code</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="fob_date" class="form-control" v-model="editRowData.fob_date" autocomplete="off" readonly />
+                                            <label for="fob_date">Fob Date</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position:relative;">
+                                        <div class="form-group has-float-label w-80px">
+                                            <input type="text" id="upx" class="form-control text-right" v-model="editRowData.upx" autocomplete="off" readonly />
+                                            
+                                            <label for="upx">UPX $</label>
+                                        </div>
+                                        <span class="float-span"></span>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position:relative;">
+                                        <div class="form-group has-float-label w-80px">
+                                            <input type="text" id="order_qty" class="form-control text-right" v-model="editRowData.order_qty" autocomplete="off" readonly />
+                                            <label for="order_qty">Order Qty</label>
+                                        </div>
+                                        <span class="float-span"></span>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="total_export_qty" class="form-control" v-model="editRowData.total_export_qty" autocomplete="off" readonly />
+                                            <label for="total_export_qty">Total Exp. Qty</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="invoice_qty" class="form-control" v-model="editRowData.invoice_qty" autocomplete="off" />
+                                            <label for="invoice_qty">Invoice Qty</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="cartons" class="form-control" v-model="editRowData.cartons" autocomplete="off" />
+                                            <label for="cartons">Cartons</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="value" class="form-control" v-model="editRowData.value" autocomplete="off" />
+                                            <label for="value">Value $</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="lvi_cont" class="form-control" v-model="editRowData.lvi_cont" autocomplete="off" readonly />
+                                            <label for="lvi_cont">LVI Cont</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.type" id="type" :options="type" placeholder="Select Type">
 
+                                            </v-select>
+                                            <label for="type" >Type</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="clrcd" class="form-control" v-model="editRowData.clrcd" autocomplete="off" />
+                                            <label for="clrcd">Clrcd</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="fabric_code" class="form-control" v-model="editRowData.fabric_code" autocomplete="off" />
+                                            <label for="fabric_code">Fabric Code</label>
+                                        </div>
+                                    </div> 
+                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.unit_id" id="unit_id" :options="units"  label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id" placeholder="Select Unit">
+
+                                            </v-select>
+                                            <label for="unit_id" >Production Unit</label>
+                                        </div>
+                                    </div> 
+                                </div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="editRowDataModal = false">Close</button> 
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="updateRowData()">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
 
     </div><!-- /.page-content -->
 </template>
@@ -384,14 +509,23 @@ export default {
             tableClass:false,
             viewModal:false,
             editModal:false,
+            editRowDataModal:false,
             fields:{
                 id:"",
                 file_id:"",
                 invoice_no:"",
+                po_list:[{
+                    po_no:'',order_no:'',isd:'',cbm:'',gross_weight:'',net_weight:'',n_n_weight:'',qty_dzn:'',ffc_code:'',
+                    fob_date:'',upx:'',upx_uom:'',order_qty:'',order_uom:'',total_export_qty:'',invoice_qty:'',
+                    cartons:'',value:'',type:'',invoice_date:'',clrcd:'',fabric_code:'',production_unit:''
+                }]
             },
             files:[],
             banks:[],
+            units:[],
             mode:['SEA','AIR'],
+            type:['PQ','FQ','NQ'],
+            incoterms:['FOB','FCA','CPT','DAP','CFR','CIF'],
             errors:{},
             tableData:[],
             search: "",
@@ -499,7 +633,8 @@ export default {
             ],
             viewData:[],
             editData:[],
-            editIndex:''
+            editIndex:'',
+            editRowData:{}
         };
     },
     props: ['attributes'],
@@ -507,6 +642,7 @@ export default {
     created() {
         this.tableData = this.attributes.export;
         this.banks = this.attributes.banks;
+        this.units = this.attributes.units;
         
     },
     computed: {
@@ -539,7 +675,16 @@ export default {
 
         addItem(){
             this.files = [];
-            this.fields = {};
+            this.fields = {
+                id:"",
+                file_id:"",
+                invoice_no:"",
+                po_list:[{
+                    po_no:'3434',order_no:'534543',isd:'',cbm:'',gross_weight:'',net_weight:'',n_n_weight:'',ffc_code:'',
+                    fob_date:'',upx:'',upx_uom:'',order_qty:'',order_uom:'',total_export_qty:'',invoice_qty:'',
+                    cartons:'',value:'',lvi_cont:'',type:'',invoice_date:'',clrcd:'',fabric_code:'',production_unit:''
+                }]
+            };
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `Export Entry Form`;
@@ -687,7 +832,19 @@ export default {
                 console.log(e)
             }
         },
-
+        editRow(po,index)
+        {
+            this.editRowData = po;
+            this.editRowData.index = index;
+            this.editRowDataModal = true;
+        },
+        removeRow(index)
+        {
+            if (this.fields.po_list.length !== 1) {
+                this.fields.po_list.splice(index, 1);
+                // this.calculateTotalValue();
+            }
+        }
 
     }
 };
@@ -729,6 +886,7 @@ export default {
   background-color: inherit;
   z-index: 1055;
   background: #fff;
+  z-index: 99999;
 }
 .modal-footer {
   display: flex;
@@ -798,5 +956,21 @@ export default {
 }
 .form-group{
     margin-bottom: 0px !important;
+}
+.float-span{
+    position: absolute;
+    top: 0px;
+    right: 16px;
+    background: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 0 6px 6px 0;
+    padding: 9px 0;
+    font-size: 10px;
+    text-align: center;
+    border: 1px solid #d7dbda;
+}
+.w-80px{
+    width: 80px !important;
 }
 </style>

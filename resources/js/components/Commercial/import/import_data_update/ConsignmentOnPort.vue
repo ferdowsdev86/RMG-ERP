@@ -67,25 +67,23 @@
                         />
                         <label for="document_dsp">Document Dsp</label>
                     </div>
-                    <div class="form-group has-required has-float-label">
+                    <div class="form-group  has-float-label">
                         <input
                             type="date"
                             v-model="inputField.vsl_berth"
                             class="form-control"
                             autocomplete="off"
                         />
-                        <label for="value">Vsl Berth</label>
+                        <label for="value">Vessel Berth</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input
                             type="date"
-                            v-model="inputField.container_unstaff_date"
+                            v-model="inputField.assessment"
                             class="form-control"
                             autocomplete="off"
                         />
-                        <label for="container_unstaff_date"
-                            >Container Unstaff Date</label
-                        >
+                        <label for="assessment">Assessment</label>
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -98,6 +96,17 @@
                             readonly="readonly"
                         />
                         <label for="value">Value</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input
+                            type="date"
+                            v-model="inputField.container_unstaff_date"
+                            class="form-control"
+                            autocomplete="off"
+                        />
+                        <label for="container_unstaff_date"
+                            >Container Unstaff Date</label
+                        >
                     </div>
                     <div class="form-group has-float-label">
                         <input
@@ -118,15 +127,6 @@
                             autocomplete="off"
                         />
                         <label for="noting">Noting</label>
-                    </div>
-                    <div class="form-group has-float-label">
-                        <input
-                            type="date"
-                            v-model="inputField.assessment"
-                            class="form-control"
-                            autocomplete="off"
-                        />
-                        <label for="assessment">Assessment</label>
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -234,7 +234,7 @@
                         <v-select
                             class="select-data"
                             v-model="inputField.priority"
-                            :options="[]"
+                            :options="[1, 2, 3]"
                             placeholder="Choose Priority..."
                         ></v-select>
 
@@ -290,6 +290,7 @@ export default {
                 acc_currency: "",
                 orig_s_g: "",
                 loading_port: "",
+                priority: "",
             },
             Accessories_field: false,
         };
@@ -318,14 +319,15 @@ export default {
             );
 
         this.inputField.vsl_berth = this.resultData.import_master.vsl_berth;
+        this.inputField.priority = this.resultData.import_master.priority;
         this.inputField.sg_no = this.resultData.import_master.sg_no;
         this.inputField.orig_s_g = this.resultData.import_master.orig_s_g
             ? parseInt(this.resultData.import_master.orig_s_g)
             : "";
-        this.inputField.loading_port = this.resultData.import_master
-            .loading_port
-            ? parseInt(this.resultData.import_master.loading_port)
-            : "";
+        this.inputField.loading_port =
+            this.resultData.import_master.port_id != 0
+                ? parseInt(this.resultData.import_master.port_id)
+                : "";
         this.inputField.sg_date = this.resultData.import_master.sg_date;
         this.inputField.doc_sub_date =
             this.resultData.import_master.doc_sub_date;

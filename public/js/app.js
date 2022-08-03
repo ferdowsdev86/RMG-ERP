@@ -47474,6 +47474,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -47957,15 +47958,18 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "wash"
         }, {
           sl: 9,
-          name: "fob"
+          name: "wash_type"
         }, {
           sl: 10,
-          name: "smv"
+          name: "fob"
         }, {
           sl: 11,
-          name: "year"
+          name: "smv"
         }, {
           sl: 12,
+          name: "year"
+        }, {
+          sl: 13,
           name: "gender"
         }];
       } else if (this.fields.report_type === "production_status") {
@@ -48081,9 +48085,12 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "wash_cm"
         }, {
           sl: 16,
-          name: "total_fob"
+          name: "wash_type"
         }, {
           sl: 17,
+          name: "total_fob"
+        }, {
+          sl: 18,
           name: "sah"
         }];
       } else if (this.fields.report_type === "order_po_details") {
@@ -48215,9 +48222,12 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "wash"
         }, {
           sl: 16,
-          name: "fob"
+          name: "wash_type"
         }, {
           sl: 17,
+          name: "fob"
+        }, {
+          sl: 18,
           name: "smv"
         }];
         this.availableColumn = [{
@@ -50886,6 +50896,58 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 
@@ -50906,6 +50968,8 @@ __webpack_require__.r(__webpack_exports__);
       tnaReportType: "",
       TnaActionFormModal: false,
       orderDetailsModal: false,
+      washTypeModal: false,
+      washTypeModalTitle: false,
       tnaData: [],
       tnaActionData: [],
       tnaDetails: [],
@@ -50922,7 +50986,8 @@ __webpack_require__.r(__webpack_exports__);
       clientHeight: 0,
       urldata: "",
       staticReports: ["po_cutting_sheet", "capacity_utilization", "load_vs_capacity", "order_po_details", "tna", "sample"],
-      order_details_search_params: {}
+      order_details_search_params: {},
+      washType: []
     };
   },
   props: ["attributes", "fields", "availcolumn"],
@@ -51450,6 +51515,29 @@ __webpack_require__.r(__webpack_exports__);
       var self = this;
       var query = $.param(self.fields);
       self.urldata = "/merch/reports/builder/data?" + query + "&global_search=" + encodeURIComponent(this.searchValue) + "&export=excel";
+    },
+    washTypeData: function washTypeData(wash) {
+      if (wash.wash_type_data.length) {
+        if (this.fields.report_type === 'order_details') {
+          this.washTypeModalTitle = "".concat(wash.style, ", ").concat(wash.order_no, " Wash Type");
+        }
+
+        if (this.fields.report_type === 'shipment_schedule') {
+          this.washTypeModalTitle = "".concat(wash.buyer_style, ", ").concat(wash.order_no, ", ").concat(wash.po_no, " Wash Type");
+        }
+
+        if (this.fields.report_type === 'order_po_details') {
+          this.washTypeModalTitle = "".concat(wash.style, ", ").concat(wash.order_no, " Wash Type");
+        }
+
+        if (this.fields.report_type === 'style_details') {
+          this.washTypeModalTitle = "".concat(wash.style, " Wash Type");
+        }
+
+        this.washType = [];
+        this.washType = wash.wash_type_data;
+        this.washTypeModal = true;
+      }
     }
   },
   mounted: function mounted() {
@@ -243337,6 +243425,7 @@ var render = function () {
       _c("div", { staticClass: "panel-body pb-0" }, [
         _c("div", { staticClass: "row" }, [
           _c("div", { staticClass: "col-sm-8 report-top-section" }, [
+            _vm.fields.report_type !== "style_details" &&
             _vm.fields.report_type !== "capacity_utilization" &&
             _vm.fields.report_type !== "load_vs_capacity" &&
             _vm.fields.report_type !== "tna" &&
@@ -247872,6 +247961,40 @@ var render = function () {
                                                               ]),
                                                               _vm._v(" "),
                                                               _c("td", [
+                                                                item.wash_type
+                                                                  ? _c(
+                                                                      "p",
+                                                                      {
+                                                                        staticStyle:
+                                                                          {
+                                                                            cursor:
+                                                                              "pointer",
+                                                                          },
+                                                                        on: {
+                                                                          click:
+                                                                            function (
+                                                                              $event
+                                                                            ) {
+                                                                              return _vm.washTypeData(
+                                                                                item
+                                                                              )
+                                                                            },
+                                                                        },
+                                                                      },
+                                                                      [
+                                                                        _vm._v(
+                                                                          "\n                                    " +
+                                                                            _vm._s(
+                                                                              item.wash_type
+                                                                            ) +
+                                                                            "\n                                "
+                                                                        ),
+                                                                      ]
+                                                                    )
+                                                                  : _c("p"),
+                                                              ]),
+                                                              _vm._v(" "),
+                                                              _c("td", [
                                                                 _vm._v(
                                                                   "\n                              " +
                                                                     _vm._s(
@@ -248314,6 +248437,58 @@ var render = function () {
                                                                         ) +
                                                                         "\n                            "
                                                                     ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            index == 0
+                                                              ? _c(
+                                                                  "td",
+                                                                  {
+                                                                    attrs: {
+                                                                      rowspan:
+                                                                        item
+                                                                          .poList
+                                                                          .length >
+                                                                        0
+                                                                          ? item
+                                                                              .poList
+                                                                              .length
+                                                                          : 1,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    item.wash_type
+                                                                      ? _c(
+                                                                          "p",
+                                                                          {
+                                                                            staticStyle:
+                                                                              {
+                                                                                cursor:
+                                                                                  "pointer",
+                                                                              },
+                                                                            on: {
+                                                                              click:
+                                                                                function (
+                                                                                  $event
+                                                                                ) {
+                                                                                  return _vm.washTypeData(
+                                                                                    item
+                                                                                  )
+                                                                                },
+                                                                            },
+                                                                          },
+                                                                          [
+                                                                            _vm._v(
+                                                                              "\n                                    " +
+                                                                                _vm._s(
+                                                                                  item.wash_type
+                                                                                ) +
+                                                                                "\n                                "
+                                                                            ),
+                                                                          ]
+                                                                        )
+                                                                      : _c("p"),
                                                                   ]
                                                                 )
                                                               : _vm._e(),
@@ -249691,16 +249866,73 @@ var render = function () {
                                                     "td",
                                                     { key: key2 },
                                                     [
-                                                      _c("p", [
-                                                        _vm._v(
-                                                          "\n                                                " +
-                                                            _vm._s(
-                                                              d[col.name]
-                                                            ) +
-                                                            "\n                                            "
-                                                        ),
-                                                      ]),
-                                                    ]
+                                                      _vm.fields.report_type ===
+                                                        "order_details" ||
+                                                      _vm.fields.report_type ===
+                                                        "shipment_schedule" ||
+                                                      _vm.fields.report_type ===
+                                                        "style_details"
+                                                        ? [
+                                                            col.name ===
+                                                            "wash_type"
+                                                              ? _c(
+                                                                  "p",
+                                                                  {
+                                                                    staticStyle:
+                                                                      {
+                                                                        cursor:
+                                                                          "pointer",
+                                                                      },
+                                                                    on: {
+                                                                      click:
+                                                                        function (
+                                                                          $event
+                                                                        ) {
+                                                                          return _vm.washTypeData(
+                                                                            d
+                                                                          )
+                                                                        },
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                    " +
+                                                                        _vm._s(
+                                                                          d[
+                                                                            col
+                                                                              .name
+                                                                          ]
+                                                                        ) +
+                                                                        "\n                                                "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _c("p", [
+                                                                  _vm._v(
+                                                                    "\n                                                    " +
+                                                                      _vm._s(
+                                                                        d[
+                                                                          col
+                                                                            .name
+                                                                        ]
+                                                                      ) +
+                                                                      "\n                                                "
+                                                                  ),
+                                                                ]),
+                                                          ]
+                                                        : [
+                                                            _c("p", [
+                                                              _vm._v(
+                                                                "\n                                                " +
+                                                                  _vm._s(
+                                                                    d[col.name]
+                                                                  ) +
+                                                                  "\n                                            "
+                                                              ),
+                                                            ]),
+                                                          ],
+                                                    ],
+                                                    2
                                                   )
                                                 }
                                               ),
@@ -249750,6 +249982,123 @@ var render = function () {
                   ),
                 ]),
           ]),
+      _vm._v(" "),
+      _vm.washTypeModal
+        ? _c(
+            "div",
+            {
+              staticClass: "modal fade show",
+              staticStyle: {
+                display: "block",
+                "padding-left": "0px",
+                background: "rgba(0,0,0,0.5)",
+                overflow: "scroll",
+              },
+              attrs: {
+                id: "splTrack-modal",
+                tabindex: "-1",
+                role: "dialog",
+                "aria-labelledby": "sizeLabel",
+                "aria-modal": "true",
+              },
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-dialog modal-lg",
+                  attrs: { role: "document" },
+                },
+                [
+                  _c("div", { staticClass: "modal-content" }, [
+                    _c("div", { staticClass: "modal-header" }, [
+                      _c("h4", { staticClass: "modal-title text-primary" }, [
+                        _vm._v(_vm._s(_vm.washTypeModalTitle)),
+                      ]),
+                    ]),
+                    _vm._v(" "),
+                    _c("form", { attrs: { id: "sampleModal" } }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "modal-body",
+                          staticStyle: { padding: "0px 15px" },
+                        },
+                        [
+                          _c("div", { staticClass: "container" }, [
+                            _c(
+                              "table",
+                              { staticClass: "table table-bordered mt-3" },
+                              [
+                                _c(
+                                  "tbody",
+                                  _vm._l(_vm.washType, function (wash, i) {
+                                    return _c("tr", { key: i }, [
+                                      _c("td", [_vm._v(_vm._s(wash.name))]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _c(
+                                          "ol",
+                                          {
+                                            staticStyle: {
+                                              margin: "0",
+                                              padding: "0 15px",
+                                            },
+                                          },
+                                          _vm._l(wash.types, function (w, k) {
+                                            return _c("li", { key: k }, [
+                                              _vm._v(_vm._s(w)),
+                                            ])
+                                          }),
+                                          0
+                                        ),
+                                      ]),
+                                    ])
+                                  }),
+                                  0
+                                ),
+                              ]
+                            ),
+                          ]),
+                        ]
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        {
+                          staticStyle: {
+                            "border-top": "1px solid #d7dbda",
+                            padding: "10px 30px",
+                            "text-align": "right",
+                          },
+                        },
+                        [
+                          _c(
+                            "button",
+                            {
+                              staticClass:
+                                "btn btn-danger btn-sm text-white mr-2",
+                              attrs: {
+                                type: "button",
+                                "data-dismiss": "modal",
+                              },
+                              on: {
+                                click: function ($event) {
+                                  _vm.washTypeModal = false
+                                },
+                              },
+                            },
+                            [_vm._v("Close")]
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]),
+                ]
+              ),
+            ]
+          )
+        : _vm._e(),
       _vm._v(" "),
       _vm.trafficLightModal
         ? _c("TrafficLightModal", {
@@ -250062,6 +250411,8 @@ var staticRenderFns = [
       _c("th", [_vm._v("CM")]),
       _vm._v(" "),
       _c("th", [_vm._v("Wash CM")]),
+      _vm._v(" "),
+      _c("th", [_vm._v("Wash Type")]),
       _vm._v(" "),
       _c("th", [_vm._v("Total FOB")]),
       _vm._v(" "),

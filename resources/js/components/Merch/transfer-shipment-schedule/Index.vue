@@ -224,11 +224,11 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else class="row mx-2" style="overflow-x:scroll;">
+                    <div v-else class="row mx-1" style="overflow-x:scroll;">
                         <div class="col-md-12 pb-3 text-right">
                             <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12 px-0">
                             <table class="table table-bordered table-sm">
                                 <thead>
                                     <tr>

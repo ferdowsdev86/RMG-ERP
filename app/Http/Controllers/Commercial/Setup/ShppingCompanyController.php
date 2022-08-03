@@ -17,7 +17,7 @@ class ShppingCompanyController extends Controller
     public function index()
     {
     $data['shippingCompany']  = ShippingCompany::orderBy('id', 'desc')->get();
-    return view('commercial.setup.shpping_company',compact('data'));
+    return view('commercial.setup.shipping_company',compact('data'));
     }
 
     /**

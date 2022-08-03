@@ -84,15 +84,22 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         
-                                        <div class="form-group col-md-4 col-sm-4 has-required has-float-label">
-                                            <v-select v-model="fields.btb_id" :filterable="false" @input="getBillEntryList" :options="lcList" label="lc_number" :reduce="lc=>lc.id" @search="onSearchLC" id="lc_number" placeholder="type to search lc number ...">
-                                            </v-select>
-                                            <label for="bank_id" >ILC Number</label>
-                                            <small v-if="errors.btb_id" class="text-danger">{{ errors.btb_id[0] }}</small>
+                                        <div class="col-md-4 col-sm-4 ">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fields.btb_id" :filterable="false" @input="getBillEntryList" :options="lcList" label="lc_number" :reduce="lc=>lc.id" @search="onSearchLC" id="lc_number" placeholder="Type to search ILC No ...">
+                                                <template slot="no-options">
+                                                Type to search ILC No. ...
+                                                </template>
+                                                </v-select>
+                                                <label for="bank_id" >ILC Number</label>
+                                                <small v-if="errors.btb_id" class="text-danger">{{ errors.btb_id[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-4 col-sm-4 has-required has-float-label">
-                                            <input type="text" id="bank_id" class="form-control" v-model="fields.bank" readonly autocomplete="off" />
-                                            <label for="bank_id" >Bank</label>
+                                        <div class="col-md-4 col-sm-4">
+                                            <div class="form-group has-required has-float-label">
+                                                <input type="text" id="bank_id" class="form-control" v-model="fields.bank" readonly autocomplete="off" />
+                                                <label for="bank_id" >Bank</label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -114,9 +121,9 @@
                                                     <tr v-for="(bill,i) in billEntryList" :key="i">
                                                         <td class="text-center">{{ bill.file_no }}</td>
                                                         <td class="text-center">{{ bill.sup_name }}</td>
-                                                        <td class="text-center">{{ bill.entry_no }}</td>
-                                                        <td class="text-center">{{ bill.entry_date }}</td>
-                                                        <td class="text-right">{{ bill.assesment_value }}</td>
+                                                        <td class="text-center">{{ bill.imp_code }}</td>
+                                                        <td class="text-center">{{ bill.transp_doc_date }}</td>
+                                                        <td class="text-right">{{ bill.value }}</td>
                                                         <td class="text-center">
                                                             <input type="checkbox" v-model="fields.cm_imp_data_entry_id" :value="bill.id">
                                                         </td>
@@ -131,104 +138,138 @@
                                 </div>
                                 <div class="container-fluid mt-3">
                                     <div class="row py-3">
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="bill_ex_rec_date" >Bill Ex. Rec. Date</label>
-                                            <input type="date" id="bill_ex_rec_date" class="form-control" v-model="fields.bill_ex_rec_date" autocomplete="off" />
-                                            <small v-if="errors.bill_ex_rec_date" class="text-danger">{{ errors.bill_ex_rec_date[0] }}</small>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <label for="bill_ex_rec_date" >Bill Ex. Rec. Date</label>
+                                                <input type="date" id="bill_ex_rec_date" class="form-control" v-model="fields.bill_ex_rec_date" autocomplete="off" />
+                                                <small v-if="errors.bill_ex_rec_date" class="text-danger">{{ errors.bill_ex_rec_date[0] }}</small>
+                                            </div>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="discre_date" >Discre. Date</label>
-                                            <input type="date" id="discre_date" class="form-control" v-model="fields.discre_date" autocomplete="off" />
-                                            <small v-if="errors.discre_date" class="text-danger">{{ errors.discre_date[0] }}</small>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <label for="discre_date" >Discre. Date</label>
+                                                <input type="date" id="discre_date" class="form-control" v-model="fields.discre_date" autocomplete="off" />
+                                                <small v-if="errors.discre_date" class="text-danger">{{ errors.discre_date[0] }}</small>
+                                            </div>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="discre_acp_date" >Discre. Acpt. Date</label>
-                                            <input type="date" id="discre_acp_date" class="form-control" v-model="fields.discre_acp_date" autocomplete="off" />
-                                            <small v-if="errors.discre_acp_date" class="text-danger">{{ errors.discre_acp_date[0] }}</small>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <label for="discre_acp_date" >Discre. Acpt. Date</label>
+                                                <input type="date" id="discre_acp_date" class="form-control" v-model="fields.discre_acp_date" autocomplete="off" />
+                                                <small v-if="errors.discre_acp_date" class="text-danger">{{ errors.discre_acp_date[0] }}</small>
+                                            </div>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="acceptance_date" >Acceptance Date</label>
-                                            <input type="date" id="acceptance_date" class="form-control" v-model="fields.acceptance_date" autocomplete="off" />
-                                            <small v-if="errors.acceptance_date" class="text-danger">{{ errors.acceptance_date[0] }}</small>
+                                        <div class="col-md-2 col-sm-3 ">
+                                            <div class="form-group has-float-label ">
+                                                <label for="acceptance_date" >Acceptance Date</label>
+                                                <input type="date" id="acceptance_date" class="form-control" v-model="fields.acceptance_date" autocomplete="off" />
+                                                <small v-if="errors.acceptance_date" class="text-danger">{{ errors.acceptance_date[0] }}</small>
+                                            </div>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="negotiation_date" >Negotitation Date</label>
-                                            <input type="date" id="negotiation_date" class="form-control" v-model="fields.negotiation_date" autocomplete="off" />
-                                            <small v-if="errors.negotiation_date" class="text-danger">{{ errors.negotiation_date[0] }}</small>
+                                        <div class="col-md-2 col-sm-3 ">
+                                            <div class="form-group has-float-label ">
+                                                <label for="negotiation_date" >Negotitation Date</label>
+                                                <input type="date" id="negotiation_date" class="form-control" v-model="fields.negotiation_date" autocomplete="off" />
+                                                <small v-if="errors.negotiation_date" class="text-danger">{{ errors.negotiation_date[0] }}</small>
+                                            </div>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="days" >Days</label>
-                                            <input type="text" id="days" class="form-control  text-right" v-model="fields.days" autocomplete="off" />
-                                            <small v-if="errors.days" class="text-danger">{{ errors.days[0] }}</small>
+                                        <div class="col-md-2 col-sm-3 ">
+                                            <div class="form-group has-float-label ">
+                                                <label for="days" >Days</label>
+                                                <input type="text" id="days" class="form-control  text-right" v-model="fields.days" autocomplete="off" readonly />
+                                                <small v-if="errors.days" class="text-danger">{{ errors.days[0] }}</small>
+                                            </div>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="due_date" >Due Date</label>
-                                            <input type="date" id="due_date" class="form-control" v-model="fields.due_date" autocomplete="off" />
-                                            <small v-if="errors.due_date" class="text-danger">{{ errors.due_date[0] }}</small>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <label for="due_date" >Due Date</label>
+                                                <input type="date" id="due_date" class="form-control" v-model="fields.due_date" autocomplete="off" />
+                                                <small v-if="errors.due_date" class="text-danger">{{ errors.due_date[0] }}</small>
+                                            </div>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="exchange_rate" >Exchange Rate</label>
-                                            <input type="text" id="exchange_rate" class="form-control text-right" v-model="fields.exchange_rate" autocomplete="off" />
-                                            <small v-if="errors.exchange_rate" class="text-danger">{{ errors.exchange_rate[0] }}</small>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <label for="exchange_rate" >Exchange Rate</label>
+                                                <input type="text" id="exchange_rate" class="form-control text-right" v-model="fields.exchange_rate" autocomplete="off" />
+                                                <small v-if="errors.exchange_rate" class="text-danger">{{ errors.exchange_rate[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="bank_bill_no" >Bank Bill</label>
-                                            <input type="text" id="bank_bill_no" class="form-control text-right" v-model="fields.bank_bill_no" autocomplete="off" />
-                                            <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label">
+                                                <label for="bank_bill_no" >Bank Bill</label>
+                                                <input type="text" id="bank_bill_no" class="form-control text-right" v-model="fields.bank_bill_no" autocomplete="off" />
+                                                <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="supplier_due_date" >Supplier Due Date</label>
-                                            <input type="date" id="supplier_due_date" class="form-control" v-model="fields.supplier_due_date" autocomplete="off" />
-                                            <small v-if="errors.supplier_due_date" class="text-danger">{{ errors.supplier_due_date[0] }}</small>
+                                        <div class="col-md-2 col-sm-3 ">
+                                            <div class="form-group has-float-label ">
+                                                <label for="supplier_due_date" >Supplier Due Date</label>
+                                                <input type="date" id="supplier_due_date" class="form-control" v-model="fields.supplier_due_date" autocomplete="off" />
+                                                <small v-if="errors.supplier_due_date" class="text-danger">{{ errors.supplier_due_date[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="acceptance_comm" >Acceptance Comm</label>
-                                            <input type="text" id="acceptance_comm" class="form-control" v-model="fields.acceptance_comm" autocomplete="off" />
-                                            <small v-if="errors.acceptance_comm" class="text-danger">{{ errors.acceptance_comm[0] }}</small>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <label for="acceptance_comm" >Acceptance Commission</label>
+                                                <input type="text" id="acceptance_comm" class="form-control" v-model="fields.acceptance_comm" autocomplete="off" />
+                                                <small v-if="errors.acceptance_comm" class="text-danger">{{ errors.acceptance_comm[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <v-select v-model="fields.bank_frd_receive" :options="yes_no">
+                                        <div class="col-md-2 col-sm-3 ">
+                                            <div class="form-group has-float-label ">
+                                                <v-select v-model="fields.bank_frd_receive" :options="yes_no">
 
-                                            </v-select>
-                                            <label for="bank_frd_receive" >Bank FRD Receive</label>
-                                            <small v-if="errors.bank_frd_receive" class="text-danger">{{ errors.bank_frd_receive[0] }}</small>
+                                                </v-select>
+                                                <label for="bank_frd_receive" >Bank FRD Receive</label>
+                                                <small v-if="errors.bank_frd_receive" class="text-danger">{{ errors.bank_frd_receive[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <v-select v-model="fields.libor_rate_present" :options="yes_no">
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <v-select v-model="fields.libor_rate_present" :options="yes_no">
 
-                                            </v-select>
-                                            <label for="libor_rate_present" >Libor Rate Present</label>
-                                            <small v-if="errors.libor_rate_present" class="text-danger">{{ errors.libor_rate_present[0] }}</small>
+                                                </v-select>
+                                                <label for="libor_rate_present" >Libor Rate Present</label>
+                                                <small v-if="errors.libor_rate_present" class="text-danger">{{ errors.libor_rate_present[0] }}</small>
+                                            </div>
                                         </div>
                                     
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="libor_rate" >Libor Rate</label>
-                                            <input type="text" id="libor_rate" class="form-control text-right" v-model="fields.libor_rate" autocomplete="off" />
-                                            <small v-if="errors.libor_rate" class="text-danger">{{ errors.libor_rate[0] }}</small>
+                                        <div class="col-md-2 col-sm-3 ">
+                                            <div class="form-group has-float-label ">
+                                                <label for="libor_rate" >Libor Rate</label>
+                                                <input type="text" id="libor_rate" class="form-control text-right" v-model="fields.libor_rate" autocomplete="off" />
+                                                <small v-if="errors.libor_rate" class="text-danger">{{ errors.libor_rate[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-4 col-sm-3 has-float-label  has-required">
-                                            <v-select v-model="fields.due_provided_by" :options="bank_calculate">
+                                        <div class="col-md-4 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <v-select v-model="fields.due_provided_by" :options="bank_calculate">
 
-                                            </v-select>
-                                            <label for="due_provided_by" >Due Date Provided By Bank/Calculate</label>
-                                            <small v-if="errors.due_provided_by" class="text-danger">{{ errors.due_provided_by[0] }}</small>
+                                                </v-select>
+                                                <label for="due_provided_by" >Due Date Provided By Bank/Calculate</label>
+                                                <small v-if="errors.due_provided_by" class="text-danger">{{ errors.due_provided_by[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="mix_period" >Mix Period</label>
-                                            <input type="text" id="mix_period" class="form-control text-right" v-model="fields.mix_period" autocomplete="off" />
-                                            <small v-if="errors.mix_period" class="text-danger">{{ errors.mix_period[0] }}</small>
+                                        <div class=" col-md-2 col-sm-3 ">
+                                            <div class="form-group has-float-label ">
+                                                <label for="mix_period" >Mix Period</label>
+                                                <input type="text" id="mix_period" class="form-control text-right" v-model="fields.mix_period" autocomplete="off" readonly />
+                                                <small v-if="errors.mix_period" class="text-danger">{{ errors.mix_period[0] }}</small>
+                                            </div>
                                         </div>
-                                        <div class="form-group col-md-2 col-sm-3 has-float-label  has-required">
-                                            <label for="bill_ex_drawn_by" >Bill Ex Drawn By</label>
-                                            <input type="text" id="bill_ex_drawn_by" class="form-control" v-model="fields.bill_ex_drawn_by" autocomplete="off" />
-                                            <small v-if="errors.bill_ex_drawn_by" class="text-danger">{{ errors.bill_ex_drawn_by[0] }}</small>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label ">
+                                                <label for="bill_ex_drawn_by" >Bill Ex Drawn By</label>
+                                                <input type="text" id="bill_ex_drawn_by" class="form-control" v-model="fields.bill_ex_drawn_by" autocomplete="off" />
+                                                <small v-if="errors.bill_ex_drawn_by" class="text-danger">{{ errors.bill_ex_drawn_by[0] }}</small>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -332,7 +373,7 @@ export default {
                 },
                 {
                     text: "B/L No.",
-                    value: "entry_no",
+                    value: "imp_code",
                     align: "center",
                     // width: "60px",
                     filterable: true,
@@ -340,15 +381,15 @@ export default {
                 },
                 {
                     text: "B/L Date",
-                    value: "entry_date",
+                    value: "transp_doc_date",
                     align: "center",
                     // width: "60px",
                     filterable: true,
                     divider: true,
                 },
                 {
-                    text: "B/L Value",
-                    value: "assesment_value",
+                    text: "Value",
+                    value: "value",
                     align: "right",
                     // width: "25%",
                     filterable: true,
@@ -606,8 +647,25 @@ export default {
         {
             this.fields.cm_imp_data_entry_id = [];
             this.fields.bank = "";
-            this.billEntryList = this.lcList.length > 0 ? this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].bill_entries : [];
-            this.fields.bank = this.lcList.length > 0 ? this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].bank_name : "";
+            this.billEntryList = [];
+            this.fields.bank = "";
+            this.fields.days = "";
+            this.fields.mix_period = "";
+            if(this.lcList.length)
+            {
+                if(this.fields.btb_id)
+                {
+                    if(!this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].bill_entries.length)
+                    {
+                        $.notify('This ILC bank acceptance entry already given!','error');
+                    }else{
+                        this.billEntryList = this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].bill_entries;
+                        this.fields.bank = this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].bank_name;
+                        this.fields.days = this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].lc_period;
+                        this.fields.mix_period = this.lcList.filter((item) => parseInt(item.id) === parseInt(this.fields.btb_id))[0].supplier_period;
+                    }
+                }
+            }
         },
     }
 };

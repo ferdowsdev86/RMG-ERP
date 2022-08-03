@@ -27,6 +27,8 @@ class BTBFormRequest extends CustomFormRequest
             "lc_currency" => 'required',
             "lc_period" => 'required',
             "from_date_id" => 'required',
+            "bl_date" => 'nullable',
+            "airway_bl_date" => 'nullable',
             "interest_type" => 'required',
             "lc_type_id" => 'required',
             "supplier_period" => 'required',
@@ -80,9 +82,9 @@ class BTBFormRequest extends CustomFormRequest
                 $this->rules["btb_child.$key.exchange_rate"] = ['nullable'];
                 $this->rules["btb_child.$key.credit_report"] = ['required'];
                 $this->rules["btb_child.$key.currency_id"] = ['required'];
-                $this->rules["btb_child.$key.marine_cover_no"] = ['required'];
-                $this->rules["btb_child.$key.marine_cover_date"] = ['required'];
-                $this->rules["btb_child.$key.lca_no"] = ['required'];
+                $this->rules["btb_child.$key.marine_cover_no"] = ['nullable'];
+                $this->rules["btb_child.$key.marine_cover_date"] = ['nullable'];
+                $this->rules["btb_child.$key.lca_no"] = ['nullable'];
                 $this->rules["btb_child.$key.last_ship_date"] = ['required'];
                 $this->rules["btb_child.$key.expiry_date"] = ['required'];
 
@@ -94,9 +96,9 @@ class BTBFormRequest extends CustomFormRequest
                 $this->messages['btb_child.'.$key.'.amount.required']          = 'Required';
                 $this->messages['btb_child.'.$key.'.credit_report.required']          = 'Required';
                 $this->messages['btb_child.'.$key.'.currency_id.required']          = 'Required';
-                $this->messages['btb_child.'.$key.'.marine_cover_no.required']          = 'Required';
-                $this->messages['btb_child.'.$key.'.marine_cover_date.required']          = 'Required';
-                $this->messages['btb_child.'.$key.'.lca_no.required']          = 'Required';
+                // $this->messages['btb_child.'.$key.'.marine_cover_no.required']          = 'Required';
+                // $this->messages['btb_child.'.$key.'.marine_cover_date.required']          = 'Required';
+                // $this->messages['btb_child.'.$key.'.lca_no.required']          = 'Required';
                 $this->messages['btb_child.'.$key.'.last_ship_date.required']          = 'Required';
                 $this->messages['btb_child.'.$key.'.expiry_date.required']          = 'Required';
             }

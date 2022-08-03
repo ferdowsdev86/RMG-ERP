@@ -17,7 +17,7 @@
         </div>
         @include('inc/message')
        
-        <shpping-company  :attributes="{{ json_encode($data) }}" />
+        <shipping-company  :attributes="{{ json_encode($data) }}" />
 
     </div>
 </div>

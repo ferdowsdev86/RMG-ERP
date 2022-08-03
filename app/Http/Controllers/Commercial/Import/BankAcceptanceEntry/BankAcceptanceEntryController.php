@@ -15,10 +15,9 @@ class BankAcceptanceEntryController extends Controller
     public function index(){
         try {
             $data['bank_acceptance'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->select('acc.*','bill.entry_no','bill.entry_date','bill.assesment_value','f.file_no','b.bank_name',
+            ->select('acc.*','im.imp_code','im.transp_doc_date','f.file_no','b.bank_name',
             's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
-            ->join('mbmcomm.bill_of_entries as bill','acc.cm_imp_data_entry_id','=','bill.id')
-            ->join('mbmcomm.import_master as im','bill.import_master_id','=','im.id')
+            ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
             ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
@@ -42,10 +41,10 @@ class BankAcceptanceEntryController extends Controller
             $bank_acceptance_entry = [];
             if(!empty($request->cm_imp_data_entry_id) && count($request->cm_imp_data_entry_id) > 0)
             {
-                foreach ($request->cm_imp_data_entry_id as $bill_id) {
+                foreach ($request->cm_imp_data_entry_id as $import_id) {
 
-                    $bank_acceptance_entry[] = CmBankAcceptanceImp::create(collect($request->all())->except(['btb_id','bank'])->merge([
-                        'cm_imp_data_entry_id'=>$bill_id,
+                    $bank_acceptance_entry[] = CmBankAcceptanceImp::create(collect($request->all())->except(['btb_id','bank','cm_imp_data_entry_id'])->merge([
+                        'cm_imp_data_entry_id'=>$import_id,
                         'created_by' => auth()->user()->id,
                         'created_at' => date('Y-m-d H:i:s')
                     ])->all())->id;
@@ -56,17 +55,16 @@ class BankAcceptanceEntryController extends Controller
             {
 
                 $data['value'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->select('acc.*','bill.entry_no','bill.entry_date','bill.assesment_value','f.file_no','b.bank_name',
-            's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
-            ->join('mbmcomm.bill_of_entries as bill','acc.cm_imp_data_entry_id','=','bill.id')
-            ->join('mbmcomm.import_master as im','bill.import_master_id','=','im.id')
-            ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
-            ->join('bank as b','btb.bank_id','=','b.id')
-            ->join('cm_file as f','btb.file_id','=','f.id')
-            ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-            ->whereNull('acc.deleted_at')
-            ->whereIn('acc.id',$bank_acceptance_entry)
-            ->get();
+                ->select('acc.*','im.imp_code','im.transp_doc_date','f.file_no','b.bank_name',
+                's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
+                ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
+                ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
+                ->join('bank as b','btb.bank_id','=','b.id')
+                ->join('cm_file as f','btb.file_id','=','f.id')
+                ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+                ->whereNull('acc.deleted_at')
+                ->whereIn('acc.id',$bank_acceptance_entry)
+                ->get();
    
                 $data['status'] = true;
                 $data['message'] = 'Data Has Been Saved';
@@ -133,7 +131,7 @@ class BankAcceptanceEntryController extends Controller
             ->join('bank as b','btb.bank_id','=','b.id')
             ->where('btb.lc_number',"LIKE","%{$request->search}%")
             ->whereNull('btb.close_date')
-            ->select('btb.id','b.bank_name','btb.lc_number')
+            ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period')
             ->orderBy('btb.id')
             ->get();
 
@@ -141,27 +139,42 @@ class BankAcceptanceEntryController extends Controller
             {
                 $data = $btb_masters->map(function($q){
                     $import_masters = DB::table('mbmcomm.import_master AS a')
-                    ->select('bill.id','bill.entry_no','bill.entry_date','bill.assesment_value','g.file_no', 
-                     's.sup_name','acc.id as accept_id')
+                    ->select('a.id','a.imp_code','a.transp_doc_date',DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value'),'g.file_no', 
+                     's.sup_name')
                     ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
                     ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
                     ->join('cm_file as g', 'b.file_id', 'g.id')
-                    ->join('mbmcomm.bill_of_entries as bill','a.id','=','bill.import_master_id')
-                    ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','bill.id','=','acc.cm_imp_data_entry_id')
+                    // ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','a.id','=','acc.cm_imp_data_entry_id')
                     ->orderByDesc('a.id')
                     ->where('a.btb_master_id',$q->id)
-                    ->whereNull('acc.id')
+                    // ->where(function($q){
+                    //     $q->where('acc.id')->where('acc.deleted_at','<>','');
+                    // })
+                    // ->whereNull('acc.id')
+                    // ->whereNull('acc.deleted_at')
                     ->get();
+                    
                     if(!$import_masters->isEmpty())
                     {
+                        $import_masters = collect($import_masters)->map(function($m){
+                            if(DB::table('mbmcomm.cm_bank_acceptance_imp')->where('cm_imp_data_entry_id',$m->id)->whereNull('deleted_at')->exists())
+                            {
+                                return null;
+                            }else{
+                                return $m;
+                            }
+                        })->filter();
                         $q->bill_entries  = $import_masters;
+                        return $q;
+                    }else{
+                        $q->bill_entries  = [];
                         return $q;
                     }
                     return null;
                 })->filter()->values();
             }
         }
-
+// dd($data);
         return response()->json($data);
     }
 }

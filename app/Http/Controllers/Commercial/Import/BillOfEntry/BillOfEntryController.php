@@ -18,16 +18,15 @@ class BillOfEntryController extends Controller
              'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name','g.file_no', 
              's.sup_name','s.sup_code','bill.id as bill_id')
             ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
-            ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
-            ->join('mr_country AS c','a.country_id','c.cnt_id')
-            ->join('cm_port AS d','a.port_id','d.id')
-            ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
-            ->join('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
-            ->join('cm_file as g', 'b.file_id', 'g.id')
-            ->leftJoin('mbmcomm.bill_of_entries as bill','a.id','=','bill.import_master_id')
+            ->join('mr_supplier AS s','b.mr_supplier_id','=','s.sup_id')
+            ->leftJoin('mr_country AS c','a.country_id','c.cnt_id')
+            ->leftJoin('mr_port AS d','a.port_id','d.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS f','a.ship_company_id','f.id')
+            ->leftJoin('cm_file AS g', 'b.file_id', 'g.id')
+            ->leftJoin('mbmcomm.bill_of_entries AS bill','a.id','=','bill.import_master_id')
             ->orderByDesc('a.id')
             ->get();
-
             $data['entry_date'] = date('Y-m-d');
             return view('commercial/import/Bill_Of_Entry/index', compact('data'));
         } catch (\Exception $e) {

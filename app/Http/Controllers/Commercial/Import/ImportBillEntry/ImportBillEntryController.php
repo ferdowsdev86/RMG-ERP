@@ -15,7 +15,7 @@ class ImportBillEntryController extends Controller
     public function index(){
         try {
             $data['import_bill'] = DB::table('mbmcomm.cm_dad as dad')
-            ->join('mbmcomm.cm_bank_acceptance_imp as ba','dad.bank_acceptance_id','ba.id')
+            // ->join('mbmcomm.cm_bank_acceptance_imp as ba','dad.bank_acceptance_id','ba.id')
             ->join('mbmcomm.bill_of_entries as bill','dad.bill_id','bill.id')
             ->join('mbmcomm.import_master as imp','dad.import_master_id','imp.id')
             ->join('mbmcomm.btb_master as btb','imp.btb_master_id','btb.id')
@@ -23,8 +23,10 @@ class ImportBillEntryController extends Controller
             ->join('bank','btb.bank_id','=','bank.id')
             ->select('dad.id', 'dad.import_master_id', 'dad.bill_id', 'dad.bank_acceptance_id', 'dad.invoice_no', 
             'dad.days_of_int', 'dad.int_rate', 'dad.ex_rate', 'dad.payable_amount',  DB::raw('ABS(dad.amount) as amount'),'dad.payment_date',
-            'f.file_no','bank.bank_name','btb.lc_number','bill.entry_no','ba.acceptance_date',
-            'ba.due_date',DB::raw('DATEDIFF(ba.due_date,ba.acceptance_date) as diff')
+            'f.file_no','bank.bank_name','btb.lc_number','bill.entry_no','btb.bbk_reference_no',
+            'dad.assesment_value', 'dad.miscellaneous_cost', 'dad.cnf_commission', 'dad.vat', 'dad.part_delivery_charge'
+            // 'ba.acceptance_date',
+            // 'ba.due_date',DB::raw('DATEDIFF(ba.due_date,ba.acceptance_date) as diff')
             )
             ->get();
 
@@ -48,10 +50,9 @@ class ImportBillEntryController extends Controller
                 foreach ($request->dad as $payment) {
                     $invoice_no = date('ymdHs').rand(11,99);
                     $bill = BillOfEntry::find($payment['bill_id']);
- 
                     $payment_id = CmDad::create(collect($payment)
                     ->only(['import_master_id','bill_id','bank_acceptance_id','days_of_int',
-                    'int_rate','ex_rate'])->merge([
+                    'int_rate','ex_rate','assesment_value', 'miscellaneous_cost', 'cnf_commission', 'vat', 'part_delivery_charge'])->merge([
                         'invoice_no' => $invoice_no,
                         'payment_date'=>$request->payment_date,
                         'payable_amount'=>$payment['due_amount'],
@@ -74,7 +75,7 @@ class ImportBillEntryController extends Controller
             if(count($import_bill_payment))
             {
                 $data['value'] = DB::table('mbmcomm.cm_dad as dad')
-                    ->join('mbmcomm.cm_bank_acceptance_imp as ba','dad.bank_acceptance_id','ba.id')
+                    // ->join('mbmcomm.cm_bank_acceptance_imp as ba','dad.bank_acceptance_id','ba.id')
                     ->join('mbmcomm.bill_of_entries as bill','dad.bill_id','bill.id')
                     ->join('mbmcomm.import_master as imp','dad.import_master_id','imp.id')
                     ->join('mbmcomm.btb_master as btb','imp.btb_master_id','btb.id')
@@ -82,8 +83,9 @@ class ImportBillEntryController extends Controller
                     ->join('bank','btb.bank_id','=','bank.id')
                     ->select('dad.id', 'dad.import_master_id', 'dad.bill_id', 'dad.bank_acceptance_id', 'dad.invoice_no', 
                     'dad.days_of_int', 'dad.int_rate', 'dad.ex_rate', 'dad.payable_amount', DB::raw('ABS(dad.amount) as amount'),'dad.payment_date',
-                    'f.file_no','bank.bank_name','btb.lc_number','bill.entry_no','ba.acceptance_date',
-                    'ba.due_date',DB::raw('DATEDIFF(ba.due_date,ba.acceptance_date) as diff')
+                    'f.file_no','bank.bank_name','btb.lc_number','bill.entry_no','btb.bbk_reference_no',
+                    'dad.assesment_value', 'dad.miscellaneous_cost', 'dad.cnf_commission', 'dad.vat', 'dad.part_delivery_charge'
+                    // 'ba.due_date',DB::raw('DATEDIFF(ba.due_date,ba.acceptance_date) as diff')
                     )
                     ->whereIn('dad.id',$import_bill_payment)
                     ->get();
@@ -105,14 +107,16 @@ class ImportBillEntryController extends Controller
         $data = [];
         if($request->search)
         {
-            $accept_bills = DB::table('mbmcomm.cm_bank_acceptance_imp as ba')
-            ->join('mbmcomm.bill_of_entries as bill','ba.cm_imp_data_entry_id','=','bill.id')
+            $accept_bills = DB::table('mbmcomm.bill_of_entries as bill')
+            // ->join('mbmcomm.bill_of_entries as bill','ba.cm_imp_data_entry_id','=','bill.id')
             ->join('mbmcomm.import_master as imp','bill.import_master_id','=','imp.id')
             ->join('mbmcomm.btb_master as btb','imp.btb_master_id','=','btb.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->join('bank','btb.bank_id','=','bank.id')
-            ->select('btb.file_id','f.file_no','bank.bank_name','btb.lc_number','imp.id as import_master_id','bill.id as bill_id','bill.entry_no','bill.paid_amount',
-            'bill.due_amount','ba.id as bank_acceptance_id','ba.acceptance_date','ba.due_date',DB::raw('DATEDIFF(ba.due_date,ba.acceptance_date) as diff')
+            ->select('btb.file_id','btb.bbk_reference_no','f.file_no','bank.bank_name','btb.lc_number',
+            'imp.id as import_master_id','bill.id as bill_id','bill.entry_no','bill.paid_amount',
+            'bill.due_amount'
+            //,'ba.id as bank_acceptance_id','ba.acceptance_date','ba.due_date',DB::raw('DATEDIFF(ba.due_date,ba.acceptance_date) as diff')
             )
             ->where('f.file_no',"LIKE","%{$request->search}%")
             ->where('bill.due_amount','>',0)

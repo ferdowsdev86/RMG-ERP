@@ -27,9 +27,15 @@ class ImportBillEntryRequest extends CustomFormRequest
         if(request()->has('dad'))
         {
             foreach (request()->dad as $key => $value) {
+
                 $this->rules["dad.$key.entry_no"] = ['required'];
                 $this->rules["dad.$key.lc_number"] = ['required'];
                 $this->rules["dad.$key.due_amount"] = ['required'];
+                $this->rules["dad.$key.assesment_value"] = ['nullable','numeric','gt:0'];
+                $this->rules["dad.$key.miscellaneous_cost"] = ['nullable','numeric','gt:0'];
+                $this->rules["dad.$key.cnf_commission"] = ['nullable','numeric','gt:0'];
+                $this->rules["dad.$key.vat"] = ['nullable','numeric','gt:0'];
+                $this->rules["dad.$key.part_delivery_charge"] = ['nullable','numeric','gt:0'];
                 $this->rules["dad.$key.amount"] = ['required','numeric','gt:0'];
 
                 $this->messages['dad.'.$key.'.entry_no.required']          = 'Required';
@@ -38,6 +44,21 @@ class ImportBillEntryRequest extends CustomFormRequest
                 $this->messages['dad.'.$key.'.amount.required']          = 'Required';
                 $this->messages['dad.'.$key.'.amount.numeric']          = 'Must Number';
                 $this->messages['dad.'.$key.'.amount.gt']          = 'Must > 0';
+
+                $this->messages['dad.'.$key.'.assesment_value.numeric']          = 'Must Number';
+                $this->messages['dad.'.$key.'.assesment_value.gt']          = 'Must > 0';
+
+                $this->messages['dad.'.$key.'.miscellaneous_cost.numeric']          = 'Must Number';
+                $this->messages['dad.'.$key.'.miscellaneous_cost.gt']          = 'Must > 0';
+
+                $this->messages['dad.'.$key.'.cnf_commission.numeric']          = 'Must Number';
+                $this->messages['dad.'.$key.'.cnf_commission.gt']          = 'Must > 0';
+
+                $this->messages['dad.'.$key.'.vat.numeric']          = 'Must Number';
+                $this->messages['dad.'.$key.'.vat.gt']          = 'Must > 0';
+
+                $this->messages['dad.'.$key.'.part_delivery_charge.numeric']          = 'Must Number';
+                $this->messages['dad.'.$key.'.part_delivery_charge.gt']          = 'Must > 0';
 
             }
         }

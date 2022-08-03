@@ -59,7 +59,7 @@ class TransferShipmentScheduleController extends Controller
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
-                'wsh.unit_price as wash')
+                'wsh.unit_price as wash','a.carton_qty','a.carton_size',DB::raw('false as checked'))
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')

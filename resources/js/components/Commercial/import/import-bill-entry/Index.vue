@@ -85,7 +85,10 @@
                                     <div class="row">
                                         
                                         <div class="form-group col-md-4 col-sm-4 has-required has-float-label">
-                                            <v-select v-model="fields.file_id" :filterable="false" @input="getBillAcceptanceList" :options="fileList" label="file_no" :reduce="file=>file.file_id" @search="onSearchFile" id="lc_number" placeholder="type to search lc number ...">
+                                            <v-select v-model="fields.file_id" :filterable="false" @input="getBillAcceptanceList" :options="fileList" label="file_no" :reduce="file=>file.file_id" @search="onSearchFile" id="lc_number" placeholder="type to search File No. ...">
+                                            <template slot="no-options">
+                                                Type to search File No. ...
+                                            </template>
                                             </v-select>
                                             <label for="bank_id" >File No.</label>
                                             <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
@@ -109,46 +112,60 @@
                                                 <tr>
                                                     <th class="text-center">Bill No.</th>
                                                     <th class="text-center">L/C No.</th>
+                                                    <th class="text-center">BBK Ref. No.</th>
                                                     <th class="text-center">Value</th>
-                                                    <th class="text-center">Acc. Date</th>
-                                                    <th class="text-center">Due Date</th>
-                                                    <th class="text-center">Diff</th>
-                                                    <th class="text-center wd100">Days Of Int</th>
-                                                    <th class="text-center wd100">Int Rate</th>
-                                                    <th class="text-center wd100">Ex. Rate</th>
-                                                    <th class="text-center wd100">Amount <sup class="text-danger">*</sup></th>
+                                                    <th class="text-center wd100">Exchange Rate</th>
+                                                    <th class="text-center wd100">Assesment Value</th>
+                                                    <th class="text-center wd100">Miscellaneous Cost</th>
+                                                    <th class="text-center wd100">C&F Commission</th>
+                                                    <th class="text-center wd100">Vat</th>
+                                                    <th class="text-center wd100">Part Delivery Charge</th>
+                                                    <th class="text-center wd100">Total Amount</th>
                                                     <th class="text-center"><i class="ace-icon fa fa-trash text-white"> </i></th>
                                                 </tr>
                                             </thead>
+                                            
                                             <tbody>
                                                 <tr v-show="fields.dad.length" v-for="(dad,i) in fields.dad" :key="i">
                                                     <td class="text-center">{{ dad.entry_no }}</td>
                                                     <td class="text-left">{{ dad.lc_number }}</td>
+                                                    <td class="text-right">{{ dad.bbk_reference_no }}</td>
                                                     <td class="text-right">{{ dad.due_amount }}</td>
-                                                    <td class="text-center">{{ dad.acceptance_date }}</td>
-                                                    <td class="text-center">{{ dad.due_date }}</td>
-                                                    <td class="text-right">{{ dad.diff }}</td>
                                                     <td class="text-right">
-                                                        <input type="number" min="0" class="form-control wd100 text-right" style="margin:0 auto;" v-model="dad.days_of_int">
+                                                        <input type="text" class="form-control text-right" style="margin:0 auto;" v-model="dad.ex_rate">
                                                     </td>
                                                     <td class="text-right">
-                                                        <input type="number" min="0" class="form-control wd100 text-right" style="margin:0 auto;" v-model="dad.int_rate">
+                                                        <input type="text" @input="calculateTotal(i)" class="form-control text-right" style="margin:0 auto;" v-model="dad.assesment_value">
+                                                        <small v-if="errors[`dad.${i}.assesment_value`]" class="text-danger">{{ errors[`dad.${i}.assesment_value`][0] }}</small>
                                                     </td>
                                                     <td class="text-right">
-                                                        <input type="number" min="0" class="form-control wd100 text-right" style="margin:0 auto;" v-model="dad.ex_rate">
+                                                        <input type="text" @input="calculateTotal(i)" class="form-control text-right" style="margin:0 auto;" v-model="dad.miscellaneous_cost">
+                                                        <small v-if="errors[`dad.${i}.miscellaneous_cost`]" class="text-danger">{{ errors[`dad.${i}.miscellaneous_cost`][0] }}</small>
                                                     </td>
                                                     <td class="text-right">
-                                                        <input type="number" min="0" class="form-control wd100 text-right" style="margin:0 auto;" v-model="dad.amount">
+                                                        <input type="text" @input="calculateTotal(i)" class="form-control text-right" style="margin:0 auto;" v-model="dad.cnf_commission">
+                                                        <small v-if="errors[`dad.${i}.cnf_commission`]" class="text-danger">{{ errors[`dad.${i}.cnf_commission`][0] }}</small>
+                                                    </td>
+                                                    <td class="text-right">
+                                                        <input type="text" @input="calculateTotal(i)" class="form-control text-right" style="margin:0 auto;" v-model="dad.vat">
+                                                        <small v-if="errors[`dad.${i}.vat`]" class="text-danger">{{ errors[`dad.${i}.vat`][0] }}</small>
+                                                    </td>
+                                                    <td class="text-right">
+                                                        <input type="text" @input="calculateTotal(i)" class="form-control text-right" style="margin:0 auto;" v-model="dad.part_delivery_charge">
+                                                        <small v-if="errors[`dad.${i}.part_delivery_charge`]" class="text-danger">{{ errors[`dad.${i}.part_delivery_charge`][0] }}</small>
+                                                    </td>
+                                                    
+                                                    <td class="text-right">
+                                                        <input type="text" class="form-control wd100 text-right" style="margin:0 auto;" v-model="dad.amount" readonly>
                                                         <small v-if="errors[`dad.${i}.amount`]" class="text-danger">{{ errors[`dad.${i}.amount`][0] }}</small>
                                                     </td>
-                                                    <td>
+                                                    <td class="text-center">
                                                         <button type="button" data-toggle="tooltip"
                                                         data-placement="top"
                                                         title="Remove"
                                                         data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeBillFromPaymentList(i)">
                                                         <i class="ace-icon fa fa-trash"> </i>
                                                         </button>
-
                                                     </td>
                                                 </tr>
                                                 <tr v-show="!fields.dad.length"><td colspan="10" class="text-center">No Records</td></tr>
@@ -173,7 +190,17 @@
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title font-weight-bold">File No. - {{ fields.file_no }} Bill List</h4>
+                        <h4 class="modal-title font-weight-bold">File No. {{ fields.file_no }} Bill List</h4>
+                        <div class="icon-input">
+                            <input
+                            class="form-control float-right"
+                            style="width: 250px"
+                            type="text"
+                            v-model="searchValue" placeholder="Search..."
+                            />
+                            <i class="fa fa-search"></i>
+                        </div>
+
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body p-0">
@@ -183,23 +210,25 @@
                                         <tr>
                                             <th class="text-center">Bill No.</th>
                                             <th class="text-center">L/C No.</th>
+                                            <th class="text-center">BBK Reference No.</th>
                                             <th class="text-center">Value</th>
-                                            <th class="text-center">Acc. Date</th>
-                                            <th class="text-center">Due Date</th>
-                                            <th class="text-center">Diff</th>
+                                            <!-- <th class="text-center">Acc. Date</th>
+                                            <th class="text-center">Due Date</th> -->
+                                            <!-- <th class="text-center">Diff</th> -->
                                             <th>Check</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-show="!billList.length" colspan="7" class="text-center text-danger">No Bill Found</tr>
                                     
-                                        <tr v-show="billList.length" v-for="(bill,index) in billList" :key="index">
+                                        <tr v-show="billList.length" v-for="(bill,index) in bill_list" :key="index">
                                             <td class="text-center">{{ bill.entry_no }}</td>
                                             <td class="text-center">{{ bill.lc_number }}</td>
-                                            <td class="text-center">{{ bill.due_amount }}</td>
-                                            <td class="text-center">{{ bill.acceptance_date }}</td>
+                                            <td class="text-center">{{ bill.bbk_reference_no }}</td>
+                                            <td class="text-right">{{ bill.due_amount }}</td>
+                                            <!-- <td class="text-center">{{ bill.acceptance_date }}</td>
                                             <td class="text-center">{{ bill.due_date }}</td>
-                                            <td class="text-right">{{ bill.diff }}</td>
+                                            <td class="text-right">{{ bill.diff }}</td> -->
                                             <td class="text-center cursor-pointer" >
                                                 <input type="checkbox" name="bill" :value="bill" v-model="checkedBill" :id="'bill_'+index">
                                             </td>
@@ -262,9 +291,10 @@ export default {
             },
             fileList:[],
             billList:[],
+            search:'',
             checkedBill:[],
             errors:{},
-            search: "",
+            searchValue: "",
             headers: [
                 {
                     text: "SL",
@@ -318,7 +348,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "B/L No.",
+                    text: "Bill No.",
                     value: "entry_no",
                     align: "center",
                     // width: "60px",
@@ -326,7 +356,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Value",
+                    text: "Bill Amount",
                     value: "payable_amount",
                     align: "right",
                     // width: "25%",
@@ -334,31 +364,31 @@ export default {
                     divider: true,
                 },
 
-                {
-                    text: "Acceptance Date",
-                    value: "acceptance_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
+                // {
+                //     text: "Acceptance Date",
+                //     value: "acceptance_date",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 
-                {
-                    text: "Due Date",
-                    value: "due_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Diff",
-                    value: "diff",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
+                // {
+                //     text: "Due Date",
+                //     value: "due_date",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Diff",
+                //     value: "diff",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
                     text: "Paid Amount",
                     value: "amount",
@@ -407,7 +437,37 @@ export default {
 
             return this.tableData;
         },
-
+        bill_list()
+        {
+            let resultArray = this.billList;
+            if (this.searchValue != "" && this.searchValue) {
+               resultArray = resultArray.filter((item) => {
+                return (
+                    item.entry_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                    item.lc_number
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                    item.bbk_reference_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                    JSON.stringify(item.due_amount)
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        )
+                    );
+                });
+            }
+            return resultArray;
+        }
     },
 
     methods: {
@@ -554,10 +614,25 @@ export default {
             this.fields.bank = "";
             this.fields.file_no = "";
             this.fields.dad = [];
-            this.billList = this.fileList.length > 0 ? this.fileList.filter((item) => parseInt(item.file_id) === parseInt(this.fields.file_id))[0].accept_bills : [];
-            this.fields.file_no = this.fileList.length > 0 ? this.fileList.filter((item) => parseInt(item.file_id) === parseInt(this.fields.file_id))[0].file_no : "";
-            this.fields.bank = this.fileList.length > 0 ? this.fileList.filter((item) => parseInt(item.file_id) === parseInt(this.fields.file_id))[0].bank_name : "";
-            this.billModal = true;
+            
+            
+            if(this.fileList.length)
+            {
+                if(this.fields.file_id)
+                {
+                    if(!this.fileList.filter((item) => parseInt(item.file_id) === parseInt(this.fields.file_id))[0].accept_bills.length)
+                    {
+                        $.notify('No Data Found For This File','error');
+                    }else{
+                        this.billList = this.fileList.length > 0 ? this.fileList.filter((item) => parseInt(item.file_id) === parseInt(this.fields.file_id))[0].accept_bills : [];
+                        this.fields.file_no = this.fileList.length > 0 ? this.fileList.filter((item) => parseInt(item.file_id) === parseInt(this.fields.file_id))[0].file_no : "";
+                        this.fields.bank = this.fileList.length > 0 ? this.fileList.filter((item) => parseInt(item.file_id) === parseInt(this.fields.file_id))[0].bank_name : "";
+                        this.billModal = true;
+                        this.checkedBill=[];
+                    }
+                }
+                
+            }
         },
         confirmBillToPay()
         {
@@ -573,10 +648,31 @@ export default {
         },
         removeBillFromPaymentList(i)
         {
-            if (this.fields.dad.length !== 1) {
-                this.fields.dad.splice(index, 1);
+            this.fields.dad.splice(i, 1);
+        },
+        calculateTotal(i)
+        {
+            // let total_amount = 0;
+            this.fields.dad[i].amount = 0;
+            this.fields.dad[i].amount += this.fields.dad[i].assesment_value ? parseFloat(this.fields.dad[i].assesment_value) : 0;
+            this.fields.dad[i].amount += this.fields.dad[i].miscellaneous_cost ? parseFloat(this.fields.dad[i].miscellaneous_cost) : 0;
+            this.fields.dad[i].amount += this.fields.dad[i].cnf_commission ? parseFloat(this.fields.dad[i].cnf_commission) : 0;
+            this.fields.dad[i].amount += this.fields.dad[i].vat ? parseFloat(this.fields.dad[i].vat) : 0;
+            this.fields.dad[i].amount += this.fields.dad[i].part_delivery_charge ? parseFloat(this.fields.dad[i].part_delivery_charge) : 0;
+            // total_amount = (assesment_value + miscellaneous_cost + cnf_commission + vat + part_delivery_charge);
+
+            // console.log(assesment_value +'\n'+ miscellaneous_cost +'\n'+ cnf_commission +'\n'+ vat +'\n'+ part_delivery_charge+'\n'+total_amount);
+
+            if(this.fields.dad[i].amount > parseFloat(this.fields.dad[i].due_amount))
+            {
+            //     this.fields.dad[i].amount = total_amount;
+            //     console.log(this.fields.dad[i].amount,total_amount);
+            // }else{
+                this.fields.dad[i].amount = 0;
+                $.notify('Toatl amount must be less than or equal to bill value!','error');
             }
-        }
+        },
+
     }
 };
 </script>
@@ -686,5 +782,21 @@ export default {
 }
 .form-group{
     margin-bottom: 0px !important;
+}
+.icon-input {
+  position: relative;
+}
+.icon-input i {
+  position: absolute;
+  top: 0;
+  right: 0px;
+  width: 30px;
+  height: 35px;
+  background: #0796a5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 0 6px 6px 0;
+  color: white;
 }
 </style>

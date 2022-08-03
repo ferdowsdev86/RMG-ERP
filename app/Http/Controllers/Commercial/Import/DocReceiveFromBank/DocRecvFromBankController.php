@@ -103,7 +103,8 @@ class DocRecvFromBankController extends Controller
                 'original_doc_rcv_date' => $request->original_doc_rcv_date,
                 'bl_sent_to_cnf_date' => $request->bl_sent_to_cnf_date,
                 'sg_submit_to_bank_date' => $request->sg_submit_to_bank_date,
-                'sg_rcv_date_from_cnf' => $request->sg_rcv_date_from_cnf
+                'sg_rcv_date_from_cnf' => $request->sg_rcv_date_from_cnf,
+                'updated_by' => auth()->user()->id
             ]);
             $data['value'] = DB::table('mbmcomm.import_master')->where('id',$id)->first();
             $this->logFileWrite("Doc Rcv Date Updated", $id);

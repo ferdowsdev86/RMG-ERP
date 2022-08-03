@@ -43803,13 +43803,13 @@ __webpack_require__.r(__webpack_exports__);
     saveAppCosting: function saveAppCosting() {
       var flag = 0;
 
-      if (parseFloat(this.fields.summary.cm) === 0) {
+      if (parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === '') {
         flag = 1;
         $.notify('CM price must be greater than 0!', 'error');
       }
 
       $.each(this.fields.spOper, function (index, val) {
-        if (val.opr_name === 'Wash' && parseFloat(val.unit_price) === 0) {
+        if (val.opr_name === 'Wash' && (parseFloat(val.unit_price) === 0 || val.unit_price === '')) {
           flag = 1;
           $.notify('Wash price must be greater than 0!', 'error');
         }
@@ -45514,13 +45514,13 @@ __webpack_require__.r(__webpack_exports__);
         flag = 0;
       }
 
-      if (parseFloat(this.fields.summary.cm) === 0) {
+      if (parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === '') {
         flag = 1;
         $.notify('CM price must be greater than 0!', 'error');
       }
 
       $.each(this.fields.spOper, function (index, val) {
-        if (val.opr_name === 'Wash' && parseFloat(val.unit_price) === 0) {
+        if (val.opr_name === 'Wash' && (parseFloat(val.unit_price) === 0 || val.unit_price === '')) {
           flag = 1;
           $.notify('Wash price must be greater than 0!', 'error');
         }
@@ -58417,13 +58417,13 @@ __webpack_require__.r(__webpack_exports__);
     saveAppCosting: function saveAppCosting() {
       var flag = 0;
 
-      if (parseFloat(this.fields.summary.cm) === 0) {
+      if (parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === '') {
         flag = 1;
         $.notify('CM price must be greater than 0!', 'error');
       }
 
       $.each(this.fields.spOper, function (index, val) {
-        if (val.opr_name === 'Wash' && parseFloat(val.unit_price) === 0) {
+        if (val.opr_name === 'Wash' && (parseFloat(val.unit_price) === 0 || val.unit_price === '')) {
           flag = 1;
           $.notify('Wash price must be greater than 0!', 'error');
         }
@@ -230966,7 +230966,8 @@ var render = function () {
                                               ],
                                               staticClass: "form-control",
                                               attrs: {
-                                                type: "text",
+                                                type: "number",
+                                                step: "any",
                                                 id: "sp-input" + k,
                                               },
                                               domProps: {
@@ -231011,7 +231012,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.summary.testing_cost,
@@ -231049,7 +231053,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value: _vm.fields.summary.cm,
                                           },
@@ -231089,7 +231096,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.summary
@@ -231131,7 +231141,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.summary
@@ -231172,7 +231185,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.summary.freight_cost,
@@ -231212,7 +231228,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.summary.courier_cost,
@@ -231253,7 +231272,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.summary
@@ -231295,7 +231317,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.summary.common_ho_cost,
@@ -231334,7 +231359,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value: _vm.fields.summary.tc_cost,
                                           },
@@ -231388,7 +231416,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.commission
@@ -231453,7 +231484,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value:
                                               _vm.fields.commission
@@ -236555,7 +236589,10 @@ var render = function () {
                                             },
                                           ],
                                           staticClass: "form-control",
-                                          attrs: { type: "text" },
+                                          attrs: {
+                                            type: "number",
+                                            step: "any",
+                                          },
                                           domProps: {
                                             value: _vm.fields.summary.cm,
                                           },
@@ -270432,7 +270469,8 @@ var render = function () {
                                         ],
                                         staticClass: "form-control",
                                         attrs: {
-                                          type: "text",
+                                          type: "number",
+                                          step: "any",
                                           id: "sp-input" + k,
                                         },
                                         domProps: { value: spo.unit_price },
@@ -270472,7 +270510,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value: _vm.fields.summary.testing_cost,
                                       },
@@ -270509,7 +270547,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value: _vm.fields.summary.cm,
                                       },
@@ -270548,7 +270586,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value:
                                           _vm.fields.summary.commercial_cost,
@@ -270588,7 +270626,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value:
                                           _vm.fields.summary.inspection_cost,
@@ -270628,7 +270666,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value: _vm.fields.summary.freight_cost,
                                       },
@@ -270667,7 +270705,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value: _vm.fields.summary.courier_cost,
                                       },
@@ -270706,7 +270744,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value:
                                           _vm.fields.summary.certificate_cost,
@@ -270746,7 +270784,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value:
                                           _vm.fields.summary.common_ho_cost,
@@ -270784,7 +270822,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value: _vm.fields.summary.tc_cost,
                                       },
@@ -270836,7 +270874,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value:
                                           _vm.fields.commission
@@ -270898,7 +270936,7 @@ var render = function () {
                                         },
                                       ],
                                       staticClass: "form-control",
-                                      attrs: { type: "text" },
+                                      attrs: { type: "number", step: "any" },
                                       domProps: {
                                         value:
                                           _vm.fields.commission

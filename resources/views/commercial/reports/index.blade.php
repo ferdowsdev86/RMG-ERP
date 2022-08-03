@@ -88,16 +88,13 @@
                 <li class="active">Dynamic Reports</li>
             </ul>
         </div>
-
-        <div class="page-content" id="app">
-            <div class="row">
-                <div class="col-12">
-                    <commercial-report :attributes="{{ json_encode($data) }}" />
-                </div>
-            </div>
-        </div><!-- /.page-content -->
+        @include('inc/message')
+        <commercial-report :attributes="{{ json_encode($data) }}" />
+                
     </div>
 </div>
+
+@endsection
 @push('js')
 <script type="text/javascript">
     $(document).ready(function(){
@@ -105,4 +102,3 @@
     });
 </script>
 @endpush
-@endsection

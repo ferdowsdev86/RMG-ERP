@@ -83,11 +83,14 @@
                                         <div class="col-md-9">
                                             <div class="card" style="z-index: 9 !important;">
                                                 <div class="card-body bordered">
-                                                    <h5 class="floating-title">Basic Information</h5>
+                                                    <h5 class="floating-title">ELC Information</h5>
                                                     <div class="row py-3">
                                                         <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="type to search file ...">
+                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ... ...">
+                                                                <template slot="no-options">
+                                                                Type to search File No. ...
+                                                                </template>
                                                                 </v-select>
                                                                 <label for="file_no" >File No.</label>
                                                                 <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
@@ -267,15 +270,13 @@
                                                                     <th class="text-center">N. N. WT</th>
                                                                     <th class="text-center">FFC Code</th> -->
                                                                     <th class="text-center">Fob Date</th>
-                                                                    <th class="text-center">UPX</th>
-                                                                    <th class="text-center"></th>
+                                                                    <th class="text-center">UPX $</th>
                                                                     <th class="text-center">Order Qty</th>
-                                                                    <th class="text-center"></th>
                                                                     <th class="text-center">Total Export Qty</th>
                                                                     <th class="text-center">Invoice Qty</th>
                                                                     <th class="text-center">Cartons</th>
                                                                     <th class="text-center">Value $</th>
-                                                                    <th class="text-center">LVI Cont.</th>
+                                                                    <!-- <th class="text-center">LVI Cont.</th> -->
                                                                     <!-- <th class="text-center">Type</th> -->
                                                                     <th class="text-center"></th>
                                                                     <!-- <th class="text-center"></th>
@@ -299,7 +300,7 @@
                                                                     <td class="text-right">{{ po_list.invoice_qty }}</td>
                                                                     <td class="text-right">{{ po_list.cartons }}</td>
                                                                     <td class="text-right">{{ po_list.value }}</td>
-                                                                    <td>{{ po_list.lvi_cont }}</td>
+                                                                    <!-- <td>{{ po_list.lvi_cont }}</td> -->
                                                                     <td class="text-center"></td>
                                                                     <td class="text-center">
                                                                         <button type="button" class="btn btn-xs btn-primary text-white mr-2"
@@ -514,9 +515,9 @@ export default {
                 file_id:"",
                 invoice_no:"",
                 po_list:[{
-                    po_no:'',order_no:'',isd:'',cbm:'',gross_weight:'',net_weight:'',n_n_weight:'',ffc_code:'',
+                    po_no:'',order_no:'',isd:'',cbm:'',gross_weight:'',net_weight:'',n_n_weight:'',qty_dzn:'',ffc_code:'',
                     fob_date:'',upx:'',upx_uom:'',order_qty:'',order_uom:'',total_export_qty:'',invoice_qty:'',
-                    cartons:'',value:'',lvi_cont:'',type:'',invoice_date:'',clrcd:'',fabric_code:'',production_unit:''
+                    cartons:'',value:'',type:'',invoice_date:'',clrcd:'',fabric_code:'',production_unit:''
                 }]
             },
             files:[],
@@ -524,6 +525,7 @@ export default {
             units:[],
             mode:['SEA','AIR'],
             type:['PQ','FQ','NQ'],
+            incoterms:['FOB','FCA','CPT','DAP','CFR','CIF'],
             errors:{},
             tableData:[],
             search: "",

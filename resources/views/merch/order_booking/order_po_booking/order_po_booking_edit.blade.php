@@ -151,8 +151,8 @@
 										<tr>
 										<td>{{ $booking->order_code }}</td>
 										<td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
-										<td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->precost_req_qty }}</b></td>
-										<td class="bg-success" style="text-align: center; color: black;"><b>{{ $totalBookingQty[$booking->order_id.'-'.$booking->sup_id]??0 }}</b></td>
+										<td class="bg-primary" style="text-align: center; color: black;"> <b>{{ round($booking->precost_req_qty,4) }}</b></td>
+										<td class="bg-success" style="text-align: center; color: black;"><b>{{ round($totalBookingQty[$booking->order_id.'-'.$booking->sup_id],4)??0 }}</b></td>
 										<td class="bg-info" style="text-align: center; color: red;"><b> {{ round(($totalBookingQty[$booking->order_id.'-'.$booking->sup_id]*100)/(($booking->precost_req_qty!=0 && $booking->precost_req_qty!=null)?$booking->precost_req_qty:1),2)??0 }}</b></td>
 										<td>{{ $booking->order_delivery_date }}</td>
 										</tr>
@@ -213,7 +213,9 @@
 										<td>{{ $bookingdetais->uom }}</td>
 										<td>{{ $bookingdetais->unit_price }}</td>
 										<td>{{ $bookingdetais->clr_name }}</td>
-										<td>{{ $bookingdetais->size}}</td>
+										<td>{{ $bookingdetais->size}}
+                                            {{ (isset($bookingdetais->tex_count) && $bookingdetais->tex_count!="")? '/'.$bookingdetais->tex_count:''}}
+                                        </td>
 										<td>{{ $bookingdetais->req_qty}}</td>
 										<td>{{ $bookingdetais->precost_req_qty }}</td>
 
@@ -225,7 +227,7 @@
 										</td>
 										<td>
 											<input type="text" name="bookqty[]"   style="background:#FFFFFF;"
-											class="form-control changesNoBook bookqty" id='bookqty' value="{{ $bookingdetais->booking_qty }}">
+											class="form-control changesNoBook bookqty" id='bookqty' value="{{ $bookingdetais->booking_qty }}" onkeyup="checkBookQty(this, {{$bookingdetais->precost_req_qty}}, {{$bookingdetais->mr_order_bom_costing_booking_id}})">
 										</td>
 
 										{{-- <td>
@@ -245,9 +247,11 @@
 								</tbody>
 	                        </table>
 	                    </div>
-						<div class="col-sm-offset-3 col-sm-9" id="submit_btn">
+						<div class="col-sm-offset-3 col-sm-12" id="submit_btn">
 	                    <br>
-		                    <button class="btn btn-success" type="submit">Update</button>
+                            <div class="submit-invoice invoice-save-btn pull-right">
+		                        <button class="btn btn-success order_booking_update_btn" type="submit">Update</button>
+                            </div>
 
 	                    </div>
 	                </div>
@@ -505,6 +509,28 @@
          }
 
          // Total price
+         var bookingQtycheck=[];
+         function checkBookQty(booking_qty, req_qty, bookqtykey){
+            // insertedBookingQtyValue[bookqtykey]=booking_qty.value;
+            bookingQtycheck[bookqtykey] = false;
+            if(booking_qty.value>req_qty){
+                $.notify("Booking Qty Exced Req. Qty!", "error");
+                bookingQtycheck[bookqtykey] = true;
+            }
+
+            let button_disable = false;
+            bookingQtycheck.forEach((val) => {
+                if(val){
+                    button_disable = true;
+                }
+            });
+
+            if(button_disable){
+                $(".order_booking_update_btn").prop("disabled",true);
+            }else{
+                $(".order_booking_update_btn").prop("disabled",false);
+            }
+        }
 
 	</script>
 @endpush

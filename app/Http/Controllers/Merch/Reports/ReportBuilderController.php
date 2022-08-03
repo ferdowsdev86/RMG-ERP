@@ -834,7 +834,7 @@ class ReportBuilderController extends Controller
         ->orderBy('a.order_month', 'desc')
         ->get())->all();
 
-
+// dd($monthlyOrder);
         $MonthlyOracleOrders = collect(DB::connection('oracle')->table('mbm_order as a')
             ->select(
                 'a.company as unit',
@@ -890,14 +890,14 @@ class ReportBuilderController extends Controller
             ->get()->keyBy('mr_style_stl_id');
 
         $washCost = DB::table('mr_style_operation_n_cost')
-            ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price')
+            ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', DB::raw("IFNULL(unit_price,'N/A') as unit_price"))
             ->whereIn('mr_style_stl_id', array_values($orderStlId))
             ->where('mr_operation_opr_id', 9)
             ->get()->keyBy('mr_style_stl_id');
 
         $erppoList = DB::table('mr_purchase_order as a')
             ->select('a.po_id as id','a.mr_order_entry_order_id','b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name')
-            ->leftjoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'a.clr_id')
             ->whereIn('a.mr_order_entry_order_id', $orderId)
             ->get()->groupBy('mbm_order');

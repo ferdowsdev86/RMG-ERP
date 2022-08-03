@@ -305,7 +305,7 @@ class ReportBuilderController extends Controller
         $collection = collect($dataRow);
         //Unit Search
         if (isset($input['unit']) && count($input['unit']) > 0) {
-            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_po_details') {
+            if ($input['report_type'] == 'production_status') {
                 $collection = collect($collection)->whereIn('unit', $input['unit']);
             }
         }
@@ -315,33 +315,16 @@ class ReportBuilderController extends Controller
             if ($input['report_type'] == 'production_status') {
                 $collection = collect($collection)->whereIn('buyer', $input['buyer']);
             }
-            if($input['report_type'] == 'order_po_details')
-            {
-                $collection = collect($collection)->whereIn('b_id', $input['buyer']);
-            }
         }
 
-        //Brand Search
-        if (isset($input['brand']) && count($input['brand']) > 0) {
-            if ($input['report_type'] == 'order_po_details') {
-                $collection = collect($collection)->whereIn('brand', $input['brand']);
-            }
-        }
 
         //Style Search
-        if (isset($input['style']) && $input['report_type'] != 'po_cutting_sheet' && count($input['style']) > 0) {
-
-            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_po_details') {
-
+        if (isset($input['style']) && $input['report_type'] == 'production_status' && count($input['style']) > 0) {
                 $collection = collect($collection)->whereIn('style', $input['style']);
-            }
         }
         //Order Search
-        if (isset($input['order']) && ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_po_details')) {
-            if ($input['report_type'] == 'production_status') {
+        if (isset($input['order']) && $input['report_type'] == 'production_status') {
                 $collection = collect($collection)->where('mbm_order', $input['order']);
-            }
-
         }
         if (isset($input['po_no'])) {
             if ($input['report_type'] == 'production_status') {
@@ -360,25 +343,12 @@ class ReportBuilderController extends Controller
                     $year_month = $input['year_month'];
                     $from_date = date('Y-m-01', strtotime($year_month));
                     $to_date   = date('Y-m-t', strtotime($year_month));
-
-
-                    if ($input['report_type'] == 'order_po_details' && isset($input['year_month'])) {
-                        $year = date('Y', strtotime($year_month));
-                        $month = date("M", strtotime($year_month));
-                        $collection = collect($collection)->where('year', $year)->where('month', $month);
-                    }
                 }
             } elseif ($input['date_type'] == 'year') {
                 if ($input['year'] != '') {
                     $year = $input['year'];
-
                     $from_date = $year . '-01-01';
                     $to_date   = $year . '-12-31';
-
-                    if ($input['report_type'] == 'order_po_details' && isset($input['year'])) {
-                        $year = substr($year, 2, 2);
-                        $collection = collect($collection)->where('year', $year);
-                    }
                 }
             } else {
                 if ($input['from_date'] != '' && $input['to_date'] != '') {
@@ -393,58 +363,31 @@ class ReportBuilderController extends Controller
                 }
             }
 
-            // if ($input['report_type'] == 'order_po_details') {
-            //     if ($from_date != '' && $to_date != '') {
-            //         $start_month    = (new DateTime($from_date))->modify('first day of this month');
-            //         $end_month      = (new DateTime($to_date))->modify('first day of next month');
-            //         $interval = DateInterval::createFromDateString('1 month');
-            //         $period   = new DatePeriod($start_month, $interval, $end_month);
-            //         $months = [];
-            //         foreach ($period as $dt) {
-            //             $months[] = $dt->format("M");
-            //         }
-            //         $year = date('Y', strtotime($from_date));
-
-            //         $collection = collect($collection)->whereIn('month', $months)->where('year', $year);
-            //     }
-            // }
-        }
-
-        //Ex Factory Date Search
-        if (isset($input['ex_factory_date'])) {
-            $ex_factory_date = $input['ex_factory_date'] ? date('Y-m-d', strtotime($input['ex_factory_date'])) : date('Y-m-d');
-            if ($input['report_type'] == 'order_po_details') {
-                $collection = collect($collection)->where('ex_factory_date', $ex_factory_date);
-            }
         }
 
         if(isset($input['global_search']))
         {
 
-            if($input['report_type'] == 'style_details' || $input['report_type'] == 'order_details' || $input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' ||
-             $input['report_type'] == 'shipment_schedule')
-            {
-                if($input['report_type'] == 'production_status'){
-                    $collection = collect($collection)->filter(function($item) use ($input){
-                        return strtolower($item->unit) == strtolower($input['global_search']) ||
-                        strtolower($item->month) == strtolower($input['global_search']) ||
-                        strtolower($item->year) == strtolower($input['global_search']) ||
-                        strtolower($item->order_no) == strtolower($input['global_search']) ||
-                        strtolower($item->buyer) == strtolower($input['global_search']) ||
-                        strtolower($item->style) == strtolower($input['global_search']) ||
-                        strtolower($item->style_description) == strtolower($input['global_search']) ||
-                        strtolower($item->po_no) == strtolower($input['global_search']) ||
-                        strtolower($item->ex_factory_date) == strtolower($input['global_search']) ||
-                        $item->po_quantity == $input['global_search'] ||
-                        $item->total_cutting == $input['global_search'] ||
-                        $item->total_sewing == $input['global_search'] ||
-                        $item->total_wash_send == $input['global_search'] ||
-                        $item->total_wash_receive == $input['global_search'] ||
-                        $item->total_finishing == $input['global_search'] ||
-                        $item->total_packing == $input['global_search'] ||
-                        $item->total_ship == $input['global_search'];
-                    });
-                }
+            if($input['report_type'] == 'production_status'){
+                $collection = collect($collection)->filter(function($item) use ($input){
+                    return strtolower($item->unit) == strtolower($input['global_search']) ||
+                    strtolower($item->month) == strtolower($input['global_search']) ||
+                    strtolower($item->year) == strtolower($input['global_search']) ||
+                    strtolower($item->order_no) == strtolower($input['global_search']) ||
+                    strtolower($item->buyer) == strtolower($input['global_search']) ||
+                    strtolower($item->style) == strtolower($input['global_search']) ||
+                    strtolower($item->style_description) == strtolower($input['global_search']) ||
+                    strtolower($item->po_no) == strtolower($input['global_search']) ||
+                    strtolower($item->ex_factory_date) == strtolower($input['global_search']) ||
+                    $item->po_quantity == $input['global_search'] ||
+                    $item->total_cutting == $input['global_search'] ||
+                    $item->total_sewing == $input['global_search'] ||
+                    $item->total_wash_send == $input['global_search'] ||
+                    $item->total_wash_receive == $input['global_search'] ||
+                    $item->total_finishing == $input['global_search'] ||
+                    $item->total_packing == $input['global_search'] ||
+                    $item->total_ship == $input['global_search'];
+                });
             }
         }
 
@@ -452,8 +395,20 @@ class ReportBuilderController extends Controller
         return $collection;
     }
 
+    protected function style_wash_types()
+    {
+        return collect(DB::table('mr_stl_wash_type as swt')
+                ->select('wt.wash_name','wc.category_name','swt.mr_style_stl_id')
+                ->join('mr_wash_type as wt','swt.mr_wash_type_id','=','wt.id')
+                ->join('mr_wash_category as wc','wt.mr_wash_category_id','=','wc.id')
+                ->get())
+                ->groupBy('mr_style_stl_id')
+                ->all();
+    }
     protected function styleDetailsReportData($input)
     {
+        $wash_types = $this->style_wash_types();
+        // dd($wash_types);
         $year = '';
         if (isset($input['date_type'])) {
             if($input['date_type'] == 'year'){
@@ -519,24 +474,28 @@ class ReportBuilderController extends Controller
             ->get();
         if(!$styles->isEmpty())
         {
-            $styles = collect($styles)->map(function($q){
+            $styles = collect($styles)->map(function($q) use ($wash_types,$input){
                 $q->wash_type = '';
                 $q->wash_type_data = '';
-                $wash_types = DB::table('mr_stl_wash_type as swt')
-                ->select('wt.wash_name','wc.category_name')
-                ->join('mr_wash_type as wt','swt.mr_wash_type_id','=','wt.id')
-                ->join('mr_wash_category as wc','wt.mr_wash_category_id','=','wc.id')
-                ->where('swt.mr_style_stl_id',$q->stl_id)
-                ->get();
-                if(!$wash_types->isEmpty())
+                if(isset($wash_types[$q->stl_id]))
                 {
-                    $q->wash_type_data = collect($wash_types)->groupBy('category_name')->map(function($c,$key){
-                        $wash = new stdClass;
-                        $wash->name = $key;
-                        $wash->types=  collect($c)->pluck('wash_name')->values()->all();
-                        return $wash;
-                    })->values()->all();
-                    $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->pluck('name')->all()),',');
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function($c,$key){
+                            return collect($c)->pluck('wash_name')->values()->all();
+                        })->all();
+                        $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->keys()->all()),',');
+                    }else{
+                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function($c,$key){
+                            $wash = new stdClass;
+                            $wash->name = $key;
+                            $wash->types=  collect($c)->pluck('wash_name')->values()->all();
+                            return $wash;
+                        })->values()->all();
+                        $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->pluck('name')->all()),',');
+                    }
+                    
+                    
                 }
                 return $q;
                 
@@ -614,6 +573,7 @@ class ReportBuilderController extends Controller
 
     protected function orderDetailsReportData($input)
     {
+        $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
         if(isset($input['brand']) && count($input['brand']) > 0)
@@ -739,8 +699,8 @@ class ReportBuilderController extends Controller
                                 // 'a.gdd as ex_factory_date',
                                 DB::raw("to_char(a.gdd,'yyyy-mm-dd') as ex_factory_date"),
                                 DB::raw('null as season'),
-                                DB::raw('null as wash_type'),
-                                DB::raw('null as wash_type_data'),
+                                // DB::raw('null as wash_type'),
+                                // DB::raw('null as wash_type_data'),
                                 'a.br1 as style',
                                 's.smv',
                                 // 'a.pcd as pcd_date',
@@ -807,24 +767,6 @@ class ReportBuilderController extends Controller
 
         $erpOrders = collect($erpOrders)->map(function ($q,$k) use ($oracleOrdersFile) {
             $q->file_no = $oracleOrdersFile[$q->order_id]??'';
-            $q->wash_type = '';
-            $q->wash_type_data = '';
-            $wash_types = DB::table('mr_stl_wash_type as swt')
-            ->select('wt.wash_name','wc.category_name')
-            ->join('mr_wash_type as wt','swt.mr_wash_type_id','=','wt.id')
-            ->join('mr_wash_category as wc','wt.mr_wash_category_id','=','wc.id')
-            ->where('swt.mr_style_stl_id',$q->stl_id)
-            ->get();
-            if(!$wash_types->isEmpty())
-            {
-                $q->wash_type_data = collect($wash_types)->groupBy('category_name')->map(function($c,$key){
-                    $wash = new stdClass;
-                    $wash->name = $key;
-                    $wash->types=  collect($c)->pluck('wash_name')->values()->all();
-                    return $wash;
-                })->values()->all();
-                $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->pluck('name')->all()),',');
-            }
             return $q;
         });
 
@@ -843,14 +785,33 @@ class ReportBuilderController extends Controller
             ->where('mr_operation_opr_id', 9)
             ->get()->keyBy('mr_style_stl_id');
 
-
-        $report_data = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob, $washCost) {
+        $report_data = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob, $washCost,$wash_types,$input) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
             $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 'N/A';
             $q->wash = $washCost[$q->stl_id]->unit_price ?? 0;
+            $q->wash_type = '';
+            $q->wash_type_data = '';
+            if(isset($wash_types[$q->stl_id]))
+            {
+                if(isset($input['export']) && $input['export'] == 'excel')
+                {
+                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function($c,$key){
+                        return collect($c)->pluck('wash_name')->values()->all();
+                    })->all();
+                    $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->keys()->all()),',');
+                }else{
+                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function($c,$key){
+                        $wash = new stdClass;
+                        $wash->name = $key;
+                        $wash->types=  collect($c)->pluck('wash_name')->values()->all();
+                        return $wash;
+                    })->values()->all();
+                    $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->pluck('name')->all()),',');
+                }
+            }
             return $q;
         });
         if(isset($input['global_search']))
@@ -881,6 +842,7 @@ class ReportBuilderController extends Controller
 
     protected function orderPODetailsReportData($input)
     {
+        $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
         if(isset($input['brand']) && count($input['brand']) > 0)
@@ -1045,24 +1007,6 @@ class ReportBuilderController extends Controller
 
         $monthlyOrder = collect($monthlyOrder)->map(function ($q,$k) use ($oracleOrdersFile) {
             $q->file_no = $oracleOrdersFile[$q->erp_id]??'';
-            $q->wash_type = '';
-            $q->wash_type_data = '';
-            $wash_types = DB::table('mr_stl_wash_type as swt')
-            ->select('wt.wash_name','wc.category_name')
-            ->join('mr_wash_type as wt','swt.mr_wash_type_id','=','wt.id')
-            ->join('mr_wash_category as wc','wt.mr_wash_category_id','=','wc.id')
-            ->where('swt.mr_style_stl_id',$q->stl_id)
-            ->get();
-            if(!$wash_types->isEmpty())
-            {
-                $q->wash_type_data = collect($wash_types)->groupBy('category_name')->map(function($c,$key){
-                    $wash = new stdClass;
-                    $wash->name = $key;
-                    $wash->types=  collect($c)->pluck('wash_name')->values()->all();
-                    return $wash;
-                })->values()->all();
-                $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->pluck('name')->all()),',');
-            }
             return $q;
         });
         $monthlyOrder = array_merge($monthlyOrder->toArray(), $oracleOrders);
@@ -1115,7 +1059,7 @@ class ReportBuilderController extends Controller
             })->filter();
         }
 
-        $monthlyOrder = collect($monthlyOrder)->map(function ($q,$k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList,$input,$oracleOrdersFile) {
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q,$k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList,$input,$oracleOrdersFile,$wash_types) {
             $q = (object)$q;
             $q->file_no = $oracleOrdersFile[$q->erp_id] ??'';
             // $q->cm = $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
@@ -1124,7 +1068,18 @@ class ReportBuilderController extends Controller
             $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
             $q->wsh_cm = $washCost[$q->stl_id]->wash_price ?? 0;
-
+            $q->wash_type = '';
+            $q->wash_type_data = '';
+            if(isset($wash_types[$q->stl_id]))
+            {
+                $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function($c,$key){
+                    $wash = new stdClass;
+                    $wash->name = $key;
+                    $wash->types=  collect($c)->pluck('wash_name')->values()->all();
+                    return $wash;
+                })->values()->all();
+                $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->pluck('name')->all()),',');
+            }
             $q->poList = $poList[$q->order_no] ?? [];
             if (count($q->poList) > 0) {
                 $q->total_po = collect($q->poList)->sum('po_qty');
@@ -1153,6 +1108,7 @@ class ReportBuilderController extends Controller
 
     public function shipmentScheduleReport($input)
     {
+        $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
         if(isset($input['brand']) && count($input['brand']) > 0)
@@ -1319,20 +1275,20 @@ class ReportBuilderController extends Controller
             })
             ->orderByDesc('a.po_ex_fty')
             ->get());
-        if(!$erpOrderList->isEmpty())
-        {
-            $erpOrderList = collect($erpOrderList)->map(function($q){
-                $q->wash_type = '';
-                $q->wash_type_data = '';
-                $wash_types = DB::table('mr_stl_wash_type as swt')
-                ->select('wt.wash_name','wc.category_name')
-                ->join('mr_wash_type as wt','swt.mr_wash_type_id','=','wt.id')
-                ->join('mr_wash_category as wc','wt.mr_wash_category_id','=','wc.id')
-                ->where('swt.mr_style_stl_id',$q->stl_id)
-                ->get();
-                if(!$wash_types->isEmpty())
+
+        $orderListData = $erpOrderList->merge($oracleOrderList)->map(function($q) use ($wash_types,$input){
+            $q->wash_type = '';
+            $q->wash_type_data = '';
+            if(isset($wash_types[$q->stl_id]))
+            {
+                if(isset($input['export']) && $input['export'] == 'excel')
                 {
-                    $q->wash_type_data = collect($wash_types)->groupBy('category_name')->map(function($c,$key){
+                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function($c,$key){
+                        return collect($c)->pluck('wash_name')->values()->all();
+                    })->all();
+                    $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->keys()->all()),',');
+                }else{
+                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function($c,$key){
                         $wash = new stdClass;
                         $wash->name = $key;
                         $wash->types=  collect($c)->pluck('wash_name')->values()->all();
@@ -1340,12 +1296,10 @@ class ReportBuilderController extends Controller
                     })->values()->all();
                     $q->wash_type =  rtrim(implode(', ',collect($q->wash_type_data)->pluck('name')->all()),',');
                 }
-                return $q;
-                
-            });
-        }
-
-        $orderListData = $erpOrderList->merge($oracleOrderList)->sortBy('po_ex_fty');
+            }
+            return $q;
+            
+        })->sortBy('po_ex_fty');
         if(isset($input['global_search']))
         {
             $orderListData = collect($orderListData)->filter(function($item) use ($input){

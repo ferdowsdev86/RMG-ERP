@@ -155,64 +155,64 @@
 											  	</select>
 	                                    	</td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k">
+	                                    		<input type="number" step="any" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>Testing Cost</b></td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.testing_cost" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.testing_cost" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>CM Cost</b></td>
 	                                    	
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.cm" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.cm" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>Commercial Cost</b></td>
 	                                    	
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.commercial_cost" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.commercial_cost" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>Inspection Cost</b></td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.inspection_cost" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.inspection_cost" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>Freight Cost</b></td>
 	                                    	
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.freight_cost" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.freight_cost" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>Courier Cost</b></td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.courier_cost" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.courier_cost" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>Certificate Cost</b></td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.certificate_cost" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.certificate_cost" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>Common HO Cost</b></td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.common_ho_cost" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.common_ho_cost" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
 	                                    	<td colspan="4"><b>TC Cost</b></td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.summary.tc_cost" @input="summaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.tc_cost" @input="summaryChange">
 	                                    	</td>
 	                                    </tr>
 	                                    <tr>
@@ -222,7 +222,7 @@
 	                                    <tr>
 	                                    	<td><b>Buyer FOB</b></td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.commission.buyer_comission_percent" @input="toSummaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.buyer_comission_percent" @input="toSummaryChange">
 	                                    	</td>
 	                                    	<td>%</td>
 	                                    	<td>
@@ -233,7 +233,7 @@
 	                                    <tr>
 	                                    	<td><b>Agent FOB</b></td>
 	                                    	<td>
-	                                    		<input type="text" class="form-control" v-model="fields.commission.agent_comission_percent" @input="toSummaryChange">
+	                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.agent_comission_percent" @input="toSummaryChange">
 	                                    	</td>
 	                                    	<td>%</td>
 	                                    	<td><b>{{ fields.to_summary.agent_per_price }}</b></td>
@@ -1061,8 +1061,22 @@
 	        },
 
 	        saveAppCosting() {
-	        	this.fields.type = 'approval';
-	        	this.saveCosting();
+	        	var flag = 0;
+        		if(parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === ''){
+        			flag = 1;
+        			$.notify('CM price must be greater than 0!', 'error');
+        		}
+        		$.each(this.fields.spOper, function(index, val) {
+        			if(val.opr_name === 'Wash' && (parseFloat(val.unit_price) === 0 || val.unit_price === '')){
+        				flag = 1;
+        				$.notify('Wash price must be greater than 0!', 'error');
+        			}
+        		});
+        		
+            	if(flag === 0){
+		        	this.fields.type = 'approval';
+		        	this.saveCosting();
+		        }
 	        },
 	        addItem(cat){
 	        	if(this.categtoryType.name !== cat){

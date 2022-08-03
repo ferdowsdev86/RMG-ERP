@@ -18,7 +18,10 @@ class BookingRepository
     public function bookingIdWiseDetailsInfo($id)
     {
         return DB::table('mr_booking AS b')
+            ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
+            ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
             ->where('b.mr_booking_id', $id)
+            ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
     }
 }

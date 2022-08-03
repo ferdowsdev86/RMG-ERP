@@ -45,5 +45,5 @@ Vue.component('export-entry', require('./../components/Commercial/export/export-
 Vue.component('export-document-info', require('./../components/Commercial/export/export-document/Index.vue').default);
 Vue.component('export-bank-submission', require('./../components/Commercial/export/export-bank-submission/bank-submission.vue').default);
 Vue.component('vessel-setup', require('./../components/Commercial/Setup/Vessel.vue').default);
-// Vue.component('shipping-list', require('./../components/Commercial/export/shipping/Index.vue').default);
+Vue.component('shpping-company', require('./../components/Commercial/Setup/ShppingCompany.vue').default);
 Vue.component('shipping-list', require('./../components/Commercial/export/shipping/Index.vue').default);

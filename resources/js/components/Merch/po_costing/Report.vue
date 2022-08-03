@@ -186,7 +186,7 @@
 		                                    	
 		                                    	<td>
 		                                    		<!-- {{ fields.summary.cm }} -->
-		                                    		<input type="text" class="form-control" v-model="fields.summary.cm" @input="summaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.cm" @input="summaryChange">
 		                                    	</td>
 		                                    	<td></td>
 		                                    </tr>
@@ -1169,12 +1169,12 @@
 	        	if(this.remaining_fob >= 0 && this.remaining_fob < 0.5){
 	        		flag = 0;
 	        	}
-	        	if(parseFloat(this.fields.summary.cm) === 0){
+	        	if(parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === ''){
         			flag = 1;
         			$.notify('CM price must be greater than 0!', 'error');
         		}
         		$.each(this.fields.spOper, function(index, val) {
-        			if(val.opr_name === 'Wash' && parseFloat(val.unit_price) === 0){
+        			if(val.opr_name === 'Wash' && (parseFloat(val.unit_price) === 0 || val.unit_price === '')){
         				flag = 1;
         				$.notify('Wash price must be greater than 0!', 'error');
         			}

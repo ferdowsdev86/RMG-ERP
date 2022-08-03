@@ -84903,11 +84903,27 @@ var render = function render() {
       "text-align": "center",
       "text-transform": "capitalize"
     }
-  }, [_vm._v("\n                      " + _vm._s(_vm.reportName) + " Report\n                    ")]), _vm._v(" "), _vm.fields.report_type === "order_po_details" ? _c("h5", {
+  }, [_vm._v("\n                      " + _vm._s(_vm.reportName) + " Report\n                    ")])]), _vm._v(" "), _vm.fields.report_type === "order_po_details" ? _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("table", {
+    staticClass: "table table-borderless"
+  }, [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "left"
+    }
+  }, [_c("b", [_vm._v("Total Order Qty:")]), _vm._v(_vm._s(_vm.getData.total_order) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "left"
+    }
+  }, [_c("b", [_vm._v("Total PO Qty:")]), _vm._v(_vm._s(_vm.getData.total_po) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Total CM:")]), _vm._v(_vm._s(_vm.getData.total_cm > 0 ? parseFloat(_vm.getData.total_cm).toFixed(4) : "0") + "\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._v("\n                      Total Order\n                      "), _c("b", [_vm._v(": " + _vm._s(_vm.getData.total_order))])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("Total Wash:")]), _vm._v(_vm._s(_vm.getData.total_wash > 0 ? parseFloat(_vm.getData.total_wash).toFixed(4) : "0") + "\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("Total Fob:")]), _vm._v(_vm._s(_vm.getData.total_fob > 0 ? parseFloat(_vm.getData.total_fob).toFixed(4) : "0") + "\n                                            ")])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "report-section-fixed",
     on: {
       scroll: _vm.onScroll

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Merch;
 use App\Http\Controllers\Controller;
 use App\Services\Merch\BookingService;
 use Illuminate\Http\Request;
+use DB;
 
 class PIController extends Controller
 {
@@ -33,6 +34,8 @@ class PIController extends Controller
         $data['unit'] = collect(unit_by_id())->values();
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->values();
+        $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['date'] = date('Y-m-d');
 
         return view('merch.pi.create', compact('data'));
     }

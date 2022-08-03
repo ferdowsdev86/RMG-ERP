@@ -1061,8 +1061,22 @@
 	        },
 
 	        saveAppCosting() {
-	        	this.fields.type = 'approval';
-	        	this.saveCosting();
+	        	var flag = 0;
+        		if(parseFloat(this.fields.summary.cm) === 0){
+        			flag = 1;
+        			$.notify('CM price must be greater than 0!', 'error');
+        		}
+        		$.each(this.fields.spOper, function(index, val) {
+        			if(val.opr_name === 'Wash' && parseFloat(val.unit_price) === 0){
+        				flag = 1;
+        				$.notify('Wash price must be greater than 0!', 'error');
+        			}
+        		});
+        		
+            	if(flag === 0){
+		        	this.fields.type = 'approval';
+		        	this.saveCosting();
+		        }
 	        },
 	        addItem(cat){
 	        	if(this.categtoryType.name !== cat){

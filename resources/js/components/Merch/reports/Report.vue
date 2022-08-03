@@ -1175,14 +1175,31 @@
                         >
                           {{ reportName }} Report
                         </h4>
-                        <h5
-                          v-if="fields.report_type === 'order_po_details'"
-                          style="text-align: center"
-                        >
-                          Total Order
-                          <b>: {{ getData.total_order }}</b>
-                        </h5>
+                        
                       </div>
+                      <div class="col-md-12" v-if="fields.report_type === 'order_po_details'">
+
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td style="text-align: left;">
+                                                <b>Total Order Qty:</b>{{ getData.total_order }}
+                                                </td>
+                                                <td style="text-align: left;">
+                                                <b>Total PO Qty:</b>{{ getData.total_po }}
+                                                </td>
+                                                <td>
+                                                <b>Total CM:</b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(4) :'0' }}
+                                                </td>
+                                                <td style="text-align: center;">
+                                                <b>Total Wash:</b>{{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(4) :'0' }}
+                                                </td>
+                                                <td style="text-align: right;">
+                                                <b>Total Fob:</b>{{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(4) :'0' }}
+                                                </td>
+
+                                            </tr>
+                                        </table>
+                                    </div>
                     </div>
                   </div>
                   <div class="report-section-fixed" v-on:scroll="onScroll">

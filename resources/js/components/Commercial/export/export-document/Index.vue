@@ -55,7 +55,7 @@
             </div>
         </div>
 
-<FormModal v-if="FormModal" :item="formData" @hideModal="FormModal = false"  />
+<FormModal v-if="FormModal" :item="formData" :index="editIndex" @hideModal="FormModal = false"  @getData="setData"/>
     </div><!-- /.page-content -->
 </template>
 
@@ -78,6 +78,7 @@ export default {
             FormModal:false,
             tableData:[],
             formData:[],
+            editIndex:"",
             search: "",
             headers: [
                 {
@@ -220,53 +221,36 @@ export default {
         editItem(data, k)
         {
             try{
-                // console.log(data);
-                this.FormModal = true;
-                // axios.get('btb/edit/'+data.id)
-                // .then(response => {
-                //         if(response.data.status === true){
-                //             this.editData = response.data.data;
-                //             this.editIndex = k;
-                //             this.editModal = true;
-                //         }
-                //     })
 
-                this.formData = data;
-                console.log(this.formData)
+                this.FormModal = true;
+                this.editIndex = k;
+                this.formData = data;  
             } catch (e){
                 console.log(e)
             }
         },
-        update(data)
-        {   
-            // axios.post('btb/update',data)
-            // .then(res => {
-            //     if(res.data.status === true)
-            //     {
-                    // var k = this.editIndex;
-                    // this.filteredData[k].lc_date = data.value.lc_date;
-                    // this.filteredData[k].lc_status = data.value.lc_status;
-                    // this.filteredData[k].lc_currency = data.value.lc_currency;
-                    // this.filteredData[k].lc_period = data.value.lc_period;
-                    // this.filteredData[k].from_date_name = data.value.from_date_name;
-                    // this.filteredData[k].interest = data.value.interest;
-                    // this.filteredData[k].lc_type_name = data.value.lc_type_name;
-                    // this.filteredData[k].supplier_period = data.value.supplier_period;
-                    // this.filteredData[k].bbk_reference_no = data.value.bbk_reference_no;
-                    // this.filteredData[k].close_date = data.value.close_date;
-                    // this.editModal=false;
-                    // $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
-                    
-                // }else{
-                //     this.errors = res.data.errors;
-                // }
-            // })
-            // .catch(err=>{
-            //     console.log(err);
-            // });
-        },
-        
-
+        setData(value){
+            var k = this.editIndex;
+            this.filteredData[k].cus_noting = value.cus_noting;
+            this.filteredData[k].assessment_date = value.assessment_date;
+            this.filteredData[k].examine_date = value.examine_date;
+            this.filteredData[k].exp_release_date = value.exp_release_date;
+            this.filteredData[k].ex_factory_date = value.ex_factory_date;
+            this.filteredData[k].feeder_mode = value.feeder_mode;
+            this.filteredData[k].shipping_bill_no = value.shipping_bill_no;
+            this.filteredData[k].shipping_bill_date = value.shipping_bill_date;
+            this.filteredData[k].shipping_discount = value.shipping_discount;
+            this.filteredData[k].passbook_vol_no = value.passbook_vol_no;
+            this.filteredData[k].passbook_page_no = value.passbook_page_no;
+            this.filteredData[k].feeder_amount = value.feeder_amount;
+            this.filteredData[k].lc_receive_date = value.lc_receive_date;
+            this.filteredData[k].bl_no = value.bl_no;
+            this.filteredData[k].bl_date = value.bl_date;
+            this.filteredData[k].bl_release_date = value.bl_release_date;
+            this.filteredData[k].bl_surrender_date = value.bl_surrender_date;
+            this.filteredData[k].import_from_epz = value.import_from_epz;
+            
+        }
 
     }
 };

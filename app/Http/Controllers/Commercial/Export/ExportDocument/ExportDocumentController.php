@@ -92,17 +92,31 @@ class ExportDocumentController extends Controller
         try {
 
 
-            DB::table('mbmcomm.import_master')
+            DB::table('mbmcomm.export_master')
               ->where('id', $id)
               ->update([
-                'sg_rcv_date' => $request->sg_rcv_date,
-                'original_doc_rcv_date' => $request->original_doc_rcv_date,
-                'bl_sent_to_cnf_date' => $request->bl_sent_to_cnf_date,
-                'sg_submit_to_bank_date' => $request->sg_submit_to_bank_date,
-                'sg_rcv_date_from_cnf' => $request->sg_rcv_date_from_cnf
+                'cus_noting' => $request->cus_noting,
+                'assessment_date' => $request->assessment_date,
+                'examine_date' => $request->examine_date,
+                'exp_release_date' => $request->exp_release_date,
+                'ex_factory_date' => $request->ex_factory_date,
+                'feeder_mode' => $request->feeder_mode,
+                'shipping_bill_no' => $request->shipping_bill_no,
+                'shipping_bill_date' => $request->shipping_bill_date,
+                'shipping_discount' => $request->shipping_discount,
+                'passbook_vol_no' => $request->passbook_vol_no,
+                'passbook_page_no' => $request->passbook_page_no,
+                'feeder_amount' => $request->feeder_amount,
+                'lc_receive_date' => $request->lc_receive_date,
+                'bl_no' => $request->bl_no,
+                'bl_date' => $request->bl_date,
+                'bl_release_date' => $request->bl_release_date,
+                'bl_surrender_date' => $request->bl_surrender_date,
+                'import_from_epz' => $request->import_from_epz,
+                'updated_by' => auth()->user()->id
             ]);
-            $data['value'] = DB::table('mbmcomm.import_master')->where('id',$id)->first();
-            $this->logFileWrite("Doc Rcv Date Updated", $id);
+            $data['value'] = DB::table('mbmcomm.export_master')->where('id',$id)->first();
+            $this->logFileWrite("Export Document Updated", $id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';
             return response($data);

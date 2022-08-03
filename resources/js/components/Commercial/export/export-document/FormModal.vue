@@ -268,50 +268,23 @@
                         />
                         <label for="bl_surrender_date"> BL Surrender Date </label>
                       </div>
-                        <div class="row"
-                        style="
-                            
-                            margin-top: 0px !important;
-                            ">
-                        
-                        <div
-                            class="col-6"
-                            style="
-                            padding-bottom: 0px !important;
-                            padding-top: 7px !important;
-                            "
-                        >
-                            <div
+                       <div
                             class="custom-control custom-switch"
                             >
                             <input
                           type="checkbox"
                            class="custom-control-input " 
-                           v-model="fields.import_from_epz" 
-                           id="import_from_epz" >
+                           v-model="import_fabric_from_epz" 
+                           id="import_fabric_from_epz" >
                             <label
                                 class="custom-control-label"
                                 
-                                :for="'import_from_epz'"
+                                :for="'import_fabric_from_epz'"
+                                @click="setImportFromEpz"
                                 >Import Fabric From Epz</label
                             >
                             
                             </div>
-                        </div>
-
-                        <div class="col-6" style="padding-bottom: 0px !important;padding-top: 0px !important">
-                            <div class="form-group" style="margin-bottom: 0px !important">
-                            <button
-                                type="button"
-                                class="btn btn-primary btn-sm"
-                                @click="update()"
-                                style="width: 100%; border-radius: 5px"
-                            >
-                                Update
-                            </button>
-                            </div>
-                        </div>
-                        </div>
                         
                     </div>
                                        
@@ -324,16 +297,18 @@
             </div>
           </div>
           <div class="modal-footer">
-            <div class="inner_buttons">
-              
               <a
-                class="prev_btn btn btn-outline-danger btn-sm"
+                class="prev_btn btn btn-danger btn-sm"
                 data-toggle="tooltip"
                 data-dismiss="modal"
                 @click="$emit('hideModal')"
                 ><i class="las la-times"></i> Cancel
               </a>
-            </div>
+              <button type="button"
+                                class="btn btn-primary btn-sm"
+                                @click="update()" tabindex="0">
+              <i class="fa fa-save"></i> Update
+              </button> 
           </div>
         </div>
       </div>
@@ -353,7 +328,9 @@ export default {
         return {
             filterFileNo: "",
             search: "",
+            import_fabric_from_epz:false,
             fields: {
+                export_master_id: "",
                 cus_noting: "",
                 assessment_date: "",
                 examine_date: "",
@@ -378,7 +355,7 @@ export default {
         };
     },
 
-    props: ["item"],
+    props: ["item","index"],
 
     mounted() {
         // console.log(this.item);
@@ -387,6 +364,7 @@ export default {
     },
     created() {
       
+      this.fields.export_master_id = this.item.id;
       this.fields.cus_noting = this.item.cus_noting;
       this.fields.assessment_date = this.item.assessment_date;
       this.fields.examine_date = this.item.examine_date;
@@ -398,13 +376,18 @@ export default {
       this.fields.shipping_discount = this.item.shipping_discount;
       this.fields.passbook_vol_no = this.item.passbook_vol_no;
       this.fields.passbook_page_no = this.item.passbook_page_no;
-      this.fields.feeder_amount = this.item.f_amount;
+      this.fields.feeder_amount = this.item.feeder_amount;
       this.fields.lc_receive_date = this.item.lc_receive_date;
       this.fields.bl_no = this.item.bl_no;
       this.fields.bl_date = this.item.bl_date;
       this.fields.bl_release_date = this.item.bl_release_date;
       this.fields.bl_surrender_date = this.item.bl_surrender_date;
       this.fields.import_from_epz = this.item.import_from_epz;
+      if(this.fields.import_from_epz == 1){
+        this.import_fabric_from_epz = true;
+      }else{
+        this.import_fabric_from_epz = false;
+      }
     },
     computed: {
         
@@ -413,18 +396,16 @@ export default {
       update(){
             
             try{
-                axios.patch('/commercial/export/export-document/'+this.fields.import_master_id, this.fields)
+                axios.patch('/commercial/export/export-document/'+this.fields.export_master_id, this.fields)
 
                 .then(response => {
                         // console.log(response.data);
                         if(response.data.type === 'success'){
-                            var k = this.fields.index;
-                            this.tableData[k].sg_rcv_date = response.data.value.sg_rcv_date;
-                            this.tableData[k].original_doc_rcv_date = response.data.value.original_doc_rcv_date;
-                            this.tableData[k].bl_sent_to_cnf_date = response.data.value.bl_sent_to_cnf_date;
-                            this.tableData[k].sg_rcv_date_from_cnf = response.data.value.sg_rcv_date_from_cnf;
-                            this.tableData[k].sg_submit_to_bank_date = response.data.value.sg_submit_to_bank_date;
-                            this.dialog = false;
+                           
+                            $("#exportDocumentModal").modal("hide");
+                            this.$emit('hideModal');
+                            this.$emit('getData',response.data.value)
+                            
                         }
                         
                         $.notify(response.data.message, response.data.type);
@@ -434,6 +415,13 @@ export default {
                 $.notify(response.data.message, response.data.type);
             }
         },
+        setImportFromEpz(){
+          if(this.import_fabric_from_epz){
+              this.fields.import_from_epz = 0;
+          }else{
+            this.fields.import_from_epz = 1;
+          }
+        }
         
     },
     

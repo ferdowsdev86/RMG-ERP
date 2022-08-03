@@ -16140,6 +16140,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   data: function data() {
@@ -16164,6 +16165,7 @@ __webpack_require__.r(__webpack_exports__);
           gross_weight: '',
           net_weight: '',
           n_n_weight: '',
+          qty_dzn: '',
           ffc_code: '',
           fob_date: '',
           upx: '',
@@ -16174,7 +16176,6 @@ __webpack_require__.r(__webpack_exports__);
           invoice_qty: '',
           cartons: '',
           value: '',
-          lvi_cont: '',
           type: '',
           invoice_date: '',
           clrcd: '',
@@ -16187,6 +16188,7 @@ __webpack_require__.r(__webpack_exports__);
       units: [],
       mode: ['SEA', 'AIR'],
       type: ['PQ', 'FQ', 'NQ'],
+      incoterms: ['FOB', 'FCA', 'CPT', 'DAP', 'CFR', 'CIF'],
       errors: {},
       tableData: [],
       search: "",
@@ -169209,7 +169211,7 @@ var render = function () {
                                           _c(
                                             "h5",
                                             { staticClass: "floating-title" },
-                                            [_vm._v("Basic Information")]
+                                            [_vm._v("ELC Information")]
                                           ),
                                           _vm._v(" "),
                                           _c(
@@ -169230,41 +169232,60 @@ var render = function () {
                                                         "form-group has-required has-float-label",
                                                     },
                                                     [
-                                                      _c("v-select", {
-                                                        attrs: {
-                                                          filterable: false,
-                                                          options: _vm.files,
-                                                          label: "file_no",
-                                                          reduce: function (
-                                                            file
-                                                          ) {
-                                                            return file.id
+                                                      _c(
+                                                        "v-select",
+                                                        {
+                                                          attrs: {
+                                                            filterable: false,
+                                                            options: _vm.files,
+                                                            label: "file_no",
+                                                            reduce: function (
+                                                              file
+                                                            ) {
+                                                              return file.id
+                                                            },
+                                                            id: "file_no",
+                                                            placeholder:
+                                                              "Type to search File No. ... ...",
                                                           },
-                                                          id: "file_no",
-                                                          placeholder:
-                                                            "type to search file ...",
-                                                        },
-                                                        on: {
-                                                          input:
-                                                            _vm.getFileData,
-                                                          search: _vm.onSearch,
-                                                        },
-                                                        model: {
-                                                          value:
-                                                            _vm.fields.file_id,
-                                                          callback: function (
-                                                            $$v
-                                                          ) {
-                                                            _vm.$set(
-                                                              _vm.fields,
-                                                              "file_id",
+                                                          on: {
+                                                            input:
+                                                              _vm.getFileData,
+                                                            search:
+                                                              _vm.onSearch,
+                                                          },
+                                                          model: {
+                                                            value:
+                                                              _vm.fields
+                                                                .file_id,
+                                                            callback: function (
                                                               $$v
-                                                            )
+                                                            ) {
+                                                              _vm.$set(
+                                                                _vm.fields,
+                                                                "file_id",
+                                                                $$v
+                                                              )
+                                                            },
+                                                            expression:
+                                                              "fields.file_id",
                                                           },
-                                                          expression:
-                                                            "fields.file_id",
                                                         },
-                                                      }),
+                                                        [
+                                                          _c(
+                                                            "template",
+                                                            {
+                                                              slot: "no-options",
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                "\n                                                            Type to search File No. ...\n                                                            "
+                                                              ),
+                                                            ]
+                                                          ),
+                                                        ],
+                                                        2
+                                                      ),
                                                       _vm._v(" "),
                                                       _c(
                                                         "label",
@@ -171248,14 +171269,6 @@ var render = function () {
                                                               ]
                                                             ),
                                                             _vm._v(" "),
-                                                            _c("td", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  po_list.lvi_cont
-                                                                )
-                                                              ),
-                                                            ]),
-                                                            _vm._v(" "),
                                                             _c("td", {
                                                               staticClass:
                                                                 "text-center",
@@ -172519,13 +172532,9 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Fob Date")]),
         _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [_vm._v("UPX")]),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }),
+        _c("th", { staticClass: "text-center" }, [_vm._v("UPX $")]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Order Qty")]),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Total Export Qty")]),
         _vm._v(" "),
@@ -172534,8 +172543,6 @@ var staticRenderFns = [
         _c("th", { staticClass: "text-center" }, [_vm._v("Cartons")]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Value $")]),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [_vm._v("LVI Cont.")]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }),
         _vm._v(" "),

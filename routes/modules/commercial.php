@@ -134,6 +134,12 @@ Route::group(['prefix' => 'commercial'], function(){
 
 		});
 		Route::resource('export-document', 'ExportDocument\ExportDocumentController');
+        Route::group(['namespace' => 'Packing'], function(){
+            Route::resource('packing', PackingController::class);
+            Route::get('getPackingPoData', 'PackingController@getPoData');
+
+
+        });
 
 	});
 

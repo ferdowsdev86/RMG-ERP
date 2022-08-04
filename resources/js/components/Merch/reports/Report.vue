@@ -1223,6 +1223,7 @@
                         <th>Pcd Date</th>
                         <th>CM</th>
                         <th>Wash CM</th>
+                        <th>Wash Type</th>
                         <th>Total FOB</th>
                         <th>Po Number</th>
                         <th>Po Color</th>
@@ -1277,6 +1278,12 @@
                                 <td>{{ item.cm }}</td>
                                 <td>
                                   {{ item.wash_cm }}
+                                </td>
+                                <td>
+                                    <p v-if="item.wash_type" @click="washTypeData(item)" style="cursor:pointer;">
+                                        {{ item.wash_type }}
+                                    </p>
+                                    <p v-else></p>
                                 </td>
                                 <td>
                                   {{ item.orderFob }}
@@ -1404,6 +1411,17 @@
                                   "
                                 >
                                   {{ item.wash_cm }}
+                                </td>
+                                <td
+                                  v-if="index == 0"
+                                  :rowspan="
+                                    item.poList.length > 0 ? item.poList.length : 1
+                                  "
+                                >
+                                  <p v-if="item.wash_type" @click="washTypeData(item)" style="cursor:pointer;">
+                                        {{ item.wash_type }}
+                                    </p>
+                                    <p v-else></p>
                                 </td>
                                 <td
                                   v-if="index == 0"
@@ -2138,19 +2156,21 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr
-                                            v-for="(d, key) in sortedData"
-                                            :key="key"
-                                        >
-                                            <td
-                                                v-for="(
-                                                    col, key2
-                                                ) in columnSequence"
-                                                :key="key2"
-                                            >
+                                        <tr v-for="(d, key) in sortedData" :key="key">
+                                            <td v-for="(col, key2) in columnSequence" :key="key2">
+                                                <template v-if="fields.report_type === 'order_details' || fields.report_type === 'shipment_schedule' || fields.report_type === 'style_details'">
+                                                    <p v-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;">
+                                                        {{ d[col.name] }}
+                                                    </p>
+                                                    <p v-else>
+                                                        {{ d[col.name] }}
+                                                    </p>
+                                                </template>
+                                                <template v-else>
                                                 <p>
                                                     {{ d[col.name] }}
                                                 </p>
+                                                </template>
                                             </td>
                                         </tr>
                                         <tr v-if="resultData.length === 0">
@@ -2167,6 +2187,38 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="splTrack-modal" v-if="washTypeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">{{ washTypeModalTitle }}</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <table class="table table-bordered mt-3">
+                                    <tbody>
+                                        <tr v-for="(wash,i) in washType" :key="i">
+                                            <td>{{ wash.name }}</td>
+                                            <td>
+                                                <ol style="margin: 0;padding: 0 15px;">
+                                                    <li v-for="(w,k) in wash.types" :key="k">{{ w }}</li>
+                                                </ol>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="washTypeModal = false">Close</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -2211,6 +2263,8 @@ export default {
             tnaReportType: "",
             TnaActionFormModal: false,
             orderDetailsModal: false,
+            washTypeModal: false,
+            washTypeModalTitle: false,
             tnaData: [],
             tnaActionData: [],
             tnaDetails: [],
@@ -2234,7 +2288,8 @@ export default {
                 "tna",
                 "sample",
             ],
-            order_details_search_params:{}
+            order_details_search_params:{},
+            washType:[],
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -3112,6 +3167,29 @@ export default {
                 encodeURIComponent(this.searchValue) +
                 "&export=excel";
         },
+        washTypeData(wash)
+        {
+            if(wash.wash_type_data.length)
+            {
+                if(this.fields.report_type === 'order_details')
+                {
+                    this.washTypeModalTitle = `${wash.style}, ${wash.order_no} Wash Type`;
+                }
+                if(this.fields.report_type === 'shipment_schedule'){
+                    this.washTypeModalTitle = `${wash.buyer_style}, ${wash.order_no}, ${wash.po_no} Wash Type`;
+                }
+                if(this.fields.report_type === 'order_po_details'){
+                    this.washTypeModalTitle = `${wash.style}, ${wash.order_no} Wash Type`;
+                }
+                if(this.fields.report_type === 'style_details')
+                {
+                    this.washTypeModalTitle = `${wash.style} Wash Type`;
+                }
+                this.washType = [];
+                this.washType = wash.wash_type_data;
+                this.washTypeModal = true;
+            }
+        }
     },
     mounted() {
         this.loader = true;

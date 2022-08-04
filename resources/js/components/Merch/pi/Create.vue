@@ -29,7 +29,7 @@
                         <div class="row">
                             <div class='col-sm-3 pr0'>
                                 <div class="form-group has-float-label has-required mb-0">
-                                    <v-select v-model="fields.unit" :options="attributes.unit" label="hr_unit_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
+                                    <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                         <template slot="option.hr_unit_id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
                                             <p>{{ option.hr_unit_name }}</p>
@@ -41,7 +41,7 @@
                             </div>
                             <div class='col-sm-3 pr0'>
                                 <div class="form-group has-float-label has-required mb-0">
-                                    <v-select v-model="fields.buyer" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
+                                    <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
                                         <template slot="option.b_id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
                                             <p>{{ option.b_name }}</p>
@@ -53,7 +53,7 @@
                             </div>
                             <div class='col-sm-3 pr0'>
                                 <div class="form-group has-float-label has-required mb-0">
-                                    <v-select v-model="fields.supplier" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier">
+                                    <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier">
                                         <template slot="option.sup_id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
                                             <p>{{ option.sup_name }}</p>
@@ -160,26 +160,26 @@
                                 <div class='row'>
                                     <div class='col-xs-12 col-sm-3'>
                                         <div class="form-group has-float-label has-required mb-0">
-                                            <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="fields.pi_no" required>
+                                            <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="inputs.pi_no" required>
                                             <label for="pi-no">PI No.</label>
                                         </div>
                                     </div>
                                     <div class='col-xs-12 col-sm-2'>
                                         <div class="form-group has-float-label has-required mb-0">
-                                            <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="fields.pi_date" required>
+                                            <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="inputs.pi_date" required>
                                             <label for="piDate">PI Date</label>
                                         </div>
                                     </div>
                                     <div class='col-sm-2 pr0'>
                                         <div class="form-group has-float-label has-required mb-0">
-                                            <v-select v-model="fields.pi_category" :options="pi_categories" placeholder="Choose PI Category..." id="pi-category">
+                                            <v-select v-model="inputs.pi_category" :options="pi_categories" placeholder="Choose PI Category..." id="pi-category">
                                             </v-select>
                                             <label for="pi-category">PI Category </label>
                                         </div>
                                     </div>
                                     <div class='col-sm-2 pr0'>
                                         <div class="form-group has-float-label has-required mb-0">
-                                            <v-select v-model="fields.ship_mode" :options="attributes.ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
+                                            <v-select v-model="inputs.ship_mode" :options="attributes.ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
                                                 <template slot="option.id" slot-scope="option">
                                                   <div style="display: flex; align-items: baseline">
                                                     <p>{{ option.shipping_mode_name }}</p>
@@ -292,6 +292,11 @@
                 dataLoading: false,
                 itemLoading: false,
                 fields: {
+                    unit_id: '',
+                    buyer_id: '',
+                    supplier_id: ''
+                },
+                inputs: {
                     ship_mode: '2',
                     pi_date: '',
                     pi_category: 'Foreign',
@@ -300,6 +305,7 @@
                     booking: {},
                     details: {}
                 },
+                chooseItem: [],
                 pi_categories: ['Foreign', 'Local'],
                 errors: {},
             }
@@ -334,19 +340,83 @@
                         this.errors = true;
                     })
                 }
-                
             }, 
             bookingFilter(){
-                this.itemLoading = true;
-                $("#right_modal_common").modal('show')
+                let flag = 0;
+                let message = 'Something wrong, please try again!';
+                if(this.fields.unit_id === ''){
+                    flag = 1;
+                    message = 'Unit fields is required';
+                }else if(this.fields.buyer_id === ''){
+                    flag = 1;
+                    message = 'Buyer fields is required';
+                }else if(this.fields.supplier_id === ''){
+                    flag = 1;
+                    message = 'Supplier fields is required';
+                }
+                if(flag === 0){
+                    $("#right_modal_common").modal('show');
+                    this.filterBookSearch();
+                }else{
+                    $.notify(message, 'error');
+                }
+                
                 console.log(this.fields);
             },
+            filterBookSearch(){
+                this.itemLoading = true;
+                axios.get(this.url+'/merch/booking-place-info', {
+                    params: {
+                        type: 'filter',
+                        data: this.fields
+                    }
+                })
+                .then(response => {
+                    console.log(response.data)
+                    // if(response.data.type === 'success'){
+                    //     this.getdata.booking = response.data.booking;
+                    //     this.getdata.details = response.data.details;
+                    // }
+                    // if(response.data.booking === '' || response.data.booking === null){
+                    //     $.notify('No booking found!', 'error');
+                    // }
+                    // setTimeout(() => this.dataLoading = false, 500);
+                    
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true;
+                })
+            },
+            // bookingCheck(type){
+            //     axios.get(this.url+'/merch/booking-place-info', {
+            //         params: {
+            //             type: type,
+            //             data: this.fields
+            //         }
+            //     })
+            //     .then(response => {
+            //         if(response.data.type === 'success'){
+            //             this.getdata.booking = response.data.booking;
+            //             this.getdata.details = response.data.details;
+            //         }
+            //         if(response.data.booking === '' || response.data.booking === null){
+            //             $.notify('No booking found!', 'error');
+            //         }
+            //         setTimeout(() => this.dataLoading = false, 500);
+                    
+            //     })
+            //     .catch(error => {
+            //         console.log(error)
+            //         this.errors = true;
+            //     })
+            // },
             pivalue: function (qty, price) {
                 return parseFloat(qty*price).toFixed(4);
             }
         },
         mounted(){
-            this.fields.pi_date = this.attributes.date;
+            this.inputs.pi_date = this.attributes.date;
         }
     }
 </script>

@@ -107,10 +107,15 @@ class SalesContractController extends Controller
                     "m.mr_style_stl_id",
                     "m.order_delivery_date",
                     "st.stl_no as style_no",
+                    "ms.se_name",
+                    "st.stl_year",
+                    "mb.br_name",
                     "b.agent_fob"
                 )
                 ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
                 ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+                ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
+                ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->where('m.unit_id', $request->unit_id)
                 ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
@@ -127,10 +132,15 @@ class SalesContractController extends Controller
                     "m.mr_style_stl_id",
                     "m.order_delivery_date",
                     "st.stl_no as style_no",
+                    "ms.se_name",
+                    "st.stl_year",
+                    "mb.br_name",
                     "b.agent_fob"
                 )
                 ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
                 ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+                ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
+                ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->where('m.unit_id', $request->unit_id)
                 ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->pluck('mr_order_entry_order_id'))
@@ -274,7 +284,6 @@ class SalesContractController extends Controller
                 ->where('lc_contract_no', $request->exlc_contract_no)
                 ->where('lc_contract_type', $request->lctype)
                 ->where('initial_value', $request->initial_value)
-                ->where('currency_type', $request->currency)
                 ->where('btb_bank_id', $request->btb_bank_id)
                 ->where('remarks', $request->remarks)
                 ->where('lc_open_bank_id', $request->lc_open_bank_id)
@@ -290,7 +299,6 @@ class SalesContractController extends Controller
                     $newsales->lc_contract_no = $request->exlc_contract_no;
                     $newsales->lc_contract_type = $request->lctype;
                     $newsales->initial_value = $request->initial_value;
-                    $newsales->currency_type = $request->currency;
                     $newsales->btb_bank_id = $request->btb_bank;
                     $newsales->remarks = $request->remark;
                     $newsales->lc_open_bank_id = $request->lc_bank;
@@ -671,7 +679,6 @@ class SalesContractController extends Controller
                 SalesContract::where('id', $request->con_id)->update([
                     'lc_contract_type' => $request->lctype,
                     'initial_value' => $request->initial_value,
-                    'currency_type' => $request->currency,
                     'btb_bank_id' => $request->btb_bank,
                     'remarks' => $request->remark,
                     'lc_open_bank_id' => $request->lc_bank,

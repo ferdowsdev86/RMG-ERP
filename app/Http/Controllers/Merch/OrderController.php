@@ -413,8 +413,17 @@ class OrderController extends Controller
             // update order
             $ordId = OrderEntry::where('order_id', $id)->first();
 
+            $reservation = Reservation::where([
+                'hr_unit_id' => $input['hr_unit_id'],
+                'b_id' => $ordId->style->mr_buyer_b_id,
+                'res_month' => date("m", strtotime($input['order_year'] . '-' . $input['order_month'])),
+                'res_year' => $input['order_year'],
+                'prd_type_id' => $ordId->style->prd_type_id,
+            ])->first();
+
             $ordId->update([
                 'order_month' => $input['order_month'],
+                'res_id' => $reservation->id,
                 'order_year' => $input['order_year'],
                 'order_ref_no' => $input['order_ref_no'],
                 'order_qty' => $input['order_qty'],
@@ -485,16 +494,15 @@ class OrderController extends Controller
                     Cache::forget('typewise_approval_count');
                 } else {
 
-                    $reservation = Reservation::where([
-                        'hr_unit_id' => $input['hr_unit_id'],
-                        'b_id' => $ordId->style->mr_buyer_b_id,
-                        'res_month' => date("m", strtotime($input['order_year'] . '-' . $input['order_month'])),
-                        'res_year' => $input['order_year'],
-                        'prd_type_id' => $ordId->style->prd_type_id,
-                    ])->first();
+                    // $reservation = Reservation::where([
+                    //     'hr_unit_id' => $input['hr_unit_id'],
+                    //     'b_id' => $ordId->style->mr_buyer_b_id,
+                    //     'res_month' => date("m", strtotime($input['order_year'] . '-' . $input['order_month'])),
+                    //     'res_year' => $input['order_year'],
+                    //     'prd_type_id' => $ordId->style->prd_type_id,
+                    // ])->first();
                     $ordId->update([
                         'unit_change_status' => 2,
-                        'res_id' => $reservation->id,
                         'unit_id' => $input['hr_unit_id'],
                         'changed_unit_id' => null,
                     ]);

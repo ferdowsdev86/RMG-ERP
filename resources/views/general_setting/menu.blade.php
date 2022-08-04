@@ -12,25 +12,11 @@ $segment4 = request()->segment(4);
         <li>
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
-
-        @if(auth()->user()->canany(['Document Management Dashboard']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == ''?'active':'' }}">
-            <a href="{{ url('/bank_account') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Global Setting
-                </span></a>
-        </li>
-        @endif
-
-       
-
-
-
-       
-
-
-
-
-
-
-
+                 <li class="@if($segment3 == 'bank') @endif">
+                    <a href="{{ url('bank_account') }}"><i class="las la-user-plus"></i>Bank Account</a>
+                 </li>
+                 <li class="@if($segment3 == 'port') @endif">
+                    <a href="{{ url('port') }}"><i class="las la-user-plus"></i>Port</a>
+                 </li>
     </ul>
 </nav>

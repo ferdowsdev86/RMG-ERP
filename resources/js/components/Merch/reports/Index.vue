@@ -9,6 +9,7 @@
                         <div
                             class="row"
                             v-if="
+                                fields.report_type !== 'style_details' &&
                                 fields.report_type !== 'capacity_utilization' &&
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
@@ -466,7 +467,9 @@
                                             fields.report_type !=
                                                 'order_details' &&
                                             fields.report_type !=
-                                                'shipment_schedule'
+                                                'shipment_schedule' &&
+                                            fields.report_type !=
+                                                'order_po_details'
                                         "
                                     >
                                         <input
@@ -1084,10 +1087,11 @@ export default {
                     { sl: 6, name: "season" },
                     { sl: 7, name: "cm" },
                     { sl: 8, name: "wash" },
-                    { sl: 9, name: "fob" },
-                    { sl: 10, name: "smv" },
-                    { sl: 11, name: "year" },
-                    { sl: 12, name: "gender" },
+                    { sl: 9, name: "wash_type" },
+                    { sl: 10, name: "fob" },
+                    { sl: 11, name: "smv" },
+                    { sl: 12, name: "year" },
+                    { sl: 13, name: "gender" },
                 ];
             } else if (this.fields.report_type === "production_status") {
                 this.styleSection = true;
@@ -1138,8 +1142,9 @@ export default {
                     { sl: 13, name: "smv" },
                     { sl: 14, name: "cm" },
                     { sl: 15, name: "wash_cm" },
-                    { sl: 16, name: "total_fob" },
-                    { sl: 17, name: "sah" },
+                    { sl: 16, name: "wash_type" },
+                    { sl: 17, name: "total_fob" },
+                    { sl: 18, name: "sah" },
                 ];
             } else if (this.fields.report_type === "order_po_details") {
                 this.brandSection = true;
@@ -1198,8 +1203,9 @@ export default {
                     { sl: 13, name: "tod" },
                     { sl: 14, name: "cm" },
                     { sl: 15, name: "wash" },
-                    { sl: 16, name: "fob" },
-                    { sl: 17, name: "smv" },
+                    { sl: 16, name: "wash_type" },
+                    { sl: 17, name: "fob" },
+                    { sl: 18, name: "smv" },
                 ];
                 this.availableColumn = [
                      { sl: 1, name: "unit" },

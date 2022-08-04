@@ -44244,6 +44244,11 @@ __webpack_require__.r(__webpack_exports__);
       dataLoading: false,
       itemLoading: false,
       fields: {
+        unit_id: '',
+        buyer_id: '',
+        supplier_id: ''
+      },
+      inputs: {
         ship_mode: '2',
         pi_date: '',
         pi_category: 'Foreign'
@@ -44252,6 +44257,7 @@ __webpack_require__.r(__webpack_exports__);
         booking: {},
         details: {}
       },
+      chooseItem: [],
       pi_categories: ['Foreign', 'Local'],
       errors: {}
     };
@@ -44289,16 +44295,80 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     bookingFilter: function bookingFilter() {
-      this.itemLoading = true;
-      $("#right_modal_common").modal('show');
+      var flag = 0;
+      var message = 'Something wrong, please try again!';
+
+      if (this.fields.unit_id === '') {
+        flag = 1;
+        message = 'Unit fields is required';
+      } else if (this.fields.buyer_id === '') {
+        flag = 1;
+        message = 'Buyer fields is required';
+      } else if (this.fields.supplier_id === '') {
+        flag = 1;
+        message = 'Supplier fields is required';
+      }
+
+      if (flag === 0) {
+        $("#right_modal_common").modal('show');
+        this.filterBookSearch();
+      } else {
+        $.notify(message, 'error');
+      }
+
       console.log(this.fields);
     },
+    filterBookSearch: function filterBookSearch() {
+      var _this2 = this;
+
+      this.itemLoading = true;
+      axios.get(this.url + '/merch/booking-place-info', {
+        params: {
+          type: 'filter',
+          data: this.fields
+        }
+      }).then(function (response) {
+        console.log(response.data); // if(response.data.type === 'success'){
+        //     this.getdata.booking = response.data.booking;
+        //     this.getdata.details = response.data.details;
+        // }
+        // if(response.data.booking === '' || response.data.booking === null){
+        //     $.notify('No booking found!', 'error');
+        // }
+        // setTimeout(() => this.dataLoading = false, 500);
+      })["catch"](function (error) {
+        console.log(error);
+        _this2.errors = true;
+      });
+    },
+    // bookingCheck(type){
+    //     axios.get(this.url+'/merch/booking-place-info', {
+    //         params: {
+    //             type: type,
+    //             data: this.fields
+    //         }
+    //     })
+    //     .then(response => {
+    //         if(response.data.type === 'success'){
+    //             this.getdata.booking = response.data.booking;
+    //             this.getdata.details = response.data.details;
+    //         }
+    //         if(response.data.booking === '' || response.data.booking === null){
+    //             $.notify('No booking found!', 'error');
+    //         }
+    //         setTimeout(() => this.dataLoading = false, 500);
+    //     })
+    //     .catch(error => {
+    //         console.log(error)
+    //         this.errors = true;
+    //     })
+    // },
     pivalue: function pivalue(qty, price) {
       return parseFloat(qty * price).toFixed(4);
     }
   },
   mounted: function mounted() {
-    this.fields.pi_date = this.attributes.date;
+    this.inputs.pi_date = this.attributes.date;
   }
 });
 
@@ -234750,11 +234820,11 @@ var render = function () {
                               },
                             ]),
                             model: {
-                              value: _vm.fields.unit,
+                              value: _vm.fields.unit_id,
                               callback: function ($$v) {
-                                _vm.$set(_vm.fields, "unit", $$v)
+                                _vm.$set(_vm.fields, "unit_id", $$v)
                               },
-                              expression: "fields.unit",
+                              expression: "fields.unit_id",
                             },
                           }),
                           _vm._v(" "),
@@ -234804,11 +234874,11 @@ var render = function () {
                               },
                             ]),
                             model: {
-                              value: _vm.fields.buyer,
+                              value: _vm.fields.buyer_id,
                               callback: function ($$v) {
-                                _vm.$set(_vm.fields, "buyer", $$v)
+                                _vm.$set(_vm.fields, "buyer_id", $$v)
                               },
-                              expression: "fields.buyer",
+                              expression: "fields.buyer_id",
                             },
                           }),
                           _vm._v(" "),
@@ -234862,11 +234932,11 @@ var render = function () {
                               },
                             ]),
                             model: {
-                              value: _vm.fields.supplier,
+                              value: _vm.fields.supplier_id,
                               callback: function ($$v) {
-                                _vm.$set(_vm.fields, "supplier", $$v)
+                                _vm.$set(_vm.fields, "supplier_id", $$v)
                               },
-                              expression: "fields.supplier",
+                              expression: "fields.supplier_id",
                             },
                           }),
                           _vm._v(" "),
@@ -235082,8 +235152,8 @@ var render = function () {
                               {
                                 name: "model",
                                 rawName: "v-model",
-                                value: _vm.fields.pi_no,
-                                expression: "fields.pi_no",
+                                value: _vm.inputs.pi_no,
+                                expression: "inputs.pi_no",
                               },
                             ],
                             staticClass: "form-control",
@@ -235093,14 +235163,14 @@ var render = function () {
                               placeholder: "Enter PI Number...",
                               required: "",
                             },
-                            domProps: { value: _vm.fields.pi_no },
+                            domProps: { value: _vm.inputs.pi_no },
                             on: {
                               input: function ($event) {
                                 if ($event.target.composing) {
                                   return
                                 }
                                 _vm.$set(
-                                  _vm.fields,
+                                  _vm.inputs,
                                   "pi_no",
                                   $event.target.value
                                 )
@@ -235128,8 +235198,8 @@ var render = function () {
                               {
                                 name: "model",
                                 rawName: "v-model",
-                                value: _vm.fields.pi_date,
-                                expression: "fields.pi_date",
+                                value: _vm.inputs.pi_date,
+                                expression: "inputs.pi_date",
                               },
                             ],
                             staticClass: "form-control",
@@ -235139,14 +235209,14 @@ var render = function () {
                               placeholder: "PI Date",
                               required: "",
                             },
-                            domProps: { value: _vm.fields.pi_date },
+                            domProps: { value: _vm.inputs.pi_date },
                             on: {
                               input: function ($event) {
                                 if ($event.target.composing) {
                                   return
                                 }
                                 _vm.$set(
-                                  _vm.fields,
+                                  _vm.inputs,
                                   "pi_date",
                                   $event.target.value
                                 )
@@ -235176,11 +235246,11 @@ var render = function () {
                               id: "pi-category",
                             },
                             model: {
-                              value: _vm.fields.pi_category,
+                              value: _vm.inputs.pi_category,
                               callback: function ($$v) {
-                                _vm.$set(_vm.fields, "pi_category", $$v)
+                                _vm.$set(_vm.inputs, "pi_category", $$v)
                               },
-                              expression: "fields.pi_category",
+                              expression: "inputs.pi_category",
                             },
                           }),
                           _vm._v(" "),
@@ -235236,11 +235306,11 @@ var render = function () {
                               },
                             ]),
                             model: {
-                              value: _vm.fields.ship_mode,
+                              value: _vm.inputs.ship_mode,
                               callback: function ($$v) {
-                                _vm.$set(_vm.fields, "ship_mode", $$v)
+                                _vm.$set(_vm.inputs, "ship_mode", $$v)
                               },
-                              expression: "fields.ship_mode",
+                              expression: "inputs.ship_mode",
                             },
                           }),
                           _vm._v(" "),

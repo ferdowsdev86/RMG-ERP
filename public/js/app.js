@@ -16118,6 +16118,37 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   data: function data() {
@@ -16163,6 +16194,7 @@ __webpack_require__.r(__webpack_exports__);
       files: [],
       banks: [],
       units: [],
+      hs_codes: [],
       mode: ['SEA', 'AIR'],
       type: ['PQ', 'FQ', 'NQ'],
       incoterms: ['FOB', 'FCA', 'CPT', 'DAP', 'CFR', 'CIF'],
@@ -16356,8 +16388,23 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    getFileData: function getFileData() {
+    onSearchHSCode: function onSearchHSCode(search, loading) {
       var _this2 = this;
+
+      if (search.length) {
+        loading(true);
+        axios.get("/commercial/export/export-entry/hs-code-list/".concat(search)).then(function (response) {
+          _this2.hs_codes = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this2.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    getFileData: function getFileData() {
+      var _this3 = this;
 
       axios.get("/commercial/export/export-entry/file_information/".concat(this.fields.file_id)).then(function (response) {
         if (response.data.bank_id) {} else {
@@ -16365,7 +16412,7 @@ __webpack_require__.r(__webpack_exports__);
         }
       })["catch"](function (error) {
         console.log(error);
-        _this2.errors = true;
+        _this3.errors = true;
       });
     },
     selectSupplier: function selectSupplier(supplier) {
@@ -16389,30 +16436,30 @@ __webpack_require__.r(__webpack_exports__);
       this.calculateTotalValue();
     },
     save: function save() {
-      var _this3 = this;
+      var _this4 = this;
 
       axios.post('btb/store', this.fields).then(function (res) {
         if (res.data.status === true) {
-          _this3.filteredData.unshift(res.data.value);
+          _this4.filteredData.unshift(res.data.value);
 
           $.notify(res.data.message, res.data.status === true ? 'success' : 'error');
-          _this3.dialog = false;
+          _this4.dialog = false;
         } else {
-          _this3.errors = res.data.errors;
+          _this4.errors = res.data.errors;
         }
       })["catch"](function (err) {
         console.log(err);
       });
     },
     editItem: function editItem(data, k) {
-      var _this4 = this;
+      var _this5 = this;
 
       try {
         axios.get('btb/edit/' + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this4.editData = response.data.data;
-            _this4.editIndex = k;
-            _this4.editModal = true;
+            _this5.editData = response.data.data;
+            _this5.editIndex = k;
+            _this5.editModal = true;
           }
         });
       } catch (e) {
@@ -16445,15 +16492,15 @@ __webpack_require__.r(__webpack_exports__);
       // });
     },
     viewItem: function viewItem(data) {
-      var _this5 = this;
+      var _this6 = this;
 
       this.viewData = [];
 
       try {
         axios.get('btb/show/' + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this5.viewData = response.data.data;
-            _this5.viewModal = true;
+            _this6.viewData = response.data.data;
+            _this6.viewModal = true;
           }
         });
       } catch (e) {
@@ -171647,11 +171694,6 @@ var render = function () {
                                                               ]
                                                             ),
                                                             _vm._v(" "),
-                                                            _c("td", {
-                                                              staticClass:
-                                                                "text-center",
-                                                            }),
-                                                            _vm._v(" "),
                                                             _c(
                                                               "td",
                                                               {
@@ -172033,6 +172075,54 @@ var render = function () {
                                     _vm._v(" "),
                                     _c("label", { attrs: { for: "cbm" } }, [
                                       _vm._v("CBM"),
+                                    ]),
+                                  ]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "col-md-3 col-sm-4 pt-0 pb-3" },
+                              [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.editRowData.qty_dzn,
+                                          expression: "editRowData.qty_dzn",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: {
+                                        type: "text",
+                                        id: "cbm",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: {
+                                        value: _vm.editRowData.qty_dzn,
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.editRowData,
+                                            "qty_dzn",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "cbm" } }, [
+                                      _vm._v("Qty Dozen"),
                                     ]),
                                   ]
                                 ),
@@ -172617,19 +172707,18 @@ var render = function () {
                                         {
                                           name: "model",
                                           rawName: "v-model",
-                                          value: _vm.editRowData.lvi_cont,
-                                          expression: "editRowData.lvi_cont",
+                                          value: _vm.editRowData.gs_upx,
+                                          expression: "editRowData.gs_upx",
                                         },
                                       ],
                                       staticClass: "form-control",
                                       attrs: {
                                         type: "text",
-                                        id: "lvi_cont",
+                                        id: "gs_upx",
                                         autocomplete: "off",
-                                        readonly: "",
                                       },
                                       domProps: {
-                                        value: _vm.editRowData.lvi_cont,
+                                        value: _vm.editRowData.gs_upx,
                                       },
                                       on: {
                                         input: function ($event) {
@@ -172638,7 +172727,55 @@ var render = function () {
                                           }
                                           _vm.$set(
                                             _vm.editRowData,
-                                            "lvi_cont",
+                                            "gs_upx",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "gs_upx" } }, [
+                                      _vm._v("GS UPX $"),
+                                    ]),
+                                  ]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "col-md-3 col-sm-4 pt-0 pb-3" },
+                              [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.editRowData.gs_value,
+                                          expression: "editRowData.gs_value",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: {
+                                        type: "text",
+                                        id: "gs_value",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: {
+                                        value: _vm.editRowData.gs_value,
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.editRowData,
+                                            "gs_value",
                                             $event.target.value
                                           )
                                         },
@@ -172647,8 +172784,8 @@ var render = function () {
                                     _vm._v(" "),
                                     _c(
                                       "label",
-                                      { attrs: { for: "lvi_cont" } },
-                                      [_vm._v("LVI Cont")]
+                                      { attrs: { for: "gs_value" } },
+                                      [_vm._v("GS Value $")]
                                     ),
                                   ]
                                 ),
@@ -172703,18 +172840,19 @@ var render = function () {
                                         {
                                           name: "model",
                                           rawName: "v-model",
-                                          value: _vm.editRowData.clrcd,
-                                          expression: "editRowData.clrcd",
+                                          value: _vm.editRowData.color_code,
+                                          expression: "editRowData.color_code",
                                         },
                                       ],
                                       staticClass: "form-control",
                                       attrs: {
                                         type: "text",
-                                        id: "clrcd",
+                                        id: "color_code",
                                         autocomplete: "off",
+                                        readonly: "",
                                       },
                                       domProps: {
-                                        value: _vm.editRowData.clrcd,
+                                        value: _vm.editRowData.color_code,
                                       },
                                       on: {
                                         input: function ($event) {
@@ -172723,17 +172861,122 @@ var render = function () {
                                           }
                                           _vm.$set(
                                             _vm.editRowData,
-                                            "clrcd",
+                                            "color_code",
                                             $event.target.value
                                           )
                                         },
                                       },
                                     }),
                                     _vm._v(" "),
-                                    _c("label", { attrs: { for: "clrcd" } }, [
-                                      _vm._v("Clrcd"),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "color_code" } },
+                                      [_vm._v("Color Code")]
+                                    ),
+                                  ]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "col-md-3 col-sm-4 pt-0 pb-3" },
+                              [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.editRowData.size,
+                                          expression: "editRowData.size",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: {
+                                        type: "text",
+                                        id: "size",
+                                        autocomplete: "off",
+                                        readonly: "",
+                                      },
+                                      domProps: { value: _vm.editRowData.size },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.editRowData,
+                                            "size",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "size" } }, [
+                                      _vm._v("Size"),
                                     ]),
                                   ]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "col-md-3 col-sm-4 pt-0 pb-3" },
+                              [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c(
+                                      "v-select",
+                                      {
+                                        attrs: {
+                                          filterable: false,
+                                          id: "hs_code_id",
+                                          options: _vm.hs_codes,
+                                          label: "hs_code",
+                                          reduce: function (hs_code) {
+                                            return hs_code.id
+                                          },
+                                          placeholder:
+                                            "Type to search HS Code ...",
+                                        },
+                                        on: { search: _vm.onSearchHSCode },
+                                        model: {
+                                          value: _vm.fields.hs_code_id,
+                                          callback: function ($$v) {
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "hs_code_id",
+                                              $$v
+                                            )
+                                          },
+                                          expression: "fields.hs_code_id",
+                                        },
+                                      },
+                                      [
+                                        _c("template", { slot: "no-options" }, [
+                                          _vm._v(
+                                            "\n                                            Type to search HS Code ...\n                                            "
+                                          ),
+                                        ]),
+                                      ],
+                                      2
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "hs_code_id" } },
+                                      [_vm._v("HS Code")]
+                                    ),
+                                  ],
+                                  1
                                 ),
                               ]
                             ),
@@ -172783,6 +173026,148 @@ var render = function () {
                                       { attrs: { for: "fabric_code" } },
                                       [_vm._v("Fabric Code")]
                                     ),
+                                  ]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "col-md-3 col-sm-4 pt-0 pb-3" },
+                              [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.editRowData.mon,
+                                          expression: "editRowData.mon",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: {
+                                        type: "text",
+                                        id: "mon",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: { value: _vm.editRowData.mon },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.editRowData,
+                                            "mon",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "mon" } }, [
+                                      _vm._v("Mon"),
+                                    ]),
+                                  ]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "col-md-3 col-sm-4 pt-0 pb-3" },
+                              [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.editRowData.cat_no,
+                                          expression: "editRowData.cat_no",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: {
+                                        type: "text",
+                                        id: "cat_no",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: {
+                                        value: _vm.editRowData.cat_no,
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.editRowData,
+                                            "cat_no",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "cat_no" } }, [
+                                      _vm._v("Cat No."),
+                                    ]),
+                                  ]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "col-md-3 col-sm-4 pt-0 pb-3" },
+                              [
+                                _c(
+                                  "div",
+                                  { staticClass: "form-group has-float-label" },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.editRowData.ware_id,
+                                          expression: "editRowData.ware_id",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: {
+                                        type: "text",
+                                        id: "ware_id",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: {
+                                        value: _vm.editRowData.ware_id,
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.editRowData,
+                                            "ware_id",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "ware_id" } }, [
+                                      _vm._v("Ware ID"),
+                                    ]),
                                   ]
                                 ),
                               ]
@@ -172921,8 +173306,6 @@ var staticRenderFns = [
         _c("th", { staticClass: "text-center" }, [_vm._v("Cartons")]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Value $")]),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Action")]),
       ]),

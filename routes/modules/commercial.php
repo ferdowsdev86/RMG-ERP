@@ -129,6 +129,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::group(['prefix' => 'export-entry'], function(){
 			Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
 			Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
+			Route::get('hs-code-list/{search_text}', 'ExportEntry\ExportEntryController@hs_code_list');
 
 
 		});
@@ -249,5 +250,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
 	Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
 	Route::resource('commercial/setup/vessel', 'Commercial\Setup\VesselController');
+	Route::resource('commercial/setup/shipping_company', 'Commercial\Setup\ShppingCompanyController');
+	Route::resource('commercial/setup/lc_charge', 'Commercial\Setup\LCChargeController');
 
 // });

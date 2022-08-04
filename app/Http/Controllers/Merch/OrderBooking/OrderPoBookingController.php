@@ -483,6 +483,7 @@ class OrderPoBookingController extends Controller
                 ->insert([
                     'mr_booking_id' => $randOrder . $request->mr_supplier_sup_id,
                     'mr_buyer_b_id' => $request->mr_buyer_b_id,
+                    'unit_id' => $request->unit_id,
                     'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
                     'delivery_date' => $request->delivery_date,
                     'mr_team_id' => $request->mr_team_id,

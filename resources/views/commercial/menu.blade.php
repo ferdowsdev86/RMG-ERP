@@ -377,7 +377,8 @@ $segment5 = request()->segment(5);
                 <li class="@if($segment2 == 'setup' && $segment3 == 'file') active @endif"><a href="{{ url('commercial/setup/file') }}"><i class="las la-folder-plus"></i>File</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'garment_hs_code') active @endif"><a href="{{ url('commercial/setup/garment_hs_code') }}"><i class="las la-folder-plus"></i>Garment H.S. Code</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'vessel') active @endif"><a href="{{ url('commercial/setup/vessel') }}"><i class="las la-folder-plus"></i>Vessel</a></li>
-                <li class="@if($segment2 == 'setup' && $segment3 == 'vessel') active @endif"><a href="{{ url('commercial/setup/shipping_company') }}"><i class="las la-folder-plus"></i>Shipping Company</a></li>
+                <li class="@if($segment2 == 'setup' && $segment3 == 'shipping_company') active @endif"><a href="{{ url('commercial/setup/shipping_company') }}"><i class="las la-folder-plus"></i>Shipping Company</a></li>
+                <li class="@if($segment2 == 'setup' && $segment3 == 'lc_charge') active @endif"><a href="{{ url('commercial/setup/lc_charge') }}"><i class="las la-folder-plus"></i>LC Charge</a></li>
                 <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a></li>
             </ul>
         </li>

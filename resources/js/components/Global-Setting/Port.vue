@@ -263,7 +263,6 @@
                                              <small v-if="errors.country" class="text-danger">{{ errors.country[0] }}</small>
                                             </div>
                                                 </div>  
-                                                
                                                  <div class="col-6">
 
                                     <div class="form-group has-float-label has-required"
@@ -323,7 +322,6 @@ export default {
             modalType:'Add',
             modalTitle:'',
             message:'',
-            units:'',
             fields: {
                 cnt_id: "",
                 port_name:"",
@@ -389,6 +387,7 @@ export default {
     created() {
         this.tableData = this.attributes.port;
         this.countryList = this.attributes.country;
+        
     },
     computed: {
         filteredData() {
@@ -447,7 +446,7 @@ export default {
                     address:[],
                 };
             this.fieldsEdit.id = data.id;
-            this.fieldsEdit.cnt_id = data.country.cnt_id;
+            this.fieldsEdit.cnt_id = data.cnt_id;
             this.fieldsEdit.port_name = data.port_name;
             this.fieldsEdit.address = data.address;
             this.fieldsEdit.index = k;

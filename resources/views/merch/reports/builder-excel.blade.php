@@ -6,7 +6,13 @@
 
                     <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
                         @php
-                            $totalCol = count($input['columns']) + 1;
+                            if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                            {
+                                $totalCol = (count($input['columns']) + count($wash_columns)) - 1;
+                            }else{
+                                $totalCol = count($input['columns']) + 1;
+                            }
+                            
                         @endphp
                         <tr>
                             <td colspan="{{ $totalCol }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ ucwords(str_replace('_',' ',$input['report_type'])).' Report' }} </h4> </td>
@@ -33,12 +39,17 @@
                             <tr>
                                 @if($input['report_type'] == 'order_details')
                                 <td class="text-left" colspan="2"><b>Total Order: {{ $total_order }}</b></td>
+                                <td></td>
                                 @endif
                                 @if($input['report_type'] == 'shipment_schedule')
                                 <td class="text-left" colspan="2"><b>Total PO Qty: {{ $total_po_qty }}</b></td>
+                                <td></td>
                                 @endif
+                                
                                 <td class="text-left" colspan="2"><b>Total CM: {{ $total_cm > 0 ? number_format($total_cm,4,'.','') : '0' }}</b></td>
+                                <td></td>
                                 <td class="text-left" colspan="2"><b>Total Wash: {{ $total_wash > 0 ? number_format($total_wash,4,'.','') : '0' }}</b></td>
+                                <td></td>
                                 <td class="text-left" colspan="2"><b>Total Fob: {{ $total_fob > 0 ? number_format($total_fob,4,'.','') : '0' }}</b></td>
                             </tr>
                         @endif
@@ -51,24 +62,59 @@
                         <tr>
                             <th style="border:1px solid #ccc !important;">SL</th>
                             @foreach($input['columns'] as $col)
+                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                                @if($col['name'] != 'wash_type')
                                 <th style="border:1px solid #ccc !important;">{{ ucwords(str_replace('_',' ',$col['name'])) }}</th>
+                                @endif
+                                @endif
                             @endforeach
+                            @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                                @foreach ($wash_columns as $value)
+                                <th style="border:1px solid #ccc !important;">{{ ucwords(str_replace('_',' ',$value)) }}</th>
+                                @endforeach
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
                     @php $i = 0; @endphp
                     @if(count($data) > 0)
                         @foreach($data as $d)
+                            <?php //dd($d); ?>
                             <tr>
                                 <td style="border:1px solid #ccc !important;"> {{ ++$i }} </td>
-                                @foreach($input['columns'] as $col)
-                                <td style="border:1px solid #ccc !important;">
-                                    @php
-                                        $cols = $col['name'];
-                                    @endphp
-                                    {{ $d->$cols }}
-                                </td>
-                                @endforeach
+                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                                    @foreach($input['columns'] as $col)
+                                        @if($col['name'] != 'wash_type')
+                                        <td style="border:1px solid #ccc !important;">
+                                            @php
+                                                $cols = $col['name'];
+                                            @endphp
+                                            {{ $d->$cols }}
+                                        </td>
+                                        @endif
+                                    @endforeach    
+                                
+                                    @foreach ($wash_columns as $value)
+                                        <td style="border:1px solid #ccc !important;">
+                                        @if(isset($d->wash_type_data[$value]))
+                                            <ol>
+                                                @foreach ($d->wash_type_data[$value] as $item)
+                                                    <li>{{ $item }}</li>
+                                                @endforeach
+                                            </ol> 
+                                        @endif
+                                        </td>
+                                    @endforeach
+                                @else   
+                                    @foreach($input['columns'] as $col)
+                                    <td style="border:1px solid #ccc !important;">
+                                        @php
+                                            $cols = $col['name'];
+                                        @endphp
+                                        {{ $d->$cols }}
+                                    </td>
+                                    @endforeach
+                                @endif
                             </tr>
                         @endforeach
                     @endif

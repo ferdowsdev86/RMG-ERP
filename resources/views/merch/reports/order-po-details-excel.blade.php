@@ -1,101 +1,122 @@
-
 <table class="table table-bordered table-responsive" border="1">
 
     <tr>
-        <th colspan="18" class="border-0"></th>
-        <th colspan="2" class="border-0">
-            <h5><span style="font-weight:600"> Total Order :</span>{{ $total_order ?? '' }}
-            </h5>
-        </th>
+        <th style="font-weight: bold; font-size:13px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="23"> Order Po Details</th>
+        
     </tr>
     <tr>
-        <th>Unit </th>
-        <th>Order No </th>
-        <th>File No </th>
-        <th>Month</th>
-        <th>Year</th>
-        <th>Buyer</th>
-        <th>Brand</th>
-        <th>Style</th>
-        <th>Season</th>
-        <th>Order Quantity</th>
-        <th>Ex-Factory Date</th>
-        <th>Pcd Date</th>
-        <th>CM</th>
-        <th>Wash CM</th>
-        <th>Total FOB</th>
-        <th>Po Number</th>
-        <th>Po Color</th>
-        <th>Po Ex-Factory Date</th>
-        <th>Po Quantity</th>
-        <th>Total Po</th>
+        
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total Order: {{ $total_order ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total PO:{{ $total_po ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total CM:{{ $total_cm ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total Wash:{{ $total_wash ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total FOB:{{ $total_fob ?? '' }}</th>
+        
+    </tr>
+    <tr>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Unit </th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order No </th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">File No </th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Month</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Year</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Buyer</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Brand</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Style</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Season</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order Quantity</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Ex-Factory Date</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Pcd Date</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">CM</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Wash CM</th>
+        @if (count($wash_columns) > 0)
+        @foreach ($wash_columns as $value)
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">{{ ucwords(str_replace('_',' ',$value)) }}</th>
+        @endforeach
+        @endif
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total FOB</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Number</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Color</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Ex-Factory Date</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Quantity</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total Po</th>
     </tr>
 
 
     <tbody>
 
         @foreach ($data as $item)
-            @php
+        @php
 
-                $rowNumber = count($item->poList) == 0 ? 1 : count($item->poList);
+        $rowNumber = count($item->poList) == 0 ? 1 : count($item->poList);
 
-            @endphp
+        @endphp
 
-            <tr>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->unit ?? ''}}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->order_no ?? ''}}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->file_no ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->month ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->year ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->buyer ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->brand ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->style ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->season ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->order_qty ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->ex_factory_date ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->pcd_date ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->cm ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->wash_cm ?? '' }}</td>
-                <td rowspan="{{ $rowNumber }}"> {{ $item->total_fob ?? '' }}</td>
-
-                @if (count($item->poList) == 0)
-                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
-                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
-                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
-                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
-                <td rowspan="{{ $rowNumber }}">{{'-'}}</td>
-                @elseif (count($item->poList) == 1)
-                    @foreach ($item->poList as $po)
-                        <td rowspan="{{ $rowNumber }}">{{ $po->po_no ?? 0 }}</td>
-                        <td rowspan="{{ $rowNumber }}">{{ $po->clr_name ?? 0 }}</td>
-                        <td rowspan="{{ $rowNumber }}">{{ $po->po_ex_fty ?? 0 }}</td>
-                        <td rowspan="{{ $rowNumber }}">{{ $po->po_qty ?? 0 }}</td>
-                        <td rowspan="{{ $rowNumber }}"> {{ $item->total_po }}</td>
+        <tr>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->unit ?? ''}}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->order_no ?? ''}}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->file_no ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->month ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->year ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->buyer ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->brand ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->style ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->season ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->order_qty ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->ex_factory_date ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->pcd_date ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->cm ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->wash_cm ?? '' }}</td>
+            @foreach ($wash_columns as $value)
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">
+                @if(isset($item->wash_type_data[$value]))
+                <ol>
+                    @foreach ($item->wash_type_data[$value] as $wash)
+                    <li>{{ $wash }}</li>
                     @endforeach
-                @else
-                    <?php $flag = false; ?>
-                    @foreach ($item->poList as $key => $po)
-                        @if (!$flag)
-                            <td>{{ $po->po_no ?? 0 }}</td>
-                            <td>{{ $po->clr_name ?? 0 }}</td>
-                            <td>{{ $po->po_ex_fty ?? 0 }}</td>
-                            <td>{{ $po->po_qty ?? 0 }}</td>
-                            @if ($loop->first)
-                                <td rowspan="{{ $rowNumber }}"> {{ $item->total_po }}
-                                </td>
-                            @endif
-            </tr>
-        @else
-            <tr>
-                <td>{{ $po->po_no ?? 0 }}</td>
-                <td>{{ $po->clr_name ?? 0 }}</td>
-                <td>{{ $po->po_ex_fty ?? 0 }}</td>
-                <td>{{ $po->po_qty ?? 0 }}</td>
-                @if ($loop->first)
-                    <td rowspan="{{ $rowNumber }}"> {{ $item->total_po }}
-                    </td>
+                </ol>
                 @endif
-            </tr>
+            </td>
+            @endforeach
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->total_fob ?? '' }}</td>
+
+            @if (count($item->poList) == 0)
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
+            @elseif (count($item->poList) == 1)
+            @foreach ($item->poList as $po)
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->po_no ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->clr_name ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->po_ex_fty ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->po_qty ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->total_po }}</td>
+            @endforeach
+            @else
+            <?php $flag = false; ?>
+            @foreach ($item->poList as $key => $po)
+            @if (!$flag)
+            <td style="font-size:11px;border:1px solid black;">{{ $po->po_no ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->clr_name ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->po_ex_fty ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->po_qty ?? 0 }}</td>
+            @if ($loop->first)
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->total_po }}
+            </td>
+            @endif
+        </tr>
+        @else
+        <tr>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->po_no ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->clr_name ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->po_ex_fty ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->po_qty ?? 0 }}</td>
+            @if ($loop->first)
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->total_po }}
+            </td>
+            @endif
+        </tr>
         @endif
 
 

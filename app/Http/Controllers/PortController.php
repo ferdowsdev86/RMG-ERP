@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Commercial\Port;
+use App\Models\Merch\Port;
 use App\Models\Commercial\Country;
 use App\Http\Controllers\Controller;
 use Validator,DB;
@@ -57,7 +57,7 @@ class PortController extends Controller
             return $data;
         }
         else{
-            if(DB::table('cm_port')->where([['port_name',$request->port_name],['cnt_id',$request->cnt_id]])->exists())
+            if(DB::table('mr_port')->where([['port_name',$request->port_name],['cnt_id',$request->cnt_id]])->exists())
             {
                 $data["message"] = "This recoad already used!";
                 return $data;
@@ -129,7 +129,7 @@ class PortController extends Controller
             }
             return $data;
         }else{
-            if(DB::table('cm_port')->where([['port_name',$request->port_name],['id','<>',$request->id]])->exists())
+            if(DB::table('mr_port')->where([['port_name',$request->port_name],['id','<>',$request->id]])->exists())
             {
                 $data["message"] = "The Port Name is already used!";
                 return $data;

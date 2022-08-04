@@ -2,35 +2,24 @@
 $user = auth()->user();
 $segment1 = request()->segment(1);
 $segment2 = request()->segment(2);
-$segment3 = request()->segment(3);
-$segment4 = request()->segment(4);
 @endphp
 
 <nav class="iq-sidebar-menu">
     <ul id="iq-sidebar-toggle" class="iq-menu">
-
         <li>
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
-
-        @if(auth()->user()->canany(['Document Management Dashboard']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == ''?'active':'' }}">
-            <a href="{{ url('/bank_account') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Global Setting
-                </span></a>
-        </li>
-        @endif
-
-       
-
-
-
-       
-
-
-
-
-
-
-
+    
+        <li class="menu-level @if($segment1 == 'bank_account' || $segment1 == 'port') active @endif">
+            <a href="#global_setting" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="fa fa-globe" aria-hidden="true"></i>
+               <span>Global Setting</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="global_setting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li class="@if($segment1 == 'bank_account') active @endif"><a href="{{ url('bank_account') }}"><i class="las la-folder-plus"></i>Bank Account</a></li>
+                <li class="@if($segment1 == 'port') active @endif"><a href="{{ url('port') }}"><i class="las la-folder-plus"></i>Port</a></li>
+               </ul>
+        </li>      
     </ul>
 </nav>
+
+
+

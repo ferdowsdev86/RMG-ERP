@@ -44,4 +44,15 @@ class ExportEntryController extends Controller
         // ->join('mr_buyer','sc.mr_buyer_b_id','=','b.b_id')
         // ->join()
     }
+
+    public function hs_code_list(string $search_text)
+    {
+        $files = DB::table('garment_hs_code')
+        ->where('hs_code',"LIKE","%{$search_text}%")
+        ->where('status',1)
+        ->select('id','hs_code')
+        ->orderBy('id')
+        ->get();
+        return response()->json($files);
+    }
 }

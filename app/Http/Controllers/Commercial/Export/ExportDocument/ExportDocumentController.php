@@ -91,7 +91,6 @@ class ExportDocumentController extends Controller
         $data['type'] = 'error';
         try {
 
-
             DB::table('mbmcomm.export_master')
               ->where('id', $id)
               ->update([
@@ -115,8 +114,65 @@ class ExportDocumentController extends Controller
                 'import_from_epz' => $request->import_from_epz,
                 'updated_by' => auth()->user()->id
             ]);
-            $data['value'] = DB::table('mbmcomm.export_master')->where('id',$id)->first();
+            $updated_data = DB::table('mbmcomm.export_master')->where('id',$id)->first();
+            if(
+                empty($updated_data->cus_noting) && 
+                empty($updated_data->assessment_date) && 
+                empty($updated_data->examine_date) && 
+                empty($updated_data->exp_release_date) && 
+                empty($updated_data->ex_factory_date) && 
+                empty($updated_data->feeder_mode) && 
+                empty($updated_data->shipping_bill_no) && 
+                empty($updated_data->shipping_bill_date) && 
+                empty($updated_data->shipping_discount) && 
+                empty($updated_data->passbook_vol_no) && 
+                empty($updated_data->passbook_page_no) && 
+                empty($updated_data->feeder_amount) && 
+                empty($updated_data->lc_receive_date) && 
+                empty($updated_data->bl_no) && 
+                empty($updated_data->bl_date) && 
+                empty($updated_data->bl_release_date) && 
+                empty($updated_data->bl_surrender_date)
+                ){
+                    DB::table('mbmcomm.export_master')
+                    ->where('id', $id)
+                    ->update([
+                        'doc_info_status' => 0 // incomplete
+                    ]);
+            }else if(
+                !empty($updated_data->cus_noting) && 
+                !empty($updated_data->assessment_date) && 
+                !empty($updated_data->examine_date) && 
+                !empty($updated_data->exp_release_date) && 
+                !empty($updated_data->ex_factory_date) && 
+                !empty($updated_data->feeder_mode) && 
+                !empty($updated_data->shipping_bill_no) && 
+                !empty($updated_data->shipping_bill_date) && 
+                !empty($updated_data->shipping_discount) && 
+                !empty($updated_data->passbook_vol_no) && 
+                !empty($updated_data->passbook_page_no) && 
+                !empty($updated_data->feeder_amount) && 
+                !empty($updated_data->lc_receive_date) && 
+                !empty($updated_data->bl_no) && 
+                !empty($updated_data->bl_date) && 
+                !empty($updated_data->bl_release_date) && 
+                !empty($updated_data->bl_surrender_date) 
+                ){
+                    
+                    DB::table('mbmcomm.export_master')
+                    ->where('id', $id)
+                    ->update([
+                        'doc_info_status' => 2 // complete
+                    ]);
+            }else{
+                DB::table('mbmcomm.export_master')
+                    ->where('id', $id)
+                    ->update([
+                        'doc_info_status' => 1 //partial complete
+                    ]);
+            }
             $this->logFileWrite("Export Document Updated", $id);
+            $data['value'] = $updated_data;
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';
             return response($data);

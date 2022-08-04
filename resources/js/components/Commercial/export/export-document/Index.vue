@@ -41,7 +41,13 @@
                                                 ><i
                                                     class="ace-icon fa fa-pencil bigger-120"
                                                 ></i
-                                            ></a>                                            
+                                            ></a>
+                                            <a
+                                                @click="billOfDraftReport(item, tableData.indexOf(item))"
+                                                type="button"
+                                                class="btn btn-xs btn-success text-white article-update"
+                                                data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Of Draft"
+                                                ><i class="fa fa-file-text"></i></a>                                            
                                         </template>
                                 </v-data-table>
                             </div>
@@ -55,16 +61,19 @@
             </div>
         </div>
 
-<FormModal v-if="FormModal" :item="formData" :index="editIndex" @hideModal="FormModal = false"  @getData="setData"/>
+<FormModal v-if="FormModal" :item="formData" @hideModal="FormModal = false"  @getData="setData"/>
+<BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
     </div><!-- /.page-content -->
 </template>
 
 <script>
 import FormModal from './FormModal';
+import BillOfDraftModal from './BIllOfDraftModal';
 export default {
     name: "CustomInfo",
     components: {
-        FormModal
+        FormModal,
+        BillOfDraftModal
     },
     data() {
         return {
@@ -76,8 +85,10 @@ export default {
             },
             tableClass:false,
             FormModal:false,
+            BillOfDraftModal:false,
             tableData:[],
             formData:[],
+            billOfDraftData:[],
             editIndex:"",
             search: "",
             headers: [
@@ -225,6 +236,15 @@ export default {
                 this.FormModal = true;
                 this.editIndex = k;
                 this.formData = data;  
+            } catch (e){
+                console.log(e)
+            }
+        },
+        billOfDraftReport(data, k)
+        {
+            try{
+                this.BillOfDraftModal = true;
+                this.billOfDraftData = data;  
             } catch (e){
                 console.log(e)
             }

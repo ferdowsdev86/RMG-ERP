@@ -62,6 +62,8 @@ Route::group(['middleware' => 'auth'], function(){
 
 	//global setting
 	Route::resource('bank_account','BankController');
+	Route::resource('port','PortController');
+	
 	
 
 });

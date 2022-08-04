@@ -18,7 +18,7 @@
                     <a href="#">Global Setting</a>
                 </li> 
                 <li>
-                    <a href="#">Bank Account Type</a>
+                    <a href="#">Bank</a>
                 </li>
                
             </ul>

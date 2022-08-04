@@ -51,12 +51,12 @@
          </li>
          @endif
 
-         <li class="menu-level @if($segment2 == 'setup') active @endif">
-            <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="fa fa-usd" ></i>
+         <li class="menu-level @if($segment1 == 'global_setting') active @endif">
+            <a href="#global_setting" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="fa fa-globe" aria-hidden="true"></i>
                <span>Global Setting</span><i class="las la-angle-right iq-arrow-right"></i></a>
-            <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li class="@if($segment2 == 'setup' && $segment3 == 'bank_account_type') active @endif"><a href="{{ url('bank_account') }}"><i class="las la-folder-plus"></i>Bank Account</a></li>
-                <li class="@if($segment2 == 'setup' && $segment3 == 'port') active @endif"><a href="{{ url('port') }}"><i class="las la-folder-plus"></i>Port</a></li>
+            <ul id="global_setting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li class="@if($segment1 == 'global_setting' && $segment2 == 'bank_account_type') active @endif"><a href="{{ url('bank_account') }}"><i class="las la-folder-plus"></i>Bank Account</a></li>
+                <li class="@if($segment1 == 'global_setting' && $segment2 == 'port') active @endif"><a href="{{ url('port') }}"><i class="las la-folder-plus"></i>Port</a></li>
                </ul>
         </li>
 

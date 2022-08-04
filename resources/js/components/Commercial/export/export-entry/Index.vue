@@ -87,7 +87,8 @@
                                                     <div class="row py-3">
                                                         <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no" :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ... ...">
+                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
+                                                                 :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ... ...">
                                                                 <template slot="no-options">
                                                                 Type to search File No. ...
                                                                 </template>
@@ -262,13 +263,6 @@
                                                                 <tr>
                                                                     <th class="text-center">PC</th>
                                                                     <th class="text-center">N. Order</th>
-                                                                    <!-- <th class="text-center">ISD</th>
-                                                                    <th class="text-center">CBM</th>
-                                                                    <th class="text-center">Gross WT</th>
-                                                                    <th class="text-center">Gross WT</th>
-                                                                    <th class="text-center">Net WT</th>
-                                                                    <th class="text-center">N. N. WT</th>
-                                                                    <th class="text-center">FFC Code</th> -->
                                                                     <th class="text-center">Fob Date</th>
                                                                     <th class="text-center">UPX $</th>
                                                                     <th class="text-center">Order Qty</th>
@@ -276,14 +270,6 @@
                                                                     <th class="text-center">Invoice Qty</th>
                                                                     <th class="text-center">Cartons</th>
                                                                     <th class="text-center">Value $</th>
-                                                                    <!-- <th class="text-center">LVI Cont.</th> -->
-                                                                    <!-- <th class="text-center">Type</th> -->
-                                                                    <th class="text-center"></th>
-                                                                    <!-- <th class="text-center"></th>
-                                                                    <th class="text-center">Invoice Date</th>
-                                                                    <th class="text-center">Clrcd</th>
-                                                                    <th class="text-center">Fabric Code</th>
-                                                                    <th class="text-center">Production Unit</th> -->
                                                                     <th class="text-center">Action</th>
                                                                 </tr>
                                                             </thead>
@@ -300,8 +286,6 @@
                                                                     <td class="text-right">{{ po_list.invoice_qty }}</td>
                                                                     <td class="text-right">{{ po_list.cartons }}</td>
                                                                     <td class="text-right">{{ po_list.value }}</td>
-                                                                    <!-- <td>{{ po_list.lvi_cont }}</td> -->
-                                                                    <td class="text-center"></td>
                                                                     <td class="text-center">
                                                                         <button type="button" class="btn btn-xs btn-primary text-white mr-2"
                                                                             data-toggle="tooltip" data-placement="top" title="Edit"
@@ -381,6 +365,12 @@
                                     </div> 
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
+                                            <input type="text" id="cbm" class="form-control" v-model="editRowData.qty_dzn" autocomplete="off" />
+                                            <label for="cbm">Qty Dozen</label>
+                                        </div>
+                                    </div> 
+                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
                                             <input type="text" id="gross_weight" class="form-control" v-model="editRowData.gross_weight" autocomplete="off" />
                                             <label for="gross_weight">Gross Weight</label>
                                         </div>
@@ -450,10 +440,17 @@
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="lvi_cont" class="form-control" v-model="editRowData.lvi_cont" autocomplete="off" readonly />
-                                            <label for="lvi_cont">LVI Cont</label>
+                                            <input type="text" id="gs_upx" class="form-control" v-model="editRowData.gs_upx" autocomplete="off" />
+                                            <label for="gs_upx">GS UPX $</label>
                                         </div>
                                     </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="gs_value" class="form-control" v-model="editRowData.gs_value" autocomplete="off" />
+                                            <label for="gs_value">GS Value $</label>
+                                        </div>
+                                    </div> 
+                                   
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-required has-float-label">
                                             <v-select v-model="fields.type" id="type" :options="type" placeholder="Select Type">
@@ -464,14 +461,48 @@
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="clrcd" class="form-control" v-model="editRowData.clrcd" autocomplete="off" />
-                                            <label for="clrcd">Clrcd</label>
+                                            <input type="text" id="color_code" class="form-control" v-model="editRowData.color_code" autocomplete="off" readonly />
+                                            <label for="color_code">Color Code</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="size" class="form-control" v-model="editRowData.size" autocomplete="off" readonly />
+                                            <label for="size">Size</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="fields.hs_code_id" :filterable="false" @search="onSearchHSCode" id="hs_code_id" :options="hs_codes" label="hs_code" :reduce="hs_code => hs_code.id" placeholder="Type to search HS Code ...">
+                                                <template slot="no-options">
+                                                Type to search HS Code ...
+                                                </template>
+                                            </v-select>
+                                            <label for="hs_code_id">HS Code</label>
                                         </div>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="fabric_code" class="form-control" v-model="editRowData.fabric_code" autocomplete="off" />
                                             <label for="fabric_code">Fabric Code</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="mon" class="form-control" v-model="editRowData.mon" autocomplete="off" />
+                                            <label for="mon">Mon</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="cat_no" class="form-control" v-model="editRowData.cat_no" autocomplete="off" />
+                                            <label for="cat_no">Cat No.</label>
+                                        </div>
+                                    </div> 
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="ware_id" class="form-control" v-model="editRowData.ware_id" autocomplete="off" />
+                                            <label for="ware_id">Ware ID</label>
                                         </div>
                                     </div> 
                                      <div class="col-md-3 col-sm-4 pt-0 pb-3">
@@ -523,6 +554,7 @@ export default {
             files:[],
             banks:[],
             units:[],
+            hs_codes:[],
             mode:['SEA','AIR'],
             type:['PQ','FQ','NQ'],
             incoterms:['FOB','FCA','CPT','DAP','CFR','CIF'],
@@ -707,6 +739,22 @@ export default {
                 axios.get(`/commercial/export/export-entry/file_list/${search}`)
                 .then(response => {
                     this.files = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        onSearchHSCode(search, loading){
+            if(search.length) {
+                loading(true);
+                axios.get(`/commercial/export/export-entry/hs-code-list/${search}`)
+                .then(response => {
+                    this.hs_codes = response.data;
                 })
                 .catch(error => {
                     console.log(error)

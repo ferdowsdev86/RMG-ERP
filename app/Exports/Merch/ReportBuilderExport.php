@@ -32,6 +32,26 @@ class ReportBuilderExport implements FromView, WithHeadingRow
             }
             
         }else{
+            $wash_columns = [];
+            if($fields['input']['report_type'] =="style_details" || $fields['input']['report_type'] =="order_details" || $fields['input']['report_type'] =="shipment_schedule")
+           {
+                $wash_types = collect($fields['data'])->pluck('wash_type')->filter()->unique()->values()->all();
+                if(count($wash_types) > 0)
+                {
+                    foreach($wash_types as $item)
+                    {
+                        $items = explode(',', $item);
+                        foreach($items as $value) 
+                        {
+                                $wash_columns[] = trim($value);
+                        }
+                    }
+                }
+                $fields['wash_columns'] = collect($wash_columns)->unique()->values()->all();
+           }else{
+                $fields['wash_columns'] =  $wash_columns;
+           }
+
             return view('merch.reports.builder-excel',$fields);
         }
     }

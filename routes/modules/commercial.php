@@ -129,7 +129,8 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::group(['prefix' => 'export-entry'], function(){
 			Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
 			Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
-			Route::get('hs-code-list/{search_text}', 'ExportEntry\ExportEntryController@hs_code_list');
+			Route::get('notify-party-list/{country_id}/{buyer_id}', 'ExportEntry\ExportEntryController@notify_party_list');
+			Route::post('store', 'ExportEntry\ExportEntryController@store');
 
 
 		});

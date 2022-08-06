@@ -46,8 +46,8 @@ $segment4 = request()->segment(4);
                 @endif
 
                 @if(auth()->user()->canany(['Manage Document Item']) || $user->hasRole('Super Admin'))
-                <li class="@if($segment1 == 'complianceItem') active @endif"><a
-                        href="{{ url('complianceItem') }}"><i class="las la-folder-plus"></i>Item</a></li>
+                <li class="@if($segment1 == 'compliance-item') active @endif"><a
+                        href="{{ url('compliance-item') }}"><i class="las la-folder-plus"></i>Item</a></li>
                 @endif
 
                 @if(auth()->user()->canany(['Manage Document Entry']) || $user->hasRole('Super Admin'))

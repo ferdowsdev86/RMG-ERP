@@ -2,6 +2,7 @@
 Route::resource('compliance-category', 'Compliance\CategoryController');
 Route::resource('compliance-subCategory', 'Compliance\SubCategoryController');
 Route::resource('compliance-item', 'Compliance\ItemController');
+Route::get('compliance-item-list', 'Compliance\ItemController@item_list');
 Route::resource('compliance-master', 'Compliance\MasterController');
 Route::resource('compliance-report', 'Compliance\ReportController');
 Route::get('compliance/master/master_file_download/{id}', 'Compliance\MasterController@download');
@@ -9,7 +10,6 @@ Route::get('compliance/master/master_file_download/{id}', 'Compliance\MasterCont
 Route::get('document-management', 'Compliance\ComplianceController@compliance');
 Route::get('complianceCategory', 'Compliance\CategoryController@complianceCategory');
 Route::get('complianceSubCategory', 'Compliance\SubCategoryController@complianceSubCategory');
-Route::get('complianceItem', 'Compliance\ItemController@complianceItem');
 Route::get('complianceMaster', 'Compliance\MasterController@complianceMaster');
 Route::get('compliance/master-document-data', 'Compliance\MasterController@complianceMasterDocumentData');
 Route::get('complianceMaster/excel-report', 'Compliance\MasterController@complianceMasterExcelReport');

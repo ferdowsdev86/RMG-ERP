@@ -3,6 +3,7 @@
 namespace App\Models\Commercial;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Commercial\ExportChildPOInfo;
 
 class ExpportMaster extends Model
 {
@@ -12,6 +13,9 @@ class ExpportMaster extends Model
 
    protected $guarded = [];
 
-
+   public function export_po()
+   {
+      return $this->hasMany(ExportChildPOInfo::class,'export_master_id','id');
+   }
 
 }

@@ -78,14 +78,34 @@
                     <div class="modal-body" style="padding-top: 0;">
                         <form id="sampleModal">
                             <div class="modal-body" style="padding: 10px 0 0 0;">
-                                <div class="container-fluid pt-3">
-                                    <div class="row">
+                                <div class="container-fluid pt-3" style="position:relative;">
+                                    <div class="row" v-if="loader">
+                                        <div class="col">
+                                        <div class="panel">
+                                            <div class="panel-body pt-5">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
+                                                </div>
+                                            </div>
+                                            </div>
+                                        </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" v-else>
                                         <div class="col-md-9">
                                             <div class="card" style="z-index: 9 !important;">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">ELC Information</h5>
                                                     <div class="row py-3">
-                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3">
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3" v-if="modalType === 'Add'">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
                                                                  :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ... ...">
@@ -94,6 +114,14 @@
                                                                 </template>
                                                                 </v-select>
                                                                 <label for="file_no" >File No.</label>
+                                                                <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 pt-0 pb-3" v-else>
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="hidden" id="file_id" class="form-control" v-model="fields.file_id" autocomplete="off" readonly />
+                                                                <input type="text" id="file_no" class="form-control" v-model="fields.file_no" autocomplete="off" readonly />
+                                                                <label for="file_no">Invoice No.</label>
                                                                 <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
                                                             </div>
                                                         </div> 
@@ -170,7 +198,7 @@
 
                                                         <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="elc_no" class="form-control" @click="lcDataModal = true" v-model="fields.elc_no" autocomplete="off" readonly />
+                                                                <input type="text" id="elc_no" class="form-control" @click="lcDataModal = (modalType === 'Add' ? true : false)" v-model="fields.elc_no" autocomplete="off" readonly />
                                                                 <label for="elc_no">ELC No.</label>
                                                                 <small v-if="errors.elc_no" class="text-danger">{{ errors.elc_no[0] }}</small>
                                                             </div>
@@ -284,20 +312,24 @@
                                                                     <td class="text-center">{{ po_list.fob_date }}</td>
                                                                     <td class="text-right">
                                                                         <input type="text" @keyup="calculateValue(i,1)" class="form-control wd100 text-right" v-model="po_list.upx">
+                                                                        <small v-if="errors[`po_list.${i}.upx`]" class="text-danger">{{ errors[`po_list.${i}.upx`][0] }}</small>
                                                                     </td>
                                                                     <td class="text-center">{{ po_list.upx ? po_list.upx_uom : '' }}</td>
                                                                     <td class="text-right">
                                                                         <input type="text" class="form-control wd100 text-right" v-model="po_list.po_qty">
+                                                                        <small v-if="errors[`po_list.${i}.po_qty`]" class="text-danger">{{ errors[`po_list.${i}.po_qty`][0] }}</small>
                                                                     </td>
                                                                     <td class="text-center">{{ po_list.po_qty ? po_list.order_uom : '' }}</td>
                                                                     <td class="text-right">
                                                                         <input type="text" class="form-control wd100 text-right" v-model="po_list.total_export_qty">
                                                                     </td><td class="text-right">
                                                                         <input type="text" @keyup="calculateValue(i,1)" class="form-control wd100 text-right" v-model="po_list.invoice_qty">
+                                                                        <small v-if="errors[`po_list.${i}.invoice_qty`]" class="text-danger">{{ errors[`po_list.${i}.invoice_qty`][0] }}</small>
                                                                     </td><td class="text-right">
                                                                         <input type="text" class="form-control wd100 text-right" v-model="po_list.cartons">
                                                                     </td><td class="text-right">
                                                                         <input type="text" class="form-control wd100 text-right" v-model="po_list.value" readonly>
+                                                                        <small v-if="errors[`po_list.${i}.value`]" class="text-danger">{{ errors[`po_list.${i}.value`][0] }}</small>
                                                                     </td>
                                                                     <td class="text-center">
                                                                         <button v-if="po_list.po_id" type="button" class="btn btn-xs btn-primary text-white mr-2"
@@ -322,7 +354,7 @@
                                                                     <td><input type="text" class="form-control wd100 text-right" v-model="fields.total_export_qty" readonly></td>
                                                                     <td><input type="text" class="form-control wd100 text-right" v-model="fields.total_invoice_qty" readonly></td>
                                                                     <td></td>
-                                                                    <td><input type="text" class="form-control wd100 text-right" v-model="fields.total_value" readonly></td>
+                                                                    <td><input type="text" class="form-control wd100 text-right" v-model="fields.total_invoice_value" readonly></td>
                                                                     <td></td>
                                                                 </tr>
                                                             </tbody>
@@ -351,6 +383,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Add PO No. {{ editRowData.po_no }} Information</h4>
+                        
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
@@ -469,7 +502,7 @@
                                     </div> 
                                    
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group has-float-label">
                                             <v-select v-model="editRowData.type" id="type" :options="type" placeholder="Select Type">
 
                                             </v-select>
@@ -489,7 +522,7 @@
                                             <label for="size">Size</label>
                                         </div>
                                     </div> 
-                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                    <div class="col-md-6 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="editRowData.hs_code_id" id="hs_code_id" :options="hs_codes" label="hs_code" :reduce="hs_code => hs_code.id" placeholder="Type to search HS Code ...">
                                                 
@@ -522,7 +555,7 @@
                                         </div>
                                     </div> 
                                      <div class="col-md-3 col-sm-4 pt-0 pb-3">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group has-float-label">
                                             <v-select v-model="editRowData.unit_id" id="unit_id" :options="units"  label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id" placeholder="Select Unit">
 
                                             </v-select>
@@ -563,7 +596,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-show="!lc_list.length"><td colspan="4">No Records Found</td></tr>
+                                        <tr v-show="!lc_list.length"><td colspan="6" class="text-center text-danger">No Records Found</td></tr>
                                         <tr v-show="lc_list.length" v-for="(lc,i) in lc_list" :key="i">
                                             <td class="text-center">{{ i + 1 }}</td>
                                             <td class="text-left">{{ lc.elc_no }}</td>
@@ -571,7 +604,7 @@
                                             <td class="text-center">{{ lc.buyer_name }}</td>
                                             <td class="text-center">{{ lc.bank_name }}</td>
                                             <td class="text-center">
-                                                <input type="checkbox" name="elc_no" @click="showPOList(lc)" :id="`elc_no_${lc.elc_id}`" >
+                                                <input type="radio" name="elc_no" v-model="checkedLC" :value="lc.elc_id" @click="showPOList(lc)" :id="`elc_no_${lc.elc_id}`" >
                                             </td>
                                         </tr>
                                     </tbody>
@@ -592,6 +625,15 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">ELC {{ fields.elc_no }} PO List</h4>
+                        <div class="icon-input">
+                            <input
+                            class="form-control float-right"
+                            style="width: 250px"
+                            type="text"
+                            v-model="searchValue" placeholder="Search..."
+                            />
+                            <i class="fa fa-search"></i>
+                        </div>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px;">
@@ -600,20 +642,20 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center" width="25px">SL</th>
-                                            <th>PO No.</th>
-                                            <th>Order No.</th>
-                                            <th>Fob Date</th>
-                                            <th>UPX $</th>
-                                            <th></th>
-                                            <th>Order Qty</th>
-                                            <th></th>
-                                            <th>Total Export Qty</th>
-                                            <th></th>
+                                            <th class="text-center">PO No.</th>
+                                            <th class="text-center">Order No.</th>
+                                            <th class="text-center">Fob Date</th>
+                                            <th class="text-center">UPX $</th>
+                                            <th class="text-center"></th>
+                                            <th class="text-center">Order Qty</th>
+                                            <th class="text-center"></th>
+                                            <th class="text-center">Total Export Qty</th>
+                                            <th>Check</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-show="!po_list.length"><td colspan="10">No Records Found</td></tr>
-                                        <tr v-show="po_list.length" v-for="(po,i) in po_list" :key="i">
+                                        <tr v-show="!po_list.length"><td colspan="10" class="text-center text-danger">No Records Found</td></tr>
+                                        <tr v-show="po_list.length" v-for="(po,i) in poList" :key="i">
                                             <td class="text-center">{{ i + 1 }}</td>
                                             <td class="text-left">{{ po.po_no }}</td>
                                             <td class="text-left">{{ po.order_no }}</td>
@@ -640,7 +682,7 @@
             </div>
         </div>
 
-        <!-- LC List Modal -->
+        <!-- Notify Party List Modal -->
         <div id="splTrack-modal" v-if="partyListDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
@@ -654,19 +696,19 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center" width="25px">SL</th>
-                                            <th>Notify Party</th>
-                                            <th>Address</th>
-                                            <th></th>
+                                            <th class="text-center">Notify Party</th>
+                                            <th class="text-center">Address</th>
+                                            <th>Check</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-show="!parties.length"><td colspan="4">No Records Found</td></tr>
+                                        <tr v-show="!parties.length"><td colspan="4" class="text-center text-danger">No Records Found</td></tr>
                                         <tr v-show="parties.length" v-for="(party,i) in parties" :key="i">
                                             <td class="text-center">{{ i + 1 }}</td>
                                             <td class="text-left">{{ party.name }}</td>
                                             <td class="text-center">{{ party.address }}</td>
                                             <td class="text-center">
-                                                <input type="checkbox" name="notify_party" @click="setNotifyPartyData(party)" :id="`notify_party_${party.id}`" >
+                                                <input type="radio" name="notify_party" v-model="checkedParty" :value="party.id" @click="setNotifyPartyData(party)" :id="`notify_party_${party.id}`" >
                                             </td>
                                         </tr>
                                     </tbody>
@@ -692,6 +734,7 @@ export default {
     name: "ExportEntry",
     data() {
         return {
+            loader:true,
             filterLCNumberInput: "",
             modalType:'Add',
             modalTitle:'',
@@ -703,6 +746,7 @@ export default {
             lcDataModal:false,
             poListDataModal:false,
             partyListDataModal:false,
+            searchValue:"",
             fields:{},
             files:[],
             lc_list:[],
@@ -825,7 +869,9 @@ export default {
             viewData:[],
             editData:[],
             editIndex:'',
-            editRowData:{}
+            editRowData:{},
+            checkedLC:"",
+            checkedParty:""
         };
     },
     props: ['attributes'],
@@ -858,6 +904,32 @@ export default {
 
             return this.tableData;
         },
+        poList()
+        {
+            let resultArray = this.po_list;
+            if (this.searchValue != "" && this.searchValue) {
+               resultArray = resultArray.filter((item) => {
+                return (
+                    item.po_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                    item.order_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                    item.fob_date
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        )
+                    );
+                });
+            }
+            return resultArray;
+        }
     },
 
     methods: {
@@ -870,6 +942,14 @@ export default {
 
         addItem(){
             this.files = [];
+            this.lc_list = [];
+            this.ports = [];
+            this.po_list = [];
+            this.ports = [];
+            this.checkedPO = [];
+            this.parties = [];
+            this.checkedLC="";
+            this.checkedParty="";
             this.fields = {
                 id:"",
                 file_id:"",
@@ -894,6 +974,10 @@ export default {
                 notify_party_name:"",
                 notify_party_address:"",
                 mr_port_id:"",
+                total_po_qty:"",
+                total_export_qty:"",
+                total_invoice_qty:"",
+                total_invoice_value:"",
                 po_list:[
                     {
                         id:'',po_id:'',po_no:'',order_id:'',order_no:'',isd:'',cbm:'',qty_dzn:'',gross_weight:'',net_weight:'',n_n_weight:'',qty_dzn:'',ffc_code:'',
@@ -908,6 +992,7 @@ export default {
             this.modalTitle = `Export Entry Form`;
             this.errors={};
             this.editIndex = '';
+            this.loader = false;
         },
 
 
@@ -939,7 +1024,13 @@ export default {
         getFileData()
         {
             this.lc_list = [];
+            this.ports = [];
             this.po_list = [];
+            this.ports = [];
+            this.checkedPO = [];
+            this.parties = [];
+            this.checkedLC="";
+            this.checkedParty="";
             this.fields.po_list = [];
             this.fields.invoice_no = "";
             this.fields.invoice_date = "";
@@ -958,9 +1049,14 @@ export default {
             this.fields.item = "";
             this.fields.fabric_description = "";
             this.fields.garment_description = "";
-            this.fields.notify_party_id = "";
-            this.fields.notify_party_address = "";
+            this.fields.notify_party_id="";
+            this.fields.notify_party_name="";
+            this.fields.notify_party_address="";
             this.fields.mr_port_id = "";
+            this.fields.total_po_qty = "";
+            this.fields.total_export_qty = "";
+            this.fields.total_invoice_qty = "";
+            this.fields.total_invoice_value = "";
             axios.get(`/commercial/export/export-entry/file_information/${this.fields.file_id}`)
                 .then(response => {
                     if(response.data.lc_list.length)
@@ -1001,46 +1097,120 @@ export default {
         },
         editItem(data, k)
         {
+            console.log(data);
+            this.loader = true;
+            this.lc_list = [];
+            this.ports = [];
+            this.po_list = [];
+            this.ports = [];
+            this.checkedPO = [];
+            this.parties = [];
+            this.checkedLC=data.cm_sales_contract_id;
+            this.checkedParty=data.notify_party_id;
+            this.fields = {
+                id:data.id,
+                file_id:data.file_id,
+                file_no:data.file_no,
+                invoice_no:data.invoice_no,
+                invoice_date:data.invoice_date,
+                exp_no:data.exp_no,
+                exp_date:data.exp_date,
+                ship_mode_id:data.ship_mode_id,
+                inco_term_id:data.inco_term_id,
+                buyer_id:parseInt(data.b_id),
+                buyer:data.b_name,
+                bank:data.bank_name,
+                country_id:data.country_id,
+                elc_id:data.cm_sales_contract_id,
+                elc_no:data.elc_no,
+                elc_date:data.elc_date,
+                item:"",
+                fabric_description:data.fabric_description,
+                garment_description:data.garment_description,
+                notify_party_id:parseInt(data.notify_party_id),
+                notify_party_name:data.notify_party_name,
+                notify_party_address:data.notify_party_address,
+                mr_port_id:data.mr_port_id,
+                total_po_qty:parseFloat(data.total_po_qty).toFixed(2),
+                total_export_qty:parseFloat(data.total_export_qty).toFixed(2),
+                total_invoice_qty:parseFloat(data.total_invoice_qty).toFixed(2),
+                total_invoice_value:parseFloat(data.total_invoice_value).toFixed(2),
+                po_list:[]
+            };
+
             try{
-                axios.get('btb/edit/'+data.id)
+                axios.get('/commercial/export/export-entry/edit/'+data.id)
                 .then(response => {
-                        if(response.data.status === true){
-                            this.editData = response.data.data;
-                            this.editIndex = k;
-                            this.editModal = true;
-                        }
+                        this.checkedPO = response.data.checked_po_list;
+                        this.po_list = response.data.po_list;
+                        this.confirmSelectedPo();
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
                     })
             } catch (e){
                 console.log(e)
             }
+
+            if(this.countries.filter((cnt) => parseInt(cnt.cnt_id) == parseInt(this.fields.country_id))[0].ports.length > 0)
+            {
+                this.ports = this.countries.filter((cnt) => {
+                return parseInt(cnt.cnt_id) == parseInt(this.fields.country_id)
+                    })[0].ports;
+            }
+
+            axios.get(`/commercial/export/export-entry/notify-party-list/${this.fields.country_id}/${this.fields.buyer_id}`)
+            .then(response => {
+                if(response.data.status === true)
+                {
+                    this.parties = response.data.value;
+                }
+                
+            })
+            .catch(error => {
+                console.log(error)
+                this.errors = true
+            });
+            this.dialog = true;
+            this.modalType = 'Edit';
+            this.modalTitle = `Edit Invoice No. ${data.invoice_no} Data`;
+            this.errors={};
+            this.editIndex = k;
+
         },
-        update(data)
+        update()
         {   
-            // axios.post('btb/update',data)
-            // .then(res => {
-            //     if(res.data.status === true)
-            //     {
+             axios.put('/commercial/export/export-entry/update/'+this.fields.id,this.fields)
+            .then(res => {
+                if(res.data.status === true)
+                {
                     var k = this.editIndex;
-                    this.filteredData[k].lc_date = data.value.lc_date;
-                    this.filteredData[k].lc_status = data.value.lc_status;
-                    this.filteredData[k].lc_currency = data.value.lc_currency;
-                    this.filteredData[k].lc_period = data.value.lc_period;
-                    this.filteredData[k].from_date_name = data.value.from_date_name;
-                    this.filteredData[k].interest = data.value.interest;
-                    this.filteredData[k].lc_type_name = data.value.lc_type_name;
-                    this.filteredData[k].supplier_period = data.value.supplier_period;
-                    this.filteredData[k].bbk_reference_no = data.value.bbk_reference_no;
-                    this.filteredData[k].close_date = data.value.close_date;
-                    this.editModal=false;
-                    // $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
-                    
-                // }else{
-                //     this.errors = res.data.errors;
-                // }
-            // })
-            // .catch(err=>{
-            //     console.log(err);
-            // });
+                    this.filteredData[k].exp_no =res.data.value.exp_no;
+                    this.filteredData[k].exp_date =res.data.value.exp_date;
+                    this.filteredData[k].elc_no =res.data.value.elc_no;
+                    this.filteredData[k].elc_date =res.data.value.elc_date;
+                    this.filteredData[k].ship_mode_id =res.data.value.ship_mode_id;
+                    this.filteredData[k].inco_term_id =res.data.value.inco_term_id;
+                    this.filteredData[k].country_id =res.data.value.country_id;
+                    this.filteredData[k].fabric_description =res.data.value.fabric_description;
+                    this.filteredData[k].garment_description =res.data.value.garment_description;
+                    this.filteredData[k].notify_party_name =res.data.value.notify_party_name;
+                    this.filteredData[k].notify_party_address =res.data.value.notify_party_address;
+                    this.filteredData[k].mr_port_id =res.data.value.mr_port_id;
+                    this.filteredData[k].total_po_qty =res.data.value.total_po_qty;
+                    this.filteredData[k].total_export_qty =res.data.value.total_export_qty;
+                    this.filteredData[k].total_invoice_qty =res.data.value.total_invoice_qty;
+                    this.filteredData[k].total_invoice_value =res.data.value.total_invoice_value;
+                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
+                    this.dialog=false;
+                    this.editIndex = '';
+                }else{
+                    this.errors = res.data.errors;
+                }
+            })
+            .catch(err=>{
+                console.log(err);
+            });
         },
         viewItem(data)
         {
@@ -1102,16 +1272,17 @@ export default {
         },
         removeRow(index)
         {
-            console.log(this.checkedPO);
-            console.log(this.fields.po_list[index]);
-            // this.fields.po_list.splice(index, 1);
-//             const index = array.indexOf(5);
-// if (index > -1) { // only splice array when item is found
-//   array.splice(index, 1); // 2nd parameter means remove one item only
-// }
+            const checked_po_array_index = this.checkedPO.indexOf(this.fields.po_list[index].po_id);
+            if (checked_po_array_index > -1) { // only splice array when item is found
+                this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
+                this.fields.po_list.splice(index, 1);
+                this.calculateTotalValue();
+            }
+            
         },
         showPOList(lc)
         {
+            this.searchValue = '';
             this.fields.elc_id = lc.elc_id;
             this.fields.elc_no = lc.elc_no;
             this.fields.elc_date = lc.elc_date;
@@ -1135,8 +1306,10 @@ export default {
         },
         showSelectLCPOList()
         {
+            this.searchValue = '';
             if(this.fields.elc_id)
             {
+                
                 if(this.po_list.length > 0)
                 {
                     this.poListDataModal = true;
@@ -1179,31 +1352,56 @@ export default {
             let total_po_qty = 0;
             let total_export_qty = 0;
             let total_invoice_qty = 0;
-            let total_value = 0;
+            let total_invoice_value = 0;
             if(this.fields.po_list.length > 0)
             {
                 Object.values(this.fields.po_list).forEach((item) => {
                     total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
                     total_export_qty += item.total_export_qty ? parseFloat(item.total_export_qty) : 0;
                     total_invoice_qty += item.invoice_qty ? parseFloat(item.invoice_qty) : 0;
-                    total_value += item.value ? parseFloat(item.value) : 0;
+                    total_invoice_value += item.value ? parseFloat(item.value) : 0;
                 });
             }
             
             this.fields.total_po_qty = total_po_qty.toFixed(2);
             this.fields.total_export_qty = total_export_qty.toFixed(2);
             this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
-            this.fields.total_value = total_value.toFixed(2);
+            this.fields.total_invoice_value = total_invoice_value.toFixed(2);
         },
         calculateValue(index,type)
         {
             let value = 0;
             if(type === 1)
             {
-                value = (this.fields.po_list[index].upx ? parseFloat(this.fields.po_list[index].upx) : 0) * (this.fields.po_list[index].invoice_qty ? parseFloat(this.fields.po_list[index].invoice_qty) : 0);
+                if(this.fields.po_list[index].invoice_qty)
+                {
+                    if(isNaN(parseFloat(this.fields.po_list[index].invoice_qty)) || parseFloat(this.fields.po_list[index].invoice_qty) <= 0)
+                    {
+                        this.fields.po_list[index].invoice_qty = 0;
+                        $.notify('Invoice quantity must be greater than 0','error');
+                    }else if(parseFloat(this.fields.po_list[index].invoice_qty) > 0 && parseFloat(this.fields.po_list[index].invoice_qty) > parseFloat(this.fields.po_list[index].po_qty))
+                    {
+                        this.fields.po_list[index].invoice_qty = this.fields.po_list[index].po_qty;
+                        $.notify('Invoice quantity must be less than or equal to order quantity','error');
+                    }
+                    value = (this.fields.po_list[index].upx ? parseFloat(this.fields.po_list[index].upx) : 0) * (this.fields.po_list[index].invoice_qty ? parseFloat(this.fields.po_list[index].invoice_qty) : 0);
+                }
+                
                 this.fields.po_list[index].value = value.toFixed(2);
             }else{
-                value =  (this.editRowData.upx ? parseFloat(this.editRowData.upx) : 0) * (this.editRowData.invoice_qty ? parseFloat(this.editRowData.invoice_qty) : 0);
+                if(this.editRowData.invoice_qty)
+                {
+                    if(isNaN(parseFloat(this.editRowData.invoice_qty)) || parseFloat(this.editRowData.invoice_qty) <= 0)
+                    {
+                        this.editRowData.invoice_qty = 0;
+                        $.notify('Invoice quantity must be greater than 0','error');
+                    }else if(parseFloat(this.editRowData.invoice_qty) > 0 && parseFloat(this.editRowData.invoice_qty) > parseFloat(this.editRowData.po_qty))
+                    {
+                        this.editRowData.invoice_qty = this.editRowData.po_qty;
+                        $.notify('Invoice quantity must be less than or equal to order quantity');
+                    }
+                    value =  (this.editRowData.upx ? parseFloat(this.editRowData.upx) : 0) * (this.editRowData.invoice_qty ? parseFloat(this.editRowData.invoice_qty) : 0);
+                }
                 this.editRowData.value = value.toFixed(2);
             }
             this.calculateTotalValue();
@@ -1237,9 +1435,6 @@ export default {
                 .catch(error => {
                     console.log(error)
                     this.errors = true
-                })
-                .finally(() => {
-                    loading(false);
                 });
 
                     
@@ -1394,5 +1589,21 @@ export default {
 }
 .w-80px{
     width: 80px !important;
+}
+.icon-input {
+  position: relative;
+}
+.icon-input i {
+  position: absolute;
+  top: 0;
+  right: 0px;
+  width: 30px;
+  height: 35px;
+  background: #0796a5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 0 6px 6px 0;
+  color: white;
 }
 </style>

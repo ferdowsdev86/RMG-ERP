@@ -1,5 +1,5 @@
 @extends('compliance.layout')
-@section('title', 'Sub Category')
+@section('title', 'Item')
 @push('css')
    <link rel="stylesheet" href="{{ asset('assets/css/recruitment.css')}}">
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs4.min.css" integrity="sha512-ngQ4IGzHQ3s/Hh8kMyG4FC74wzitukRMIcTOoKT3EyzFZCILOPF0twiXOQn75eDINUfKBYmzYn2AA8DkAk8veQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />

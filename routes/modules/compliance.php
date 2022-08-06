@@ -2,6 +2,7 @@
 Route::resource('compliance-category', 'Compliance\CategoryController');
 Route::resource('compliance-subCategory', 'Compliance\SubCategoryController');
 Route::resource('compliance-item', 'Compliance\ItemController');
+Route::resource('compliance-item-transaction', 'Compliance\ItemTransactionCntroller');
 Route::get('compliance-item-list', 'Compliance\ItemController@item_list');
 Route::resource('compliance-master', 'Compliance\MasterController');
 Route::resource('compliance-report', 'Compliance\ReportController');

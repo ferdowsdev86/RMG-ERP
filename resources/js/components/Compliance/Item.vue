@@ -27,7 +27,7 @@
                                         <v-data-table
                                         :headers="headers"
                                         :items="filteredData"
-                                        :items-per-page="5"
+                                        :items-per-page="15"
                                         :search="search"
                                         class="elevation-2"
                                         >
@@ -127,19 +127,26 @@
                                             <small v-if="errors.sub_category_id" class="text-danger">{{ errors.sub_category_id[0] }}</small>
                                         </div>
                                     </div>
-                                     <div class="col-md-12">
-                                    <div class="form-group has-required has-float-label">
-                                        <input type="text" id="name" class="form-control" v-model="fields.name" autocomplete="off" />
-                                        <label for="name" >Item Name </label>
-                                        <small v-if="errors.name" class="text-danger">{{ errors.name[0] }}</small>
+                                    <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" id="name" class="form-control" v-model="fields.name" autocomplete="off" />
+                                            <label for="name" >Item Name </label>
+                                            <small v-if="errors.name" class="text-danger">{{ errors.name[0] }}</small>
+                                        </div>
                                     </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="fields.dependencies" :options="items" multiple id="dependencies" label="name" :reduce="item=>item.id" placeholder="Select Please"></v-select>
+                                            <label for="dependencies" >Dependencies</label>
+                                            <small v-if="errors.dependencies" class="text-danger">{{ errors.dependencies[0] }}</small>
+                                        </div>
                                     </div>
-                                     <div class="col-md-12">
-                                    <div class="form-group has-float-label">
-                                        <v-select v-model="fields.dependencies" :options="items" multiple id="dependencies" label="name" :reduce="item=>item.id" placeholder="Select Please"></v-select>
-                                        <label for="dependencies" >Dependencies</label>
-                                        <small v-if="errors.dependencies" class="text-danger">{{ errors.dependencies[0] }}</small>
-                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.is_transaction" :options="is_transaction" id="is_transaction" label="value" :reduce="item=>item.key" placeholder="Select Please"></v-select>
+                                            <label for="is_transaction" >Have Transaction?</label>
+                                            <small v-if="errors.is_transaction" class="text-danger">{{ errors.is_transaction[0] }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-12">
                                         <div class="form-group has-float-label">
@@ -179,7 +186,7 @@
 
 <script>
 export default {
-    name: "FactoryCapacity",
+    name: "ComplianceItem",
     data() {
         return {
             filterItemNameInput: "",
@@ -199,7 +206,8 @@ export default {
             tableData:[],
             items:[],
             sub_categories:[],
-            errors:{}
+            errors:{},
+            is_transaction:[{key:1,value:'Yes'},{key:2,value:'No'}]
         };
     },
    props: ["attributes"],
@@ -274,6 +282,7 @@ export default {
                 sub_category_id:'', 
                 name:'', 
                 description:'',
+                is_transaction:2,
                 dependencies:[]
             };
             this.errors = {};
@@ -282,13 +291,21 @@ export default {
             this.modalTitle = `Add New Item`;
         },
         editItem(data, k){
-            console.log(data);
+            this.fields = {
+                id:'', 
+                sub_category_id:'', 
+                name:'', 
+                description:'',
+                is_transaction:2,
+                dependencies:[]
+            };
             this.errors = {};
             this.fields.id = data.id;
             this.fields.sub_category_id = parseInt(data.sub_category_id);
             this.fields.name= data.name;
             this.fields.description= data.description;
-            this.fields.dependencies= data.dependencies;
+            this.fields.is_transaction= parseInt(data.is_transaction);
+            this.fields.dependencies = data.dependencies;
             this.fields.index = k;
             this.dialog = true;
             this.modalType = 'Edit';
@@ -297,13 +314,15 @@ export default {
         update(){
 
             try{
-                axios.put('/compliance-item/edit/'+this.fields.id, this.fields)
+                axios.put('/compliance-item/'+this.fields.id, this.fields)
                 .then(response => {
                     if(response.data.status === true){
                         var k = this.fields.index;
                         this.filteredData[k].name= response.data.value.name;
                         this.filteredData[k].sub_category_name = response.data.value.sub_category_name;
                         this.filteredData[k].description = response.data.value.description;
+                        this.filteredData[k].dependencies = response.data.value.dependencies;
+                        this.filteredData[k].is_transaction = response.data.value.is_transaction;
                         this.dialog = false;
                         this.item_list();
                     }

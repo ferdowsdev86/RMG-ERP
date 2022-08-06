@@ -9,9 +9,15 @@
         </div>
          Order No 
       </th>
-      <th width="30%" class="">Style</th>
-      <th width="30%" class="">Order Qty</th>
-      <th width="30%" class="">Order Delivary Date</th>
+      <th width="10%" class="">Style</th>
+      <th width=10%" class="">
+        Brand
+      </th>
+      <th width=10%" class="">
+        Season
+      </th>
+      <th width="10%" class="">Order Qty</th>
+      <th width="10%" class="">Order Delivary Date</th>
     </thead>
     <tbody id="order_info">
 
@@ -28,6 +34,12 @@
               </td>
               <td>
                 <span class="lbl"> {{$value->style_no}} </span>
+              </td>
+              <td>
+                <span class="lbl"> {{$value->br_name}} </span>
+              </td>
+              <td>
+                <span class="lbl"> {{$value->se_name.' '.$value->stl_year}} </span>
               </td>
               <td>
                 <span class="lbl">{{$value->order_qty}}  </span>

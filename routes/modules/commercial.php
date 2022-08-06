@@ -135,6 +135,12 @@ Route::group(['prefix' => 'commercial'], function(){
 
 		});
 		Route::resource('export-document', 'ExportDocument\ExportDocumentController');
+        Route::group(['namespace' => 'Packing'], function(){
+            Route::resource('packing', PackingController::class);
+            Route::get('getPackingPoData', 'PackingController@getPoData');
+
+
+        });
 
 	});
 
@@ -251,7 +257,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
 	Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
 	Route::resource('commercial/setup/vessel', 'Commercial\Setup\VesselController');
-	Route::resource('commercial/setup/shpping_company', 'Commercial\Setup\ShppingCompanyController');
-	
+	Route::resource('commercial/setup/shipping_company', 'Commercial\Setup\ShppingCompanyController');
+	Route::resource('commercial/setup/lc_charge', 'Commercial\Setup\LCChargeController');
 
 // });

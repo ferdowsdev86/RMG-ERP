@@ -467,7 +467,9 @@
                                             fields.report_type !=
                                                 'order_details' &&
                                             fields.report_type !=
-                                                'shipment_schedule'
+                                                'shipment_schedule' &&
+                                            fields.report_type !=
+                                                'order_po_details'
                                         "
                                     >
                                         <input

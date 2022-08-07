@@ -670,6 +670,7 @@ Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\Proform
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('pi', 'PIController');
 	Route::get('booking-place-info', 'PIController@bookingInfo');
+	Route::post('selected-booking-info', 'PIController@selectedBook');
 });
 
 //Costing History

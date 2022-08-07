@@ -156,30 +156,31 @@ class POController extends Controller
                 <i class=\"las la-cog\"></i>
                 </a>
                 <div class=\"dropdown-menu\">
-                <a href='" . url('merch/po/') . '/' . $data->po_id . '/edit' . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
+                <a href='" . url('merch/po-order?order_id=').$data->order_id."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Order wise PO List\">
                 <center>
-                <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
-                </center>
-                </a>
-                
-                <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
-                <center>
-                <i class=\"las la-dollar-sign icon-action\"></i>
+                <i class=\" ace-icon fa fa-list bigger-120\"></i>
                 </center>
                 </a>";
-                if (auth()->user()->hasRole('Super Admin')) {
-                    $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
+                if ($data->sent_commercial != 1) {
+                    $action_buttons .= "<a href='" . url('merch/po/') . '/' . $data->po_id . '/edit' . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
+                        <center>
+                        <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
+                        </center>
+                        </a>
+                        
+                        <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
+                        <center>
+                        <i class=\"las la-dollar-sign icon-action\"></i>
+                        </center>
+                        </a>";
+                }
+                
+                $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
                     <center>
                     <i class=\"las la-eye icon-action\"></i>
                     </center>
                     </a>";
-                }
-                // if($totalPoQty == $data->order_qty && $data->sent_commercial == 2)
-                // {
-                //     $action_buttons .= "<a onClick='sendToCommercial($data->po_id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
-				// 							<center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
-				// 							</a>";
-                // }
+                
                 $action_buttons .= "</div>
                 </div>
                 </center>";
@@ -221,7 +222,7 @@ class POController extends Controller
                 $sizeValue = collect($getSizeGroup)->pluck('value', 'mr_product_pallete_name');
             }
 
-            $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks'], 'desc');
+            $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks', 'sent_commercial'], 'desc');
             $poIds = collect($polist)->pluck('id');
             $poFile = PoFile::getPoFileByMultiPoId($poIds);
 

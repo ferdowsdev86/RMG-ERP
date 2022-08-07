@@ -48,7 +48,7 @@
 				</li>
 				<li class="active">Proforma Invoice List</li>
                 <li class="top-nav-btn">
-                    <a class="btn btn-sm btn-primary" href="{{ url('merch/proforma_invoice/form') }}"><i class="las la-plus"></i> Create PI</a>
+                    <a class="btn btn-sm btn-primary" href="{{ url('merch/pi/create') }}"><i class="las la-plus"></i> Create PI</a>
                 </li>
 			</ul><!-- /.breadcrumb -->
 		</div>
@@ -62,11 +62,11 @@
                     <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th width="4%">Sl</th>
+                                <th width="4%">SL</th>
                                 <th width="15%">PI No</th>
                                 <th width="15%">Supplier</th>
                                 <th width="10%">PI Qty</th>
-                                <th width="15%">Catrgory</th>
+                                <th width="15%">Category</th>
                                 <th width="15%">Ship Mode</th>
                                 <th width="15%">PI Date</th>
                                 <th width="10%">Status</th>

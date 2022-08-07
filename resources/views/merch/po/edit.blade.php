@@ -558,8 +558,11 @@
         html += '<td style="padding: 3px;" class=""><input type="text" step="any" min="0" name="new_size_qty[]" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0"></td>';
         html += '</tr>';
         $("#new-add-size").append(html);
-        $('.new-select').select2();
+        $('.new-select').select2({
+	        dropdownParent: $('#exampleModal')
+	    });
 	});
+	
 </script>
 @endpush
 @endsection

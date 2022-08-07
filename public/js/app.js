@@ -66420,8 +66420,6 @@ var render = function render() {
     })])])]);
   }), 0)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
-  }, [_c("div", {
-    staticClass: "inner_buttons"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success confirm-disbursed",
     attrs: {
@@ -66434,7 +66432,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Done\n          ")]), _vm._v(" "), _vm._m(14)])])])])])]);
+  }), _vm._v(" Done\n          ")]), _vm._v(" "), _vm._m(14)])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -66570,8 +66568,6 @@ var staticRenderFns = [function () {
 
   return _c("div", {
     staticClass: "modal-footer"
-  }, [_c("div", {
-    staticClass: "inner_buttons"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-outline-danger btn-sm",
     attrs: {
@@ -66580,7 +66576,7 @@ var staticRenderFns = [function () {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Cancel\n          ")])])]);
+  }), _vm._v(" Cancel\n          ")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -66770,8 +66766,6 @@ var staticRenderFns = [function () {
 
   return _c("div", {
     staticClass: "modal-footer"
-  }, [_c("div", {
-    staticClass: "inner_buttons"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-outline-danger btn-sm",
     attrs: {
@@ -66780,7 +66774,7 @@ var staticRenderFns = [function () {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Cancel\n          ")])])]);
+  }), _vm._v(" Cancel\n          ")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

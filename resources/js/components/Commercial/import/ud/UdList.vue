@@ -359,7 +359,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <div class="inner_buttons">
+            
               
               <a
                 class="prev_btn btn btn-outline-danger btn-sm"
@@ -367,7 +367,7 @@
                 data-dismiss="modal"
                 ><i class="las la-times"></i> Cancel
               </a>
-            </div>
+            
           </div>
         </div>
       </div>
@@ -719,7 +719,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <div class="inner_buttons">
+            
               
               <a
                 class="prev_btn btn btn-outline-danger btn-sm"
@@ -727,7 +727,7 @@
                 data-dismiss="modal"
                 ><i class="las la-times"></i> Cancel
               </a>
-            </div>
+            
           </div>
         </div>
       </div>
@@ -843,7 +843,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <div class="inner_buttons">
+           
               <button
                 class="btn btn-sm btn-outline-success confirm-disbursed"
                 @click="selectItem()"
@@ -857,7 +857,7 @@
                 data-dismiss="modal"
                 ><i class="las la-times"></i> Cancel
               </a>
-            </div>
+            
           </div>
         </div>
       </div>

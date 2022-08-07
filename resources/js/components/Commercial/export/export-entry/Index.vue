@@ -198,7 +198,7 @@
 
                                                         <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="elc_no" class="form-control" @click="lcDataModal = (modalType === 'Add' ? true : false)" v-model="fields.elc_no" autocomplete="off" readonly />
+                                                                <input type="text" id="elc_no" class="form-control" :style="lc_list.length && modalType === 'Add' ? 'background: #0db3c5;color:white;cursor:pointer;' : ''"  @click="lcDataModal = (modalType === 'Add' ? true : false)" v-model="fields.elc_no" autocomplete="off" readonly />
                                                                 <label for="elc_no">ELC No.</label>
                                                                 <small v-if="errors.elc_no" class="text-danger">{{ errors.elc_no[0] }}</small>
                                                             </div>
@@ -222,22 +222,22 @@
                                                         </div>  -->
                                                         <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="item" class="form-control" v-model="fields.item" autocomplete="off" />
+                                                                <input type="text" id="item" class="form-control" v-model="fields.item" autocomplete="off" readonly />
                                                                 <label for="item">Item</label>
-                                                                <small v-if="errors.item_id" class="text-danger">{{ errors.item_id[0] }}</small>
+                                                                <small v-if="errors.item" class="text-danger">{{ errors.item[0] }}</small>
                                                             </div>
                                                         </div> 
 
                                                         <div class="col-md-4 col-sm-6 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="fabric_description" class="form-control" v-model="fields.fabric_description" autocomplete="off" />
+                                                                <input type="text" id="fabric_description" class="form-control" v-model="fields.fabric_description" autocomplete="off" readonly />
                                                                 <label for="fabric_description">Fabric Description</label>
                                                                 <small v-if="errors.fabric_description" class="text-danger">{{ errors.fabric_description[0] }}</small>
                                                             </div>
                                                         </div> 
                                                         <div class="col-md-4 col-sm-6 pt-0 pb-3 pr-3">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="garment_description" class="form-control" v-model="fields.garment_description" autocomplete="off" />
+                                                                <input type="text" id="garment_description" class="form-control" v-model="fields.garment_description" autocomplete="off" readonly />
                                                                 <label for="garment_description">Garment Description</label>
                                                                 <small v-if="errors.garment_description" class="text-danger">{{ errors.garment_description[0] }}</small>
                                                             </div>
@@ -249,25 +249,19 @@
                                         </div>
                                         <div class="col-md-3">
                                             <div class="card" style="z-index: 9 !important;">
-                                                <div class="card-body bordered">
+                                                <div class="card-body bordered" style="min-height: 185px;">
                                                     <h5 class="floating-title">Notify Party & Port Information</h5>
                                                     <div class="row py-3">
                                                         
                                                         <div class="col-md-12 col-sm-12 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="notify_party_name" @click="showPartyList" class="form-control" v-model="fields.notify_party_name" autocomplete="off" readonly />
-                                                                <label for="notify_party_name">Notify Party</label>
-                                                                <small v-if="errors.notify_party_name" class="text-danger">{{ errors.notify_party_name[0] }}</small>
-                                                            </div>
-                                                        </div> 
-                                                        <div class="col-md-12 col-sm-12 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="notify_party_address" @click="showPartyList" class="form-control" v-model="fields.notify_party_address" autocomplete="off" readonly />
-                                                                <label for="notify_party_address">Notify Party Address</label>
-                                                                <small v-if="errors.notify_party_address" class="text-danger">{{ errors.notify_party_address[0] }}</small>
-                                                            </div>
-                                                        </div> 
+                                                                <v-select v-model="fields.notify_party_id" multiple :options="parties" id="mr_port_id" label="name" :reduce="party=>party.id" placeholder="Select Notify Party">
 
+                                                                </v-select>
+                                                                <label for="notify_party_id">Notify Party</label>
+                                                                <small v-if="errors.notify_party_id" class="text-danger">{{ errors.notify_party_id[0] }}</small>
+                                                            </div>
+                                                        </div> 
 
                                                         <div class="col-md-12 col-sm-12 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
@@ -307,7 +301,7 @@
                                                             </thead>
                                                             <tbody>
                                                                 <tr  v-for="(po_list,i) in fields.po_list" :key="i">
-                                                                    <td class="text-center" @click="showSelectLCPOList">{{ po_list.po_no }}</td>
+                                                                    <td class="text-center" :class="po_list.po_no ? 'bg-primary' : ''" style="cursor:pointer;" @click="showSelectLCPOList">{{ po_list.po_no }}</td>
                                                                     <td class="text-center">{{ po_list.order_no }}</td>
                                                                     <td class="text-center">{{ po_list.fob_date }}</td>
                                                                     <td class="text-right">
@@ -348,7 +342,7 @@
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td colspan="5"></td>
+                                                                    <td colspan="5"><button v-show="poList.length > 0" type="button" class="btn btn-sm btn-success" title="Show PO List" @click="showSelectLCPOList"><i class="fa fa-list"></i></button></td>
                                                                     <td><input type="text" class="form-control wd100 text-right" v-model="fields.total_po_qty" readonly></td>
                                                                     <td></td>
                                                                     <td><input type="text" class="form-control wd100 text-right" v-model="fields.total_export_qty" readonly></td>
@@ -682,47 +676,6 @@
             </div>
         </div>
 
-        <!-- Notify Party List Modal -->
-        <div id="splTrack-modal" v-if="partyListDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title text-primary">{{ fields.buyer_name }} Notify Party List</h4>
-                    </div>
-                    <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px;">
-                            <div class="container p-o">
-                                <table class="table table-bordered m-0">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center" width="25px">SL</th>
-                                            <th class="text-center">Notify Party</th>
-                                            <th class="text-center">Address</th>
-                                            <th>Check</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-show="!parties.length"><td colspan="4" class="text-center text-danger">No Records Found</td></tr>
-                                        <tr v-show="parties.length" v-for="(party,i) in parties" :key="i">
-                                            <td class="text-center">{{ i + 1 }}</td>
-                                            <td class="text-left">{{ party.name }}</td>
-                                            <td class="text-center">{{ party.address }}</td>
-                                            <td class="text-center">
-                                                <input type="radio" name="notify_party" v-model="checkedParty" :value="party.id" @click="setNotifyPartyData(party)" :id="`notify_party_${party.id}`" >
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="partyListDataModal = false">Close</button> 
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
 
     </div><!-- /.page-content -->
 
@@ -745,7 +698,6 @@ export default {
             editRowDataModal:false,
             lcDataModal:false,
             poListDataModal:false,
-            partyListDataModal:false,
             searchValue:"",
             fields:{},
             files:[],
@@ -871,7 +823,6 @@ export default {
             editIndex:'',
             editRowData:{},
             checkedLC:"",
-            checkedParty:""
         };
     },
     props: ['attributes'],
@@ -970,22 +921,13 @@ export default {
                 item:"",
                 fabric_description:"",
                 garment_description:"",
-                notify_party_id:"",
-                notify_party_name:"",
-                notify_party_address:"",
+                notify_party_id:[],
                 mr_port_id:"",
                 total_po_qty:"",
                 total_export_qty:"",
                 total_invoice_qty:"",
                 total_invoice_value:"",
-                po_list:[
-                    {
-                        id:'',po_id:'',po_no:'',order_id:'',order_no:'',isd:'',cbm:'',qty_dzn:'',gross_weight:'',net_weight:'',n_n_weight:'',qty_dzn:'',ffc_code:'',
-                        fob_date:'',upx:'',upx_uom:'Pcs',po_qty:'',order_uom:'Pcs',total_export_qty:'',invoice_qty:'',
-                        cartons:'',value:'',gs_upx:'',gs_value:'',type:'',clr_id:'',clr_code:'',size:'',hs_code_id:'',
-                        fabric_code:'',mon:'',cat_no:'',ware_id:'',unit_id:''
-                    }
-                ]
+                po_list:[]
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -1049,7 +991,7 @@ export default {
             this.fields.item = "";
             this.fields.fabric_description = "";
             this.fields.garment_description = "";
-            this.fields.notify_party_id="";
+            this.fields.notify_party_id=[];
             this.fields.notify_party_name="";
             this.fields.notify_party_address="";
             this.fields.mr_port_id = "";
@@ -1097,7 +1039,7 @@ export default {
         },
         editItem(data, k)
         {
-            console.log(data);
+
             this.loader = true;
             this.lc_list = [];
             this.ports = [];
@@ -1106,7 +1048,6 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.checkedLC=data.cm_sales_contract_id;
-            this.checkedParty=data.notify_party_id;
             this.fields = {
                 id:data.id,
                 file_id:data.file_id,
@@ -1124,12 +1065,10 @@ export default {
                 elc_id:data.cm_sales_contract_id,
                 elc_no:data.elc_no,
                 elc_date:data.elc_date,
-                item:"",
-                fabric_description:data.fabric_description,
-                garment_description:data.garment_description,
-                notify_party_id:parseInt(data.notify_party_id),
-                notify_party_name:data.notify_party_name,
-                notify_party_address:data.notify_party_address,
+                item: "",
+                fabric_description: "",
+                garment_description: "",
+                notify_party_id:[],
                 mr_port_id:data.mr_port_id,
                 total_po_qty:parseFloat(data.total_po_qty).toFixed(2),
                 total_export_qty:parseFloat(data.total_export_qty).toFixed(2),
@@ -1137,11 +1076,12 @@ export default {
                 total_invoice_value:parseFloat(data.total_invoice_value).toFixed(2),
                 po_list:[]
             };
-
+           
             try{
                 axios.get('/commercial/export/export-entry/edit/'+data.id)
                 .then(response => {
                         this.checkedPO = response.data.checked_po_list;
+                        this.fields.notify_party_id = response.data.notify_parties;
                         this.po_list = response.data.po_list;
                         this.confirmSelectedPo();
                         setTimeout(() => {
@@ -1171,6 +1111,9 @@ export default {
                 console.log(error)
                 this.errors = true
             });
+            this.fields.item = data.item;
+            this.fields.fabric_description = data.fabric_description;
+            this.fields.garment_description = data.garment_description;
             this.dialog = true;
             this.modalType = 'Edit';
             this.modalTitle = `Edit Invoice No. ${data.invoice_no} Data`;
@@ -1192,10 +1135,9 @@ export default {
                     this.filteredData[k].ship_mode_id =res.data.value.ship_mode_id;
                     this.filteredData[k].inco_term_id =res.data.value.inco_term_id;
                     this.filteredData[k].country_id =res.data.value.country_id;
+                    this.filteredData[k].item =res.data.value.item;
                     this.filteredData[k].fabric_description =res.data.value.fabric_description;
                     this.filteredData[k].garment_description =res.data.value.garment_description;
-                    this.filteredData[k].notify_party_name =res.data.value.notify_party_name;
-                    this.filteredData[k].notify_party_address =res.data.value.notify_party_address;
                     this.filteredData[k].mr_port_id =res.data.value.mr_port_id;
                     this.filteredData[k].total_po_qty =res.data.value.total_po_qty;
                     this.filteredData[k].total_export_qty =res.data.value.total_export_qty;
@@ -1229,16 +1171,10 @@ export default {
         },
         editRow(po,index)
         {
-            if(po.invoice_qty)
-            {
-                this.editRowData = {};
-                this.editRowData = po;
-                this.editRowData.index = index;
-                this.editRowDataModal = true;
-            }else{
-                $.notify('Please insert invoice quantity first!','error');
-            }
-            
+            this.editRowData = {};
+            this.editRowData = po;
+            this.editRowData.index = index;
+            this.editRowDataModal = true;
         },
         updateRowData()
         {
@@ -1332,17 +1268,17 @@ export default {
                         })[0];
                     this.fields.po_list.push(po_data);
                 });
+                if(this.fields.po_list.length > 0)
+                {
+                    this.fields.item = this.fields.po_list[0].item;
+                    this.fields.fabric_description = this.fields.po_list[0].fabric_description;
+                    this.fields.garment_description = this.fields.po_list[0].garment_description;
+                }
+                
                 this.calculateTotalValue();
                 this.poListDataModal = false;
             }else{
-                this.fields.po_list = [
-                    {
-                        id:'',po_id:'',po_no:'',order_id:'',order_no:'',isd:'',cbm:'',qty_dzn:'',gross_weight:'',net_weight:'',n_n_weight:'',qty_dzn:'',ffc_code:'',
-                        fob_date:'',upx:'',upx_uom:'Pcs',po_qty:'',order_uom:'Pcs',total_export_qty:'',invoice_qty:'',
-                        cartons:'',value:'',gs_upx:'',gs_value:'',type:'',clr_id:'',clr_code:'',size:'',hs_code_id:'',
-                        fabric_code:'',mon:'',cat_no:'',ware_id:'',unit_id:''
-                    }
-                ];
+                this.fields.po_list = [];
                 $.notify('Please checked at least one PO!','error');
             }
              
@@ -1428,7 +1364,6 @@ export default {
                     if(response.data.status === true)
                     {
                         this.parties = response.data.value;
-                        this.partyListDataModal = true;
                     }
                     
                 })
@@ -1443,25 +1378,8 @@ export default {
                 $.notify('Please select ELC first','error');
             }
         },
-        setNotifyPartyData(data)
-        {
-            this.fields.notify_party_id="";
-            this.fields.notify_party_name="";
-            this.fields.notify_party_address="";
 
-            this.fields.notify_party_id=data.id;
-            this.fields.notify_party_name=data.name;
-            this.fields.notify_party_address=data.address;
-            this.partyListDataModal = false;
-        },
-        showPartyList()
-        {
-            if(this.parties.length > 0)
-            {
-                this.partyListDataModal = true;
-            }
-                        
-        }
+
 
     }
 };

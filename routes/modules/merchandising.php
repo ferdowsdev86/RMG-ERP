@@ -225,7 +225,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
 	Route::get('single-po-size-breakdown', 'POController@poSizeQty');
-
+	// po manual update
+	Route::post('po-manual-update/{id}', 'POController@manualUpdate');
     //PO Profile
 	Route::get('po-profile/{id}', 'POController@getPoProfile');
 

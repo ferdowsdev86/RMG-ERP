@@ -160,7 +160,6 @@
         			<input type="hidden" id="po_id" value="{{ $po->po_id }}">
         			<input type="hidden" id="total-po-order" value="{{ $totalPoQty }}">
         			<input type="hidden" id="total-order-qty" value="{{ $order->order_qty }}">
-		            <input type="hidden" name="_method" value="PUT">
     				<input type="hidden" name="_token" value="{{ csrf_token() }}">
 		            <div class="panel-body">
 		            	<div class="row mb-3">
@@ -244,33 +243,35 @@
 
 		                <div class='row'>
                             <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar' id="po-list-section">
-                                <table class="table table-bordered table-hover table-fixed table-responsive" id="itemList">
-{{--                                	<thead>--}}
-{{--                                		@foreach($getSizeGroup as $size)--}}
-{{--                                		<th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>--}}
-{{--                                		@endforeach--}}
-{{--                                	</thead>--}}
+                                <table class="table table-bordered table-hover table-fixed" id="itemList">
+
                                 	<tbody>
-                                		@foreach($getSizeGroup as $size)
+                                		@foreach($poSizeQty as $size)
 											<tr>
-												<th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>
-												<td style="padding: 3px;" class="@if($size->value > 0) highlight @endif">
-													<input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $size->value }}">
+												<th width="50" style="padding: 10px 20px;">{{ $size->size_name }}</th>
+												<td style="padding: 3px;" class="@if($size->qty > 0) highlight @endif">
+													<input type="text" step="any" min="0" name="size_group[{{ $size->mr_product_size_id }}]" id="size-{{ $size->mr_product_size_id }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $size->qty }}">
 												</td>
 											</tr>
                                 		@endforeach
                                 	</tbody>
+                                	<tbody id="new-add-size">
+                                		
+                                	</tbody>
                                 </table>
-								<div class="form-group has-float-label mb-0">
-									<input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $totalPoValue??0}}" readonly>
-									<label  for="totalQty"> Total Quantity </label>
-
-								</div>
+                                <a class="add-new-item btn btn-sm btn-outline-success"><i class="las la-folder-plus"></i>
+                                    Add New Size</a>
+                                
                             </div>
                         </div>
 
                                     </div>
                                     <div class="modal-footer">
+                                    	<div class="form-group has-float-label mb-0">
+											<input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $totalPoValue??0}}" readonly>
+											<label  for="totalQty"> Total Quantity </label>
+
+										</div>
                                         <button type="button" data-dismiss="modal" class="btn btn-primary">Save changes</button>
                                     </div>
                                 </div>
@@ -290,7 +291,7 @@
                         				@if($po->sent_commercial != 1)
                         				<button type="button" class="btn btn-outline-success btn-lg text-center pull-right poBtn" onClick="savePO('manual')"><i class="fa fa-save"></i> Update</button>
                         				&nbsp;
-                        				<button type="button" class="btn btn-outline-primary btn-lg text-center pull-right poBtn mr-3" onClick="previewPO()"><i class="fa fa-eye"></i> Preview</button>
+                        				{{-- <button type="button" class="btn btn-outline-primary btn-lg text-center pull-right poBtn mr-3" onClick="previewPO()"><i class="fa fa-eye"></i> Preview</button> --}}
                         				@endif
                         			</div>
                         		</div>
@@ -302,33 +303,6 @@
 		        </form>
 
         	</div>
-            {{-- @if($order->mr_buyer_b_id == 41)
-        	<div class="panel">
-        		<div class="panel-body">
-
-	            	<form class="" id="pdfProcess" method="post" enctype="multipart/form-data">
-	            		{{ csrf_field() }}
-	            		<div class="process w-100">
-	            			<div class="row">
-	            				<div class="col-sm-6">
-	            					<textarea class="form-control" id="process-text" name="pdf_data" rows="3" placeholder="Paste PDF text copy data..."></textarea>
-	            				</div>
-	            				<div class="col-sm-2">
-	            					<input type="file" name="file" id="file">
-	            					<input type="hidden" name="b_id" value="{{ $order->mr_buyer_b_id }}">
-	            				</div>
-	            				<div class="col-sm-4">
-	            					<button type="submit" class=" btn btn-primary btn-sm "><i class="las la-recycle"></i> Process</button> --}}
-	            					{{-- <a class="process btn btn-primary btn-sm text-white" onClick="process()"><i class="las la-recycle"></i> Process</a> --}}
-	            				{{-- </div>
-	            			</div>
-	            		</div>
-	            	</form>
-	            	<br>
-
-        		</div>
-        	</div>
-            @endif --}}
 			
             @include('merch.common.order_po_list')
         </div>
@@ -406,28 +380,25 @@
 	  }
 
 	  // order quantity check total PO quantity
-
-
-
 	  var orderPoQty = $("#total-po-order").val(), totalOrderQty = $("#total-order-qty").val();
 
       var previous_qty = $("#previous_quantity").val();
       var differencePoQTY = previous_qty - totalQuantity;
 
 	 // if(parseInt(totalOrderQty) < (parseInt(totalQuantity) + parseInt(orderPoQty))){
-	  if(parseInt(totalOrderQty) < parseInt(orderPoQty) - (parseInt(differencePoQTY))){
-  		isValid = false;
-  		var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
-	    $("#quantity").notify("There are "+leftQty+" order qty", 'error');
-	  	$(".app-loader").hide();
-	  	return false;
-	  }
+	  // if(parseInt(totalOrderQty) < parseInt(orderPoQty) - (parseInt(differencePoQTY))){
+  	// 	isValid = false;
+  	// 	var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
+	  //   $.notify("There are "+leftQty+" order qty", 'error');
+	  // 	$(".app-loader").hide();
+	  // 	return false;
+	  // }
 
 	  var form = $("#poForm");
 	  if (isValid){
 	     $.ajax({
 	        type: "POST",
-	        url: '/merch/po/'+$("#po_id").val(),
+	        url: '/merch/po-manual-update/'+$("#po_id").val(),
 	        headers: {
 	            'X-CSRF-TOKEN': '{{ csrf_token() }}',
 	        },
@@ -470,10 +441,13 @@
 		$(".size-qty").each(function(i, v) {
 	        if($(this).val() != '' )total += parseFloat( $(this).val() );
 	    });
-	    var sizesid = $(this).attr('id');
-	    sizesid = sizesid.split("-");
-	    sizeQty[sizesid[1]] = $(this).val();
 
+	    // var sizesid = $(this).attr('id');
+	    // if(sizesid !== undefined){
+	    // 	sizesid = sizesid.split("-");
+	    // 	sizeQty[sizesid[1]] = $(this).val();
+	    // }
+	    
 	    var quantity = $("#quantity").val();
 	    var totalQty = 0;
 
@@ -484,6 +458,7 @@
         }
 
 	});
+	
 	@if(isset($order) && $order != null)
 	$.ajaxSetup({
         headers: {
@@ -574,6 +549,16 @@
 	            }
 	        });
 	    }
+	});
+
+	$(document).on('click', '.add-new-item', function(event) {
+		event.preventDefault();
+		html = '<tr>';
+        html += '<th width="150" style="padding: 10px 20px;"><select class="form-control new-select" name="new_size_group[]">@foreach($getSize as $siz) <option value="{{ $siz->id }}">{{ $siz->mr_product_pallete_name}}</option> @endforeach</select></th>';
+        html += '<td style="padding: 3px;" class=""><input type="text" step="any" min="0" name="new_size_qty[]" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0"></td>';
+        html += '</tr>';
+        $("#new-add-size").append(html);
+        $('.new-select').select2();
 	});
 </script>
 @endpush

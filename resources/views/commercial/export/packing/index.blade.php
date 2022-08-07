@@ -1,4 +1,4 @@
-@extends('commercial.layout')
+@extends('production.layout')
 @section('title', 'Packing List')
 @section('main-content')
     <div class="main-content">

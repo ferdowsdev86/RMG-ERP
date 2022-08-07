@@ -38,7 +38,62 @@ class PackingController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        DB::beginTransaction();
+        try{
+            foreach($request->field as $key=>$value){
+                $pr_po_packing=[];
+                $total_packing_qty = 0;
+                $packing_status = null;
+                foreach($value['size_information'] as $size_info){
+                    if(!isset($size_info['packing_qty'])){
+                        continue;
+                    }
+                    if($size_info['packing_qty']==0){
+                        continue;
+                    }
+                    $pr_po_packing[]=[
+                        'po_id' => $size_info['po_id'],
+                        'mr_product_size_id' => $size_info['mr_product_size_id'],
+                        'packing_qty' => $size_info['packing_qty'],
+                        'packing_date' => date("Y-m-d"),
+                    ];
+                    $total_packing_qty += $size_info['packing_qty'];
+
+                }
+
+                if(count($pr_po_packing)!=0){
+                    DB::table('mbm_production.pr_po_packing')->insert($pr_po_packing);
+                    $po_qty=DB::table('mr_purchase_order')->where('po_id', $key)->first()->po_qty;
+                    if($total_packing_qty==$po_qty){
+                        $packing_status = 1;
+                    }elseif($total_packing_qty<$po_qty){
+                        $packing_status = 2;
+                    }elseif($total_packing_qty>$po_qty){
+                        $packing_status = 3;
+                    }
+                }
+
+                DB::table('mr_purchase_order')
+                ->where('po_id', $key)
+                ->update([
+                        'carton_qty' => $value['carton_information']['carton_qty'],
+                        'carton_size' => $value['carton_information']['carton_size'],
+                        'packing_status' => $packing_status,
+
+                ]);
+
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully Packing Qty insert';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 
     /**
@@ -60,7 +115,25 @@ class PackingController extends Controller
      */
     public function edit($id)
     {
-        //
+        try {
+
+
+            $po_sixe_qty = DB::table('mr_po_size_qty AS a')
+            ->join('mr_product_size AS b', 'a.mr_product_size_id', 'b.id')
+            ->select([
+                'a.*',
+                'b.mr_product_pallete_name',
+            ])
+            ->where('a.po_id', $id)
+            ->get()->toArray();
+            $data['value'] = $po_sixe_qty;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
     }
 
     /**
@@ -101,6 +174,7 @@ class PackingController extends Controller
                 'a.*',
                 'b.order_code',
             ])
+            ->where('a.sent_commercial', 1)
             ->where('b.unit_id', $request->unit)
             ->where('b.mr_buyer_b_id', $request->buyer)
             ->whereBetween('a.po_ex_fty', [$from_date, $to_date])->get()->toArray();

@@ -60,4 +60,11 @@ class ComplianceItemModel extends Model
             ->take(20)
             ->get();
     }
+
+    public function item_dependency()
+    {
+        return $this->belongsToMany(ComplianceItemModel::class,'compliance_item_dependencies','item_id','dependency_id','id','id')
+        ->withPivot('id')
+        ->withTimestamps(); 
+    }
 }

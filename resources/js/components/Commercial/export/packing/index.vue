@@ -1,9 +1,9 @@
 <template>
     <div>
         <div class="panel panel-info">
-            <div class="panel-body">
+            <div class="panel-body pb-0">
                 <div class="row">
-                    <div class="col-sm-3 border-right">
+                    <div class="col-3">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 id="unit"
@@ -19,6 +19,8 @@
                             ></v-select>
                             <label for="unit">Unit</label>
                         </div>
+                    </div>
+                    <div class="col-3">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 id="buyer"
@@ -31,10 +33,16 @@
                             ></v-select>
                             <label for="buyer">Buyer</label>
                         </div>
-                        <div class="form-inline mb-3 mt-10">
-                            <div
-                                class="custom-control custom-radio custom-control-inline"
-                            >
+                    </div>
+                    <div class="col-3">
+                        <div
+                            class="d-flex"
+                            style="
+                                justify-content: space-evenly;
+                                margin-top: 5px;
+                            "
+                        >
+                            <div class="custom-control custom-radio">
                                 <input
                                     type="radio"
                                     id="form-week"
@@ -51,9 +59,7 @@
                                 </label>
                             </div>
 
-                            <div
-                                class="custom-control custom-radio custom-control-inline"
-                            >
+                            <div class="custom-control custom-radio">
                                 <input
                                     type="radio"
                                     id="form-range"
@@ -69,6 +75,8 @@
                                 </label>
                             </div>
                         </div>
+                    </div>
+                    <div class="col-3">
                         <div
                             class="form-group has-required has-float-label"
                             v-if="inputField.date_type === 'week'"
@@ -88,50 +96,62 @@
                             id="range-form"
                             v-if="inputField.date_type === 'range'"
                         >
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <input
-                                    type="date"
-                                    v-model="inputField.from_date"
-                                    @change="setFromDate"
-                                    class="report_date datepicker form-control"
-                                    id="from_date"
-                                    placeholder="Y-m-d"
-                                    autocomplete="off"
-                                />
-                                <label for="from_date">From Date</label>
-                            </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <input
-                                    type="date"
-                                    v-model="inputField.to_date"
-                                    @change="setToDate"
-                                    class="report_date datepicker form-control"
-                                    id="to_date"
-                                    placeholder="Y-m-d"
-                                    autocomplete="off"
-                                />
-                                <label for="to_date">To Date</label>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col">
-                                <div class="form-group text-center pull-right">
-                                    <button
-                                        type="button"
-                                        class="btn btn-success"
-                                        @click="generate"
+                            <div class="row">
+                                <div class="col-6" style="padding-right: 2px">
+                                    <div
+                                        class="form-group has-required has-float-label"
                                     >
-                                        <i class="fa fa-search"></i> Generate
-                                    </button>
+                                        <input
+                                            type="date"
+                                            v-model="inputField.from_date"
+                                            @change="setFromDate"
+                                            class="report_date datepicker form-control"
+                                            id="from_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="from_date">From Date</label>
+                                    </div>
+                                </div>
+                                <div class="col-6" style="padding-left: 2px">
+                                    <div
+                                        class="form-group has-required has-float-label"
+                                    >
+                                        <input
+                                            type="date"
+                                            v-model="inputField.to_date"
+                                            @change="setToDate"
+                                            class="report_date datepicker form-control"
+                                            id="to_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="to_date">To Date</label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-9">
+                </div>
+                <div class="row m-0">
+                    <div class="col p-0">
+                        <div class="form-group text-center pull-right">
+                            <button
+                                type="button"
+                                class="btn btn-success"
+                                @click="generate"
+                            >
+                                <i class="fa fa-search"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="panel panel-info">
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-12">
                         <div class="panel-heading p-0">
                             <div
                                 class="d-flex justify-content-between"
@@ -157,22 +177,37 @@
                             <div class="table-responsive" style="height: 180px">
                                 <table
                                     class="table table-sm table-bordered table-hover"
+                                    style="display: table"
                                 >
                                     <thead>
-                                        <tr>
+                                        <tr
+                                            class="sticky-top"
+                                            style="
+                                                background: aliceblue;
+                                                z-index: 0;
+                                            "
+                                        >
                                             <th scope="col">Po NO</th>
                                             <th scope="col">Order Code</th>
                                             <th scope="col">
                                                 Po Delivery Date
                                             </th>
                                             <th scope="col">Po Qty</th>
-                                            <th
-                                                scope="col"
-                                                style="width: 34px"
-                                            ></th>
+                                            <th scope="col">
+                                                Packing Qty
+                                                <i class="fa fa-plus"></i>
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        <tr v-if="po_data.length == 0">
+                                            <td
+                                                colspan="5"
+                                                style="text-align: center"
+                                            >
+                                                No Po Found
+                                            </td>
+                                        </tr>
                                         <tr
                                             v-for="(
                                                 po, index
@@ -183,18 +218,15 @@
                                             <td>{{ po.order_code }}</td>
                                             <td>{{ po.po_ex_fty }}</td>
                                             <td>{{ po.po_qty }}</td>
-                                            <td>
-                                                <input
-                                                    type="checkbox"
-                                                    @input="
-                                                        selectedPo(
-                                                            po.po_id,
-                                                            po,
-                                                            $event
-                                                        )
-                                                    "
-                                                    name="po_checkbox[]"
-                                                />
+                                            <td
+                                                @click="
+                                                    getPoSizeqty(
+                                                        po.po_id,
+                                                        index
+                                                    )
+                                                "
+                                            >
+                                                <a href="#"> {{ po.po_id }} </a>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -203,36 +235,150 @@
                         </div>
                     </div>
                 </div>
+                <div
+                    class="row m-0"
+                    v-if="
+                        Object.keys(inputField.final_size_qty_and_carton_info)
+                            .length != 0
+                    "
+                >
+                    <div class="col p-0">
+                        <div class="form-group text-center pull-right">
+                            <button
+                                type="button"
+                                class="btn btn-success"
+                                @click="store"
+                            >
+                                Save
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="panel panel-info" v-if="inputField.input_po.length != 0">
-            <div class="panel-heading">
-                <h6>Po List</h6>
-            </div>
-            <div class="panel-body">
-                <table class="table table-sm table-bordered table-hover">
-                    <thead>
-                        <tr>
-                            <th scope="col">Po NO</th>
-                            <th scope="col">Order Code</th>
-                            <th scope="col">Po Delivery Date</th>
-                            <th scope="col">Po Qty</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr
-                            v-for="(item, key) in inputField.input_po"
-                            :key="key"
+        <v-app>
+            <!-- container  modal -->
+            <v-dialog v-model="dialog" persistent max-width="500px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6 class="font-weight-bold modal-h4 text-center">
+                            Po Size Qty
+                        </h6>
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div
+                                class="row"
+                                v-if="
+                                    selected_po_id != null &&
+                                    inputField.po_carton_info[selected_po_id]
+                                "
+                            >
+                                <div class="col-6">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].carton_qty
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="carton_qty"
+                                            >Carton Qty</label
+                                        >
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].carton_size
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="carton_size"
+                                            >Carton Size</label
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-responsive" style="height: 340px">
+                                <table
+                                    class="table table-sm table-bordered table-hover"
+                                    style="display: table"
+                                >
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Size</th>
+                                            <th scope="col">Qty</th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
+                                                Packing Qty
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr
+                                            v-for="(item, key) in inputField
+                                                .po_size_qty[selected_po_id]"
+                                            :key="key"
+                                        >
+                                            <td>
+                                                {{
+                                                    item.mr_product_pallete_name
+                                                }}
+                                            </td>
+
+                                            <td>{{ item.qty }}</td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="item.packing_qty"
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                    "
+                                                />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn
+                            color="blue darken-1"
+                            text
+                            @click="dialog = false"
                         >
-                            <td>{{ item.po_no }}</td>
-                            <td>{{ item.order_code }}</td>
-                            <td>{{ item.po_ex_fty }}</td>
-                            <td>{{ item.po_qty }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                            Close
+                        </v-btn>
+                        <v-btn
+                            color="blue darken-1"
+                            @click="done"
+                            style="color: white"
+                        >
+                            Done
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <!-- container modal -->
+        </v-app>
     </div>
 </template>
 
@@ -250,9 +396,13 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
-                input_po: [],
+                po_size_qty: {},
+                po_carton_info: {},
+                final_size_qty_and_carton_info: {},
             },
+            dialog: false,
             po_data: [],
+            selected_po_id: null,
         };
     },
 
@@ -316,7 +466,7 @@ export default {
                 }
             } else {
                 axios
-                    .get("/commercial/export/getPackingPoData", {
+                    .get("/production/packing/getPackingPoData", {
                         params: {
                             unit: this.inputField.unit,
                             buyer: this.inputField.buyer,
@@ -335,15 +485,52 @@ export default {
                     });
             }
         },
-        selectedPo(po_id, po, element) {
-            if (element.target.checked) {
-                this.inputField.input_po.push(po);
+        getPoSizeqty(po_id, index) {
+            this.selected_po_id = po_id;
+
+            if (typeof this.inputField.po_size_qty[po_id] == "undefined") {
+                axios
+                    .get("/production/packing/entry/" + po_id + "/edit")
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.inputField.po_size_qty[po_id] =
+                                response.data.value;
+
+                            this.inputField.po_carton_info[po_id] = {
+                                carton_size: this.po_data[index].carton_size,
+                                carton_qty: this.po_data[index].carton_qty,
+                            };
+                            this.dialog = true;
+                        }
+                    });
             } else {
-                this.inputField.input_po.forEach((val, index) => {
-                    if (val.po_no == po.po_no) {
-                        this.inputField.input_po.splice(index, 1);
-                    }
-                });
+                this.dialog = true;
+            }
+        },
+        done() {
+            this.inputField.final_size_qty_and_carton_info[
+                this.selected_po_id
+            ] = {
+                carton_information:
+                    this.inputField.po_carton_info[this.selected_po_id],
+                size_information:
+                    this.inputField.po_size_qty[this.selected_po_id],
+            };
+            this.dialog = false;
+        },
+        store() {
+            try {
+                axios
+                    .post("/production/packing/entry", {
+                        field: this.inputField.final_size_qty_and_carton_info,
+                    })
+                    .then(function (response) {
+                        if (response.data.type === "success") {
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
             }
         },
     },

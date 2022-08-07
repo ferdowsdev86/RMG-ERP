@@ -46,11 +46,11 @@
                                 <td></td>
                                 @endif
                                 
-                                <td class="text-left" colspan="2"><b>Total CM: {{ $total_cm > 0 ? number_format($total_cm,4,'.','') : '0' }}</b></td>
+                                <td class="text-left" colspan="2"><b>Total CM: {{ $total_cm > 0 ? number_format($total_cm,2,'.','') : '0' }}</b></td>
                                 <td></td>
-                                <td class="text-left" colspan="2"><b>Total Wash: {{ $total_wash > 0 ? number_format($total_wash,4,'.','') : '0' }}</b></td>
+                                <td class="text-left" colspan="2"><b>Total Wash: {{ $total_wash > 0 ? number_format($total_wash,2,'.','') : '0' }}</b></td>
                                 <td></td>
-                                <td class="text-left" colspan="2"><b>Total Fob: {{ $total_fob > 0 ? number_format($total_fob,4,'.','') : '0' }}</b></td>
+                                <td class="text-left" colspan="2"><b>Total Fob: {{ $total_fob > 0 ? number_format($total_fob,2,'.','') : '0' }}</b></td>
                             </tr>
                         @endif
                     </table>
@@ -97,11 +97,7 @@
                                     @foreach ($wash_columns as $value)
                                         <td style="border:1px solid #ccc !important;">
                                         @if(isset($d->wash_type_data[$value]))
-                                            <ol>
-                                                @foreach ($d->wash_type_data[$value] as $item)
-                                                    <li>{{ $item }}</li>
-                                                @endforeach
-                                            </ol> 
+                                            {{ $d->wash_type_data[$value] }}
                                         @endif
                                         </td>
                                     @endforeach

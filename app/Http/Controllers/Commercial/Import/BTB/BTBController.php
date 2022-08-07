@@ -405,7 +405,7 @@ class BTBController extends Controller
         ->join('bank as b','sc.lc_open_bank_id','=','b.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where('sc.file_no_id',$file_id)
-        ->orderBy('o.mr_order_entry_order_id')
+        ->orderBy('o.mr_order_entry_order_id','asc')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id','i.mcat_name as item_name','pid.order_id')

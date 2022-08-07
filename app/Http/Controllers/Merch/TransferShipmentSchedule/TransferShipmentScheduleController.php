@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Merch\TransferShipmentSchedule;
 
 use App\User;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\PurchaseOrder;
@@ -31,14 +32,28 @@ class TransferShipmentScheduleController extends Controller
     {
         $data['type'] = 'error';
         try {
+            
+            if($request->date_type == 'week')
+            {
+
+                $year = (int) explode('-W',$request->week)[0];
+                $week = (int) explode('-W',$request->week)[1];
+                
+                $week_dates = $this->getStartAndEndDate($week,$year);
+                $from_date = $week_dates['week_start'];
+                $to_date = $week_dates['week_end'];
+            }else{
+                $from_date = $request->from_date;
+                $to_date = $request->to_date;
+            }
+
             $unit =  $request->unit;
             $buyer = $request->buyer;
             $brand = $request->brand;
             $style = $request->style;
             $order = $request->order;
             $po_id = $request->po_no;
-            $from_date = $request->from_date;
-            $to_date = $request->to_date;
+            
             $po_data = DB::table('mr_purchase_order as a')
             ->select('a.po_id',
                 'e.hr_unit_short_name as unit',
@@ -55,6 +70,7 @@ class TransferShipmentScheduleController extends Controller
                 DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
                 // 'b.order_delivery_date as final_inspection_date',
                 // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
+                'a.carton_qty','a.carton_size',
                 'a.po_ex_fty',
                 'g.cm',
                 'g.buyer_fob as fob',
@@ -110,23 +126,62 @@ class TransferShipmentScheduleController extends Controller
 
     public function update_status(Request $request)
     {
+        //ExportShipmentScheduleRequest
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
-            if(count($request->po_ids) > 0)
+            
+            $collection = collect($request->po_data)->where('checked','1');
+            $input = $request->search_data;
+            if($input['date_type'] == 'week')
             {
+                $year = (int) explode('-W',$input['week'])[0];
+                $week = (int) explode('-W',$input['week'])[1];
                 
-                $purchase_order = PurchaseOrder::whereIn('po_id',$request->po_ids)->update([
-                    'sent_commercial' => 1,
-                    'sent_date'       => date('Y-m-d'),
-                    'sent_by'         => auth()->user()->id
-                ]);
+                $week_dates = $this->getStartAndEndDate($week,$year);
+                $from_date = $week_dates['week_start'];
+                $to_date = $week_dates['week_end'];
+            }else{
+                $from_date = $input['from_date'];
+                $to_date = $input['to_date'];
+            }
+
+            if($collection->count() > 0)
+            {
+                foreach ($collection as $value) {
+                    PurchaseOrder::findOrFail($value['po_id'])->update([
+                        'sent_commercial' => 1,
+                        'carton_qty' => $value['carton_qty'],
+                        'carton_size' => $value['carton_size'],
+                        'sent_date'       => date('Y-m-d'),
+                        'sent_by'         => auth()->user()->id
+                    ]);
+                }
+                DB::commit();
+                $buyer_name = '';
+                if(isset($input['buyer']) && count($input['buyer']) > 0)
+                {
+                    $buyers = DB::table('mr_buyer')->whereIn('b_id',$input['buyer'])->get();
+                    if(!$buyers->isEmpty())
+                    {
+                        $buyer_name = rtrim(implode(', ',collect($buyers)->pluck('b_name')->all()),',');
+                    }
+                }
+                // dd($buyer_name);
+                
+                if($buyer_name)
+                {
+                    $data['subject'] = $buyer_name.' Export Shipment Schedule Date '.$from_date.' to '. $to_date;
+                    $data['body'] = 'This is to inform you that buyer <b>'.$buyer_name.'</b> new export shipment schedule date '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
+                    
+                }else{
+                    $data['subject'] = 'Export Shipment Schedule Date '.$from_date.' to '. $to_date;
+                    $data['body'] = 'This is to inform you that new export shipment schedule list date '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
+                }
 
                 $data['btn_link'] = url('commercial/export/shipment_schedule');
-                $data['subject'] = 'New '.date('Y-m-d').' Shipment Schedule Sent By '.auth()->user()->name;
-                $data['body'] = 'This is to inform you that a new <b>'.date('Y-m-d').'</b> shipment schedule sent by '.auth()->user()->name.'.';
-                $users = User::permission('PO Shipment Notification')->get();
+                
+                $users = User::permission('Export Shipment Schedule Notification')->get();
                 if(!$users->isEmpty())
                 {
                     foreach ($users as $user) {
@@ -135,12 +190,21 @@ class TransferShipmentScheduleController extends Controller
                 }
                 $data['type']= 'success';
                 $data['message'] = 'Selected Data Has Been Sent To Commercial Successfully';
-                DB::commit();
+                // DB::commit();
             }
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    protected function getStartAndEndDate($week, $year) {
+        $dto = new DateTime();
+        $dto->setISODate($year, $week);
+        $ret['week_start'] = $dto->format('Y-m-d');
+        $dto->modify('+6 days');
+        $ret['week_end'] = $dto->format('Y-m-d');
+        return $ret;
     }
 }

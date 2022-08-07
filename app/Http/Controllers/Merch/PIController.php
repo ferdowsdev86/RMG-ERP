@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
-use App\Services\Merch\BookingService;
+use App\Models\Merch\MrFile;
+use App\Repository\Merch\BookingPiRepository;
+use App\Services\Merch\BookingPiService;
+use DB, Validator;
 use Illuminate\Http\Request;
-use DB;
 
 class PIController extends Controller
 {
-    protected $bookingService;
-    public function __construct(BookingService $bookingService)
+    protected $bookingPiService;
+    protected $bookingPiRepository;
+    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository)
     {
-        $this->bookingService = $bookingService;
+        $this->bookingPiService = $bookingPiService;
+        $this->bookingPiRepository = $bookingPiRepository;
     }
     /**
      * Display a listing of the resource.
@@ -31,7 +35,10 @@ class PIController extends Controller
      */
     public function create()
     {
-        $data['unit'] = collect(unit_by_id())->values();
+        $unit = unit_by_id();
+        unset($unit[4], $unit[5]);
+        $data['unit'] = $unit->values();
+        
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->values();
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
@@ -48,7 +55,23 @@ class PIController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $input = json_decode($request->inputs);
+
+        $result['type'] = 'error';
+        $validator = Validator::make(collect($input)->all(), [
+            'pi_no' => 'required',
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+        return $this->bookingPiService->piStoreProcess($request);
     }
 
     /**
@@ -98,6 +121,60 @@ class PIController extends Controller
 
     public function bookingInfo(Request $request)
     {
-        return $this->bookingService->bookingInfo($request);
+        return $this->bookingPiService->bookingInfo($request);
+    }
+
+    public function selectedBook(Request $request)
+    {
+        return $this->bookingPiService->selectedItemBookingInfo($request);
+    }
+
+    public function piFile($id)
+    {
+        try {
+            $valeus['subject_id'] = $id;
+            $valeus['subject_type'] = 'PI';
+            $fileName = MrFile::files($valeus);
+            return view('merch.pi.pi_files', compact('fileName', 'id'));
+        } catch (\Exception $e) {
+            return 'error';
+        }
+    }
+
+    public function piFileStore(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $validatedData = $request->validate([
+                'files' => 'required',
+                'files.*' => 'mimes:csv,txt,xlx,xls,pdf'
+            ]);
+
+            if($request->TotalFiles > 0)
+            {  
+                for ($x = 0; $x < $request->TotalFiles; $x++) 
+                {
+                    if ($request->hasFile('files'.$x)) 
+                    {
+                        $file = $request->file('files'.$x);
+                        $filePath = $this->bookingPiService->fileProcess($file);
+                        $this->bookingPiRepository->piFileSore($request->pi_id, $filePath, 'PI');
+                    }
+                }
+                DB::commit();
+                $data['message'] = 'File Save Successfully!';
+                $data['type'] = 'success';
+            }
+            else
+            {
+               $data['message'] = 'No file choose!';
+            }
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 }

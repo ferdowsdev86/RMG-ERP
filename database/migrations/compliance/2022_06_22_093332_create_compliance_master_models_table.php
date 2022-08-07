@@ -26,7 +26,7 @@ class CreateComplianceMasterModelsTable extends Migration
             $table->integer('status')->default(1);
             $table->string('remarks',191)->nullable();
             $table->integer('created_by')->nullable();
-            $table->integer('update_by')->nullable();
+            $table->integer('updated_by')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

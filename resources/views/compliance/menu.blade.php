@@ -28,7 +28,7 @@ $segment4 = request()->segment(4);
         @endif
 
         @if(auth()->user()->canany(['Manage Document Category','Manage Document Sub Category','Manage Document Item','Manage Document Entry']))
-        <li class="menu-level @if($segment1 == 'complianceCategory'||$segment1 =='complianceSubCategory'||$segment1 == 'complianceItem'||$segment1 == 'complianceMaster') active @endif">
+        <li class="menu-level @if($segment1 == 'complianceCategory'||$segment1 =='complianceSubCategory'||$segment1 == 'compliance-item'||$segment1 == 'compliance-item-transaction'||$segment1 == 'complianceMaster') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-cog"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -46,8 +46,12 @@ $segment4 = request()->segment(4);
                 @endif
 
                 @if(auth()->user()->canany(['Manage Document Item']) || $user->hasRole('Super Admin'))
-                <li class="@if($segment1 == 'complianceItem') active @endif"><a
-                        href="{{ url('complianceItem') }}"><i class="las la-folder-plus"></i>Item</a></li>
+                <li class="@if($segment1 == 'compliance-item') active @endif"><a
+                        href="{{ url('compliance-item') }}"><i class="las la-folder-plus"></i>Item</a></li>
+                @endif
+                @if(auth()->user()->canany(['Manage Document Item Transaction']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment1 == 'compliance-item-transaction') active @endif"><a
+                        href="{{ url('compliance-item-transaction') }}"><i class="las la-folder-plus"></i>Transaction</a></li>
                 @endif
 
                 @if(auth()->user()->canany(['Manage Document Entry']) || $user->hasRole('Super Admin'))

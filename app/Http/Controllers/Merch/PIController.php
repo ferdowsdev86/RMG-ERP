@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
+use App\Models\Merch\MrFile;
+use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
-use Illuminate\Http\Request;
 use DB, Validator;
+use Illuminate\Http\Request;
 
 class PIController extends Controller
 {
     protected $bookingPiService;
-    public function __construct(BookingPiService $bookingPiService)
+    protected $bookingPiRepository;
+    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository)
     {
         $this->bookingPiService = $bookingPiService;
+        $this->bookingPiRepository = $bookingPiRepository;
     }
     /**
      * Display a listing of the resource.
@@ -123,5 +127,54 @@ class PIController extends Controller
     public function selectedBook(Request $request)
     {
         return $this->bookingPiService->selectedItemBookingInfo($request);
+    }
+
+    public function piFile($id)
+    {
+        try {
+            $valeus['subject_id'] = $id;
+            $valeus['subject_type'] = 'PI';
+            $fileName = MrFile::files($valeus);
+            return view('merch.pi.pi_files', compact('fileName', 'id'));
+        } catch (\Exception $e) {
+            return 'error';
+        }
+    }
+
+    public function piFileStore(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $validatedData = $request->validate([
+                'files' => 'required',
+                'files.*' => 'mimes:csv,txt,xlx,xls,pdf'
+            ]);
+
+            if($request->TotalFiles > 0)
+            {  
+                for ($x = 0; $x < $request->TotalFiles; $x++) 
+                {
+                    if ($request->hasFile('files'.$x)) 
+                    {
+                        $file = $request->file('files'.$x);
+                        $filePath = $this->bookingPiService->fileProcess($file);
+                        $this->bookingPiRepository->piFileSore($request->pi_id, $filePath, 'PI');
+                    }
+                }
+                DB::commit();
+                $data['message'] = 'File Save Successfully!';
+                $data['type'] = 'success';
+            }
+            else
+            {
+               $data['message'] = 'No file choose!';
+            }
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 }

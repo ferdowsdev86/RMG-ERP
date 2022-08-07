@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class CmPiMaster extends Model
 {
-	public $with = ['pi_master_bom'];
+	// public $with = ['pi_master_bom'];
     protected $table= "cm_pi_master";
     public $timestamps= false;
 

@@ -108,6 +108,7 @@
             @endphp
             @if(isset($order) && $order != null)
                 <div class="iq-accordion career-style mat-style  ">
+                    @if($order->costing_status == 1)
                     @if(in_array($order->mr_buyer_b_id, $existBuyer))
                     <div class="iq-card iq-accordion-block accordion-active">
                        <div class="active-mat clearfix">
@@ -319,7 +320,13 @@
                             </form>
                        </div>
                     </div>
-                    
+                    @else
+                    <div class="panel">
+                        <div class="panel-body">
+                            <h3 class="text-center mt-10" style="color:red"> Cannot enter/upload PO, because order costing is not confirmed!</h3>
+                        </div>
+                    </div>
+                    @endif
                 </div>
                 <div class="iq-card">
                     <div class="iq-card-header mb-0">

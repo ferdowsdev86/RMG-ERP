@@ -37,7 +37,7 @@
                             :key="index"
                         >
                             <td>{{ index+1 }}</td>
-                            <td>{{ item.item_id }}-{{ item.item_name }}</td>
+                            <td><div class="pre-formatted">{{ item.item_id }}-{{ item.item_name }}</div></td>
                             <td class="text-right">{{ item.qty }}</td>
                             <td>{{ item.uom_name }}</td>
                         </tr>
@@ -45,7 +45,8 @@
                     <tfoot>
                         <tr>
                             <th colspan="2" class="text-right">Total</th>
-                            <th class="text-right" v-html="totalQty()">1000</th>
+                            <th class="text-right" v-html="totalQty()">0</th>
+                            <th></th>
                         </tr>
                     </tfoot>
                 </table>
@@ -103,10 +104,17 @@ export default {
 </script>
 
 <style scoped>
+    .pre-formatted {
+        white-space: pre;
+    }
     @media print {
                 
         .pagebreak {
             page-break-before: always !important;
         }
+        .pre-formatted {
+            white-space: pre;
+        }
+
     }
 </style>

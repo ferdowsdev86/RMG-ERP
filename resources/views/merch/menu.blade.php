@@ -211,7 +211,7 @@
                 <ul id="pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->can('Create PI') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'style' && $segment3=='style_new') active @endif">
-                            <a href="{{url('merch/proforma_invoice/form')}}"><i class="las la-folder-plus"></i> Create
+                            <a href="{{url('merch/pi/create')}}"><i class="las la-folder-plus"></i> Create
                                 PI</a>
                         </li>
                     @endif

@@ -180,7 +180,7 @@ class ProformaInvoiceController extends Controller
 									<div class=\"dropdown-menu \">
 
 
-										<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+										<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=".$data->id." data-pi-no=".$data->pi_no.">
 										<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
 
 										</a>

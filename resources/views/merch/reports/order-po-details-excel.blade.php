@@ -69,11 +69,7 @@
             @foreach ($wash_columns as $value)
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">
                 @if(isset($item->wash_type_data[$value]))
-                <ol>
-                    @foreach ($item->wash_type_data[$value] as $wash)
-                    <li>{{ $wash }}</li>
-                    @endforeach
-                </ol>
+                    {{ $item->wash_type_data[$value] }}
                 @endif
             </td>
             @endforeach

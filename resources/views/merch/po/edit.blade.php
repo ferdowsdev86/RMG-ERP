@@ -286,10 +286,12 @@
 
                         			</div>
                         			<div class="col-sm-4">
-
+                        				
+                        				@if($po->sent_commercial != 1)
                         				<button type="button" class="btn btn-outline-success btn-lg text-center pull-right poBtn" onClick="savePO('manual')"><i class="fa fa-save"></i> Update</button>
                         				&nbsp;
                         				<button type="button" class="btn btn-outline-primary btn-lg text-center pull-right poBtn mr-3" onClick="previewPO()"><i class="fa fa-eye"></i> Preview</button>
+                        				@endif
                         			</div>
                         		</div>
 

@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
-use App\Services\Merch\BookingService;
+use App\Services\Merch\BookingPiService;
 use Illuminate\Http\Request;
-use DB;
+use DB, Validator;
 
 class PIController extends Controller
 {
-    protected $bookingService;
-    public function __construct(BookingService $bookingService)
+    protected $bookingPiService;
+    public function __construct(BookingPiService $bookingPiService)
     {
-        $this->bookingService = $bookingService;
+        $this->bookingPiService = $bookingPiService;
     }
     /**
      * Display a listing of the resource.
@@ -31,7 +31,10 @@ class PIController extends Controller
      */
     public function create()
     {
-        $data['unit'] = collect(unit_by_id())->values();
+        $unit = unit_by_id();
+        unset($unit[4], $unit[5]);
+        $data['unit'] = $unit->values();
+        
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->values();
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
@@ -48,7 +51,23 @@ class PIController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $input = json_decode($request->inputs);
+
+        $result['type'] = 'error';
+        $validator = Validator::make(collect($input)->all(), [
+            'pi_no' => 'required',
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+        return $this->bookingPiService->piStoreProcess($request);
     }
 
     /**
@@ -98,6 +117,11 @@ class PIController extends Controller
 
     public function bookingInfo(Request $request)
     {
-        return $this->bookingService->bookingInfo($request);
+        return $this->bookingPiService->bookingInfo($request);
+    }
+
+    public function selectedBook(Request $request)
+    {
+        return $this->bookingPiService->selectedItemBookingInfo($request);
     }
 }

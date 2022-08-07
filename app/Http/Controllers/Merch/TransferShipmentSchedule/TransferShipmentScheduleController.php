@@ -172,12 +172,12 @@ class TransferShipmentScheduleController extends Controller
                 
                 if($buyer_name)
                 {
-                    $data['subject'] = $buyer_name.' Export Shipment Schedule Date '.$from_date.' to '. $to_date;
-                    $data['body'] = 'This is to inform you that buyer <b>'.$buyer_name.'</b> new export shipment schedule date '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
+                    $data['subject'] = $buyer_name.' Export Shipment Schedule Date From '.$from_date.' To '. $to_date;
+                    $data['body'] = 'This is to inform you that buyer <b>'.$buyer_name.'</b> new export shipment schedule date from '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
                     
                 }else{
-                    $data['subject'] = 'Export Shipment Schedule Date '.$from_date.' to '. $to_date;
-                    $data['body'] = 'This is to inform you that new export shipment schedule list date '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
+                    $data['subject'] = 'Export Shipment Schedule Date From '.$from_date.' To '. $to_date;
+                    $data['body'] = 'This is to inform you that new export shipment schedule list date from '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
                 }
 
                 $data['btn_link'] = url('commercial/export/shipment_schedule');

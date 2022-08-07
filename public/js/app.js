@@ -38911,6 +38911,29 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ItemTransaction",
   data: function data() {
@@ -38921,6 +38944,7 @@ __webpack_require__.r(__webpack_exports__);
       modalType: 'Add',
       modalTitle: '',
       fields: {
+        unit: '',
         item_id: '',
         paid_amount: '',
         paid_date: ''
@@ -38933,6 +38957,12 @@ __webpack_require__.r(__webpack_exports__);
         value: 'index',
         divider: true,
         "class": 'custom-header'
+      }, {
+        text: 'Unit',
+        value: 'unit',
+        align: 'center',
+        filterable: true,
+        divider: true
       }, {
         text: 'Item',
         value: 'name',
@@ -38960,6 +38990,7 @@ __webpack_require__.r(__webpack_exports__);
       }],
       tableData: [],
       items: [],
+      units: [],
       sub_categories: [],
       errors: {},
       is_transaction: [{
@@ -38976,6 +39007,7 @@ __webpack_require__.r(__webpack_exports__);
     this.tableData = this.attributes.transactions;
     this.items = this.attributes.items;
     this.fields.paid_date = this.attributes.date;
+    this.units = this.attributes.units;
   },
   computed: {
     filteredData: function filteredData() {
@@ -39025,6 +39057,7 @@ __webpack_require__.r(__webpack_exports__);
     addItem: function addItem() {
       this.fields = {
         id: '',
+        unit: '',
         item_id: '',
         paid_amount: '',
         paid_date: this.attributes.date
@@ -39037,6 +39070,7 @@ __webpack_require__.r(__webpack_exports__);
     editItem: function editItem(data, k) {
       this.fields = {
         id: '',
+        unit: '',
         item_id: '',
         paid_amount: '',
         paid_date: ''
@@ -39044,6 +39078,7 @@ __webpack_require__.r(__webpack_exports__);
       this.errors = {};
       this.fields.id = data.id;
       this.fields.item_id = parseInt(data.item_id);
+      this.fields.unit = data.unit;
       this.fields.paid_amount = data.paid_amount;
       this.fields.paid_date = data.paid_date;
       this.fields.index = k;
@@ -39059,6 +39094,7 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.status === true) {
             var k = _this2.fields.index;
             _this2.filteredData[k].item_id = response.data.value.item_id;
+            _this2.filteredData[k].unit = response.data.value.unit;
             _this2.filteredData[k].name = response.data.value.name;
             _this2.filteredData[k].paid_amount = response.data.value.paid_amount;
             _this2.filteredData[k].paid_date = response.data.value.paid_date;
@@ -39427,6 +39463,111 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterComplianceReport",
@@ -39434,6 +39575,7 @@ __webpack_require__.r(__webpack_exports__);
     return {
       base_url: window.location.origin,
       loader: true,
+      dependencyModal: false,
       resultData: [],
       getData: [],
       sort: {
@@ -39445,7 +39587,10 @@ __webpack_require__.r(__webpack_exports__);
       dataCount: 0,
       dataLimit: 100,
       clientHeight: 0,
-      urldata: ""
+      urldata: "",
+      item: "",
+      unit: "",
+      dependency_data: []
     };
   },
   props: ["attributes", "fields"],
@@ -39619,6 +39764,39 @@ __webpack_require__.r(__webpack_exports__);
         base_url + "/assets/css/print/store/compliance.css"]
       });
       print.render(document.getElementById("printArea"));
+    },
+    showDependency: function showDependency(unit, item_id, item_name) {
+      var _this = this;
+
+      this.item = item_name;
+      this.unit = unit;
+      var params = {
+        unit: unit,
+        item_id: item_id
+      };
+      axios.post("/compliance/details-report-document-dependency", params).then(function (response) {
+        if (response.data.type == 'success') {
+          _this.dependency_data = response.data.value;
+          _this.dependencyModal = true;
+        }
+      })["catch"](function (error) {
+        console.log(error);
+        _this.errors = true;
+      });
+    },
+    printDependencyReport: function printDependencyReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        base_url + "/assets/css/print/store/compliance.css"]
+      });
+      print.render(document.getElementById("printarea"));
+    },
+    excelDependencyReport: function excelDependencyReport() {
+      var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printarea").html());
+      location.href = url;
+      return false;
     }
   },
   mounted: function mounted() {
@@ -227410,6 +227588,82 @@ var render = function () {
                                   [
                                     _c("v-select", {
                                       attrs: {
+                                        options: _vm.units,
+                                        label: "hr_unit_short_name",
+                                        reduce: function (hr_unit_short_name) {
+                                          return hr_unit_short_name.hr_unit_short_name
+                                        },
+                                        placeholder: "Select Unit",
+                                      },
+                                      scopedSlots: _vm._u(
+                                        [
+                                          {
+                                            key: "option.id",
+                                            fn: function (option) {
+                                              return [
+                                                _c(
+                                                  "div",
+                                                  {
+                                                    staticStyle: {
+                                                      display: "flex",
+                                                      "align-items": "baseline",
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("p", [
+                                                      _vm._v(
+                                                        "\n                                            " +
+                                                          _vm._s(
+                                                            option.hr_unit_short_name
+                                                          ) +
+                                                          "\n                                        "
+                                                      ),
+                                                    ]),
+                                                  ]
+                                                ),
+                                              ]
+                                            },
+                                          },
+                                        ],
+                                        null,
+                                        false,
+                                        3620819402
+                                      ),
+                                      model: {
+                                        value: _vm.fields.unit,
+                                        callback: function ($$v) {
+                                          _vm.$set(_vm.fields, "unit", $$v)
+                                        },
+                                        expression: "fields.unit",
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "unit" } }, [
+                                      _vm._v(" Unit "),
+                                    ]),
+                                    _vm._v(" "),
+                                    _vm.errors.unit
+                                      ? _c(
+                                          "small",
+                                          { staticClass: "text-danger" },
+                                          [_vm._v(_vm._s(_vm.errors.unit[0]))]
+                                        )
+                                      : _vm._e(),
+                                  ],
+                                  1
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("div", { staticClass: "col-md-12" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "form-group has-required has-float-label",
+                                  },
+                                  [
+                                    _c("v-select", {
+                                      attrs: {
                                         options: _vm.items,
                                         id: "item_id",
                                         label: "name",
@@ -228204,26 +228458,30 @@ var render = function () {
                                                 unit.sub_categories,
                                                 function (sub_category, skey) {
                                                   return [
-                                                    _c("tr", { key: skey }, [
-                                                      _c(
-                                                        "td",
-                                                        {
-                                                          attrs: {
-                                                            colspan: "4",
+                                                    _c(
+                                                      "tr",
+                                                      { key: skey + key + "1" },
+                                                      [
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            attrs: {
+                                                              colspan: "4",
+                                                            },
                                                           },
-                                                        },
-                                                        [
-                                                          _c("b", [
-                                                            _vm._v(
-                                                              "Category: " +
-                                                                _vm._s(
-                                                                  sub_category.name
-                                                                )
-                                                            ),
-                                                          ]),
-                                                        ]
-                                                      ),
-                                                    ]),
+                                                          [
+                                                            _c("b", [
+                                                              _vm._v(
+                                                                "Category: " +
+                                                                  _vm._s(
+                                                                    sub_category.name
+                                                                  )
+                                                              ),
+                                                            ]),
+                                                          ]
+                                                        ),
+                                                      ]
+                                                    ),
                                                     _vm._v(" "),
                                                     _c(
                                                       "tr",
@@ -228250,6 +228508,22 @@ var render = function () {
                                                                 key +
                                                                 skey +
                                                                 ikey,
+                                                              staticStyle: {
+                                                                cursor:
+                                                                  "pointer",
+                                                              },
+                                                              on: {
+                                                                click:
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.showDependency(
+                                                                      unit.unit_name,
+                                                                      item.item_id,
+                                                                      item.item_name
+                                                                    )
+                                                                  },
+                                                              },
                                                             },
                                                             [
                                                               _c(
@@ -228350,6 +228624,407 @@ var render = function () {
             ),
           ]),
     ]),
+    _vm._v(" "),
+    _vm.dependencyModal
+      ? _c(
+          "div",
+          {
+            staticClass: "modal right fade show",
+            staticStyle: { display: "block", background: "rgba(0,0,0,0.5)" },
+            attrs: {
+              id: "right_modal_item",
+              role: "dialog",
+              "aria-labelledby": "right_modal_item",
+              "aria-modal": "true",
+            },
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-dialog modal-lg right-modal-width",
+                attrs: { role: "document" },
+              },
+              [
+                _c("div", { staticClass: "modal-content" }, [
+                  _c("div", { staticClass: "modal-header" }, [
+                    _c("div", { staticClass: "row" }, [
+                      _c("div", { staticClass: "col-md-6 text-left d-flex" }, [
+                        _c(
+                          "a",
+                          {
+                            staticClass: "view prev_btn-job",
+                            attrs: {
+                              "data-toggle": "tooltip",
+                              "data-dismiss": "modal",
+                              "data-placement": "top",
+                              title: "",
+                              "data-original-title": "Back to BTB List",
+                            },
+                            on: {
+                              click: function ($event) {
+                                _vm.dependencyModal = false
+                              },
+                            },
+                          },
+                          [_c("i", { staticClass: "las la-chevron-left" })]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "h4",
+                          {
+                            staticClass:
+                              "modal-title right-modal-title text-left capitalize text-primary",
+                          },
+                          [_vm._v(_vm._s(_vm.item) + " Dependent Documents")]
+                        ),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "col-md-6 text-right" }, [
+                        _c(
+                          "button",
+                          {
+                            staticClass: "btn btn-md btn-primary hidden-print",
+                            attrs: {
+                              type: "button",
+                              "data-toggle": "tooltip",
+                              "data-placement": "top",
+                              title: "",
+                              "data-original-title": "Print Report",
+                            },
+                            on: { click: _vm.printDependencyReport },
+                          },
+                          [_c("i", { staticClass: "las la-print" })]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "button",
+                          {
+                            staticClass: "btn btn-md btn-info hidden-print",
+                            attrs: {
+                              type: "button",
+                              target: "_blank",
+                              id: "excel",
+                              "data-toggle": "tooltip",
+                              "data-placement": "top",
+                              title: "",
+                              "data-original-title": "Excel Download",
+                            },
+                            on: { click: _vm.excelDependencyReport },
+                          },
+                          [_c("i", { staticClass: "fa fa-file-excel-o" })]
+                        ),
+                      ]),
+                    ]),
+                  ]),
+                  _vm._v(" "),
+                  _c(
+                    "div",
+                    {
+                      staticClass: "modal-body",
+                      staticStyle: { padding: "0px 15px" },
+                    },
+                    [
+                      _c(
+                        "div",
+                        {
+                          staticStyle: { width: "100%" },
+                          attrs: { id: "printarea" },
+                        },
+                        [
+                          _c(
+                            "table",
+                            {
+                              staticClass: "table table-borderless",
+                              staticStyle: { width: "100%" },
+                            },
+                            [
+                              _c("tbody", [
+                                _c("tr", [
+                                  _c(
+                                    "td",
+                                    {
+                                      staticStyle: { "text-align": "center" },
+                                      attrs: { colspan: "4" },
+                                    },
+                                    [
+                                      _c(
+                                        "h4",
+                                        {
+                                          staticStyle: {
+                                            "font-weight": "bold",
+                                            margin: "0",
+                                            "text-align": "center",
+                                          },
+                                        },
+                                        [
+                                          _vm._v(
+                                            _vm._s(_vm.item) +
+                                              " Dependent Documents"
+                                          ),
+                                        ]
+                                      ),
+                                    ]
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c("tr", [
+                                  _c(
+                                    "td",
+                                    {
+                                      staticStyle: { "text-align": "center" },
+                                      attrs: { colspan: "4" },
+                                    },
+                                    [
+                                      _c(
+                                        "h5",
+                                        {
+                                          staticStyle: {
+                                            "font-weight": "bold",
+                                            margin: "0",
+                                            "text-align": "center",
+                                          },
+                                        },
+                                        [_vm._v("Unit: " + _vm._s(_vm.unit))]
+                                      ),
+                                    ]
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _vm._m(7),
+                              ]),
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "table",
+                            {
+                              staticClass: "table table-bordered",
+                              staticStyle: { width: "100%" },
+                            },
+                            [
+                              _c(
+                                "tbody",
+                                [
+                                  _vm._l(
+                                    _vm.dependency_data,
+                                    function (dependency, i) {
+                                      return [
+                                        parseInt(i) === 2
+                                          ? [
+                                              _c("tr", { key: i }, [
+                                                _vm._m(8, true),
+                                                _vm._v(" "),
+                                                _vm._m(9, true),
+                                                _vm._v(" "),
+                                                _vm._m(10, true),
+                                                _vm._v(" "),
+                                                _vm._m(11, true),
+                                              ]),
+                                              _vm._v(" "),
+                                              _vm._l(
+                                                dependency,
+                                                function (item, k) {
+                                                  return [
+                                                    _c("tr", { key: i + k }, [
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "center",
+                                                          },
+                                                        },
+                                                        [_vm._v(_vm._s(k + 1))]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "left",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(item.name)
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "center",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.renewal_date
+                                                            )
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "center",
+                                                          },
+                                                          style:
+                                                            item.bg_color ===
+                                                            true
+                                                              ? "background:red;color:white;"
+                                                              : "",
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.expiry_date
+                                                            )
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]),
+                                                  ]
+                                                }
+                                              ),
+                                            ]
+                                          : _vm._e(),
+                                      ]
+                                    }
+                                  ),
+                                ],
+                                2
+                              ),
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _vm._m(12),
+                          _vm._v(" "),
+                          _c(
+                            "table",
+                            {
+                              staticClass: "table table-bordered",
+                              staticStyle: {
+                                width: "100%",
+                                "margin-top": "25px",
+                              },
+                            },
+                            [
+                              _c(
+                                "tbody",
+                                [
+                                  _vm._l(
+                                    _vm.dependency_data,
+                                    function (dependency, i) {
+                                      return [
+                                        parseInt(i) === 1
+                                          ? [
+                                              _c("tr", { key: i }, [
+                                                _vm._m(13, true),
+                                                _vm._v(" "),
+                                                _vm._m(14, true),
+                                                _vm._v(" "),
+                                                _vm._m(15, true),
+                                                _vm._v(" "),
+                                                _vm._m(16, true),
+                                              ]),
+                                              _vm._v(" "),
+                                              _vm._l(
+                                                dependency,
+                                                function (item, k) {
+                                                  return [
+                                                    _c("tr", { key: i + k }, [
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "center",
+                                                          },
+                                                        },
+                                                        [_vm._v(_vm._s(k + 1))]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "left",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(item.name)
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "center",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.paid_date
+                                                            )
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "right",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.paid_amount
+                                                            )
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]),
+                                                  ]
+                                                }
+                                              ),
+                                            ]
+                                          : _vm._e(),
+                                      ]
+                                    }
+                                  ),
+                                ],
+                                2
+                              ),
+                            ]
+                          ),
+                        ]
+                      ),
+                    ]
+                  ),
+                ]),
+              ]
+            ),
+          ]
+        )
+      : _vm._e(),
   ])
 }
 var staticRenderFns = [
@@ -228405,7 +229080,7 @@ var staticRenderFns = [
             },
             [
               _vm._v(
-                "\n                                            Compliance Details Report\n                                        "
+                "\n                                        Document Details Report\n                                    "
               ),
             ]
           ),
@@ -228435,7 +229110,7 @@ var staticRenderFns = [
     return _c("td", { attrs: { colspan: "4" } }, [
       _c("p", { staticClass: "text-center" }, [
         _vm._v(
-          "\n                                                    No Data Found!\n                                                "
+          "\n                                                No Data Found!\n                                            "
         ),
       ]),
     ])
@@ -228471,6 +229146,150 @@ var staticRenderFns = [
     return _c("td", { staticStyle: { "text-align": "center" } }, [
       _c("b", [_vm._v("Expiry Date")]),
     ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("tr", [_c("td", { attrs: { colspan: "4" } })])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "center",
+          "background-color": "#6c757d !important",
+          color: "white",
+        },
+      },
+      [_c("b", [_vm._v("SL")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "left",
+          "background-color": "#6c757d !important",
+          color: "white",
+        },
+      },
+      [_c("b", [_vm._v("Document Type")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "center",
+          "background-color": "#6c757d !important",
+          color: "white",
+        },
+      },
+      [_c("b", [_vm._v("Renewal Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "center",
+          "background-color": "#6c757d !important",
+          color: "white",
+        },
+      },
+      [_c("b", [_vm._v("Expiry Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "table",
+      { staticClass: "table table-borderless", staticStyle: { width: "100%" } },
+      [_c("tbody", [_c("tr", [_c("td", { attrs: { colspan: "4" } })])])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "center",
+          "background-color": "#6c757d !important",
+          color: "white",
+        },
+      },
+      [_c("b", [_vm._v("SL")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "left",
+          "background-color": "#6c757d !important",
+          color: "white",
+        },
+      },
+      [_c("b", [_vm._v("Type")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "center",
+          "background-color": "#6c757d !important",
+          color: "white",
+        },
+      },
+      [_c("b", [_vm._v("Paid Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "center",
+          "background-color": "#6c757d !important",
+          color: "white",
+        },
+      },
+      [_c("b", [_vm._v("Paid Amount")])]
+    )
   },
 ]
 render._withStripped = true

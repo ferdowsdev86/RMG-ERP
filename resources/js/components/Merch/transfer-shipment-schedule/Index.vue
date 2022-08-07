@@ -57,8 +57,8 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-12">
-                                    <div class="form-group has-float-label select-search-group">
+                                <div class="col-md-12 pt-4">
+                                    <div class="form-group has-required has-float-label select-search-group">
                                         <v-select
                                             v-model="search_params.buyer"
                                             multiple
@@ -71,77 +71,93 @@
                                     </div>
                                 </div>
                                 <div class="col-md-12">
-                                    <div class="form-inline mb-3 mt-10">
-                            <div class="custom-control custom-radio custom-control-inline">
-                                <input
-                                    type="radio"
-                                    id="form-week"
-                                    class="date_type custom-control-input"
-                                    v-model="search_params.date_type"
-                                    value="week"
-                                    checked/>
-                                <label
-                                    class="custom-control-label cursor-pointer"
-                                    for="form-week">
-                                    Week
-                                </label>
-                            </div>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-inline mb-3 mt-10">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input
+                                                        type="radio"
+                                                        id="form-week"
+                                                        class="date_type custom-control-input"
+                                                        v-model="search_params.date_type"
+                                                        value="week"
+                                                        checked/>
+                                                    <label
+                                                        class="custom-control-label cursor-pointer"
+                                                        for="form-week">
+                                                        Week
+                                                    </label>
+                                                </div>
 
-                            <div class="custom-control custom-radio custom-control-inline">
-                                <input
-                                    type="radio"
-                                    id="form-range"
-                                    class="date_type custom-control-input"
-                                    v-model="search_params.date_type"
-                                    value="range"
-                                />
-                                <label
-                                    class="custom-control-label cursor-pointer"
-                                    for="form-range"
-                                >
-                                    Range
-                                </label>
-                            </div>
-                        </div>
-                        <div class="form-group has-required has-float-label"
-                            v-if="search_params.date_type === 'week'">
-                            <input type="week" id="week"
-                                v-model="search_params.week"
-                                placeholder="Enter week"
-                                required="required"
-                                autocomplete="off"
-                                class="form-control"
-                            />
-                            <label for="week">Week</label>
-                        </div>
-                        <div id="range-form" v-if="search_params.date_type === 'range'">
-                            <div class="form-group has-required has-float-label">
-                                <input
-                                    type="date"
-                                    v-model="search_params.from_date"
-                                    @change="setFromDate"
-                                    class="report_date datepicker form-control"
-                                    id="from_date"
-                                    placeholder="Y-m-d"
-                                    autocomplete="off"
-                                />
-                                <label for="from_date">From Delivery Date</label>
-                            </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <input
-                                    type="date"
-                                    v-model="search_params.to_date"
-                                    @change="setToDate"
-                                    class="report_date datepicker form-control"
-                                    id="to_date"
-                                    placeholder="Y-m-d"
-                                    autocomplete="off"
-                                />
-                                <label for="to_date">To Delivery Date</label>
-                            </div>
-                        </div>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input
+                                                        type="radio"
+                                                        id="form-range"
+                                                        class="date_type custom-control-input"
+                                                        v-model="search_params.date_type"
+                                                        value="range"
+                                                    />
+                                                    <label
+                                                        class="custom-control-label cursor-pointer"
+                                                        for="form-range"
+                                                    >
+                                                        Range
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="col-md-12">
+                                                <div class="form-group has-required has-float-label"
+                                                    v-if="search_params.date_type === 'week'">
+                                                    <input type="week" id="week"
+                                                        v-model="search_params.week"
+                                                        placeholder="Enter week"
+                                                        required="required"
+                                                        autocomplete="off"
+                                                        class="form-control"
+                                                    />
+                                                    <label for="week">Week</label>
+                                                </div>
+                                            </div>
+                                            <div id="range-form" v-if="search_params.date_type === 'range'">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input
+                                                                type="date"
+                                                                v-model="search_params.from_date"
+                                                                @change="setFromDate"
+                                                                class="report_date datepicker form-control"
+                                                                id="from_date"
+                                                                placeholder="Y-m-d"
+                                                                autocomplete="off"
+                                                            />
+                                                            <label for="from_date">From Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input
+                                                                type="date"
+                                                                v-model="search_params.to_date"
+                                                                @change="setToDate"
+                                                                class="report_date datepicker form-control"
+                                                                id="to_date"
+                                                                placeholder="Y-m-d"
+                                                                autocomplete="off"
+                                                            />
+                                                            <label for="to_date">To Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    
                                 </div>
                             </div>
                         </div>
@@ -277,16 +293,15 @@
                                         <th class="capitalize cursor-pointer text-center">style</th>
                                         <th class="capitalize cursor-pointer text-center">po no</th>
                                         <th class="capitalize cursor-pointer text-center">country</th>
-                                        <th class="capitalize cursor-pointer text-center">po qty></th>
+                                        <th class="capitalize cursor-pointer text-center">po qty</th>
                                         <th class="capitalize cursor-pointer text-center">color name</th>
                                         <th class="capitalize cursor-pointer text-center">color qty</th>
                                         <th class="capitalize cursor-pointer text-center">final inspection date</th>
                                         <th class="capitalize cursor-pointer text-center">po ex fty</th>
                                         <th class="capitalize cursor-pointer text-center">tod</th>
                                         <th class="capitalize cursor-pointer text-center">cm</th>
-                                        <th class="capitalize cursor-pointer text-center">wash</th>
-                                        <th class="capitalize cursor-pointer text-center">fob</th>
-                                        <th class="capitalize cursor-pointer text-center">smv</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -310,9 +325,8 @@
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.cm }}</td>
-                                            <td class="text-center">{{ item.wash }}</td>
-                                            <td class="text-center">{{ item.fob }}</td>
-                                            <td class="text-center">{{ item.smv }}</td>
+                                            <td class="text-center"><input type="text" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_qty_'+i" style="width:80px;" /></td>
+                                            <td class="text-center"><input type="text" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -365,10 +379,14 @@ export default {
                 style: [],
                 order: [],
                 po_no: [],
+                date_type: "week",
+                week: "",
                 from_date: "",
                 to_date: "",
             },
-            po_id:[]
+            po_id:[],
+            crtn_qty:[],
+            crtn_size:[],
         };
     },
     props: ['attributes'],
@@ -383,6 +401,11 @@ export default {
             if(this.isCheckAll && this.tableData.length > 0){ // Check all
                 Object.values(this.tableData).forEach((item) => {
                     this.po_id.push(item.po_id);
+                    item.checked = "1";
+                });
+            }else{
+                Object.values(this.tableData).forEach((item) => {
+                    item.checked = "0";
                 });
             }
         },
@@ -393,7 +416,28 @@ export default {
             }else{
                 this.isCheckAll = false;
             }
-            console.log(this.isCheckAll);
+            (this.po_id.length > 0)
+            {
+                 Object.values(this.tableData).forEach((item) => {
+                    if(this.po_id.includes(item.po_id))
+                    {
+                        item.checked = "1";
+                    }else{
+                        item.checked = "0";
+                    }
+                 });
+                // Object.values(this.po_id).forEach((item) => {
+                //     const index = this.tableData.findIndex((po) => parseInt(item) === parseInt(po.po_id));
+                //     if(index > -1)
+                //     {
+                //         this.tableData[index].checked = true;
+                //     }
+                //     // const index = this.tableData.filter((po) => {
+                //     //     return parseInt(item) === parseInt(po.po_id)
+                //     // });
+                //     console.log(index);
+                // });
+            }
         },
          openNav(type, category) {
             let flag = 0;
@@ -450,28 +494,55 @@ export default {
             }
         },
         filter() {
-            this.loader = true;
-            this.tableData = [];
-            this.po_id = [];
-            this.isCheckAll = false;
-            axios.post('/merch/transfer-shipment-schedule/report-data',this.search_params)
-            .then(response => { 
-                if(response.data.type === 'success')
+            let flag = false;
+            if(this.search_params.buyer.length > 0)
+            {
+                if(this.search_params.date_type === 'week')
                 {
-                    this.tableData = response.data.value;
-                    this.loader = false;
+                    if(this.search_params.week)
+                    {
+                        flag = true;
+                    }else{
+                        $.notify('Enter week first!','error');
+                    }
                 }else{
-                    $.notify(response.data.message, response.data.type);
+                    if(this.search_params.from_date && this.search_params.to_date)
+                    {
+                        flag = true;
+                    }else{
+                        $.notify('Enter from and to delivery date first','error');
+                    }
                 }
-            })
-            .catch(error => {
-                console.log(error);
-                this.errors = true;
-            });
+            }else{
+                $.notify('Select buyer first','error');
+            }
+            
+            if(flag === true)
+            {
+                this.loader = true;
+                this.tableData = [];
+                this.po_id = [];
+                this.isCheckAll = false;
+                axios.post('/merch/transfer-shipment-schedule/report-data',this.search_params)
+                .then(response => { 
+                    if(response.data.type === 'success')
+                    {
+                        this.tableData = response.data.value;
+                        this.loader = false;
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch(error => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
+            
         },
 
         sendToCommercial(){
-            axios.post('/merch/transfer-shipment-schedule/update-status',{po_ids:this.po_id})
+            axios.post('/merch/transfer-shipment-schedule/update-status',{po_data:this.tableData,search_data:this.search_params})
             .then(response => { 
                 if(response.data.type === 'success')
                 {

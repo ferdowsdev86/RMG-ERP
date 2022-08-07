@@ -2095,13 +2095,13 @@
                                                 <b>Total PO Qty:</b>{{ getData.total_po_qty }}
                                                 </td>
                                                 <td :style="fields.report_type === 'style_details' ? 'text-align: left;' : 'text-align: center;'">
-                                                <b>Total CM:</b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(4) :'0' }}
+                                                <b>Total CM:</b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(2) :'0' }}
                                                 </td>
                                                 <td style="text-align: center;">
-                                                <b>Total Wash:</b>{{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(4) : '0' }}
+                                                <b>Total Wash:</b>{{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(2) : '0' }}
                                                 </td>
                                                 <td style="text-align: right;">
-                                                <b>Total Fob:</b>{{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(4) : '0' }}
+                                                <b>Total Fob:</b>{{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(2) : '0' }}
                                                 </td>
 
                                             </tr>
@@ -2159,7 +2159,7 @@
                                         <tr v-for="(d, key) in sortedData" :key="key">
                                             <td v-for="(col, key2) in columnSequence" :key="key2">
                                                 <template v-if="fields.report_type === 'order_details' || fields.report_type === 'shipment_schedule' || fields.report_type === 'style_details'">
-                                                    <p v-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;">
+                                                    <p v-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;" class="text-success">
                                                         {{ d[col.name] }}
                                                     </p>
                                                     <p v-else>

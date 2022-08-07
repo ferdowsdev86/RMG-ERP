@@ -62839,6 +62839,20 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "TransferShipmentSchedule",
   data: function data() {
@@ -62863,10 +62877,14 @@ __webpack_require__.r(__webpack_exports__);
         style: [],
         order: [],
         po_no: [],
+        date_type: "week",
+        week: "",
         from_date: "",
         to_date: ""
       },
-      po_id: []
+      po_id: [],
+      crtn_qty: [],
+      crtn_size: []
     };
   },
   props: ['attributes'],
@@ -62882,17 +62900,44 @@ __webpack_require__.r(__webpack_exports__);
         // Check all
         Object.values(this.tableData).forEach(function (item) {
           _this.po_id.push(item.po_id);
+
+          item.checked = "1";
+        });
+      } else {
+        Object.values(this.tableData).forEach(function (item) {
+          item.checked = "0";
         });
       }
     },
     updateCheckall: function updateCheckall() {
+      var _this2 = this;
+
       if (this.po_id.length === this.tableData.length) {
         this.isCheckAll = true;
       } else {
         this.isCheckAll = false;
       }
 
-      console.log(this.isCheckAll);
+      this.po_id.length > 0;
+      {
+        Object.values(this.tableData).forEach(function (item) {
+          if (_this2.po_id.includes(item.po_id)) {
+            item.checked = "1";
+          } else {
+            item.checked = "0";
+          }
+        }); // Object.values(this.po_id).forEach((item) => {
+        //     const index = this.tableData.findIndex((po) => parseInt(item) === parseInt(po.po_id));
+        //     if(index > -1)
+        //     {
+        //         this.tableData[index].checked = true;
+        //     }
+        //     // const index = this.tableData.filter((po) => {
+        //     //     return parseInt(item) === parseInt(po.po_id)
+        //     // });
+        //     console.log(index);
+        // });
+      }
     },
     openNav: function openNav(type, category) {
       var flag = 0;
@@ -62939,36 +62984,59 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     filter: function filter() {
-      var _this2 = this;
-
-      this.loader = true;
-      this.tableData = [];
-      this.po_id = [];
-      this.isCheckAll = false;
-      axios.post('/merch/transfer-shipment-schedule/report-data', this.search_params).then(function (response) {
-        if (response.data.type === 'success') {
-          _this2.tableData = response.data.value;
-          _this2.loader = false;
-        } else {
-          $.notify(response.data.message, response.data.type);
-        }
-      })["catch"](function (error) {
-        console.log(error);
-        _this2.errors = true;
-      });
-    },
-    sendToCommercial: function sendToCommercial() {
       var _this3 = this;
 
+      var flag = false;
+
+      if (this.search_params.buyer.length > 0) {
+        if (this.search_params.date_type === 'week') {
+          if (this.search_params.week) {
+            flag = true;
+          } else {
+            $.notify('Enter week first!', 'error');
+          }
+        } else {
+          if (this.search_params.from_date && this.search_params.to_date) {
+            flag = true;
+          } else {
+            $.notify('Enter from and to delivery date first', 'error');
+          }
+        }
+      } else {
+        $.notify('Select buyer first', 'error');
+      }
+
+      if (flag === true) {
+        this.loader = true;
+        this.tableData = [];
+        this.po_id = [];
+        this.isCheckAll = false;
+        axios.post('/merch/transfer-shipment-schedule/report-data', this.search_params).then(function (response) {
+          if (response.data.type === 'success') {
+            _this3.tableData = response.data.value;
+            _this3.loader = false;
+          } else {
+            $.notify(response.data.message, response.data.type);
+          }
+        })["catch"](function (error) {
+          console.log(error);
+          _this3.errors = true;
+        });
+      }
+    },
+    sendToCommercial: function sendToCommercial() {
+      var _this4 = this;
+
       axios.post('/merch/transfer-shipment-schedule/update-status', {
-        po_ids: this.po_id
+        po_data: this.tableData,
+        search_data: this.search_params
       }).then(function (response) {
         if (response.data.type === 'success') {
-          _this3.tableData = [];
-          _this3.po_id = [];
-          _this3.dialogConfirm = false;
-          _this3.isCheckAll = false;
-          _this3.search_params = {
+          _this4.tableData = [];
+          _this4.po_id = [];
+          _this4.dialogConfirm = false;
+          _this4.isCheckAll = false;
+          _this4.search_params = {
             unit: [],
             buyer: [],
             brand: [],
@@ -62983,7 +63051,7 @@ __webpack_require__.r(__webpack_exports__);
         $.notify(response.data.message, response.data.type);
       })["catch"](function (error) {
         console.log(error);
-        _this3.errors = true;
+        _this4.errors = true;
       });
     }
   }
@@ -263636,7 +263704,7 @@ var render = function () {
                                                     _vm.getData.total_cm > 0
                                                       ? parseFloat(
                                                           _vm.getData.total_cm
-                                                        ).toFixed(4)
+                                                        ).toFixed(2)
                                                       : "0"
                                                   ) +
                                                     "\n                                            "
@@ -263660,7 +263728,7 @@ var render = function () {
                                                     _vm.getData.total_wash > 0
                                                       ? parseFloat(
                                                           _vm.getData.total_wash
-                                                        ).toFixed(4)
+                                                        ).toFixed(2)
                                                       : "0"
                                                   ) +
                                                     "\n                                            "
@@ -263682,7 +263750,7 @@ var render = function () {
                                                     _vm.getData.total_fob > 0
                                                       ? parseFloat(
                                                           _vm.getData.total_fob
-                                                        ).toFixed(4)
+                                                        ).toFixed(2)
                                                       : "0"
                                                   ) +
                                                     "\n                                            "
@@ -263799,6 +263867,8 @@ var render = function () {
                                                               ? _c(
                                                                   "p",
                                                                   {
+                                                                    staticClass:
+                                                                      "text-success",
                                                                     staticStyle:
                                                                       {
                                                                         cursor:
@@ -288028,12 +288098,12 @@ var render = function () {
                   ),
                 ]),
                 _vm._v(" "),
-                _c("div", { staticClass: "col-md-12" }, [
+                _c("div", { staticClass: "col-md-12 pt-4" }, [
                   _c(
                     "div",
                     {
                       staticClass:
-                        "form-group has-float-label select-search-group",
+                        "form-group has-required has-float-label select-search-group",
                     },
                     [
                       _c("v-select", {
@@ -288064,209 +288134,62 @@ var render = function () {
                 ]),
                 _vm._v(" "),
                 _c("div", { staticClass: "col-md-12" }, [
-                  _c("div", { staticClass: "form-inline mb-3 mt-10" }, [
-                    _c(
-                      "div",
-                      {
-                        staticClass:
-                          "custom-control custom-radio custom-control-inline",
-                      },
-                      [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: _vm.search_params.date_type,
-                              expression: "search_params.date_type",
-                            },
-                          ],
-                          staticClass: "date_type custom-control-input",
-                          attrs: {
-                            type: "radio",
-                            id: "form-week",
-                            value: "week",
-                            checked: "",
-                          },
-                          domProps: {
-                            checked: _vm._q(
-                              _vm.search_params.date_type,
-                              "week"
-                            ),
-                          },
-                          on: {
-                            change: function ($event) {
-                              return _vm.$set(
-                                _vm.search_params,
-                                "date_type",
-                                "week"
-                              )
-                            },
-                          },
-                        }),
-                        _vm._v(" "),
+                  _c("div", { staticClass: "row" }, [
+                    _c("div", { staticClass: "col-md-4" }, [
+                      _c("div", { staticClass: "form-inline mb-3 mt-10" }, [
                         _c(
-                          "label",
+                          "div",
                           {
-                            staticClass: "custom-control-label cursor-pointer",
-                            attrs: { for: "form-week" },
+                            staticClass:
+                              "custom-control custom-radio custom-control-inline",
                           },
                           [
-                            _vm._v(
-                              "\n                                Week\n                            "
-                            ),
-                          ]
-                        ),
-                      ]
-                    ),
-                    _vm._v(" "),
-                    _c(
-                      "div",
-                      {
-                        staticClass:
-                          "custom-control custom-radio custom-control-inline",
-                      },
-                      [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: _vm.search_params.date_type,
-                              expression: "search_params.date_type",
-                            },
-                          ],
-                          staticClass: "date_type custom-control-input",
-                          attrs: {
-                            type: "radio",
-                            id: "form-range",
-                            value: "range",
-                          },
-                          domProps: {
-                            checked: _vm._q(
-                              _vm.search_params.date_type,
-                              "range"
-                            ),
-                          },
-                          on: {
-                            change: function ($event) {
-                              return _vm.$set(
-                                _vm.search_params,
-                                "date_type",
-                                "range"
-                              )
-                            },
-                          },
-                        }),
-                        _vm._v(" "),
-                        _c(
-                          "label",
-                          {
-                            staticClass: "custom-control-label cursor-pointer",
-                            attrs: { for: "form-range" },
-                          },
-                          [
-                            _vm._v(
-                              "\n                                Range\n                            "
-                            ),
-                          ]
-                        ),
-                      ]
-                    ),
-                  ]),
-                  _vm._v(" "),
-                  _vm.search_params.date_type === "week"
-                    ? _c(
-                        "div",
-                        {
-                          staticClass:
-                            "form-group has-required has-float-label",
-                        },
-                        [
-                          _c("input", {
-                            directives: [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.search_params.date_type,
+                                  expression: "search_params.date_type",
+                                },
+                              ],
+                              staticClass: "date_type custom-control-input",
+                              attrs: {
+                                type: "radio",
+                                id: "form-week",
+                                value: "week",
+                                checked: "",
+                              },
+                              domProps: {
+                                checked: _vm._q(
+                                  _vm.search_params.date_type,
+                                  "week"
+                                ),
+                              },
+                              on: {
+                                change: function ($event) {
+                                  return _vm.$set(
+                                    _vm.search_params,
+                                    "date_type",
+                                    "week"
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c(
+                              "label",
                               {
-                                name: "model",
-                                rawName: "v-model",
-                                value: _vm.search_params.week,
-                                expression: "search_params.week",
+                                staticClass:
+                                  "custom-control-label cursor-pointer",
+                                attrs: { for: "form-week" },
                               },
-                            ],
-                            staticClass: "form-control",
-                            attrs: {
-                              type: "week",
-                              id: "week",
-                              placeholder: "Enter week",
-                              required: "required",
-                              autocomplete: "off",
-                            },
-                            domProps: { value: _vm.search_params.week },
-                            on: {
-                              input: function ($event) {
-                                if ($event.target.composing) {
-                                  return
-                                }
-                                _vm.$set(
-                                  _vm.search_params,
-                                  "week",
-                                  $event.target.value
-                                )
-                              },
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("label", { attrs: { for: "week" } }, [
-                            _vm._v("Week"),
-                          ]),
-                        ]
-                      )
-                    : _vm._e(),
-                  _vm._v(" "),
-                  _vm.search_params.date_type === "range"
-                    ? _c("div", { attrs: { id: "range-form" } }, [
-                        _c(
-                          "div",
-                          {
-                            staticClass:
-                              "form-group has-required has-float-label",
-                          },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.search_params.from_date,
-                                  expression: "search_params.from_date",
-                                },
-                              ],
-                              staticClass:
-                                "report_date datepicker form-control",
-                              attrs: {
-                                type: "date",
-                                id: "from_date",
-                                placeholder: "Y-m-d",
-                                autocomplete: "off",
-                              },
-                              domProps: { value: _vm.search_params.from_date },
-                              on: {
-                                change: _vm.setFromDate,
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    _vm.search_params,
-                                    "from_date",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c("label", { attrs: { for: "from_date" } }, [
-                              _vm._v("From Delivery Date"),
-                            ]),
+                              [
+                                _vm._v(
+                                  "\n                                                    Week\n                                                "
+                                ),
+                              ]
+                            ),
                           ]
                         ),
                         _vm._v(" "),
@@ -288274,7 +288197,7 @@ var render = function () {
                           "div",
                           {
                             staticClass:
-                              "form-group has-required has-float-label",
+                              "custom-control custom-radio custom-control-inline",
                           },
                           [
                             _c("input", {
@@ -288282,41 +288205,210 @@ var render = function () {
                                 {
                                   name: "model",
                                   rawName: "v-model",
-                                  value: _vm.search_params.to_date,
-                                  expression: "search_params.to_date",
+                                  value: _vm.search_params.date_type,
+                                  expression: "search_params.date_type",
                                 },
                               ],
-                              staticClass:
-                                "report_date datepicker form-control",
+                              staticClass: "date_type custom-control-input",
                               attrs: {
-                                type: "date",
-                                id: "to_date",
-                                placeholder: "Y-m-d",
-                                autocomplete: "off",
+                                type: "radio",
+                                id: "form-range",
+                                value: "range",
                               },
-                              domProps: { value: _vm.search_params.to_date },
+                              domProps: {
+                                checked: _vm._q(
+                                  _vm.search_params.date_type,
+                                  "range"
+                                ),
+                              },
                               on: {
-                                change: _vm.setToDate,
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
+                                change: function ($event) {
+                                  return _vm.$set(
                                     _vm.search_params,
-                                    "to_date",
-                                    $event.target.value
+                                    "date_type",
+                                    "range"
                                   )
                                 },
                               },
                             }),
                             _vm._v(" "),
-                            _c("label", { attrs: { for: "to_date" } }, [
-                              _vm._v("To Delivery Date"),
-                            ]),
+                            _c(
+                              "label",
+                              {
+                                staticClass:
+                                  "custom-control-label cursor-pointer",
+                                attrs: { for: "form-range" },
+                              },
+                              [
+                                _vm._v(
+                                  "\n                                                    Range\n                                                "
+                                ),
+                              ]
+                            ),
                           ]
                         ),
-                      ])
-                    : _vm._e(),
+                      ]),
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "col-md-8" }, [
+                      _c("div", { staticClass: "col-md-12" }, [
+                        _vm.search_params.date_type === "week"
+                          ? _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "form-group has-required has-float-label",
+                              },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.search_params.week,
+                                      expression: "search_params.week",
+                                    },
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: {
+                                    type: "week",
+                                    id: "week",
+                                    placeholder: "Enter week",
+                                    required: "required",
+                                    autocomplete: "off",
+                                  },
+                                  domProps: { value: _vm.search_params.week },
+                                  on: {
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.search_params,
+                                        "week",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "week" } }, [
+                                  _vm._v("Week"),
+                                ]),
+                              ]
+                            )
+                          : _vm._e(),
+                      ]),
+                      _vm._v(" "),
+                      _vm.search_params.date_type === "range"
+                        ? _c("div", { attrs: { id: "range-form" } }, [
+                            _c("div", { staticClass: "row" }, [
+                              _c("div", { staticClass: "col-md-6" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "form-group has-required has-float-label",
+                                  },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.search_params.from_date,
+                                          expression: "search_params.from_date",
+                                        },
+                                      ],
+                                      staticClass:
+                                        "report_date datepicker form-control",
+                                      attrs: {
+                                        type: "date",
+                                        id: "from_date",
+                                        placeholder: "Y-m-d",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: {
+                                        value: _vm.search_params.from_date,
+                                      },
+                                      on: {
+                                        change: _vm.setFromDate,
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.search_params,
+                                            "from_date",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "from_date" } },
+                                      [_vm._v("From Delivery Date")]
+                                    ),
+                                  ]
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("div", { staticClass: "col-md-6" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "form-group has-required has-float-label",
+                                  },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.search_params.to_date,
+                                          expression: "search_params.to_date",
+                                        },
+                                      ],
+                                      staticClass:
+                                        "report_date datepicker form-control",
+                                      attrs: {
+                                        type: "date",
+                                        id: "to_date",
+                                        placeholder: "Y-m-d",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: {
+                                        value: _vm.search_params.to_date,
+                                      },
+                                      on: {
+                                        change: _vm.setToDate,
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.search_params,
+                                            "to_date",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "to_date" } }, [
+                                      _vm._v("To Delivery Date"),
+                                    ]),
+                                  ]
+                                ),
+                              ]),
+                            ]),
+                          ])
+                        : _vm._e(),
+                    ]),
+                  ]),
                 ]),
               ]),
             ]),
@@ -288667,7 +288759,7 @@ var render = function () {
                                   staticClass:
                                     "capitalize cursor-pointer text-center",
                                 },
-                                [_vm._v("po qty>")]
+                                [_vm._v("po qty")]
                               ),
                               _vm._v(" "),
                               _c(
@@ -288730,7 +288822,7 @@ var render = function () {
                                   staticClass:
                                     "capitalize cursor-pointer text-center",
                                 },
-                                [_vm._v("wash")]
+                                [_vm._v("Carton Qty")]
                               ),
                               _vm._v(" "),
                               _c(
@@ -288739,16 +288831,7 @@ var render = function () {
                                   staticClass:
                                     "capitalize cursor-pointer text-center",
                                 },
-                                [_vm._v("fob")]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "th",
-                                {
-                                  staticClass:
-                                    "capitalize cursor-pointer text-center",
-                                },
-                                [_vm._v("smv")]
+                                [_vm._v("Carton Size")]
                               ),
                             ]),
                           ]),
@@ -288877,15 +288960,77 @@ var render = function () {
                                       ]),
                                       _vm._v(" "),
                                       _c("td", { staticClass: "text-center" }, [
-                                        _vm._v(_vm._s(item.wash)),
+                                        _c("input", {
+                                          directives: [
+                                            {
+                                              name: "model",
+                                              rawName: "v-model",
+                                              value: item.carton_qty,
+                                              expression: "item.carton_qty",
+                                            },
+                                          ],
+                                          staticClass:
+                                            "form-control text-right",
+                                          staticStyle: { width: "80px" },
+                                          attrs: {
+                                            type: "text",
+                                            disabled:
+                                              item.checked === "1"
+                                                ? false
+                                                : true,
+                                            id: "carton_qty_" + i,
+                                          },
+                                          domProps: { value: item.carton_qty },
+                                          on: {
+                                            input: function ($event) {
+                                              if ($event.target.composing) {
+                                                return
+                                              }
+                                              _vm.$set(
+                                                item,
+                                                "carton_qty",
+                                                $event.target.value
+                                              )
+                                            },
+                                          },
+                                        }),
                                       ]),
                                       _vm._v(" "),
                                       _c("td", { staticClass: "text-center" }, [
-                                        _vm._v(_vm._s(item.fob)),
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("td", { staticClass: "text-center" }, [
-                                        _vm._v(_vm._s(item.smv)),
+                                        _c("input", {
+                                          directives: [
+                                            {
+                                              name: "model",
+                                              rawName: "v-model",
+                                              value: item.carton_size,
+                                              expression: "item.carton_size",
+                                            },
+                                          ],
+                                          staticClass:
+                                            "form-control text-right",
+                                          staticStyle: { width: "80px" },
+                                          attrs: {
+                                            type: "text",
+                                            disabled:
+                                              item.checked === "1"
+                                                ? false
+                                                : true,
+                                            id: "carton_size_" + i,
+                                          },
+                                          domProps: { value: item.carton_size },
+                                          on: {
+                                            input: function ($event) {
+                                              if ($event.target.composing) {
+                                                return
+                                              }
+                                              _vm.$set(
+                                                item,
+                                                "carton_size",
+                                                $event.target.value
+                                              )
+                                            },
+                                          },
+                                        }),
                                       ]),
                                     ])
                                   })

@@ -70,95 +70,7 @@
                                         <label for="buyer">Buyer</label>
                                     </div>
                                 </div>
-                                <div class="col-md-12">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <div class="form-inline mb-3 mt-10">
-                                                <div class="custom-control custom-radio custom-control-inline">
-                                                    <input
-                                                        type="radio"
-                                                        id="form-week"
-                                                        class="date_type custom-control-input"
-                                                        v-model="search_params.date_type"
-                                                        value="week"
-                                                        checked/>
-                                                    <label
-                                                        class="custom-control-label cursor-pointer"
-                                                        for="form-week">
-                                                        Week
-                                                    </label>
-                                                </div>
-
-                                                <div class="custom-control custom-radio custom-control-inline">
-                                                    <input
-                                                        type="radio"
-                                                        id="form-range"
-                                                        class="date_type custom-control-input"
-                                                        v-model="search_params.date_type"
-                                                        value="range"
-                                                    />
-                                                    <label
-                                                        class="custom-control-label cursor-pointer"
-                                                        for="form-range"
-                                                    >
-                                                        Range
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-8">
-                                            <div class="col-md-12">
-                                                <div class="form-group has-required has-float-label"
-                                                    v-if="search_params.date_type === 'week'">
-                                                    <input type="week" id="week"
-                                                        v-model="search_params.week"
-                                                        placeholder="Enter week"
-                                                        required="required"
-                                                        autocomplete="off"
-                                                        class="form-control"
-                                                    />
-                                                    <label for="week">Week</label>
-                                                </div>
-                                            </div>
-                                            <div id="range-form" v-if="search_params.date_type === 'range'">
-                                                <div class="row">
-                                                    <div class="col-md-6">
-                                                        <div class="form-group has-required has-float-label">
-                                                            <input
-                                                                type="date"
-                                                                v-model="search_params.from_date"
-                                                                @change="setFromDate"
-                                                                class="report_date datepicker form-control"
-                                                                id="from_date"
-                                                                placeholder="Y-m-d"
-                                                                autocomplete="off"
-                                                            />
-                                                            <label for="from_date">From Delivery Date</label>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-6">
-                                                        <div class="form-group has-required has-float-label">
-                                                            <input
-                                                                type="date"
-                                                                v-model="search_params.to_date"
-                                                                @change="setToDate"
-                                                                class="report_date datepicker form-control"
-                                                                id="to_date"
-                                                                placeholder="Y-m-d"
-                                                                autocomplete="off"
-                                                            />
-                                                            <label for="to_date">To Delivery Date</label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                
-                                                
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    
-                                </div>
+                                
                             </div>
                         </div>
 
@@ -224,6 +136,95 @@
                                         <label for="po_no">PO No.</label>
                                     </div>
                                     <!-- End :: PO Number Input Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-inline mb-3 mt-10">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input
+                                                        type="radio"
+                                                        id="form-week"
+                                                        class="date_type custom-control-input"
+                                                        v-model="search_params.date_type"
+                                                        value="week"
+                                                        checked/>
+                                                    <label
+                                                        class="custom-control-label cursor-pointer"
+                                                        for="form-week">
+                                                        Week
+                                                    </label>
+                                                </div>
+
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input
+                                                        type="radio"
+                                                        id="form-range"
+                                                        class="date_type custom-control-input"
+                                                        v-model="search_params.date_type"
+                                                        value="range"
+                                                    />
+                                                    <label
+                                                        class="custom-control-label cursor-pointer"
+                                                        for="form-range"
+                                                    >
+                                                        Range
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="col-md-12 px-0">
+                                                <div class="form-group has-required has-float-label"
+                                                    v-if="search_params.date_type === 'week'">
+                                                    <input type="week" id="week"
+                                                        v-model="search_params.week"
+                                                        placeholder="Enter week"
+                                                        required="required"
+                                                        autocomplete="off"
+                                                        class="form-control"
+                                                    />
+                                                    <label for="week">Week</label>
+                                                </div>
+                                            </div>
+                                            <div id="range-form" v-if="search_params.date_type === 'range'">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input
+                                                                type="date"
+                                                                v-model="search_params.from_date"
+                                                                @change="setFromDate"
+                                                                class="report_date datepicker form-control"
+                                                                id="from_date"
+                                                                placeholder="Y-m-d"
+                                                                autocomplete="off"
+                                                            />
+                                                            <label for="from_date">From Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input
+                                                                type="date"
+                                                                v-model="search_params.to_date"
+                                                                @change="setToDate"
+                                                                class="report_date datepicker form-control"
+                                                                id="to_date"
+                                                                placeholder="Y-m-d"
+                                                                autocomplete="off"
+                                                            />
+                                                            <label for="to_date">To Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    
                                 </div>
                             </div>
                         </div>
@@ -325,8 +326,11 @@
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.cm }}</td>
-                                            <td class="text-center"><input type="text" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_qty_'+i" style="width:80px;" /></td>
-                                            <td class="text-center"><input type="text" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
+                                            <td class="text-center">
+                                                <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
+                                                
+                                            </td>
+                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -387,6 +391,7 @@ export default {
             po_id:[],
             crtn_qty:[],
             crtn_size:[],
+            errors:{}
         };
     },
     props: ['attributes'],
@@ -544,7 +549,7 @@ export default {
         sendToCommercial(){
             axios.post('/merch/transfer-shipment-schedule/update-status',{po_data:this.tableData,search_data:this.search_params})
             .then(response => { 
-                if(response.data.type === 'success')
+                if(response.data.status === true)
                 {
                     this.tableData = [];
                     this.po_id = [];
@@ -560,8 +565,12 @@ export default {
                         from_date: "",
                         to_date: "",
                     };
+                }else{
+                    this.errors = response.data.errors;
+                    console.log(this.errors);
+                    this.dialogConfirm = false;
                 }
-                $.notify(response.data.message, response.data.type);
+                $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
                 
             })
             .catch(error => {

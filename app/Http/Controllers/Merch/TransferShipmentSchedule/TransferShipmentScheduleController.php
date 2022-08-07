@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
 use App\Notifications\Merch\NotifyWithEmail;
+use App\Http\Requests\Merch\ExportShipmentScheduleRequest;
 
 class TransferShipmentScheduleController extends Controller
 {
@@ -124,10 +125,10 @@ class TransferShipmentScheduleController extends Controller
         return response()->json($data);
     }
 
-    public function update_status(Request $request)
+    public function update_status(ExportShipmentScheduleRequest $request)
     {
-        //ExportShipmentScheduleRequest
-        $data['type'] = 'error';
+
+        $data['status'] = false;
         DB::beginTransaction();
         try {
             
@@ -188,7 +189,7 @@ class TransferShipmentScheduleController extends Controller
                         $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
                     }
                 }
-                $data['type']= 'success';
+                $data['status'] = true;
                 $data['message'] = 'Selected Data Has Been Sent To Commercial Successfully';
                 // DB::commit();
             }

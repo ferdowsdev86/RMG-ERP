@@ -10137,44 +10137,51 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       filterFileNo: "",
+      total_carton: "",
+      net_net_weight: "",
+      cbm: "",
       search: ""
     };
   },
   props: ["item"],
   mounted: function mounted() {
-    // console.log(this.item);
+    var _this = this;
+
+    setTimeout(function () {
+      _this.calculateTotalCartons();
+    }, 1000);
     $("#billOfDraftModal").modal("show");
   },
   created: function created() {},
   computed: {},
   methods: {
-    update: function update() {
-      var _this = this;
-
-      try {
-        axios.patch('/commercial/export/export-document/' + this.fields.export_master_id, this.fields).then(function (response) {
-          // console.log(response.data);
-          if (response.data.type === 'success') {
-            $("#billOfDraftModal").modal("hide");
-
-            _this.$emit('hideModal');
-
-            _this.$emit('getData', response.data.value);
-          }
-
-          $.notify(response.data.message, response.data.type);
-        });
-      } catch (e) {
-        console.log(e);
-        $.notify(response.data.message, response.data.type);
-      }
+    printFunction: function printFunction() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/bill-of-draft.css"]
+      });
+      print.render(document.getElementById("printArea")); // window.print(document.getElementById("printArea"));
     },
-    setImportFromEpz: function setImportFromEpz() {
-      if (this.import_fabric_from_epz) {
-        this.fields.import_from_epz = 0;
-      } else {
-        this.fields.import_from_epz = 1;
+    calculateTotalCartons: function calculateTotalCartons() {
+      var sum_carton_value = 0;
+      var sum_weight_value = 0;
+      var sum_cbm_value = 0;
+
+      if (typeof this.item.po_info !== 'undefined') {
+        Object.values(this.item.po_info).forEach(function (item) {
+          sum_carton_value += item.cartons ? parseInt(item.cartons) : 0;
+        });
+        Object.values(this.item.po_info).forEach(function (item) {
+          sum_weight_value += item.net_net_weight ? parseFloat(item.net_net_weight) : 0;
+        });
+        Object.values(this.item.po_info).forEach(function (item) {
+          sum_cbm_value += item.cbm ? parseFloat(item.cbm) : 0;
+        });
       }
+
+      this.total_carton = sum_carton_value;
+      this.net_net_weight = sum_weight_value;
+      this.cbm = sum_cbm_value;
     }
   }
 });
@@ -10406,7 +10413,7 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Actions",
         value: "actions",
-        // width: "20%",
+        width: "8%",
         align: "center",
         sortable: false,
         divider: true,
@@ -10453,9 +10460,17 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     billOfDraftReport: function billOfDraftReport(data, k) {
+      var _this = this;
+
       try {
         this.BillOfDraftModal = true;
-        this.billOfDraftData = data;
+        var export_master_id = data.id;
+        axios.get('/commercial/export/export-document/bill-of-lading/' + export_master_id).then(function (response) {
+          if (response.data.type === 'success') {
+            _this.billOfDraftData = response.data["export"];
+            console.log(_this.billOfDraftData);
+          }
+        });
       } catch (e) {
         console.log(e);
       }
@@ -42678,7 +42693,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right-group"
     }
-  }, [_vm._v("Export Document")]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n            Export Document\n          ")]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label select-search-group"
   }), _vm._v(" "), _c("button", {
     staticClass: "close",
@@ -42696,7 +42711,219 @@ var render = function render() {
     attrs: {
       "aria-hidden": "true"
     }
-  }, [_vm._v("×")])])]), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("div", {
+  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticClass: "modal-content-result content-result",
+    attrs: {
+      id: "body_result_section"
+    }
+  }, [_c("div", {
+    staticClass: "panel",
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticClass: "panel-body pb-left-1 pb-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "row b-left-right-bottom-1"
+  }, [_c("div", {
+    staticClass: "col-5 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("h6", [_vm._v(_vm._s(_vm.item.hr_unit_name))]), _vm._v(" "), _c("p", [_vm._v(_vm._s(_vm.item.hr_unit_address))])])]), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("p", {
+    staticClass: "text-uppercase"
+  }, [_vm._v("LSCETB")]), _vm._v(" "), _c("p", {
+    staticClass: "text-uppercase"
+  }, [_vm._v(_vm._s(_vm.item.b_name) + " (" + _vm._s(_vm.item.cnt_name) + ") ")]), _vm._v(" "), _c("p", {
+    staticClass: "text-uppercase"
+  }, [_vm._v(_vm._s(_vm.item.road) + " " + _vm._s(_vm.item.address))]), _vm._v(" "), _c("p", {
+    staticClass: "text-uppercase"
+  }, [_vm._v(_vm._s(_vm.item.address) + " " + _vm._s(_vm.item.zip))]), _vm._v(" "), _c("p", {
+    staticClass: "text-uppercase"
+  }, [_vm._v(_vm._s(_vm.item.cnt_name))])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-5 b-left-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("table", [_c("tbody", [_c("tr", [_c("td", [_vm._v("INV NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                           " + _vm._s(_vm.item.invoice_no) + "\n                                      ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("INVOICE DATE:")]), _vm._v(" "), _c("td", [_vm._v("\n                                           " + _vm._s(_vm.item.invoice_date) + "\n                                      ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("EXP NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                           " + _vm._s(_vm.item.exp_no) + "\n                                      ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("EXP DATE:")]), _vm._v(" "), _c("td", [_vm._v("\n                                           " + _vm._s(_vm.item.exp_date) + "\n                                      ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("CONT NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                           " + _vm._s(_vm.item.lc_contract_no) + "\n                                      ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("CONT DATE:")]), _vm._v(" "), _c("td", [_vm._v("\n                                           " + _vm._s(_vm.item.contract_issue_date) + "\n                                      ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("SHIPPING BILL NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                           " + _vm._s(_vm.item.shipping_bill_no) + "\n                                      ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("SHIPPING BILL DATE:")]), _vm._v(" "), _c("td", [_vm._v("\n                                           " + _vm._s(_vm.item.shipping_bill_date) + "\n                                      ")])])])])])]), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm._l(_vm.item.notify_party, function (notify, k) {
+    return _c("div", {
+      key: k,
+      staticClass: "row"
+    }, [_c("div", {
+      staticClass: "col"
+    }, [_c("div", {
+      staticClass: "row b-bottom-1"
+    }, [_c("div", {
+      staticClass: "col"
+    }, [_c("p", [_vm._v("\n                                  ALSO NOTIFY PARTY " + _vm._s(k + 1) + ": (FULL NAME & ADDRESS /\n                                  TEL / FAX NO.)\n                                ")])])]), _vm._v(" "), _c("div", {
+      staticClass: "row",
+      "class": [k != _vm.item.notify_party.length - 1 ? "b-bottom-1" : ""]
+    }, [_c("div", {
+      staticClass: "col"
+    }, [_c("p", {
+      staticClass: "text-uppercase"
+    }, [_vm._v("EXPMSU")]), _vm._v(" "), _c("p", {
+      staticClass: "text-uppercase"
+    }, [_vm._v(_vm._s(notify.name))]), _vm._v(" "), _c("p", {
+      staticClass: "text-uppercase"
+    }, [_vm._v(_vm._s(notify.contact_no))]), _vm._v(" "), _c("p", {
+      staticClass: "text-uppercase"
+    }, [_vm._v(_vm._s(notify.address))]), _vm._v(" "), _c("p", {
+      staticClass: "text-uppercase"
+    }, [_vm._v(_vm._s(notify.cnt_name))])])])])]);
+  })], 2)])])]), _vm._v(" "), _c("div", {
+    staticClass: "row b-left-right-bottom-1"
+  }, [_c("div", {
+    staticClass: "col-4 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("h6", {}, [_vm._v("PRE-CARRIGE BY:")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-uppercase"
+  }, [_vm._v(_vm._s(_vm.item.vessel_name))])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("h6", [_vm._v("OCEAN VESSEL / VOYAGE NO:")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-uppercase"
+  }, [_vm._v(_vm._s(_vm.item.voyage))])])]), _vm._v(" "), _vm._m(9)])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("h6", [_vm._v("PLACE OF RECEIPT:")]), _vm._v(" "), _vm.item.ship_mode_id == 2 ? _c("h6", [_vm._v("CHITTAGONG")]) : _c("h6", {
+    staticClass: "height-18-px p-height-14-px"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("h6", [_vm._v("PORT OF LOADING:")]), _vm._v(" "), _vm.item.ship_mode_id == 2 ? _c("h6", [_vm._v("CHITTAGONG")]) : _c("h6", {
+    staticClass: "height-18-px p-height-13-px"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", [_vm._v("PLACE OF DELIVERY:")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-uppercase"
+  }, [_vm._v(_vm._s(_vm.item.port_name) + ", " + _vm._s(_vm.item.cnt_name))])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm._m(10), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("p", {
+    staticClass: "text-uppercase"
+  }, [_vm._v("\n                                  THIS B/L IS ISSUED FOR SHIPMENTS UNDER FCR\n                                  NO. " + _vm._s(_vm.item.fcr_no) + " ISSUED BY " + _vm._s(_vm.item.ship_company_name) + "\n                                ")])])])])])])]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("div", {
+    staticClass: "row b-left-right-bottom-1",
+    staticStyle: {
+      "min-height": "250px"
+    }
+  }, [_vm._m(12), _vm._v(" "), _c("div", {
+    staticClass: "col-1 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", [_vm._v(_vm._s(this.total_carton) + " CTNS")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-5 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("\n                                  " + _vm._s(_vm.item.garment_description) + "\n                                ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col p-0"
+  }, [_c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_vm._m(13), _vm._v(" "), _c("tbody", _vm._l(_vm.item.po_info, function (po) {
+    return _c("tr", [_c("td", [_vm._v(_vm._s(po.material))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty) + " PCS")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.cartons) + " CTNS")])]);
+  }), 0)])])]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("HS CODE: " + _vm._s(_vm.item.hs_code))])])]), _vm._v(" "), _vm._m(15)])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-1 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v(_vm._s(this.net_net_weight))])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v(_vm._s(this.cbm))])])])])])])]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("div", {
+    staticClass: "row b-left-right-bottom-1 print-height-40"
+  }, [_vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _c("div", {
+    staticClass: "col-1 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", [_vm._v(_vm._s(this.net_net_weight))])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", [_vm._v(_vm._s(this.cbm))])])])])]), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23)])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -42719,12 +42946,12 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.printFunction();
       }
     }
   }, [_c("i", {
-    staticClass: "fa fa-save"
-  }), _vm._v(" Update\n          ")])])])])])]);
+    staticClass: "fa fa-print"
+  }), _vm._v(" Print\n          ")])])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -42732,30 +42959,130 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("div", {
-    staticClass: "modal-body"
-  }, [_c("div", {
-    staticClass: "modal-content-result content-result",
-    attrs: {
-      id: "body_result_section"
-    }
-  }, [_c("div", {
-    staticClass: "panel"
-  }, [_c("div", {
-    staticClass: "panel-body"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col b-1",
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("h4", [_vm._v("BILL OF LADING")])])]), _vm._v(" "), _c("div", {
+  }, [_c("h4", [_vm._v("BILL OF LADING")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "row"
   }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("p", {}, [_vm._v("\n                                  SHIPPER: (FULL NAME & ADDRESS)\n                                ")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("p", [_vm._v("CONSIGNEE: (FULL NAME & ADDRESS)")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("p", [_vm._v("TO THE ORDER OF:")]), _vm._v(" "), _c("p", [_vm._v("\n                                  THE HSBC LTD, LEVEL 12, SHANTA WESTERN TOWER\n                                  TEJGAON I/A, DHAKA-1208,\n                                ")]), _vm._v(" "), _c("p", [_vm._v("BANGLADESH")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("p", [_vm._v("\n                                  NOTIFY PARTY: (FULL NAME & ADDRESS / TEL /\n                                  FAX NO.)\n                                ")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("p", {}, [_vm._v("CARRIER BL NO:")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row print-height-30"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("p", [_vm._v("EXPORT REFERENCES:")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row print-height-15"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", [_vm._v("PORT OF DISCHARGE:")]), _vm._v(" "), _c("h6")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-bottom-1"
+  }, [_c("h6", {}, [_vm._v("SPECIAL INSTRUCTION")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row b-left-right-bottom-1"
+  }, [_c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", {}, [_vm._v("SHIPPING MARK")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", [_vm._v("QUANTITY")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-5"
   }, [_c("div", {
     staticClass: "row"
@@ -42764,31 +43091,84 @@ var staticRenderFns = [function () {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("h6", {}, [_vm._v(" SHIPPER: (FULL NAME & ADDRESS)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", {}, [_vm._v("DESCRIPTION OF GOODS")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-1"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("h6", [_vm._v("CUTTING EDGE INDUSTRIES LTD.")]), _vm._v(" "), _c("p", [_vm._v("1612, DAKHIN  SALNA, SALNA BAZAR,")]), _vm._v(" "), _c("p", [_vm._v("GAZIPUR SADAR, ")]), _vm._v(" "), _c("p", [_vm._v("GAZIPUR, BANGLADESH")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("h6", [_vm._v(" CONSIGNEE: (FULL NAME & ADDRESS)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", {}, [_vm._v("(KGS)")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-1"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("p", [_vm._v("TO THE ORDER OF:")]), _vm._v(" "), _c("p", [_vm._v("THE HSBC LTD, LEVEL 12, SHANTA WESTERN TOWER TEJGAON I/A, DHAKA-1208,")]), _vm._v(" "), _c("p", [_vm._v("BANGLADESH")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("h6", [_vm._v(" NOTIFY PARTY: (FULL NAME & ADDRESS / TEL / FAX NO.)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("(CBM)")])])])])])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-4 b-right-1"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("p", [_vm._v("LSCETB")]), _vm._v(" "), _c("p", [_vm._v("LEVI STRAUSS & CO. (CANADA) INC.")]), _vm._v(" "), _c("p", [_vm._v("90 CLAIREVILLE DRIV")]), _vm._v(" "), _c("p", [_vm._v("ETOBICOKE ON CANADA M9W 5Y1.")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("MAIN MARK:")]), _vm._v(" "), _c("h6", {}, [_vm._v("LSCI")]), _vm._v(" "), _c("h6", {}, [_vm._v("TORONTO")]), _vm._v(" "), _c("h6", {}, [_vm._v("C/NO")]), _vm._v(" "), _c("h6", {}, [_vm._v("MADE IN BANGLADESH")])])])])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("th", [_vm._v("MATERIAL")]), _vm._v(" "), _c("th", [_vm._v("PO NO")]), _vm._v(" "), _c("th", [_vm._v("QTY")]), _vm._v(" "), _c("th", [_vm._v("CARTONS")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("Stuffing location:")]), _vm._v(" "), _c("h6", {}, [_vm._v("\n                                  SAPL (SUMMIT ALLIANCE PORT LIMITED)\n                                ")]), _vm._v(" "), _c("h6", {}, [_vm._v("Kathghar, South Patenga")]), _vm._v(" "), _c("h6", {}, [_vm._v("Chittangong-4222, Bangladesh")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("CUSTOM CODE: 301")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row b-left-right-bottom-1"
+  }, [_c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", {}, [_vm._v("CONTAINER NO")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-2"
-  }), _vm._v(" "), _c("div", {
-    staticClass: "col-5"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -42796,30 +43176,125 @@ var staticRenderFns = [function () {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("h6", {}, [_vm._v(" CARRIER BL NO: ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", [_vm._v("SIZE")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  })]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("h6", [_vm._v(" CONSIGNEE: (FULL NAME & ADDRESS)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", {}, [_vm._v("SEAL NO")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("p", [_vm._v("TO THE ORDER OF:")]), _vm._v(" "), _c("p", [_vm._v("THE HSBC LTD, LEVEL 12, SHANTA WESTERN TOWER TEJGAON I/A, DHAKA-1208,")]), _vm._v(" "), _c("p", [_vm._v("BANGLADESH")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("h6", [_vm._v(" NOTIFY PARTY: (FULL NAME & ADDRESS / TEL / FAX NO.)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", {}, [_vm._v("QUANTITY")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-1"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col b-1"
-  }, [_c("p", [_vm._v("LSCETB")]), _vm._v(" "), _c("p", [_vm._v("LEVI STRAUSS & CO. (CANADA) INC.")]), _vm._v(" "), _c("p", [_vm._v("90 CLAIREVILLE DRIV")]), _vm._v(" "), _c("p", [_vm._v("ETOBICOKE ON CANADA M9W 5Y1.")])])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
     staticClass: "row"
-  })])])])])])]);
+  }, [_c("div", {
+    staticClass: "col b-right-1"
+  }, [_c("h6", {}, [_vm._v("(KGS)")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("(CBM)")])])])])])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-4 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  })])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-2 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  })])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-2 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  })])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-2 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  })])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row b-left-right-bottom-1"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {
+    staticClass: "text-center"
+  }, [_vm._v("FREIGHT: PREPAID")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row b-left-right-bottom-1"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {
+    staticClass: "text-center"
+  }, [_vm._v("ORIGINAL B/L ISSUE")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-center"
+  }, [_vm._v("3 (THREE)")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row b-left-right-bottom-1"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("SHIPPED ON BOARD")])])]);
 }];
 render._withStripped = true;
 
@@ -43556,10 +44031,7 @@ var render = function render() {
       expression: "search"
     }
   })], 1)], 1), _vm._v(" "), _c("div", {
-    staticClass: "panel-body",
-    attrs: {
-      id: "printArea"
-    }
+    staticClass: "panel-body"
   }, [_c("v-data-table", {
     staticClass: "elevation-2 table table-bordered masterTable",
     "class": _vm.tableClass ? "v-data-table" : "",
@@ -131429,7 +131901,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.b-1[data-v-2feb5b66]{\n  border: 1px solid #000;\n}\n", ""]);
+exports.push([module.i, "\n.b-1[data-v-2feb5b66] {\n  border: 1px solid #000;\n}\n.b-left-1[data-v-2feb5b66] {\n  border-left: 1px solid #000;\n}\n.b-right-1[data-v-2feb5b66] {\n  border-right: 1px solid #000 !important;\n}\n.b-bottom-1[data-v-2feb5b66] {\n  border-bottom: 1px solid #000 !important;\n}\n.b-right-bottom-1[data-v-2feb5b66] {\n  border-right: 1px solid #000 !important;\n  border-bottom: 1px solid #000 !important;\n}\n.b-left-right-bottom-1[data-v-2feb5b66] {\n  border-left: 1px solid #000 !important;\n  border-right: 1px solid #000 !important;\n  border-bottom: 1px solid #000 !important;\n}\n.height-18-px[data-v-2feb5b66]{\n  height:18px !important;\n}\n.modal-footer[data-v-2feb5b66]{\n        position: -webkit-sticky;\n        position: sticky;\n        bottom: 0;\n        background-color: inherit; /* [1] */\n        z-index: 1055; /* [2] */\n}\n", ""]);
 
 // exports
 

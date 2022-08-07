@@ -72,7 +72,7 @@
                         <div
                             class="form-group has-required has-float-label"
                             v-if="inputField.date_type === 'week'"
-                        >
+                            >
                             <input
                                 type="week"
                                 id="week"
@@ -87,7 +87,7 @@
                         <div
                             id="range-form"
                             v-if="inputField.date_type === 'range'"
-                        >
+                            >
                             <div
                                 class="form-group has-required has-float-label"
                             >

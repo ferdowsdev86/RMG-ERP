@@ -17494,53 +17494,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ExportEntry",
   data: function data() {
@@ -17556,7 +17509,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       editRowDataModal: false,
       lcDataModal: false,
       poListDataModal: false,
-      partyListDataModal: false,
       searchValue: "",
       fields: {},
       files: [],
@@ -17669,8 +17621,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       editData: [],
       editIndex: '',
       editRowData: {},
-      checkedLC: "",
-      checkedParty: ""
+      checkedLC: ""
     };
   },
   props: ['attributes'],
@@ -17724,8 +17675,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterLCNumberInput.toLowerCase());
     },
     addItem: function addItem() {
-      var _ref;
-
       this.files = [];
       this.lc_list = [];
       this.ports = [];
@@ -17755,27 +17704,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         item: "",
         fabric_description: "",
         garment_description: "",
-        notify_party_id: "",
-        notify_party_name: "",
-        notify_party_address: "",
+        notify_party_id: [],
         mr_port_id: "",
         total_po_qty: "",
         total_export_qty: "",
         total_invoice_qty: "",
         total_invoice_value: "",
-        po_list: [(_ref = {
-          id: '',
-          po_id: '',
-          po_no: '',
-          order_id: '',
-          order_no: '',
-          isd: '',
-          cbm: '',
-          qty_dzn: '',
-          gross_weight: '',
-          net_weight: '',
-          n_n_weight: ''
-        }, _defineProperty(_ref, "qty_dzn", ''), _defineProperty(_ref, "ffc_code", ''), _defineProperty(_ref, "fob_date", ''), _defineProperty(_ref, "upx", ''), _defineProperty(_ref, "upx_uom", 'Pcs'), _defineProperty(_ref, "po_qty", ''), _defineProperty(_ref, "order_uom", 'Pcs'), _defineProperty(_ref, "total_export_qty", ''), _defineProperty(_ref, "invoice_qty", ''), _defineProperty(_ref, "cartons", ''), _defineProperty(_ref, "value", ''), _defineProperty(_ref, "gs_upx", ''), _defineProperty(_ref, "gs_value", ''), _defineProperty(_ref, "type", ''), _defineProperty(_ref, "clr_id", ''), _defineProperty(_ref, "clr_code", ''), _defineProperty(_ref, "size", ''), _defineProperty(_ref, "hs_code_id", ''), _defineProperty(_ref, "fabric_code", ''), _defineProperty(_ref, "mon", ''), _defineProperty(_ref, "cat_no", ''), _defineProperty(_ref, "ware_id", ''), _defineProperty(_ref, "unit_id", ''), _ref)]
+        po_list: []
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -17835,7 +17770,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.item = "";
       this.fields.fabric_description = "";
       this.fields.garment_description = "";
-      this.fields.notify_party_id = "";
+      this.fields.notify_party_id = [];
       this.fields.notify_party_name = "";
       this.fields.notify_party_address = "";
       this.fields.mr_port_id = "";
@@ -17877,7 +17812,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     editItem: function editItem(data, k) {
       var _this5 = this;
 
-      console.log(data);
       this.loader = true;
       this.lc_list = [];
       this.ports = [];
@@ -17886,7 +17820,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.checkedPO = [];
       this.parties = [];
       this.checkedLC = data.cm_sales_contract_id;
-      this.checkedParty = data.notify_party_id;
       this.fields = {
         id: data.id,
         file_id: data.file_id,
@@ -17905,11 +17838,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         elc_no: data.elc_no,
         elc_date: data.elc_date,
         item: "",
-        fabric_description: data.fabric_description,
-        garment_description: data.garment_description,
-        notify_party_id: parseInt(data.notify_party_id),
-        notify_party_name: data.notify_party_name,
-        notify_party_address: data.notify_party_address,
+        fabric_description: "",
+        garment_description: "",
+        notify_party_id: [],
         mr_port_id: data.mr_port_id,
         total_po_qty: parseFloat(data.total_po_qty).toFixed(2),
         total_export_qty: parseFloat(data.total_export_qty).toFixed(2),
@@ -17921,6 +17852,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       try {
         axios.get('/commercial/export/export-entry/edit/' + data.id).then(function (response) {
           _this5.checkedPO = response.data.checked_po_list;
+          _this5.fields.notify_party_id = response.data.notify_parties;
           _this5.po_list = response.data.po_list;
 
           _this5.confirmSelectedPo();
@@ -17949,6 +17881,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         console.log(error);
         _this5.errors = true;
       });
+      this.fields.item = data.item;
+      this.fields.fabric_description = data.fabric_description;
+      this.fields.garment_description = data.garment_description;
       this.dialog = true;
       this.modalType = 'Edit';
       this.modalTitle = "Edit Invoice No. ".concat(data.invoice_no, " Data");
@@ -17968,10 +17903,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           _this6.filteredData[k].ship_mode_id = res.data.value.ship_mode_id;
           _this6.filteredData[k].inco_term_id = res.data.value.inco_term_id;
           _this6.filteredData[k].country_id = res.data.value.country_id;
+          _this6.filteredData[k].item = res.data.value.item;
           _this6.filteredData[k].fabric_description = res.data.value.fabric_description;
           _this6.filteredData[k].garment_description = res.data.value.garment_description;
-          _this6.filteredData[k].notify_party_name = res.data.value.notify_party_name;
-          _this6.filteredData[k].notify_party_address = res.data.value.notify_party_address;
           _this6.filteredData[k].mr_port_id = res.data.value.mr_port_id;
           _this6.filteredData[k].total_po_qty = res.data.value.total_po_qty;
           _this6.filteredData[k].total_export_qty = res.data.value.total_export_qty;
@@ -18004,14 +17938,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     editRow: function editRow(po, index) {
-      if (po.invoice_qty) {
-        this.editRowData = {};
-        this.editRowData = po;
-        this.editRowData.index = index;
-        this.editRowDataModal = true;
-      } else {
-        $.notify('Please insert invoice quantity first!', 'error');
-      }
+      this.editRowData = {};
+      this.editRowData = po;
+      this.editRowData.index = index;
+      this.editRowDataModal = true;
     },
     updateRowData: function updateRowData() {
       var index = this.editRowData.index;
@@ -18103,24 +18033,17 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
           _this9.fields.po_list.push(po_data);
         });
+
+        if (this.fields.po_list.length > 0) {
+          this.fields.item = this.fields.po_list[0].item;
+          this.fields.fabric_description = this.fields.po_list[0].fabric_description;
+          this.fields.garment_description = this.fields.po_list[0].garment_description;
+        }
+
         this.calculateTotalValue();
         this.poListDataModal = false;
       } else {
-        var _ref2;
-
-        this.fields.po_list = [(_ref2 = {
-          id: '',
-          po_id: '',
-          po_no: '',
-          order_id: '',
-          order_no: '',
-          isd: '',
-          cbm: '',
-          qty_dzn: '',
-          gross_weight: '',
-          net_weight: '',
-          n_n_weight: ''
-        }, _defineProperty(_ref2, "qty_dzn", ''), _defineProperty(_ref2, "ffc_code", ''), _defineProperty(_ref2, "fob_date", ''), _defineProperty(_ref2, "upx", ''), _defineProperty(_ref2, "upx_uom", 'Pcs'), _defineProperty(_ref2, "po_qty", ''), _defineProperty(_ref2, "order_uom", 'Pcs'), _defineProperty(_ref2, "total_export_qty", ''), _defineProperty(_ref2, "invoice_qty", ''), _defineProperty(_ref2, "cartons", ''), _defineProperty(_ref2, "value", ''), _defineProperty(_ref2, "gs_upx", ''), _defineProperty(_ref2, "gs_value", ''), _defineProperty(_ref2, "type", ''), _defineProperty(_ref2, "clr_id", ''), _defineProperty(_ref2, "clr_code", ''), _defineProperty(_ref2, "size", ''), _defineProperty(_ref2, "hs_code_id", ''), _defineProperty(_ref2, "fabric_code", ''), _defineProperty(_ref2, "mon", ''), _defineProperty(_ref2, "cat_no", ''), _defineProperty(_ref2, "ware_id", ''), _defineProperty(_ref2, "unit_id", ''), _ref2)];
+        this.fields.po_list = [];
         $.notify('Please checked at least one PO!', 'error');
       }
     }
@@ -18199,7 +18122,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       axios.get("/commercial/export/export-entry/notify-party-list/".concat(this.fields.country_id, "/").concat(this.fields.buyer_id)).then(function (response) {
         if (response.data.status === true) {
           _this10.parties = response.data.value;
-          _this10.partyListDataModal = true;
         }
       })["catch"](function (error) {
         console.log(error);
@@ -18208,18 +18130,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     } else {
       this.fields.country_id = '';
       $.notify('Please select ELC first', 'error');
-    }
-  }), _defineProperty(_methods, "setNotifyPartyData", function setNotifyPartyData(data) {
-    this.fields.notify_party_id = "";
-    this.fields.notify_party_name = "";
-    this.fields.notify_party_address = "";
-    this.fields.notify_party_id = data.id;
-    this.fields.notify_party_name = data.name;
-    this.fields.notify_party_address = data.address;
-    this.partyListDataModal = false;
-  }), _defineProperty(_methods, "showPartyList", function showPartyList() {
-    if (this.parties.length > 0) {
-      this.partyListDataModal = true;
     }
   }), _methods)
 });
@@ -61432,6 +61342,41 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -176499,6 +176444,13 @@ var render = function () {
                                                               ],
                                                               staticClass:
                                                                 "form-control",
+                                                              style:
+                                                                _vm.lc_list
+                                                                  .length &&
+                                                                _vm.modalType ===
+                                                                  "Add"
+                                                                  ? "background: #0db3c5;color:white;cursor:pointer;"
+                                                                  : "",
                                                               attrs: {
                                                                 type: "text",
                                                                 id: "elc_no",
@@ -176716,6 +176668,7 @@ var render = function () {
                                                                 id: "item",
                                                                 autocomplete:
                                                                   "off",
+                                                                readonly: "",
                                                               },
                                                               domProps: {
                                                                 value:
@@ -176755,7 +176708,7 @@ var render = function () {
                                                               [_vm._v("Item")]
                                                             ),
                                                             _vm._v(" "),
-                                                            _vm.errors.item_id
+                                                            _vm.errors.item
                                                               ? _c(
                                                                   "small",
                                                                   {
@@ -176767,7 +176720,7 @@ var render = function () {
                                                                       _vm._s(
                                                                         _vm
                                                                           .errors
-                                                                          .item_id[0]
+                                                                          .item[0]
                                                                       )
                                                                     ),
                                                                   ]
@@ -176812,6 +176765,7 @@ var render = function () {
                                                                 id: "fabric_description",
                                                                 autocomplete:
                                                                   "off",
+                                                                readonly: "",
                                                               },
                                                               domProps: {
                                                                 value:
@@ -176913,6 +176867,7 @@ var render = function () {
                                                                 id: "garment_description",
                                                                 autocomplete:
                                                                   "off",
+                                                                readonly: "",
                                                               },
                                                               domProps: {
                                                                 value:
@@ -177002,6 +176957,9 @@ var render = function () {
                                               {
                                                 staticClass:
                                                   "card-body bordered",
+                                                staticStyle: {
+                                                  "min-height": "185px",
+                                                },
                                               },
                                               [
                                                 _c(
@@ -177035,55 +176993,38 @@ var render = function () {
                                                               "form-group has-float-label",
                                                           },
                                                           [
-                                                            _c("input", {
-                                                              directives: [
-                                                                {
-                                                                  name: "model",
-                                                                  rawName:
-                                                                    "v-model",
-                                                                  value:
-                                                                    _vm.fields
-                                                                      .notify_party_name,
-                                                                  expression:
-                                                                    "fields.notify_party_name",
-                                                                },
-                                                              ],
-                                                              staticClass:
-                                                                "form-control",
+                                                            _c("v-select", {
                                                               attrs: {
-                                                                type: "text",
-                                                                id: "notify_party_name",
-                                                                autocomplete:
-                                                                  "off",
-                                                                readonly: "",
+                                                                multiple: "",
+                                                                options:
+                                                                  _vm.parties,
+                                                                id: "mr_port_id",
+                                                                label: "name",
+                                                                reduce:
+                                                                  function (
+                                                                    party
+                                                                  ) {
+                                                                    return party.id
+                                                                  },
+                                                                placeholder:
+                                                                  "Select Notify Party",
                                                               },
-                                                              domProps: {
+                                                              model: {
                                                                 value:
                                                                   _vm.fields
-                                                                    .notify_party_name,
-                                                              },
-                                                              on: {
-                                                                click:
-                                                                  _vm.showPartyList,
-                                                                input:
+                                                                    .notify_party_id,
+                                                                callback:
                                                                   function (
-                                                                    $event
+                                                                    $$v
                                                                   ) {
-                                                                    if (
-                                                                      $event
-                                                                        .target
-                                                                        .composing
-                                                                    ) {
-                                                                      return
-                                                                    }
                                                                     _vm.$set(
                                                                       _vm.fields,
-                                                                      "notify_party_name",
-                                                                      $event
-                                                                        .target
-                                                                        .value
+                                                                      "notify_party_id",
+                                                                      $$v
                                                                     )
                                                                   },
+                                                                expression:
+                                                                  "fields.notify_party_id",
                                                               },
                                                             }),
                                                             _vm._v(" "),
@@ -177091,7 +177032,7 @@ var render = function () {
                                                               "label",
                                                               {
                                                                 attrs: {
-                                                                  for: "notify_party_name",
+                                                                  for: "notify_party_id",
                                                                 },
                                                               },
                                                               [
@@ -177102,7 +177043,7 @@ var render = function () {
                                                             ),
                                                             _vm._v(" "),
                                                             _vm.errors
-                                                              .notify_party_name
+                                                              .notify_party_id
                                                               ? _c(
                                                                   "small",
                                                                   {
@@ -177114,117 +177055,14 @@ var render = function () {
                                                                       _vm._s(
                                                                         _vm
                                                                           .errors
-                                                                          .notify_party_name[0]
+                                                                          .notify_party_id[0]
                                                                       )
                                                                     ),
                                                                   ]
                                                                 )
                                                               : _vm._e(),
-                                                          ]
-                                                        ),
-                                                      ]
-                                                    ),
-                                                    _vm._v(" "),
-                                                    _c(
-                                                      "div",
-                                                      {
-                                                        staticClass:
-                                                          "col-md-12 col-sm-12 pt-0 pb-3",
-                                                      },
-                                                      [
-                                                        _c(
-                                                          "div",
-                                                          {
-                                                            staticClass:
-                                                              "form-group has-float-label",
-                                                          },
-                                                          [
-                                                            _c("input", {
-                                                              directives: [
-                                                                {
-                                                                  name: "model",
-                                                                  rawName:
-                                                                    "v-model",
-                                                                  value:
-                                                                    _vm.fields
-                                                                      .notify_party_address,
-                                                                  expression:
-                                                                    "fields.notify_party_address",
-                                                                },
-                                                              ],
-                                                              staticClass:
-                                                                "form-control",
-                                                              attrs: {
-                                                                type: "text",
-                                                                id: "notify_party_address",
-                                                                autocomplete:
-                                                                  "off",
-                                                                readonly: "",
-                                                              },
-                                                              domProps: {
-                                                                value:
-                                                                  _vm.fields
-                                                                    .notify_party_address,
-                                                              },
-                                                              on: {
-                                                                click:
-                                                                  _vm.showPartyList,
-                                                                input:
-                                                                  function (
-                                                                    $event
-                                                                  ) {
-                                                                    if (
-                                                                      $event
-                                                                        .target
-                                                                        .composing
-                                                                    ) {
-                                                                      return
-                                                                    }
-                                                                    _vm.$set(
-                                                                      _vm.fields,
-                                                                      "notify_party_address",
-                                                                      $event
-                                                                        .target
-                                                                        .value
-                                                                    )
-                                                                  },
-                                                              },
-                                                            }),
-                                                            _vm._v(" "),
-                                                            _c(
-                                                              "label",
-                                                              {
-                                                                attrs: {
-                                                                  for: "notify_party_address",
-                                                                },
-                                                              },
-                                                              [
-                                                                _vm._v(
-                                                                  "Notify Party Address"
-                                                                ),
-                                                              ]
-                                                            ),
-                                                            _vm._v(" "),
-                                                            _vm.errors
-                                                              .notify_party_address
-                                                              ? _c(
-                                                                  "small",
-                                                                  {
-                                                                    staticClass:
-                                                                      "text-danger",
-                                                                  },
-                                                                  [
-                                                                    _vm._v(
-                                                                      _vm._s(
-                                                                        _vm
-                                                                          .errors
-                                                                          .notify_party_address[0]
-                                                                      )
-                                                                    ),
-                                                                  ]
-                                                                )
-                                                              : _vm._e(),
-                                                          ]
+                                                          ],
+                                                          1
                                                         ),
                                                       ]
                                                     ),
@@ -177379,6 +177217,15 @@ var render = function () {
                                                                     {
                                                                       staticClass:
                                                                         "text-center",
+                                                                      class:
+                                                                        po_list.po_no
+                                                                          ? "bg-primary"
+                                                                          : "",
+                                                                      staticStyle:
+                                                                        {
+                                                                          cursor:
+                                                                            "pointer",
+                                                                        },
                                                                       on: {
                                                                         click:
                                                                           _vm.showSelectLCPOList,
@@ -178041,11 +177888,53 @@ var render = function () {
                                                           ),
                                                           _vm._v(" "),
                                                           _c("tr", [
-                                                            _c("td", {
-                                                              attrs: {
-                                                                colspan: "5",
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                attrs: {
+                                                                  colspan: "5",
+                                                                },
                                                               },
-                                                            }),
+                                                              [
+                                                                _c(
+                                                                  "button",
+                                                                  {
+                                                                    directives:
+                                                                      [
+                                                                        {
+                                                                          name: "show",
+                                                                          rawName:
+                                                                            "v-show",
+                                                                          value:
+                                                                            _vm
+                                                                              .poList
+                                                                              .length >
+                                                                            0,
+                                                                          expression:
+                                                                            "poList.length > 0",
+                                                                        },
+                                                                      ],
+                                                                    staticClass:
+                                                                      "btn btn-sm btn-success",
+                                                                    attrs: {
+                                                                      type: "button",
+                                                                      title:
+                                                                        "Show PO List",
+                                                                    },
+                                                                    on: {
+                                                                      click:
+                                                                        _vm.showSelectLCPOList,
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _c("i", {
+                                                                      staticClass:
+                                                                        "fa fa-list",
+                                                                    }),
+                                                                  ]
+                                                                ),
+                                                              ]
+                                                            ),
                                                             _vm._v(" "),
                                                             _c("td", [
                                                               _c("input", {
@@ -180272,200 +180161,6 @@ var render = function () {
           ]
         )
       : _vm._e(),
-    _vm._v(" "),
-    _vm.partyListDataModal
-      ? _c(
-          "div",
-          {
-            staticClass: "modal fade show",
-            staticStyle: {
-              display: "block",
-              "padding-left": "0px",
-              background: "rgba(0,0,0,0.5)",
-              overflow: "scroll",
-            },
-            attrs: {
-              id: "splTrack-modal",
-              tabindex: "-1",
-              role: "dialog",
-              "aria-labelledby": "sizeLabel",
-              "aria-modal": "true",
-            },
-          },
-          [
-            _c(
-              "div",
-              {
-                staticClass: "modal-dialog modal-lg",
-                attrs: { role: "document" },
-              },
-              [
-                _c("div", { staticClass: "modal-content" }, [
-                  _c("div", { staticClass: "modal-header" }, [
-                    _c("h4", { staticClass: "modal-title text-primary" }, [
-                      _vm._v(
-                        _vm._s(_vm.fields.buyer_name) + " Notify Party List"
-                      ),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c("form", { attrs: { id: "sampleModal" } }, [
-                    _c(
-                      "div",
-                      {
-                        staticClass: "modal-body",
-                        staticStyle: { padding: "0px" },
-                      },
-                      [
-                        _c("div", { staticClass: "container p-o" }, [
-                          _c(
-                            "table",
-                            { staticClass: "table table-bordered m-0" },
-                            [
-                              _vm._m(6),
-                              _vm._v(" "),
-                              _c(
-                                "tbody",
-                                [
-                                  _c(
-                                    "tr",
-                                    {
-                                      directives: [
-                                        {
-                                          name: "show",
-                                          rawName: "v-show",
-                                          value: !_vm.parties.length,
-                                          expression: "!parties.length",
-                                        },
-                                      ],
-                                    },
-                                    [
-                                      _c(
-                                        "td",
-                                        {
-                                          staticClass:
-                                            "text-center text-danger",
-                                          attrs: { colspan: "4" },
-                                        },
-                                        [_vm._v("No Records Found")]
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _vm._l(_vm.parties, function (party, i) {
-                                    return _c(
-                                      "tr",
-                                      {
-                                        directives: [
-                                          {
-                                            name: "show",
-                                            rawName: "v-show",
-                                            value: _vm.parties.length,
-                                            expression: "parties.length",
-                                          },
-                                        ],
-                                        key: i,
-                                      },
-                                      [
-                                        _c(
-                                          "td",
-                                          { staticClass: "text-center" },
-                                          [_vm._v(_vm._s(i + 1))]
-                                        ),
-                                        _vm._v(" "),
-                                        _c("td", { staticClass: "text-left" }, [
-                                          _vm._v(_vm._s(party.name)),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "text-center" },
-                                          [_vm._v(_vm._s(party.address))]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "text-center" },
-                                          [
-                                            _c("input", {
-                                              directives: [
-                                                {
-                                                  name: "model",
-                                                  rawName: "v-model",
-                                                  value: _vm.checkedParty,
-                                                  expression: "checkedParty",
-                                                },
-                                              ],
-                                              attrs: {
-                                                type: "radio",
-                                                name: "notify_party",
-                                                id: "notify_party_" + party.id,
-                                              },
-                                              domProps: {
-                                                value: party.id,
-                                                checked: _vm._q(
-                                                  _vm.checkedParty,
-                                                  party.id
-                                                ),
-                                              },
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.setNotifyPartyData(
-                                                    party
-                                                  )
-                                                },
-                                                change: function ($event) {
-                                                  _vm.checkedParty = party.id
-                                                },
-                                              },
-                                            }),
-                                          ]
-                                        ),
-                                      ]
-                                    )
-                                  }),
-                                ],
-                                2
-                              ),
-                            ]
-                          ),
-                        ]),
-                      ]
-                    ),
-                    _vm._v(" "),
-                    _c(
-                      "div",
-                      {
-                        staticStyle: {
-                          "border-top": "1px solid #d7dbda",
-                          padding: "10px",
-                          "text-align": "right",
-                        },
-                      },
-                      [
-                        _c(
-                          "button",
-                          {
-                            staticClass:
-                              "btn btn-danger btn-sm text-white mr-2",
-                            attrs: { type: "button", "data-dismiss": "modal" },
-                            on: {
-                              click: function ($event) {
-                                _vm.partyListDataModal = false
-                              },
-                            },
-                          },
-                          [_vm._v("Close")]
-                        ),
-                      ]
-                    ),
-                  ]),
-                ]),
-              ]
-            ),
-          ]
-        )
-      : _vm._e(),
   ])
 }
 var staticRenderFns = [
@@ -180603,24 +180298,6 @@ var staticRenderFns = [
         _c("th", { staticClass: "text-center" }),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Total Export Qty")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Check")]),
-      ]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("thead", [
-      _c("tr", [
-        _c("th", { staticClass: "text-center", attrs: { width: "25px" } }, [
-          _vm._v("SL"),
-        ]),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [_vm._v("Notify Party")]),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [_vm._v("Address")]),
         _vm._v(" "),
         _c("th", [_vm._v("Check")]),
       ]),
@@ -283982,9 +283659,9 @@ var render = function () {
       _c("div", { staticClass: "panel panel-info" }, [
         _c("div", { staticClass: "panel-body pb-0" }, [
           _c("div", { staticClass: "row" }, [
-            _c("div", { staticClass: "col-md-12 report-top-section pb-3" }, [
+            _c("div", { staticClass: "col-md-7 report-top-section pb-3" }, [
               _c("div", { staticClass: "row" }, [
-                _c("div", { staticClass: "col-sm-3" }, [
+                _c("div", { staticClass: "col-md-2" }, [
                   _c(
                     "button",
                     {
@@ -284007,379 +283684,558 @@ var render = function () {
                     },
                     [
                       _vm._v(
-                        "\n                                            Unit\n                                        "
+                        "\n                                    Unit\n                                "
                       ),
                     ]
                   ),
                 ]),
                 _vm._v(" "),
-                _c(
-                  "div",
-                  {
-                    staticClass: "col-sm-9 input-col",
-                    staticStyle: { "padding-top": "30px" },
-                  },
-                  [
+                _c("div", { staticClass: "col-sm-10 input-col" }, [
+                  _c(
+                    "div",
+                    { staticClass: "sidepanel", attrs: { id: "unitShow" } },
+                    [
+                      _vm.showAttributes.unit.show
+                        ? _c(
+                            "div",
+                            {
+                              staticClass: "row",
+                              staticStyle: { "padding-left": "30px" },
+                            },
+                            _vm._l(
+                              _vm.attributes.unitList,
+                              function (unit, key) {
+                                return _c(
+                                  "div",
+                                  { key: key, staticClass: "col p-0" },
+                                  [
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "custom-control custom-checkbox custom-checkbox-color-check text-left",
+                                      },
+                                      [
+                                        _c("input", {
+                                          directives: [
+                                            {
+                                              name: "model",
+                                              rawName: "v-model",
+                                              value: _vm.search_params.unit,
+                                              expression: "search_params.unit",
+                                            },
+                                          ],
+                                          staticClass:
+                                            "custom-control-input bg-primary unit",
+                                          attrs: {
+                                            type: "checkbox",
+                                            id: "unit-" + key,
+                                          },
+                                          domProps: {
+                                            value: key,
+                                            checked: Array.isArray(
+                                              _vm.search_params.unit
+                                            )
+                                              ? _vm._i(
+                                                  _vm.search_params.unit,
+                                                  key
+                                                ) > -1
+                                              : _vm.search_params.unit,
+                                          },
+                                          on: {
+                                            change: function ($event) {
+                                              var $$a = _vm.search_params.unit,
+                                                $$el = $event.target,
+                                                $$c = $$el.checked
+                                                  ? true
+                                                  : false
+                                              if (Array.isArray($$a)) {
+                                                var $$v = key,
+                                                  $$i = _vm._i($$a, $$v)
+                                                if ($$el.checked) {
+                                                  $$i < 0 &&
+                                                    _vm.$set(
+                                                      _vm.search_params,
+                                                      "unit",
+                                                      $$a.concat([$$v])
+                                                    )
+                                                } else {
+                                                  $$i > -1 &&
+                                                    _vm.$set(
+                                                      _vm.search_params,
+                                                      "unit",
+                                                      $$a
+                                                        .slice(0, $$i)
+                                                        .concat(
+                                                          $$a.slice($$i + 1)
+                                                        )
+                                                    )
+                                                }
+                                              } else {
+                                                _vm.$set(
+                                                  _vm.search_params,
+                                                  "unit",
+                                                  $$c
+                                                )
+                                              }
+                                            },
+                                          },
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "label",
+                                          {
+                                            staticClass: "custom-control-label",
+                                            attrs: { for: "unit-" + key },
+                                          },
+                                          [_c("p", [_vm._v(_vm._s(unit))])]
+                                        ),
+                                      ]
+                                    ),
+                                  ]
+                                )
+                              }
+                            ),
+                            0
+                          )
+                        : _vm._e(),
+                    ]
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "col-md-12" }, [
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          multiple: "",
+                          options: _vm.attributes.buyers,
+                          label: "b_name",
+                          reduce: function (buyer) {
+                            return buyer.b_id
+                          },
+                          placeholder: "Choose Buyer...",
+                        },
+                        model: {
+                          value: _vm.search_params.buyer,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.search_params, "buyer", $$v)
+                          },
+                          expression: "search_params.buyer",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "buyer" } }, [
+                        _vm._v("Buyer"),
+                      ]),
+                    ],
+                    1
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "col-md-12" }, [
+                  _c("div", { staticClass: "form-inline mb-3 mt-10" }, [
                     _c(
                       "div",
-                      { staticClass: "sidepanel", attrs: { id: "unitShow" } },
+                      {
+                        staticClass:
+                          "custom-control custom-radio custom-control-inline",
+                      },
                       [
-                        _vm.showAttributes.unit.show
-                          ? _c(
-                              "div",
-                              {
-                                staticClass: "row",
-                                staticStyle: { "padding-left": "15px" },
-                              },
-                              _vm._l(
-                                _vm.attributes.unitList,
-                                function (unit, key) {
-                                  return _c(
-                                    "div",
-                                    { key: key, staticClass: "col p-0 pr-1" },
-                                    [
-                                      _c(
-                                        "div",
-                                        {
-                                          staticClass:
-                                            "custom-control custom-checkbox custom-checkbox-color-check text-left",
-                                        },
-                                        [
-                                          _c("input", {
-                                            directives: [
-                                              {
-                                                name: "model",
-                                                rawName: "v-model",
-                                                value: _vm.search_params.unit,
-                                                expression:
-                                                  "search_params.unit",
-                                              },
-                                            ],
-                                            staticClass:
-                                              "custom-control-input bg-primary unit",
-                                            attrs: {
-                                              type: "checkbox",
-                                              id: "unit-" + key,
-                                            },
-                                            domProps: {
-                                              value: key,
-                                              checked: Array.isArray(
-                                                _vm.search_params.unit
-                                              )
-                                                ? _vm._i(
-                                                    _vm.search_params.unit,
-                                                    key
-                                                  ) > -1
-                                                : _vm.search_params.unit,
-                                            },
-                                            on: {
-                                              change: function ($event) {
-                                                var $$a =
-                                                    _vm.search_params.unit,
-                                                  $$el = $event.target,
-                                                  $$c = $$el.checked
-                                                    ? true
-                                                    : false
-                                                if (Array.isArray($$a)) {
-                                                  var $$v = key,
-                                                    $$i = _vm._i($$a, $$v)
-                                                  if ($$el.checked) {
-                                                    $$i < 0 &&
-                                                      _vm.$set(
-                                                        _vm.search_params,
-                                                        "unit",
-                                                        $$a.concat([$$v])
-                                                      )
-                                                  } else {
-                                                    $$i > -1 &&
-                                                      _vm.$set(
-                                                        _vm.search_params,
-                                                        "unit",
-                                                        $$a
-                                                          .slice(0, $$i)
-                                                          .concat(
-                                                            $$a.slice($$i + 1)
-                                                          )
-                                                      )
-                                                  }
-                                                } else {
-                                                  _vm.$set(
-                                                    _vm.search_params,
-                                                    "unit",
-                                                    $$c
-                                                  )
-                                                }
-                                              },
-                                            },
-                                          }),
-                                          _vm._v(" "),
-                                          _c(
-                                            "label",
-                                            {
-                                              staticClass:
-                                                "custom-control-label",
-                                              attrs: { for: "unit-" + key },
-                                            },
-                                            [_c("p", [_vm._v(_vm._s(unit))])]
-                                          ),
-                                        ]
-                                      ),
-                                    ]
-                                  )
-                                }
-                              ),
-                              0
-                            )
-                          : _vm._e(),
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: _vm.search_params.date_type,
+                              expression: "search_params.date_type",
+                            },
+                          ],
+                          staticClass: "date_type custom-control-input",
+                          attrs: {
+                            type: "radio",
+                            id: "form-week",
+                            value: "week",
+                            checked: "",
+                          },
+                          domProps: {
+                            checked: _vm._q(
+                              _vm.search_params.date_type,
+                              "week"
+                            ),
+                          },
+                          on: {
+                            change: function ($event) {
+                              return _vm.$set(
+                                _vm.search_params,
+                                "date_type",
+                                "week"
+                              )
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c(
+                          "label",
+                          {
+                            staticClass: "custom-control-label cursor-pointer",
+                            attrs: { for: "form-week" },
+                          },
+                          [
+                            _vm._v(
+                              "\n                                Week\n                            "
+                            ),
+                          ]
+                        ),
                       ]
                     ),
-                  ]
-                ),
+                    _vm._v(" "),
+                    _c(
+                      "div",
+                      {
+                        staticClass:
+                          "custom-control custom-radio custom-control-inline",
+                      },
+                      [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: _vm.search_params.date_type,
+                              expression: "search_params.date_type",
+                            },
+                          ],
+                          staticClass: "date_type custom-control-input",
+                          attrs: {
+                            type: "radio",
+                            id: "form-range",
+                            value: "range",
+                          },
+                          domProps: {
+                            checked: _vm._q(
+                              _vm.search_params.date_type,
+                              "range"
+                            ),
+                          },
+                          on: {
+                            change: function ($event) {
+                              return _vm.$set(
+                                _vm.search_params,
+                                "date_type",
+                                "range"
+                              )
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c(
+                          "label",
+                          {
+                            staticClass: "custom-control-label cursor-pointer",
+                            attrs: { for: "form-range" },
+                          },
+                          [
+                            _vm._v(
+                              "\n                                Range\n                            "
+                            ),
+                          ]
+                        ),
+                      ]
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _vm.search_params.date_type === "week"
+                    ? _c(
+                        "div",
+                        {
+                          staticClass:
+                            "form-group has-required has-float-label",
+                        },
+                        [
+                          _c("input", {
+                            directives: [
+                              {
+                                name: "model",
+                                rawName: "v-model",
+                                value: _vm.search_params.week,
+                                expression: "search_params.week",
+                              },
+                            ],
+                            staticClass: "form-control",
+                            attrs: {
+                              type: "week",
+                              id: "week",
+                              placeholder: "Enter week",
+                              required: "required",
+                              autocomplete: "off",
+                            },
+                            domProps: { value: _vm.search_params.week },
+                            on: {
+                              input: function ($event) {
+                                if ($event.target.composing) {
+                                  return
+                                }
+                                _vm.$set(
+                                  _vm.search_params,
+                                  "week",
+                                  $event.target.value
+                                )
+                              },
+                            },
+                          }),
+                          _vm._v(" "),
+                          _c("label", { attrs: { for: "week" } }, [
+                            _vm._v("Week"),
+                          ]),
+                        ]
+                      )
+                    : _vm._e(),
+                  _vm._v(" "),
+                  _vm.search_params.date_type === "range"
+                    ? _c("div", { attrs: { id: "range-form" } }, [
+                        _c(
+                          "div",
+                          {
+                            staticClass:
+                              "form-group has-required has-float-label",
+                          },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.search_params.from_date,
+                                  expression: "search_params.from_date",
+                                },
+                              ],
+                              staticClass:
+                                "report_date datepicker form-control",
+                              attrs: {
+                                type: "date",
+                                id: "from_date",
+                                placeholder: "Y-m-d",
+                                autocomplete: "off",
+                              },
+                              domProps: { value: _vm.search_params.from_date },
+                              on: {
+                                change: _vm.setFromDate,
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.search_params,
+                                    "from_date",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "from_date" } }, [
+                              _vm._v("From Delivery Date"),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          {
+                            staticClass:
+                              "form-group has-required has-float-label",
+                          },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.search_params.to_date,
+                                  expression: "search_params.to_date",
+                                },
+                              ],
+                              staticClass:
+                                "report_date datepicker form-control",
+                              attrs: {
+                                type: "date",
+                                id: "to_date",
+                                placeholder: "Y-m-d",
+                                autocomplete: "off",
+                              },
+                              domProps: { value: _vm.search_params.to_date },
+                              on: {
+                                change: _vm.setToDate,
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.search_params,
+                                    "to_date",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "to_date" } }, [
+                              _vm._v("To Delivery Date"),
+                            ]),
+                          ]
+                        ),
+                      ])
+                    : _vm._e(),
+                ]),
               ]),
             ]),
             _vm._v(" "),
-            _c("div", { staticClass: "col-sm-4" }, [
-              _c(
-                "div",
-                {
-                  staticClass: "form-group has-float-label select-search-group",
-                },
-                [
-                  _c("v-select", {
-                    attrs: {
-                      multiple: "",
-                      options: _vm.attributes.buyers,
-                      label: "b_name",
-                      reduce: function (buyer) {
-                        return buyer.b_id
-                      },
-                      placeholder: "Choose Buyer...",
+            _c("div", { staticClass: "col-md-5" }, [
+              _c("div", { staticClass: "row" }, [
+                _c("div", { staticClass: "col-md-12" }, [
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
                     },
-                    model: {
-                      value: _vm.search_params.buyer,
-                      callback: function ($$v) {
-                        _vm.$set(_vm.search_params, "buyer", $$v)
-                      },
-                      expression: "search_params.buyer",
-                    },
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "buyer" } }, [_vm._v("Buyer")]),
-                ],
-                1
-              ),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "col-sm-4" }, [
-              _c(
-                "div",
-                {
-                  staticClass: "form-group has-float-label select-search-group",
-                },
-                [
-                  _c("v-select", {
-                    attrs: {
-                      multiple: "",
-                      options: _vm.attributes.brands,
-                      label: "br_name",
-                      reduce: function (brand) {
-                        return brand.br_id
-                      },
-                      placeholder: "Choose Brand...",
-                    },
-                    model: {
-                      value: _vm.search_params.brand,
-                      callback: function ($$v) {
-                        _vm.$set(_vm.search_params, "brand", $$v)
-                      },
-                      expression: "search_params.brand",
-                    },
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "brand" } }, [_vm._v("Brand")]),
-                ],
-                1
-              ),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "col-sm-4" }, [
-              _c(
-                "div",
-                {
-                  staticClass: "form-group has-float-label select-search-group",
-                },
-                [
-                  _c("v-select", {
-                    attrs: {
-                      multiple: "",
-                      options: _vm.attributes.styles,
-                      label: "stl_no",
-                      reduce: function (style) {
-                        return style.stl_id
-                      },
-                      placeholder: "Choose Style...",
-                    },
-                    model: {
-                      value: _vm.search_params.style,
-                      callback: function ($$v) {
-                        _vm.$set(_vm.search_params, "style", $$v)
-                      },
-                      expression: "search_params.style",
-                    },
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "style" } }, [_vm._v("Style")]),
-                ],
-                1
-              ),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "col-sm-4" }, [
-              _c(
-                "div",
-                {
-                  staticClass: "form-group has-float-label select-search-group",
-                },
-                [
-                  _c("v-select", {
-                    attrs: {
-                      multiple: "",
-                      options: _vm.attributes.orders,
-                      label: "order_code",
-                      reduce: function (order) {
-                        return order.order_id
-                      },
-                      placeholder: "Choose Order...",
-                    },
-                    model: {
-                      value: _vm.search_params.order,
-                      callback: function ($$v) {
-                        _vm.$set(_vm.search_params, "order", $$v)
-                      },
-                      expression: "search_params.order",
-                    },
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "order" } }, [_vm._v("Order")]),
-                ],
-                1
-              ),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "col-sm-4" }, [
-              _c(
-                "div",
-                {
-                  staticClass: "form-group has-float-label select-search-group",
-                },
-                [
-                  _c("v-select", {
-                    attrs: {
-                      multiple: "",
-                      options: _vm.attributes.po_list,
-                      label: "po_no",
-                      reduce: function (po) {
-                        return po.po_id
-                      },
-                      placeholder: "Choose PO...",
-                    },
-                    model: {
-                      value: _vm.search_params.po_no,
-                      callback: function ($$v) {
-                        _vm.$set(_vm.search_params, "po_no", $$v)
-                      },
-                      expression: "search_params.po_no",
-                    },
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "po_no" } }, [_vm._v("PO No.")]),
-                ],
-                1
-              ),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "col-sm-4" }, [
-              _c("div", [
-                _c("div", { staticClass: "row", attrs: { id: "range-form" } }, [
-                  _c("div", { staticClass: "col" }, [
-                    _c("div", { staticClass: "form-group has-float-label" }, [
-                      _c("input", {
-                        directives: [
-                          {
-                            name: "model",
-                            rawName: "v-model",
-                            value: _vm.search_params.from_date,
-                            expression: "search_params.from_date",
-                          },
-                        ],
-                        staticClass: "report_date datepicker form-control",
+                    [
+                      _c("v-select", {
                         attrs: {
-                          type: "date",
-                          id: "from_date",
-                          placeholder: "Y-m-d",
-                          autocomplete: "off",
-                        },
-                        domProps: { value: _vm.search_params.from_date },
-                        on: {
-                          change: _vm.setFromDate,
-                          input: function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.search_params,
-                              "from_date",
-                              $event.target.value
-                            )
+                          multiple: "",
+                          options: _vm.attributes.brands,
+                          label: "br_name",
+                          reduce: function (brand) {
+                            return brand.br_id
                           },
+                          placeholder: "Choose Brand...",
+                        },
+                        model: {
+                          value: _vm.search_params.brand,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.search_params, "brand", $$v)
+                          },
+                          expression: "search_params.brand",
                         },
                       }),
                       _vm._v(" "),
-                      _c("label", { attrs: { for: "from_date" } }, [
-                        _vm._v("From Delivery Date"),
+                      _c("label", { attrs: { for: "brand" } }, [
+                        _vm._v("Brand"),
                       ]),
-                    ]),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col" }, [
-                    _c("div", { staticClass: "form-group has-float-label" }, [
-                      _c("input", {
-                        directives: [
-                          {
-                            name: "model",
-                            rawName: "v-model",
-                            value: _vm.search_params.to_date,
-                            expression: "search_params.to_date",
-                          },
-                        ],
-                        staticClass: "report_date datepicker form-control",
+                    ],
+                    1
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "col-md-12" }, [
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
                         attrs: {
-                          type: "date",
-                          id: "to_date",
-                          placeholder: "Y-m-d",
-                          autocomplete: "off",
-                        },
-                        domProps: { value: _vm.search_params.to_date },
-                        on: {
-                          change: _vm.setToDate,
-                          input: function ($event) {
-                            if ($event.target.composing) {
-                              return
-                            }
-                            _vm.$set(
-                              _vm.search_params,
-                              "to_date",
-                              $event.target.value
-                            )
+                          multiple: "",
+                          options: _vm.attributes.styles,
+                          label: "stl_no",
+                          reduce: function (style) {
+                            return style.stl_id
                           },
+                          placeholder: "Choose Style...",
+                        },
+                        model: {
+                          value: _vm.search_params.style,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.search_params, "style", $$v)
+                          },
+                          expression: "search_params.style",
                         },
                       }),
                       _vm._v(" "),
-                      _c("label", { attrs: { for: "to_date" } }, [
-                        _vm._v("To Delivery Date"),
+                      _c("label", { attrs: { for: "style" } }, [
+                        _vm._v("Style"),
                       ]),
-                    ]),
-                  ]),
+                    ],
+                    1
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "col-md-12" }, [
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          multiple: "",
+                          options: _vm.attributes.orders,
+                          label: "order_code",
+                          reduce: function (order) {
+                            return order.order_id
+                          },
+                          placeholder: "Choose Order...",
+                        },
+                        model: {
+                          value: _vm.search_params.order,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.search_params, "order", $$v)
+                          },
+                          expression: "search_params.order",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "order" } }, [
+                        _vm._v("Order"),
+                      ]),
+                    ],
+                    1
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "col-md-12" }, [
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          multiple: "",
+                          options: _vm.attributes.po_list,
+                          label: "po_no",
+                          reduce: function (po) {
+                            return po.po_id
+                          },
+                          placeholder: "Choose PO...",
+                        },
+                        model: {
+                          value: _vm.search_params.po_no,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.search_params, "po_no", $$v)
+                          },
+                          expression: "search_params.po_no",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "po_no" } }, [
+                        _vm._v("PO No."),
+                      ]),
+                    ],
+                    1
+                  ),
                 ]),
               ]),
             ]),

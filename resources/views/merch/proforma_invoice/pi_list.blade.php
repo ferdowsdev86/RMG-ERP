@@ -48,7 +48,7 @@
 				</li>
 				<li class="active">Proforma Invoice List</li>
                 <li class="top-nav-btn">
-                    <a class="btn btn-sm btn-primary" href="{{ url('merch/proforma_invoice/form') }}"><i class="las la-plus"></i> Create PI</a>
+                    <a class="btn btn-sm btn-primary" href="{{ url('merch/pi/create') }}"><i class="las la-plus"></i> Create PI</a>
                 </li>
 			</ul><!-- /.breadcrumb -->
 		</div>
@@ -62,11 +62,11 @@
                     <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th width="4%">Sl</th>
+                                <th width="4%">SL</th>
                                 <th width="15%">PI No</th>
                                 <th width="15%">Supplier</th>
                                 <th width="10%">PI Qty</th>
-                                <th width="15%">Catrgory</th>
+                                <th width="15%">Category</th>
                                 <th width="15%">Ship Mode</th>
                                 <th width="15%">PI Date</th>
                                 <th width="10%">Status</th>
@@ -77,6 +77,34 @@
                 </div>
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->
+        {{-- show modal --}}
+        <div class="modal fade apps-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 45%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center" id="pi-info"> PI Files </h4>
+                        <hr>
+                        <div class="item_section">
+                            <div id="content-result"></div>
+                        </div> 
+                        
+                        {{-- <div class="row">
+                            <div class="col-sm-6"></div>
+                            <div class="col-sm-3">
+                                
+                                
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success"> <i class="fa fa-save"></i> Update &nbsp; </button> 
+                                </div>
+                            </div>
+                        </div> --}}
+                    </div>
+                </div>
+            </div>
+        </div>
 	</div>
 </div>
 @push('js')
@@ -181,6 +209,89 @@
                         e.stopPropagation();
                     });
                 });
+            }
+        });
+    });
+
+    $(document).on('click', '.edit-files', function(event) {
+        event.preventDefault();
+        let id = $(this).data('id');
+        let no = $(this).data('pi-no');
+        $("#pi-info").html(no+' - PI Files');
+        $("#operationModal").modal('show');
+        loadFile(id)
+    });
+    function deleteFile(id, piId) {
+        if (confirm("Are you sure you want to delete?")) {
+            var id = id;
+            $.ajax({
+                    url: '{{url("merch/proforma_invoice/deleteFile/")}}/'+id,
+                    type: 'get',
+                    success: function(response)
+                    {
+                        if(response.type === 'success'){
+                            $.notify(response.message, response.type);
+                            loadFile(piId)
+                        }else{
+                            $.notify(response.message, response.type);
+                        }
+                    },
+                    error: function(reject)
+                    {
+                        console.log(reject);
+                    }
+                });
+
+        }
+        return false;
+    }
+    function loadFile(id) {
+        $("#content-result").html('<div class="animationLoading m-0 pt-0" style="height: 180px;"><div id="four"></div><div id="five"></div><div id="six"></div></div>');
+        $.ajax({
+            type: "GET",
+            url: '{{ url("/merch/pi-wise-files/") }}'+'/'+id,
+            success: function(response)
+            {
+                if(response !== 'error'){
+                    $("#content-result").html(response)
+                }
+            },
+            error: function (reject) {
+            
+            }
+        });
+    }
+    $(document).on('submit', '#multi-file-upload-ajax', function(e) {
+        e.preventDefault();
+        var formData = new FormData(this);
+        let TotalFiles = $('#files')[0].files.length; //Total files
+        let files = $('#files')[0];
+        let piId = $("#pi_id").val();
+        for (let i = 0; i < TotalFiles; i++) {
+            formData.append('files' + i, files.files[i]);
+        }
+        formData.append('TotalFiles', TotalFiles);
+        formData.append('pi_id', piId);
+        $.ajax({
+            type:'POST',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            url: "{{ url('merch/pi-wise-files-store')}}",
+            data: formData,
+            cache:false,
+            contentType: false,
+            processData: false,
+            dataType: 'json',
+            success: (data) => {
+                if(data.type === 'success'){
+                    loadFile(piId)
+                }else{
+                    $.notify(data.message, data.type);
+                }
+            },
+            error: function(data){
+                $.notify(data.responseJSON.errors.files[0], 'error');
             }
         });
     });

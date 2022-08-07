@@ -263,7 +263,7 @@ class ExportEntryController extends Controller
                             if(!empty($po['id']))
                             {
                                 $export_po = ExportChildPOInfo::findOrFail($po['id']);
-                                
+                                $old_qty = $export_po->inv_qty;
                                 $export_po->update(collect($po)->except([
                                     "po_id","po_no","order_id","order_no","n_n_weight" , "upx", "upx_uom", "order_uom",
                                     "invoice_qty" ,"gs_upx","unit_id","index","clr_id","id","fob_date","isd"
@@ -281,14 +281,11 @@ class ExportEntryController extends Controller
                                 $purchase_order = PurchaseOrder::findOrFail($po['po_id']);
                                 if($purchase_order)
                                 {
-                                    $export_qty = ($purchase_order->export_qty ?? 0) - ($po['invoice_qty'] ?? 0);
-                                    if($export_qty > 0)
-                                    {
-                                        $export_qty += $po['invoice_qty'] ?? 0;
-                                    }else{
-                                        $export_qty = $po['invoice_qty'] ?? 0;
-                                    }
                                     
+                                    $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
+                                    
+                                    $export_qty += $po['invoice_qty'] ?? 0;
+
                                     if($purchase_order->po_qty == $export_qty)
                                     {
                                         $export_status = 1;
@@ -301,6 +298,7 @@ class ExportEntryController extends Controller
                                         'export_qty' => $export_qty,
                                         'export_status' => $export_status,
                                     ]);
+
                                 }
                             }else{
                                 $po_collection = collect($po)->except([
@@ -344,17 +342,11 @@ class ExportEntryController extends Controller
                         {
                             foreach ($export_remove_po as $po_id) {
                                 $export_po = ExportChildPOInfo::where([['export_master_id',$request->id],['mr_purchase_order_id',$po_id]])->first();
-                             
+                                
                                 $purchase_order = PurchaseOrder::findOrFail($po_id);
                                 if($purchase_order && $export_po)
                                 {
-                                    $export_qty = ($purchase_order->export_qty ?? 0) - ($export_po->invoice_qty ?? 0);
-                                    if($export_qty > 0)
-                                    {
-                                        $export_qty += $export_po->invoice_qty ?? 0;
-                                    }else{
-                                        $export_qty = 0;
-                                    }
+                                    $export_qty = ($purchase_order->export_qty ?? 0) - ($export_po->inv_qty ?? 0);
                                     
                                     if($purchase_order->po_qty == $export_qty)
                                     {

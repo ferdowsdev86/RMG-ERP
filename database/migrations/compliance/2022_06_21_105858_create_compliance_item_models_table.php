@@ -22,7 +22,7 @@ class CreateComplianceItemModelsTable extends Migration
             $table->string('description',191)->nullable();
             $table->integer('status')->default(1);
             $table->integer('created_by')->nullable();
-            $table->integer('update_by')->nullable();
+            $table->integer('updated_by')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

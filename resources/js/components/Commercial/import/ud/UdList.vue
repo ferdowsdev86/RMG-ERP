@@ -1224,3 +1224,11 @@ export default {
     
 };
 </script>
+<style scoped>
+.modal-footer{
+        position: sticky;
+        bottom: 0;
+        background-color: inherit; /* [1] */
+        z-index: 1055; /* [2] */
+    }
+</style>
